@@ -875,7 +875,9 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
 
     q = question or ""
     is_near_illness = any(kw in q for kw in ["近病", "即愈", "何日愈"])
-    is_chronic_illness = any(kw in q for kw in ["久病", "沉疴", "久疾"])
+    # 复病／旧病＝旧疾再发，属久病一档而非近病：近病条文只许「近病」，
+    # 《增删卜易》源L1198 逐字「久病逢冲莫治」——故「复病」不得套近病条文。
+    is_chronic_illness = any(kw in q for kw in ["久病", "沉疴", "久疾", "复病", "病复", "旧病", "宿疾"])
     # 581 批试验并回退：曾把「裸病」（只写「占母病／弟病」而不带「愈／吉凶／死」的问句）
     # 也纳入占病分支，想让「近病逢空／逢冲即愈」覆盖更多古籍病案。实测**净负**：
     #   全开（空＋冲）→ 方向集 77.2→80.4 但卜筮正宗外部集 67.1→63.9，判向不一致由
@@ -884,7 +886,8 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
     # 结论：书证只对「近病」许「逢空逢冲即愈」（《增删卜易》源L17/L19/L21/L23 皆以
     # 「近病者…」起句、「久病逢冲莫治」源L1198 反向），裸病不能默认为近病；故维持
     # 原门控（须句带「愈／吉凶／死」才入占病分支），不接线。逐案证据见 docs/CHANGELOG.md 581 批。
-    is_illness_div = any(kw in q for kw in ["病", "疾", "症"]) and ("愈" in q or "吉凶" in q or "死" in q)
+    is_illness_div = (not is_chronic_illness) and any(kw in q for kw in ["病", "疾", "症"]) \
+        and ("愈" in q or "吉凶" in q or "死" in q)
 
     if not (is_near_illness or is_chronic_illness or is_illness_div):
         return result
@@ -1045,6 +1048,20 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
 
     # --- 久病逢空/冲为凶 ---
     if is_chronic_illness:
+        # 《增删卜易》源L1198 逐字「久病逢冲莫治」，与近病「逢冲即愈」正相反，
+        # 故六冲卦在久病档判凶，不套近病条文。
+        if hex_result:
+            _orig2 = str(((hex_result.get("original_hexagram") or {}).get("name")) or "")
+            _chg2 = str(((hex_result.get("changed_hexagram") or {}).get("name")) or "")
+            _chong2 = [f"{lab}{nm}" for lab, nm in (("本卦", _orig2), ("变卦", _chg2))
+                       if nm and hexagram_he_chong_kind(nm) == HEXAGRAM_KIND_LIUCHONG]
+            if _chong2:
+                result["pattern"] = "久病逢六冲为凶"
+                result["description"] = (f"{'、'.join(_chong2)}为六冲卦——久病逢冲莫治"
+                                         f"（《增删卜易》源L1198 逐字「久病逢冲莫治」）")
+                result["impact_on_verdict"] = "久病逢六冲，病气散而难聚，断为凶"
+                result["score_adjustment"] = -4.5
+                return result
         if use_god_branch and use_god_branch in empty_branches:
             result["pattern"] = "久病逢空为凶"
             result["description"] = f"久病用神{use_god_branch}逢空，久病逢空为危"

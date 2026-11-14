@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "b4b85979ded35e57",
+  "digest": "c1e54b9a16632571",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "061ffb19cb67fbd1",
-      "to": "e4be7254144138f5",
-      "date": "2026-11-14",
-      "reason": "590 批：出空标签补齐动空/化空两条结构，格局标签面变化（288 条夹具 70 条机械项）"
-    },
     {
       "from": "e4be7254144138f5",
       "to": "3867224a765aef7f",
@@ -125,6 +119,12 @@
       "to": "b4b85979ded35e57",
       "date": "2026-11-14",
       "reason": "662批：日槽预算5→6（多展示第6候选，不改名次；三元组仅 yingqi_branches 漂移）"
+    },
+    {
+      "from": "b4b85979ded35e57",
+      "to": "c1e54b9a16632571",
+      "date": "2026-11-14",
+      "reason": "665批：复病归久病＋久病逢六冲为凶（BZ0541 判向翻正；蛊占子久病 patterns 变）"
     }
   ],
   "narrate_drift_log": [
