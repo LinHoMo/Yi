@@ -18,7 +18,7 @@
       "gates": {"qcls_not": ["行人", "功名科举"]},
       "cap": "凶",
       "detail_tmpl": "世爻{world_branch}动化{world_chg_branch}回头生，然{world_chg_branch}被月建冲破(月破)，原神生世无源",
-      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:222"}
+      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:1758"}
     },
     {
       "rule_id": "liuyao.yongshen_hua_tui",
@@ -182,7 +182,7 @@
       "rescue_any": [{"qtext_has_kaipu": true}],
       "cap": "吉",
       "detail_tmpl": "世临月建之旺，动变回头克只主延迟待时，不害其吉（逢伤亦伤却有待时之用）",
-      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:谒贵章"}
+      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:651"}
     },
     {
       "rule_id": "liuyao.yongshen_ke_yougen_chongjie",
