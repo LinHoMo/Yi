@@ -924,6 +924,8 @@ def main() -> int:
     ap.add_argument("--stats", action="store_true", help="只报表块/日期/年列可读率，不写盘")
     ap.add_argument("--check", action="store_true",
                     help="只复验已生成 JSON 的锚句仍逐字命中底本，不写文件（[46] 同步门挂此）")
+    ap.add_argument("--reset", action="store_true",
+                    help="无视在盘 expected 与手工案，强制重建（默认：机械字段刷新，人工层保留）")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
@@ -969,6 +971,66 @@ def main() -> int:
     if args.dry_run:
         print("（dry-run，不写盘）")
         return 0
+    # 694 批：本册的 expected 是**人工层**（628 批按断语回填；构建器正则抽不到），
+    # 且 BZ0602 只在 JSON、不在构建器池。因此重建＝刷新机械字段，绝不覆盖人工层：
+    #   ① 同 id：在盘 expected 里所有非空值优先（人工 > 机械）；
+    #   ② 在盘有、本次不产出的案例（BZ0602）：原样保留，按 id 数值序插回。
+    # 要真正清空重来，显式传 --reset。692 批实测「直接重建清空 36 处、38→37 例」即此。
+    if OUT.exists() and not args.reset:
+        try:
+            _old = json.loads(OUT.read_text(encoding="utf-8"))
+            _old_cases = _old.get("cases") or []
+        except Exception as e:
+            _old_cases = []
+            print("  ! 在盘 JSON 不可读（%s），按无人工层处理" % e)
+        _by_id = {c.get("id"): c for c in _old_cases if c.get("id")}
+
+        def _fills(old, new, path):
+            """在盘非空、新版缺失或为空 → 继承（只加不减；非空改值保留新版并提示）。"""
+            n = 0
+            if isinstance(old, dict) and isinstance(new, dict):
+                for k, v in old.items():
+                    if k not in new or new[k] in (None, "", [], {}):
+                        if v not in (None, "", [], {}):
+                            new[k] = v
+                            n += 1
+                    else:
+                        n += _fills(v, new[k], path + k + ".")
+            return n
+
+        n_inh = 0
+        changed = []
+        for c in cases:
+            o = _by_id.get(c["id"])
+            if not o:
+                continue
+            # expected：人工回填的取用/应期/吉凶值
+            n_inh += _fills(o.get("expected") or {}, c.setdefault("expected", {}), "expected.")
+            # provenance：人工补的依据记载（use_god_source/use_god_quote、date_conflict 等）
+            n_inh += _fills(o.get("provenance") or {}, c.setdefault("provenance", {}), "provenance.")
+            # notes：构建器说明文本＋后续批次人工追加的后缀（如 582 批的 date_conflict 注记）。
+            # 旧版是新版的「前缀延伸」时保留旧版，否则不判。
+            on, nn = o.get("notes") or "", c.get("notes") or ""
+            if on and nn and on.startswith(nn) and len(on) > len(nn):
+                c["notes"] = on
+                n_inh += 1
+            # 非空改值不算继承，但要报出来（逼人看见，而不是静默覆盖）
+            for fld in ("expected", "provenance"):
+                for k, v in (o.get(fld) or {}).items():
+                    nv = (c.get(fld) or {}).get(k)
+                    if v not in (None, "", [], {}) and nv not in (None, "", [], {}) and nv != v:
+                        changed.append("%s.%s.%s" % (c["id"], fld, k))
+        if changed:
+            print("  ! 机械层改值 %d 处（非空→非空，须人工确认）：%s" %
+                  (len(changed), ", ".join(changed[:8])))
+        now_ids = {c["id"] for c in cases}
+        kept = [o for o in _old_cases if o.get("id") not in now_ids]
+        if kept:
+            cases.extend(kept)
+            cases.sort(key=lambda c: int("".join(ch for ch in c["id"] if ch.isdigit()) or 0))
+            print("  · 保留手工案 %d 例：%s" % (len(kept), ", ".join(o["id"] for o in kept)))
+        print("  · 继承在盘 expected %d 项（人工层优先；--reset 可强制重建）" % n_inh)
+
     doc = {
         "schema": "yi-liuyao-cases/1",
         "_meta": {
