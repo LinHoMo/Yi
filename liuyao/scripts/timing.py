@@ -65,6 +65,8 @@
   9 散事→用爻死墓绝日        ——                                        缺失
   ＋ 休囚→生旺（《黄金策》源L263「若遇休囚，必生旺而成事」）      use_weak_wait_prosper（PEAK_BRANCH）      已实现
   ＋ 近病用神旬空→值空支先应（「近病逢空即愈」，658 批）  _rank_candidates 门类=疾病·近病 且 is_empty 时提第 1 位  已实现
+  ＋ 功名占「官遇长生」为应（659 批）  《增删卜易》源L1262「应巳月者，动而逢合之月，申金又长生于巳」
+      → 门类=功名科举 且用神官鬼且旺→长生支插第 3 位  已实现
   ＋ 速则动而克世/缓则静而生身
     （《黄金策》源L265「速则动而克世，缓则静而生身」）                ——（speed 只按旺衰分档，未按动克世/静生身） 部分
 
@@ -976,6 +978,20 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
                  if isinstance(y, dict) and y.get("is_moving") and y.get("earthly_branch")]
     if len(_moving_b) == 1 and _moving_b[0] != use_god_branch:
         _rank(ranked, _moving_b[0], YINGQI_TXT["dufa_value_day"]["text"])
+    # 功名占以「官遇长生」为应：《增删卜易》源L1262 逐字「后报升于巳月，应巳月者，动而逢合
+    # 之月，申金又长生于巳」——长生支是可答之期；源L880「又长生于亥日…许之即升」同此。
+    # 只在 功名科举 且用神为官鬼时补一支，且用神须旺（源L935「金虽长生在巳，且宜金爻旺相」）。
+    if (_ks_os.environ.get("YI_GONGMING_CHANGSHENG", "1") != "0"
+            and _qclass == "功名科举" and step2_d.get("use_god_category") == "官鬼"
+            and strength_level in ("旺", "极旺", "中和")):
+        _cs = {"木": "亥", "火": "寅", "土": "申", "金": "巳", "水": "申"}.get(use_god_element or "", "")
+        if _cs:
+            _tk = f"{_cs}日"
+            if all(_tk != tk for tk, _ in ranked):
+                _rank(ranked, _cs, "用神官鬼逢长生之日")
+                _k = next(i for i, (tk, _) in enumerate(ranked) if tk == _tk)
+                if _k > 2:
+                    ranked.insert(2, ranked.pop(_k))
     _rank(ranked, use_god_branch, "以用神为主")
     # 太旺者「逢墓逢冲」：《增删卜易·各门类应期总注章》源L959 逐字「太旺者逢墓逢冲：
     # 如主事爻临午火，又遇巳火午月日占卦，或卦中巳午爻太多，后逢亥子日应之，又有戌日

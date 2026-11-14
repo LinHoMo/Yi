@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "e5b94a20c9ec21a7",
+  "digest": "2915f896fe5f0f97",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "db51ac208fac096c",
-      "to": "3fc52de5b8105adb",
-      "date": "2026-11-14",
-      "reason": "587批：应期两处接线（静旺逢值提首位、被合冲用神第二支）直接改变应期序与应期措辞，属预期漂移；判向维度全库逐例 A/B 无变化"
-    },
     {
       "from": "3fc52de5b8105adb",
       "to": "061ffb19cb67fbd1",
@@ -125,6 +119,12 @@
       "to": "e5b94a20c9ec21a7",
       "date": "2026-11-14",
       "reason": "658批：近病用神旬空→值空支提为首应，涣占病应期与断语文本漂移"
+    },
+    {
+      "from": "e5b94a20c9ec21a7",
+      "to": "2915f896fe5f0f97",
+      "date": "2026-11-14",
+      "reason": "659批：功名占官遇长生补应期（观占升遷2行 yingqi 漂移，无 verdict/score）"
     }
   ],
   "narrate_drift_log": [
