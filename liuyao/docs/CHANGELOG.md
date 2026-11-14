@@ -9,6 +9,30 @@
 > 过程叙述、分点论证与收口实跑明细一律交 git 历史／对应提交，不在主文件留存。
 > 窗口与单批长度由 `devkit/root/check_docs_index.py` 现场判，**不在本文钉数**。
 
+## 2026-11-15 第六百八十二批（六爻·21 条压档规则 leave-one-out 贡献表：6 条全库零生效＋1 条判负）
+**立题**：681 批把 21 条 cap 的**书源**查清了，但一条 cap 到底有没有在做事，此前从未量过。本批对 21 条逐条做 leave-one-out：删掉一条→全库 297 例 dump→与基线 `x_on` 对拍→按原文恢复（脚本 `finally` 恢复，末行打印「已按原文恢复」）。
+**贡献表（删一条后：升/降）**
+```
+shi_hua_ke                 0/2   hex_liuchong            0/2
+shi_huitou_sheng_yuepo     1/1   chuxian_wuqing          1/1
+shi_hua_ke_wang            1/1   zhu_xiang_shou_shang    1/0 ←唯一净正
+yongshen_hua_tui           0/1   xiong_chi_shi_ke_cai    0/1
+qiu_cai_xiong_chi_shi      0/1   shi_hua_gui.kong        0/1
+shou_dong_sheng_shi        0/1   chuxing_shi_dong_fenghe 0/1
+liuchong_bian_liuhe        0/1   yongshen_ke_yougen_chongjie 0/1
+yongshen_guan_sheng_world_chain 0/1
+tianqi_zhan_yu / tianqi_zhan_qing / shi_hua_gui.tihuo /
+shi_hua_gui.huitouke / yuan_shen_wu_li / hex_liuhe       0/0  ←全库零生效（6 条）
+```
+**零生效的 6 条，逐条溯因（打桩统计 gates／when 通过数，样本 283 例求值）**
+1. `tianqi_zhan_yu`（gate `qcls_eq=天气·占雨`）、`tianqi_zhan_qing`（`天气·占晴`）：**gates 0/283**，门类从未匹配。全库正式案例集里没有任何天气类案例，只有 `data/cases/bushi_quanshu_paiyan_candidates.json`（候选池）里出现「占雨／占晴」——属**案例集覆盖缺口**，不是判据错。
+2. `shi_hua_gui.tihuo`：`when` 从未成立（0/283）。其复合条件（世动＋化鬼＋(囚死或月破)＋(日克世或他爻动克世)）与书源 L1643 逐字一致（「世若休囚，受克动而变出官星者乃为变鬼」），**全库确无满足案例**。
+3. `shi_hua_gui.huitouke`：when 3/283 成立，但删掉后升降 0——**命中不改变档位**（判语已被同族 `shi_hua_ke` 覆盖），属冗余条。
+4. `yuan_shen_wu_li`（when 1/283）、`hex_liuhe`（when 39/283，`cap=None` 只出 detail）：命中即不压档，故删之无变化。
+**唯一净正 `zhu_xiang_shou_shang` 的实验与判负**
+- 该条 `when={zhu_xiang_hurt:true}`、`cap=平吉`，源 L7034。书源上下文（L7031–7033）逐字「日辰动爻生扶则吉，**冲坏则凶**。次观主象，怕逢克害刑冲……故怕见之」——**书意是偏凶，而 cap 写「平吉」，方向与书文相反**，这是本条在 BZ0462（子占父病、书判凶死于卯日）上把「凶」压成「平吉」、判语由对转错的原因。
+- 实测两版：`cap=平凶` 与 `cap=凶` **结果完全相同**——升 BZ0462 32→67（应期随之给出卯日）、降 BZ0832 65→30、降 WS015 58→23（后者两例期望吉、书有救应）。**净 1 升 2 降 → 判负**：单凭「主象受克」压凶会误伤有救应之吉案，改档位是把一个过粗判据换成另一个过粗判据。已按原文恢复，登记入 `references/liuyao_closed_levers.md`。
+**本批结论**：21 条 cap 里 **14 条真在压档**（删任一条都掉分或不升不降）、**6 条零生效**、**1 条方向与书相反但改不动**（改则净负）。这一页贡献表补上了此前完全缺失的「规则有没有在做事」这一维。
 ## 2026-11-15 第六百八十一批（六爻·压档规则书源指针全盘回验：改正 2 条＋新增机械门 [48]）
 **立题**：680 批发现 `liuyao.shi_huitou_sheng_yuepo` 的书源指针落在六十四卦宫表上。本批把 `rules/registry.json` 里**全部 21 条 cap 规则的 `source.locator` 逐条回读底本**（探针把 locator 行原文打出来对看 detail），一次查清同类缺陷的规模。
 **回验结果：21 条中 2 条坏指针，其余 19 条行文与 detail 语义相符。**
