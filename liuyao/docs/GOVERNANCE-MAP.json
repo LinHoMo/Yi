@@ -1,11 +1,11 @@
 {
- "count": 90,
+ "count": 91,
  "by_tier": {
   "tool": 4,
   "ondemand": 25,
   "nightly": 12,
   "build": 15,
-  "blocking": 34
+  "blocking": 35
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -298,6 +298,13 @@
    "guards": "注册表 verified/impl 指针回验＋千金赋统计块/五态词表/registry 列表/逐联书源回指（447/457 批扩）",
    "run_by_check_py": true,
    "doc": "规则注册表的书源指针回验器：`verified: true` 不许是自说自话。"
+  },
+  {
+   "script": "check_rule_sources.py",
+   "tier": "blocking",
+   "guards": "压档规则书源指针门：每条 cap 规则须有 book＋`<文件>:<行号>` 且文件在库、行号在界、该行非空（形式上拦章名/越界/缺文件；语义错指针须人工回读）（[48]；685 批新增）",
+   "run_by_check_py": true,
+   "doc": "压档规则书源指针可解析（六爻）。681 批。"
   },
   {
    "script": "check_source_provenance.py",

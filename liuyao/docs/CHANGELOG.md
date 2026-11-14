@@ -22,7 +22,7 @@
 - 卦表父母戊申金（应位），与 `use_god_branch=申` 逐位相符。
 **落地方式**：写进 `dev_tools/build_yiin_cases.py` 的 `USE_GOD_OVERRIDES`（人工表，每项带书证行号＋逐字句），再由构建器重建案例集——**不手改 JSON**，产物可复现、[46] 同源门仍绿。`git diff` 只动 `YI001` 的两个字段（3 增 2 减）。
 **读数（真提升，但只 1 例，n=1）**：`yiin_holdout` strict **49.4→50.6**、legacy **79.3→79.7**；top-1 18.2%、平均名次 3.4 未动。账台 `liuyao.yiin` 已按实值回挂 50.6 并写归因。
-**账台同批回挂（新门带入的登记欠账）**：`governance 90→91`、`tier一致性 软引用 11→12`（皆因 681 批新增 `check_rule_sources.py` 并挂 `check.py` [48]）。账台 bad 6→3，**六爻侧清零**；剩 2 项（`bazi.golden`、`capability.golden`）属并行的八字会话未提交改动，六爻侧不擅自改他科期望值。
+**账台同批回挂（新门带入的登记欠账）**：`governance 90→91、blk 34→35`（皆因 681 批新增 `check_rule_sources.py` 并挂 `check.py` [48]）；`dev_tools/governance_map.py` 的 CURATED 表同批补登记该脚本，否则地图报 UNCLASSIFIED——656 批记下的正是这条缺口。`tier一致性` 软引用仍 11（新门属 blocking 门、不计软引用；首跑曾误改成 12，实跑后纠正）。账台 bad 6→3，**六爻侧清零**；剩 2 项（`bazi.golden`、`capability.golden`）属并行的八字会话未提交改动，六爻侧不擅自改他科期望值。
 **剩余**：`yiin_holdout` 还有 55 例无 `use_god`，`bushi_quanshu_holdout` 5 例、`yilin_buyi_holdout` 7 例同缺；只能逐案人工回源（禁止机械抽、禁止由引擎反推）。
 ## 2026-11-15 第六百八十四批（六爻·分片分数与「基准缺用神」的对账：低分片的地理成因）
 **立题**：`yiin_holdout` 长期是最低分片（strict 49.4／legacy 79.3，n=56）。本批先解剖它的维度构成，再推广到全库分片做对账。
