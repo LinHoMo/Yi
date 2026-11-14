@@ -109,6 +109,23 @@ class _Ctx:
         cb = self.world_chg_branch
         return bool(cb) and cb in self.empty
 
+    @property
+    def world_changed_mu(self) -> bool:
+        """世爻化墓：世动而变出之支正是世爻五行的墓支（631/632 批）。
+
+        《增刪卜易》忌神化墓即无力（本仓 step4 忌神「化墓 +1.0」同据）；
+        世爻自身（兄弟持世占财）化墓者，书直接判「兄弟化入戌墓，不能克也」（BZ0791 断语），
+        故求财「兄弟持世」凶格遇此应解除，不再压档。
+        """
+        import os as _os632
+        if _os632.environ.get("YI_SHI_HUA_MU", "1") == "0":
+            return False
+        cb = self.world_chg_branch
+        if not self.wb or not cb:
+            return False
+        from yishu_core.symbols import TOMB_MAP  # 五行墓支唯一真值源
+        return TOMB_MAP.get(self.we) == cb
+
     # ── 问语文本嗅探（qcls 枚举覆盖不到的问类，如占寿/出行/开店）──
     @property
     def qtext_has_shou(self) -> bool:
@@ -546,6 +563,8 @@ def _eval_predicate(ctx: _Ctx, key: str, want) -> bool:
         return ctx.de == want
     if key == "month_element_eq":
         return ctx.me == want
+    if key == "world_changed_mu":
+        return ctx.world_changed_mu == bool(want)
     if key == "day_is_world_cai":
         return ctx.day_is_world_cai == bool(want)
     if key == "month_is_world_cai":
