@@ -121,7 +121,7 @@ def step2_identify_use_god(r: dict) -> dict:
     # ---------- 2.3: 确定原神、忌神、仇神 ----------
     # 用神五行（根据用神类别 + 宫五行推导；世爻取实际地支五行）
     use_god_elements = get_elements_for_relation(use_god_category, palace_element)
-    if use_god_category == "世爻" and use_god_positions:
+    if use_god_category in ("世爻", "应爻") and use_god_positions:
         # 世爻五行从实际地支反推
         world_branch = use_god_positions[0].get("earthly_branch", "")
         use_god_element = BRANCH_ELEMENTS.get(world_branch, palace_element)
@@ -625,6 +625,12 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     # 出行/行人占取世爻为用（仅当没有提到具体人时生效；出行章"世為出行人"见层引文表）
     if any(k in combined for k in ("出行", "行人")):
         return _layer("出行行人→世爻", "世爻", "出行")
+    # 633 批：交疏之人占以应爻为用——《卜筮正宗》源L2888 逐字
+    # 「凡卜至交朋友，以兄弟用，今卜交疏之人当以应爻为用」。置于 category 精确匹配之前：
+    # 该案 category 落「行人/归期」会被词典的六亲键截走，取不到应爻。
+    if _ying_on() and any(k in combined for k in ("交疏", "泛交", "疏遠之人", "疏远之人")):
+        return _layer("交疏之人→应爻", "应爻")
+
     # 功名占取官鬼为用（原书驳"子动反为用"仍看官爻，引文见层引文表；优先级高于考试/学业→父母）
     if "功名" in combined:
         return _layer("功名→官鬼", "官鬼", "功名")
@@ -681,6 +687,8 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
                         "归", "见", "贵", "日", "月", "时"}
 
     for keyword, relation in _QUESTION_USE_GOD_MAP.items():
+        if relation == "应爻" and not _ying_on():
+            continue  # 633 批开关：应爻类别关闭时该键不参与（否则取到无位置类别）
         if keyword in combined:
             matched_pairs.append((keyword, relation))
             # 关键词越长越具体，得分越高
@@ -736,6 +744,13 @@ def _determine_use_god_category(question_category: str, question_text: str) -> s
     return _decide_use_god(question_category, question_text)[0]
 
 
+
+def _ying_on() -> bool:
+    """633 批开关：YI_YING_YAO=0 时关闭「应爻」用神类别（回落到六亲取用）。"""
+    import os as _os633
+    return _os633.environ.get("YI_YING_YAO", "1") != "0"
+
+
 def _find_use_god_positions(
     yao_lines: list[dict],
     use_god_category: str,
@@ -760,6 +775,26 @@ def _find_use_god_positions(
                     "is_empty": yao.get("earthly_branch", "") in empty,
                     "is_month_break": False,
                     "reason": "世爻为用",
+                }]
+        return []
+
+    if use_god_category == "应爻" and _ying_on():
+        # 633 批：应爻为用（镜像世爻）——《卜筮正宗》世应论用神第二「世为自己，应作他人」；
+        # 书案 BZ0632 逐字「今卜交疏之人当以应爻为用」。仅有明确「以应爻为用」的问法落到此处。
+        from yishu_core.najia import response_position as _resp_pos
+        wpos = next((y.get("position") for y in yao_lines if y.get("is_world")), None)
+        rpos = _resp_pos(wpos) if wpos else None
+        for yao in yao_lines:
+            if yao.get("position") == rpos:
+                return [{
+                    "position": yao.get("position"),
+                    "name": _pos_to_name(yao.get("position", 0)),
+                    "earthly_branch": yao.get("earthly_branch", ""),
+                    "element": _branch_element(yao.get("earthly_branch", "")),
+                    "is_moving": yao.get("is_moving", False),
+                    "is_empty": yao.get("earthly_branch", "") in empty,
+                    "is_month_break": False,
+                    "reason": "应爻为用",
                 }]
         return []
 

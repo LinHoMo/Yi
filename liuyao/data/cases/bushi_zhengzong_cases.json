@@ -1664,7 +1664,7 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
+        "use_god": "应爻",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "辰日",
@@ -1690,8 +1690,8 @@
         "question_source": "占事行",
         "yingqi_source": "generic_verify_backref",
         "generic_marker": "果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「凡卜至交朋友…当以应爻为用」句",
+        "use_god_quote": "凡卜至交朋友，以兄弟用，今卜交疏之人当以应爻为用",
         "verdict_source": "断语结果句",
         "verdict_quote": "必待甲辰日到",
         "verdict_reason": null
