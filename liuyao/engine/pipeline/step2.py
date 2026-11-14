@@ -260,6 +260,9 @@ def step2_identify_use_god(r: dict) -> dict:
             return KE_CYCLE.get(ce) == be or JUE_MAP.get(be) == cb
 
         # 0 明动有力（动而不空且非自伤回头克/化绝，事之主）
+        # 635 批：化出用神同为「动象之主」（书 L1006 变出卯财即以之为用神），排 0 档
+        if pos_info.get("huachu"):
+            return 0
         if pos_info.get("is_moving") and not pos_info.get("is_empty"):
             if _self_hurt(p, brk):
                 # 动而自伤：劣于「静而完整」（数值更大=优先级更低）
@@ -813,6 +816,48 @@ def _find_use_god_positions(
                 "is_month_break": yao.get("is_month_break", False),
                 "is_at_month": branch == month_branch,
                 "reason": "",
+            })
+
+    # 635 批：变爻见用神——《卜筮正宗》源L1005「如卦中变爻见有用神及卦身者，已有用神不必再查伏」、
+    # 源L1006「此论变出卯财时便以卯木妻财为用神」。动爻变出之六亲若是用神类别，该变出之支即为一候选
+    # （书案 BZ0942「世化申金父母用神生世」，取申而不取本卦静爻父母酉）。
+    import os as _os635
+    _wpos635 = next((y.get("position") for y in yao_lines if y.get("is_world")), None)
+    # 前提：本卦用神不多现（候选 ≤1）。HO011 书断「父母丑未两现，取临月/得势者」，
+    # 并未把世化出的戌也算一个用神——化出用神只在「本卦仅一见」时才补进来。
+    _base_cnt635 = len(positions)
+    if _os635.environ.get("YI_HUA_CHU_YONGSHEN", "1") != "0":
+        for yao in yao_lines:
+            if not yao.get("is_moving"):
+                continue
+            # 收窄（635 批 A/B）：只认「世爻化出用神」——书句本身是「世化申金父母用神生世」；
+            # 放开到任何动爻的变出用神，全库 2 升 8 降（ZS008/HO001/HO008/HO011/BZ0491/WS003/WS040/ZD194），净负。
+            if _base_cnt635 > 1:
+                continue
+            if yao.get("position") != _wpos635:
+                continue
+            if yao.get("changed_six_relation") != use_god_category:
+                continue
+            cb = yao.get("changed_branch") or yao.get("changed_earthly_branch") or ""
+            if not cb:
+                continue
+            # 再收窄：还须「变出之支生世」（书句「世化申金父母用神生世」＝回头生）。
+            # 只到「世化用神」仍 2 升 2 降且 HO011／WS040 方向翻转，判负。
+            _wb = next((y.get("earthly_branch") for y in yao_lines if y.get("is_world")), "")
+            from yishu_core.symbols import SHENG_CYCLE as _SC635
+            if _SC635.get(BRANCH_ELEMENTS.get(cb)) != BRANCH_ELEMENTS.get(_wb):
+                continue
+            positions.append({
+                "position": yao.get("position"),
+                "name": _pos_to_name(yao.get("position", 0)),
+                "earthly_branch": cb,
+                "element": _branch_element(cb),
+                "is_moving": False,
+                "is_empty": cb in empty,
+                "is_month_break": False,
+                "is_at_month": cb == month_branch,
+                "reason": "化出用神",
+                "huachu": True,
             })
 
     # 用神筛选（《卜筮正宗》）：不做任何预过滤，全部候选交排序层统一决策。
