@@ -917,6 +917,35 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _zs = _chong(_ks)
         if _zs:
             _rank(ranked, _zs, YINGQI_TXT["use_god_restrained_zhi_sha_day"]["text"].format(ks=_ks))
+    # ⑥ 用神月破无根＋元神动生＋忌神动克 → 冲去「接续之源」之支（第 672 批补）。
+    #    书据：《增删卜易》源L561 逐字「幸得酉金元神亦动，忌神未土反生元神之酉金，金生亥水，接续相生，化凶而为吉。其如亥水月冲日克，值月破而被克，虽有生扶生之不起」。
+    #    同段断语「果卒于癸卯日，应卯日者冲去元神之日也」给出应期结论——用神既破，
+    #    元神是唯一接续，冲去该元神之日接续断裂，故为**凶应之期**（ZD195 实案：用神亥水
+    #    值巳月月破被未土克，酉金动而生之，书答卯日）。
+    #    准入门三道（缺一不触发，防止与①—⑤ 制杀轨重复或误伤）：
+    #    ① 用神月破（月支冲用神支）——书所谓「虽有生扶生之不起」的无根形；
+    #    ② 卦中有动爻生用神（元神动）——「接续相生」的枢纽；
+    #    ③ 卦中有动爻克用神（忌神动）——受制之由。
+    _ys_shen: list[str] = []
+    _ug_break = bool(use_god_branch) and _chong(use_god_branch) == month_branch
+    if _ug_break and use_god_branch and not ug_moving:
+        _has_ke = any(
+            isinstance(_y, dict) and _y.get("is_moving")
+            and (_y.get("earthly_branch") or "") != use_god_branch
+            and KE_CYCLE.get(BRANCH_ELEMENTS.get(_y.get("earthly_branch") or "", "")) == use_god_element
+            for _y in yao_lines)
+        if _has_ke:
+            for _y in yao_lines:
+                if not isinstance(_y, dict) or not _y.get("is_moving"):
+                    continue
+                _b0 = _y.get("earthly_branch") or ""
+                if (_b0 and _b0 != use_god_branch
+                        and SHENG_CYCLE.get(BRANCH_ELEMENTS.get(_b0, "")) == use_god_element):
+                    _ys_shen.append(_b0)
+    for _ys in dict.fromkeys(_ys_shen):
+        _zsy = _chong(_ys)
+        if _zsy:
+            _rank(ranked, _zsy, "用神月破无根，待冲去接续之源（元神）之日")
     # 用神不空时，本气值日优先于其他空亡出空
     if use_god_branch and not is_empty:
         if ug_moving:
