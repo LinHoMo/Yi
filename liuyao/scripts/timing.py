@@ -943,6 +943,15 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _rank(ranked, use_god_branch, "以用神为主")
     if strength_level in ("休囚", "囚", "死", "偏弱", "衰") or speed == "应迟":
         _rank(ranked, PEAK_BRANCH.get(use_god_element or "", ""), YINGQI_TXT["use_weak_wait_prosper"]["text"])
+        # 「生旺之日」是五行旺支的整组（水亥子／木寅卯／火巳午／金申酉／土辰戌丑未），
+        # 旧实现每种五行只排一支（水只亥、火只巳），与书证不合：
+        # 《卜筮全书》源L4079「欲问钱财何日得?应在身财生旺日」，同书源L1606（断易天机）
+        # 「以财爻生旺日到，乱动以父母生旺日到」——「生旺日」不限定一支。
+        if _ks_os.environ.get("YI_YONGSHEN_WANGRI", "1") != "0":
+            for _pb in {"木": "卯寅", "火": "午巳", "土": "戌丑未", "金": "酉申",
+                        "水": "子亥"}.get(use_god_element or "", ""):
+                if _pb != PEAK_BRANCH.get(use_god_element or "", ""):
+                    _rank(ranked, _pb, YINGQI_TXT["use_weak_wait_prosper"]["text"])
         # 同五行的其余当旺之支（土四支、水亥子、木寅卯、火巳午、金申酉）
         # 书证：《卜筮全书》源L4079「应在身财生旺日」、《断易天机》源L1606「以财爻生旺日到」
         # ——「生旺日」是五行旺支的**整组**，旧实现每种五行只取一支（水只得亥、火只得巳）。
