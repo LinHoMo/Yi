@@ -306,7 +306,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -319,7 +319,8 @@
         "day_line": 1339,
         "table_line": 1342,
         "quote": "庚寅年庚辰月甲子旬戊辰日，有恐盗抜者，卜得井之节，",
-        "speech_head": "三爻门户鬼动，初爻，化爻，二财助鬼刑世，又初爻化出巳火，子孙刑克，世下伏官，后果"
+        "speech_head": "三爻门户鬼动，初爻，化爻，二财助鬼刑世，又初爻化出巳火，子孙刑克，世下伏官，后果",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：三爻门户鬼动，初爻，化爻，二财助鬼刑世"
       }
     },
     {
@@ -419,7 +420,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -432,7 +433,8 @@
         "day_line": 1504,
         "table_line": 1507,
         "quote": "丙辰年丙子月甲子旬丁卯日，占坟茔，得睽之归妹。",
-        "speech_head": "鬼为亡人，子为后嗣，财为产业，父为棺椁。占坟喜官鬼旺静，今有气而动，非吉也。旁爻"
+        "speech_head": "鬼为亡人，子为后嗣，财为产业，父为棺椁。占坟喜官鬼旺静，今有气而动，非吉也。旁爻",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：鬼为亡人，子为后嗣，财为产业，父为棺椁。占坟喜官鬼旺静"
       }
     },
     {
@@ -643,7 +645,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -656,7 +658,8 @@
         "day_line": 1703,
         "table_line": 1706,
         "quote": "庚寅年戊寅月甲寅旬癸亥日，男占婚，得复之颐。",
-        "speech_head": "六爻酉子动化寅官与亥财合，月日又值财官世应又合，两家俱肯，婚大吉也。但五爻亥财自"
+        "speech_head": "六爻酉子动化寅官与亥财合，月日又值财官世应又合，两家俱肯，婚大吉也。但五爻亥财自",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：六爻酉子动化寅官与亥财合"
       }
     },
     {
@@ -718,7 +721,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -731,7 +734,8 @@
         "day_line": 1890,
         "table_line": 1893,
         "quote": "己丑年癸酉月甲子旬丁酉日，婿占岳翁，在京选官否，得晋之噬嗑。",
-        "speech_head": "此卦父临岁破，巳官旬空，又初爻动化福来伤官，木宫午官伏酉兄之下，火死于酉，且月日"
+        "speech_head": "此卦父临岁破，巳官旬空，又初爻动化福来伤官，木宫午官伏酉兄之下，火死于酉，且月日",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：此卦父临岁破"
       }
     },
     {
@@ -793,7 +797,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -806,7 +810,8 @@
         "day_line": 1910,
         "table_line": 1913,
         "quote": "庚寅年庚辰月甲戌旬戊寅日，占为官安否，得剥之观。",
-        "speech_head": "本宫午官，伏墓戌土下，午为自刑，傍爻子动冲官伤官，必曾冒犯官长，官不蒞事。本宫父"
+        "speech_head": "本宫午官，伏墓戌土下，午为自刑，傍爻子动冲官伤官，必曾冒犯官长，官不蒞事。本宫父",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：本宫午官，伏墓戌土下"
       }
     },
     {
@@ -943,7 +948,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -956,7 +961,8 @@
         "day_line": 1965,
         "table_line": 1968,
         "quote": "庚寅年戊寅月乙卯日，代占求文书，得剥之观。",
-        "speech_head": "傍爻巳官临应，受岁月日生，人多云吉，终是被岁月刑巳，又世上旁爻子动伤官，本宫辰戌"
+        "speech_head": "傍爻巳官临应，受岁月日生，人多云吉，终是被岁月刑巳，又世上旁爻子动伤官，本宫辰戌",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：本宫辰戌文书"
       }
     },
     {
@@ -1478,7 +1484,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -1491,7 +1497,8 @@
         "day_line": 2262,
         "table_line": 2265,
         "quote": "庚寅年己丑月甲午旬癸卯日，占求财，得噬嗑安静。",
-        "speech_head": "此卦辰财旬空，未财月破，喜本宫丑财，正值月建，又伏子水下，伏克飞神为出暴。又土旺"
+        "speech_head": "此卦辰财旬空，未财月破，喜本宫丑财，正值月建，又伏子水下，伏克飞神为出暴。又土旺",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：此卦辰财旬空，未财月破，喜本宫丑财"
       }
     },
     {
@@ -1513,7 +1520,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -1526,7 +1533,8 @@
         "day_line": 2304,
         "table_line": 2307,
         "quote": "庚寅年辛巳月甲辰日，占脱货，得需卦安静。",
-        "speech_head": "申金子孙持世，人皆云吉。岂知四月金空，不能生财。 经云，用爻最怕立时空也。本宫亥"
+        "speech_head": "申金子孙持世，人皆云吉。岂知四月金空，不能生财。 经云，用爻最怕立时空也。本宫亥",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：本宫亥财，伏辰"
       }
     },
     {
@@ -1748,7 +1756,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "戊申日",
@@ -1761,7 +1769,8 @@
         "day_line": 2435,
         "table_line": 2438,
         "quote": "庚寅年癸未月戊戌日，妻占夫病，得革之困。",
-        "speech_head": "土用为神，丑土月破，化入辰墓，兄生子而子克官，人皆云凶。岂知本宫辰土，得寅木动生"
+        "speech_head": "土用为神，丑土月破，化入辰墓，兄生子而子克官，人皆云凶。岂知本宫辰土，得寅木动生",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：后至戊申日，忌神逢绝，官遇长生而愈也"
       }
     },
     {
@@ -1785,7 +1794,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "巳午日",
@@ -1798,7 +1807,8 @@
         "day_line": 2445,
         "table_line": 2448,
         "quote": "庚寅年甲申月乙丑日，夫占妻病，得震之豫。",
-        "speech_head": "世下戌财，正值旬空，日辰丑又刑戌，应爻辰财又自刑，初下子水动，化未土，与世下戌土"
+        "speech_head": "世下戌财，正值旬空，日辰丑又刑戌，应爻辰财又自刑，初下子水动，化未土，与世下戌土",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：逢巳午日，子旺生财，始病退"
       }
     },
     {
@@ -1862,7 +1872,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -1875,7 +1885,8 @@
         "day_line": 2500,
         "table_line": 2503,
         "quote": "己丑年癸酉月甲申旬戊子日，占讼事，得观之艮。",
-        "speech_head": "世应俱值旬空，两家皆宜退悔。但问官有欲耳，盖卯财动生，巳官又犯月破，化爻申兄，又"
+        "speech_head": "世应俱值旬空，两家皆宜退悔。但问官有欲耳，盖卯财动生，巳官又犯月破，化爻申兄，又",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：巳官又犯月破"
       }
     },
     {
@@ -1973,7 +1984,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -1986,7 +1997,8 @@
         "day_line": 2530,
         "table_line": 2533,
         "quote": "庚寅年辛巳月甲申旬壬辰日，占讼，得需卦安静。",
-        "speech_head": "本宫卯官，克世下丑土，卯官伏辰兄下，辰土兄弟自刑，日辰并起，此决争婚夺财之事。盖"
+        "speech_head": "本宫卯官，克世下丑土，卯官伏辰兄下，辰土兄弟自刑，日辰并起，此决争婚夺财之事。盖",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：本宫卯官，克世下丑土"
       }
     },
     {
@@ -2048,7 +2060,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -2061,7 +2073,8 @@
         "day_line": 2550,
         "table_line": 2553,
         "quote": "庚寅年戊子月甲子旬丁卯日，占讼，得睽之归妹。",
-        "speech_head": "六爻寅官动，十一月水旺木相，卯日占，木又旺，况寅官与卯日，共克世下戌土，为三合六"
+        "speech_head": "六爻寅官动，十一月水旺木相，卯日占，木又旺，况寅官与卯日，共克世下戌土，为三合六",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：六爻寅官动"
       }
     },
     {
@@ -2085,7 +2098,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
@@ -2098,7 +2111,8 @@
         "day_line": 2591,
         "table_line": 2594,
         "quote": "庚寅年壬午月甲戌旬辛巳日，占婢，走失，得无妄之履。",
-        "speech_head": "财伏世下，飞神生之，终必得见。二爻木兄独发，化出兄爻，且临玄武，必从后门出。有东"
+        "speech_head": "财伏世下，飞神生之，终必得见。二爻木兄独发，化出兄爻，且临玄武，必从后门出。有东",
+        "use_god_source": "《易隐》本案原文（detail 逐字）：财伏世下，飞神生之"
       }
     },
     {
