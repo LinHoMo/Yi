@@ -45,6 +45,13 @@ dz 本案例形态（逐字示例，L1037-1046）：
 吉凶一律记 null（`N/A 不进分母`）：本书断语是散文（「决难免死」「理宜多寿」
 「后果然」），把散文映射成吉/凶标签属解读，越 SKILL.md 铁律一。本集定位是
 **应期语料通道**，与 `zengshan_dz_holdout` 同一定位。
+
+**取用（use_god）只能人工判定，不能机械抽**（第六八五批实测两种机械法的错率）：
+①「最近前方章节纲领句」——距离 6–202 行不等，题类常与纲领不符（占求官→父母、
+占坟茔→子孙、占六畜→官鬼，均错）；②「断语里唯一出现的六亲关键词」——21 例可
+唯一命中，但其中占坟茔→官鬼、占为官安否→父母、子占父病→世爻仍是错的（断语里的
+六亲常是忌神/旁爻）。故本集只对**逐案读断语并经卦表定位**确认者填 `use_god`，
+登记在 `USE_GOD_OVERRIDES`（每项带书证行号与逐字句），未确认者保持空。
 """
 from __future__ import annotations
 
@@ -76,6 +83,15 @@ SRC = DISC / "data" / "sources" / "yiin_dz.dz.txt"
 OUT = DISC / "data" / "cases" / "yiin_cases.json"
 SPLITS = DISC / "data" / "cases" / "case_splits.json"
 REPORT = DISC / "docs" / "YIIN-CASE-AUDIT.md"
+
+# 人工取用覆盖：id → (六亲, 支)。每项都必须有底本行号＋逐字句支撑，
+# 且六亲/支须与卦表逐位相符（读断语定用，**不得由引擎输出反推**）。
+USE_GOD_OVERRIDES: dict[str, tuple[str, str]] = {
+    # YI001「子占父寿」·节（六合）静卦
+    # 书证 L1014 逐字「以父母爻为寿算。凡世爻，用爻，父母爻，旺静而无刑害克破者，必高遐龄」；
+    # 断语（同案）「此年正值甲戌旬，父临岁旬空内」直指父母爻 → 卦中父母戊申金（应位）→ 父母·申
+    "YI001": ("父母", "申"),
+}
 
 STEMS = "甲乙丙丁戊己庚辛壬癸"
 BRANCHES = "子丑寅卯辰巳午未申酉戌亥"
@@ -634,6 +650,10 @@ def main() -> int:
                 "speech_head": p["speech"][:40],
             },
         })
+        _ov = USE_GOD_OVERRIDES.get(cases[-1]["id"])
+        if _ov:
+            cases[-1]["expected"]["use_god"] = _ov[0]
+            cases[-1]["expected"]["use_god_branch"] = _ov[1]
 
     n_yq = sum(1 for c in cases if c["expected"]["yingqi"])
     print(f"\n入库 {len(cases)} 例；带应期 {n_yq} 例（{100.0*n_yq/max(1,len(cases)):.0f}%）")

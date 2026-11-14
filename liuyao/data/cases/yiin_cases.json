@@ -36,13 +36,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "癸卯日",
         "yingqi_branches": [
           "卯"
         ],
         "yingqi_claim": "",
-        "detail": "此卦用爻正旺，更得辰年丑日来生，理宜多寿，直至戊寅年，甲子月，癸卯日故"
+        "detail": "此卦用爻正旺，更得辰年丑日来生，理宜多寿，直至戊寅年，甲子月，癸卯日故",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",

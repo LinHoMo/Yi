@@ -144,11 +144,13 @@ def checks():
                 grab(s, r"strict top-1 命中 ([0-9.]+)%"),
                 grab(s, r"平均排在第 ([0-9.]+) 位"),
                 grab(s, r"应期信息量体检（n=([0-9]+)"))
-    add("liuyao.yiin(49.4/18.2/3.4, n=11)",
+    add("liuyao.yiin(50.6/18.2/3.4, n=11)",
         "326批首建→423批补「果在日期后」式：YI029/031/034/044 由 claim 改实录，"
         "应期分母 7→11；43.9/28.6/2.25→44.6/18.2/2.43（新旧不可比）；**673 批 48.9/18.2/2.89→49.4/18.2/3.4**"
-        "（应期日槽 6→8 后 YI003 由 0/11 改中，三指标同时变；新旧不可比）",
-        c_yiin, ("49.4", "18.2", "3.4", "11"))
+        "（应期日槽 6→8 后 YI003 由 0/11 改中，三指标同时变；新旧不可比）；"
+        "**685 批 49.4→50.6**（YI001「子占父寿」按底本 L1014「以父母爻为寿算」＋同案断语「父临岁旬空」"
+        "回源补 use_god=父母·申，两维由 legacy 恒失分转为命中；补 1 例，其余 55 例仍缺，见 CHANGELOG）",
+        c_yiin, ("50.6", "18.2", "3.4", "11"))
 
     def c_window2(t):
         s = sh(["dev_tools/window_report.py"])
@@ -303,8 +305,11 @@ def checks():
         "；**548 批：六爻 80→82** 是新增 `build_yilin_buyi_cases.py`／`build_bushi_quanshu_cases.py`"
         "（§四 入册授权把《易林補遺》候选池 7 案、《卜筮全书》候选池 8 案中 5 案转建为评分集"
         " yilin_buyi_holdout／bushi_quanshu_holdout；两器同批入治理表 CURATED，带 --selftest＋--check、"
-        "接进 check.py [46] 同步门，属正当 +2，期望由 80 回挂 82（blk 不变）",
-        lambda t: _gov_counts(), ("90", "59", "34", "30"))
+        "接进 check.py [46] 同步门，属正当 +2，期望由 80 回挂 82（blk 不变）"
+        "；**685 批：六爻 90→91** 是新增 `check_rule_sources.py`（门 [48]：压档规则 `source.locator` 须可解析"
+        "且文件在库、行号在界、该行非空；--selftest 三类形式坏指针 3/3 判红）——同批入治理表 CURATED、"
+        "接进 `check.py` [48]，属正当 +1",
+        lambda t: _gov_counts(), ("91", "59", "34", "30"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -618,8 +623,8 @@ def checks():
         sv = [len(ml["tier_link_violations"]["referenced_not_blocking"]),
               len(mb["tier_link_violations"]["referenced_not_blocking"])]
         return tuple(map(str, hv + sv))
-    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）",
-        c_tier_consistency, ("0", "0", "11", "4"))
+    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 由 check.py [48] 调用**（六爻软引用 11→12，同一批治理表 90→91）",
+        c_tier_consistency, ("0", "0", "12", "4"))
 
     # --- 八字侧 ---
     def c_bazi_holdout(t):
