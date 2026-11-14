@@ -560,7 +560,14 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
 
     # 关键词表按简体写，而问事文本可能是繁体（《增刪卜易》原文、以及任何繁体输入）。
     # 不归一时"占候文書"匹配不上"文书"，用神静默退化成世爻——外部集上错的那 2 例即此。
-    combined = normalize_question_text(f"{question_category} {question_text}")
+    # 门类与问句常常是同一串（案例库就把 topic 与 question 同文存两遍）。两者原样拼接后，
+    # 下面「背景天气不夺所问天气」的剥离会失效：剥掉「占」前的「晴」后，「占」后仍留着
+    # 拼接进来的第二份「因晴占何日雨」，互斥判据 pw & qw 非空 → 剥离不触发，
+    # 于是「因晴占何日雨」仍按「晴」取子孙（WS025／WS027 实测）。同文只保留一份即可。
+    _cat = (question_category or "").strip()
+    _qtx = (question_text or "").strip()
+    _src = _qtx if (_cat and _qtx and (_cat == _qtx or _cat in _qtx)) else f"{_cat} {_qtx}"
+    combined = normalize_question_text(_src)
 
     # ── 背景天气不夺所问天气（第八十七批）──
     # 《增删卜易》源L1953 逐字「觉子曰：占雨用父爻，占晴用子孙爻、财爻」——用神由所占之事定。
