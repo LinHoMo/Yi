@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "c5fb78aaa8d46ae8",
+  "digest": "dbc6191211ac0bb2",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "96c7f5d168ca6140",
-      "to": "3d05c5987cdc2f7a",
-      "date": "2026-11-13",
-      "reason": "577 批：土行化绝亥→巳（书证《卜筮正宗》源L3200 化亥为临官）；step2 补 is_at_day 标记（原键恒缺，日辰格失效）"
-    },
     {
       "from": "3d05c5987cdc2f7a",
       "to": "9ec721f968c0bd9f",
@@ -125,6 +119,12 @@
       "to": "c5fb78aaa8d46ae8",
       "date": "2026-11-14",
       "reason": "644批：补三墓之动墓（他爻动出本爻墓支），忌神+1.0/原神-0.3；案例集297例零变化，金标准1行（需 占夫外出 patterns）"
+    },
+    {
+      "from": "c5fb78aaa8d46ae8",
+      "to": "dbc6191211ac0bb2",
+      "date": "2026-11-14",
+      "reason": "647批：用神旬空时补入同五行生旺之支（出空后旺日），BQS004/BZ0411 应期归位"
     }
   ],
   "narrate_drift_log": [

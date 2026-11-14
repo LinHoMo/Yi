@@ -768,6 +768,21 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
             if _i is not None and _i > 1:
                 # 值空支（填实）之后、泛化候选（原神旺日/比和日等）之前
                 ranked.insert(1, ranked.pop(_i))
+        # 用神旬空 → 出空之后的同五行「生旺之支」先于解障碍类（制杀/冲去/化出值日）候选：
+        # 空亡是最大障碍，解除后即待本气旺。书证：《卜筮全书》源L4079「应在身财生旺日」、
+        # 《断易天机》源L1606「以财爻生旺日到」；真例 BQS004 占子病，用神子孙亥水旬空，
+        # 书断源L「果至丙子日」——子为水之旺支，亥空出旬后即逢子。
+        if _ks_os.environ.get("YI_YONGSHEN_WANGRI", "1") != "0":
+            for _pb in {"木": "寅卯", "火": "巳午", "土": "辰戌丑未", "金": "申酉",
+                        "水": "亥子"}.get(use_god_element or "", ""):
+                if _pb == use_god_branch or _pb in _empty_list:
+                    continue
+                _tok2 = f"{_pb}日"
+                if all(_tok2 != t for t, _ in ranked):
+                    _rank(ranked, _pb, "用神旬空，出空后生旺之日")
+                    _j = next(i for i, (t, _) in enumerate(ranked) if t == _tok2)
+                    if _j > 2:
+                        ranked.insert(2, ranked.pop(_j))
     if is_month_break:
         _rank(ranked, use_god_branch, YINGQI_TXT["month_break_fill"]["text"])
         _rank(ranked, _he(use_god_branch), YINGQI_TXT["month_break_he"]["text"])
@@ -928,6 +943,13 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _rank(ranked, use_god_branch, "以用神为主")
     if strength_level in ("休囚", "囚", "死", "偏弱", "衰") or speed == "应迟":
         _rank(ranked, PEAK_BRANCH.get(use_god_element or "", ""), YINGQI_TXT["use_weak_wait_prosper"]["text"])
+        # 同五行的其余当旺之支（土四支、水亥子、木寅卯、火巳午、金申酉）
+        # 书证：《卜筮全书》源L4079「应在身财生旺日」、《断易天机》源L1606「以财爻生旺日到」
+        # ——「生旺日」是五行旺支的**整组**，旧实现每种五行只取一支（水只得亥、火只得巳）。
+        if _ks_os.environ.get("YI_YONGSHEN_WANGRI", "1") != "0":
+            for _pb in {"木": "卯寅", "火": "午巳", "土": "戌丑未", "金": "酉申",
+                        "水": "子亥"}.get(use_god_element or "", ""):
+                _rank(ranked, _pb, YINGQI_TXT["use_weak_wait_prosper"]["text"])
     # 独发之爻值日：《增删卜易·应期总注》源L958「动而逢合逢值：如主事爻临子水发动，
     # 后遇丑日子日而应之」＋《易冒》独发章源L438「然后以独发独静之爻定其时，则每有验」、
     # 源L439「独发独静可以定时日」。只在**仅一爻动**（独发，主事爻可机械判定）且该爻

@@ -1,13 +1,16 @@
 {
- "count": 89,
+ "count": 90,
  "by_tier": {
   "tool": 4,
+  "UNCLASSIFIED": 1,
   "ondemand": 24,
   "nightly": 12,
   "build": 15,
   "blocking": 34
  },
- "unclassified": [],
+ "unclassified": [
+  "ab_golden.py"
+ ],
  "curated_but_missing": [],
  "tier_link_violations": {
   "blocking_not_referenced": [],
@@ -32,6 +35,13 @@
    "guards": "包标记",
    "run_by_check_py": false,
    "doc": "六爻科工具包。\"\"\""
+  },
+  {
+   "script": "ab_golden.py",
+   "tier": "UNCLASSIFIED",
+   "guards": "",
+   "run_by_check_py": false,
+   "doc": "金标准 A/B 探针：按 `dev_tools/golden.py` 同一口径导出 288 个合成盘逐行指纹，供开关前后比对。"
   },
   {
    "script": "ablation.py",

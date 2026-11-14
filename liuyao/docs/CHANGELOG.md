@@ -23,7 +23,7 @@
 2. 改 `scripts/timing.py` 的 `_collect_key_branches`：`use_god_element` 取自 `_step2_data.selected_use_god` → 该键在 `r` 上不存在（取出空串），改用调用方传入的 step3 `use_god_element`。
 3. 确认元素已取到（水），但 `_rank()` 误用——`key_branches` 存的是「亥日」这类字符串，`_rank` 按元组解包后追加 `(token, rule)`，类型不符；改回 `_push()` 后，`子日` 进了候选池，**仍不进最终五个重点应期**：截断发生在 `_rank_candidates` / `_assemble_timing` 的规则序，不是候选池缺支。
 **判定**：三次尝试后案例集与七片读数**全部零变化**（`bushi_quanshu_holdout` 仍 20.0、yiin 仍 48.7），无法证明改进；代码已回退（`git status` 干净）。按「负结果必须入册」记入 `references/liuyao_closed_levers.md`。
-**方法层结论（本批真收获）**：应期这一层有**两个实现并存**——`_step5_timing.calculate_yingqi`（出 `yingqi_dates`）与 `scripts/timing.py`（出用户可见文本与 `yingqi_branches`）。改应期必须改后者，且最终五槽由规则序截断，单纯往候选池加支不够。
+**方法层结论（本批真收获，647 批已部分更正）**：应期这一层有**两个实现并存**——`_step5_timing.calculate_yingqi`（出 `yingqi_dates`）与 `scripts/timing.py`（出用户可见文本与 `yingqi_branches`）。改应期必须改后者，且最终五槽由规则序截断，单纯往候选池加支不够。——**647 批更正**：截断并非不可解，只要给出书证把该支的次序提到 5 以内即可（见 647 条）。
 **探针盲区（第三处）**：`%TEMP%\yi_dump_590.py` 的注释写着「跳过无卦名例」——`卜筮全书` 那 5 例正属此类，**从未进入全库 A/B 的覆盖面**。另两处已知盲区是金标准 288 合成盘（641 批已补 `dev_tools/ab_golden.py`）。下次改评分/应期，须同时对「案例集 dump ＋ 金标准扫盘 ＋ 这 5 例单例」三处取样。
 ## 2026-11-14 第六百四十四批（六爻·补三墓之「动墓」：三元齐备）
 **来源**：《增删卜易》源L952 逐字「三墓即用爻入日墓、入动墓、动而化墓，非古法之世墓、身墓、命墓」——643 批只落了日墓，**动墓**（卦中他爻发动、其支正是本爻五行的墓支）仍缺。`_analyze_effect_on_use_god` 原本只拿得到本爻与日辰，拿不到全卦动爻支表，这是 643 批留下未做的原因。
