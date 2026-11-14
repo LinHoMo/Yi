@@ -97,6 +97,8 @@
 | 把 `apply_caps` 第二遍抬档收严到「只允许真救应格（六冲变合）」 | 判负（2 升 3 降，净 −1） | 683 批：抬档实测 12 例、有基准 7 例中 5 对 2 错。收严后升 BZ0462／BZ0531、降 ZD194／ZD015／ZD160——说明 `shi_hua_ke_wang`、`yongshen_ke_yougen_chongjie`、`yongshen_guan_sheng_world_chain` 这些「格局本应吉」的规则当抬档器用，在若干案上确实救回了吉判；收严会连它们一起丢掉 |
 | 7 条 `verdict_overrides` 全部发挥作用 | 做不到（5 条零生效） | 683 批留一法：`travel_scattered`／`partner_scattered`／`xing_he_conflict`／「合处逢冲·大凶→凶」／`price_down` 删除后全库升降 0 —— 条件要的问法（行人／出行／合伙／价／贵贱）或格局在正式案例集无对应案例，属覆盖缺口 |
 
+| 靠改引擎把 `yiin_holdout`（49.4）／`bushi_quanshu`（30.9）／`yilin_buyi`（18.2）抬起来 | 做不到（不是引擎错） | 684 批对账：三个最低分片的 `expected.use_god` 空缺率都是 **100%**（56/56、5/5、7/7），而 0% 空缺的 tune 97.9／holdout 93.4／zengshan_dz 86.7。缺基准时 legacy 口径对 `use_god_category`／`use_god_branch` 恒判失分（strict 记 N/A），故分数低主要来自数据缺口。**前置是逐例回源补取用**（56+5+7 例，禁止由引擎输出反推） |
+
 ## 仍然开着的面（需先补前置，不是改规则能拿到的）
 
 1. **用神类别维的判别法**：功名类「问名（官鬼）vs 问文（父母）」书未给判别法（614）；卜筮正宗的 use_god N/A 占多数（608）。

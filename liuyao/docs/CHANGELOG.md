@@ -9,6 +9,25 @@
 > 过程叙述、分点论证与收口实跑明细一律交 git 历史／对应提交，不在主文件留存。
 > 窗口与单批长度由 `devkit/root/check_docs_index.py` 现场判，**不在本文钉数**。
 
+## 2026-11-15 第六百八十四批（六爻·分片分数与「基准缺用神」的对账：低分片的地理成因）
+**立题**：`yiin_holdout` 长期是最低分片（strict 49.4／legacy 79.3，n=56）。本批先解剖它的维度构成，再推广到全库分片做对账。
+**发现一（yiin 片的 0/56 不是引擎全错）**：`eval/evaluate.py` 输出里 `use_god_category 0/56`、`use_god_branch 0/56`，而其余 10 维全 100%。查 `YI001`：`expected.use_god=''`、`use_god_branch=None`——**基准根本没记用神**。评分器对此有两种口径（L195–212）：`strict` 记 N/A（不进分母），`legacy` 按旧口径「随六亲」计分，而空基准的 `e_cat` 与引擎值不可能相等 → **legacy 下每例固定失分**。56/56 全空，故 legacy 79.3 vs strict 49.4 的 29.9 分差主要由此而来。
+**发现二（全库分片对账表）**：
+```
+split                        n  use_god空  空率  | 已知分数(legacy/strict)
+tune                        20      0   0.0%  | 97.9
+holdout                     12      0   0.0%  | 93.4
+zengshan_dz_holdout         29      0   0.0%  | 86.7
+bushi_zhengzong_holdout     38      7  18.4%  | 81.2
+wikisource_holdout          50      1   2.0%  | 79.1（维度 wikisource 口径）
+yiin_holdout                56     56 100.0%  | 49.4（最低）
+bushi_quanshu_holdout        5      5 100.0%  | 30.9
+yilin_buyi_holdout           7      7 100.0%  | 18.2
+（100% 空缺的还有 huozhulin_qualitative 5、zengshan_dz_prose_holdout 4；direction 片 19 例只评判向，空缺属正常）
+```
+**结论（口径诚实，按 §六.5 结案）**：**分片分数与「基准缺用神」的空缺率高度负相关**——三个最低分片全部是 100% 缺 `use_god` 的片；而 0% 空缺的 tune／holdout／zengshan_dz 都在 86 分以上。也就是说，这些外部集读数低，**主要是案例抽取只记了验期与断语、没记取用**，不是引擎在这些书上判错。
+**前置（明确、未做）**：要提升 yiin／bushi_quanshu／yilin 三片，必须**回源补 56+5+7 例的 `expected.use_god/use_god_branch`**。本条不得由引擎输出反推（§三.4），只能逐例回读对应底本找书载取用句或按该书体例定用——属人工回源，本批未动一例数据。
+**复现**：`python dev_tools/window_report.py --splits yiin_holdout`（看应期窗）、`python eval/evaluate.py --split yiin_holdout`（看维度与两种口径分差）；空缺率表见本批探针（按 `data/cases/case_splits.json` 逐片统计 `expected.use_god` 空值）。
 ## 2026-11-15 第六百八十三批（六爻·压档命中后的判向准度＋「救应抬档」两版判负）
 **一、7 条 `verdict_overrides` 留一法（同 682 手法）**
 ```
