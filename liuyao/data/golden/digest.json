@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "86e4cce7df3a8ab7",
+  "digest": "c5fb78aaa8d46ae8",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "7f055df08b446f5c",
-      "to": "96c7f5d168ca6140",
-      "date": "2026-11-03",
-      "reason": "D-series rules added direction caps"
-    },
     {
       "from": "96c7f5d168ca6140",
       "to": "3d05c5987cdc2f7a",
@@ -125,6 +119,12 @@
       "to": "86e4cce7df3a8ab7",
       "date": "2026-11-14",
       "reason": "642批：补化破/化散两个变爻态（增删L551/L553），原神/忌神无力档据此判；案例集297例零变化，金标准18行机械漂移（困占候文書、屯占求财、旅占父病等），措辞不变，回归19/19"
+    },
+    {
+      "from": "86e4cce7df3a8ab7",
+      "to": "c5fb78aaa8d46ae8",
+      "date": "2026-11-14",
+      "reason": "644批：补三墓之动墓（他爻动出本爻墓支），忌神+1.0/原神-0.3；案例集297例零变化，金标准1行（需 占夫外出 patterns）"
     }
   ],
   "narrate_drift_log": [

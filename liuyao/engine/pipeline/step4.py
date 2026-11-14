@@ -182,6 +182,7 @@ def step4_analyze_changes(r: dict) -> dict:
             use_god_moving=_ug_moving,
             day_branch=day_branch,
             chou_moving=_chou_moving,
+            active_branches=[yl.get("earthly_branch", "") for yl in moving_lines],
         )
 
         detail = {
@@ -523,6 +524,7 @@ def _analyze_effect_on_use_god(
     use_god_moving: bool = False,
     day_branch: str = "",
     chou_moving: bool = False,
+    active_branches: list | None = None,
 ) -> dict:
     """动爻变化对用神的净效应 → {description, score}（正=有利/负=不利）。"""
     score = 0.0
@@ -639,6 +641,21 @@ def _analyze_effect_on_use_god(
             else:
                 score = -0.5
                 description_parts.append("原神休囚化退（进退神判），生力减弱为凶")
+        elif (__import__("os").environ.get("YI_DONG_MU", "1") != "0" and orig_element
+              and TOMB_MAP.get(orig_element)
+              and any(b and b == TOMB_MAP.get(orig_element) and b != orig_branch
+                      for b in (active_branches or []))):
+            # 644 批：《增删卜易》源L952 逐字「三墓即用爻入日墓、入动墓、动而化墓，非古法之世墓、身墓、命墓」
+            # ——「入动墓」＝卦中他爻发动、其支正是本爻五行的墓支。化墓档与日墓档已有，本档补动墓。
+            score = 1.0
+            description_parts.append("忌神入动墓（他爻动出墓支），受困不能克用")
+        elif (__import__("os").environ.get("YI_DONG_MU", "1") != "0" and orig_element
+              and TOMB_MAP.get(orig_element)
+              and any(b and b == TOMB_MAP.get(orig_element) and b != orig_branch
+                      for b in (active_branches or []))):
+            # 644 批：《增删卜易》源L551 逐字「元神入三墓五也」；三墓含日墓、动墓、化墓。
+            score = -0.3
+            description_parts.append("原神入动墓（他爻动出墓支），生用无力")
         elif (__import__("os").environ.get("YI_RI_MU", "1") != "0"
               and day_branch and orig_branch and TOMB_MAP.get(orig_element) == orig_branch
               and day_branch == orig_branch):
