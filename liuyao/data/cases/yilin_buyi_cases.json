@@ -31,12 +31,13 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "后至乙亥日",
         "yingqi_branches": [
           "亥"
         ],
-        "detail": "后至乙亥日"
+        "detail": "后至乙亥日",
+        "use_god_branch": "未"
       },
       "provenance": {
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
@@ -140,12 +141,13 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "后至丙午日",
         "yingqi_branches": [
           "午"
         ],
-        "detail": "后至丙午日"
+        "detail": "后至丙午日",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
@@ -177,10 +179,11 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
-        "detail": "此鬼太刚死而可验"
+        "detail": "此鬼太刚死而可验",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
@@ -209,10 +212,11 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "",
         "yingqi_branches": [],
-        "detail": "其女死也"
+        "detail": "其女死也",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",

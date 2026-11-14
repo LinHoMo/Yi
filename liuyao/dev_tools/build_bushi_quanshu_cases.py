@@ -203,6 +203,22 @@ def _check_sync() -> int:
     return 1 if fails else 0
 
 
+# 人工判定的取用覆盖表（第六九〇批）——与《易隐》同名表同用途：本册断语多为「果应无事」
+# 式短句，取用只能靠问句＋卦表＋本书体例判定；禁机械抽取、禁由引擎输出反推。
+# 支一律按卦表机械读（六亲唯一爻，或同支重复）。
+USE_GOD_OVERRIDES = {
+    # BQS001「占兄弟病」·同人之无妄（离宫火）：断语「卦中鬼爻动克主象……幸得日辰未土，
+    # 克坏官爻，合起主象」——主象即用神，受官鬼克者为兄弟；卦中兄弟唯一（四爻午火）→ 兄弟·午
+    "BQS001": ("兄弟", "午"),
+    # BQS003「占文书」·小畜（巽宫木）：文书以父母为用（本册「且如占文书，卦有财爻发动，
+    # 是文书坏矣……不使之去伤害父母」）；卦中父母唯一（初爻子水，持世）→ 父母·子
+    "BQS003": ("父母", "子"),
+    # BQS004「占子病」·姤（乾宫金）：占子病以子孙为用（《增刪卜易》「如占子孫，取子孫為用神」）；
+    # 卦中子孙唯一（二爻亥水）→ 子孙·亥
+    "BQS004": ("子孙", "亥"),
+}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="从《卜筮全书》候选池建 bushi_quanshu_holdout")
     ap.add_argument("--dry-run", action="store_true")
@@ -271,6 +287,9 @@ def main() -> int:
                 "speech_head": c["source_quote"][:40],
             },
         }
+        _ov = USE_GOD_OVERRIDES.get(cid)
+        if _ov:
+            rec["expected"]["use_god"], rec["expected"]["use_god_branch"] = _ov
         cases.append(rec)
 
     n_yq = sum(1 for c in cases if c["expected"]["yingqi"])

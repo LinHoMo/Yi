@@ -203,6 +203,22 @@ def _check_sync() -> int:
     return 1 if fails else 0
 
 
+# 人工判定的取用覆盖表（第六九〇批）——本册案例只有卦名与「果应…」式断语，取用按问句主体
+# 六亲＋卦表判定；禁机械抽取、禁由引擎输出反推（YLB006 即为书与引擎不一致的反例）。
+USE_GOD_OVERRIDES = {
+    # YLB001「子占父病」·观（乾宫金）：占父病以父母为用；卦中父母两爻（初爻未、四爻未）同支未
+    # → 父母·未
+    "YLB001": ("父母", "未"),
+    # YLB004「父占子病」·萃（兑宫金）：占子病以子孙为用；卦中子孙唯一（四爻亥水）→ 子孙·亥
+    "YLB004": ("子孙", "亥"),
+    # YLB005「夫占妻病」·师（坎宫水）：占妻病以妻财为用；卦中妻财唯一（三爻午火，持世）→ 妻财·午
+    "YLB005": ("妻财", "午"),
+    # YLB006「父占女久远病」·艮（艮宫土）：女属子孙辈，占女以子孙为用；卦中子孙唯一
+    # （三爻申金，应位）→ 子孙·申
+    "YLB006": ("子孙", "申"),
+}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="从《易林補遺》候选池建 yilin_buyi_holdout")
     ap.add_argument("--dry-run", action="store_true")
@@ -269,6 +285,9 @@ def main() -> int:
                 "speech_head": c["source_quote"][:40],
             },
         }
+        _ov = USE_GOD_OVERRIDES.get(cid)
+        if _ov:
+            rec["expected"]["use_god"], rec["expected"]["use_god_branch"] = _ov
         cases.append(rec)
 
     n_yq = sum(1 for c in cases if c["expected"]["yingqi"])

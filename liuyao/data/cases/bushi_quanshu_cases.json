@@ -31,10 +31,11 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "兄弟",
         "yingqi": "",
         "yingqi_branches": [],
-        "detail": "后果应无事"
+        "detail": "后果应无事",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/bushi_quanshu_dz.dz.txt",
@@ -66,12 +67,13 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "果应在戊子日",
         "yingqi_branches": [
           "子"
         ],
-        "detail": "果应在戊子日"
+        "detail": "果应在戊子日",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/bushi_quanshu_dz.dz.txt",
@@ -102,12 +104,13 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "果至丙子日",
         "yingqi_branches": [
           "子"
         ],
-        "detail": "果至丙子日"
+        "detail": "果至丙子日",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/bushi_quanshu_dz.dz.txt",
