@@ -639,6 +639,13 @@ def _analyze_effect_on_use_god(
             else:
                 score = -0.5
                 description_parts.append("原神休囚化退（进退神判），生力减弱为凶")
+        elif (__import__("os").environ.get("YI_RI_MU", "1") != "0"
+              and day_branch and orig_branch and TOMB_MAP.get(orig_element) == orig_branch
+              and day_branch == orig_branch):
+            # 643 批：《增删卜易》源L551 逐字「元神入三墓五也」→「以上元神无力生用神，
+            # 无用之元神也，虽有如无」——三墓含日墓、动墓、化墓三者，本档只落日墓，动墓待接口。
+            score = -0.3
+            description_parts.append("原神入日墓，受困生用无力")
         elif ct in ("化破", "化散"):
             # 642 批：《增删卜易》源L551 逐字「元神休囚动而化绝、化克、化破、化散六也」
             # →「以上元神无力生用神，无用之元神也，虽有如无」；变爻月破/日散即此档。
@@ -707,6 +714,14 @@ def _analyze_effect_on_use_god(
             # 如斧戟之忌神，诸占大凶」——忌神得仇神同动为最有力量之忌神，故重于单动默认档。
             score = -0.8
             description_parts.append("忌神与仇神同动，如斧戟之忌神，力大克用")
+        elif (__import__("os").environ.get("YI_RI_MU", "1") != "0"
+              and day_branch and orig_branch and TOMB_MAP.get(orig_element) == orig_branch
+              and day_branch == orig_branch):
+            # 643 批：《增删卜易》源L553 逐字「忌神入三墓三也」；同书源L952 逐字「三墓即用爻入日墓、入动墓、动而化墓，非古法之世墓、身墓、命墓」
+            # 「三墓即用爻入日墓、入动墓、动而化墓」——化墓档早已有，日墓/动墓缺。
+            # 本档先落日墓：忌神本支即其五行墓支、且恰值日辰。
+            score = 1.0
+            description_parts.append("忌神入日墓，受困不能克用")
         elif (month_branch and day_branch and orig_element
               and __import__("os").environ.get("YI_JISHEN_RUIQIU_KE", "1") != "0"):
             # 639 批：《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七：忌神休囚不动，
