@@ -676,7 +676,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "子孙",
-        "use_god_branch": "",
+        "use_god_branch": "酉",
         "use_god_position": "",
         "yingqi": "巳年",
         "yingqi_branches": [
@@ -1095,7 +1095,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "官鬼",
-        "use_god_branch": "",
+        "use_god_branch": "午",
         "use_god_position": "",
         "yingqi": "寅日",
         "yingqi_branches": [
@@ -1308,7 +1308,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "子孙",
-        "use_god_branch": "",
+        "use_god_branch": "酉",
         "use_god_position": "",
         "yingqi": "子日",
         "yingqi_branches": [
@@ -1615,7 +1615,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "官鬼",
-        "use_god_branch": "",
+        "use_god_branch": "寅",
         "use_god_position": "",
         "yingqi": "申日",
         "yingqi_branches": [
@@ -1665,7 +1665,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "应爻",
-        "use_god_branch": "",
+        "use_god_branch": "辰",
         "use_god_position": "",
         "yingqi": "辰日",
         "yingqi_branches": [
@@ -1768,7 +1768,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "妻财",
-        "use_god_branch": "",
+        "use_god_branch": "卯",
         "use_god_position": "",
         "yingqi": "子日",
         "yingqi_branches": [
@@ -1874,7 +1874,7 @@
       "expected": {
         "verdict": "凶",
         "use_god": "官鬼",
-        "use_god_branch": "",
+        "use_god_branch": "辰",
         "use_god_position": "",
         "yingqi": "卯月",
         "yingqi_branches": [
@@ -2133,7 +2133,7 @@
       "expected": {
         "verdict": "凶",
         "use_god": "官鬼",
-        "use_god_branch": "",
+        "use_god_branch": "午",
         "use_god_position": "",
         "yingqi": "亥日",
         "yingqi_branches": [
@@ -2185,7 +2185,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "妻财",
-        "use_god_branch": "",
+        "use_god_branch": "寅",
         "use_god_position": "",
         "yingqi": "申日",
         "yingqi_branches": [
@@ -2351,7 +2351,7 @@
       "expected": {
         "verdict": "吉",
         "use_god": "子孙",
-        "use_god_branch": "",
+        "use_god_branch": "未",
         "use_god_position": "",
         "yingqi": "寅日",
         "yingqi_branches": [

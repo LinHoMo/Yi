@@ -147,7 +147,9 @@ CURATED = {
         "check_prose_readings": ("blocking", "prose 吉凶书证门：非空吉凶须本案断语段逐字书证、册↔案例↔分片同源（[41]；422 批新增）"),
         "check_source_provenance": ("blocking", "底本完整性门：sha256/bytes/chars/lines＋扩展统计（ganzhi_pairs/tables/headings）＋元数据（page_count/eol_on_disk/sha256_lf_text）＋已登记双口径行数须与在盘底本逐项相符，台账表（含干支对/标题列）同源（[42]；433 批新增，442–445 批扩）"),
         "check_case_source_hashes": ("blocking", "案例层源哈希门：案例 JSON 的元哈希/每例哈希须与在盘底本一致（[43]；438 批新增）"),
-        "check_rule_sources": ("blocking", "压档规则书源指针门：每条 cap 规则须有 book＋`<文件>:<行号>` 且文件在库、行号在界、该行非空（形式上拦章名/越界/缺文件；语义错指针须人工回读）（[48]；685 批新增）"),
+        "check_use_god_pairs": ("blocking", "取用支须在卦上门（[49]）：带支的案例，其支必须属本卦六爻或本宫"
+                            "首卦同位（伏神）；孤支判红。692 批新增，首跑即抓到 11 例半基准。"),
+    "check_rule_sources": ("blocking", "压档规则书源指针门：每条 cap 规则须有 book＋`<文件>:<行号>` 且文件在库、行号在界、该行非空（形式上拦章名/越界/缺文件；语义错指针须人工回读）（[48]；685 批新增）"),
         # check_docs_index 于 A0-5（331 批）上提到 devkit/root/：不再是六爻 dev_tools 的脚本，
         # 故本表删条目（"表中有序实无"从此不再报它）；门本身仍在 CI 的 root-gates 里跑。
         "check_test_sentinel": ("blocking", "考卷哨兵：只给红绿／阈值单调／开卷记账（[34]；315 批新增）"),

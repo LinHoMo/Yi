@@ -1,11 +1,11 @@
 {
- "count": 91,
+ "count": 92,
  "by_tier": {
   "tool": 4,
   "ondemand": 25,
   "nightly": 12,
   "build": 15,
-  "blocking": 35
+  "blocking": 36
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -333,6 +333,13 @@
    "guards": "考卷哨兵：只给红绿／阈值单调／开卷记账（[34]；315 批新增）",
    "run_by_check_py": true,
    "doc": "考卷哨兵门（B1·第三百一十五批）：只给红绿，不给分数。"
+  },
+  {
+   "script": "check_use_god_pairs.py",
+   "tier": "blocking",
+   "guards": "取用支须在卦上门（[49]）：带支的案例，其支必须属本卦六爻或本宫首卦同位（伏神）；孤支判红。692 批新增，首跑即抓到 11 例半基准。",
+   "run_by_check_py": true,
+   "doc": "案例取用基准配对门（[49]，第六百九十二批）。"
   },
   {
    "script": "check_verdict_coherence.py",

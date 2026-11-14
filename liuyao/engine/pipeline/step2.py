@@ -621,6 +621,14 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     if any(k in combined for k in ("占女", "占媳", "占婿", "占甥", "占侄", "占孙")):
         return _layer("占晚辈→子孙", "子孙")
 
+    # 「X为Y…」句式（第六九二批）：Y 才是所问对象，X 是占者。书证同上条（占谁就以谁的六亲为用）；
+    # 「父为子择媳」里「父」是占者、「子／媳」是晚辈（BZ035 实测引擎取占者父母@巳，而卦中无巳——
+    # 既取错类别也取错支）。同族先例：686 批「X卜Y」、690 批「父占女」。
+    for _k in ("父", "母", "兄", "弟", "妻", "夫"):
+        if any((_k + "为" + _j) in combined
+               for _j in ("子", "女", "媳", "婿", "孙", "侄", "甥")):
+            return _layer("X为晚辈→子孙", "子孙")
+
     # --- 原书明写的取用法则优先（带引文可核；《增刪卜易·用神章》"占父母弟兄取用神者
     #     皆在用神章內詳之"——关系定了用神就定了，不该由现代问法词典猜） ---
     rule = _match_use_god_rule(combined)
