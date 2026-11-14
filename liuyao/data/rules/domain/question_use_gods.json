@@ -1,13 +1,13 @@
 {
   "_meta": {
-    "description": "六爻问题词典（290 条现代问法→六亲，2026-11 开铺面增补后），按事项族分组；每族给 label + 取舍依据（citation＝《增刪卜易》逐字引文与偏移，inference＝诚实标注的无据推断）",
+    "description": "六爻问题词典（294 条现代问法→六亲，2026-11 开铺面增补后），按事项族分组；每族给 label + 取舍依据（citation＝《增刪卜易》逐字引文与偏移，inference＝诚实标注的无据推断）",
     "built_by": "dev_tools/build_question_use_gods.py",
     "source": "data\\sources\\zengshan_buyi.wikitext.txt",
     "order_warning": "entries 顺序＝打分层 tie-break 依赖的插入顺序，禁止重排/增删；改词典必须重跑 tune/holdout/wikisource 三集（SKILL.md）",
     "usage": "chain_tables._QUESTION_USE_GOD_MAP 由本表加载；取用神顺序＝关系法则(use_god_relations) → 覆盖层 → 本词典 → 世爻兜底",
     "layer_citations": "chain_step2 覆盖层（代码消歧层）的展示引文，同为逐字核验",
     "family_count": 74,
-    "key_count": 290,
+    "key_count": 294,
     "batch_notes": [
       "第六二八批补 8 条问法（卖货／售货／补缺／辨复／被论／生子／添丁／女病／儿病并入各原族，追加族尾不改序）：触发面来自《卜筮正宗》那批「断语明写六亲、引擎退世爻」的案例，引文沿用原族既有逐字句，不新造依据。"
     ]
@@ -1138,6 +1138,22 @@
         },
         {
           "k": "添丁",
+          "v": "子孙"
+        },
+        {
+          "k": "子嗣",
+          "v": "子孙"
+        },
+        {
+          "k": "求嗣",
+          "v": "子孙"
+        },
+        {
+          "k": "继嗣",
+          "v": "子孙"
+        },
+        {
+          "k": "續嗣",
           "v": "子孙"
         }
       ],
