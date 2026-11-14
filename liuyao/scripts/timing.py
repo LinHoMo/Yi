@@ -64,6 +64,7 @@
   8 旺空/空逢冲并动→过旬     _rank_candidates 出旬之日支（全局，第 2 位）  已覆盖
   9 散事→用爻死墓绝日        ——                                        缺失
   ＋ 休囚→生旺（《黄金策》源L263「若遇休囚，必生旺而成事」）      use_weak_wait_prosper（PEAK_BRANCH）      已实现
+  ＋ 近病用神旬空→值空支先应（「近病逢空即愈」，658 批）  _rank_candidates 门类=疾病·近病 且 is_empty 时提第 1 位  已实现
   ＋ 速则动而克世/缓则静而生身
     （《黄金策》源L265「速则动而克世，缓则静而生身」）                ——（speed 只按旺衰分档，未按动克世/静生身） 部分
 
@@ -941,6 +942,14 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
             _rank(ranked, e, "空亡之支出空填实")
     if use_god_branch and is_empty:
         _rank(ranked, use_god_branch, "以用神为主")
+        # 近病逢空即愈（《卜筮全书》疾病章／《增删卜易》「近病逢空即愈」口径）：近病是
+        # 短期事，用神旬空者当以「出空填实（值空支）」为首应之日；久病相反（空则危，
+        # 不提前）。此块只在 疾病·近病 且 用神旬空 时生效。
+        if _ks_os.environ.get("YI_JINBING_EMPTY", "1") != "0" and _is_illness_q and not _is_chronic:
+            _tok = f"{use_god_branch}日"
+            _i = next((k for k, (t, _) in enumerate(ranked) if t == _tok), None)
+            if _i is not None and _i > 0:
+                ranked.insert(0, ranked.pop(_i))
     if strength_level in ("休囚", "囚", "死", "偏弱", "衰") or speed == "应迟":
         _rank(ranked, PEAK_BRANCH.get(use_god_element or "", ""), YINGQI_TXT["use_weak_wait_prosper"]["text"])
         # 「生旺之日」是五行旺支的整组（水亥子／木寅卯／火巳午／金申酉／土辰戌丑未），
