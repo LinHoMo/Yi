@@ -57,13 +57,8 @@ CURATED = {
         # 568 批：一次性开卷器，同批入表（511 批「未分类」教训）。--open 只许一次，--verify 挂 CI。
         "open_candidate_pools": ("ondemand", "八字候选池一次性开卷（568 批：主指标＝引擎 strength.strength ↔ 书载强度档；n<30 只报逐例红绿、aggregate 恒 null；开封只此一次、判卷痕迹与 result_sha 双指纹可验；5 类内存负例，真盘零写入）"),
 
-        # 574 批：新器自落库即入表（511 批「未分类」教训）。只读/构建器、不进 check.py、不新增门号。
-        "build_bushi_yingqi_candidates": ("ondemand", "六爻单点应期候选池构建器（574 批：从《易冒》《易林補遺》逐条读出 16 案带单点应期书证的占例；引文程序化切句截取、零手抄；应期支须逐字在引文内）"),
-        "verify_bushi_yingqi_candidates": ("ondemand", "六爻单点应期候选池复验（574 批：与「底本＋人工表」一致、书证要素逐字在引文内、无 expected/verdict、开卷记录与现场重算一致、n<30 无率值；4 类内存负例）"),
-        "open_bushi_yingqi_candidates": ("ondemand", "六爻单点应期池一次性开卷（574 批：机读重建＋顶-1 应期支一致（546 批冻结口径）；开卷结果顶-1 命中 1/16、书载应期支落在引擎候选集内 9/16（归因线索非指标）；n<30 aggregate 恒 null）"),
-
-        # 575 批：新器自落库即入表（511 批「未分类」教训）。只读离线探针、不改引擎、不进 check.py。
-        "yingqi_order_probe": ("ondemand", "应期排序口径离线试验（575 批：七种排序口径×16 案离线对比；最高 4/16、候选覆盖 9/16、n=16 太小不构成结论故不接线；只读不改引擎不动读数；4 类自检）"),
+        # 574／575 批四器（应期候选池三件＋排序探针）属**六爻**器具，原误登在本（八字）字典；
+        # 577 批已按实移入 liuyao 字典并补登，此处不再重复（重复登记会让地图报「表中有序实无」）。
 
         # 569 批：新器自落库即入表（511 批「未分类」教训）。只读/构建器、不进 check.py、不新增门号。
         "build_dts_manual_candidates": ("ondemand", "《滴天髓阐微》人工认定版候选池构建器（569 批：12 条主语不明的旺衰逐条人工认定，档位＋逐字原话＋理由；池内容须与「源池 + 人工表」逐字节一致，片段逐字在构建时即断言）"),
@@ -71,6 +66,10 @@ CURATED = {
 
         # 571 批：新器自落库即入表（511 批「未分类」教训）。只读诊断器、不进引擎输出、不新增门号。
         "book_strength_probe": ("ondemand", "原书档诊断器（571 批：按《滴天髓阐微》根元/印护/忌神克泄/从格重算日主旺衰，只读；实测 12 案命中 5/12 弱于引擎档 7/12，故不接线；5 类自检，真盘零写入）"),
+
+        # 578 批（八字·古籍深度挖掘第四轮）：新器自落库即入表。只读/构建器、不进 check.py、不新增门号。
+        "book_coverage": ("ondemand", "书源引用覆盖度可复算台账（578 批：24 份在盘底本按文件分列指针被引行/精确引/书名引/案例归属，--write 生成台账、--reconcile 逐格对账防快照漂移；5 类内存负例，真盘零写入）"),
+        "check_verdict_text": ("ondemand", "verdicts.json 的 text 字段逐字回验（578 批：465 批 [12] 门只验 quote/full_quote/cond_quote/verse_quote，格局三条 text 在盲区；本器验 locator+所本+底本在册+逐字/异文只差一字，并守 _meta 不复活『原书全文未入库』假事实与『值=书源句逐字』假口径；10 类内存负例）"),
         "check_case_isolation": ("blocking", "铁律二：解读路径不得触案例库"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_pillars": ("blocking", "命例基准自洽（expected 四柱可反算）"),
@@ -210,6 +209,16 @@ CURATED = {
         # 564 批：新器自落库即入表（511 批「未分类」教训）。挂 CI（558 批 root-gates 已下线，
         # 改由 CI 工作流直呼，只读、不进 check.py，不新增门号）。
         "verify_bushi_paiyan_candidates": ("ondemand", "《卜筮全书》占验段候选池同源复验（564 批：8 案引文逐字回底本对应行＋行锚可达＋无 expected／verdict／yingqi 反推＋未开卷（open_result 须 null）＋预注册必备＋ID 零泄漏进分片＋与在册案例按「干支日＋卦名」零同案；12 类内存负例，真盘零写入）"),
+        # 577 批（六爻·古籍深度挖掘第五轮）：新器自落库即入表（511 批「未分类」教训）。
+        # 只读报表／对账器，不进 check.py，不新增门号。
+        "book_coverage_report": ("ondemand", "古籍被引覆盖只读报表（577 批：12 部底本同名双底本合并、_dz 优先；带书名源L＋同行承接＋案例 provenance 行锚；--json 落 data/cache、--selftest 验同行承接/区间展开/未登记书名不计数；真盘零写入）"),
+        "use_god_two_present_audit": ("ondemand", "用神两现六例逐案对账（577 批：书取支/引擎支/一致性/书取之理；实测『世先于应』净负（holdout 90.2→88.7）故不接线；--selftest 验计数口径；真盘零写入）"),
+        # 577 批补登记：574／575 批四器落库时误入 bazi 字典／未入表，地图连续两批报「未分类」。
+        # 按实归位（六爻器具），不改任何实现、不接线。
+        "build_bushi_yingqi_candidates": ("build", "《易冒》系应期候选池构建器（574 批：扫 12 部底本取「两干支日＋卦名＋应期标记」17 行，程序化切句、应期支须逐字在引文内；不写 expected／吉凶方向）"),
+        "verify_bushi_yingqi_candidates": ("ondemand", "应期候选池只读复验（574 批：底本哈希／引文逐字／应期支在引文／无 expected／未开卷／预注册齐备；4 类内存负例，真盘零写入）"),
+        "open_bushi_yingqi_candidates": ("ondemand", "应期候选池一次性开卷（574 批：判卷痕迹＋result_sha 双指纹；n=16<30 aggregate 恒 null；--verify 挂 CI）"),
+        "yingqi_order_probe": ("ondemand", "应期排序口径离线试验（575 批：七种排序口径×16 案对比；最高 4/16、候选覆盖 9/16，n=16 太小不构成结论故不接线；只读不改引擎不动读数；4 类自检）"),
         "governance_map": ("tool", "本器：治理地图生成"),
         "stable_write": ("tool", "观察册幂等写共享模块（203 批：时间戳=内容最后变化，杜绝空转脏文件）"),
         "sweep_selftests": ("nightly", "器具全体检扫描器（213 批：声明面 53 器具逐真跑，注入损坏负例即体检；自身与编排器豁免；242 批增 rc×输出互验与 classify 五态）"),

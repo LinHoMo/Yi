@@ -128,4 +128,5 @@ L2084→ZD214、L2431→ZD222）／非单点 3／不升 3／待回原文 3／新
 | `references/classical_synthesis.md` | 六爻四大经典综合 |
 | `references/source_ledger.md` | 在库书源实测状态（可得性 / 哈希 / 行数） |
 | `references/liuyao_yingqi_rules.md` | **应期取舍判据表**（576 批）：《增删卜易》应期总注章 18 条逐字＋与引擎规则族对照（缺 3 条）＋远近错位机制的否证 |
+| `references/liuyao_use_god_two_present.md` | **用神两现取舍对账**（577 批）：《卜筮正宗》第十七问／《增删卜易》两现章逐字＋六例逐案表＋「世先于应」为何不接线 |
 | `docs/CASE-LIBRARY-AUDIT.md` | 案例库应期抽取审计 |

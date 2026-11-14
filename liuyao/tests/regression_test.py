@@ -368,6 +368,12 @@ REGRESSION_CASES = [
     #   本例注释真正要测的是古典那句"地支相冲"的**爻反吟**。
     #   该动爻地支是否真的相冲本轮**未核验**（未查纳甲表），故只改正变卦名、
     #   不新增 expected_hexagrams 的变卦声明，也不据此改引擎。
+    # 577 批（化绝表订正后）：四爻丑土化亥水——旧 JUE_MAP 把「土」的绝地写作亥，
+    #   于是本例被记了一笔「化绝」负分；而《卜筮正宗》源L3200 明说「辰土发动…
+    #   化亥水乃是临官」，土在亥为临官、绝非绝地（同句「辰土死于卯日」亦与内核
+    #   「土从水」表逐位相符）。订正后「动变净效应」由 -0.50 回到 0.00（中性），
+    #   凶断仍由格局减分与随官入墓支撑（final_score 仍 ≈ -0.70 落 inauspicious）。
+    #   本字段原值 negative 是**旧引擎输出回填**（非书证），故按书证改正，见 §三.4。
     # ------------------------------------------------------------------
     RegressionCase(
         id="reg_11",
@@ -379,9 +385,9 @@ REGRESSION_CASES = [
         classical_verdict="凶",
         expected_direction="inauspicious",
         expected_use_god="妻财",
-        key_reasoning=["反吟卦检测正确", "动变净效应负"],
+        key_reasoning=["反吟卦检测正确", "动变净效应中性（丑土化亥为临官，非化绝）"],
         acceptable_bands=["inauspicious", "mixed-unfav"],
-        expected_net_effect_sign="negative",
+        expected_net_effect_sign="neutral",
         expected_strength_pattern="strong",
         expected_hexagrams=('升',),   # 出处：本例注释「引擎: 升→小畜变卦反吟」的本卦部分
     ),

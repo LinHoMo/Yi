@@ -22,7 +22,10 @@
   "tan_he": "忌神贪合，暂不克用神（减凶）",
   "yue_he_ban": "忌神与月合绊，暂不克用神（减凶）",
   "frag_yuan_shen": "）原神不现（仅伏藏或无援），绝处逢生反断为凶",
-  "ji_he_ban": "忌神合绊，克用受阻"
+  "ji_he_ban": "忌神合绊，克用受阻",
+  "he_chu_feng_chong_pattern": "合处逢冲·近病将愈",
+  "he_chu_feng_chong_desc": "用神{ug}虽为{he}所合，然{clash}冲之——合处逢冲，病气得解，合而逢冲则愈",
+  "he_chu_feng_chong_impact": "近病逢合本主病气难退，合逢冲而解，不作凶论"
  },
  "step3": {
   "jue_chu_feng_sheng": "绝处逢生：用神虽临绝地，原神发动来生，凶中反吉"

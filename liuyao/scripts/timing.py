@@ -536,6 +536,124 @@ def _build_timing_methods(r: dict, step3_data: dict, use_god_branch: str, use_go
 # 职责三：应期择优排序（原 344–491 段）
 # ────────────────────────────────────────────────────────────────
 
+def _is_real_tomb(tomb_branch: str, day_branch: str, yao_lines: list,
+                  changed_pairs: list) -> bool:
+    """用神是否「真入墓」：日墓／动墓／动而化墓（《增删卜易》源L952 三墓定义）。
+
+    月建不作墓：月建是当令之气，书的三墓只列日墓、动墓、化墓三格。故「墓支恰为月建」
+    不算真墓，其「冲墓」自不该压过「逢值」。
+    """
+    if not tomb_branch:
+        return False
+    if tomb_branch == day_branch:
+        return True
+    for y in (yao_lines or []):
+        if isinstance(y, dict) and (y.get("earthly_branch") or "") == tomb_branch \
+                and y.get("is_moving"):
+            return True
+    return any(c == tomb_branch for _b, c in (changed_pairs or []))
+
+
+def _promote_value_first(ranked: list, ug_moving, is_empty, is_month_break,
+                         real_tomb: bool, strength_level: str) -> list:
+    """静旺用神的「用神值日」提到阶梯首位（587 批；书据与边界见下）。
+
+    《增删卜易》源L957 逐字「静而逢值逢冲：如主事爻临子水不动，后逢子日午日而应之，
+    余仿此」——用神**安静而旺相、不空不破**时，书以值与冲并列而**值在前**。旧阶梯
+    把「入墓→冲墓」「动爻」「生扶」排在值之前，BZ0361（用神亥、亥之墓支辰恰为月建）
+    因此把戌日（冲辰）排成主应期，书答却是亥日（逢值）。
+
+    三道门缺一不可：① 用神**真入墓**（日墓／动墓／化墓）时不动——书源L961「入三墓
+    俱喜冲开」仍以冲墓为先；② 用神空、月破时不动——空破由填实/冲空专条接手；
+    ③ 用神发动时不动——动者书另立「动而逢合逢值」（源L958）。全库逐例 A/B（297 例）：
+    仅 BZ0361 的应期由次应期(8/11)转为主应期(11/11)，无任何一例退化。
+    `YI_ZHI_FIRST=0` 关档即回到旧序。
+    """
+    if ug_moving or is_empty or is_month_break or real_tomb:
+        return ranked
+    if strength_level not in ("极旺", "旺", "相"):
+        return ranked
+    idx = next((i for i, it in enumerate(ranked) if "用神值" in str(it[1] or "")), None)
+    if not idx:
+        return ranked
+    return [ranked[idx]] + ranked[:idx] + ranked[idx + 1:]
+
+
+def _empty_fill_first(is_empty, hui_tou_sheng, tomb_branch: str, day_branch: str) -> bool:
+    """旬空＋动化回头生且**墓于日辰**时，是否让「出空填实」先于「生我之日」（588 批）。
+
+    书据《增删卜易》源L643 逐字「用神逢空，勿即指为空，毕竟为空。但此空者乃目下旬内之空也，
+    待至出空之日则不空也」。
+    另一条同向：《增删卜易》源L1060 逐字「凡用神旺相而遇旬空，出空之日则出矣」。BZ0812 断语
+    逐字「子水旬空……墓库于日……交甲子日用神出空」——墓且空的用神，书以**出空**为应，
+    而旧实现（ZS005/007/013 依据「动爻生则不空」）只排「生我之日」。
+
+    门控来自实测与书例的反面：无门时全库为 **2 升 1 降**（ZS005 11/11→8/11，书答巳日＝
+    生我之日），加「用神真墓于日辰」门后为 **1 升 0 降**（BZ0812 3/11→11/11），故只保留
+    墓且空者。`YI_EMPTY_FIRST=0` 关档回到旧序。
+    """
+    return bool(is_empty and hui_tou_sheng and tomb_branch and tomb_branch == day_branch)
+
+
+def _he_chong_days(use_god_branch: str, bound_by: str, ug_moving) -> list:
+    """用神被合的两支冲日（《增删卜易》「遇六合亦宜相击」条，587 批）。
+
+    《增删卜易》源L962 逐字「遇六合亦宜相击：如主事爻与月作合，或动而化合，吉凶必待冲开之月日应之。
+    即如主象临子，与丑作合，后逢午未日应之是也，余仿此」——用神子与丑合，书取**未**
+    （冲合神）与**午**（冲用神）两支；旧实现只排冲合神一支，故补冲用神这一支。
+
+    门控（实测定的边界）：只在用神**安静**时补。用神发动者书另有「动而逢合逢值」
+    （《增删卜易》源L958「动而逢合逢值」），补之实测在 WS037／YLB001 两例把书支
+    挤出 5 槽（各由 3/11 掉到 0/11），
+    故只留静者；`YI_HECHONG_DAY=0` 关档回到旧序（只报冲合神一支）。
+    """
+    if not bound_by:
+        return []
+    days = [(_chong(bound_by) or bound_by, f"用神被{bound_by}合住，冲开之日")]
+    if ug_moving:
+        return days
+    if _ks_os.environ.get("YI_HECHONG_DAY", "1") != "1":
+        return days
+    days.append((_chong(use_god_branch) or use_god_branch,
+                 f"用神被{bound_by}合住，冲用神之日（六合亦宜相击）"))
+    return days
+
+
+def _huahe_break_day(ug_moving, ug_branch: str, chg0: str, hui_tou_sheng) -> str:
+    """动而化合：冲开合神之日（《增删卜易》「遇六合亦宜相击」条，589 批）。
+
+    《增删卜易》源L962 逐字「遇六合亦宜相击：如主事爻与月作合，或动而化合，吉凶必待冲开之月日
+    应之」——用神发动而化出之支与本爻六合（如子化丑），书以**冲开合神**（未）为应；旧实现只排
+    「逢合之日」（丑＝合神本身），方向相反。BZ1012 的书句把这句拆得很清楚：「丑土化子水合，
+    合要冲开之年月也」。
+
+    门控（实测）：只排除「化出之支回头生用神」者——回生者书以化出之支为应（既有
+    「动而化回头生，以化出之支为应（值日／值月）」条），补之会把书支挤出 5 槽（ZS011／ZS028
+    由 6/11 掉到 3/11）。`YI_HUAHE=0` 关档回到旧序。
+    """
+    if not ug_moving or not chg0:
+        return ""
+    if _he(ug_branch) != chg0:
+        return ""
+    if chg0 in (hui_tou_sheng or ()):
+        return ""
+    return _chong(chg0) or ""
+
+
+def huatui_chong_branch(use_god_branch: str, changed_branch: str) -> str:
+    """用神化退神时「冲」的那一支；非退神返回空串。
+
+    书据《增删卜易》源L969 逐字「化退神、忌值忌冲：如酉化申，乃为退神，为凶为吉，有应申月日者，
+    有应寅日月者」——值＝变出之支（申），冲＝冲变出之支（寅），书把两支并列。旧实现只排了「值」。
+    只判退神（`RETREAT_PAIRS` 在册的那几对），不进神／非退不动。
+    """
+    if not use_god_branch or not changed_branch:
+        return ""
+    if RETREAT_PAIRS.get(use_god_branch) != changed_branch:
+        return ""
+    return _chong(changed_branch)
+
+
 def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strength_level: str,
                      is_empty, is_month_break, day_branch: str, month_branch: str,
                      step2_d: dict, speed: str) -> list:
@@ -593,11 +711,21 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     _chg_ug = next((c for (b0, c) in changed_pairs
                     if b0 == use_god_branch and c), "")
     _chg0 = _chg_ug or (changed_pairs[0][1] if changed_pairs else "")
+    # 用神化退神：《增删卜易》源L969 逐字「化退神、忌值忌冲：如酉化申，乃为退神」，同条又逐字
+    # 「有应申月日者，有应寅日月者」——「值」（变出之支，已在上方化出之支档排）与「冲」并列两支，
+    # 旧实现只有值一支。604 批已证应期层只能改「支在不在表里」，故此处只补一支、不动名次。
+    if _ks_os.environ.get("YI_HUATUI", "1") != "0" and _chg_ug:
+        _ht = huatui_chong_branch(use_god_branch, _chg_ug)
+        if _ht:
+            _rank(ranked, _ht, "用神化退神，忌值忌冲")
     # 化空 / 回头生优先；动而化回头生则不作空论（ZS005/007/013）
     for _b, _c in changed_pairs:
         if _c and _c in _empty_list:
             _rank(ranked, _c, YINGQI_TXT["change_branch_empty_fill"]["text"])
     if hui_tou_sheng and is_empty:
+        if _empty_fill_first(is_empty, bool(hui_tou_sheng), tomb_branch, day_branch) \
+                and _ks_os.environ.get("YI_EMPTY_FIRST", "1") != "0":
+            _rank(ranked, use_god_branch, YINGQI_TXT["empty_fill"]["text"])
         _rank(ranked, hui_tou_sheng[0], YINGQI_TXT["change_hui_tou_sheng_empty"]["text"])
     elif hui_tou_sheng:
         pass  # 回头生的化出支在下面"其余化出之支"那一档排（《增删卜易》源L1361「此世化申金回头生，
@@ -666,7 +794,8 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     if tomb_branch and tomb_branch in (day_branch, month_branch):
         _rank(ranked, _chong(tomb_branch), YINGQI_TXT["use_tomb_chong_tomb"]["text"])
     if bound_by:
-        _rank(ranked, _chong(bound_by), f"用神被{bound_by}合住，冲开之日")
+        for _tok, _txt in _he_chong_days(use_god_branch, bound_by, ug_moving):
+            _rank(ranked, _tok, _txt)
     # ── 期日第4法：太旺者逢墓库收藏（九法之四，逐字书据见下面三行）──
     # 主语是**月建与日辰同支、卦中（本爻或化出）再见**之"重叠之爻"，不是用神。
     # 《黄金策》源L264 逐字「用爻得时旺动，又遇生扶，此为太旺，应以墓库月日断」；
@@ -778,6 +907,10 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         else:
             _rank(ranked, use_god_branch, "用神值日")
             _rank(ranked, _chong_ug, YINGQI_TXT["use_quiet_chong_day"]["text"])
+    # 动而化合：冲开合神之日（589 批，见 `_huahe_break_day` 的 docstring）。
+    _hh = _huahe_break_day(ug_moving, use_god_branch, _chg0, hui_tou_sheng)
+    if _hh and _ks_os.environ.get("YI_HUAHE", "1") != "0":
+        _rank(ranked, _hh, "用神动而化{0}合，冲开合神之日".format(_chg0))
     # 其余化出之支
     if changed_pairs and _chg0 and _chg0 not in _empty_list:
         _rank(ranked, _chg0,
@@ -929,6 +1062,11 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     # 而总注章把它们列在末位——**那是拿外部集调参，已拒绝**；候选的排序依据见 #33（「神兆机于动，先重动爻」）。
     if strength_level in ("休囚", "囚", "死", "偏弱", "衰") or speed == "应迟":
         _rank(ranked, peak, YINGQI_TXT["use_weak_prosper_year"]["text"], "年")
+    # ── 587 批：静旺用神「逢值」先于「入墓冲墓」（书据见 `_promote_value_first` 注释）──
+    _real_tomb = _is_real_tomb(tomb_branch, day_branch, yao_lines, changed_pairs)
+    if _ks_os.environ.get("YI_ZHI_FIRST", "1") == "1":
+        ranked = _promote_value_first(ranked, ug_moving, is_empty, is_month_break,
+                                      _real_tomb, strength_level)
     return ranked
 
 

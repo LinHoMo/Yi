@@ -24,10 +24,13 @@ from kernel_path import ensure_kernel_on_path as _ensure_kernel
 _ensure_kernel(__file__)
 
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
+    BRANCH_ELEMENTS,
     CHONG_PAIRS,
+    HEXAGRAM_TRIGRAMS,
     HE_PAIRS,
     KE_CYCLE,
     SHENG_CYCLE,
+    TWELVE_GROWTH_TABLES,
     hexagram_he_chong_kind,
 )
 
@@ -572,6 +575,7 @@ def _clean_internal_keys(chain: dict) -> dict:
 # ────────────────────────────────────────────────────────────────
 
 def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> list:
+
     """向推理链注入用的标准化格局标签（含经典别名，便于盲评与人话层共用）。"""
     tags: list[str] = []
 
@@ -586,6 +590,11 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         adv = {}
     question = str(context.get("question") or context.get("question_category") or "")
     empty = context.get("empty_branches") or []
+    month_branch = ""
+    _dt0 = context.get("divination_time") or {}
+    if isinstance(_dt0, dict):
+        _msb = _dt0.get("month_stem_branch") or ""
+        month_branch = _msb[-1] if _msb else ""
     day_branch = ""
     dt = context.get("divination_time") or {}
     if isinstance(dt, dict):
@@ -641,6 +650,27 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
             _add("格局-绝", "绝于")
         if (step3.get("desperate_relief_info") or {}).get("has_desperate_relief"):
             _add("格局-绝处逢生", "绝处逢生")
+        # 592 批（`YI_JUE_SHENG=0` 关档）：绝处逢生的**结构判据**。《增删卜易》源L1706 逐字
+        # 「大凡世与用神或绝于日或化绝，若得日月动爻生者，谓之绝处逢生」——两条同时成立才算：
+        # ①用神化绝（变出之支是用神五行十二长生的「绝」位）；②日辰或动爻生用神。
+        # 旧实现只认 step3 的 desperate_relief 一个派生标志，YI036 这类「化绝＋酉日生」的盘整段
+        # 判空、标签全缺（书句「瑕有酉日，不能生绝水，次日戊申，财爻绝处逢生」正属此格）。
+        if _ks_os.environ.get("YI_JUE_SHENG", "1") != "0":
+            _uge = str(step3.get("use_god_element") or "")
+            _stages = TWELVE_GROWTH_TABLES.get(_uge) or []
+            _yl = ((context.get("original_hexagram") or {}).get("yao_lines")) or []
+            _day_el = BRANCH_ELEMENTS.get(day_branch, "")
+            _sheng_src = _uge and (
+                (_day_el and SHENG_CYCLE.get(_day_el) == _uge) or
+                any(SHENG_CYCLE.get(BRANCH_ELEMENTS.get(str((y or {}).get("earthly_branch") or ""), "")) == _uge
+                    for y in _yl if isinstance(y, dict) and y.get("is_moving"))
+            )
+            if len(_stages) >= 12 and _sheng_src:
+                _jue_b = _stages[9]
+                if any(str((d or {}).get("changed_branch") or "") == _jue_b
+                       and str((d or {}).get("line_role") or "") == "用神"
+                       for d in (step4.get("details") or []) if isinstance(d, dict)):
+                    _add("格局-绝处逢生", "绝处逢生")
         modifier = step3.get("an_dong_modifier")
         if modifier is not None and modifier < 1.0:
             _add("格局-暗动", "暗动")
@@ -784,6 +814,28 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         if _scope.get("outer_clash") or _scope.get("outer_same"):
             _add("外卦")
 
+    # 593 批（`YI_GUA_FANYIN=0` 关档）：**卦之反吟**按经卦相冲判。判据总纲见《卜筮正宗》源L1070 逐字「有卦之反吟，有爻之反吟，卦有反吟，卦变相冲也」。
+    # 四对经卦逐条照录：《卜筮正宗》源L1071 逐字「此干巽二卦相冲反吟卦也」；《卜筮正宗》源L1072 逐字「此坎离二卦相冲反吟卦也」；
+    # 《卜筮正宗》源L1073 逐字「山地剥卦变谦，地山谦卦变剥，此艮坤二卦相冲反吟卦也」；《卜筮正宗》源L1074 逐字「此震兑二卦相冲反吟卦也」。
+    # 内核 `hexagram_level_relations` 那层是**爻位支冲**（＝书里的「爻之反吟」），于是卦反吟整段漏标；此处补经卦层，两层并存不互顶。
+    if _ks_os.environ.get("YI_GUA_FANYIN", "1") != "0":
+        _tr = context.get("original_hexagram") or {}
+        _tc = context.get("changed_hexagram") or {}
+        _o = str(_tr.get("name") or "")
+        _n = str(_tc.get("name") or "")
+        _tri_o = HEXAGRAM_TRIGRAMS.get(_o)
+        _tri_n = HEXAGRAM_TRIGRAMS.get(_n)
+        if _tri_o and _tri_n:
+            _CLASH_TRI = {frozenset(("乾", "巽")), frozenset(("坎", "离")),
+                          frozenset(("艮", "坤")), frozenset(("震", "兑"))}
+            _oc = frozenset((_tri_o[0], _tri_n[0])) in _CLASH_TRI
+            _ic = frozenset((_tri_o[1], _tri_n[1])) in _CLASH_TRI
+            if _oc or _ic:
+                _add("卦反吟", "反吟")
+            if _oc:
+                _add("外卦反吟", "外卦")
+            if _ic:
+                _add("内卦反吟", "内卦")
     ch = adv.get("clash_harmony") or {}
     if isinstance(ch, dict):
         ht = str(ch.get("hexagram_type") or "")
@@ -874,13 +926,36 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
             for a, b in HE_PAIRS:
                 if {a, b} == {br, day_branch}:
                     _add("日辰合世", "合世")
+
             for a, b in CHONG_PAIRS:
                 if {a, b} == {br, day_branch}:
                     _add("日辰冲世", "世爻日冲")
+        # 591 批（`YI_YUEHE=0` 关档）：世爻与**月建**六合。《增删卜易》源L2240 逐字「世爻虽空，
+        # 月建合之，亥日生之」——月建合世是一格独立的象，旧实现只有「日辰合世」，月合不标；
+        # 这一格不依赖日辰，故不与上面那个 `day_branch` 条件连坐。YI022 书句《易隐》源L1929
+        # 「所嫌旁爻申金持世，与月建六合来克官」。
+        if y.get("is_world") and br and month_branch \
+                and _ks_os.environ.get("YI_YUEHE", "1") != "0":
+            for a, b in HE_PAIRS:
+                if {a, b} == {br, month_branch}:
+                    _add("月建合世", "合世", "六合")
         if y.get("is_moving") and y.get("is_empty"):
             _add("动空", "动爻落空")
             if y.get("six_relation"):
                 _add(f"{y.get('six_relation')}动")
+        # 590 批（`YI_CHUKONG=0` 关档）：**出空**这一格，只在两条结构事实上标，不做泛标——
+        # ①该爻自身**动而旬空**：《增删卜易》源L643 逐字「待至出空之日则不空也」（BZ0732 书句
+        #   「应卯者，子孙出空填破之月也」、ZD196 书句「应三月者辰土出空之月也」）；
+        # ②该爻**动而化空**（变出之支落旬空）：WS009 书句「果卒於甲戌日，乃戌土出空之日也」、
+        #   WSD002 书句「果於甲戌出空即愈，此乃父爻休囚而化空也」。
+        # 旧实现只在「假空」一支上挂出空/填实，真空与化空两支都漏，故本例补两条；未发动、未化空
+        # 的空爻不标（空支十日常见，泛标即等于把「出空」当口头禅）。
+        if _ks_os.environ.get("YI_CHUKONG", "1") != "0":
+            _chg = y.get("changed_branch") or ""
+            if _chg and _chg in empty:
+                _add("化空", "出空", "出旬", "填实")
+            elif y.get("is_moving") and br and br in empty:
+                _add("出空", "出旬", "填实")
 
     if any(k in question for k in ("失", "找回", "失银", "失物")):
         _add("六冲", "冲中逢合") if any("六冲" in t or "冲中逢合" in t for t in tags) else None

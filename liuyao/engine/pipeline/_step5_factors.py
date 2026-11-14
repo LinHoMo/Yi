@@ -85,7 +85,9 @@ def build_factor_contributions(adj: dict, r: dict) -> list:
             "score": round(hex_adjustment, 2),
             "reason": _user_reason(hex_adjustment_reason, FREASON["hex_liuhe"]["text"] if hex_adjustment > 0 else FREASON["hex_liuchong"]["text"])
         })
-    if spirit_adjustment != 0:
+    # 579 批：用神旬空时六神落空归零（书证见 step5 5.4b），分值虽 0 但必须留一条
+    # 「为何不计」的断语——否则六神段在这个卦上整段消失（冒烟门 s5_03 即此形态）。
+    if spirit_adjustment != 0 or spirit_adjustment_reasons:
         _cleaned_reasons = []
         for _r in spirit_adjustment_reasons:
             _cleaned_reasons.append(_r.split("(x")[0].strip() if "(x" in _r else _r)

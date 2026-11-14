@@ -413,17 +413,22 @@ STEP5_ADJ_TESTS = [
     ),
 
     # ── S5-3: 六神辅助调整 ─────────────────────────────────────
+    # 579 批：本 fixture 的用神（乾·世戌）在 己巳日 旬空，按「六神空亡诀」六神之力归零
+    # （《卜筮全书》源L3408「青龙空亡家虚喜」），故「有产出」改判为
+    # 「调值非 0 或留了空亡断语」——段仍然有可读产出，不是整段消失。
     CoverageTest(
         id="s5_03",
         target_segment="step5",
         target_step5_adj="spirit_adjustment",
-        description="六神调整 — 勾陈临用神, spirit_adjustment != 0",
+        description="六神调整 — 勾陈临用神, spirit_adjustment != 0（用神空时以空亡断语为产出）",
         yao_values=[7, 7, 7, 7, 7, 7],        # 乾卦, 世在上九
         date=(2024, 1, 6, 10),                # 己巳日: 勾陈临世爻
         question="升职加薪",
-        expected_check="spirit_adjustment != 0",
+        expected_check="spirit_adjustment != 0 或 reasons 含空亡句",
         assertion_fn=lambda r: abs(r.get("thinking_chain", {}).get(
-            "step5_synthesis", {}).get("spirit_adjustment", 0)) > 0,
+            "step5_synthesis", {}).get("spirit_adjustment", 0)) > 0
+        or any("空亡" in str(x) for x in (r.get("thinking_chain", {}).get(
+            "step5_synthesis", {}).get("spirit_adjustment_reasons", []) or [])),
     ),
 
     # ── S5-4: 暗动加分(hm_modifier) ───────────────────────────────

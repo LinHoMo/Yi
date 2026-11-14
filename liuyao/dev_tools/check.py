@@ -74,9 +74,14 @@ BASELINE = {
     "ordering": 23,        # 爻序断言通过项数（共 23）——P0 事故看门狗
     "smoke": 36,           # 有产出的分析段（361 批：s5_10 改为走 narrative_assembly 重建推理链、
                            # 恒真断言改成目标键/非空后 36/36，基线抬到全量；渲染面由 [25] 守）
+    "classical_tables": 34,  # 582 批挂闸：古籍歌诀／结构对账用例数（`tests/classical_tables_test.py`）。
+                             # 此前 580–582 三批把「书上有、代码无」的规则都做成了断言，却没有
+                             # 任何门在跑——写进文档的保险从未兑现。例数由脚本汇总行给出，
+                             # 这里只做地板；新增用例须同步抬基线（只准前进）。
+                             # 587 批加四条：三墓判据（_is_real_tomb）、静旺逢值提首位、被合两支冲日（_he_chong_days）、空＋回头生墓日填实先行（_empty_fill_first）；589 批加一条：动而化合冲开合神（_huahe_break_day）；590 批加一条：出空标签只落「动空／化空」两条结构（_collect_pattern_tags）；591 批加一条：月建合世（_collect_pattern_tags）；592 批加一条：绝处逢生的结构判据（化绝＋日月动爻生，_collect_pattern_tags）；593 批加一条：卦之反吟按经卦相冲（_collect_pattern_tags）；598 批加一条：仇神发动而原神无救护（step4 效应分档）；599 批加一条：忌神动化绝＝无力之忌神（step4 效应分档）；600 批加一条：原神动化绝按日月生扶分档（step4 效应分档）；601 批加一条：仇神化进＝背书义（step4 效应分档）；603 批加一条：用神化绝按日月生扶分档（step4 效应分档）；605 批加一条：忌神与原神同动＝无力之忌神（step4 效应分档）；607 批加一条：忌神与仇神同动＝如斧戟之忌神（step4 效应分档）；613 批加一条：用神化退神「冲变出之支」应期（timing.huatui_chong_branch）；614 批审计两条（应期召回已满／功名类取用不唯一，均不改代码）
+                             # （_promote_value_first）——后者是本批唯一的引擎能力改动。
     "chain_tests": 12,     # /12（361 批：case_07 与 reg_07 oracle 统一后 12/12，基线抬到全量）
-    "regression": 19,      # /19（364 批抬到全量 19：reg_02 由红转绿，且是**引擎侧**修好的，
-                           # 不是改考卷——用神官鬼亥水动而逢日辰寅合，旧码在 step4 判
+    "regression": 19,      # /19（364 批抬到全量 19：reg_02 由红转绿，且是**引擎侧**修好的，                           # 不是改考卷——用神官鬼亥水动而逢日辰寅合，旧码在 step4 判
                            # 「用神被合绊」−0.2、在 step5 又按《卜筮正宗》「切近有力」判 +0.5，
                            # 同一条合两层反号，合绊净成加分，把该例从 −0.32 抬到 +0.18「平吉」。
                            # 按《增删卜易》源L738「动而逢合，合谓之合绊」把动用神那半改回合绊后
@@ -127,6 +132,7 @@ BASELINE_MAX = {"tune_rank": 2.0, "holdout_rank": 1.7}
 
 PATTERNS = {
     "chain_tests": r"Passed:\s*(\d+)/(\d+)",
+    "classical_tables": r"Passed:\s*(\d+)/(\d+)",
     "regression": r"总通过:\s*(\d+)/(\d+)",
     "smoke": r"有产出:\s*(\d+)",
 }
@@ -796,6 +802,24 @@ def main() -> int:
             print("  √ 趋避建议/应期/判据所本 逐节逐条进入 HTML；负例探针可被抓到；无 traceback 泄漏")
         failures.extend(rp)
 
+    if want("classical_tables"):
+        # 582 批挂闸：`tests/classical_tables_test.py` 此前只有函数、没有入口，也不在任何门里，
+        # 580–582 三批的「书上有、代码无」断言因此从不执行。挂闸前先做负例自证：
+        # 插入一条必失败用例 → 汇总行 Passed: 16/17、失败明细点名、rc=1；撤掉后回 16/16、rc=0。
+        rc, out = run([sys.executable, "tests/classical_tables_test.py"])
+        _m = measure("classical_tables", out)
+        _mc = re.search(PATTERNS["classical_tables"], out)
+        print(f"\n[47] 古籍歌诀与结构对账（{_mc.group(2) if _mc else '?'} 例；"
+              f"六亲/八宫/六神/落空/伪墓/两现取舍/相抵例不可判/三墓判据/静旺逢值）")
+        gate("classical_tables", _m, minimum=baseline["classical_tables"],
+             label="对账用例通过数", raw=out)
+        # 只比「通过数 ≥ 地板」会漏掉失败例：17 例过 16 仍算「不低于基线」（负例自证实测到此洞）。
+        # 本门要求**全过**，并把失败明细点名——这是它存在的理由（防断言悄悄变红）。
+        if _mc and int(_mc.group(1)) < int(_mc.group(2)):
+            failures.append(f"古籍对账用例有失败（{_mc.group(1)}/{_mc.group(2)}）")
+        if rc != 0 and _m is None:
+            failures.append(f"古籍对账测试脚本崩溃（rc={rc} 且汇总行未产出）")
+
     if want("chain_tests"):
         rc, out = run([sys.executable, "tests/thinking_chain_tests.py"])
         _m = measure("chain_tests", out)
@@ -1031,7 +1055,8 @@ def main() -> int:
     # （[12] 已于 464/472 批接了 3 个规则表构建器）。本批补「落盘集 ↔ 源文/引擎」同步门：
     # 每个构建器自带 --check（读已生成 JSON，回验书证仍逐字命中源文、派生维度仍与当前
     # 引擎一致；不写盘，任一处失效即非 0）。不同源必有挂线同步门，不靠自觉。编号取 [46]
-    # （[0]–[45] 已占满，[36] 为文档索引门迁出墓碑故留空，[46] 为下一连续空闲号）。
+    # （519 批取的是当时的下一个空闲号；582 批新增「古籍对账用例门」占 [47] 后，
+    # 下一空闲号为 [48]——本例只作沿革记录，新增门请以文件里实际出现的最大编号为准）。
     if want("build_sync"):
         for script, label in (
                 ("dev_tools/build_zengshan_dz_cases.py", "增删dz案例集"),

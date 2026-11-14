@@ -1,10 +1,10 @@
 {
- "count": 83,
+ "count": 89,
  "by_tier": {
   "tool": 4,
-  "ondemand": 19,
+  "ondemand": 24,
   "nightly": 12,
-  "build": 14,
+  "build": 15,
   "blocking": 34
  },
  "unclassified": [],
@@ -69,6 +69,13 @@
    "doc": "批次号体检器（第两百三十批）——229 批一次性探针的常设化（\"随月巡可重放\"须有可放之物）。"
   },
   {
+   "script": "book_coverage_report.py",
+   "tier": "ondemand",
+   "guards": "古籍被引覆盖只读报表（577 批：12 部底本同名双底本合并、_dz 优先；带书名源L＋同行承接＋案例 provenance 行锚；--json 落 data/cache、--selftest 验同行承接/区间展开/未登记书名不计数；真盘零写入）",
+   "run_by_check_py": false,
+   "doc": "六爻古籍「被引覆盖」只读报表（577 批）。"
+  },
+  {
    "script": "build_adjudications.py",
    "tier": "nightly",
    "guards": "流派裁决表构建（逐字回验）",
@@ -81,6 +88,13 @@
    "guards": "卜筮全书候选池→可评分案例构建（548 批：八案中五案转建 bushi_quanshu_holdout，缺月支三案不入册；--selftest＋--check）",
    "run_by_check_py": true,
    "doc": "从《卜筮全书》候选池 (data/cases/bushi_quanshu_candidates.json) 抽取可评分案例，"
+  },
+  {
+   "script": "build_bushi_yingqi_candidates.py",
+   "tier": "build",
+   "guards": "《易冒》系应期候选池构建器（574 批：扫 12 部底本取「两干支日＋卦名＋应期标记」17 行，程序化切句、应期支须逐字在引文内；不写 expected／吉凶方向）",
+   "run_by_check_py": false,
+   "doc": "《易冒》＋《易林補遺》带**单点应期**命例 → 六爻候选池（573 批，未开卷）。"
   },
   {
    "script": "build_bushi_zhengzong_cases.py",
@@ -454,6 +468,13 @@
    "doc": "《卜筮全书》候选池：机读重建 + 第 546 批冻结假设的一次性开卷（第 547 批）。"
   },
   {
+   "script": "open_bushi_yingqi_candidates.py",
+   "tier": "ondemand",
+   "guards": "应期候选池一次性开卷（574 批：判卷痕迹＋result_sha 双指纹；n=16<30 aggregate 恒 null；--verify 挂 CI）",
+   "run_by_check_py": false,
+   "doc": "六爻「带单点应期」候选池：机读重建 + 一次性开卷（573 批建池、574 批开卷）。"
+  },
+  {
    "script": "open_yilin_candidates.py",
    "tier": "ondemand",
    "guards": "易林候选池机读重建＋一次性开卷（543 批：卦名归一化／月序转月支／动爻反推变卦全归代码；top-1 逐例红绿、n<30 不出率值、7 类负例）",
@@ -566,6 +587,13 @@
    "doc": "用神取法来源矩阵：每条问法是靠带引文的法则、覆盖层、词典还是兜底定的用神。"
   },
   {
+   "script": "use_god_two_present_audit.py",
+   "tier": "ondemand",
+   "guards": "用神两现六例逐案对账（577 批：书取支/引擎支/一致性/书取之理；实测『世先于应』净负（holdout 90.2→88.7）故不接线；--selftest 验计数口径；真盘零写入）",
+   "run_by_check_py": false,
+   "doc": "用神两现逐案对账（577 批建，581 批扩为全库表）。"
+  },
+  {
    "script": "verify_bushi_candidates.py",
    "tier": "ondemand",
    "guards": "《卜筮全书》候选池同源复验（546 批：8 案引文逐字回底本对应行＋ID 零泄漏进评分集＋无 expected 反推＋5 项 excluded 带《黄金策》承袭同案证据；11 类内存负例，真盘零写入）",
@@ -578,6 +606,13 @@
    "guards": "《卜筮全书》占验段候选池同源复验（564 批：8 案引文逐字回底本对应行＋行锚可达＋无 expected／verdict／yingqi 反推＋未开卷（open_result 须 null）＋预注册必备＋ID 零泄漏进分片＋与在册案例按「干支日＋卦名」零同案；12 类内存负例，真盘零写入）",
    "run_by_check_py": false,
    "doc": "《卜筮全书》占验段候选池同源复验（第 564 批，只读）。"
+  },
+  {
+   "script": "verify_bushi_yingqi_candidates.py",
+   "tier": "ondemand",
+   "guards": "应期候选池只读复验（574 批：底本哈希／引文逐字／应期支在引文／无 expected／未开卷／预注册齐备；4 类内存负例，真盘零写入）",
+   "run_by_check_py": false,
+   "doc": "六爻「带单点应期」候选池同源复验（574 批，只读）。"
   },
   {
    "script": "verify_yilin_candidates.py",
@@ -606,6 +641,13 @@
    "guards": "象层覆盖读数器（只报有没有出，不报准不准；362 批新增）",
    "run_by_check_py": false,
    "doc": "象层覆盖读数器（362 批）：量「象出没出」，不量「象准不准」。"
+  },
+  {
+   "script": "yingqi_order_probe.py",
+   "tier": "ondemand",
+   "guards": "应期排序口径离线试验（575 批：七种排序口径×16 案对比；最高 4/16、候选覆盖 9/16，n=16 太小不构成结论故不接线；只读不改引擎不动读数；4 类自检）",
+   "run_by_check_py": false,
+   "doc": "应期**排序口径**离线试验（575 批，只读；不改引擎、不动读数、不改冻结指标）。"
   }
  ]
 }

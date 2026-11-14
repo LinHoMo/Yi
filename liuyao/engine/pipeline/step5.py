@@ -166,6 +166,8 @@ def step5_synthesize(r: dict) -> dict:
     # ---------- 5.4: 六神辅助调整（协纪辨方书—六兽分阴阳日）----------
     spirit_adjustment, spirit_adjustment_reasons = compute_spirit_adjustment(
         step3_data, hex_info, day_stem_branch,
+        world_position=safe_get(step1_data, "world_position", default=0),
+        question_class=str(safe_get(step2_data, "question_class", default="") or ""),
     )
 
     # ---------- 5.5: 暗动加分/贪合忘生克修正 ----------
@@ -247,6 +249,17 @@ def step5_synthesize(r: dict) -> dict:
     if bing_yao_adjustment:
         classical_notes.append(f"病药：{'；'.join(bing_yao_reasons)}")
 
+    # ---------- 5.5j: 世爻动化回头克＝自伤（579 批） ----------
+    # 《黄金策·千金赋》「动爻变爻，有回头克者，谓之大凶——自伤之象」：这句话说的是**动爻自身**
+    # 被变爻克，与"该动爻对用神是忌神还是仇神"无关。旧实现只按「对用神有利/不利」计分，
+    # 于是 BZ0391（需之乾·家宅人口）里**子孙持世**的申金化午火回头克被记成
+    # 「仇神化回头克，原神得救 +1.0」——自伤反被算成吉。此处单列一条自伤扣分。
+    # 权重量属工程口径（书只言"大凶"，不给数）；用神即世时不重复计（用神回头克已计 −2.0）。
+    self_ke_adjustment, self_ke_note = compute_world_self_ke_adjustment(
+        step1_data, step3_data, step4_data)
+    if self_ke_adjustment:
+        classical_notes.append(self_ke_note)
+
     final_score = (base_score + change_net_effect + hex_adjustment
                    + spirit_adjustment + pattern_adjustment
                    + dmb_adjustment + sb_adjustment
@@ -255,6 +268,7 @@ def step5_synthesize(r: dict) -> dict:
                    + officer_tomb_adjustment
                    + fu_shen_adjustment
                    + bing_yao_adjustment
+                   + self_ke_adjustment
                    + classical_adj)
     final_score = round(final_score, 2)
 
@@ -538,8 +552,13 @@ def step5_synthesize(r: dict) -> dict:
 
 
 # ---------------------------------------------------------------- 5.4 六神
-def compute_spirit_adjustment(step3_data: dict, hex_info: dict, day_stem_branch: str) -> tuple:
-    """5.4 六神辅助调整（协纪辨方书—六兽分阴阳日）。返回 (adjustment, reasons)。"""
+def compute_spirit_adjustment(step3_data: dict, hex_info: dict, day_stem_branch: str,
+                              world_position=None, question_class: str = "") -> tuple:
+    """5.4 六神辅助调整（协纪辨方书—六兽分阴阳日）＋5.4b/5.4c 书证条件。
+
+    返回 (adjustment, reasons)。world_position 供 5.4c「白虎持金坐世」；
+    question_class 供 5.4b 的事类例外（讼得理／病可痊／盗贼死／无勾连）。
+    """
     spirit_adjustment = 0.0
     spirit_adjustment_reasons = []
     use_god_position = safe_get(step3_data, "use_god_position", default=None)
@@ -560,10 +579,12 @@ def compute_spirit_adjustment(step3_data: dict, hex_info: dict, day_stem_branch:
                          "排查 sys.path 是否含 scripts/ 目录。",
                          exc_info=True)
 
+    use_god_spirit = ""
     if use_god_position:
         for yao in yao_lines:
             if yao.get("position") == use_god_position:
                 spirit = yao.get("six_spirit", "")
+                use_god_spirit = spirit
                 yy_factor = spirit_yy_factors.get(spirit, 1.0) if spirit_yy_factors else 1.0
                 if spirit == "青龙":
                     spirit_adjustment += 0.3 * yy_factor
@@ -615,7 +636,127 @@ def compute_spirit_adjustment(step3_data: dict, hex_info: dict, day_stem_branch:
                         spirit_adjustment_reasons.append(SPIRIT_TXT["tengshe_neutral"]["text"])
                 break
 
+    # ---------- 5.4c: 六神歌断的五行条件（《卜筮全书》源L3454-3459） ----------
+    # 歌只论「发动」（源L3454「发动青龙万事通」、L3455「朱雀交重」、L3456「勾陈发动」、
+    # L3457「螣蛇发动」、L3458「白虎交重」、L3459「玄武动摇」），故本格要求用神爻为明动；
+    # 静爻不取（守书，不扩权）。五行指**所临之爻**的支五行，非六神本属五行。
+    #   · 龙：源L3454「惟忌临金与落空」→ 青龙临金，吉为金夺（归零）
+    #   · 虎：源L3458「持金坐世妨人口」→ 白虎持金且坐世，凶加重
+    #   · 武：源L3459「土爻相并邪无犯」→ 玄武临土，凶减半
+    _ug_yao = None
+    if use_god_position:
+        for yao in yao_lines:
+            if yao.get("position") == use_god_position:
+                _ug_yao = yao
+                break
+    _ug_moving = bool((_ug_yao or {}).get("is_moving"))
+    _ug_elem = BRANCH_ELEMENTS.get(str((_ug_yao or {}).get("earthly_branch", "") or ""), "")
+    _ug_is_shi = bool(world_position) and use_god_position == world_position
+    if _ug_moving and use_god_spirit and _ug_elem:
+        if use_god_spirit == "青龙" and _ug_elem == "金":
+            if "qinglong_jin" in SPIRIT_TXT:
+                spirit_adjustment = 0.0
+                spirit_adjustment_reasons = [SPIRIT_TXT["qinglong_jin"]["text"]]
+        elif use_god_spirit == "白虎" and _ug_elem == "金" and _ug_is_shi:
+            if "baihu_jin_shi" in SPIRIT_TXT:
+                spirit_adjustment -= 0.25
+                spirit_adjustment_reasons.append(SPIRIT_TXT["baihu_jin_shi"]["text"])
+        elif use_god_spirit == "玄武" and _ug_elem == "土":
+            if spirit_adjustment < 0 and "xuanwu_tu" in SPIRIT_TXT:
+                spirit_adjustment = round(spirit_adjustment * 0.5, 2)
+                spirit_adjustment_reasons.append(SPIRIT_TXT["xuanwu_tu"]["text"])
+
+    # ---------- 5.4b: 六神落空（《卜筮全书》源L3408「青龙空亡家虚喜」／源L3410「白虎空亡病可痊」） ----------
+    # 书只给方向（吉神之吉落空、凶神之凶亦解），不给权重量；本仓按「落空则六神之力不作」
+    # 归零，权重量属工程口径。空而逢日冲（冲空／暗动）不算落空——出空之日六神照旧。
+    # 歌断另有四格例外（均为「持某五行＋落空」的转机），只在用神爻明动时取：
+    #   · 《卜筮全书》源L3455「持水临空却利公」朱雀持水落空 → 反利（不作零而取正）
+    #   · 《卜筮全书》源L3456「持水落空方脱洒」勾陈持水落空 → 凶解（仍为零，但文案记脱洒）
+    #   · 《卜筮全书》源L3457「持木落空方始吉」螣蛇持木落空 → 反吉
+    #   · 《卜筮全书》源L3458「遇火临空便不同」白虎遇火落空 → 凶解
+    # 另：《卜筮全书》空亡诀六句本身是**分事类**的结论（源L3408「朱雀空亡讼得理」、
+    # 源L3409「勾陈空亡无勾连」、源L3410「白虎空亡病可痊」「玄武空亡盗贼死」），故六神所临
+    # 既空、事类又对得上时，不作「归零」而按书取吉（量 +0.3 属工程口径，书不给数）。
+    _VOID_KEYS = {
+        "青龙": "qinglong_void", "朱雀": "zhuque_void", "勾陈": "gouchen_void",
+        "螣蛇": "tengshe_void", "白虎": "baihu_void", "玄武": "xuanwu_void",
+    }
+    _VOID_EXEMPT = {
+        ("朱雀", "水"): ("zhuque_shui_void", 0.1),
+        ("螣蛇", "木"): ("tengshe_mu_void", 0.1),
+        ("勾陈", "水"): ("gouchen_shui_void", 0.0),
+        ("白虎", "火"): ("baihu_huo_void", 0.0),
+    }
+    _VOID_CLASS = {
+        ("朱雀", "讼"): "zhuque_void_song",
+        ("勾陈", "讼"): "gouchen_void_guan",
+        ("白虎", "病"): "baihu_void_bing",
+        ("玄武", "失"): "xuanwu_void_zei",
+    }
+    _qc = str(question_class or "")
+    _qc_group = ""
+    if "讼" in _qc or "官" in _qc:
+        _qc_group = "讼"
+    elif "病" in _qc:
+        _qc_group = "病"
+    elif "失" in _qc or "逃" in _qc:
+        _qc_group = "失"
+    if (use_god_spirit in _VOID_KEYS
+            and isinstance(step3_data, dict)
+            and step3_data.get("is_empty")
+            and not step3_data.get("is_an_dong")):
+        key = _VOID_KEYS[use_god_spirit]
+        value = 0.0
+        if _ug_moving:
+            _ex = _VOID_EXEMPT.get((use_god_spirit, _ug_elem))
+            if _ex:
+                key, value = _ex
+        _cls_key = _VOID_CLASS.get((use_god_spirit, _qc_group))
+        if _cls_key and _cls_key in SPIRIT_TXT:
+            key, value = _cls_key, 0.3
+        if key in SPIRIT_TXT:
+            spirit_adjustment = value
+            spirit_adjustment_reasons = [SPIRIT_TXT[key]["text"]]
+
     return spirit_adjustment, spirit_adjustment_reasons
+
+
+def is_false_tomb(tomb_branch: str, empty_branches, month_branch: str, day_branch: str) -> bool:
+    """伪墓判定（《易冒》随墓章 源L526）。
+
+    逐字：「火官戌墓，辰日冲而成伪，戌月实而作真，戌空自伪，戌破非真。」
+    → 墓支旬空＝自伪、墓支逢月破＝非真、日辰冲墓支＝成伪；三者任一成立，墓即不成。
+    只判「墓成不成」这一结构事实，吉凶断语不入结构层。
+    """
+    if not tomb_branch:
+        return False
+    if tomb_branch in set(empty_branches or []):
+        return True
+    if month_branch and _is_chong(tomb_branch, month_branch):
+        return True
+    if day_branch and _is_chong(tomb_branch, day_branch):
+        return True
+    return False
+
+
+def compute_world_self_ke_adjustment(step1_data: dict, step3_data: dict, step4_data: dict) -> tuple:
+    """5.5j 世爻动化回头克＝自伤（579 批）。返回 (adjustment, note)。
+
+    《黄金策·千金赋》「动爻变爻，有回头克者，谓之大凶——自伤之象」讲的是**动爻自身**
+    被变爻克，与该动爻对用神是忌神／仇神无关。旧实现只按"对用神有利/不利"计分，
+    子孙持世的申金化午火回头克被记成「仇神化回头克，原神得救 +1.0」——自伤算成吉。
+    用神即世时不再计（用神回头克已由 step4 计 −2.0，避免双重扣）。
+    权重量 −1.5 属工程口径：书只言"大凶"，未给数。
+    """
+    world_pos = safe_get(step1_data, "world_position", default=0)
+    use_god_pos = safe_get(step3_data, "use_god_position", default=0)
+    if not world_pos or world_pos == use_god_pos:
+        return 0.0, ""
+    for d in (safe_get(step4_data, "details", default=[]) or []):
+        if d.get("position") == world_pos and d.get("change_type") == "回头克":
+            return -1.5, ("世爻动化回头克，自伤之象（《黄金策·千金赋》「有回头克者，谓之"
+                          "大凶——自伤之象」）")
+    return 0.0, ""
 
 
 # ------------------------------------------- 5.5d–5.5c2 高级象（日月合/六破/入墓/破局/贪合）
@@ -715,6 +856,31 @@ def compute_advanced_adjustments(r: dict, step2_data: dict, step3_data: dict, di
                 officer_tomb_severity = "mild"
                 officer_tomb_description += note_text("officer_tomb_wang_you_jiu")
             # 休囚无气：保持原价（书断「始見危」），不再按占题域减半。
+
+            # 伪墓（《易冒》随墓章 源L526「戌空自伪，戌破非真」）：
+            # 墓支逢旬空＝自伪、逢月破＝非真，墓既不成，随官入墓不作——
+            # 不覆写判定、不计分。书例《增刪卜易》随鬼入墓章 SG002「丑临月破，
+            # 如破罗破网」正是此格，断次年辰月蒙赦而出（凶格因墓伪而解）。
+            _ft_note = note_text("officer_tomb_false_tomb")
+            _tomb_br = str(ot_data.get("tomb_branch") or "")
+            # 书证限定：源L526 整句讲的是「化爻随鬼入墓」的真伪，故本门**只对化墓一格**
+            # （场景e 官鬼动化墓：动爻变出墓支）生效，不扩到世随／用随／本支即墓（§四.3）。
+            _has_huamu = any(
+                isinstance(_y, dict) and _y.get("is_moving")
+                and str(_y.get("changed_branch") or "") == str(ot_data.get("tomb_branch") or "")
+                and _y.get("six_relation") == "官鬼"
+                for _y in (safe_get(r, "original_hexagram", "yao_lines", default=[]) or [])
+            )
+            if _ft_note and _tomb_br and _has_huamu:
+                _ft_empty = list(safe_get(r, "empty_branches", default=[]) or [])
+                _ft_mbr = str(safe_get(div_time, "month_stem_branch", default="") or "")[1:]
+                # 同句另有「辰日冲而成伪」——日辰冲墓支亦成伪。
+                _ft_dbr = str(safe_get(div_time, "day_stem_branch", default="") or "")[1:]
+                if is_false_tomb(_tomb_br, _ft_empty, _ft_mbr, _ft_dbr):
+                    officer_tomb_adjustment = 0.0
+                    officer_tomb_severity = "none"
+                    officer_tomb_verdict_override = None
+                    officer_tomb_description += _ft_note
 
     # ---------- 5.5c: 三合破局惩罚 (Gap 9) ----------
     combo_break_adjustment = 0.0

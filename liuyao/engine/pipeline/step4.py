@@ -24,6 +24,7 @@ _S4 = _labels.load("step4")
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
     ADVANCE_PAIRS,
     CHONG_PAIRS,
+    EARTHLY_BRANCHES,
     HE_PAIRS,
     HEXAGRAM_KIND_LIUCHONG,
     HEXAGRAM_KIND_LIUHE,
@@ -116,6 +117,33 @@ def step4_analyze_changes(r: dict) -> dict:
     unfavorable_changes = []
     net_effect = 0.0
 
+    # 598 批（`YI_CHOU_SHEN=0` 关档）：**仇神发动而原神无救护**。《卜筮正宗》源L1024 逐字
+    # 「凡占卦要知仇神，先看制克原神生扶忌神者，即是仇神也．如卦中仇神发动，则原神被伤，
+    # 用神无根，忌神倍力，其祸可胜道耶」——仇神动的危害在于「原神被伤」，原神自己动即有救护，
+    # 旧实现一律只记 −0.2，书里这一格明显更重。此处只按「原神是否动」分档，不做其它调参。
+    _yuan_cat = ""
+    if yuan_shen_element:
+        try:
+            _yuan_cat = get_relation_from_element(yuan_shen_element, palace_element)
+        except Exception:
+            _yuan_cat = ""
+    _yuan_moving = any(
+        isinstance(y, dict) and y.get("is_moving") and y.get("six_relation") == _yuan_cat
+        for y in yao_lines
+    ) if _yuan_cat else False
+    # 607 批：仇神同六亲有动爻（用于《增删卜易》源L552 第五款「忌神与仇神同动」）。
+    _chou_cat = get_relation_from_element(chou_shen_element, palace_element) if chou_shen_element else ""
+    _chou_moving = any(
+        isinstance(y, dict) and y.get("is_moving") and y.get("six_relation") == _chou_cat
+        for y in yao_lines
+    ) if _chou_cat else False
+    # 同句还要求「用神无根」；用神自己动（含化临官／回头生者）就不作无根论，故加重档另加此门。
+    _ug_moving = any(
+        isinstance(y, dict) and y.get("is_moving") and y.get("six_relation") == use_god_category
+        for y in yao_lines
+    ) if use_god_category else False
+    _chou_heavy = _ks_os.environ.get("YI_CHOU_SHEN", "1") != "0"
+
     for yao in moving_lines:
         pos = yao.get("position", 0)
         orig_branch = yao.get("earthly_branch", "")
@@ -149,6 +177,11 @@ def step4_analyze_changes(r: dict) -> dict:
             change_type,
             line_role,
             month_branch,
+            yuan_moving=_yuan_moving,
+            chou_heavy=_chou_heavy,
+            use_god_moving=_ug_moving,
+            day_branch=day_branch,
+            chou_moving=_chou_moving,
         )
 
         detail = {
@@ -475,6 +508,11 @@ def _analyze_effect_on_use_god(
     change_type: dict,
     line_role: str,
     month_branch: str = "",
+    yuan_moving: bool = True,
+    chou_heavy: bool = True,
+    use_god_moving: bool = False,
+    day_branch: str = "",
+    chou_moving: bool = False,
 ) -> dict:
     """动爻变化对用神的净效应 → {description, score}（正=有利/负=不利）。"""
     score = 0.0
@@ -500,8 +538,20 @@ def _analyze_effect_on_use_god(
             score = -1.5
             description_parts.append("用神化墓，困顿")
         elif ct == "化绝":
-            score = -1.5
-            description_parts.append("用神化绝，气断")
+            # 书据《增删卜易》源L551 逐字「元神休囚动而化绝、化克、化破、化散六也」——同篇把
+            # 「无力」限定在休囚；源L541 逐字「元神旺相或临日月或日月动爻生扶者一也」即有力。
+            # 用神化绝同理：日月有扶者不作「气断」，仅按动变轻损记。
+            _ug_state = element_strength_in_month(
+                orig_element, _branch_element(month_branch)) if month_branch else ""
+            _day_e = _branch_element(day_branch) if day_branch else ""
+            _ug_help = (_ug_state in ("旺", "相")) or (bool(day_branch) and (
+                day_branch == orig_branch or (_day_e and SHENG_CYCLE.get(_day_e) == orig_element)))
+            if _ug_help:
+                score = -0.5
+                description_parts.append("用神化绝但得日月生扶，气未断，仅受损")
+            else:
+                score = -1.5
+                description_parts.append("用神化绝，气断")
         elif ct == "反吟":
             score = -0.5
             description_parts.append("用神反吟，反复")
@@ -540,6 +590,27 @@ def _analyze_effect_on_use_god(
             else:
                 score = -0.5
                 description_parts.append("原神休囚化退，生力减弱")
+        elif ct == "化绝":
+            # 书据《增删卜易》源L551 逐字「元神休囚动而化绝、化克、化破、化散六也。以上元神无力
+            # 生用神，无用之元神也」——「化绝」被列在**休囚**条件下（与化退同款限定），
+            # 故旺相之原神动化绝不按无力论，口径与上方化退支一致（不另设旺衰）。
+            _yuan_state_j = element_strength_in_month(
+                orig_element, _branch_element(month_branch)) if month_branch else ""
+            # 同篇 L541「元神能生用神者有五：元神旺相或临日月或日月动爻生扶者一也」——
+            # 日辰生扶或与原神同支（临日）者，虽月令休囚仍属有力，不作「无用之元神」。
+            _day_elem = _branch_element(day_branch) if day_branch else ""
+            _day_help = bool(day_branch) and (
+                day_branch == orig_branch
+                or (_day_elem and SHENG_CYCLE.get(_day_elem) == orig_element)
+            )
+            if _yuan_state_j in ("旺", "相") or _day_help:
+                score = 1.0
+                description_parts.append(
+                    f"原神{orig_element}得日月生扶（{_yuan_state_j or '日辰'}）虽化绝，生用之力不衰"
+                    "——《增删》惟休囚化绝方为无力")
+            else:
+                score = -1.0
+                description_parts.append("原神休囚化绝，无力生用")
         elif ct == "化墓":
             score = -1.0
             description_parts.append("原神化墓，无力生用")
@@ -586,9 +657,26 @@ def _analyze_effect_on_use_god(
         elif ct == "化墓":
             score = 1.0
             description_parts.append(_S4["ji_hua_mu"])
+        elif ct == "化绝":
+            # 书据《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七…忌神动化绝化破、化克、化散六也」
+            # ——同句结论「此忌神者乃无力之忌神也，诸占化凶为吉」。旧实现无此档，落到默认 −0.3
+            # （「忌神动，有意克用」），与书义相反。
+            score = 1.0
+            description_parts.append("忌神动化绝，无力克用，诸占化凶为吉")
         elif ct == "六合":
             score = 0.3
             description_parts.append(_S4["ji_he_ban"])
+        elif yuan_moving:
+            # 书据《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七…忌神与元神同动七也。此忌神者
+            # 乃无力之忌神也，诸占化凶为吉」；同篇源L541 逐字「元神能生用神者有五…元神与忌神同动四也」
+            # ——同一结构在两面都被判作「生用」，故忌神虽动实反生原神，不作克用论。
+            score = 0.3
+            description_parts.append("忌神与原神同动，忌神反生原神，无力克用（化凶为吉）")
+        elif chou_moving:
+            # 书据《增删卜易》源L552 逐字「忌神动而克害用神者有五…忌神与仇神同动五也。以上之忌神者
+            # 如斧戟之忌神，诸占大凶」——忌神得仇神同动为最有力量之忌神，故重于单动默认档。
+            score = -0.8
+            description_parts.append("忌神与仇神同动，如斧戟之忌神，力大克用")
         else:
             score = -0.3
             description_parts.append("忌神动，有意克用")
@@ -596,7 +684,12 @@ def _analyze_effect_on_use_god(
     elif line_role == "仇神":
         # 仇神（克原神者）动变
         ct = change_type["type"]
-        if ct == "化退神":
+        if ct == "化进神":
+            # 书据《易冒》源L296 逐字「（用神元神欲其进，忌神仇神欲其退。）」——仇神化进即背书义。
+            # 旧实现无此档，落到默认 −0.2；进神者其势方张，故记比默认更重。
+            score = -0.6
+            description_parts.append("仇神化进，其势方张，克原神更甚")
+        elif ct == "化退神":
             score = 0.3
             description_parts.append("仇神化退，对原神威胁减少")
         elif ct == "化墓":
@@ -605,6 +698,10 @@ def _analyze_effect_on_use_god(
         elif ct == "回头克":
             score = 1.0
             description_parts.append("仇神化回头克，原神得救")
+        elif chou_heavy and not yuan_moving and not use_god_moving:
+            # 书据《卜筮正宗》源L1024 逐字「如卦中仇神发动，则原神被伤，用神无根」：仇神发动而原神无救护 → 加重
+            score = -1.0
+            description_parts.append("仇神发动而原神无救护，原神被伤、用神无根")
         else:
             score = -0.2  # 仇神动总体轻微不利
             description_parts.append("仇神动，间接影响原神")
@@ -702,6 +799,14 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
     q = question or ""
     is_near_illness = any(kw in q for kw in ["近病", "即愈", "何日愈"])
     is_chronic_illness = any(kw in q for kw in ["久病", "沉疴", "久疾"])
+    # 581 批试验并回退：曾把「裸病」（只写「占母病／弟病」而不带「愈／吉凶／死」的问句）
+    # 也纳入占病分支，想让「近病逢空／逢冲即愈」覆盖更多古籍病案。实测**净负**：
+    #   全开（空＋冲）→ 方向集 77.2→80.4 但卜筮正宗外部集 67.1→63.9，判向不一致由
+    #   37 例升到 42 例（书凶引吉 18→25）；
+    #   只放空不放冲 → 方向集回 77.2、外部集 67.1→65.5、不一致 41 例。
+    # 结论：书证只对「近病」许「逢空逢冲即愈」（《增删卜易》源L17/L19/L21/L23 皆以
+    # 「近病者…」起句、「久病逢冲莫治」源L1198 反向），裸病不能默认为近病；故维持
+    # 原门控（须句带「愈／吉凶／死」才入占病分支），不接线。逐案证据见 docs/CHANGELOG.md 581 批。
     is_illness_div = any(kw in q for kw in ["病", "疾", "症"]) and ("愈" in q or "吉凶" in q or "死" in q)
 
     if not (is_near_illness or is_chronic_illness or is_illness_div):
@@ -767,6 +872,28 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
         if HE6.get(use_god_branch, "") == d_b:
             he_bys.append(f"日辰{d_b}")
         if he_bys:
+            # 582 批：**合处逢冲之解**（本条此前只判「合则病气难退」，书里对同一种合另有解格）。
+            # 《卜筮正宗》源L3175 逐字「酉金兄弟为用神，日辰合之，近病不宜逄合，幸明日交卯月，
+            # 即可即愈，果验，此亦合逄冲也」——用神被日辰合住，但次月建转而冲之，合逢冲而解；
+            # 同书源L3308「凡六合卦有日辰相冲．变爻相冲，谓之合处逄冲」（底本此处用「逄」及
+            # 全角「．」分隔，照录不改字，见 §二「引文逐字」条）。
+            # 故命中「合」之后必须再判一次「冲」：次月建冲用神、或日辰冲用神，
+            # 即不作「病气难退」论。次月建按地支顺行一位取（EARTHLY_BRANCHES 内核真值源）。
+            # 本格断语一律走 `scripts_labels.json` 的 step4 分节（§一.1：判语字面量不进结构层）。
+            _idx = EARTHLY_BRANCHES.index(m_b) if m_b in EARTHLY_BRANCHES else -1
+            next_m = EARTHLY_BRANCHES[(_idx + 1) % 12] if _idx >= 0 else ""
+            clash_by = []
+            if next_m and _BRANCH_CLASH_MAP.get(next_m, "") == use_god_branch:
+                clash_by.append(f"次月建{next_m}")
+            if _BRANCH_CLASH_MAP.get(d_b, "") == use_god_branch:
+                clash_by.append(f"日辰{d_b}")
+            if clash_by and _ks_os.environ.get("YI_HE_CHONG", "1") == "1":
+                result["pattern"] = _S4["he_chu_feng_chong_pattern"]
+                result["description"] = _S4["he_chu_feng_chong_desc"].format(
+                    ug=use_god_branch, he="、".join(he_bys), clash="、".join(clash_by))
+                result["impact_on_verdict"] = _S4["he_chu_feng_chong_impact"]
+                result["score_adjustment"] = 2.0
+                return result
             result["pattern"] = "近病逢合为凶"
             result["description"] = f"用神{use_god_branch}为{'、'.join(he_bys)}所合——近病逢合，病气难退（《卜筮正宗》定法）"
             result["impact_on_verdict"] = _S4["he_bing_nantui"]

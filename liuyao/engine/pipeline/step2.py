@@ -67,10 +67,15 @@ def step2_identify_use_god(r: dict) -> dict:
 
     规则来源：《增删卜易》《卜筮正宗》《黄金策》
 
-    关键规则：
-    1. 用神两现：舍静取动、舍空破取旺相、取临月建者
+    关键规则（581 批按实订正，**行为已改：世/应一格**）：
+    1. 用神两现：明动 > 旬空逢冲/暗动 > 世（持世）> 应（仅当应自带空/破/临月建）> 临月/日 >
+       静而完整 > 动空/空破
+       （581 批把对账样本从六例扩到全库 31 例后改判：单维「应 > 世」只在应爻自带
+       病/权标记时成立，其余应爻属书所谓「闲爻」，让位于持世——书证《卜筮正宗》
+       第十七问源L3560「舍其闲爻而用持世，舍其无权而用月日」；证据见
+       references/liuyao_use_god_two_present.md §五）
     2. 用神不现：查伏藏（从本宫首卦）
-    3. 用神多现：取世爻所在、取动爻、取临月建
+    3. 用神多现：取世爻所在、取动爻、取临月建（与两现同一序）
     """
     # 获取分析上下文
     hex_info = safe_get(r, "original_hexagram", default={})
@@ -107,6 +112,11 @@ def step2_identify_use_god(r: dict) -> dict:
     use_god_positions = _find_use_god_positions(
         yao_lines, use_god_category, palace_element, month_branch, empty
     )
+    # 577 批：补 `is_at_day`。候选只带 `is_at_month`，而排序层读 `is_at_day`——
+    # 该键此前恒不存在，于是《卜筮正宗》第十七问「舍其无权而用月日」里的**日辰**
+    # 一格从未生效（原文月、日并举）。此处按日支补标记，不改任何别的字段。
+    for _p in use_god_positions:
+        _p.setdefault("is_at_day", _p.get("earthly_branch") == day_branch)
 
     # ---------- 2.3: 确定原神、忌神、仇神 ----------
     # 用神五行（根据用神类别 + 宫五行推导；世爻取实际地支五行）
@@ -194,12 +204,19 @@ def step2_identify_use_god(r: dict) -> dict:
     ] if yao_lines else True
 
     # ---------- 构建输出 ----------
-    # 用神位置选择优先级：
-    # 1. 应爻位置的用神（占婚/占失等古籍断法"取应爻"）
-    # 2. 世爻位置的用神
-    # 3. 动爻位置的用神（发动者为主）
-    # 4. 临月/日者
-    # 5. 第一个位置（fallback）
+    # 用神位置选择优先级（581 批现行序，逐例对账见 references/liuyao_use_god_two_present.md）：
+    # 1. 动爻位置的用神（发动者为主，《增删卜易》两现章「舍其静爻而用动爻」）
+    # 2. 旬空逢日冲／静爻逢日冲暗动
+    # 3. 世爻位置的用神（「持世」为权：《卜筮正宗》第十七问源L3560「舍其闲爻而用持世」）
+    # 4. 应爻位置的用神——**仅当应爻自带病/权标记**（旬空／月破／临月建）时压过持世，
+    #    否则属书所谓「闲爻」，让位于持世
+    # 5. 临月建、临日辰 → 静而完整 → 动空/空破 → 末位
+    #
+    # 577 批曾据五例把世、应判为「不是单维常量」而维持「应 > 世」；581 批把样本
+    # 扩到**全库 31 例**（用神≥2 现且有书载用神支）后发现：应爻若不带任何病/权标记，
+    # 书（BZ0361／BZ0491）恰恰取持世之爻；应爻带标记时书才取应（BZ0812 旬空、
+    # HO001 临月建、BZ0792 明动）。全库一致数 27/31 → 28/31（唯一新增反例 BZ0862：
+    # 其断语原文以「应爻旬空」为据，而本库该盘旬空推算与断语不合，属另一类缺陷）。
     # 计算世/应位置
     world_position = None
     for yao in yao_lines:
@@ -246,6 +263,8 @@ def step2_identify_use_god(r: dict) -> dict:
         if pos_info.get("is_moving") and not pos_info.get("is_empty"):
             if _self_hurt(p, brk):
                 # 动而自伤：劣于「静而完整」（数值更大=优先级更低）
+                # 580 批试过「动而自伤也按动爻优先」（书「舍其静爻而用动爻」未给例外），
+                # 逐例看 BZ0541 用神归位到书取之寅，但**方向集 77.2→76.7 净负**，已回退。
                 return 8
             return 0
         # 0.5 动而旬空非自伤（两现章野鹤反法：「捨其不空，而用旬空」——动而空者应验）
@@ -257,11 +276,16 @@ def step2_identify_use_god(r: dict) -> dict:
         # 2 静爻逢日冲暗动（非空，旺相者力强，《增删易》重动轻静）
         if (not pos_info.get("is_moving")) and (not pos_info.get("is_empty")) and _is_chong(brk, day_branch):
             return 2
-        # 3 应爻位置（占婚/占失等古籍断法）
-        if p == response_position:
-            return 3
-        # 4 世爻位置
+        # 3 世爻位置（持世为「权」：《卜筮正宗》第十七问「舍其闲爻而用持世」）
         if p == world_position:
+            return 3
+        # 3.5 应爻位置：应爻自带「病／权」标记（旬空／月破／临月建）时才压过持世，
+        #     否则属书所谓「闲爻」，让位于持世（581 批逐例对账，见
+        #     references/liuyao_use_god_two_present.md 的全库 31 例标记表）
+        if p == response_position:
+            if (pos_info.get("is_empty") or pos_info.get("is_month_break")
+                    or pos_info.get("is_at_month")):
+                return 2.8
             return 4
         # 5 临月建
         if pos_info.get("is_at_month"):
@@ -278,6 +302,7 @@ def step2_identify_use_god(r: dict) -> dict:
         return 9 + p
 
     if use_god_positions:
+        use_god_positions_sorted = sorted(use_god_positions, key=_use_god_priority)
         use_god_positions_sorted = sorted(use_god_positions, key=_use_god_priority)
         selected_use_god = use_god_positions_sorted[0]
     elif has_fu_cang:
