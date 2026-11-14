@@ -114,13 +114,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "癸卯日",
         "yingqi_branches": [
           "卯"
         ],
         "yingqi_claim": "",
-        "detail": "世动化丑来刑，太岁并寅兄动克戌世，又流年神，飞廉大杀，白虎，在戌，会月虎，日虎，时虎，俱在戌，名为四虎改牙，此极凶之卦，决难免死，故其人病起正月，至四月癸卯日故也"
+        "detail": "世动化丑来刑，太岁并寅兄动克戌世，又流年神，飞廉大杀，白虎，在戌，会月虎，日虎，时虎，俱在戌，名为四虎改牙，此极凶之卦，决难免死，故其人病起正月，至四月癸卯日故也",
+        "use_god_branch": "戌"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -153,11 +154,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "世居酉福，正西吉也。火能克金，南方大忌。鬼临寅上，东北莫居。土虽生金，终嫌兄弟。况丑为世墓，戌为世害，西北东北，尤不宜居"
+        "detail": "世居酉福，正西吉也。火能克金，南方大忌。鬼临寅上，东北莫居。土虽生金，终嫌兄弟。况丑为世墓，戌为世害，西北东北，尤不宜居",
+        "use_god_branch": "酉"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -190,11 +192,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "木来克世，不利东迁。土赖火生，宜居巳上。岂知土绝在巳，东南不宜。戌财刑未，西北难居。鬼在申方，西南尤忌。止喜福居午上，宜"
+        "detail": "木来克世，不利东迁。土赖火生，宜居巳上。岂知土绝在巳，东南不宜。戌财刑未，西北难居。鬼在申方，西南尤忌。止喜福居午上，宜",
+        "use_god_branch": "未"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -340,11 +343,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "寅兄发动冲世，更逢财动助鬼伤世，日辰又刑世，祸不可支。喜世空，己得避脱，而兄弟反遭伤克矣。两爻兄弟俱系他宫，鬼又动化文书"
+        "detail": "寅兄发动冲世，更逢财动助鬼伤世，日辰又刑世，祸不可支。喜世空，己得避脱，而兄弟反遭伤克矣。两爻兄弟俱系他宫，鬼又动化文书",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -452,11 +456,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "搏曰，陛下得国中原，而逢南方，火盛 之卦，非吉也。太祖曰，朕寿几何。丙子年庚子月子日，陛下终于火日之下。离为火日，陛下之"
+        "detail": "搏曰，陛下得国中原，而逢南方，火盛 之卦，非吉也。太祖曰，朕寿几何。丙子年庚子月子日，陛下终于火日之下。离为火日，陛下之",
+        "use_god_branch": "巳"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1876,11 +1881,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "若自己讼未到官即散。盖世下伏兄虽动，喜值旬空，又被日冲，旁爻子孙持世，子动伤官，又助岁月刑官，此讼决然罪归他人，不干于己"
+        "detail": "若自己讼未到官即散。盖世下伏兄虽动，喜值旬空，又被日冲，旁爻子孙持世，子动伤官，又助岁月刑官，此讼决然罪归他人，不干于己",
+        "use_god_branch": "未"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1913,11 +1919,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "世坐未土财，勾陈为田土，岁月克之，日辰刑之，间爻兄弟又动克之，此讼当经三四番费用，囊槖告匮。至于鬻田而后巳，然应爻生世，"
+        "detail": "世坐未土财，勾陈为田土，岁月克之，日辰刑之，间爻兄弟又动克之，此讼当经三四番费用，囊槖告匮。至于鬻田而后巳，然应爻生世，",
+        "use_god_branch": "未"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1985,11 +1992,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "世爻",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "值金宫正旺，初爻水父，动遇长生，世应辰戌又冲，其讼紧急。喜子水变未土财回头克之，若能用财贿于吏书差役之属，买得宽缓，此讼"
+        "detail": "值金宫正旺，初爻水父，动遇长生，世应辰戌又冲，其讼紧急。喜子水变未土财回头克之，若能用财贿于吏书差役之属，买得宽缓，此讼",
+        "use_god_branch": "戌"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
