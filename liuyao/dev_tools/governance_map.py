@@ -126,6 +126,8 @@ CURATED = {
         "feedback_report": ("blocking", "反馈汇总口径门（check 362 行 import 消费；207 批更正 tier）"),
         "style_check": ("blocking", "CSS 类名有定义（报告面）"),
         "refactor_guard": ("ondemand", "零指纹漂移验收器"),
+        # 656 批：641 批新建的 288 行金标准逐行指纹导出/比器自落库起未入表，地图长期报「未分类」。
+        "ab_golden": ("ondemand", "金标准 288 行逐行指纹导出/比对（641 批；--out 导快照、--diff OFF ON 逐行差；只读不写引擎）"),
         "check_bing_yao": ("blocking", "日辰并爻唯一性守卫（[27]）"),
         "check_case_isolation": ("blocking", "铁律二静态扫描"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),

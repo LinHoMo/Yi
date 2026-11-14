@@ -205,8 +205,8 @@ def checks():
     # 金标准基线已随结构演进前移（193 批应期窗口键、276 批报告措辞等）；
     # `golden.py verify` 当前输出「与基线指纹一致（机械+措辞均未漂移）」，
     # 说明**盘与金标准一致**，是账台登记值过期，不是回归（308 批定性）。
-    add("liuyao.golden(dbc6/d17d)", "193批→308批改期望；320 批纳入 judgment 判定块；321–324 批判定器 v3–v6 内容变化再重基线（机械指纹变、措辞始终未变）；362 批象层上线：正文增【象上看】段与用神口径提示 → 措辞指纹 405b→7960（机械层未动，评分未改）；364 批用神合日月按动静分计（源L738）：机械指纹 6f70→3a19（288 例中 4 条读数变化、1 例 verdict 翻档），措辞指纹仍未动；468 批经典引文按 quote_kind 分标 → 措辞 7960→53e1f9ee326d43d0；469 批六亲持世括注改「（据《…》今译）」→ conclusion 断语文本变化，机械 3a19→e761fe9dcda5d108、措辞 53e1→7014d01b3a1fc1c7（tune 97.9／holdout 90.2 分数逐位未动，属口径措辞修正非行为漂移）；502 批六亲持世计分(原恒0)+原神得局生用判别(god_month_score>=4改+1.5)→ reason 与 narrate 断语文本漂移，机械 e761→cccd9920647a1138、措辞 7014→8168eff9e560d6c2（tune/holdout 分数未动，属有意评分精修后 capture）；503 批世爻独发动化回头克独立压凶cap（源L3625，解救只认子孙动）→ 3 例 verdict/concl_sha 翻档（同人占妻胎×2、复占行人×1），机械 cccd→8f60e077f66827a7、措辞 8168 未变（属有意 cap 精修后 capture）；**511 批按 digest#drift_log 回补 8f60→7f05→96c7**：504–506 区间 T29 救应规则（六冲变合婚姻占吉断）与 D 系列 direction caps 已 capture 并写入 drift_log，账台期望停在 503（属登记过期，非回归；`golden.py verify` 与盘逐位一致）", lambda t: _golden("liuyao"),
-        ("dbc6191211ac0bb2", "d17de4054c2bf2b3"))
+    add("liuyao.golden(28b9/d17d)", "193批→308批改期望；320 批纳入 judgment 判定块；321–324 批判定器 v3–v6 内容变化再重基线（机械指纹变、措辞始终未变）；362 批象层上线：正文增【象上看】段与用神口径提示 → 措辞指纹 405b→7960（机械层未动，评分未改）；364 批用神合日月按动静分计（源L738）：机械指纹 6f70→3a19（288 例中 4 条读数变化、1 例 verdict 翻档），措辞指纹仍未动；468 批经典引文按 quote_kind 分标 → 措辞 7960→53e1f9ee326d43d0；469 批六亲持世括注改「（据《…》今译）」→ conclusion 断语文本变化，机械 3a19→e761fe9dcda5d108、措辞 53e1→7014d01b3a1fc1c7（tune 97.9／holdout 90.2 分数逐位未动，属口径措辞修正非行为漂移）；502 批六亲持世计分(原恒0)+原神得局生用判别(god_month_score>=4改+1.5)→ reason 与 narrate 断语文本漂移，机械 e761→cccd9920647a1138、措辞 7014→8168eff9e560d6c2（tune/holdout 分数未动，属有意评分精修后 capture）；503 批世爻独发动化回头克独立压凶cap（源L3625，解救只认子孙动）→ 3 例 verdict/concl_sha 翻档（同人占妻胎×2、复占行人×1），机械 cccd→8f60e077f66827a7、措辞 8168 未变（属有意 cap 精修后 capture）；**511 批按 digest#drift_log 回补 8f60→7f05→96c7**：504–506 区间 T29 救应规则（六冲变合婚姻占吉断）与 D 系列 direction caps 已 capture 并写入 drift_log，账台期望停在 503（属登记过期，非回归；`golden.py verify` 与盘逐位一致）", lambda t: _golden("liuyao"),
+        ("28b92931aa942878", "d17de4054c2bf2b3"))
     add("bazi.golden(c44a/c645)", "176批前→308批改期望；362 批象层上线：正文增【象上看】段（宫位/六亲/脏腑）→ 措辞指纹 3512→baa1（机械层未动，评分未改）；"
         "363 批行运成格变格分列读数：narrate 增【行运成格变格】段（只命名结构引动，不覆写本命格局成败、不进评分）→ 措辞指纹 baa1→168c→72b4（末次为裁决行去重），机械层始终未动；"
         "374 批岁运五式（合先于克）与 383／385 批化格字段 → 机械 21a4ff76a5e75662、措辞 872bde611188a5e9；"
@@ -236,7 +236,8 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(89/59, blk 34/30)",
+    add("governance(90/59, blk 34/30)",
+        "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
         "339 批 A5-1 按实登记 7 个存量未分类脚本 → 八字 37→43；"
@@ -290,7 +291,7 @@ def checks():
         "（§四 入册授权把《易林補遺》候选池 7 案、《卜筮全书》候选池 8 案中 5 案转建为评分集"
         " yilin_buyi_holdout／bushi_quanshu_holdout；两器同批入治理表 CURATED，带 --selftest＋--check、"
         "接进 check.py [46] 同步门，属正当 +2，期望由 80 回挂 82（blk 不变）",
-        lambda t: _gov_counts(), ("89", "59", "34", "30"))
+        lambda t: _gov_counts(), ("90", "59", "34", "30"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数

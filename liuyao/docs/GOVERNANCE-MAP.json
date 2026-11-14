@@ -2,15 +2,12 @@
  "count": 90,
  "by_tier": {
   "tool": 4,
-  "UNCLASSIFIED": 1,
-  "ondemand": 24,
+  "ondemand": 25,
   "nightly": 12,
   "build": 15,
   "blocking": 34
  },
- "unclassified": [
-  "ab_golden.py"
- ],
+ "unclassified": [],
  "curated_but_missing": [],
  "tier_link_violations": {
   "blocking_not_referenced": [],
@@ -38,8 +35,8 @@
   },
   {
    "script": "ab_golden.py",
-   "tier": "UNCLASSIFIED",
-   "guards": "",
+   "tier": "ondemand",
+   "guards": "金标准 288 行逐行指纹导出/比对（641 批；--out 导快照、--diff OFF ON 逐行差；只读不写引擎）",
    "run_by_check_py": false,
    "doc": "金标准 A/B 探针：按 `dev_tools/golden.py` 同一口径导出 288 个合成盘逐行指纹，供开关前后比对。"
   },
