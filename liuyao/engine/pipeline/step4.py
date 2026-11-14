@@ -488,6 +488,16 @@ def _determine_change_type(
     if JUE_MAP.get(orig_element) == chg_branch:
         return {"type": "化绝", "detail": f"{orig_element}化入{chg_branch}绝地，气绝之象"}
 
+    # 化破／化散：变爻被月建冲＝月破，被日辰冲＝日散。
+    # 642 批书据《增删卜易》源L551／L553 逐字「元神休囚动而化绝、化克、化破、化散六也」
+    # 与「忌神动化绝化破、化克、化散六也」——"化破""化散"是与化绝并列的独立变爻态，
+    # 旧实现只判到化绝/回头克，无此两档（开关 YI_HUA_PO_SAN，=0 回旧）。
+    if __import__("os").environ.get("YI_HUA_PO_SAN", "1") != "0":
+        if month_branch and _is_chong(chg_branch, month_branch):
+            return {"type": "化破", "detail": f"变爻{chg_branch}逢{month_branch}月冲，月破无力"}
+        if day_branch and _is_chong(chg_branch, day_branch):
+            return {"type": "化散", "detail": f"变爻{chg_branch}逢{day_branch}日冲，冲散无力"}
+
     # 六合（地支相合）
     if _is_he(orig_branch, chg_branch):
         return {"type": "六合", "detail": f"{orig_branch}与{chg_branch}六合，可能绊住"}
@@ -629,6 +639,16 @@ def _analyze_effect_on_use_god(
             else:
                 score = -0.5
                 description_parts.append("原神休囚化退（进退神判），生力减弱为凶")
+        elif ct in ("化破", "化散"):
+            # 642 批：《增删卜易》源L551 逐字「元神休囚动而化绝、化克、化破、化散六也」
+            # →「以上元神无力生用神，无用之元神也，虽有如无」；变爻月破/日散即此档。
+            _yst = element_strength_in_month(orig_element, _branch_element(month_branch)) if month_branch else ""
+            if _yst in ("旺", "相"):
+                score = 0.5
+                description_parts.append("原神旺相化破/化散，生力受损未断")
+            else:
+                score = -0.3
+                description_parts.append("原神化破/化散，无力生用（无用之元神）")
         else:
             # 原神动（不论化什么都有一定助用效果）
             # 原神五行生用神 → 生用有力（《增删易》"原神发动，生用有力"）
@@ -663,6 +683,16 @@ def _analyze_effect_on_use_god(
             # （「忌神动，有意克用」），与书义相反。
             score = 1.0
             description_parts.append("忌神动化绝，无力克用，诸占化凶为吉")
+        elif ct in ("化破", "化散"):
+            # 642 批：《增删卜易》源L553 逐字「忌神动化绝化破、化克、化散六也」——同条判
+            # 「此忌神者乃无力之忌神也，诸占化凶为吉」。旺相忌神化破/化散者仅损其力。
+            _jst = element_strength_in_month(orig_element, _branch_element(month_branch)) if month_branch else ""
+            if _jst in ("旺", "相"):
+                score = -0.3
+                description_parts.append("忌神旺相化破/化散，克力犹存")
+            else:
+                score = 0.5
+                description_parts.append("忌神化破/化散，无力克用（化凶为吉）")
         elif ct == "六合":
             score = 0.3
             description_parts.append(_S4["ji_he_ban"])
