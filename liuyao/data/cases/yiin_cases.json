@@ -230,11 +230,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "子孙持世，又投长生于申日，但嫌太岁寅木动来克世，喜其为旬空日绝，变出酉财克之，不能为害，故许十分之利也。以本命生肖爻推之"
+        "detail": "子孙持世，又投长生于申日，但嫌太岁寅木动来克世，喜其为旬空日绝，变出酉财克之，不能为害，故许十分之利也。以本命生肖爻推之",
+        "use_god_branch": "戌"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -566,11 +567,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "本宫子水财，正值月建，离卦无气，而财爻有气，家虽贫而貌则美。但性急贪淫，色黑而面圆耳。奈财伏兄下，世应化爻俱兄，克财者多"
+        "detail": "本宫子水财，正值月建，离卦无气，而财爻有气，家虽贫而貌则美。但性急贪淫，色黑而面圆耳。奈财伏兄下，世应化爻俱兄，克财者多",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -603,11 +605,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "世应生合，本宜成就，却被酉兄动冲卯财，化出申兄，又刑冲克世上寅财，必被人破也。"
+        "detail": "世应生合，本宜成就，却被酉兄动冲卯财，化出申兄，又刑冲克世上寅财，必被人破也。",
+        "use_god_branch": "寅"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -677,11 +680,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "此卦己事不成，代占则成也。但费心力多用财耳，盖子水动化未土，文书受伤，又应财亦克文书，所云克我者，他来就我易，我克者，我"
+        "detail": "此卦己事不成，代占则成也。但费心力多用财耳，盖子水动化未土，文书受伤，又应财亦克文书，所云克我者，他来就我易，我克者，我",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -751,11 +755,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "本官寅宫，动合世下戌兄，所托贵人得力，父母属火，文书难立时空，得日辰生扶，必可成也，但本宫午火自刑，求仕文书，字眼必有踈"
+        "detail": "本官寅宫，动合世下戌兄，所托贵人得力，父母属火，文书难立时空，得日辰生扶，必可成也，但本宫午火自刑，求仕文书，字眼必有踈",
+        "use_god_branch": "卯"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -823,11 +828,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "本宫巳火文书，临月建，伏在官鬼之下，又巳火生世丁丑土，求官必得。所嫌旁爻申金持世，与月建六合来克官，日辰又生之，主暂时阻"
+        "detail": "本宫巳火文书，临月建，伏在官鬼之下，又巳火生世丁丑土，求官必得。所嫌旁爻申金持世，与月建六合来克官，日辰又生之，主暂时阻",
+        "use_god_branch": "寅"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -861,11 +867,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "二五爻辞，俱有利见大人本吉，但六冲化六冲，又寅财动克文书中，兄动多阻隔，目下不成。直待辰戌印绶年可求，午火官鬼年，可得官"
+        "detail": "二五爻辞，俱有利见大人本吉，但六冲化六冲，又寅财动克文书中，兄动多阻隔，目下不成。直待辰戌印绶年可求，午火官鬼年，可得官",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -974,11 +981,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "主文书却在，其人必死也。缘申金文书，与月辰巳火六合，而动爻亥水兄弟，化入辰墓，又犯月破，况病于岁建寅，申墓于月建辰，申绝"
+        "detail": "主文书却在，其人必死也。缘申金文书，与月辰巳火六合，而动爻亥水兄弟，化入辰墓，又犯月破，况病于岁建寅，申墓于月建辰，申绝",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1012,11 +1020,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "二爻亥水文书，动化午火子孙，水胎于午，是为文收化入胎爻，乃小墓也，主事难成。却喜申月旺生，文书化胎不能为害，后于子日成就"
+        "detail": "二爻亥水文书，动化午火子孙，水胎于午，是为文收化入胎爻，乃小墓也，主事难成。却喜申月旺生，文书化胎不能为害，后于子日成就",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1047,11 +1056,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "主本月可成，出月则不成也。盖世持午火文书，生本宫世下丑土，应上飞神，子与世下丑合，应下伏神未，与世上午合，故可成也。若出"
+        "detail": "主本月可成，出月则不成也。盖世持午火文书，生本宫世下丑土，应上飞神，子与世下丑合，应下伏神未，与世上午合，故可成也。若出",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1082,13 +1092,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "丙辰日",
         "yingqi_branches": [
           "辰"
         ],
         "yingqi_claim": "",
-        "detail": "但嫌用爻不现，直待酉月丙辰日，官临月建，又待日辰天地合德，其夫果到也"
+        "detail": "但嫌用爻不现，直待酉月丙辰日，官临月建，又待日辰天地合德，其夫果到也",
+        "use_god_branch": "酉"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1281,13 +1292,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "辛卯日",
         "yingqi_branches": [
           "卯"
         ],
         "yingqi_claim": "",
-        "detail": "六爻无财，只本宫卯财，伏午火官鬼下，名为耗鬼，岂知午火旬空，透出卯财，况投长生于亥日，后至辛卯日，财值巳辰，果得财也"
+        "detail": "六爻无财，只本宫卯财，伏午火官鬼下，名为耗鬼，岂知午火旬空，透出卯财，况投长生于亥日，后至辛卯日，财值巳辰，果得财也",
+        "use_god_branch": "卯"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1318,11 +1330,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "六爻无财，惟本宫午火财，伏辰宫下，飞来耗财，又辰午皆为匿刑，此必不义之财，为小人欺骗而不得也。"
+        "detail": "六爻无财，惟本宫午火财，伏辰宫下，飞来耗财，又辰午皆为匿刑，此必不义之财，为小人欺骗而不得也。",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1356,11 +1369,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "亥财动来生合世，只因化绝在巳，虽有酉日，不能生绝水，故当日不得，次日戊申，财爻绝处逢生，方入手也。(绝惟贞也，己亥能生)"
+        "detail": "亥财动来生合世，只因化绝在巳，虽有酉日，不能生绝水，故当日不得，次日戊申，财爻绝处逢生，方入手也。(绝惟贞也，己亥能生)",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1574,14 +1588,15 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "父母",
         "yingqi": "申酉日",
         "yingqi_branches": [
           "申",
           "酉"
         ],
         "yingqi_claim": "",
-        "detail": "惟不宜土财持世，喜岁月与伏下寅木克之，果于申酉日愈也"
+        "detail": "惟不宜土财持世，喜岁月与伏下寅木克之，果于申酉日愈也",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1652,13 +1667,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "甲申日",
         "yingqi_branches": [
           "申"
         ],
         "yingqi_claim": "",
-        "detail": "只有三传生合官鬼，不过暂时少甦，至甲申日，元神绝而忌神生，果死也"
+        "detail": "只有三传生合官鬼，不过暂时少甦，至甲申日，元神绝而忌神生，果死也",
+        "use_god_branch": "巳"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1692,11 +1708,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "乙亥日",
-        "detail": "至乙亥日，透出用爻，才受忌伤，而夫死也"
+        "detail": "至乙亥日，透出用爻，才受忌伤，而夫死也",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1806,11 +1823,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "甲申日",
-        "detail": "后至甲申日，财遇长生而愈然也"
+        "detail": "后至甲申日，财遇长生而愈然也",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -2104,11 +2122,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "申官出现，必可捕，但嫌墓于丑日，不免潜伏，况世财旬空，丑巳刑之，动爻子水，及金官，又与应下辰财三合，其贼有伴藏护也。然终"
+        "detail": "申官出现，必可捕，但嫌墓于丑日，不免潜伏，况世财旬空，丑巳刑之，动爻子水，及金官，又与应下辰财三合，其贼有伴藏护也。然终",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
