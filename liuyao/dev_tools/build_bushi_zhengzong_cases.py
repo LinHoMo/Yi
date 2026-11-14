@@ -664,8 +664,17 @@ def _split_hex(hx: str) -> tuple[str, str]:
     return strip_tail_gua(hx), ""
 
 
-def _existing_keys() -> tuple[set, set]:
-    k1, k2 = set(), set()
+def _existing_keys() -> set:
+    """其它册在册案例的「月＋日干支＋本卦＋变卦」指纹（跨册去重键）。
+
+    695 批：原另有一枚「卦＋变卦＋应期首支」的粗键 k2，实测**跨册零真命中**——
+    全库唯一被它拦下的是 BZ0602（未月庚子日、求财何日到手、妻财用神），而它被判同案的
+    YI029 是《易隐》另一案（辛巳月乙未日、妻卜夫远行、官鬼用神），两案只共享「小畜＋辰」。
+    即粗键只会制造假阳性（把一个真案永久剔出构建器池、逼它靠人工层活着），
+    真正的跨册同案由 k1（含日干支）已能拦住，故删除 k2。
+    若将来确需按「同案转写」去重，判据须含问事主题与用神，不能只靠卦与应期。
+    """
+    k1 = set()
     for p in (DISC / "data" / "cases").glob("*.json"):
         if p.name == OUT.name:
             continue
@@ -680,9 +689,8 @@ def _existing_keys() -> tuple[set, set]:
             if not md:
                 continue
             k1.add((md.group(1), md.group(2) + md.group(3), hx.get("original"), hx.get("changed"))) 
-            for b in ((c.get("expected") or {}).get("yingqi_branches") or []):
-                k2.add((hx.get("original"), hx.get("changed"), b))
-    return k1, k2
+            # 695：不再收应期粗键（见 docstring）
+    return k1
 
 
 def selftest() -> int:
@@ -936,7 +944,7 @@ def main() -> int:
     text = SRC.read_text(encoding="utf-8")
     lines = text.splitlines()
     sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    k1, k2 = _existing_keys()
+    k1 = _existing_keys()
     cases, excluded = [], []
     starts = [i for i, l in enumerate(lines) if l.startswith("占事")]
     for bi, s in enumerate(starts):
@@ -952,15 +960,13 @@ def main() -> int:
             md = DATE_RE.search(c["input"]["date"])
             day = ("己" if md.group(2) == "已" else md.group(2)) + md.group(3)
             key1 = (md.group(1), day, hx["original"], hx["changed"])
-            key2 = (hx["original"], hx["changed"], c["expected"]["yingqi_branches"][0])
-            if key1 in k1 or key2 in k2:
+            if key1 in k1:
                 excluded.append({"id": c["id"], "reason": "与全库在册案例同案",
                                  "date": c["input"]["date"],
                                  "offset": c["provenance"]["offset"]})
                 continue
             cases.append(c)
             k1.add(key1)
-            k2.add(key2)
     print("可评分 %d 例｜剔除 %d 例｜%s" % (len(cases), len(excluded), SRC.name))
     for c in cases:
         print("  √ %s %s %s→%s 应%s ｜%s" % (
