@@ -529,6 +529,13 @@ def _use_god_policy(question_category: str, question_text: str) -> dict | None:
     return None
 
 
+
+def __check631() -> bool:
+    """631 批开关：YI_BING_SUBJECT=0 时恢复旧行为（只排除原表主体词）。"""
+    import os as _os631
+    return _os631.environ.get("YI_BING_SUBJECT", "1") != "0"
+
+
 def _decide_use_god(question_category: str, question_text: str) -> tuple[str, dict]:
     """根据问题类型确定用神类别 — 使用打分制，避免顺序依赖。
 
@@ -606,7 +613,13 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     if "病" in combined and not any(
         k in combined for k in ("父亲", "母亲", "父病", "母病", "妻", "子病", "孙",
                                  "兄", "夫", "仆", "奴", "婢", "岳", "翁", "媳", "婿",
-                                 "他人", "他占", "某人", "别人")
+                                 "他人", "他占", "某人", "别人") + (
+                    # 631 批：晚辈称谓（女儿／孩子／儿子…）与「女病／儿病／幼」同属「有人称主体」，
+                    # 旧表只列了「子病／孙」，于是「女病」「孩子病」被当成自占病退成世爻——
+                    # 书（《增刪卜易》「如占子孫﹐取子孫為用神」）规定占子孙以子孙为用，与自占病不同轨。
+                    ("女儿", "孩子", "儿子", "孙女", "儿病", "女病", "幼", "媳病", "婿病")
+                    if __check631() else ()
+                )
     ):
         return _layer("自占病→世爻", "世爻")
     # 出行/行人占取世爻为用（仅当没有提到具体人时生效；出行章"世為出行人"见层引文表）
