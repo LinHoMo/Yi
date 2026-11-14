@@ -650,7 +650,8 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     # （dz 底本逐字）：《增删卜易》源L17「占病者如自占病，若得世爻旺相或日月动爻
     # 生合世爻」、源L436「自占吉凶者以世爻为用神」、源L561「自占病世爻亥水为用
     # 神」。占病取用有书内双轨（问吉凶重世爻旺衰／问愈期重子孙医药，dz L17 总纲
-    # 并提），引擎按通则句取世爻为主用，双轨歧义另登记裁决表 open_conflict。
+    # 并提），引擎按通则句取世爻为主用，双轨歧义登记在 data/rules/open_conflict.json
+    # 的 OC001（696 批建表——此前注释许诺的「裁决表」长期不存在）。
     # 须置于
     # question_category 精确匹配（疾病→官鬼）之前——category 层会先行截走。
     # 带主体词的占病（父病/妻病/子病…）与代占（某人/他人）由关系法则与词典
