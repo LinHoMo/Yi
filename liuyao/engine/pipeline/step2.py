@@ -330,7 +330,10 @@ def step2_identify_use_god(r: dict) -> dict:
                 "is_world": False,
                 "is_at_month": False,
                 "is_at_day": False,
-                "is_empty": fu_shen_tmp.get("branch", "") in (r.get("empty_branches") or []),
+                # 638 批：伏藏用神不作空论——《卜筮全书》源L3398 逐字「空在旁宫不断空，
+                # （即伏藏不论空亡也）」。伏神本在旁宫，旬空不折其力。
+                "is_empty": (fu_shen_tmp.get("branch", "") in (r.get("empty_branches") or []))
+                            and (__import__("os").environ.get("YI_FU_NOT_EMPTY", "1") == "0"),
             }
         else:
             selected_use_god = None
