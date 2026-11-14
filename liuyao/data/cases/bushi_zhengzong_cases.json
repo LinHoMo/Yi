@@ -675,7 +675,7 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
+        "use_god": "子孙",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "巳年",
@@ -701,8 +701,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "应爻合成，子孙局生世",
         "verdict_source": "断语结果句",
         "verdict_quote": "后至巳年完婚",
         "verdict_reason": null
@@ -832,8 +832,8 @@
       },
       "expected": {
         "verdict": "凶",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "妻财",
+        "use_god_branch": "丑",
         "use_god_position": "",
         "yingqi": "未月",
         "yingqi_branches": [
@@ -858,8 +858,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "丑土财爻持世",
         "verdict_source": "断语结果句",
         "verdict_quote": "后至未月世值月破回禄伤身而死",
         "verdict_reason": null
@@ -989,8 +989,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "官鬼",
+        "use_god_branch": "亥",
         "use_god_position": "",
         "yingqi": "巳日",
         "yingqi_branches": [
@@ -1015,8 +1015,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "世爻亥水夫星",
         "verdict_source": "断语结果句",
         "verdict_quote": "果己巳日全愈也",
         "verdict_reason": null
@@ -1094,7 +1094,7 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
+        "use_god": "官鬼",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "寅日",
@@ -1120,8 +1120,8 @@
         "question_source": "占事行",
         "yingqi_source": "generic_verify_backref",
         "generic_marker": "后果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "寅午戌三合官局生世",
         "verdict_source": "断语结果句",
         "verdict_quote": "此缺必得",
         "verdict_reason": null
@@ -1147,8 +1147,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "官鬼",
+        "use_god_branch": "巳",
         "use_god_position": "",
         "yingqi": "未月",
         "yingqi_branches": [
@@ -1173,8 +1173,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "巳火官星持世",
         "verdict_source": "断语结果句",
         "verdict_quote": "因于未土旬空必待未月定蒙题允即得美缺",
         "verdict_reason": null
@@ -1307,7 +1307,7 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
+        "use_god": "子孙",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "子日",
@@ -1333,8 +1333,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "巳酉丑合成金局作用神",
         "verdict_source": "断语结果句",
         "verdict_quote": "果于申予日归",
         "verdict_reason": null
@@ -1412,8 +1412,8 @@
       },
       "expected": {
         "verdict": "凶",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "妻财",
+        "use_god_branch": "寅",
         "use_god_position": "",
         "yingqi": "申日",
         "yingqi_branches": [
@@ -1438,8 +1438,8 @@
         "question_source": "占事行",
         "yingqi_source": "generic_verify_backref",
         "generic_marker": "果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "寅木用神化酉金回头之克",
         "verdict_source": "断语结果句",
         "verdict_quote": "此病危于申日",
         "verdict_reason": null
@@ -1462,8 +1462,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "妻财",
+        "use_god_branch": "未",
         "use_god_position": "",
         "yingqi": "辰日",
         "yingqi_branches": [
@@ -1488,8 +1488,8 @@
         "question_source": "占事行",
         "yingqi_source": "generic_verify_backref",
         "generic_marker": "果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "未月持财",
         "verdict_source": "断语结果句",
         "verdict_quote": "断其辰日得财果验",
         "verdict_reason": null
@@ -1514,8 +1514,8 @@
       },
       "expected": {
         "verdict": "凶",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "父母",
+        "use_god_branch": "酉",
         "use_god_position": "",
         "yingqi": "酉日",
         "yingqi_branches": [
@@ -1540,8 +1540,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "酉金父母旬空",
         "verdict_source": "断语结果句",
         "verdict_quote": "果于乙酉日卯时而死矣",
         "verdict_reason": null
@@ -1564,8 +1564,8 @@
       },
       "expected": {
         "verdict": "凶",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "子孙",
+        "use_god_branch": "午",
         "use_god_position": "",
         "yingqi": "午日",
         "yingqi_branches": [
@@ -1590,8 +1590,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "午火子孙伏世爻亥父之下",
         "verdict_source": "断语结果句",
         "verdict_quote": "果死于午日午时",
         "verdict_reason": null
@@ -1717,8 +1717,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "官鬼",
+        "use_god_branch": "巳",
         "use_god_position": "",
         "yingqi": "巳年",
         "yingqi_branches": [
@@ -1743,8 +1743,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "巳火官星动而生世",
         "verdict_source": "断语结果句",
         "verdict_quote": "果于巳年得县缺",
         "verdict_reason": null
@@ -1819,8 +1819,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "子孙",
+        "use_god_branch": "寅",
         "use_god_position": "",
         "yingqi": "寅年",
         "yingqi_branches": [
@@ -1845,8 +1845,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "寅木子孙持世化进神",
         "verdict_source": "断语结果句",
         "verdict_quote": "后至寅年卯月妻婢生二子",
         "verdict_reason": null
@@ -1873,7 +1873,7 @@
       },
       "expected": {
         "verdict": "凶",
-        "use_god": "",
+        "use_god": "官鬼",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "卯月",
@@ -1899,8 +1899,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "官星化退",
         "verdict_source": "断语结果句",
         "verdict_quote": "果于次年二月拿问",
         "verdict_reason": null
@@ -1975,8 +1975,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "妻财",
+        "use_god_branch": "酉",
         "use_god_position": "",
         "yingqi": "卯日",
         "yingqi_branches": [
@@ -2001,8 +2001,8 @@
         "question_source": "占事行",
         "yingqi_source": "relative_day",
         "generic_marker": "果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "酉金财爻安静",
         "verdict_source": "断语结果句",
         "verdict_quote": "何以得财",
         "verdict_reason": null
@@ -2294,8 +2294,8 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
-        "use_god_branch": "",
+        "use_god": "父母",
+        "use_god_branch": "申",
         "use_god_position": "",
         "yingqi": "申年",
         "yingqi_branches": [
@@ -2320,8 +2320,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "化出申金父母用神生世",
         "verdict_source": "断语结果句",
         "verdict_quote": "果于申年八月寻父回家",
         "verdict_reason": null
@@ -2350,7 +2350,7 @@
       },
       "expected": {
         "verdict": "吉",
-        "use_god": "",
+        "use_god": "子孙",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "寅日",
@@ -2376,8 +2376,8 @@
         "question_source": "占事行",
         "yingqi_source": "generic_verify_backref",
         "generic_marker": "果验",
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「持世/星/用神」句",
+        "use_god_quote": "未土子孙化进神",
         "verdict_source": "断语结果句",
         "verdict_quote": "许之寅日愈",
         "verdict_reason": null
