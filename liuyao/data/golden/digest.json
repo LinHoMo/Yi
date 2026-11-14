@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "2915f896fe5f0f97",
+  "digest": "b4b85979ded35e57",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "3fc52de5b8105adb",
-      "to": "061ffb19cb67fbd1",
-      "date": "2026-11-14",
-      "reason": "589 批：动而化合由「合神」改为「冲开合神」，应期序变化（288 条夹具 2 条机械项）"
-    },
     {
       "from": "061ffb19cb67fbd1",
       "to": "e4be7254144138f5",
@@ -125,6 +119,12 @@
       "to": "2915f896fe5f0f97",
       "date": "2026-11-14",
       "reason": "659批：功名占官遇长生补应期（观占升遷2行 yingqi 漂移，无 verdict/score）"
+    },
+    {
+      "from": "2915f896fe5f0f97",
+      "to": "b4b85979ded35e57",
+      "date": "2026-11-14",
+      "reason": "662批：日槽预算5→6（多展示第6候选，不改名次；三元组仅 yingqi_branches 漂移）"
     }
   ],
   "narrate_drift_log": [
