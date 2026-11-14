@@ -1,11 +1,11 @@
 {
- "count": 92,
+ "count": 93,
  "by_tier": {
   "tool": 4,
   "ondemand": 25,
   "nightly": 12,
   "build": 15,
-  "blocking": 36
+  "blocking": 37
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -207,6 +207,13 @@
    "guards": "案例层源哈希门：案例 JSON 的元哈希/每例哈希须与在盘底本一致（[43]；438 批新增）",
    "run_by_check_py": true,
    "doc": "案例层源哈希门（[43]，第四百三十八批）：案例 JSON 登记的源文件/哈希须与在盘底本一致。"
+  },
+  {
+   "script": "check_cases_expected_stability.py",
+   "tier": "blocking",
+   "guards": "取用基准稳定性门（[50]）：use_god／use_god_branch由非空变空即判红，守「重建构建器静默清空人工回填值」这条 692实测事故。693 批新增。",
+   "run_by_check_py": true,
+   "doc": "案例取用基准稳定性门（[50]，第六百九十三批）。"
   },
   {
    "script": "check_cli_encoding.py",

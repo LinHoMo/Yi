@@ -1033,7 +1033,13 @@ def main() -> int:
                # 本门首跑即抓到 11 例「有类别无支」的半基准，以及 BZ035 取到的巳字根本不在卦上。
                ("use_god_pairs", "[49] 取用支须在卦上（带支的案例：支须属本卦六爻或本宫首卦同位〔伏神〕；"
                                  "孤支即判红；只到类别层不判红但计数；692 批新增）",
-                "dev_tools/check_use_god_pairs.py")):
+                "dev_tools/check_use_god_pairs.py"),
+               # 693 批：692 实测——重建 bushi_zhengzong 构建器会把 628 批人工回填的 36 处
+               # use_god/branch 静默清空（38→37 例），而 [12]/[46]/[49] 都看不见。
+               # 本门只认一种形态：非空→空即判红；新增与改值只提示，逼人看见。
+               ("cases_expected_stability", "[50] 取用基准不得静默变空（use_god／use_god_branch 由非空变空即红；"
+                                             "新增与改值只提示；--freeze 冻结基线；693 批新增）",
+                "dev_tools/check_cases_expected_stability.py")):
         # [36] 文档索引门于 A0-5（第三百三十一批）上提到根级门（557 批已随瘦身删除）：
         # 它守全仓 DOCS.md，不属六爻一科。编号 36 空出，**不回填**（墓碑口径见 A5-1）。
         if want(key):

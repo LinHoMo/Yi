@@ -289,7 +289,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(92/59, blk 36/30)",
+    add("governance(93/59, blk 37/30)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -349,8 +349,10 @@ def checks():
         "接进 `check.py` [48]，属正当 +1，blocking 34→35"
         "；**692 批：六爻 91→92、blocking 35→36** 是新增 `check_use_god_pairs.py`（门 [49]："
         "带支的案例，其支须属本卦六爻或本宫首卦同位〔伏神〕，孤支判红；首跑即抓到 11 例「有类别无支」"
-        "的半基准与 BZ035 取到的「巳」根本不在卦上）——同批入治理表 CURATED 并接进 check.py，属正当 +1",
-        lambda t: _gov_counts(), ("92", "59", "36", "30"))
+        "的半基准与 BZ035 取到的「巳」根本不在卦上）——同批入治理表 CURATED 并接进 check.py，属正当 +1"
+        "；**693 批：六爻 92→93、blocking 36→37** 是新增 `check_cases_expected_stability.py`（门 [50]："
+        "取用基准由非空变空即判红，用 692 的真实事故回放验证——重建 bushi_zhengzong 即判红 36 处）",
+        lambda t: _gov_counts(), ("93", "59", "37", "30"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
