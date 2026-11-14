@@ -677,6 +677,21 @@ def _analyze_effect_on_use_god(
             # 如斧戟之忌神，诸占大凶」——忌神得仇神同动为最有力量之忌神，故重于单动默认档。
             score = -0.8
             description_parts.append("忌神与仇神同动，如斧戟之忌神，力大克用")
+        elif (month_branch and day_branch and orig_element
+              and __import__("os").environ.get("YI_JISHEN_RUIQIU_KE", "1") != "0"):
+            # 639 批：《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七：忌神休囚不动，
+            # 而动休囚被日、月动爻克者一也」——忌神动而五行休囚、又被日或月克制者，属无力之忌神，
+            # 该条收尾逐字「此忌神者乃无力之忌神也，诸占化凶为吉」——旧实现落到默认 −0.3
+            # （有意克用），与书义相反。
+            _js_state = element_strength_in_month(orig_element, _branch_element(month_branch))
+            _me_ke = KE_CYCLE.get(_branch_element(month_branch)) == orig_element
+            _de_ke = KE_CYCLE.get(_branch_element(day_branch)) == orig_element
+            if _js_state in ("休", "囚", "死") and (_me_ke or _de_ke):
+                score = 0.3
+                description_parts.append("忌神休囚又被日月克制，无力克用（化凶为吉）")
+            else:
+                score = -0.3
+                description_parts.append("忌神动，有意克用")
         else:
             score = -0.3
             description_parts.append("忌神动，有意克用")
