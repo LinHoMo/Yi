@@ -74,13 +74,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "庚辰日",
         "yingqi_branches": [
           "辰"
         ],
         "yingqi_claim": "",
-        "detail": "财爻有气，年月日俱克兄，故今无咎，直至丙子年丙申月，庚辰日故，财虽不值岁旬空亡，以遇流年天克地冲，又被岁月日，会而成水局，克制火财，所以终命也"
+        "detail": "财爻有气，年月日俱克兄，故今无咎，直至丙子年丙申月，庚辰日故，财虽不值岁旬空亡，以遇流年天克地冲，又被岁月日，会而成水局，克制火财，所以终命也",
+        "use_god_branch": "午"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1115,13 +1116,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "甲戌日",
         "yingqi_branches": [
           "戌"
         ],
         "yingqi_claim": "",
-        "detail": "二爻午父独发，得三传生之，申金子孙，又绝于岁建，胎于月日建，不能当此旺父，子果本年壬午月甲戌日，客死他乡"
+        "detail": "二爻午父独发，得三传生之，申金子孙，又绝于岁建，胎于月日建，不能当此旺父，子果本年壬午月甲戌日，客死他乡",
+        "use_god_branch": "申"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1155,13 +1157,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "丁未日",
         "yingqi_branches": [
           "未"
         ],
         "yingqi_claim": "",
-        "detail": "初爻子孙带龙动，理宜即归，奈月建害之，又绝子巳日，喜五爻申金旺动，生合子孙，所云绝处逢生也，又嫌子化丑土合住用爻，待丁未日冲破丑合，果回家也"
+        "detail": "初爻子孙带龙动，理宜即归，奈月建害之，又绝子巳日，喜五爻申金旺动，生合子孙，所云绝处逢生也，又嫌子化丑土合住用爻，待丁未日冲破丑合，果回家也",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1233,13 +1236,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "丙子日",
         "yingqi_branches": [
           "子"
         ],
         "yingqi_claim": "",
-        "detail": "此卦六爻无财，只本宫丙子财，伏未土下受害受克，兼以卯日刑之故，必被人阻隔，而不可求，所赖月建并起财爻果至，丙子日得也"
+        "detail": "此卦六爻无财，只本宫丙子财，伏未土下受害受克，兼以卯日刑之故，必被人阻隔，而不可求，所赖月建并起财爻果至，丙子日得也",
+        "use_god_branch": "子"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1384,11 +1388,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "此卦辰财持世，戊日冲之，未财持应，化丑冲之，此为四财，自相冲脱，又财绝于月建巳中，不可云世应是财求易得，日建世应，比和吉"
+        "detail": "此卦辰财持世，戊日冲之，未财持应，化丑冲之，此为四财，自相冲脱，又财绝于月建巳中，不可云世应是财求易得，日建世应，比和吉",
+        "use_god_branch": "辰"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
@@ -1604,11 +1609,12 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "",
         "yingqi_branches": [],
         "yingqi_claim": "",
-        "detail": "六爻酉金，子孙独发，化绝于寅，又绝于岁月建中，更加卯日冲破，果于木日死也。"
+        "detail": "六爻酉金，子孙独发，化绝于寅，又绝于岁月建中，更加卯日冲破，果于木日死也。",
+        "use_god_branch": "酉"
       },
       "provenance": {
         "source_file": "data/sources/yiin_dz.dz.txt",
