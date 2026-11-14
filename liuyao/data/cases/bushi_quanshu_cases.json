@@ -176,12 +176,14 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "妻财",
         "yingqi": "",
         "yingqi_branches": [],
         "detail": "果无望"
       },
       "provenance": {
+        "use_god_source": "《卜筮全书》源L5569：占财取妻财（问事定六亲）；泰卦妻财两现、书未择支，故支留空",
+        "use_god_quote": "如五月乙未日，占财，得泰之大畜卦。用爻无气，又被日辰克害，果无望。",
         "source_file": "data/sources/bushi_quanshu_dz.dz.txt",
         "sha256": "ef0c0a169477ad33d2bc2f96b9ba38e0109616476aef07145d591200cfcec2cb",
         "line": 5569,

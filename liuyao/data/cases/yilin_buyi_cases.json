@@ -69,7 +69,8 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
+        "use_god_branch": "亥",
         "yingqi": "挨至乙亥日",
         "yingqi_branches": [
           "亥"
@@ -77,6 +78,8 @@
         "detail": "挨至乙亥日"
       },
       "provenance": {
+        "use_god_source": "《易林補遺》源L1279 逐字：独无用爻，又鬼伏仇爻之下；挨至乙亥日用爻透出",
+        "use_god_quote": "独无用爻，又鬼伏仇爻之下，又值旬空，毫无救。挨至乙亥日用爻透出",
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
         "sha256": "54b2f91975d2a8f5e23c2b8c6785b9394d2357a04f6039177824b3c24a45f23a",
         "line": 1279,
@@ -107,12 +110,15 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "兄弟",
+        "use_god_branch": "申",
         "yingqi": "",
         "yingqi_branches": [],
         "detail": "果应病痊"
       },
       "provenance": {
+        "use_god_source": "《易林補遺》源L1279 逐字：本卦无兄弟，所喜申金兄弟伏在世爻",
+        "use_god_quote": "却本卦无兄弟，所喜申金兄弟伏在世爻用爻透出果应病痊。",
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
         "sha256": "54b2f91975d2a8f5e23c2b8c6785b9394d2357a04f6039177824b3c24a45f23a",
         "line": 1279,
