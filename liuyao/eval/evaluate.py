@@ -182,6 +182,58 @@ def _na(value) -> bool:
     return value in (None, "", "?")
 
 
+_SHI_ORDER = {"六世": 6, "一世": 1, "二世": 2, "三世": 3, "四世": 4, "五世": 5,
+             "游魂": 4, "归魂": 3}
+_WX_OF_BR = {"子": "水", "丑": "土", "寅": "木", "卯": "木", "辰": "土", "巳": "火",
+             "午": "火", "未": "土", "申": "金", "酉": "金", "戌": "土", "亥": "水"}
+_WX_ORDER = ["木", "火", "土", "金", "水"]
+
+
+def _six_relation(palace_el: str, branch: str) -> str | None:
+    """宫五行与本爻支五行 → 六亲（同我兄弟／生我父母／我生子孙／克我官鬼／我克妻财）。"""
+    b = _WX_OF_BR.get((branch or "")[:1])
+    if not b or palace_el not in _WX_ORDER:
+        return None
+    if palace_el == b:
+        return "兄弟"
+    if _WX_ORDER[(_WX_ORDER.index(palace_el) + 1) % 5] == b:
+        return "子孙"
+    if _WX_ORDER[(_WX_ORDER.index(palace_el) + 4) % 5] == b:
+        return "父母"
+    if _WX_ORDER[(_WX_ORDER.index(palace_el) + 2) % 5] == b:
+        return "妻财"
+    return "官鬼"
+
+
+def _positional_relation(hx_name: str, which: str) -> str | None:
+    """把「世爻／应爻」按卦机械解析成六亲。
+
+    位置由卦本身决定（八宫世次、宫五行、纳甲支），与引擎判断无关；
+    解析不出来（卦名不在八宫表）返回 None，调用方退回原值比对。
+    """
+    try:
+        from yishu_core import symbols, najia
+    except Exception:
+        return None
+    if not hx_name:
+        return None
+    info = None
+    for _k, _v in symbols.EIGHT_PALACES.items():
+        if any(_n == hx_name for _n, _ in _v["order"]):
+            info = _v
+            break
+    if info is None:
+        return None
+    gen = next((_g for _n, _g in info["order"] if _n == hx_name), None)
+    pos = _SHI_ORDER.get(gen or "")
+    if not pos:
+        return None
+    if which == "应爻":
+        pos = najia.response_position(pos) or 0
+    br = najia.najia_branch(hx_name, pos)
+    return _six_relation(info["element"], br)
+
+
 def score_case(eng: dict, exp: dict, model: str, case: dict | None = None) -> dict:
     """单例打分。返回 {dim: (earned, applicable_weight, note)}。
 
@@ -193,6 +245,16 @@ def score_case(eng: dict, exp: dict, model: str, case: dict | None = None) -> di
 
     # 用神六亲
     e_cat, x_cat = eng.get("use_god_category", ""), exp.get("use_god_god") or exp.get("use_god") or ""
+    # 698 批（OC002）：位置名 ↔ 六亲 等价解析。
+    # 引擎在 71 例里把 use_god_category 填成「世爻／应爻」（字段语义是六亲），
+    # 书侧基准一律记六亲 → 同一爻却被判 0 分。位置由卦机械决定，故只在
+    # 「一侧位置名、另一侧六亲」时解析位置名，两侧同为位置名时仍按原值比。
+    if e_cat != x_cat and case is not None:
+        _hx = ((case.get("hexagram") or {}).get("original")) or eng.get("hexagram") or ""
+        if e_cat in ("世爻", "应爻") and x_cat not in ("世爻", "应爻"):
+            e_cat = _positional_relation(_hx, e_cat) or e_cat
+        elif x_cat in ("世爻", "应爻") and e_cat not in ("世爻", "应爻"):
+            x_cat = _positional_relation(_hx, x_cat) or x_cat
     hit = (e_cat == x_cat)
     w = WEIGHTS["use_god_category"]
     if _na(x_cat):
