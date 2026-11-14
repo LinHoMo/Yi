@@ -42,6 +42,17 @@ def load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
 
 
+def _bytes(p: Path) -> bytes:
+    """比对用的字节口径：只归一化行尾（CRLF→LF），正文逐字节。
+
+    676 批：本文件原先是裸 `read_bytes()` 对比，而仓库 `.gitattributes` 是
+    `* text=auto eol=lf`（索引一律 LF）。Windows 上若任一侧被程序写成 CRLF，
+    git 视其为干净（diff 归一化），[35] 却按裸字节判红——干净检出反而红。
+    归一化行尾后：真正的正文改动（含塞野文件、追加行）仍逐字节可判。
+    """
+    return p.read_bytes().replace(b"\r\n", b"\n")
+
+
 def _rel_py_files(target_dir: Path) -> set[str]:
     """产物目录下所有 .py 的**相对路径**（POSIX 分隔），跳过 __pycache__。
 
@@ -96,7 +107,7 @@ def drift(manifest: dict, disc: str, target_dir: Path) -> list[str]:
         dst = target_dir / rel
         if not dst.exists():
             problems.append(f"{disc}：产物缺 {rel}")
-        elif dst.read_bytes() != src.read_bytes():
+        elif _bytes(dst) != _bytes(src):
             problems.append(f"{disc}：{rel} 与 kernel/ 不一致（产物被手改？）")
     extra = sorted(_rel_py_files(target_dir) - set(want))
     for rel in extra:
@@ -110,10 +121,10 @@ def write_target(manifest: dict, disc: str, target_dir: Path) -> list[str]:
     want = expected_files(manifest, disc)
     target_dir.mkdir(parents=True, exist_ok=True)
     for rel, src in sorted(want.items()):
-        data = src.read_bytes()
+        data = _bytes(src)  # 676 批：产物一律按 LF 落盘，与 .gitattributes 的 eol=lf 对齐
         dst = target_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if not dst.exists() or dst.read_bytes() != data:
+        if not dst.exists() or _bytes(dst) != data:
             dst.write_bytes(data)
             actions.append(f"写入 {dst.relative_to(ROOT)}")
     for rel in sorted(_rel_py_files(target_dir) - set(want)):
