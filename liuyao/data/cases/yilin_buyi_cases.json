@@ -245,10 +245,11 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "子孙",
         "yingqi": "",
         "yingqi_branches": [],
-        "detail": "病全脱体"
+        "detail": "病全脱体",
+        "use_god_branch": "亥"
       },
       "provenance": {
         "source_file": "data/sources/yilin_buyi_dz.dz.txt",
