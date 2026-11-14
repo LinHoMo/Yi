@@ -634,6 +634,7 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     if _ying_on() and any(k in combined for k in ("交疏", "泛交", "疏遠之人", "疏远之人")):
         return _layer("交疏之人→应爻", "应爻")
 
+
     # 功名占取官鬼为用（原书驳"子动反为用"仍看官爻，引文见层引文表；优先级高于考试/学业→父母）
     if "功名" in combined:
         return _layer("功名→官鬼", "官鬼", "功名")
