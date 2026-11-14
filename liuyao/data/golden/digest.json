@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "dbc6191211ac0bb2",
+  "digest": "28b92931aa942878",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "3d05c5987cdc2f7a",
-      "to": "9ec721f968c0bd9f",
-      "date": "2026-11-13",
-      "reason": "579批：新增六神空亡归零/世爻自伤/占尸首取官鬼/嫂取妻财四条书证规则，5例分值变化1例verdict档位变化均属规则直接后果"
-    },
     {
       "from": "9ec721f968c0bd9f",
       "to": "db51ac208fac096c",
@@ -125,6 +119,12 @@
       "to": "dbc6191211ac0bb2",
       "date": "2026-11-14",
       "reason": "647批：用神旬空时补入同五行生旺之支（出空后旺日），BQS004/BZ0411 应期归位"
+    },
+    {
+      "from": "dbc6191211ac0bb2",
+      "to": "28b92931aa942878",
+      "date": "2026-11-14",
+      "reason": "652批：应期补太旺逢冲支（L959逢墓逢冲并列），仅应期分支漂移"
     }
   ],
   "narrate_drift_log": [

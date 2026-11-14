@@ -968,6 +968,16 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     if len(_moving_b) == 1 and _moving_b[0] != use_god_branch:
         _rank(ranked, _moving_b[0], YINGQI_TXT["dufa_value_day"]["text"])
     _rank(ranked, use_god_branch, "以用神为主")
+    # 太旺者「逢墓逢冲」：《增删卜易·各门类应期总注章》源L959 逐字「太旺者逢墓逢冲：
+    # 如主事爻临午火，又遇巳火午月日占卦，或卦中巳午爻太多，后逢亥子日应之，又有戌日
+    # 应之乃火入墓也」——墓与冲是并列两支，旧实现只在「用神重叠」时排墓支、冲支全无。
+    if _ks_os.environ.get("YI_TAIWANG_MU", "1") != "0" and strength_level in ("极旺", "旺"):
+        _tm = TOMB_MAP.get(use_god_element or "", "")
+        if _tm and _tm != use_god_branch:
+            _rank(ranked, _tm, "用神太旺，逢墓收藏")
+        _tc = _chong(use_god_branch)
+        if _tc:
+            _rank(ranked, _tc, "用神太旺，逢冲而动")
     _rank(ranked, day_branch, "日辰值事")
     # ── 日级末位补充（追加于既有序列之后，只补空槽不挤既有候选）──
     # G4 世爻发动逢合：《增删卜易》「應辰日者，世動逢合之日也」；天时章
