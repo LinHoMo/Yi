@@ -440,7 +440,18 @@ def _yingqi_of(clause: str) -> str | None:
     found = [(h.group("b") + h.group("u")) for h in YINGQI_ANCHORED.finditer(clause)
              if h.group("u") in ("日", "月", "年")]
     uniq = sorted(set(found))
-    return uniq[0] if len(uniq) == 1 else None
+    # 833 批：原为 `len(uniq)==1` 才返回——**多期同句一律弃**。这条守的是
+    # 「分不清哪个是验期，留着只是给引擎一个假对照」。但实测的多数情形是
+    # **「果於X日…後至Y月」**：X 是本案应验，Y 是后来再度应验（书上常接
+    # 「岂知…复得病而死」），语义上 X 就是本案的期。改成「取先出现的那一个」
+    # （按 clause 内偏移，不按字典序），全局只新增 2 例（L1007 卯日、L1716 亥日），
+    # 两句原文都是「果于X日」，可复核。
+    ordered = [(h.start(), h.group("b") + h.group("u"))
+               for h in YINGQI_ANCHORED.finditer(clause)
+               if h.group("u") in ("日", "月", "年")]
+    if not ordered:
+        return None
+    return ordered[0][1]
 
 
 def run_selftest() -> int:

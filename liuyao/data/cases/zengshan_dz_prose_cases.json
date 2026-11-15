@@ -819,8 +819,11 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "卯日、未日",
+    "yingqi_branches": [
+     "卯",
+     "未"
+    ],
     "detail": "果于卯日得信，乙未日到家，应卯日得信者，破而逢合之日也。应未日归者，父化未土旬空出空之日到"
    },
    "provenance": {
@@ -1862,8 +1865,10 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "亥日",
+    "yingqi_branches": [
+     "亥"
+    ],
     "detail": "果于丁亥日全愈。岂知卯木虽克戌土，还有相合之意，亥水虽长生，戌土亦得长生于申，后至巳月亥逢"
    },
    "provenance": {
