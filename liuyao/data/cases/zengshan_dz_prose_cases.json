@@ -34,7 +34,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L532",
    "id": "ZDP107"
@@ -131,7 +131,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L565",
    "id": "ZDP108"
@@ -227,7 +227,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L644",
    "id": "ZDP109"
@@ -353,7 +353,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L693",
    "id": "ZDP110"
@@ -384,7 +384,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L728",
    "id": "ZDP111"
@@ -446,7 +446,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L758",
    "id": "ZDP112"
@@ -500,7 +500,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -510,7 +510,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果此人去而复反者三次，中途发财",
+    "verdict_quote": "果此人去而复反者三次，中途发财"
    },
    "_src": "zengshan_buyi_dz.dz.txt L789",
    "id": "ZDP047"
@@ -763,7 +764,7 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L873",
    "id": "ZDP113"
@@ -783,7 +784,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -793,7 +794,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果全无",
+    "verdict_quote": "果全无"
    },
    "_src": "zengshan_buyi_dz.dz.txt L895",
    "id": "ZDP114"
@@ -813,7 +815,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -823,7 +825,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于卯日得信，乙未日到家",
+    "verdict_quote": "果于卯日得信，乙未日到家"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1007",
    "id": "ZDP115"
@@ -902,7 +905,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -912,7 +915,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果得联捷",
+    "verdict_quote": "果得联捷"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1125",
    "id": "ZDP116"
@@ -1006,7 +1010,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1183",
    "id": "ZDP117"
@@ -1038,7 +1042,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1191",
    "id": "ZDP118"
@@ -1074,7 +1078,7 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1199",
    "id": "ZDP119"
@@ -1094,7 +1098,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1104,7 +1108,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于甲戌出空即愈",
+    "verdict_quote": "果于甲戌出空即愈"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1207",
    "id": "ZDP120"
@@ -1134,7 +1139,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1215",
    "id": "ZDP121"
@@ -1168,7 +1173,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1223",
    "id": "ZDP122"
@@ -1200,7 +1205,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1231",
    "id": "ZDP123"
@@ -1232,7 +1237,7 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1239",
    "id": "ZDP124"
@@ -1292,7 +1297,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1255",
    "id": "ZDP125"
@@ -1325,7 +1330,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1263",
    "id": "ZDP126"
@@ -1348,7 +1353,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1358,7 +1363,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于次年三月妹至",
+    "verdict_quote": "果于次年三月妹至"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1271",
    "id": "ZDP127"
@@ -1455,7 +1461,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1413",
    "id": "ZDP128"
@@ -1475,7 +1481,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1485,7 +1491,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于五月下狱",
+    "verdict_quote": "果于五月下狱"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1459",
    "id": "ZDP129"
@@ -1518,7 +1525,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1516",
    "id": "ZDP130"
@@ -1583,7 +1590,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1583",
    "id": "ZDP131"
@@ -1674,7 +1681,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1621",
    "id": "ZDP132"
@@ -1707,7 +1714,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1629",
    "id": "ZDP133"
@@ -1729,7 +1736,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1739,7 +1746,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果然在第二年寅月没有中榜",
+    "verdict_quote": "果然在第二年寅月没有中榜"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1644",
    "id": "ZDP134"
@@ -1830,7 +1838,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1695",
    "id": "ZDP135"
@@ -1850,7 +1858,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1860,7 +1868,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于丁亥日全愈",
+    "verdict_quote": "果于丁亥日全愈"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1716",
    "id": "ZDP136"
@@ -1922,7 +1931,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1743",
    "id": "ZDP137"
@@ -2012,7 +2021,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1804",
    "id": "ZDP138"
@@ -2074,7 +2083,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1847",
    "id": "ZDP139"
@@ -2158,7 +2167,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2168,7 +2177,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果不久病愈",
+    "verdict_quote": "果不久病愈"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1888",
    "id": "ZDP140"
@@ -2188,7 +2198,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2198,7 +2208,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果于八月其子惊风",
+    "verdict_quote": "果于八月其子惊风"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1896",
    "id": "ZDP141"
@@ -2228,7 +2239,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1904",
    "id": "ZDP142"
@@ -2258,7 +2269,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1927",
    "id": "ZDP143"
@@ -2288,7 +2299,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1936",
    "id": "ZDP144"
@@ -2318,7 +2329,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1945",
    "id": "ZDP145"
@@ -2348,7 +2359,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1955",
    "id": "ZDP146"
@@ -2378,7 +2389,7 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1964",
    "id": "ZDP147"
@@ -2409,7 +2420,7 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1973",
    "id": "ZDP148"
@@ -2442,7 +2453,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1985",
    "id": "ZDP149"
@@ -2473,7 +2484,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2004",
    "id": "ZDP150"
@@ -2503,7 +2514,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2011",
    "id": "ZDP151"
@@ -2563,7 +2574,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2031",
    "id": "ZDP152"
@@ -2679,7 +2690,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2070",
    "id": "ZDP153"
@@ -2741,7 +2752,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2103",
    "id": "ZDP154"
@@ -2772,7 +2783,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2111",
    "id": "ZDP155"
@@ -2805,7 +2816,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2120",
    "id": "ZDP156"
@@ -2899,7 +2910,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2148",
    "id": "ZDP157"
@@ -3022,7 +3033,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2280",
    "id": "ZDP158"
@@ -3042,7 +3053,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3052,7 +3063,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：人丁六畜丰盛",
+    "verdict_quote": "人丁六畜丰盛"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2300",
    "id": "ZDP159"
@@ -3176,7 +3188,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2347",
    "id": "ZDP160"
@@ -3386,7 +3398,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2415",
    "id": "ZDP161"
@@ -3450,7 +3462,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2434",
    "id": "ZDP162"
@@ -3542,7 +3554,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2499",
    "id": "ZDP163"
@@ -3573,7 +3585,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2508",
    "id": "ZDP164"
@@ -3624,7 +3636,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3634,7 +3646,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "书证逐字：果从北来，放火烧村而去，房屋稻毂尽成灰烬",
+    "verdict_quote": "果从北来，放火烧村而去，房屋稻毂尽成灰烬"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2525",
    "id": "ZDP165"
@@ -3786,7 +3799,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2591",
    "id": "ZDP166"
@@ -3816,7 +3829,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2599",
    "id": "ZDP167"
@@ -3966,7 +3979,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2683",
    "id": "ZDP168"
@@ -4087,7 +4100,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2777",
    "id": "ZDP169"
@@ -4208,7 +4221,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2852",
    "id": "ZDP170"
@@ -4238,7 +4251,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2872",
    "id": "ZDP171"
@@ -4331,7 +4344,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2935",
    "id": "ZDP172"
@@ -4392,7 +4405,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2955",
    "id": "ZDP173"
@@ -4424,7 +4437,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2991",
    "id": "ZDP174"
@@ -4460,7 +4473,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3001",
    "id": "ZDP175"
@@ -4613,7 +4626,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3100",
    "id": "ZDP176"
@@ -4733,7 +4746,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3145",
    "id": "ZDP177"
@@ -4763,7 +4776,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3157",
    "id": "ZDP178"
@@ -4824,7 +4837,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3183",
    "id": "ZDP179"
@@ -5167,7 +5180,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3339",
    "id": "ZDP180"
@@ -5197,7 +5210,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3348",
    "id": "ZDP181"
@@ -5379,7 +5392,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3495",
    "id": "ZDP182"
@@ -5528,7 +5541,7 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3627",
    "id": "ZDP183"
