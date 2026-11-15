@@ -541,7 +541,7 @@ def _analyze_effect_on_use_god(
             score = -2.0
             description_parts.append(_S4["huitou_ke"])
         elif ct == "化进神":
-            score = 1.0
+            score = 1.4
             description_parts.append("用神化进，势盛")
         elif ct == "化退神":
             score = -1.0
