@@ -9,6 +9,288 @@
  "cases": [
   {
    "input": {
+    "date": "巳月乙未日",
+    "question": "占病"
+   },
+   "hexagram": {
+    "original": "大过",
+    "changed": "鼎",
+    "moving": [
+     5,
+     6
+    ],
+    "palace": "震",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "卯日",
+    "yingqi_branches": [
+     "卯"
+    ],
+    "detail": "果卒于癸卯日，应卯日者冲去元神之日也。此谓之用神无根，元神有力亦难生。五行相生"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L554",
+   "id": "ZDP039"
+  },
+  {
+   "input": {
+    "date": "卯月戊寅日",
+    "question": "占父官事已拟重罪"
+   },
+   "hexagram": {
+    "original": "萃",
+    "changed": "同人",
+    "moving": [
+     1,
+     3,
+     6
+    ],
+    "palace": "兑",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果至重刑。同日妹占兄官事同此一案亦拟重罪得天地否变天水讼父母戌土′应"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L576",
+   "id": "ZDP040"
+  },
+  {
+   "input": {
+    "date": "辰月丙申日",
+    "question": "占弟癌症业已临危"
+   },
+   "hexagram": {
+    "original": "既济",
+    "changed": "革",
+    "moving": [
+     4
+    ],
+    "palace": "坎",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于本日酉时遇名医救活也，至巳亥日以全生。动静生克"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L595",
+   "id": "ZDP041"
+  },
+  {
+   "input": {
+    "date": "寅月丙申日",
+    "question": "占官之升迁"
+   },
+   "hexagram": {
+    "original": "艮",
+    "changed": "颐",
+    "moving": [
+     1,
+     3
+    ],
+    "palace": "艮",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于三月升任云南太守，即升者乃因爻得水局生扶，应三月者辰土出空之月也，应云南者，世与官星皆"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L654",
+   "id": "ZDP042"
+  },
+  {
+   "input": {
+    "date": "午月丁未日",
+    "question": "占弟被讼吉凶"
+   },
+   "hexagram": {
+    "original": "困",
+    "changed": "恒",
+    "moving": [
+     3,
+     5
+    ],
+    "palace": "兑",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于本年下狱至申年而重刑。天象吉者从斯而泰，天象凶者出月遭殃。克少生多者天象吉也，克多生少"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L662",
+   "id": "ZDP043"
+  },
+  {
+   "input": {
+    "date": "寅月丁酉日",
+    "question": "占开铺面"
+   },
+   "hexagram": {
+    "original": "艮",
+    "changed": "明夷",
+    "moving": [
+     1,
+     6
+    ],
+    "palace": "艮",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于六月疾至，八月伙计盗尽。鸣之于官，分文不复。此谓之当时旺相无伤，过时有害。应六月者，木"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L673",
+   "id": "ZDP044"
+  },
+  {
+   "input": {
+    "date": "未月丁巳日",
+    "question": "占已悔婚还可成否"
+   },
+   "hexagram": {
+    "original": "离",
+    "changed": "旅",
+    "moving": [
+     1
+    ],
+    "palace": "离",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于次年三月仍成婚。诸合皆以用神旺者为吉，独此六冲卦变六合得不看用神，竟以吉断。占婚姻先吴"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L748",
+   "id": "ZDP045"
+  },
+  {
+   "input": {
+    "date": "卯月丁巳日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "离",
+    "changed": "坤",
+    "moving": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "palace": "离",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果劝散。或问：彼此之形，必以世应为主，如何不言世应？余曰：若无内外合局者，须看世应，今彼此"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L768",
+   "id": "ZDP046"
+  },
+  {
+   "input": {
+    "date": "午月丙辰日",
+    "question": "占出外经商贸易财如何"
+   },
+   "hexagram": {
+    "original": "恒",
+    "changed": "豫",
+    "moving": [
+     2,
+     3
+    ],
+    "palace": "震",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果此人去而复反者三次，中途发财。前曰：爻动化冲，如逢他敌，乃是化回头之克也。此卦世爻酉金化"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L789",
+   "id": "ZDP047"
+  },
+  {
+   "input": {
     "date": "酉月乙未日",
     "question": "占子久出不归生死如何"
    },
@@ -74,6 +356,161 @@
   },
   {
    "input": {
+    "date": "申月己卯日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "巽",
+    "changed": "坤",
+    "moving": [
+     2,
+     3,
+     5,
+     6
+    ],
+    "palace": "巽",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L814",
+   "id": "ZDP048"
+  },
+  {
+   "input": {
+    "date": "寅月庚申日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "家人",
+    "changed": "离",
+    "moving": [
+     4,
+     5
+    ],
+    "palace": "巽",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L824",
+   "id": "ZDP049"
+  },
+  {
+   "input": {
+    "date": "寅月己未日",
+    "question": "占女痘"
+   },
+   "hexagram": {
+    "original": "坤",
+    "changed": "师",
+    "moving": [
+     2
+    ],
+    "palace": "坤",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于申时遇明医救治，何当缓也？动散"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L835",
+   "id": "ZDP050"
+  },
+  {
+   "input": {
+    "date": "丑月丁酉日",
+    "question": "占父出外一载无音"
+   },
+   "hexagram": {
+    "original": "涣",
+    "changed": "坎",
+    "moving": [
+     6
+    ],
+    "palace": "离",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于二月得意而回。此非卯动酉日冲之？何当散也？李我平日：黄金策以空亡为重，冲散为轻。易冒最"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L845",
+   "id": "ZDP051"
+  },
+  {
+   "input": {
+    "date": "卯月壬申日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "比",
+    "changed": "井",
+    "moving": [
+     2,
+     3
+    ],
+    "palace": "坤",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L865",
+   "id": "ZDP052"
+  },
+  {
+   "input": {
     "date": "卯月丙辰日",
     "question": "占父病"
    },
@@ -100,6 +537,316 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L1078",
    "id": "ZDP003"
+  },
+  {
+   "input": {
+    "date": "子月戊寅日",
+    "question": "占官"
+   },
+   "hexagram": {
+    "original": "困",
+    "changed": "兑",
+    "moving": [
+     1
+    ],
+    "palace": "兑",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1102",
+   "id": "ZDP053"
+  },
+  {
+   "input": {
+    "date": "未月丁卯日",
+    "question": "占功名始"
+   },
+   "hexagram": {
+    "original": "同人",
+    "changed": "革",
+    "moving": [
+     6
+    ],
+    "palace": "离",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "辰年",
+    "yingqi_branches": [
+     "辰"
+    ],
+    "detail": "果于辰年得选岂可谓之动空化日月而不退也。"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1167",
+   "id": "ZDP054"
+  },
+  {
+   "input": {
+    "date": "申月辛卯日",
+    "question": "占病"
+   },
+   "hexagram": {
+    "original": "夬",
+    "changed": "大壮",
+    "moving": [
+     5
+    ],
+    "palace": "坤",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于次日用针而愈。或曰：子孙化退神，何其用药亦效？余曰：动变皆属秋金，当相得令，占近事岂可"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1175",
+   "id": "ZDP055"
+  },
+  {
+   "input": {
+    "date": "辰月乙未日",
+    "question": "占子病"
+   },
+   "hexagram": {
+    "original": "大有",
+    "changed": "睽",
+    "moving": [
+     3
+    ],
+    "palace": "乾",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1247",
+   "id": "ZDP056"
+  },
+  {
+   "input": {
+    "date": "申月己未日",
+    "question": "占贼来否"
+   },
+   "hexagram": {
+    "original": "大畜",
+    "changed": "泰",
+    "moving": [
+     6
+    ],
+    "palace": "艮",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1334",
+   "id": "ZDP057"
+  },
+  {
+   "input": {
+    "date": "未月甲午日",
+    "question": "占升迁"
+   },
+   "hexagram": {
+    "original": "师",
+    "changed": "涣",
+    "moving": [
+     5,
+     6
+    ],
+    "palace": "坎",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "辰年",
+    "yingqi_branches": [
+     "辰"
+    ],
+    "detail": "果于辰年，调于河南，五月因他故，又调回楚，十月而升督府，十年两调一升，皆应实空之年也。"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1405",
+   "id": "ZDP058"
+  },
+  {
+   "input": {
+    "date": "辰月戊子日",
+    "question": "占小舟过关恐盘阻"
+   },
+   "hexagram": {
+    "original": "比",
+    "changed": "咸",
+    "moving": [
+     3,
+     4
+    ],
+    "palace": "坤",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "卯日",
+    "yingqi_branches": [
+     "卯"
+    ],
+    "detail": "果于卯日过关，并无阻滞。德入卦无谋不遂。旧注德者，得也，指与天地合其德。主事爻，天干地支上"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1574",
+   "id": "ZDP059"
+  },
+  {
+   "input": {
+    "date": "巳月丙申日",
+    "question": "占财"
+   },
+   "hexagram": {
+    "original": "未济",
+    "changed": "鼎",
+    "moving": [
+     3
+    ],
+    "palace": "离",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1594",
+   "id": "ZDP060"
+  },
+  {
+   "input": {
+    "date": "申月戊午日",
+    "question": "占领文书"
+   },
+   "hexagram": {
+    "original": "益",
+    "changed": "家人",
+    "moving": [
+     3
+    ],
+    "palace": "巽",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "其验者，原神动于卦中，用神空者，出空之日而得。忌神动于卦中，而用神空者，出空之日逢殃，屡占屡"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1602",
+   "id": "ZDP061"
+  },
+  {
+   "input": {
+    "date": "午月戊午日",
+    "question": "占何日雨"
+   },
+   "hexagram": {
+    "original": "升",
+    "changed": "恒",
+    "moving": [
+     4
+    ],
+    "palace": "震",
+    "generation": "四世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "戌日",
+    "yingqi_branches": [
+     "戌"
+    ],
+    "detail": "果于戌日申时雨。事阻隔兮间发。旧注世应中间两爻谓之间爻，动则事事阻隔。谓之两爻在世应之中，"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1673",
+   "id": "ZDP062"
   },
   {
    "input": {
@@ -132,6 +879,67 @@
   },
   {
    "input": {
+    "date": "午月庚寅日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "大畜",
+    "changed": "中孚",
+    "moving": [
+     3,
+     5
+    ],
+    "palace": "艮",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1726",
+   "id": "ZDP063"
+  },
+  {
+   "input": {
+    "date": "亥月甲辰日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "大有",
+    "changed": "大畜",
+    "moving": [
+     4
+    ],
+    "palace": "乾",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1751",
+   "id": "ZDP064"
+  },
+  {
+   "input": {
     "date": "卯月辛丑日",
     "question": ""
    },
@@ -158,6 +966,37 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L1783",
    "id": "ZDP005"
+  },
+  {
+   "input": {
+    "date": "辰月癸未日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "姤",
+    "changed": "涣",
+    "moving": [
+     3,
+     4
+    ],
+    "palace": "乾",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1831",
+   "id": "ZDP065"
   },
   {
    "input": {
@@ -192,6 +1031,69 @@
   },
   {
    "input": {
+    "date": "酉月甲辰日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "遁",
+    "changed": "姤",
+    "moving": [
+     2
+    ],
+    "palace": "乾",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "亥日、辰日",
+    "yingqi_branches": [
+     "亥",
+     "辰"
+    ],
+    "detail": "果死于亥日。彼问：何所问得财，神报目下而死女？应亥日者，午火鬼化亥水子也。又如酉月甲辰日占"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L1871",
+   "id": "ZDP066"
+  },
+  {
+   "input": {
+    "date": "辰月戊申日",
+    "question": "占本日阴晴"
+   },
+   "hexagram": {
+    "original": "中孚",
+    "changed": "小畜",
+    "moving": [
+     3
+    ],
+    "palace": "艮",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2019",
+   "id": "ZDP067"
+  },
+  {
+   "input": {
     "date": "巳月己卯日",
     "question": "占何日晴"
    },
@@ -217,6 +1119,36 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2042",
    "id": "ZDP037"
+  },
+  {
+   "input": {
+    "date": "丑月甲戌日",
+    "question": "占何日雨"
+   },
+   "hexagram": {
+    "original": "震",
+    "changed": "豫",
+    "moving": [
+     1
+    ],
+    "palace": "震",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2051",
+   "id": "ZDP068"
   },
   {
    "input": {
@@ -248,6 +1180,36 @@
   },
   {
    "input": {
+    "date": "卯月丁巳日",
+    "question": "占晴"
+   },
+   "hexagram": {
+    "original": "涣",
+    "changed": "坎",
+    "moving": [
+     6
+    ],
+    "palace": "离",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2094",
+   "id": "ZDP069"
+  },
+  {
+   "input": {
     "date": "辰月甲戌日",
     "question": ""
    },
@@ -276,6 +1238,70 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2129",
    "id": "ZDP008"
+  },
+  {
+   "input": {
+    "date": "酉月癸未日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "讼",
+    "changed": "随",
+    "moving": [
+     1,
+     2,
+     6
+    ],
+    "palace": "离",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2140",
+   "id": "ZDP070"
+  },
+  {
+   "input": {
+    "date": "戌月辛亥日",
+    "question": "占终身财福"
+   },
+   "hexagram": {
+    "original": "比",
+    "changed": "观",
+    "moving": [
+     6
+    ],
+    "palace": "坤",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "卯年",
+    "yingqi_branches": [
+     "卯"
+    ],
+    "detail": "果至卯年立业成家。彼时定鼎之初，云贵才平，此人于川中带出附子黄莲桑材数担，勃然家蓄数千余金"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2233",
+   "id": "ZDP071"
   },
   {
    "input": {
@@ -367,6 +1393,38 @@
   },
   {
    "input": {
+    "date": "巳月己丑日",
+    "question": "占终身财福"
+   },
+   "hexagram": {
+    "original": "归妹",
+    "changed": "临",
+    "moving": [
+     4
+    ],
+    "palace": "兑",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "午年",
+    "yingqi_branches": [
+     "午"
+    ],
+    "detail": "果于午年保举，虽非科甲，身为科里之官，此岂可谓父母持身辛勤劳碌耶？父母临身劳碌贫寒之辈。或"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2325",
+   "id": "ZDP072"
+  },
+  {
+   "input": {
     "date": "子月乙未日",
     "question": "占终身财福"
    },
@@ -393,6 +1451,36 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2334",
    "id": "ZDP012"
+  },
+  {
+   "input": {
+    "date": "辰月乙未日",
+    "question": "占终身功名有无"
+   },
+   "hexagram": {
+    "original": "明夷",
+    "changed": "丰",
+    "moving": [
+     4
+    ],
+    "palace": "坎",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2360",
+   "id": "ZDP073"
   },
   {
    "input": {
@@ -512,6 +1600,105 @@
   },
   {
    "input": {
+    "date": "申月己卯日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "损",
+    "changed": "复",
+    "moving": [
+     2,
+     6
+    ],
+    "palace": "艮",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "未年",
+    "yingqi_branches": [
+     "未"
+    ],
+    "detail": "果终于未年七月。元神宜于安静。占寿，世为根本，元神为滋生之物，宜旺而静不宜动摇，其故何也？"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2406",
+   "id": "ZDP074"
+  },
+  {
+   "input": {
+    "date": "寅月己酉日",
+    "question": "占寿"
+   },
+   "hexagram": {
+    "original": "剥",
+    "changed": "无妄",
+    "moving": [
+     1,
+     4,
+     5
+    ],
+    "palace": "乾",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "卯年",
+    "yingqi_branches": [
+     "卯"
+    ],
+    "detail": "果卒于卯年，乃应戌土逢合之年而克世也。趋避"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2424",
+   "id": "ZDP075"
+  },
+  {
+   "input": {
+    "date": "丑月戊子日",
+    "question": "占梦"
+   },
+   "hexagram": {
+    "original": "益",
+    "changed": "中孚",
+    "moving": [
+     2
+    ],
+    "palace": "巽",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "亥日",
+    "yingqi_branches": [
+     "亥"
+    ],
+    "detail": "果于正月亥日宿于妾房，被贼明火入室，席卷一空，身受木器所伤，若不宿于少妇之室，或者扒墙而出"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2444",
+   "id": "ZDP076"
+  },
+  {
+   "input": {
     "date": "巳月庚辰日",
     "question": "占防患"
    },
@@ -540,6 +1727,68 @@
   },
   {
    "input": {
+    "date": "巳月戊辰日",
+    "question": "占防流兵"
+   },
+   "hexagram": {
+    "original": "临",
+    "changed": "睽",
+    "moving": [
+     4,
+     6
+    ],
+    "palace": "坤",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2517",
+   "id": "ZDP077"
+  },
+  {
+   "input": {
+    "date": "未月癸亥日",
+    "question": "占定何罪"
+   },
+   "hexagram": {
+    "original": "中孚",
+    "changed": "临",
+    "moving": [
+     5,
+     6
+    ],
+    "palace": "艮",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果议绞罪，后蒙驳番拨活罪。父母寿元"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2536",
+   "id": "ZDP078"
+  },
+  {
+   "input": {
     "date": "丑月庚子日",
     "question": "占父寿"
    },
@@ -565,6 +1814,69 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2548",
    "id": "ZDP018"
+  },
+  {
+   "input": {
+    "date": "巳月乙酉日",
+    "question": "占父寿"
+   },
+   "hexagram": {
+    "original": "巽",
+    "changed": "姤",
+    "moving": [
+     4
+    ],
+    "palace": "巽",
+    "generation": "六世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "子日",
+    "yingqi_branches": [
+     "子"
+    ],
+    "detail": "果终于本年冬至日，应子日者冲去午火而未土以克亥水。"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2563",
+   "id": "ZDP079"
+  },
+  {
+   "input": {
+    "date": "丑月庚子日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "归妹",
+    "changed": "复",
+    "moving": [
+     2,
+     4
+    ],
+    "palace": "兑",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2579",
+   "id": "ZDP080"
   },
   {
    "input": {
@@ -597,6 +1909,37 @@
   },
   {
    "input": {
+    "date": "巳月丁未日",
+    "question": "占夫妻偕老否？"
+   },
+   "hexagram": {
+    "original": "无妄",
+    "changed": "观",
+    "moving": [
+     1,
+     4
+    ],
+    "palace": "巽",
+    "generation": "四世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果此公美妾十余，正夫人贤而无妒，夫妻同庚而生，妻活八旬有一，夫年八十二岁。此卦若以世应相冲"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2625",
+   "id": "ZDP081"
+  },
+  {
+   "input": {
     "date": "申月辛卯日",
     "question": "占子嗣"
    },
@@ -623,6 +1966,98 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2646",
    "id": "ZDP020"
+  },
+  {
+   "input": {
+    "date": "亥月丙辰日",
+    "question": "占子易养否？"
+   },
+   "hexagram": {
+    "original": "姤",
+    "changed": "旅",
+    "moving": [
+     2,
+     5
+    ],
+    "palace": "乾",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2665",
+   "id": "ZDP082"
+  },
+  {
+   "input": {
+    "date": "亥月丙戌日",
+    "question": "占道考"
+   },
+   "hexagram": {
+    "original": "丰",
+    "changed": "革",
+    "moving": [
+     5
+    ],
+    "palace": "坎",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果取案首。岁科考"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2732",
+   "id": "ZDP083"
+  },
+  {
+   "input": {
+    "date": "申月乙巳日",
+    "question": "占岁考"
+   },
+   "hexagram": {
+    "original": "大过",
+    "changed": "鼎",
+    "moving": [
+     5,
+     6
+    ],
+    "palace": "震",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果取超等补禀。野鹤曰：大凡卦遇六冲变冲及六爻乱动，父旺世旺，还考平等。倘若父衰受刑克及世爻"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2743",
+   "id": "ZDP084"
   },
   {
    "input": {
@@ -683,6 +2118,37 @@
   },
   {
    "input": {
+    "date": "申月己亥日",
+    "question": "占缺"
+   },
+   "hexagram": {
+    "original": "井",
+    "changed": "节",
+    "moving": [
+     1,
+     3
+    ],
+    "palace": "震",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果另选别人。风云未际，冲上加冲。世官不旺，得六冲，或是官被日月相冲，或是卦得六冲，乃风云未"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2831",
+   "id": "ZDP085"
+  },
+  {
+   "input": {
     "date": "申月戊寅日",
     "question": ""
    },
@@ -709,6 +2175,36 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2843",
    "id": "ZDP023"
+  },
+  {
+   "input": {
+    "date": "寅月壬午日",
+    "question": "占在任平安否"
+   },
+   "hexagram": {
+    "original": "颐",
+    "changed": "噬嗑",
+    "moving": [
+     4
+    ],
+    "palace": "巽",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于八月丁艰。援例"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2893",
+   "id": "ZDP086"
   },
   {
    "input": {
@@ -741,6 +2237,36 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L2904",
    "id": "ZDP024"
+  },
+  {
+   "input": {
+    "date": "丑月丙辰日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "大壮",
+    "changed": "夬",
+    "moving": [
+     5
+    ],
+    "palace": "坤",
+    "generation": "四世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果蒙上台题保，未劳准行，八月削职，此乃为名，父旺亦属无益。占防劾、虑大计、及已有事尚未结案"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L2945",
+   "id": "ZDP087"
   },
   {
    "input": {
@@ -801,6 +2327,39 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L3028",
    "id": "ZDP026"
+  },
+  {
+   "input": {
+    "date": "巳月丁巳日",
+    "question": "占求财"
+   },
+   "hexagram": {
+    "original": "既济",
+    "changed": "涣",
+    "moving": [
+     1,
+     2,
+     3,
+     6
+    ],
+    "palace": "坎",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于次日送来。财来就我终须易，我去寻财必是难。旧注凡遇财爻生世合世克世持世，皆谓之财来就我"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3036",
+   "id": "ZDP088"
   },
   {
    "input": {
@@ -920,6 +2479,103 @@
   },
   {
    "input": {
+    "date": "巳月戊申日",
+    "question": "占鹌鹑   "
+   },
+   "hexagram": {
+    "original": "渐",
+    "changed": "巽",
+    "moving": [
+     2
+    ],
+    "palace": "艮",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果于早胜，午时又大败破财。请会摇会"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3167",
+   "id": "ZDP089"
+  },
+  {
+   "input": {
+    "date": "寅月丙午日",
+    "question": "占婚  "
+   },
+   "hexagram": {
+    "original": "临",
+    "changed": "既济",
+    "moving": [
+     2,
+     3,
+     5
+    ],
+    "palace": "坤",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "巳月",
+    "yingqi_branches": [
+     "巳"
+    ],
+    "detail": "果聘定于四月，未及成婚被贼兵劫去，应巳月者亥水逢月破也。财值休囚破散，终非举案之姻。官逢衰"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3191",
+   "id": "ZDP090"
+  },
+  {
+   "input": {
+    "date": "巳月己亥日",
+    "question": "占夫妻不和将来如好否？"
+   },
+   "hexagram": {
+    "original": "需",
+    "changed": "大过",
+    "moving": [
+     1,
+     4
+    ],
+    "palace": "坤",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "寅月",
+    "yingqi_branches": [
+     "寅"
+    ],
+    "detail": "果然。后如何？余曰：两人不是姻缘，虽则不能死别，必有生离，果于次年寅月休妻，此人六月再取彼"
+   },
+   "provenance": {
+    "day_stem_normalized": true,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3206",
+   "id": "ZDP091"
+  },
+  {
+   "input": {
     "date": "巳月丁卯日",
     "question": "占婚于何时 "
    },
@@ -945,6 +2601,190 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L3216",
    "id": "ZDP031"
+  },
+  {
+   "input": {
+    "date": "申月丁丑日",
+    "question": "占何命者有子   "
+   },
+   "hexagram": {
+    "original": "革",
+    "changed": "夬",
+    "moving": [
+     2
+    ],
+    "palace": "坎",
+    "generation": "四世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3237",
+   "id": "ZDP092"
+  },
+  {
+   "input": {
+    "date": "辰月戊辰日",
+    "question": "占孕男女"
+   },
+   "hexagram": {
+    "original": "小过",
+    "changed": "豫",
+    "moving": [
+     3
+    ],
+    "palace": "兑",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "申日",
+    "yingqi_branches": [
+     "申"
+    ],
+    "detail": "果于壬申日生女，产母平安。觉子曰：占妻平安及占男女，原宜分占，彼若闲时而问兼问者，还可同断"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3256",
+   "id": "ZDP093"
+  },
+  {
+   "input": {
+    "date": "子月乙亥日",
+    "question": "占妻孕平安否 "
+   },
+   "hexagram": {
+    "original": "丰",
+    "changed": "小过",
+    "moving": [
+     1
+    ],
+    "palace": "坎",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3267",
+   "id": "ZDP094"
+  },
+  {
+   "input": {
+    "date": "酉月戊申日",
+    "question": "占母在外何时来"
+   },
+   "hexagram": {
+    "original": "旅",
+    "changed": "艮",
+    "moving": [
+     4
+    ],
+    "palace": "离",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果在外平安。"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3299",
+   "id": "ZDP095"
+  },
+  {
+   "input": {
+    "date": "亥月甲子日",
+    "question": "占仆人何日回"
+   },
+   "hexagram": {
+    "original": "革",
+    "changed": "夬",
+    "moving": [
+     2
+    ],
+    "palace": "坎",
+    "generation": "四世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "巳日",
+    "yingqi_branches": [
+     "巳"
+    ],
+    "detail": "果于巳日到。"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3307",
+   "id": "ZDP096"
+  },
+  {
+   "input": {
+    "date": "未月戊戌日",
+    "question": "占伯何日来 "
+   },
+   "hexagram": {
+    "original": "屯",
+    "changed": "随",
+    "moving": [
+     4
+    ],
+    "palace": "坎",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3315",
+   "id": "ZDP097"
   },
   {
    "input": {
@@ -977,6 +2817,36 @@
   },
   {
    "input": {
+    "date": "申月庚寅日",
+    "question": "占子近病 "
+   },
+   "hexagram": {
+    "original": "恒",
+    "changed": "解",
+    "moving": [
+     3
+    ],
+    "palace": "震",
+    "generation": "三世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果在出空之日而愈，辰年占卦至午年出花而死。动墓绝化墓绝须忌生旺，日月克动爻克最怕休囚。用神"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3370",
+   "id": "ZDP098"
+  },
+  {
+   "input": {
     "date": "申月壬子日",
     "question": "占子病"
    },
@@ -1003,6 +2873,98 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L3381",
    "id": "ZDP033"
+  },
+  {
+   "input": {
+    "date": "未月壬子日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "节",
+    "changed": "比",
+    "moving": [
+     1,
+     2
+    ],
+    "palace": "坎",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3425",
+   "id": "ZDP099"
+  },
+  {
+   "input": {
+    "date": "寅月丁卯日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "萃",
+    "changed": "否",
+    "moving": [
+     6
+    ],
+    "palace": "兑",
+    "generation": "二世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果於鸡鸣苏醒，次日不药而愈。又如一日在席间，见东翁口歪眼斜痰涎长流，余亦在座，乃即问曰：家"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3467",
+   "id": "ZDP100"
+  },
+  {
+   "input": {
+    "date": "申月癸卯日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "履",
+    "changed": "否",
+    "moving": [
+     1,
+     2
+    ],
+    "palace": "艮",
+    "generation": "五世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3484",
+   "id": "ZDP101"
   },
   {
    "input": {
@@ -1035,6 +2997,36 @@
   },
   {
    "input": {
+    "date": "巳月己丑日",
+    "question": ""
+   },
+   "hexagram": {
+    "original": "大有",
+    "changed": "乾",
+    "moving": [
+     5
+    ],
+    "palace": "乾",
+    "generation": "归魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": "果中经魁，下科胞弟又发。福德临身，转灾为福。旺财持世，宝藏兴焉。子孙持世子孙发动者，鬼崇潜"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3562",
+   "id": "ZDP102"
+  },
+  {
+   "input": {
     "date": "戌月己亥日",
     "question": ""
    },
@@ -1060,6 +3052,37 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L3587",
    "id": "ZDP038"
+  },
+  {
+   "input": {
+    "date": "寅月戊午日",
+    "question": "占地 "
+   },
+   "hexagram": {
+    "original": "颐",
+    "changed": "无妄",
+    "moving": [
+     4,
+     5
+    ],
+    "palace": "巽",
+    "generation": "游魂"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3613",
+   "id": "ZDP103"
   },
   {
    "input": {
@@ -1091,6 +3114,36 @@
   },
   {
    "input": {
+    "date": "辰月乙卯日",
+    "question": "占何时"
+   },
+   "hexagram": {
+    "original": "复",
+    "changed": "屯",
+    "moving": [
+     5
+    ],
+    "palace": "坤",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "",
+    "yingqi_branches": [],
+    "detail": ""
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3650",
+   "id": "ZDP104"
+  },
+  {
+   "input": {
     "date": "未月乙巳日",
     "question": "占穴 "
    },
@@ -1117,6 +3170,38 @@
    },
    "_src": "zengshan_buyi_dz.dz.txt L3664",
    "id": "ZDP036"
+  },
+  {
+   "input": {
+    "date": "子月丙申日",
+    "question": "占以父柩附葬祖苗"
+   },
+   "hexagram": {
+    "original": "复",
+    "changed": "坤",
+    "moving": [
+     1
+    ],
+    "palace": "坤",
+    "generation": "一世"
+   },
+   "expected": {
+    "verdict": "",
+    "use_god": "",
+    "use_god_branch": "",
+    "use_god_position": "",
+    "yingqi": "子年",
+    "yingqi_branches": [
+     "子"
+    ],
+    "detail": "果於安坟而愈。余曰：目下虽不迁改，终有迁改。彼曰：何也？余曰：化六冲不久之象。果於子年死母"
+   },
+   "provenance": {
+    "day_stem_normalized": false,
+    "verdict_source": "新例吉凶未逐条校勘 → N/A"
+   },
+   "_src": "zengshan_buyi_dz.dz.txt L3687",
+   "id": "ZDP105"
   }
  ]
 }

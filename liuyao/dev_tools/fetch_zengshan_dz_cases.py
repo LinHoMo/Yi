@@ -229,29 +229,32 @@ def build(blk: dict, lines: list[str], stats: dict, dropped: list,
                 problems.append(f"V1 纳甲 {it['position']}爻 原文{it['branch']} 内核{want}")
                 stats["v1_fail"] += 1
     # 动爻的取法（324 批踩坑后定案）：**字面的「動」**才是动爻标记；
-    # ′/″ 是阴阳（老爻）标记，每爻都有，不能当动爻用——早先版本把 ′/″ 当动爻，
-    # 于是每个案例都是"6 爻皆动"，V2 全红。
-    # 两列并排时，右列是变卦列：**支不同即动**，与「動」字互校。
+    # ′/″ 是阴阳（老爻）标记，每爻都有，不能当动爻用。
     txt_moving = {it["position"] for it in diagram if it.get("moving")}
-    col_moving: set = set()
-    if blk["cols"] >= 2:
-        for idx, r in enumerate(blk["rows"], start=1):
-            if len(r) >= 2 and r[0]["branch"] != r[1]["branch"]:
-                col_moving.add(7 - idx)      # 底本自上而下 → 位次自下而上
-    # 動字与两列支差必须**互证一致**，不一致即弃（底本自身不自洽的案例不收）——
-    # 早先用并集，两边有一边错时会互相掩盖，负例都抓不住。
-    if txt_moving and col_moving and txt_moving != col_moving:
-        problems.append(f"V2 動字{sorted(txt_moving)} ≠ 两列支差{sorted(col_moving)}")
-        stats["v2_fail"] += 1
-    marks = txt_moving or col_moving
+    marks = set(txt_moving)
     info: dict = {}
     if changed:
         chg = W.hex_lines(changed)
         diff = {i + 1 for i, (a, b) in enumerate(zip(base, chg)) if a != b}
         stats["v2_cmp"] += 1
-        if marks and marks != diff:
-            problems.append(f"V2 卦变 動爻{sorted(marks)} ≠ 纳甲差集{sorted(diff)}")
-            stats["v2_fail"] += 1
+        # 816 批：正确性判据改为「**变卦纳甲 vs 第二列逐爻一致**」。
+        # 旧判据有两条都错：
+        # ① 「两列支不同即动」——变卦的纳甲本来就逐爻不同，这条永远给出"6 爻皆动"；
+        # ② 「動爻 == 本卦→变卦的阴阳差集」——**古法变卦走卦象变，书标动爻与阴阳差集
+        #    本不必一致**（实测 L543「兑为泽变雷水解」：书标动 {2,6}、阴阳差集 {1,5}，
+        #    而变卦纳甲逐爻全对——是合法案例，被旧判据误杀）。
+        # 旧判据让 V2 以 67/70 的失败率把大量合法块剔掉（块 108｜成例 38）。
+        if blk["cols"] >= 2:
+            bad = []
+            for idx, r in enumerate(blk["rows"], start=1):
+                if len(r) >= 2:
+                    want = W.najia_branch(changed, 7 - idx)   # 底本自上而下 → 位次自下而上
+                    if want and r[1]["branch"] != want:
+                        bad.append((7 - idx, r[1]["branch"], want))
+            if bad:
+                problems.append("V2 变卦纳甲 " + "；".join(
+                    f"{p}爻 原文{b} 内核{w}" for p, b, w in bad))
+                stats["v2_fail"] += 1
         info["moving"] = sorted(marks or diff)
     else:
         info["moving"] = sorted(marks)

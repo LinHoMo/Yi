@@ -343,10 +343,27 @@
   ],
   "note_yiin_holdout": "《易隐》dz 底本直抽（九道门：纳甲/阴阳/动爻三重自洽＋时点＋占题＋同案去重）。外部验证集，永不参与调参；吉凶记 null，只评应期。",
   "zengshan_dz_prose_holdout": [
+    "ZDP039",
     "ZDP001",
+    "ZDP054",
+    "ZDP058",
+    "ZDP059",
+    "ZDP062",
     "ZDP006",
+    "ZDP066",
+    "ZDP071",
     "ZDP010",
-    "ZDP026"
+    "ZDP072",
+    "ZDP074",
+    "ZDP075",
+    "ZDP076",
+    "ZDP079",
+    "ZDP026",
+    "ZDP090",
+    "ZDP091",
+    "ZDP093",
+    "ZDP096",
+    "ZDP105"
   ],
   "zengshan_dz_prose_direction": [
     "ZDP002",
