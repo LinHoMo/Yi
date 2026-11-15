@@ -233,7 +233,7 @@
   },
   "zengshan_dz_prose_cases.json": {
    "label": "prose",
-   "case_count": 105,
+   "case_count": 106,
    "meta_sum_required": false,
    "fields": {
     "yingqi": {
