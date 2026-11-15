@@ -340,7 +340,7 @@ def step5_synthesize(r: dict) -> dict:
     # 引擎判吉」（原 TECH-DEBT §2.11 D1，该台账已删；现行登记＝docs/CHANGELOG.md 第二十一批）。
     # 做法是**只压档、不加和**：命中即把 verdict
     # 压到该书规定的档位，避免任何"再叠一个正项"把它平均回去。
-    # 判据与逐字出处见 rules/direction.py 模块头注与 data/rules/rule_registry.json；
+    # 判据与逐字出处见 rules/direction.py 模块头注与 data/rules/legacy/rule_registry.json；
     # 展示句全部取自 verdict_texts.json，代码内无断语字面量（SKILL.md）。
     _mt_sb = safe_get(div_time, "month_stem_branch", default="")
     # 天气占已短路，方向 / 主象 cap 对天气无效，跳过。
@@ -1153,7 +1153,7 @@ def compute_fu_shen_adjustment(step2_data: dict, step3_data: dict, r: dict) -> t
         （《增删卜易》源L1535 作「伏无提携终徒耳，飞不冲开亦枉然」；
         《卜筮正宗》源L1235 作「伏无提拔终徒尔」——三书异文，逐字须按所署底本取）。
     2026-10-02 保留：新增**伏而不得出**方向权重 -1.0（现行登记处＝
-    data/rules/rule_registry.json liuyao.fucang 条 applicability 末句；
+    data/rules/legacy/rule_registry.json liuyao.fucang 条 applicability 末句；
     原挂 docs/TECH-DEBT.md §2.3——该台账已随扁平化删除，2026-10-13 按实改注），
       旧实现只覆盖「得出/泄气/克伏」各象，伏神无提挈时方向分零反馈。
     """
