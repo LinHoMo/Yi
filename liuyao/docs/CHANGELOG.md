@@ -9,6 +9,18 @@
 > 过程叙述、分点论证与收口实跑明细一律交 git 历史／对应提交，不在主文件留存。
 > 窗口与单批长度由 `devkit/root/check_docs_index.py` 现场判，**不在本文钉数**。
 
+## 2026-11-15 第七百二十八批（六爻·核查 680 批实测基础：该提交未动代码，读数不可采信）
+**立题**：727 发现 `liuyao.shi_huitou_sheng_yuepo` 零命中，与 680 批「删它 → SG002 升、ZD222 降」的说法矛盾。本批去查那次提交到底改了什么。
+**① 事实**：680 批 = `ff1422d`「压档链勘定（一条书源指针错+删规则判负入册）」，`git show --stat` 只有两个文件：
+`liuyao/docs/CHANGELOG.md`（7 行）、`liuyao/references/liuyao_closed_levers.md`（2 行）。**代码与数据零改动。**
+**② 推论**：既然没改任何实现，所谓「删规则」只是离线试删后回退，而那组读数（SG002 62→97、ZD222 58→23）**没有对应的可复现改动**；叠加 727 的实测（把该规则 gates 拓宽也升 0 降 0、全库零命中），可判定：
+- 该规则**从未在现有案例上生效**；
+- 680 记的升降**不可能由它产生**，读数不可采信；
+- 680 由此得出的「书对该组合不是一律吉凶、须按门类细分」**继承自同一组不可信数**，该结论暂作无效。
+**③ 处置（不改代码）**：把该规则登记为**死规则**——`when` 三条件（`world_moving` ＋ `world_change_type=回头生` ＋ `changed_branch_chongs_month`）在 292 例里无一满足。要它生效必须先补对应用例；不补就该清理，而不是留着当「已实现」。
+**④ 同类清单**：682 批已登记过一批「全库零生效」的 cap 规则（`tianqi_zhan_yu`／`tianqi_zhan_qing` 的 gates 0/283、`shi_hua_gui.tihuo`、`shi_hua_gui.huitouke`、`yuan_shen_wu_li`、`hex_liuhe`），本条与之同类，一并纳入观察。
+**⑤ 本轮未改任何代码与数据**，读数仍 78.1，工作树干净（`rules/registry.json` 已在 727 用 `git checkout` 恢复）。
+
 ## 2026-11-15 第七百二十七批（六爻·「按门类细分」实验零命中，并否证 680 批的归因）
 **立题**：680 批删过 `liuyao.shi_huitou_sheng_yuepo`（世回头生＋月破 cap 凶），结果净 0（SG002 升、ZD222 降），留下结论「书对该组合不是一律吉或凶，**须按门类细分**」。这条一直没人做，本批做。
 **① 规则原文（`rules/registry.json`）**：`when = {world_moving, world_change_type: 回头生, changed_branch_chongs_month}`；`gates.qcls_not = [行人, 功名科举]`；`cap = 凶`；书源 locator `zengshan_buyi_dz.dz.txt:1758`。
