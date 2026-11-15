@@ -1,7 +1,7 @@
 # 六爻 712–807 批审计总结（第 808 批整理）
 
 > 口径提醒：本文所有分数都是**古籍案例对齐分**（引擎输出与古籍案例要点的吻合度），用于回归审计，
-> **不代表现实预测命中率**。读数均为「第八百零七批当次实测」。
+> **不代表现实预测命中率**。读数均为「第八百零七批当次实测」；第七节的全库读数已于 810 批换成 D1 口径（83.6／n=274），旧口径 78.4／n=292 不可与新版混用。
 >
 > 本文接续 `liuyao_audit_712_784.md`（785 整理）与 `liuyao_audit_785_790.md`（791 整理），
 > 把 785–807 的结论一并收进来，**替代前两份作为当前唯一的总账**。前两份保留作过程记录。
@@ -95,7 +95,8 @@
 
 ## 七、当前读数与状态
 
-- 全库 strict **78.4**（n=292）／legacy 91.2
+- 全库 strict **83.6**（n=274，**810 批 D1 口径**：`applicable=0` 的 18 例不进分母）／legacy 91.2（n=292）
+- **旧口径 78.4（n=292）**：810 批之前的所有读数；两者**不可比**（§四.4）
 - 分片：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、wikisource_direction 79.9（31）、bushi_zhengzong_holdout 82.8（38）、zengshan_dz_holdout 87.9（29）、yiin_holdout 81.1（56）、**zengshan_dz_prose_direction 60.6（19）**、yilin_buyi_holdout 91.2（7）、bushi_quanshu_holdout 76.8（5）、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、zengshan_dz_prose_holdout 89.2（4）、huozhulin_holdout 空（n=0）
 - strict top-1 37.3%、loose 92.5%
 - 金标准 digest `d5f1192ca2034511`、措辞 `d17de4054c2bf2b3`（288 例，全程零漂移）

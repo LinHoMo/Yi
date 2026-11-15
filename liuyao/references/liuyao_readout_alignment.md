@@ -8,6 +8,9 @@
 
 ### D1 18 例零基准案例进入了 avg 分母 —— **影响 5.1 分**
 
+> **状态：已实施（第八百一十批，用户批准）**。改在 `eval/evaluate.py` `evaluate()` 的返回处过滤 `applicable>0`，**不动 shared kernel**（`kernel/yishu_core/common/eval.py` 两科共用，单科改它会同时动 bazi 读数）。实测：全库 strict **78.4 → 83.6**（n 292 → **274**）；legacy 仍 91.2（n=292，其空基准记满分，本就无 `applicable=0` 行）；tune 97.9／holdout 93.4 **不变**（那 18 例不在这两个分片里）；金标准 digest `d5f1192ca2034511`／措辞 `d17de4054c2bf2b3` **零漂移**；门 rc=0。
+> **新旧读数不可比**（§四.4）。810 批之前的「78.4／78.3」一律是旧口径。
+
 - **事实**：全库 strict 292 例，其中 18 例 `applicable=0`（`expected` 六字段全空、`source_quote` 空）。`core/yishu_core/eval.py` L50 不过滤，故 18 例各以 0 分进入分母。
 - **若不计数**：avg 78.3 → **83.42**，n 292 → **274**。
 - **其中细分**：13 例真空壳；**5 例确实有 `provenance.verdict_quote` 逐字书证**（ZDP003/005/016/023/025），只是 `expected.verdict` 没填；另有 5 例只有 `detail` 有值（detail 不计分，见 D3）。

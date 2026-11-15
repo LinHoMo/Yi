@@ -955,6 +955,39 @@ WS031／WS014／ZD095／WS032 四例的取用神差异、以及 5 例 verdict �
 **结论**：六批可落地成果只剩「引擎偏凶」一处需 A/B；其余全落在口径、数据、设计差异三类。**739 之后读数再没动，是因为大头不在引擎里。**
 **读数**：未改代码与数据，全库仍 **78.3**（n=292），全门 rc=0。
 
+## 2026-11-15 第八百一十批（六爻·D1 落地：零基准 18 例移出分母，读数改口径）
+**立题**：763 起反复登记的一条——**`applicable=0` 的 18 例以 0 分进了平均分母**，使全库读数虚低约 5 分。用户本批批准，落地。
+**① 改动（一处，六爻侧）**
+`liuyao/eval/evaluate.py` `evaluate()` 返回处：
+```python
+if res.get("avg") is not None:
+    scored = [r["pct"] for r in (res.get("rows") or [])
+              if "dims" in r and r.get("applicable", 0) > 0]
+    if scored:
+        res["avg"] = round(sum(scored) / len(scored), 1)
+        res["n"] = len(scored); res["min"] = min(scored); res["max"] = max(scored)
+```
+**为什么不改共享内核**：`core/yishu_core/eval.py` 是 `kernel/yishu_core/common/eval.py` 的生成产物，而 `common` 是**两科共用**（`kernel/MANIFEST.json` 的 `files.common` 含 `eval.py`），`sync_kernel.py --write` 会同时写 `bazi/core/`。**单科改它会连带改 bazi 的读数**，违反单科边界。故在六爻自己的评测入口过滤。
+**② 实测（四项全查）**
+| 项 | 改前 | 改后 |
+|---|---|---|
+| 全库 strict | **78.4**（n=292） | **83.6**（n=274） |
+| legacy | 91.2（n=292） | **91.2（n=292，不变）** |
+| tune strict | 97.9（n=20） | **97.9（不变）** |
+| holdout strict | 93.4（n=12） | **93.4（不变）** |
+| 金标准 digest | d5f1192ca2034511 | **零漂移** |
+| 金标准措辞 | d17de4054c2bf2b3 | **零漂移** |
+| 门 | rc=0 | **rc=0** |
+legacy 与 tune/holdout 都不变，说明这 18 例**只在全库集里**，且 legacy 模型下空基准记满分（本就没有 `applicable=0` 行）。
+**③ 口径声明（§四.4，必须写）**
+**810 批之前的一切「78.4／78.3」都是旧口径，与新读数不可比。** 后续引用须注明口径与批号。
+**④ 未做的两件**
+- **D7**（25 例无 `question` 是否降级）：会同时改分子与分母，**须先算后改**，未动。
+- **G1**（抬门禁基线）：须排在 D1/D7 之后，未动。
+**⑤ 文档同步**
+`references/liuyao_readout_alignment.md` 的 D1 段标「已实施」并写实测；
+`docs/liuyao_audit_712_807.md` 第七节读数换新口径并标旧口径不可混用。
+
 ## 2026-11-15 第八百零九批（六爻·全库逐维得分率画像：失分只剩两维）
 **立题**：78.4 由哪些维构成？**逐维得分率从来没算过**。本批算。
 **① 画像（279 例可评，按「总得分／总权重」）**

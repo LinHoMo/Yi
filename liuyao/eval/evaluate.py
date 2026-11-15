@@ -528,7 +528,21 @@ def evaluate(engine_out: dict, model: str, label: str, ids: list[str], verbose: 
         # 引擎单例带 id，用它找回完整案例（相对期锚日在案例顶层，见 score_case docstring）
         return score_case(eng, exp, model_, case=base.get(eng.get("id")))
 
-    return run_eval(engine_out, base, ids, WEIGHTS, _score_case, model, label, verbose)
+    res = run_eval(engine_out, base, ids, WEIGHTS, _score_case, model, label, verbose)
+    # D1（第八百一十批，用户批准）：applicable=0 的案例不进平均。
+    # 这类案例的 pct=0.0 只表示「该例没有任何可评维度」，不是「答错」；旧口径把它们
+    # 以 0 分计入分母，使全库读数虚低约 5 分（763 实测 78.3 → 83.42，n 292 → 274）。
+    # 只作用于六爻读数，不改 shared kernel（`kernel/yishu_core/common/eval.py` 两科共用，
+    # 单科改它会同时动 bazi 的读数）。
+    if res.get("avg") is not None:
+        scored = [r["pct"] for r in (res.get("rows") or [])
+                  if "dims" in r and r.get("applicable", 0) > 0]
+        if scored:
+            res["avg"] = round(sum(scored) / len(scored), 1)
+            res["n"] = len(scored)
+            res["min"] = min(scored)
+            res["max"] = max(scored)
+    return res
 
 
 def _branches_in(text: str) -> list[str]:
