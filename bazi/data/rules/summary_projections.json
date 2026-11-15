@@ -1,0 +1,83 @@
+{
+  "schema": "yi-bazi-summary-projections-v1",
+  "discipline": "bazi",
+  "batch": 639,
+  "_comment": "chart_summary 九子项的来源声明（639 批）。报告层只印这一份摘要，摘要里每个键都不是独立事实，而是另一个键的副本（copy，同形同值可直接判等）或投影（projection，异形同源须经映射；lossy 表示映射不可逆）。为什么要有这份表：637 批实测九子项全部是副本或投影，但此前没有任何文件说明这件事，于是「改顶层不改摘要」会静默漂移而无人察觉。机器判据是 bazi/tests/summary_projection_test.py；本表是它的真值源，两者必须同批改。",
+  "items": [
+    {
+      "summary": "四柱",
+      "source": "pillars[*].ganzhi",
+      "kind": "projection",
+      "value": "dict → 干支串（壬子/壬辰/丁酉/甲辰）",
+      "note": "四柱在 pillars 里是 dict（ganzhi/stem/branch/nayin/ten_god/hidden 等），摘要只留干支串以便直印；干支串本身是原子，丢了其余字段不影响还原柱位"
+    },
+    {
+      "summary": "日主",
+      "source": "pillars.day.stem",
+      "kind": "projection",
+      "value": "→ 日干单字（丁）",
+      "note": "与 pillars.day.ganzhi 的首字同值；摘要单列日主是为了报告层不必再切串"
+    },
+    {
+      "summary": "命宫",
+      "source": "chart 层 ming_shen_gong.ming_gong",
+      "kind": "copy",
+      "value": "{branch,ganzhi,nayin} 逐项相同",
+      "note": "源在 **chart 层**：analyze 只把它取来放进 chart_summary（analyze.py 139/140 行），analyze 顶层的那份副本已按 638 批删除"
+    },
+    {
+      "summary": "身宫",
+      "source": "chart 层 ming_shen_gong.shen_gong",
+      "kind": "copy",
+      "value": "{branch,ganzhi,nayin} 逐项相同",
+      "note": "同命宫"
+    },
+    {
+      "summary": "强弱",
+      "source": "strength.strength",
+      "kind": "copy",
+      "value": "同值字符串（偏弱）",
+      "note": "strength 分 = strength_score 等在顶层，摘要只留档位词；档位词必须与 strength.strength 同源，不得各算一次"
+    },
+    {
+      "summary": "格局",
+      "source": "strength.pattern",
+      "kind": "copy",
+      "value": "同值字符串（伤官格）",
+      "note": "三处同值：strength.pattern（引擎判据值）、conclusion.pattern（叙述结论值，见 readonly 段）、chart_summary.格局（报告投影）。只允许 strength.pattern 一处赋值"
+    },
+    {
+      "summary": "喜用",
+      "source": "conclusion.useful_gods",
+      "kind": "lossy",
+      "value": "list → 「、」拼接的字符串（[印,比劫] → 印、比劫）",
+      "note": "**有损**：神名若含顿号即无法还原为 list。改法只允许一处——把摘要改成 list、由报告层自己拼；不得反向由字符串拆回 list"
+    },
+    {
+      "summary": "空亡",
+      "source": "xunkong",
+      "kind": "copy",
+      "value": "同一 list（[辰,巳]）",
+      "note": "顶层 xunkong 是评分与报告共用的一份；摘要直取，不重算"
+    },
+    {
+      "summary": "胎元",
+      "source": "tai_yuan.ganzhi",
+      "kind": "lossy",
+      "value": "结构体 → 干支串（癸未），**丢掉 basis 与书证**",
+      "note": "tai_yuan 里 basis 记载取法出处；摘要只留干支，故报告若要引出处必须读顶层 tai_yuan，不能读摘要"
+    }
+  ],
+  "readonly": [
+    {
+      "key": "conclusion.pattern",
+      "source": "strength.pattern",
+      "note": "叙述层的结论值，只能是引擎判据值的只读投影（analyze.py 由 sp.get(\"pattern\") 赋值）；不得由任何别处独立赋值，否则「算出来的格」与「说出来的格」会分家"
+    }
+  ],
+  "invariants": [
+    "摘要九子项按**键**计 = copy 5（强弱／格局／空亡／命宫／身宫）+ projection 2（四柱／日主）+ lossy 2（喜用／胎元）= 9（637 批按「组」称 4 组纯副本＋4 组投影，是把命宫与身宫合为一组；本表按键登记）",
+    "摘要里任何键都不得由引擎二次计算：只能是取数或格式转换",
+    "改任一副本或投影，必须在同批改本表（新增／删除／改 kind）"
+  ]
+}

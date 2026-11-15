@@ -1,0 +1,93 @@
+{
+  "schema": "yi-bazi-pattern-book-cases/1",
+  "_meta": {
+    "所本": "子平真诠评注",
+    "来源文件": "data/sources/ziping_zhenquan_pingzhu_dz.dz.txt（dz 底本，行号按该副本）",
+    "用途": "格名判据见证集：只收书上**明说了该造之格**的带盘实例；不参与评分（评测层不读本文件）",
+    "批次": 646,
+    "口径": {
+      "expected.pattern": "书上给出确切格名时填此键（如「格成正财」→正财格）",
+      "expected.pattern_class": "书上只给格之类别（财／印／食伤／官杀／比劫）时填此键，正偏不辨",
+      "禁止": "任何一条都不得由引擎输出回填；填什么只看该条 source_quote 与 source_line"
+    }
+  },
+  "cases": [
+    {
+      "id": "PBC001",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变而不失本格者）",
+      "source_line": 157,
+      "source_quote": "如辛生寅月，透丙化官，而又透甲，格成正财，正官乃其兼格也",
+      "pillars": {"year": "丙寅", "month": "庚寅", "day": "辛丑", "hour": "甲午"},
+      "gender": "男",
+      "expected": {"pattern": "正财格", "pattern_class": "财"},
+      "basis": "书明写「格成正财」——寅本气甲对辛为正财，丙虽透只作兼格"
+    },
+    {
+      "id": "PBC002",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变而不失本格者）",
+      "source_line": 157,
+      "source_quote": "乙生申月，透壬化印，而又透戊，则财能生官，印逢财而退位，虽通月令，格成伤官，戊官忌见",
+      "pillars": {"year": "壬申", "month": "戊申", "day": "乙亥", "hour": "壬午"},
+      "gender": "男",
+      "expected": {"pattern": "伤官格", "pattern_class": "食伤"},
+      "basis": "书明写「虽通月令，格成伤官」——印逢财退位，虽申为月令亦不作正官格"
+    },
+    {
+      "id": "PBC003",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变之而善者）",
+      "source_line": 154,
+      "source_quote": "癸生寅月，月令伤官秉令，藏甲透丙，会午会戌，则寅午戌三合，伤化为财",
+      "pillars": {"year": "丙午", "month": "甲寅", "day": "癸亥", "hour": "壬戌"},
+      "gender": "男",
+      "expected": {"pattern_class": "财"},
+      "basis": "书明写「伤化为财」——支成寅午戌，火对癸为财；书未辨正偏，故只填类别"
+    },
+    {
+      "id": "PBC004",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变之而善者）",
+      "source_line": 152,
+      "source_quote": "己生申月，本属伤官。藏庚透壬，则化为财",
+      "pillars": {"year": "壬申", "month": "戊申", "day": "己巳", "hour": "壬申"},
+      "gender": "男",
+      "expected": {"pattern_class": "财"},
+      "basis": "书明写「本属伤官。藏庚透壬，则化为财」——本气庚为伤官，透壬（申之中气）则化财"
+    },
+    {
+      "id": "PBC005",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变而不失本格者）",
+      "source_line": 157,
+      "source_quote": "丙生寅月，午戌会劫，而又或透甲，或透壬，则仍为印而格不破",
+      "pillars": {"year": "甲寅", "month": "丙寅", "day": "丙午", "hour": "戊戌"},
+      "gender": "男",
+      "expected": {"pattern_class": "印"},
+      "basis": "书明写「仍为印而格不破」——午戌会劫、透甲，仍是印格；书未辨正偏，故只填类别"
+    },
+    {
+      "id": "PBC006",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变之而善者·因会合而变化）",
+      "source_line": 154,
+      "source_quote": "乙生寅月，月劫秉令，会午会戌，则劫化为食伤，透戊则为食伤生财，不作比劫争财论",
+      "pillars": {"year": "戊午", "month": "甲寅", "day": "乙巳", "hour": "丙戌"},
+      "gender": "男",
+      "expected": {"pattern_class": "食伤"},
+      "basis": "书明写「月劫秉令，会午会戌，则劫化为食伤」——月劫不作比劫争财论，化食伤；书未辨食神／伤官，故只填类别"
+    },
+    {
+      "id": "PBC007",
+      "book": "子平真诠评注",
+      "location": "论用神变化（变之而不善者）",
+      "source_line": 156,
+      "source_quote": "丙生申月，本属偏财，藏庚透壬，会子会辰，则化为煞",
+      "pillars": {"year": "壬子", "month": "甲申", "day": "丙子", "hour": "戊辰"},
+      "gender": "男",
+      "expected": {"pattern_class": "官杀"},
+      "basis": "书明写「本属偏财…则化为煞」——申本气庚为偏财，支会子辰、透壬则化煞；书言「煞」，归官杀类"
+    }
+  ]
+}
