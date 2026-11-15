@@ -2558,7 +2558,7 @@
       },
       "expected": {
         "verdict": null,
-        "use_god": "",
+        "use_god": "官鬼",
         "use_god_branch": "",
         "use_god_position": "",
         "yingqi": "酉月",
@@ -2584,8 +2584,8 @@
         "question_source": "占事行",
         "yingqi_source": "ying_pat",
         "generic_marker": null,
-        "use_god_source": null,
-        "use_god_quote": "",
+        "use_god_source": "断语「某某为用」句（占此应彼案）",
+        "use_god_quote": "功名以官鬼为官星，宅以鬼为祸害",
         "verdict_source": null,
         "verdict_quote": "",
         "verdict_reason": "多主体吉凶并存"
