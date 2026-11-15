@@ -20,6 +20,7 @@ _ks_setup(__file__)
 
 
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
+    ADVANCE_PAIRS,
     BRANCH_ELEMENTS,
     HEXAGRAM_TRIGRAMS,
     KE_CYCLE,
@@ -274,7 +275,13 @@ def step2_identify_use_god(r: dict) -> dict:
                 if _os630.environ.get("YI_CHISHI_ZISHANG", "1") != "0" and p == world_position:
                     return 3
                 return 8
-            return 0
+            # 0 明动有力之内的二级：化进神者先于其他明动者。
+            # 703 批书据《卜筮正宗》BZ0962 逐字「未土子孙化进神，辰土子孙化回头相生，卦象既吉也」——
+            # 两现俱动时书以「化进神」者为用神（同批全库 A/B 实测：见 CHANGELOG）。
+            cb0 = _changed_branch_of(p)
+            if cb0 and ADVANCE_PAIRS.get(brk) == cb0:
+                return 0
+            return 0.2
         # 0.5 动而旬空非自伤（两现章野鹤反法：「捨其不空，而用旬空」——动而空者应验）
         if pos_info.get("is_moving") and not _self_hurt(p, brk):
             return 2.5
