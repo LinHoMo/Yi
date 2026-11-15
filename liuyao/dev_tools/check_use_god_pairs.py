@@ -27,8 +27,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 import yishu_core.najia as N  # noqa: E402
 import yishu_core.symbols as S  # noqa: E402
+import yishu_core.relations as R  # noqa: E402
 
 CASE_DIR = Path(__file__).resolve().parent.parent / "data" / "cases"
+SIX_RELATIONS = {"父母", "官鬼", "子孙", "妻财", "兄弟"}
 
 
 def _locate(name: str):
@@ -50,10 +52,35 @@ def branches_on_hex(name: str) -> set[str] | None:
     return {b for b in out if b}
 
 
-def audit(payloads: list[tuple[str, dict]]) -> tuple[list[str], list[str]]:
-    """返回 (判红的问题, 只到类别层未补支的案例)。payloads: [(来源名, 案例 JSON)]"""
+def branch_relations(name: str) -> dict[str, set[str]] | None:
+    """{支: {该支在本卦/伏神位上的六亲}}；卦名不可解析返回 None。
+
+    卦宫五行取八宫表 `element`；伏神同位支按本宫首卦算(与 `branches_on_hex` 同口径)。
+    同一支若在本卦与伏神位出现两次且六亲不同，两支都收进集合——本门只判「类别在不在这个
+    支可能对应的六亲里」，不在即错配。
+    """
+    pal = _locate(name)
+    if not pal:
+        return None
+    me = S.EIGHT_PALACES[pal].get("element") or ""
+    first = S.EIGHT_PALACES[pal]["order"][0][0]
+    out: dict[str, set[str]] = {}
+    for hx in (name, first):
+        for i in range(1, 7):
+            b = N.najia_branch(hx, i)
+            if not b:
+                continue
+            rel = R.six_relation(me, R.element_of(b) or "")
+            if rel:
+                out.setdefault(b, set()).add(rel)
+    return out
+
+
+def audit(payloads: list[tuple[str, dict]]) -> tuple[list[str], list[str], list[str]]:
+    """返回 (判红的问题, 只到类别层未补支的案例, 类别与支错配的警示)。"""
     errs: list[str] = []
     cat_only: list[str] = []
+    warns: list[str] = []
     for src, data in payloads:
         for c in data.get("cases") or []:
             cid = c.get("id") or "?"
@@ -76,7 +103,18 @@ def audit(payloads: list[tuple[str, dict]]) -> tuple[list[str], list[str]]:
                 continue
             if br not in ok:
                 errs.append(f"{src}:{cid} 支 {br!r} 不在 {hx} 的六爻/伏神支里（{'/'.join(sorted(ok))}）")
-    return errs, cat_only
+                continue
+            # 第七百二十三批：补「类别与支错配」。支在卦上、但该支在本卦（或伏神位）的六亲
+            # 不等于 use_god 类别，即基准自相矛盾。692 批只判「支在不在」，WS022（官鬼@午，
+            # 午在卦上却不属官鬼）正是漏网的一例。**属警示级不判红**——已知待裁案例
+            # （见 references/liuyao_baseline_amendments.md）在裁决前不该把全门卡红。
+            rels = branch_relations(hx)
+            # 只对「六亲」类别判错配：世爻/应爻/卦身是**取用方式**不是六亲，
+            # 拿它们比六亲必然误报（首跑 31 例里 29 例都是这一类）。
+            if (cat in SIX_RELATIONS and rels and br in rels and cat not in rels[br]):
+                warns.append(f"{src}:{cid} 类别与支错配——use_god={cat!r} 但 {hx} 的 {br!r} 为"
+                             f"{'/'.join(sorted(rels[br]))}")
+    return errs, cat_only, warns
 
 
 def _load(paths: list[Path]) -> list[tuple[str, dict]]:
@@ -110,28 +148,37 @@ def run_selftest() -> int:
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "probe.json"
         p.write_text(json.dumps(good, ensure_ascii=False), encoding="utf-8")
-        e, c = audit([("good", good)])
-        if e or c:
+        e, c, w = audit([("good", good)])
+        if e or c or w:
             print(f"✗ 负例自证失败：合法样本被判红/被当半基准（{e}{c}）")
             return 1
         n_bad = 0
         for name, payload in (("orphan_branch", bad2), ("bad_branch", bad3), ("bad_hex", bad4)):
-            errs, _ = audit([(name, payload)])
+            errs, _, _ = audit([(name, payload)])
             if errs:
                 n_bad += 1
                 print(f"  ✓ {name}: {errs[0]}")
             else:
                 print(f"  ✗ {name}: 应判红而未红")
-        errs, cat_only = audit([("half_cat", bad1)])
+        errs, cat_only, warns = audit([("half_cat", bad1)])
         if errs or not cat_only:
             print(f"  ✗ half_cat: 应计入「只到类别层」而不判红（errs={errs} cat_only={cat_only}）")
             n_bad = -1
         else:
             print(f"  ✓ half_cat: 计入只到类别层（不判红）：{cat_only[0]}")
+        # 第七百二十三批新增：类别与支错配必须报警示（不判红）
+        bad5 = {"cases": [{"id": "BAD005", "hexagram": {"original": "观"},
+                           "expected": {"use_god": "子孙", "use_god_branch": "未"}}]}  # 观之未为父母
+        errs5, _, warns5 = audit([("cat_branch_mismatch", bad5)])
+        if errs5 or not warns5:
+            print(f"  ✗ cat_branch_mismatch: 应报警示而未报（errs={errs5}）")
+            n_bad = -1
+        else:
+            print(f"  ✓ cat_branch_mismatch: 报警示不判红：{warns5[0]}")
         if n_bad != 3:
-            print(f"✗ 负例自证 {n_bad}/3")
+            print(f"✗ 负例自证 {n_bad}/3（+1 警示类）")
             return 1
-        print("✓ 负例自证 4/4（孤支／错支／坏卦名判红；只到类别层计入统计不判红）")
+        print("✓ 负例自证 5/5（孤支／错支／坏卦名判红；只到类别层计入统计；类别与支错配报警示，均不误判）")
     return 0
 
 
@@ -153,18 +200,21 @@ def main() -> int:
         print("✗ 找不到 data/cases/*_cases.json（扫了 0 份＝门自己坏了）")
         return 1
     payloads = _load(paths)
-    errs, cat_only = audit(payloads)
+    errs, cat_only, warns = audit(payloads)
     n = sum(len(d.get("cases") or []) for _, d in payloads)
     with_br = sum(1 for _, d in payloads for c in (d.get("cases") or [])
                   if (c.get("expected") or {}).get("use_god_branch"))
     print(f"扫描 {len(paths)} 份案例 JSON、{n} 例；带支的 {with_br} 例；"
           f"只到类别层 {len(cat_only)} 例（不判红，断语常只点类别）")
-    for e in errs:
-        print("  ✗ " + e)
+    for w in warns:
+        print("  ⚠ " + w)
     if errs:
         print(f"✗ {len(errs)} 处问题")
         return 1
     print(f"✓ 带支的 {with_br} 例全部在卦上（孤支/错支/坏卦名 0）")
+    if warns:
+        print(f"⚠ 类别与支错配 {len(warns)} 例（警示级，不判红；已知待裁见 "
+              f"references/liuyao_baseline_amendments.md）")
     return 0
 
 
