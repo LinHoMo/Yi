@@ -440,7 +440,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -450,7 +450,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于申时遇明医救治，何当缓也",
+    "verdict_quote": "果于申时遇明医救治，何当缓也"
    },
    "_src": "zengshan_buyi_dz.dz.txt L835",
    "id": "ZDP050"
@@ -470,7 +471,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -480,7 +481,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于二月得意而回",
+    "verdict_quote": "果于二月得意而回"
    },
    "_src": "zengshan_buyi_dz.dz.txt L845",
    "id": "ZDP051"
@@ -590,7 +592,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -602,7 +604,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于辰年得选",
+    "verdict_quote": "果于辰年得选"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1167",
    "id": "ZDP054"
@@ -622,7 +625,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -632,7 +635,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于次日用针而愈",
+    "verdict_quote": "果于次日用针而愈"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1175",
    "id": "ZDP055"
@@ -713,7 +717,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -725,7 +729,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于辰年，调于河南",
+    "verdict_quote": "果于辰年，调于河南"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1405",
    "id": "ZDP058"
@@ -746,7 +751,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -758,7 +763,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于卯日过关，并无阻滞",
+    "verdict_quote": "果于卯日过关，并无阻滞"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1574",
    "id": "ZDP059"
@@ -900,7 +906,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -910,7 +916,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于七月，先得泻疾",
+    "verdict_quote": "果于七月，先得泻疾"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1726",
    "id": "ZDP063"
@@ -1293,7 +1300,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1305,7 +1312,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果至卯年立业成家",
+    "verdict_quote": "果至卯年立业成家"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2233",
    "id": "ZDP071"
@@ -1413,7 +1421,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1425,7 +1433,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于午年保举",
+    "verdict_quote": "果于午年保举"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2325",
    "id": "ZDP072"
