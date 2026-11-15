@@ -3,7 +3,7 @@
   "source": "zengshan_buyi_dz.dz.txt",
   "source_kind": "dz 底本散文排印（六亲+地支+′″+世应 两列式）",
   "generated_by": "dev_tools/fetch_zengshan_dz_cases.py",
-  "date": "2026-11-02",
+  "date": "2026-11-15",
   "note": "与 wikisource_cases.json 同结构；三方校验同源，不另造口径"
  },
  "cases": [
@@ -494,7 +494,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -694,7 +694,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -755,7 +755,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
