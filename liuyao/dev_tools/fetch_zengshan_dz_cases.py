@@ -92,7 +92,13 @@ def find_blocks(lines: list[str]) -> list[dict]:
     n = len(lines)
     while i < n:
         line = lines[i]
-        if "卦" not in line or ("占" not in line and "得" not in line):
+        # 829 批：原判据首道过滤要求行内含「卦」字，而书里大量占例头写作
+        # 「得乾为天变天小畜」「得复之震」——根本没有「卦」字，被整行跳过。
+        # 实测：有完整日期头且卦名可解析的 189 行中，78 行因此漏采。
+        # 改为以「是否能被 HEADER_DATE + HEX_PAIR/HEX_ONE 解析」为门槛：
+        # 日期是最硬的一道（带具体月支与日干支），比「卦」字更精确，
+        # 且假头仍会被后续的 six-rows 解析与 validate 剔掉。
+        if "占" not in line and "得" not in line:
             i += 1
             continue
         md = HEADER_DATE.search(line)
