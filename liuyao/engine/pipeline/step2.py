@@ -317,7 +317,8 @@ def step2_identify_use_god(r: dict) -> dict:
         return 9 + p
 
     if use_god_positions:
-        use_god_positions_sorted = sorted(use_god_positions, key=_use_god_priority)
+        # 707 批：此处原连写两行完全相同的 sorted(...)，后一行覆盖前一行（稳定排序+同 key，
+        # 结果逐格相同，只是白做一次排序）。704 批已登记为待清理，本批删掉重复行。
         use_god_positions_sorted = sorted(use_god_positions, key=_use_god_priority)
         selected_use_god = use_god_positions_sorted[0]
     elif has_fu_cang:
