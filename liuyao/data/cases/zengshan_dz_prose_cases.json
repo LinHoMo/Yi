@@ -2207,7 +2207,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2217,7 +2217,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于八月丁艰",
+    "verdict_quote": "果于八月丁艰"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2893",
    "id": "ZDP086"
@@ -2362,7 +2363,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2372,7 +2373,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于次日送来",
+    "verdict_quote": "果于次日送来"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3036",
    "id": "ZDP088"
@@ -2508,7 +2510,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2518,7 +2520,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于早胜，午时又大败破财",
+    "verdict_quote": "果于早胜，午时又大败破财"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3167",
    "id": "ZDP089"
@@ -2573,7 +2576,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2585,7 +2588,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于次年寅月休妻",
+    "verdict_quote": "果于次年寅月休妻"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3206",
    "id": "ZDP091"
@@ -2663,7 +2667,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2675,7 +2679,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于壬申日生女，产母平安",
+    "verdict_quote": "果于壬申日生女，产母平安"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3256",
    "id": "ZDP093"
@@ -2936,7 +2941,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2946,7 +2951,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果於鸡鸣苏醒，次日不药而愈",
+    "verdict_quote": "果於鸡鸣苏醒，次日不药而愈"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3467",
    "id": "ZDP100"
