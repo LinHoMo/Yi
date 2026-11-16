@@ -1080,6 +1080,14 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _zs = _chong(_ks)
         if _zs:
             _rank(ranked, _zs, YINGQI_TXT["use_god_restrained_zhi_sha_month"]["text"].format(ks=_ks), "月")
+    # 冲化出之支之月（第八百九十三批）：动爻化出之支被冲之月而应。
+    # 书据：《增删卜易》WS006「戌月癸未日占病得乾之夬」断曰逐字「防日月冲破未土而无路矣，
+    # 果卒于丑月」——世爻父母戌土动化未土（化退），丑冲未，事应丑月。
+    # 同源单向：书只在此例给「冲化出之支」的月，与 L1082「冲忌神之月」不同（那冲的是忌神本支）。
+    if _chg0:
+        _chg_chong = _chong(_chg0)
+        if _chg_chong:
+            _rank(ranked, _chg_chong, "冲化出之支之月", "月")
     if use_god_branch:
         if ug_moving:
             _rank(ranked, _he(use_god_branch), YINGQI_TXT["use_moving_he_month"]["text"], "月")

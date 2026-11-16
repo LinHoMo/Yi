@@ -3,15 +3,9 @@
     "what": "金标准指纹基线（排盘+思维链+分析层逐字段；抽样含 narrate 文案哈希）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "d5f1192ca2034511",
+  "digest": "bd64dffe1092bfff",
   "narrate_digest": "d17de4054c2bf2b3",
   "drift_log": [
-    {
-      "from": "3867224a765aef7f",
-      "to": "819c94f31fae068d",
-      "date": "2026-11-14",
-      "reason": "593 批：格局层新增卦之反吟（经卦相冲四对），BZ0541 等 79 条用例的标签集合随之变化"
-    },
     {
       "from": "819c94f31fae068d",
       "to": "aca6b65b920a0e23",
@@ -125,6 +119,12 @@
       "to": "d5f1192ca2034511",
       "date": "2026-11-15",
       "reason": "673 批：应期日槽预算 6→8（书多支期不再被 6 槽截断；金标准仅两条 yingqi_branches 追加）"
+    },
+    {
+      "from": "d5f1192ca2034511",
+      "to": "bd64dffe1092bfff",
+      "date": "2026-11-16",
+      "reason": "第893批 冲化出之支之月（书证 WS006「防日月冲破未土…果卒于丑月」），月档新增一条，yingqi 净 +12 分"
     }
   ],
   "narrate_drift_log": [

@@ -59,7 +59,7 @@
 ## 六、接手时先做这三件事
 
 1. `python dev_tools/check.py` —— **rc 必须 0**（**PATH 要先加 `C:\Program Files\Git\cmd`**）
-2. `python dev_tools/golden.py verify` —— 期望 `d5f1192ca2034511`／`d17de4054c2bf2b3`、**零漂移**
+2. `python dev_tools/golden.py verify` —— 期望 `bd64dffe1092bfff`／`d17de4054c2bf2b3`、**零漂移**（893 批重基线）
 3. `python eval/evaluate.py --split all` —— **strict 79.9（n=387）／legacy 85.5（n=441）**；**另外必跑 `--split zengshan_dz_prose_holdout`**（841 的教训：**全库不变不等于分片不变**）
 
 **做任何「补案例」之前先跑 `python dev_tools/fetch_zengshan_dz_cases.py --report`** —— 它会报 `validate_fail` 明细，**不要凭印象判断某块能不能用**。

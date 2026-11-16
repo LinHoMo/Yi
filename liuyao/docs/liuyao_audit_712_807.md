@@ -105,7 +105,7 @@
 - 分片（**845 实测，D1 口径：`applicable=0` 的案例不进平均，故 n 是「可评例数」不是「分片总例数」**）：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、**wikisource_direction 80.6（31）**、**bushi_zhengzong_holdout 85.5（38）**、**yiin_holdout 85.6（53／总 56）**、**zengshan_dz_prose_direction 74.8（69／总 69）**（**884 实测：859 时 74.8(52)→879 92.7(71)→881 73.7(70)→882 74.4(68)→884 再补 3 例应期，n 68→69、74.8**）、yilin_buyi_holdout 91.2（7）、**bushi_quanshu_holdout 96.0（4／总 5）**、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、**zengshan_dz_prose_holdout 64.6（60）**、huozhulin_holdout 空（n=0）
   - **845 核对**：此前本节抄的五个值（`wikisource_direction` 79.9／`bushi_zhengzong_holdout` 82.8／`yiin_holdout` 81.1(56)／`prose_direction` 68.1(36)／`bushi_quanshu` 76.8(5)）**全是 D1 之前的旧口径**，**n 也把 weight=0 的例算了进去**。分片 id 本身无死链（845 逐 id 验过，56／47／5 全部可跑），**差的是统计口径不是成员表**。
   - **`zengshan_dz_prose_holdout` 89.2（n=4）→ 66.1（n=22）→ 59.6（n=39）→ 61.5（n=41）**：前三步是**样本从 4 扩到 39**，**不是能力下降**；最后一步 59.6→61.5 是 833 补的两例应期**真命中**（ZDP136 100%、ZDP115 94.8）。
-- 金标准 digest `d5f1192ca2034511`、措辞 `d17de4054c2bf2b3`（**288 例，全程零漂移**）
+- 金标准 digest `bd64dffe1092bfff`、措辞 `d17de4054c2bf2b3`（288 例；**893 批月档规则落地后重基线，措辞层始终未动**）
 - **841 复核（batch 840 后）**：strict **80.2（345）**、legacy **86.5（437）**；
   **`zengshan_dz_prose_holdout` 61.5（n=41）**——833 补进的两例应期**都命中**（ZDP136 满分 100%、ZDP115 94.8），
   **把该分片从 59.6（n=39）拉到 61.5（n=41）**，这是这一段里唯一一处「分片读数确实变好」的改动。
