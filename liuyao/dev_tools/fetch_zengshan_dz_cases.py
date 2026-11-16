@@ -418,6 +418,28 @@ def apply_verdicts(cases: list[dict], old_doc: dict, readings: dict,
             c["provenance"]["verdict_quote"] = q
         else:
             c["provenance"].pop("verdict_quote", None)
+        # 859 批：册可同时登记用神（同一条目内 use_god / use_god_branch / use_god_quote）。
+        # 取值只准六亲与世应；必须有逐字书证，且引文须在段内——与 verdict 同一条门规。
+        u = str(r.get("use_god") or "")
+        ub = str(r.get("use_god_branch") or "")
+        uq = str(r.get("use_god_quote") or "")
+        if u:
+            if u not in ("父母", "兄弟", "官鬼", "妻财", "子孙", "世爻", "应爻"):
+                bad.append((str(c.get("_src")), f"use_god 取值未登记：{u}"))
+                continue
+            if ub and ub not in "子丑寅卯辰巳午未申酉戌亥":
+                bad.append((str(c.get("_src")), f"use_god_branch 取值未登记：{ub}"))
+                continue
+            if not uq:
+                bad.append((str(c.get("_src")), "use_god 缺逐字书证"))
+                continue
+            if uq not in win:
+                bad.append((str(c.get("_src")), uq))
+                continue
+            c["expected"]["use_god"] = u
+            if ub:
+                c["expected"]["use_god_branch"] = ub
+            c["provenance"]["use_god_quote"] = uq
     return bad
 
 

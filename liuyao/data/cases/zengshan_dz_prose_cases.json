@@ -90,8 +90,8 @@
    },
    "expected": {
     "verdict": "凶",
-    "use_god": "",
-    "use_god_branch": "",
+    "use_god": "世爻",
+    "use_god_branch": "亥",
     "use_god_position": "",
     "yingqi": "卯日",
     "yingqi_branches": [
@@ -102,7 +102,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果卒于癸卯日",
-    "verdict_quote": "果卒于癸卯日"
+    "verdict_quote": "果卒于癸卯日",
+    "use_god_quote": "自占病世爻亥水为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L554",
    "id": "ZDP039"
@@ -123,7 +124,7 @@
    },
    "expected": {
     "verdict": "",
-    "use_god": "",
+    "use_god": "兄弟",
     "use_god_branch": "",
     "use_god_position": "",
     "yingqi": "",
@@ -132,7 +133,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "use_god_quote": "兄弟爻为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L565",
    "id": "ZDP108"
@@ -1522,7 +1524,7 @@
    },
    "expected": {
     "verdict": "",
-    "use_god": "",
+    "use_god": "父母",
     "use_god_branch": "",
     "use_god_position": "",
     "yingqi": "卯月、辰月",
@@ -1534,7 +1536,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "use_god_quote": "断曰：以父母爻为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1516",
    "id": "ZDP130"
@@ -1807,8 +1810,8 @@
    },
    "expected": {
     "verdict": "凶",
-    "use_god": "",
-    "use_god_branch": "",
+    "use_god": "父母",
+    "use_god_branch": "巳",
     "use_god_position": "",
     "yingqi": "",
     "yingqi_branches": [],
@@ -1817,7 +1820,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：四年知父而遇害矣",
-    "verdict_quote": "四年知父而遇害矣"
+    "verdict_quote": "四年知父而遇害矣",
+    "use_god_quote": "巳火父母为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1686",
    "id": "ZDP004"
@@ -5219,7 +5223,7 @@
    },
    "expected": {
     "verdict": "吉",
-    "use_god": "",
+    "use_god": "世爻",
     "use_god_branch": "",
     "use_god_position": "",
     "yingqi": "",
@@ -5229,7 +5233,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果泊五日，巳日天晴得风顺矣，自此始悟子孙乃行舟之顺风也。防非避讼章第九十五忧虑官可邦，喜官",
-    "verdict_quote": "果泊五日，巳日天晴得风顺矣，自此始悟子孙乃行舟之顺风也。防非避讼章第九十五忧虑官可邦，喜官"
+    "verdict_quote": "果泊五日，巳日天晴得风顺矣，自此始悟子孙乃行舟之顺风也。防非避讼章第九十五忧虑官可邦，喜官",
+    "use_god_quote": "自占病，世为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3348",
    "id": "ZDP181"
