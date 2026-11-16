@@ -262,14 +262,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "辰月",
+    "yingqi_branches": [
+     "辰"
+    ],
     "detail": "果于三月升任云南太守，即升者乃因爻得水局生扶，应三月者辰土出空之月也，应云南者，世与官星皆"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：定然三月高迁，果于三月升任云南太守",
-    "verdict_quote": "定然三月高迁，果于三月升任云南太守"
+    "verdict_quote": "定然三月高迁，果于三月升任云南太守",
+    "yingqi_quote": "应三月者辰土出空之月也"
    },
    "_src": "zengshan_buyi_dz.dz.txt L654",
    "id": "ZDP042"
@@ -329,14 +332,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "未月",
+    "yingqi_branches": [
+     "未"
+    ],
     "detail": "果于六月疾至，八月伙计盗尽。鸣之于官，分文不复。此谓之当时旺相无伤，过时有害。应六月者，木"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于六月疾至，八月伙计盗尽",
-    "verdict_quote": "果于六月疾至，八月伙计盗尽"
+    "verdict_quote": "果于六月疾至，八月伙计盗尽",
+    "yingqi_quote": "应六月者，木墓于未"
    },
    "_src": "zengshan_buyi_dz.dz.txt L673",
    "id": "ZDP044"
@@ -421,14 +427,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "辰月",
+    "yingqi_branches": [
+     "辰"
+    ],
     "detail": "果于次年三月仍成婚。诸合皆以用神旺者为吉，独此六冲卦变六合得不看用神，竟以吉断。占婚姻先吴"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：此婚一定还成，果于次年三月仍成婚",
-    "verdict_quote": "此婚一定还成，果于次年三月仍成婚"
+    "verdict_quote": "此婚一定还成，果于次年三月仍成婚",
+    "yingqi_quote": "果于次年三月仍成婚"
    },
    "_src": "zengshan_buyi_dz.dz.txt L748",
    "id": "ZDP045"
@@ -713,14 +722,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "卯月",
+    "yingqi_branches": [
+     "卯"
+    ],
     "detail": "果于二月得意而回。此非卯动酉日冲之？何当散也？李我平日：黄金策以空亡为重，冲散为轻。易冒最"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于二月得意而回",
-    "verdict_quote": "果于二月得意而回"
+    "verdict_quote": "果于二月得意而回",
+    "yingqi_quote": "果于二月得意而回"
    },
    "_src": "zengshan_buyi_dz.dz.txt L845",
    "id": "ZDP051"
@@ -1403,14 +1415,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "辰月",
+    "yingqi_branches": [
+     "辰"
+    ],
     "detail": "果于次年三月妹至，此乃兄弟化空，爻空亦能退也。"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于次年三月妹至",
-    "verdict_quote": "果于次年三月妹至"
+    "verdict_quote": "果于次年三月妹至",
+    "yingqi_quote": "果于次年三月妹至"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1271",
    "id": "ZDP127"
@@ -1533,14 +1548,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "午月",
+    "yingqi_branches": [
+     "午"
+    ],
     "detail": "果于五月下狱。动为始，变为终，最怕交争。动爻为事之始，变爻为事之终，不宜互相冲克。应位遭伤"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于五月下狱",
-    "verdict_quote": "果于五月下狱"
+    "verdict_quote": "果于五月下狱",
+    "yingqi_quote": "果于五月下狱"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1459",
    "id": "ZDP129"
@@ -1949,14 +1967,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "申月",
+    "yingqi_branches": [
+     "申"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于七月，先得泻疾",
-    "verdict_quote": "果于七月，先得泻疾"
+    "verdict_quote": "果于七月，先得泻疾",
+    "yingqi_quote": "后果于七月，先得泻疾"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1726",
    "id": "ZDP063"
@@ -2265,14 +2286,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "酉月",
+    "yingqi_branches": [
+     "酉"
+    ],
     "detail": "果于八月其子惊风，又来卜之。"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于八月其子惊风",
-    "verdict_quote": "果于八月其子惊风"
+    "verdict_quote": "果于八月其子惊风",
+    "yingqi_quote": "果于八月其子惊风"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1896",
    "id": "ZDP141"
@@ -3992,14 +4016,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "未月",
+    "yingqi_branches": [
+     "未"
+    ],
     "detail": "果于次年六月父子相逢。财化子，可辨正出庶出。卦有财而无子孙者，须看变出之爻，变爻子孙。庶出"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于次年六月父子相逢",
-    "verdict_quote": "果于次年六月父子相逢"
+    "verdict_quote": "果于次年六月父子相逢",
+    "yingqi_quote": "果于次年六月父子相逢"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2646",
    "id": "ZDP020"
@@ -4363,14 +4390,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "酉月",
+    "yingqi_branches": [
+     "酉"
+    ],
     "detail": "果于八月丁艰。援例"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于八月丁艰",
-    "verdict_quote": "果于八月丁艰"
+    "verdict_quote": "果于八月丁艰",
+    "yingqi_quote": "果于八月丁艰"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2893",
    "id": "ZDP086"
@@ -4716,14 +4746,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "寅月",
+    "yingqi_branches": [
+     "寅"
+    ],
     "detail": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也",
-    "verdict_quote": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也"
+    "verdict_quote": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也",
+    "yingqi_quote": "果于正月勃然大长"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3100",
    "id": "ZDP176"

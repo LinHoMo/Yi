@@ -69,7 +69,9 @@
     },
     "zengshan_buyi_dz.dz.txt L2646": {
       "verdict": "吉",
-      "quote": "果于次年六月父子相逢"
+      "quote": "果于次年六月父子相逢",
+      "yingqi": "未月",
+      "yingqi_quote": "果于次年六月父子相逢"
     },
     "zengshan_buyi_dz.dz.txt L2791": {
       "verdict": "吉",
@@ -144,7 +146,9 @@
     },
     "zengshan_buyi_dz.dz.txt L654": {
       "verdict": "吉",
-      "quote": "定然三月高迁，果于三月升任云南太守"
+      "quote": "定然三月高迁，果于三月升任云南太守",
+      "yingqi": "辰月",
+      "yingqi_quote": "应三月者辰土出空之月也"
     },
     "zengshan_buyi_dz.dz.txt L662": {
       "verdict": "凶",
@@ -154,15 +158,21 @@
     },
     "zengshan_buyi_dz.dz.txt L673": {
       "verdict": "凶",
-      "quote": "果于六月疾至，八月伙计盗尽"
+      "quote": "果于六月疾至，八月伙计盗尽",
+      "yingqi": "未月",
+      "yingqi_quote": "应六月者，木墓于未"
     },
     "zengshan_buyi_dz.dz.txt L748": {
       "verdict": "吉",
-      "quote": "此婚一定还成，果于次年三月仍成婚"
+      "quote": "此婚一定还成，果于次年三月仍成婚",
+      "yingqi": "辰月",
+      "yingqi_quote": "果于次年三月仍成婚"
     },
     "zengshan_buyi_dz.dz.txt L845": {
       "verdict": "吉",
-      "quote": "果于二月得意而回"
+      "quote": "果于二月得意而回",
+      "yingqi": "卯月",
+      "yingqi_quote": "果于二月得意而回"
     },
     "zengshan_buyi_dz.dz.txt L1167": {
       "verdict": "吉",
@@ -186,7 +196,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1726": {
       "verdict": "凶",
-      "quote": "果于七月，先得泻疾"
+      "quote": "果于七月，先得泻疾",
+      "yingqi": "申月",
+      "yingqi_quote": "后果于七月，先得泻疾"
     },
     "zengshan_buyi_dz.dz.txt L2233": {
       "verdict": "吉",
@@ -198,7 +210,9 @@
     },
     "zengshan_buyi_dz.dz.txt L2893": {
       "verdict": "凶",
-      "quote": "果于八月丁艰"
+      "quote": "果于八月丁艰",
+      "yingqi": "酉月",
+      "yingqi_quote": "果于八月丁艰"
     },
     "zengshan_buyi_dz.dz.txt L3036": {
       "verdict": "吉",
@@ -242,11 +256,15 @@
     },
     "zengshan_buyi_dz.dz.txt L1271": {
       "verdict": "吉",
-      "quote": "果于次年三月妹至"
+      "quote": "果于次年三月妹至",
+      "yingqi": "辰月",
+      "yingqi_quote": "果于次年三月妹至"
     },
     "zengshan_buyi_dz.dz.txt L1459": {
       "verdict": "凶",
-      "quote": "果于五月下狱"
+      "quote": "果于五月下狱",
+      "yingqi": "午月",
+      "yingqi_quote": "果于五月下狱"
     },
     "zengshan_buyi_dz.dz.txt L1644": {
       "verdict": "凶",
@@ -264,7 +282,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1896": {
       "verdict": "凶",
-      "quote": "果于八月其子惊风"
+      "quote": "果于八月其子惊风",
+      "yingqi": "酉月",
+      "yingqi_quote": "果于八月其子惊风"
     },
     "zengshan_buyi_dz.dz.txt L2300": {
       "verdict": "吉",
@@ -318,7 +338,9 @@
     },
     "zengshan_buyi_dz.dz.txt L3100": {
       "verdict": "吉",
-      "quote": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也"
+      "quote": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也",
+      "yingqi": "寅月",
+      "yingqi_quote": "果于正月勃然大长"
     },
     "zengshan_buyi_dz.dz.txt L3307": {
       "verdict": "吉",
