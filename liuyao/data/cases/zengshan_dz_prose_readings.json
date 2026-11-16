@@ -15,8 +15,8 @@
       "quote": "后果两月，其子得病，辞师未久而子死矣"
     },
     "zengshan_buyi_dz.dz.txt L1078": {
-      "verdict": "",
-      "quote": "父母用神不现，明知巳火父母伏于二爻寅木之下"
+      "verdict": "凶",
+      "quote": "果绝于亥月"
     },
     "zengshan_buyi_dz.dz.txt L1686": {
       "verdict": "凶",
@@ -26,8 +26,8 @@
       "use_god_quote": "巳火父母为用神"
     },
     "zengshan_buyi_dz.dz.txt L1783": {
-      "verdict": "",
-      "quote": "余曰：今日卦与昨日相同，世爻破而入墓，官星两现，皆空破"
+      "verdict": "吉",
+      "quote": "果以原品起用"
     },
     "zengshan_buyi_dz.dz.txt L1855": {
       "verdict": "吉",
@@ -323,6 +323,62 @@
     "zengshan_buyi_dz.dz.txt L565": {
       "use_god": "兄弟",
       "use_god_quote": "兄弟爻为用神"
+    },
+    "zengshan_buyi_dz.dz.txt L532": {
+      "verdict": "吉",
+      "quote": "果于丑日起床"
+    },
+    "zengshan_buyi_dz.dz.txt L768": {
+      "verdict": "吉",
+      "quote": "果劝散"
+    },
+    "zengshan_buyi_dz.dz.txt L873": {
+      "verdict": "吉",
+      "quote": "果于本月闻报，由江西升任山东"
+    },
+    "zengshan_buyi_dz.dz.txt L1413": {
+      "verdict": "吉",
+      "quote": "果脱厄于巳年"
+    },
+    "zengshan_buyi_dz.dz.txt L1516": {
+      "verdict": "吉",
+      "quote": "果升于卯月"
+    },
+    "zengshan_buyi_dz.dz.txt L1871": {
+      "verdict": "凶",
+      "quote": "果死于亥日"
+    },
+    "zengshan_buyi_dz.dz.txt L2309": {
+      "verdict": "吉",
+      "quote": "果于卯年援例入临"
+    },
+    "zengshan_buyi_dz.dz.txt L2347": {
+      "verdict": "凶",
+      "quote": "果至巳月而生恶疮，卒于酉月"
+    },
+    "zengshan_buyi_dz.dz.txt L2406": {
+      "verdict": "凶",
+      "quote": "果终于未年七月"
+    },
+    "zengshan_buyi_dz.dz.txt L2424": {
+      "verdict": "凶",
+      "quote": "果卒于卯年"
+    },
+    "zengshan_buyi_dz.dz.txt L2444": {
+      "verdict": "凶",
+      "quote": "果于正月亥日宿于妾房，被贼明火入室，席卷一空，身受木器所伤"
+    },
+    "zengshan_buyi_dz.dz.txt L2474": {
+      "verdict": "吉",
+      "quote": "果结于甲寅日"
+    },
+    "zengshan_buyi_dz.dz.txt L2508": {
+      "verdict": "吉",
+      "quote": "果依语而行"
+    },
+    "zengshan_buyi_dz.dz.txt L2536": {
+      "verdict": "凶",
+      "quote": "果议绞罪"
     }
   }
 }

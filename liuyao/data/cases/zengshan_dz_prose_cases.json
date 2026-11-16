@@ -22,7 +22,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -34,7 +34,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于丑日起床",
+    "verdict_quote": "果于丑日起床"
    },
    "_src": "zengshan_buyi_dz.dz.txt L532",
    "id": "ZDP107"
@@ -473,7 +474,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -483,7 +484,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果劝散",
+    "verdict_quote": "果劝散"
    },
    "_src": "zengshan_buyi_dz.dz.txt L768",
    "id": "ZDP046"
@@ -758,7 +760,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -768,7 +770,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于本月闻报，由江西升任山东",
+    "verdict_quote": "果于本月闻报，由江西升任山东"
    },
    "_src": "zengshan_buyi_dz.dz.txt L873",
    "id": "ZDP113"
@@ -851,7 +854,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -861,8 +864,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "书证逐字：父母用神不现，明知巳火父母伏于二爻寅木之下",
-    "verdict_quote": "父母用神不现，明知巳火父母伏于二爻寅木之下"
+    "verdict_source": "书证逐字：果绝于亥月",
+    "verdict_quote": "果绝于亥月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1078",
    "id": "ZDP003"
@@ -1460,7 +1463,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1472,7 +1475,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果脱厄于巳年",
+    "verdict_quote": "果脱厄于巳年"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1413",
    "id": "ZDP128"
@@ -1523,7 +1527,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1536,7 +1540,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果升于卯月",
+    "verdict_quote": "果升于卯月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1516",
    "id": "ZDP130"
@@ -1993,7 +1998,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2003,8 +2008,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "书证逐字：余曰：今日卦与昨日相同，世爻破而入墓，官星两现，皆空破",
-    "verdict_quote": "余曰：今日卦与昨日相同，世爻破而入墓，官星两现，皆空破"
+    "verdict_source": "书证逐字：果以原品起用",
+    "verdict_quote": "果以原品起用"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1783",
    "id": "ZDP005"
@@ -2148,7 +2153,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -2161,7 +2166,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果死于亥日",
+    "verdict_quote": "果死于亥日"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1871",
    "id": "ZDP066"
@@ -3096,7 +3102,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3106,7 +3112,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于卯年援例入临",
+    "verdict_quote": "果于卯年援例入临"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2309",
    "id": "ZDP011"
@@ -3189,7 +3196,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3202,7 +3209,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果至巳月而生恶疮，卒于酉月",
+    "verdict_quote": "果至巳月而生恶疮，卒于酉月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2347",
    "id": "ZDP160"
@@ -3369,7 +3377,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3381,7 +3389,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果终于未年七月",
+    "verdict_quote": "果终于未年七月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2406",
    "id": "ZDP074"
@@ -3434,7 +3443,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3446,7 +3455,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果卒于卯年",
+    "verdict_quote": "果卒于卯年"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2424",
    "id": "ZDP075"
@@ -3496,7 +3506,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3508,7 +3518,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于正月亥日宿于妾房，被贼明火入室，席卷一空，身受木器所伤",
+    "verdict_quote": "果于正月亥日宿于妾房，被贼明火入室，席卷一空，身受木器所伤"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2444",
    "id": "ZDP076"
@@ -3526,7 +3537,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3536,7 +3547,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果结于甲寅日",
+    "verdict_quote": "果结于甲寅日"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2474",
    "id": "ZDP017"
@@ -3589,7 +3601,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3599,7 +3611,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果依语而行",
+    "verdict_quote": "果依语而行"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2508",
    "id": "ZDP164"
@@ -3682,7 +3695,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3692,7 +3705,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果议绞罪",
+    "verdict_quote": "果议绞罪"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2536",
    "id": "ZDP078"
