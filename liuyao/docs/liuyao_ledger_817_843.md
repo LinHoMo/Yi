@@ -60,7 +60,7 @@
 
 1. `python dev_tools/check.py` —— **rc 必须 0**（**PATH 要先加 `C:\Program Files\Git\cmd`**）
 2. `python dev_tools/golden.py verify` —— 期望 `d5f1192ca2034511`／`d17de4054c2bf2b3`、**零漂移**
-3. `python eval/evaluate.py --split all` —— **strict 79.5（n=387）／legacy 85.4（n=441）**；**另外必跑 `--split zengshan_dz_prose_holdout`**（841 的教训：**全库不变不等于分片不变**）
+3. `python eval/evaluate.py --split all` —— **strict 79.9（n=387）／legacy 85.5（n=441）**；**另外必跑 `--split zengshan_dz_prose_holdout`**（841 的教训：**全库不变不等于分片不变**）
 
 **做任何「补案例」之前先跑 `python dev_tools/fetch_zengshan_dz_cases.py --report`** —— 它会报 `validate_fail` 明细，**不要凭印象判断某块能不能用**。
 
@@ -74,14 +74,14 @@
 
 | 项 | 值 |
 |---|---|
-| 全库 strict | **79.5（n=387）** |
+| 全库 strict | **79.9（n=387）** |
 | legacy | 85.6（n=441） |
-| `zengshan_dz_prose_holdout` | **62.0（n=60）** |
+| `zengshan_dz_prose_holdout` | **64.6（n=60）** |
 | dz 块／成例／有吉凶／有应期 | 186／183／**114**／**60** |
-| 书证册 | **123 条** |
+| 书证册 | **124 条** |
 | 门／金标准 | rc=0／零漂移 |
 
-**第六节那三件事的数字请按本表替换（80.2→79.5、345→387）。**（875／876／879 补 36 条 verdict 后 strict 由 81.1 落到 80.8：新基准判对率低于原集，是覆盖变实的代价，不是回归。）
+**第六节那三件事的数字请按本表替换（80.2→79.9、345→387）。**（875／876／879 补 36 条 verdict 后 strict 由 81.1 落到 80.8：新基准判对率低于原集，是覆盖变实的代价，不是回归。）
 
 ### 7.2 dz 的 108 例空 verdict：**逐类有名字，没有遗漏**（**880 时点：空 verdict 已由 108 降到 72 例**——851／875／876／879 四批共补 36 条，剩下的 72 例逐类登记在 7.2 的五类里）
 

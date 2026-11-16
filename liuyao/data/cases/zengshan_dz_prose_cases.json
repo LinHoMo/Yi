@@ -10,7 +10,7 @@
   {
    "input": {
     "date": "辰月戊申日",
-    "question": ""
+    "question": "占父近病"
    },
    "hexagram": {
     "original": "乾",
@@ -35,7 +35,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于丑日起床",
-    "verdict_quote": "果于丑日起床"
+    "verdict_quote": "果于丑日起床",
+    "question_quote": "占父近病"
    },
    "_src": "zengshan_buyi_dz.dz.txt L532",
    "id": "ZDP107"
@@ -630,7 +631,7 @@
   {
    "input": {
     "date": "寅月庚申日",
-    "question": ""
+    "question": "占子痘症"
    },
    "hexagram": {
     "original": "家人",
@@ -656,7 +657,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：N/A",
-    "yingqi_quote": "后死于寅日寅时"
+    "yingqi_quote": "后死于寅日寅时",
+    "question_quote": "占子痘症"
    },
    "_src": "zengshan_buyi_dz.dz.txt L824",
    "id": "ZDP049"
@@ -1480,7 +1482,7 @@
   {
    "input": {
     "date": "亥月丙午日",
-    "question": ""
+    "question": "母占子何日脱厄"
    },
    "hexagram": {
     "original": "豫",
@@ -1506,7 +1508,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果脱厄于巳年",
-    "verdict_quote": "果脱厄于巳年"
+    "verdict_quote": "果脱厄于巳年",
+    "question_quote": "母占子何日脱厄"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1413",
    "id": "ZDP128"
@@ -2180,7 +2183,7 @@
   {
    "input": {
     "date": "酉月甲辰日",
-    "question": ""
+    "question": "家中常见白人，必有古窖，何时得财"
    },
    "hexagram": {
     "original": "遁",
@@ -2206,7 +2209,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果死于亥日",
-    "verdict_quote": "果死于亥日"
+    "verdict_quote": "果死于亥日",
+    "question_quote": "何时得财"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1871",
    "id": "ZDP066"
@@ -2487,7 +2491,7 @@
   {
    "input": {
     "date": "巳月甲寅日",
-    "question": ""
+    "question": "因连日晴占何日雨"
    },
    "hexagram": {
     "original": "既济",
@@ -2512,7 +2516,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "question_quote": "因连日晴占何日雨"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1985",
    "id": "ZDP149"
@@ -4435,7 +4440,7 @@
   {
    "input": {
     "date": "丑月丙辰日",
-    "question": ""
+    "question": "出具文伸枉保全功名"
    },
    "hexagram": {
     "original": "大壮",
@@ -4461,7 +4466,8 @@
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：八月削职",
     "verdict_quote": "八月削职",
-    "yingqi_quote": "八月削职"
+    "yingqi_quote": "八月削职",
+    "question_quote": "出具文伸枉保全功名"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2945",
    "id": "ZDP087"
@@ -4599,7 +4605,7 @@
   {
    "input": {
     "date": "未月丁卯日",
-    "question": ""
+    "question": "借贷"
    },
    "hexagram": {
     "original": "晋",
@@ -4622,7 +4628,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果得财，应辰日者，世动逢合之日也",
-    "verdict_quote": "果得财，应辰日者，世动逢合之日也"
+    "verdict_quote": "果得财，应辰日者，世动逢合之日也",
+    "question_quote": "借贷"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3028",
    "id": "ZDP026"
@@ -5442,7 +5449,7 @@
   {
    "input": {
     "date": "申月癸卯日",
-    "question": ""
+    "question": "因杨梅疮占医好否"
    },
    "hexagram": {
     "original": "履",
@@ -5468,7 +5475,8 @@
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：N/A",
-    "yingqi_quote": "至申日其病如常"
+    "yingqi_quote": "至申日其病如常",
+    "question_quote": "因杨梅疮占医好否"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3484",
    "id": "ZDP101"

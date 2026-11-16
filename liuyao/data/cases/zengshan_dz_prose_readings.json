@@ -89,7 +89,9 @@
     },
     "zengshan_buyi_dz.dz.txt L3028": {
       "verdict": "吉",
-      "quote": "果得财，应辰日者，世动逢合之日也"
+      "quote": "果得财，应辰日者，世动逢合之日也",
+      "question": "借贷",
+      "question_quote": "借贷"
     },
     "zengshan_buyi_dz.dz.txt L3088": {
       "verdict": "凶",
@@ -338,7 +340,9 @@
     },
     "zengshan_buyi_dz.dz.txt L532": {
       "verdict": "吉",
-      "quote": "果于丑日起床"
+      "quote": "果于丑日起床",
+      "question": "占父近病",
+      "question_quote": "占父近病"
     },
     "zengshan_buyi_dz.dz.txt L768": {
       "verdict": "吉",
@@ -350,7 +354,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1413": {
       "verdict": "吉",
-      "quote": "果脱厄于巳年"
+      "quote": "果脱厄于巳年",
+      "question": "母占子何日脱厄",
+      "question_quote": "母占子何日脱厄"
     },
     "zengshan_buyi_dz.dz.txt L1516": {
       "verdict": "吉",
@@ -358,7 +364,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1871": {
       "verdict": "凶",
-      "quote": "果死于亥日"
+      "quote": "果死于亥日",
+      "question": "家中常见白人，必有古窖，何时得财",
+      "question_quote": "何时得财"
     },
     "zengshan_buyi_dz.dz.txt L2309": {
       "verdict": "吉",
@@ -500,7 +508,9 @@
     },
     "zengshan_buyi_dz.dz.txt L3484": {
       "yingqi": "申日",
-      "yingqi_quote": "至申日其病如常"
+      "yingqi_quote": "至申日其病如常",
+      "question": "因杨梅疮占医好否",
+      "question_quote": "因杨梅疮占医好否"
     },
     "zengshan_buyi_dz.dz.txt L3613": {
       "yingqi": "子年",
@@ -516,7 +526,9 @@
       "verdict": "凶",
       "quote": "八月削职",
       "yingqi": "酉月",
-      "yingqi_quote": "八月削职"
+      "yingqi_quote": "八月削职",
+      "question": "出具文伸枉保全功名",
+      "question_quote": "出具文伸枉保全功名"
     },
     "zengshan_buyi_dz.dz.txt L2777": {
       "verdict": "吉",
@@ -524,7 +536,13 @@
     },
     "zengshan_buyi_dz.dz.txt L824": {
       "yingqi": "寅日",
-      "yingqi_quote": "后死于寅日寅时"
+      "yingqi_quote": "后死于寅日寅时",
+      "question": "占子痘症",
+      "question_quote": "占子痘症"
+    },
+    "zengshan_buyi_dz.dz.txt L1985": {
+      "question": "因连日晴占何日雨",
+      "question_quote": "因连日晴占何日雨"
     }
   }
 }

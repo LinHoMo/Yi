@@ -458,6 +458,20 @@ def apply_verdicts(cases: list[dict], old_doc: dict, readings: dict,
             c["expected"]["yingqi"] = yv
             c["expected"]["yingqi_branches"] = [yv[0]]
             c["provenance"]["yingqi_quote"] = yq
+        # 889 批：册可登记本案题面（question / question_quote）。
+        # 书段里明写「占X」「因X占Y」而构建器未抽到的案例可在此补齐——填的是
+        # **输入**（input.question，引擎读题面判类别与用神），不是基准；引文须段内逐字。
+        qv = str(r.get("question") or "")
+        qq = str(r.get("question_quote") or "")
+        if qv:
+            if not qq:
+                bad.append((str(c.get("_src")), "question 缺逐字书证"))
+                continue
+            if qq not in win:
+                bad.append((str(c.get("_src")), qq))
+                continue
+            c.setdefault("input", {})["question"] = qv
+            c["provenance"]["question_quote"] = qq
     return bad
 
 
