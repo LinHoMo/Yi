@@ -55,7 +55,9 @@
     },
     "zengshan_buyi_dz.dz.txt L2388": {
       "verdict": "凶",
-      "quote": "至子年得病，丑年得蛊病而终"
+      "quote": "至子年得病，丑年得蛊病而终",
+      "yingqi": "丑年",
+      "yingqi_quote": "丑年得蛊病而终"
     },
     "zengshan_buyi_dz.dz.txt L2398": {
       "verdict": "吉",
@@ -144,7 +146,9 @@
     },
     "zengshan_buyi_dz.dz.txt L662": {
       "verdict": "凶",
-      "quote": "果于本年下狱至申年而重刑"
+      "quote": "果于本年下狱至申年而重刑",
+      "yingqi": "申年",
+      "yingqi_quote": "至申年而重刑"
     },
     "zengshan_buyi_dz.dz.txt L673": {
       "verdict": "凶",
@@ -485,6 +489,22 @@
     "zengshan_buyi_dz.dz.txt L3627": {
       "yingqi": "酉年",
       "yingqi_quote": "应酉年者"
+    },
+    "zengshan_buyi_dz.dz.txt L1751": {
+      "yingqi": "巳月",
+      "yingqi_quote": "至巳月得令"
+    },
+    "zengshan_buyi_dz.dz.txt L3370": {
+      "yingqi": "午年",
+      "yingqi_quote": "至午年出花而死"
+    },
+    "zengshan_buyi_dz.dz.txt L3484": {
+      "yingqi": "申日",
+      "yingqi_quote": "至申日其病如常"
+    },
+    "zengshan_buyi_dz.dz.txt L3613": {
+      "yingqi": "子年",
+      "yingqi_quote": "及至子年，次孙又登乡榜"
     }
   }
 }

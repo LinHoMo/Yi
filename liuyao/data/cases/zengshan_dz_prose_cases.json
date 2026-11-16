@@ -293,14 +293,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "申年",
+    "yingqi_branches": [
+     "申"
+    ],
     "detail": "果于本年下狱至申年而重刑。天象吉者从斯而泰，天象凶者出月遭殃。克少生多者天象吉也，克多生少"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于本年下狱至申年而重刑",
-    "verdict_quote": "果于本年下狱至申年而重刑"
+    "verdict_quote": "果于本年下狱至申年而重刑",
+    "yingqi_quote": "至申年而重刑"
    },
    "_src": "zengshan_buyi_dz.dz.txt L662",
    "id": "ZDP043"
@@ -1997,13 +2000,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "巳月",
+    "yingqi_branches": [
+     "巳"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "至巳月得令"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1751",
    "id": "ZDP064"
@@ -3350,14 +3356,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "丑年",
+    "yingqi_branches": [
+     "丑"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：至子年得病，丑年得蛊病而终",
-    "verdict_quote": "至子年得病，丑年得蛊病而终"
+    "verdict_quote": "至子年得病，丑年得蛊病而终",
+    "yingqi_quote": "丑年得蛊病而终"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2388",
    "id": "ZDP015"
@@ -5313,13 +5322,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "午年",
+    "yingqi_branches": [
+     "午"
+    ],
     "detail": "果在出空之日而愈，辰年占卦至午年出花而死。动墓绝化墓绝须忌生旺，日月克动爻克最怕休囚。用神"
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "至午年出花而死"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3370",
    "id": "ZDP098"
@@ -5435,13 +5447,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "申日",
+    "yingqi_branches": [
+     "申"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "至申日其病如常"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3484",
    "id": "ZDP101"
@@ -5586,13 +5601,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "子年",
+    "yingqi_branches": [
+     "子"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "及至子年，次孙又登乡榜"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3613",
    "id": "ZDP103"
