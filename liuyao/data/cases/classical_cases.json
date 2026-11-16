@@ -899,11 +899,11 @@
       "topic": "疾病",
       "question": "甲午日辰巳旬空占父近病六合卦",
       "hexagram": {
-        "original": null,
-        "changed": null
+        "original": "复",
+        "changed": "噬嗑"
       },
       "input": {
-        "date": "甲午日",
+        "date": "丑月甲午日",
         "question": "父近病",
         "notes": "六合卦占近病不吉，外局巳酉丑合金局暗动忌神，戌亥空"
       },
@@ -922,6 +922,12 @@
         "use_god_correct": 0.25,
         "key_pattern_identified": 0.25,
         "yingqi_correct": 0.15
+      },
+      "provenance": {
+        "source_file": "bushi_zhengzong_dz.dz.txt",
+        "source_quote": "地雷复之火雷噬嗑",
+        "month_branch": "丑月",
+        "note": "卦名与月建逐字取自底本双栏排印的「卦名」「月建」列；原 input 只记日不记月，改前该例因 hexagram.original=null 无法排盘"
       }
     },
     {
@@ -962,11 +968,11 @@
       "topic": "出行",
       "question": "癸卯日子丑旬空占后运功名官鬼持世",
       "hexagram": {
-        "original": null,
-        "changed": null
+        "original": "艮",
+        "changed": "观"
       },
       "input": {
-        "date": "癸卯日",
+        "date": "午月癸卯日",
         "question": "后运功名",
         "notes": "官鬼寅木持世，卯日扶，申金动克，子水动连续相生但月破"
       },
@@ -986,6 +992,12 @@
         "use_god_correct": 0.3,
         "key_pattern_identified": 0.2,
         "yingqi_correct": 0.15
+      },
+      "provenance": {
+        "source_file": "bushi_zhengzong_dz.dz.txt",
+        "source_quote": "艮为山之山地观",
+        "month_branch": "午月",
+        "note": "卦名与月建逐字取自底本双栏排印的「卦名」「月建」列；原 input 只记日不记月，改前该例因 hexagram.original=null 无法排盘"
       }
     },
     {
@@ -994,11 +1006,11 @@
       "topic": "疾病",
       "question": "己巳日戌亥旬空占赌钱",
       "hexagram": {
-        "original": null,
+        "original": "坤",
         "changed": null
       },
       "input": {
-        "date": "己巳日",
+        "date": "子月己巳日",
         "question": "赌钱输赢",
         "notes": "妻财亥水为用神，子月扶，巳日冲暗动，财暗动生应不生世"
       },
@@ -1018,6 +1030,12 @@
         "use_god_correct": 0.3,
         "key_pattern_identified": 0.2,
         "yingqi_correct": 0.15
+      },
+      "provenance": {
+        "source_file": "bushi_zhengzong_dz.dz.txt",
+        "source_quote": "坤为地",
+        "month_branch": "子月",
+        "note": "卦名与月建逐字取自底本双栏排印的「卦名」「月建」列；原 input 只记日不记月，改前该例因 hexagram.original=null 无法排盘"
       }
     },
     {
@@ -1026,11 +1044,11 @@
       "topic": "疾病",
       "question": "庚子日辰巳旬空占生意妻财子水化绝",
       "hexagram": {
-        "original": null,
-        "changed": null
+        "original": "贲",
+        "changed": "家人"
       },
       "input": {
-        "date": "庚子日",
+        "date": "戌月庚子日",
         "question": "生意",
         "notes": "妻财子水为用神，戌月克，子日旺，动变子孙巳火化绝，世爻官鬼卯木旺"
       },
@@ -1051,6 +1069,12 @@
         "use_god_correct": 0.25,
         "key_pattern_identified": 0.25,
         "yingqi_correct": 0.15
+      },
+      "provenance": {
+        "source_file": "bushi_zhengzong_dz.dz.txt",
+        "source_quote": "山火贲之风火家人",
+        "month_branch": "戌月",
+        "note": "卦名与月建逐字取自底本双栏排印的「卦名」「月建」列；原 input 只记日不记月，改前该例因 hexagram.original=null 无法排盘"
       }
     },
     {
