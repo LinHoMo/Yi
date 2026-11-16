@@ -322,7 +322,9 @@
     },
     "zengshan_buyi_dz.dz.txt L565": {
       "use_god": "兄弟",
-      "use_god_quote": "兄弟爻为用神"
+      "use_god_quote": "兄弟爻为用神",
+      "verdict": "吉",
+      "quote": "后蒙恩免死"
     },
     "zengshan_buyi_dz.dz.txt L532": {
       "verdict": "吉",
@@ -379,6 +381,42 @@
     "zengshan_buyi_dz.dz.txt L2536": {
       "verdict": "凶",
       "quote": "果议绞罪"
+    },
+    "zengshan_buyi_dz.dz.txt L1102": {
+      "verdict": "吉",
+      "quote": "至孟春必得升迁"
+    },
+    "zengshan_buyi_dz.dz.txt L1183": {
+      "verdict": "凶",
+      "quote": "其妻死于辰日"
+    },
+    "zengshan_buyi_dz.dz.txt L1215": {
+      "verdict": "凶",
+      "quote": "后卒于六月"
+    },
+    "zengshan_buyi_dz.dz.txt L1231": {
+      "verdict": "吉",
+      "quote": "往来托庇平安"
+    },
+    "zengshan_buyi_dz.dz.txt L1239": {
+      "verdict": "吉",
+      "quote": "后至戌月方回"
+    },
+    "zengshan_buyi_dz.dz.txt L1247": {
+      "verdict": "凶",
+      "quote": "此子死于次日"
+    },
+    "zengshan_buyi_dz.dz.txt L1255": {
+      "verdict": "吉",
+      "quote": "后报升于巳月"
+    },
+    "zengshan_buyi_dz.dz.txt L3237": {
+      "verdict": "凶",
+      "quote": "公命无子"
+    },
+    "zengshan_buyi_dz.dz.txt L3650": {
+      "verdict": "吉",
+      "quote": "交冬水旺而得矣"
     }
   }
 }

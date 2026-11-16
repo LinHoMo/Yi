@@ -124,7 +124,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "兄弟",
     "use_god_branch": "",
     "use_god_position": "",
@@ -134,7 +134,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "书证逐字：N/A",
+    "verdict_source": "书证逐字：后蒙恩免死",
+    "verdict_quote": "后蒙恩免死",
     "use_god_quote": "兄弟爻为用神"
    },
    "_src": "zengshan_buyi_dz.dz.txt L565",
@@ -885,7 +886,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -895,7 +896,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：至孟春必得升迁",
+    "verdict_quote": "至孟春必得升迁"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1102",
    "id": "ZDP053"
@@ -1010,7 +1012,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1020,7 +1022,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：其妻死于辰日",
+    "verdict_quote": "其妻死于辰日"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1183",
    "id": "ZDP117"
@@ -1141,7 +1144,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1151,7 +1154,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：后卒于六月",
+    "verdict_quote": "后卒于六月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1215",
    "id": "ZDP121"
@@ -1206,7 +1210,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1218,7 +1222,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：往来托庇平安",
+    "verdict_quote": "往来托庇平安"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1231",
    "id": "ZDP123"
@@ -1238,7 +1243,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1250,7 +1255,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：后至戌月方回",
+    "verdict_quote": "后至戌月方回"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1239",
    "id": "ZDP124"
@@ -1270,7 +1276,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1280,7 +1286,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：此子死于次日",
+    "verdict_quote": "此子死于次日"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1247",
    "id": "ZDP056"
@@ -1300,7 +1307,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1310,7 +1317,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：后报升于巳月",
+    "verdict_quote": "后报升于巳月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1255",
    "id": "ZDP125"
@@ -4986,7 +4994,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4996,7 +5004,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：公命无子",
+    "verdict_quote": "公命无子"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3237",
    "id": "ZDP092"
@@ -5625,7 +5634,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -5635,7 +5644,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：交冬水旺而得矣",
+    "verdict_quote": "交冬水旺而得矣"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3650",
    "id": "ZDP104"
