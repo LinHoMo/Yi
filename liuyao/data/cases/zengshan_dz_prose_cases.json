@@ -647,13 +647,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "寅日",
+    "yingqi_branches": [
+     "寅"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "后死于寅日寅时"
    },
    "_src": "zengshan_buyi_dz.dz.txt L824",
    "id": "ZDP049"
@@ -736,17 +739,21 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "申月",
+    "yingqi_branches": [
+     "申"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：此行不吉",
+    "verdict_quote": "此行不吉",
+    "yingqi_quote": "至七月城破"
    },
    "_src": "zengshan_buyi_dz.dz.txt L865",
    "id": "ZDP052"
@@ -4162,7 +4169,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4172,7 +4179,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果得及第",
+    "verdict_quote": "果得及第"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2777",
    "id": "ZDP169"
@@ -4439,17 +4447,21 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "酉月",
+    "yingqi_branches": [
+     "酉"
+    ],
     "detail": "果蒙上台题保，未劳准行，八月削职，此乃为名，父旺亦属无益。占防劾、虑大计、及已有事尚未结案"
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：八月削职",
+    "verdict_quote": "八月削职",
+    "yingqi_quote": "八月削职"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2945",
    "id": "ZDP087"

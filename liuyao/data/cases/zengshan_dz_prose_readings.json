@@ -505,6 +505,26 @@
     "zengshan_buyi_dz.dz.txt L3613": {
       "yingqi": "子年",
       "yingqi_quote": "及至子年，次孙又登乡榜"
+    },
+    "zengshan_buyi_dz.dz.txt L865": {
+      "verdict": "凶",
+      "quote": "此行不吉",
+      "yingqi": "申月",
+      "yingqi_quote": "至七月城破"
+    },
+    "zengshan_buyi_dz.dz.txt L2945": {
+      "verdict": "凶",
+      "quote": "八月削职",
+      "yingqi": "酉月",
+      "yingqi_quote": "八月削职"
+    },
+    "zengshan_buyi_dz.dz.txt L2777": {
+      "verdict": "吉",
+      "quote": "果得及第"
+    },
+    "zengshan_buyi_dz.dz.txt L824": {
+      "yingqi": "寅日",
+      "yingqi_quote": "后死于寅日寅时"
     }
   }
 }
