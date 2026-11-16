@@ -23,6 +23,7 @@ _S4 = _labels.load("step4")
 
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
     ADVANCE_PAIRS,
+    BRANCH_ELEMENTS,
     CHONG_PAIRS,
     EARTHLY_BRANCHES,
     HE_PAIRS,
@@ -981,9 +982,18 @@ def _detect_classical_illness_pattern(question: str, step2_data: dict, step3_dat
             return result
 
     # --- 近病逢空即愈 ---
+    # 907 实测项：《增删卜易》源L1190 逐字「兄动化进，神灵莫拘，其妻死于辰日，此乃兄动临月建
+    # 而化旬空，亦可谓之不进耶？」——**化空的是克用神之支**（兄化辰土克妻财亥水）时，
+    # 书仍断凶、不套「逢空即愈」。故化空须分是谁化空：用神自身空照旧判愈；
+    # 动爻化空且该支五行克用神 → 不判愈（继续走下面的六冲／旺衰判定）。
     if (is_near_illness or is_illness_div):
         use_void = use_god_branch and use_god_branch in empty_branches
-        if use_void or transform_to_void:
+        _void_ke = False
+        if transform_to_void and void_branch_hit and _ks_os.environ.get("YI_VOID_KE", "1") != "0":
+            _ve = BRANCH_ELEMENTS.get(void_branch_hit, "")
+            _ue = use_god.get("element") or BRANCH_ELEMENTS.get(use_god_branch, "")
+            _void_ke = bool(_ve) and bool(_ue) and KE_CYCLE.get(_ve) == _ue
+        if (use_void or (transform_to_void and not _void_ke)):
             void_desc = f"用神{use_god_branch}旬空" if use_void else f"用神化空（动爻化{void_branch_hit}旬空）"
             result["pattern"] = "近病逢空即愈"
             result["description"] = f"{void_desc}——近病逢空为病气将退，速愈之象（《增删易》定法）"
