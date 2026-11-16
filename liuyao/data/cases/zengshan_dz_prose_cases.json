@@ -55,7 +55,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -67,7 +67,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于寅日早见木日得财。元神虽现又有不能生用神者有六：元神休囚，不动或动而休囚又被伤克者一也",
+    "verdict_quote": "果于寅日早见木日得财。元神虽现又有不能生用神者有六：元神休囚，不动或动而休囚又被伤克者一也"
    },
    "_src": "zengshan_buyi_dz.dz.txt L543",
    "id": "ZDP106"
@@ -215,7 +216,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -227,7 +228,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果得见于丙子日，故曰逢伤亦伤却有待时之用。日绝、日冲、日克，须察别位有生扶。化绝、化墓、化",
+    "verdict_quote": "果得见于丙子日，故曰逢伤亦伤却有待时之用。日绝、日冲、日克，须察别位有生扶。化绝、化墓、化"
    },
    "_src": "zengshan_buyi_dz.dz.txt L644",
    "id": "ZDP109"
@@ -1033,7 +1035,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1045,7 +1047,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果卒于丑月。",
+    "verdict_quote": "果卒于丑月。"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1191",
    "id": "ZDP118"
@@ -1069,7 +1072,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1081,7 +1084,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果卒于丑月，此乃父临日建不化空破，亦能退也。",
+    "verdict_quote": "果卒于丑月，此乃父临日建不化空破，亦能退也。"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1199",
    "id": "ZDP119"
@@ -1163,7 +1167,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1176,7 +1180,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果卒于甲戌日，乃戌土出空之日也，古法散如无也，此卦未土发动，丑日冲之，又化旬空月破，竟不见",
+    "verdict_quote": "果卒于甲戌日，乃戌土出空之日也，古法散如无也，此卦未土发动，丑日冲之，又化旬空月破，竟不见"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1223",
    "id": "ZDP122"
@@ -1321,7 +1326,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -1333,7 +1338,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于寅日揭榜，中第八名，古法动破散化日月尚不能进，此卦动散化空亦能中矣。",
+    "verdict_quote": "果于寅日揭榜，中第八名，古法动破散化日月尚不能进，此卦动散化空亦能中矣。"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1263",
    "id": "ZDP126"
@@ -3974,7 +3980,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3984,7 +3990,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于子科中魁。延师章第四十七父爻旺相，就而正焉。父母爻既为师长，又为诗书。延师受教，即以此",
+    "verdict_quote": "果于子科中魁。延师章第四十七父爻旺相，就而正焉。父母爻既为师长，又为诗书。延师受教，即以此"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2683",
    "id": "ZDP168"
@@ -4004,7 +4011,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4014,7 +4021,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果取案首。岁科考章第五十 父宜旺相，最忌休囚；官宜生身，不宜克世。父与世爻旺相及得日月动爻",
+    "verdict_quote": "果取案首。岁科考章第五十 父宜旺相，最忌休囚；官宜生身，不宜克世。父与世爻旺相及得日月动爻"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2732",
    "id": "ZDP083"
@@ -4214,7 +4222,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4226,7 +4234,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果得升于亥月。",
+    "verdict_quote": "果得升于亥月。"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2852",
    "id": "ZDP170"
@@ -4246,7 +4255,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4256,7 +4265,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果得真定。又有以初爻为内地，以五爻六爻为边缺。应初爻者，世与官星皆在初爻者是也。应五六爻者",
+    "verdict_quote": "果得真定。又有以初爻为内地，以五爻六爻为边缺。应初爻者，世与官星皆在初爻者是也。应五六爻者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2872",
    "id": "ZDP171"
@@ -4621,7 +4631,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4631,7 +4641,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也",
+    "verdict_quote": "果于正月勃然大长，此乃财爻被克待冲去克神之月。财逢合而当令。遇合者有应动而逢合之月而得价也"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3100",
    "id": "ZDP176"
@@ -5081,7 +5092,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -5093,7 +5104,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于巳日到。",
+    "verdict_quote": "果于巳日到。"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3307",
    "id": "ZDP096"
@@ -5173,7 +5185,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -5185,7 +5197,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果于巳日到。或曰：用爻有病，莫问归期，此卦申金化进神以克寅木，如何许回？余曰：彼问夫之平安",
+    "verdict_quote": "果于巳日到。或曰：用爻有病，莫问归期，此卦申金化进神以克寅木，如何许回？余曰：彼问夫之平安"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3339",
    "id": "ZDP180"
@@ -5205,7 +5218,7 @@
     "generation": "归魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -5215,7 +5228,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：果泊五日，巳日天晴得风顺矣，自此始悟子孙乃行舟之顺风也。防非避讼章第九十五忧虑官可邦，喜官",
+    "verdict_quote": "果泊五日，巳日天晴得风顺矣，自此始悟子孙乃行舟之顺风也。防非避讼章第九十五忧虑官可邦，喜官"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3348",
    "id": "ZDP181"
