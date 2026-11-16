@@ -1,8 +1,8 @@
 {
- "count": 94,
+ "count": 95,
  "by_tier": {
   "tool": 4,
-  "ondemand": 26,
+  "ondemand": 27,
   "nightly": 12,
   "build": 15,
   "blocking": 37
@@ -571,6 +571,13 @@
    "guards": "同案重复与跨分片泄漏报表（897 批：指纹=本卦/变卦/动爻/日期，确凿重复=题面归一相同；--scores 内存重算去重前后读数，零写入；--selftest 三类负例）",
    "run_by_check_py": false,
    "doc": "同案重复与跨分片泄漏报表（第八百九十七批，只读）。"
+  },
+  {
+   "script": "report_quote_scope.py",
+   "tier": "ondemand",
+   "guards": "引文归属核查报表（901 批：六爻项 >12 提示引文前已有整卦，供核引文是否属本案例那一卦；--selftest 单卦不提示/双卦提示正负例）",
+   "run_by_check_py": false,
+   "doc": "引文归属核查报表（只读）：提示「引文之前可能已有一卦以上」的册内条目。"
   },
   {
    "script": "stable_write.py",

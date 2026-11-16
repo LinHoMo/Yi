@@ -5617,16 +5617,13 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "申年",
-    "yingqi_branches": [
-     "申"
-    ],
+    "yingqi": "",
+    "yingqi_branches": [],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "书证逐字：N/A",
-    "yingqi_quote": "应申年者"
+    "verdict_source": "421 批沿用旧册 N/A"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3587",
    "id": "ZDP038"

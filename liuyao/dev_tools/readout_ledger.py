@@ -289,7 +289,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(94/59, blk 37/30)",
+    add("governance(95/59, blk 37/30)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -352,7 +352,7 @@ def checks():
         "的半基准与 BZ035 取到的「巳」根本不在卦上）——同批入治理表 CURATED 并接进 check.py，属正当 +1"
         "；**693 批：六爻 92→93、blocking 36→37** 是新增 `check_cases_expected_stability.py`（门 [50]："
         "取用基准由非空变空即判红，用 692 的真实事故回放验证——重建 bushi_zhengzong 即判红 36 处）",
-        lambda t: _gov_counts(), ("94", "59", "37", "30"))
+        lambda t: _gov_counts(), ("95", "59", "37", "30"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -383,10 +383,10 @@ def checks():
         return (str(len(cs)), str(len(rd)), str(nv),
                 str(len(sp["zengshan_dz_prose_direction"])),
                 grab(s1, r"平均分 = ([0-9.]+)%"), grab(s2, r"平均分 = ([0-9.]+)%"))
-    add("liuyao.prose(183/124/114/59, 68.3/70.5)",
+    add("liuyao.prose(183/124/114/59, 69.3/70.5)",
         "422 批（421 批 L2334 跨案引文修正＋11 例旧册非空吉凶补书证＋7 例书载明确结果入册；"
         "direction n 12→19，新旧不可比；门 [41]）",
-        c_prose, ("183", "124", "114", "59", "68.3", "70.5"))  # 899 批按实值重挂（11 例补应期后 prose_holdout 60→71、direction 69→58，两片成员变动，与 893 的 65.2/74.8 不可比）
+        c_prose, ("183", "124", "114", "59", "69.3", "70.5"))  # 899 批按实值重挂（11 例补应期后 prose_holdout 60→71、direction 69→58，两片成员变动，与 893 的 65.2/74.8 不可比）
 
     # 案例分母（234 批）：账台钉率也钉分母——删/添一例而率恰不动时，分母行会红。
     def c_case_denoms(t):

@@ -202,6 +202,9 @@ CURATED = {
         "readme_reconcile": ("ondemand", "README 关键数字↔readout_ledger 真值对账（535 批 B 轻门，挂 CI root-gates；21 项）"),
         # 897 批：同案重复与跨片泄漏报表（只读）。与 readme_reconcile/window_report 同属
         # 「声明↔数据」对账家族，tier=ondemand、不进 check.py（守 528 约定不新增门号）。
+        # 901 批：引文归属核查报表（只读）。同为「声明↔数据」对账家族：把册内引文里
+        # 「前面已排过一整卦」的条目列出来供逐例核归属，tier=ondemand、不判红、不进 check.py。
+        "report_quote_scope": ("ondemand", "引文归属核查报表（901 批：六爻项 >12 提示引文前已有整卦，供核引文是否属本案例那一卦；--selftest 单卦不提示/双卦提示正负例）"),
         "report_duplicate_cases": ("ondemand", "同案重复与跨分片泄漏报表（897 批：指纹=本卦/变卦/动爻/日期，确凿重复=题面归一相同；--scores 内存重算去重前后读数，零写入；--selftest 三类负例）"),
         # 537 批：静卦增强回归守卫——逐静卦断言 advanced_analysis 含 enhance_reading 经典增强签名键，
         # 536 类「静默吞异常→增强段缺失」缺陷的常驻齿，挂 CI root-gates（守 528 约定不新增 check.py 门号）。
