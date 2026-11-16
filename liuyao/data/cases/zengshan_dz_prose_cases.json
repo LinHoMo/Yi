@@ -3066,7 +3066,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3076,7 +3076,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：而财不聚",
+    "verdict_quote": "而财不聚"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2280",
    "id": "ZDP158"
@@ -3777,7 +3778,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3789,7 +3790,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：不惟不许长年，且无长月",
+    "verdict_quote": "不惟不许长年，且无长月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2563",
    "id": "ZDP079"
@@ -3930,7 +3932,7 @@
     "generation": "四世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -3940,7 +3942,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：无子之兆",
+    "verdict_quote": "无子之兆"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2625",
    "id": "ZDP081"
@@ -4083,7 +4086,7 @@
     "generation": "游魂"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4093,7 +4096,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：一定篇篇华锦",
+    "verdict_quote": "一定篇篇华锦"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2743",
    "id": "ZDP084"
@@ -4203,7 +4207,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4213,7 +4217,8 @@
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：此缺不得",
+    "verdict_quote": "此缺不得"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2831",
    "id": "ZDP085"
@@ -4450,7 +4455,7 @@
     "generation": "五世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4460,7 +4465,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：官爵无恙",
+    "verdict_quote": "官爵无恙"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2955",
    "id": "ZDP173"
@@ -4482,7 +4488,7 @@
     "generation": "一世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4492,7 +4498,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：中鼎甲而无疑",
+    "verdict_quote": "中鼎甲而无疑"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2991",
    "id": "ZDP174"
@@ -4790,7 +4797,7 @@
     "generation": "六世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4802,7 +4809,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：明日辰日合住酉爻必得",
+    "verdict_quote": "明日辰日合住酉爻必得"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3145",
    "id": "ZDP177"
@@ -4822,7 +4830,7 @@
     "generation": "二世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "凶",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4832,7 +4840,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：不宜买",
+    "verdict_quote": "不宜买"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3157",
    "id": "ZDP178"
@@ -4883,7 +4892,7 @@
     "generation": "三世"
    },
    "expected": {
-    "verdict": "",
+    "verdict": "吉",
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
@@ -4893,7 +4902,8 @@
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：求之必允",
+    "verdict_quote": "求之必允"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3183",
    "id": "ZDP179"
