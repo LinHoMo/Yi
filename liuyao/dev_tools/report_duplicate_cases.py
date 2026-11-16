@@ -55,7 +55,14 @@ def group_cases(cases):
 
 
 def classify(groups):
-    """→ (确凿重复组, 同日异事组)。确凿重复＝指纹同＋题面归一相同。"""
+    """→ (确凿重复组, 题面有差组)。
+
+    判据（897 批定的「题面归一相同」太严，898 批修正）：**指纹四要素（本卦／变卦／动爻集合／
+    起卦日期）全同即判同案**——同一卦、同一变卦、同一动爻、同一天的组合在古籍案例里
+    不会重复出现两次不同的事（野鹤「再占」也换卦）。题面只用来**细分**：
+      · 题面归一相同（去繁简以外的一切差异）→ 「确凿」
+      · 题面有差 → 「疑似」，逐组列出供人工复核（详略／摘句不同不代表另一件事）
+    """
     exact, differ = [], []
     for fp, g in groups.items():
         if len(g) < 2:
@@ -83,23 +90,27 @@ def load_all():
 def report(cases, splits, with_scores=False):
     groups = group_cases(cases)
     exact, differ = classify(groups)
-    redundant = sum(len(g) - 1 for g in groups.values())
+    redund = sum(len(g) - 1 for _, g, _ in exact) + sum(len(g) - 1 for _, g, _ in differ)
 
     print("== 同案重复报表（只读）==")
-    print("在库案例 %d｜占例组 %d｜冗余计数 %d｜独立占例 ≈ %d" %
-          (len(cases), len(groups), redundant, len(cases) - redundant))
-    print("确凿重复（题面归一相同）%d 组｜同日异事（指纹同、题面异）%d 组" %
-          (len(exact), len(differ)))
+    print("在库案例 %d｜占例组 %d｜同案组 %d（题面亦同 %d／题面有差 %d）｜冗余计数 %d｜独立占例 ≈ %d" %
+          (len(cases), len(groups), len(exact) + len(differ), len(exact), len(differ),
+           redund, len(cases) - redund))
+    print("判据：本卦／变卦／动爻集合／起卦日期 四要素全同即同案；题面仅用于细分")
 
+    allg = [(g, q) for _, g, q in exact] + [(g, None) for _, g, _ in differ]
     cross = []
-    for fp, g, q in exact:
+    for g, _q in allg:
         sp = [s for c in g for s in split_of(c["id"], splits)]
         if len(set(sp)) > 1:
-            cross.append((g, sp, q))
-    print("\n确凿重复且**跨分片**：%d 组" % len(cross))
-    for g, sp, q in cross:
-        print("  %-30s 分片%s 题面「%s」" %
-              (str([c["id"] for c in g]), sorted(set(sp)), q[:16]))
+            cross.append((g, sp, [norm_question((c.get("input") or {}).get("question"))[:10] for c in g]))
+    print("\n同案且**跨分片**：%d 组" % len(cross))
+    for g, sp, qs in cross[:24]:
+        print("  %-30s 分片%s 题面%s" % (str([c["id"] for c in g]), sorted(set(sp)), qs))
+
+    print("\n题面有差的同案组（%d 组，逐组列出供复核：详略／摘句不同不等于另一件事）：" % len(differ))
+    for _fp, g, qs in differ:
+        print("  %-28s %s" % ("/".join(c["id"] for c in g), [q[:18] for q in qs]))
 
     print("\n各分片「有跨片同案」的例数 / 分片规模：")
     for sp_name, ids in splits.items():
@@ -117,17 +128,17 @@ def report(cases, splits, with_scores=False):
         print("  %-28s %d/%d" % (sp_name, cnt, len(ids)))
 
     if with_scores:
-        _print_scores(cases, exact)
+        _print_scores(cases, exact, differ)
 
-
-def _print_scores(cases, exact):
+def _print_scores(cases, exact, differ):
     from eval.case_runner import run_case
     from eval.evaluate import score_case
 
     keep_ids = set()
-    for fp, g, q in exact:
+    for _, g, _ in exact + [(fp, g, None) for fp, g, _ in differ]:
         keep_ids.add(sorted(c["id"] for c in g)[0])
-    dropped = {c["id"] for fp, g, q in exact for c in g} - keep_ids
+    dropped = {c["id"] for _, g, _ in exact for c in g} | {c["id"] for _, g, _ in differ for c in g}
+    dropped -= keep_ids
     dedup = [c for c in cases if c["id"] not in dropped]
 
     def rate(sub):
@@ -171,12 +182,13 @@ def selftest():
     other = [case("A005", "同人", "解", [1, 2, 3, 5, 6], "戌月己卯日", "占病"),
              case("A006", "同人", "解", [1, 2, 5], "戌月己卯日", "占病")]
 
+    # 898 批改判据后：题面不同但指纹全同 → 仍算同案（落「题面有差」组），故三个样本各期望 1 组重复
     for tag, sample, expect_dup in (("同题面跨底本", same, True),
-                                    ("同日异事", differ, False),
+                                    ("同日不同题（详略/异题）", differ, True),
                                     ("动爻不同", other, False)):
         ex, df = classify(group_cases(sample))
-        got = len(ex) == 1
-        print("  [%s] 期望确凿重复=%s 实得=%s %s" % (tag, expect_dup, got, "OK" if got == expect_dup else "FAIL"))
+        got = (len(ex) + len(df)) == 1
+        print("  [%s] 期望同案组=1 实得=%d %s" % (tag, len(ex) + len(df), "OK" if got == expect_dup else "FAIL"))
         ok = ok and (got == expect_dup)
 
     print("--selftest %s" % ("通过" if ok else "失败"))
