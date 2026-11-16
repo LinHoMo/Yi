@@ -102,7 +102,7 @@
 
 - 全库 strict **80.2**（n=**345**）／legacy **86.5**（n=**437**）
 - **读数被 817 与 829 两次样本口径变更各截断一次**：810–816 的 83.4／n=277、817–824 的 81.8／n=314、现在的 80.2／n=345 **三者不是同一集合，两两不可比**（详见第八节）
-- 分片（**845 实测，D1 口径：`applicable=0` 的案例不进平均，故 n 是「可评例数」不是「分片总例数」**）：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、**wikisource_direction 80.6（31）**、**bushi_zhengzong_holdout 85.5（38）**、**yiin_holdout 85.6（53／总 56）**、**zengshan_dz_prose_direction 71.3（47／总 47）**、yilin_buyi_holdout 91.2（7）、**bushi_quanshu_holdout 96.0（4／总 5）**、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、**zengshan_dz_prose_holdout 61.5（41）**、huozhulin_holdout 空（n=0）
+- 分片（**845 实测，D1 口径：`applicable=0` 的案例不进平均，故 n 是「可评例数」不是「分片总例数」**）：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、**wikisource_direction 80.6（31）**、**bushi_zhengzong_holdout 85.5（38）**、**yiin_holdout 85.6（53／总 56）**、**zengshan_dz_prose_direction 74.1（52／总 52）**（**857 实测：851 补 14 条 verdict 后 n 47→52、分 71.3→74.1**）、yilin_buyi_holdout 91.2（7）、**bushi_quanshu_holdout 96.0（4／总 5）**、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、**zengshan_dz_prose_holdout 61.5（41）**、huozhulin_holdout 空（n=0）
   - **845 核对**：此前本节抄的五个值（`wikisource_direction` 79.9／`bushi_zhengzong_holdout` 82.8／`yiin_holdout` 81.1(56)／`prose_direction` 68.1(36)／`bushi_quanshu` 76.8(5)）**全是 D1 之前的旧口径**，**n 也把 weight=0 的例算了进去**。分片 id 本身无死链（845 逐 id 验过，56／47／5 全部可跑），**差的是统计口径不是成员表**。
   - **`zengshan_dz_prose_holdout` 89.2（n=4）→ 66.1（n=22）→ 59.6（n=39）→ 61.5（n=41）**：前三步是**样本从 4 扩到 39**，**不是能力下降**；最后一步 59.6→61.5 是 833 补的两例应期**真命中**（ZDP136 100%、ZDP115 94.8）。
 - 金标准 digest `d5f1192ca2034511`、措辞 `d17de4054c2bf2b3`（**288 例，全程零漂移**）
@@ -155,10 +155,10 @@
 
 **817 的 −1.3 与 820 的 −0.6 是「新增样本判错比例高于原集」，不是回归**（引擎未改）。**新例普遍判得差**这件事有独立证据：818 查到新增 17 例应期 **失分 42.4%**，820 补的 3 例 **平均仅约 20 分**。
 
-### 8.4 逐维画像（**847 复核于 447 例（可评 350）；809 的 279 例版、822 的 314 例版均作废**）
+### 8.4 逐维画像（**857 复核于 447 例（可算 442，5 例跑不起来）；847 的 442 例版、809 的 279 例版、822 的 314 例版均作废**）
 
-> **847 复核结果：数值全部站得住**——合计 **84.6%（14339/16952）**、yingqi 63.3%（1476/2332）、verdict 84.2%（6545/7770）、use_god_branch 91.1%（1400/1536）、use_god_category 91.3%（2640/2892）、patterns 92.1%（1668/1812），**五维失分占比逐项一致**。
-> **只有例数变了**：835 写的 442 是当时的 `load_cases()` 值，**现已 447**（833 是最后一次动 `data/cases/` 的批次，此后未再增加）；**分数不变，属预期**——多出的 5 例没有落入任何失分维度。
+> **857 复核结果（851 补 14 条 verdict 之后）：合计 84.8%（14794/17442）**、yingqi **63.3%（1476/2332，未动）**、**verdict 84.7%（7000/8260，由 84.2% 升；权重 7770→8260 即 14 例 ×35）**、use_god_branch 91.1%（1400/1536）、use_god_category 91.3%（2640/2892）、patterns 92.1%（1668/1812），其余七维 100%。**⇒ 851 之后只有 verdict 一维变化（+0.5 点），合计 +0.2 点；yingqi 与 patterns 一字未动。**
+> **只有例数变了**：835 写的 442 是当时的 `load_cases()` 值，**现已 447**（**851 是最后一次动 `data/cases/` 的批次——补 14 条 verdict，例数未增**）；**分数不变，属预期**——多出的 5 例没有落入任何失分维度。
 
 > 口径：本节是**维度加权**（每维累计 earned / 累计 weight），与 split 的
 > **case-average**（80.2／n=345）**不同口径**，两者不可互相换算。
