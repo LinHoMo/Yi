@@ -262,7 +262,9 @@
     },
     "zengshan_buyi_dz.dz.txt L2300": {
       "verdict": "吉",
-      "quote": "人丁六畜丰盛"
+      "quote": "人丁六畜丰盛",
+      "yingqi": "子年",
+      "yingqi_quote": "应子年者"
     },
     "zengshan_buyi_dz.dz.txt L2525": {
       "verdict": "凶",
@@ -467,6 +469,22 @@
     "zengshan_buyi_dz.dz.txt L3183": {
       "verdict": "吉",
       "quote": "求之必允"
+    },
+    "zengshan_buyi_dz.dz.txt L1804": {
+      "yingqi": "辰日",
+      "yingqi_quote": "应辰日者"
+    },
+    "zengshan_buyi_dz.dz.txt L3315": {
+      "yingqi": "亥月",
+      "yingqi_quote": "应亥月者"
+    },
+    "zengshan_buyi_dz.dz.txt L3587": {
+      "yingqi": "申年",
+      "yingqi_quote": "应申年者"
+    },
+    "zengshan_buyi_dz.dz.txt L3627": {
+      "yingqi": "酉年",
+      "yingqi_quote": "应酉年者"
     }
   }
 }

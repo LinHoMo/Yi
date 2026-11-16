@@ -2057,13 +2057,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "辰日",
+    "yingqi_branches": [
+     "辰"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "应辰日者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1804",
    "id": "ZDP138"
@@ -3101,14 +3104,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "子年",
+    "yingqi_branches": [
+     "子"
+    ],
     "detail": "果此人目不识丁，鄙俗不堪，农生尽可度日，人丁六畜丰盛。戌年占卦，值子年农生被蝗虫食尽，全家"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：人丁六畜丰盛",
-    "verdict_quote": "人丁六畜丰盛"
+    "verdict_quote": "人丁六畜丰盛",
+    "yingqi_quote": "应子年者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L2300",
    "id": "ZDP159"
@@ -5180,13 +5186,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "亥月",
+    "yingqi_branches": [
+     "亥"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "应亥月者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3315",
    "id": "ZDP097"
@@ -5543,13 +5552,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "申年",
+    "yingqi_branches": [
+     "申"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": true,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "应申年者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3587",
    "id": "ZDP038"
@@ -5605,13 +5617,16 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "酉年",
+    "yingqi_branches": [
+     "酉"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
-    "verdict_source": "421 批沿用旧册 N/A"
+    "verdict_source": "书证逐字：N/A",
+    "yingqi_quote": "应酉年者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L3627",
    "id": "ZDP183"
