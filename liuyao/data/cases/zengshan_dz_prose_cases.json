@@ -1967,17 +1967,14 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "申月",
-    "yingqi_branches": [
-     "申"
-    ],
+    "yingqi": "",
+    "yingqi_branches": [],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果于七月，先得泻疾",
-    "verdict_quote": "果于七月，先得泻疾",
-    "yingqi_quote": "后果于七月，先得泻疾"
+    "verdict_quote": "果于七月，先得泻疾"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1726",
    "id": "ZDP063"
