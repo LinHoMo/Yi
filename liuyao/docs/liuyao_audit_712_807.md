@@ -102,9 +102,12 @@
 
 - 全库 strict **80.2**（n=**345**）／legacy **86.5**（n=**437**）
 - **读数被 817 与 829 两次样本口径变更各截断一次**：810–816 的 83.4／n=277、817–824 的 81.8／n=314、现在的 80.2／n=345 **三者不是同一集合，两两不可比**（详见第八节）
-- 分片（833 实测）：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、wikisource_direction 79.9（31）、bushi_zhengzong_holdout 82.8（38）、yiin_holdout 81.1（56）、**zengshan_dz_prose_direction 68.1（36）**、yilin_buyi_holdout 91.2（7）、bushi_quanshu_holdout 76.8（5）、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、**zengshan_dz_prose_holdout 59.6（39）**、huozhulin_holdout 空（n=0）
-  - **`zengshan_dz_prose_holdout` 89.2（n=4）→ 66.1（n=22）→ 59.6（n=39）**：**样本从 4 例扩到 39 例，不是能力下降**——最初那个 89.2 是 4 例算出来的。
+- 分片（833 实测）：tune 97.9（20）、holdout 93.4（12）、wikisource_holdout 80.2（50）、wikisource_direction 79.9（31）、bushi_zhengzong_holdout 82.8（38）、yiin_holdout 81.1（56）、**zengshan_dz_prose_direction 68.1（36）**、yilin_buyi_holdout 91.2（7）、bushi_quanshu_holdout 76.8（5）、yingqi_holdout 90.5（2）、suigui_holdout 81.0（2）、**zengshan_dz_prose_holdout 61.5（41）**、huozhulin_holdout 空（n=0）
+  - **`zengshan_dz_prose_holdout` 89.2（n=4）→ 66.1（n=22）→ 59.6（n=39）→ 61.5（n=41）**：前三步是**样本从 4 扩到 39**，**不是能力下降**；最后一步 59.6→61.5 是 833 补的两例应期**真命中**（ZDP136 100%、ZDP115 94.8）。
 - 金标准 digest `d5f1192ca2034511`、措辞 `d17de4054c2bf2b3`（**288 例，全程零漂移**）
+- **841 复核（batch 840 后）**：strict **80.2（345）**、legacy **86.5（437）**；
+  **`zengshan_dz_prose_holdout` 61.5（n=41）**——833 补进的两例应期**都命中**（ZDP136 满分 100%、ZDP115 94.8），
+  **把该分片从 59.6（n=39）拉到 61.5（n=41）**，这是这一段里唯一一处「分片读数确实变好」的改动。
 - 全门 `python dev_tools\check.py` rc=0（**跑前记得 `$env:PATH="C:\Program Files\Git\cmd;"+$env:PATH`**，否则 [31] 必红）
 - 案例册 **437 例**，可评 weight>0 **345 例**
 - **`data/cases` 已被 817–833 大改**（dz 通道 38→183、书证册 28→63；本文写「全程未动」那句已作废）
