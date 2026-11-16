@@ -671,6 +671,7 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
                      for y in yao_lines
                      if isinstance(y, dict) and y.get("is_moving")]
     changed_pairs = [(b, c) for b, c in changed_pairs if c]
+    _gua_br = {y.get("earthly_branch") for y in yao_lines if isinstance(y, dict)}
     # 动而化回头生：古籍以"生我之日"为应，且此则先于旬空——动爻得生则不作空论
     hui_tou_sheng = [c for b, c in changed_pairs
                      if SHENG_CYCLE.get(BRANCH_ELEMENTS.get(c, "")) == use_god_element]
@@ -1067,6 +1068,12 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _rank(ranked, use_god_branch, YINGQI_TXT["month_break_real_month"]["text"], "月")
     if tomb_branch and tomb_branch in (day_branch, month_branch):
         _rank(ranked, _chong(tomb_branch), YINGQI_TXT["use_tomb_chong_month"]["text"], "月")
+    # 墓爻被日冲开之月（第八百九十五批）：书据《增删卜易》WS008「辰月癸丑日占病得困变解」
+    # 本卦上爻父母未土＝世爻妻财寅木之墓，断曰逐字「应未月者，土爻未土乃世爻之墓，已破，
+    # 丑日冲开，谓之开墓，以待彼克，而入墓不死也」——**卦上有用神之墓爻、且该墓爻被日辰冲**
+    # （丑冲未）才应其墓支之月；不是无条件取用神墓支（后者全库试过净 −59，已在 CHANGELOG 记负）。
+    if tomb_branch and tomb_branch in _gua_br and _chong(tomb_branch) == day_branch:
+        _rank(ranked, tomb_branch, "墓爻被日冲开之月", "月")
     if bound_by:
         _rank(ranked, _chong(bound_by), f"用神被{bound_by}合住，冲开之月", "月")
     if step2_d.get("has_fu_cang") and (fu_branch or fei_branch):
