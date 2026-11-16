@@ -200,6 +200,9 @@ CURATED = {
         # 535 批：B 轻门 reconcile 器——README 关键数字↔readout_ledger 真值对账（21 项），挂 CI root-gates；
         # 与 window_report 同属「声明↔数据」对账家族，故 tier 同为 ondemand（非 check.py blocking、非 nightly）。
         "readme_reconcile": ("ondemand", "README 关键数字↔readout_ledger 真值对账（535 批 B 轻门，挂 CI root-gates；21 项）"),
+        # 897 批：同案重复与跨片泄漏报表（只读）。与 readme_reconcile/window_report 同属
+        # 「声明↔数据」对账家族，tier=ondemand、不进 check.py（守 528 约定不新增门号）。
+        "report_duplicate_cases": ("ondemand", "同案重复与跨分片泄漏报表（897 批：指纹=本卦/变卦/动爻/日期，确凿重复=题面归一相同；--scores 内存重算去重前后读数，零写入；--selftest 三类负例）"),
         # 537 批：静卦增强回归守卫——逐静卦断言 advanced_analysis 含 enhance_reading 经典增强签名键，
         # 536 类「静默吞异常→增强段缺失」缺陷的常驻齿，挂 CI root-gates（守 528 约定不新增 check.py 门号）。
         "static_enhancement_guard": ("ondemand", "静卦增强回归守卫（537 批：逐静卦 advanced_analysis 经典增强签名键在场，536 缺陷态即缺失；--selftest 注入空增强判红有齿）"),

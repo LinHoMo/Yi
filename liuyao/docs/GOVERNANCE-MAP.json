@@ -1,8 +1,8 @@
 {
- "count": 93,
+ "count": 94,
  "by_tier": {
   "tool": 4,
-  "ondemand": 25,
+  "ondemand": 26,
   "nightly": 12,
   "build": 15,
   "blocking": 37
@@ -564,6 +564,13 @@
    "guards": "图谱人读卡片生成器（docs/ONTOLOGY-CARDS.md；511 批登记）",
    "run_by_check_py": false,
    "doc": "易学图谱人读视图生成器：把 data/ontology/ 渲染成 Markdown 概念卡片。"
+  },
+  {
+   "script": "report_duplicate_cases.py",
+   "tier": "ondemand",
+   "guards": "同案重复与跨分片泄漏报表（897 批：指纹=本卦/变卦/动爻/日期，确凿重复=题面归一相同；--scores 内存重算去重前后读数，零写入；--selftest 三类负例）",
+   "run_by_check_py": false,
+   "doc": "同案重复与跨分片泄漏报表（第八百九十七批，只读）。"
   },
   {
    "script": "stable_write.py",
