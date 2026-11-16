@@ -1,3 +1,15 @@
+## 2026-11-16 第八百六十八批（14 项调整明细不可观测：诊断能到这一步，再往下就没有数据了）
+**865 得出的「救应不进合成」还需要一层验证：到底是「救应没算」，还是「算了但抵不过负项」？**
+**答案是：现在看不到。**
+`run_case()` 的 `extra` 只有 6 个键（`gua_shen_branch`／`sanhe_full_combo`／`use_god_in_sanhe`／`use_god_muku`／`use_god_six_spirit`／`use_god_wangshuai`）；
+`human_markdown` 是给人读的叙述（「二爻父母被合住——贪合忘克…吉凶相抵」），**不含任何分项数值**。
+而 `final_score` 的 14 项（`base_score`／`change_net_effect`／`hex_adjustment`／`spirit_adjustment`／`pattern_adjustment`／`dmb_adjustment`／`sb_adjustment`／`combo_break_adjustment`／`yuan_shen_bond_adjustment`／`officer_tomb_adjustment`／`fu_shen_adjustment`／`bing_yao_adjustment`／`classical_adj`）**只存在于 `step5_synthesize` 内部，`step5.py` L445-447 的几个键也没有被 `run_case` 透出**。
+**⇒ 这解释了本段所有「方向相反」的查证都只能停在「书说了什么 vs 引擎判了什么」，再往下一层（每一分从哪来的）没有接口可读。**
+**为什么不改**：
+- 把 `adv` 明细透出到 `run_case` 属于**评测面（eval/）改造**，会改 `run_case` 的输出契约，而 `check_layer_contract` 的 `layer_contract.json` 对 analyze 段输出键有白名单——**加键必须先改 CONTRACT.md + JSON + CHANGELOG 三件套（AGENTS.md §二 的硬规）**；
+- 这不是分数改进，**而是一个诊断基础设施**；在没有「明细能回答什么具体问题」之前，先加接口等于给自己攒一个没人对的表（§六.6 的同一种病）。
+**⇒ 本批零写入。登记为「已知的可观测性缺口」，并写明重开条件：当出现第二个「需要逐分归因」的问题时，按三件套一起改，不要单加字段。**
+
 ## 2026-11-16 第八百六十七批（救应的局部通道是通的：43 例判对的吉里 5 例靠覆写抬档）
 **用正向样本反查 865 的结论，问的是：既然救应没有独立正项，那引擎判对的那些「吉」是怎么来的？**
 dz 里「书吉且判对」的 **43 例**，`final_score` 分布：
