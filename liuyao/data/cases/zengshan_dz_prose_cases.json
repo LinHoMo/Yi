@@ -193,14 +193,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "亥日",
+    "yingqi_branches": [
+     "亥"
+    ],
     "detail": "果于本日酉时遇名医救活也，至巳亥日以全生。动静生克"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：临危有救，果于本日酉时遇名医救活也",
-    "verdict_quote": "临危有救，果于本日酉时遇名医救活也"
+    "verdict_quote": "临危有救，果于本日酉时遇名医救活也",
+    "yingqi_quote": "至巳亥日以全生"
    },
    "_src": "zengshan_buyi_dz.dz.txt L595",
    "id": "ZDP041"
@@ -1016,14 +1019,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "辰日",
+    "yingqi_branches": [
+     "辰"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：其妻死于辰日",
-    "verdict_quote": "其妻死于辰日"
+    "verdict_quote": "其妻死于辰日",
+    "yingqi_quote": "其妻死于辰日"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1183",
    "id": "ZDP117"
@@ -1148,14 +1154,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "未月",
+    "yingqi_branches": [
+     "未"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：后卒于六月",
-    "verdict_quote": "后卒于六月"
+    "verdict_quote": "后卒于六月",
+    "yingqi_quote": "应未月者"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1215",
    "id": "ZDP121"
@@ -1311,14 +1320,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "巳月",
+    "yingqi_branches": [
+     "巳"
+    ],
     "detail": ""
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：后报升于巳月",
-    "verdict_quote": "后报升于巳月"
+    "verdict_quote": "后报升于巳月",
+    "yingqi_quote": "后报升于巳月"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1255",
    "id": "ZDP125"
@@ -1764,14 +1776,17 @@
     "use_god": "",
     "use_god_branch": "",
     "use_god_position": "",
-    "yingqi": "",
-    "yingqi_branches": [],
+    "yingqi": "寅月",
+    "yingqi_branches": [
+     "寅"
+    ],
     "detail": "果然在第二年寅月没有中榜，正如神告曰：“命限危功名不必生矣”"
    },
    "provenance": {
     "day_stem_normalized": false,
     "verdict_source": "书证逐字：果然在第二年寅月没有中榜",
-    "verdict_quote": "果然在第二年寅月没有中榜"
+    "verdict_quote": "果然在第二年寅月没有中榜",
+    "yingqi_quote": "果然在第二年寅月没有中榜"
    },
    "_src": "zengshan_buyi_dz.dz.txt L1644",
    "id": "ZDP134"

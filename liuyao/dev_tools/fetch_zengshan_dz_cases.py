@@ -440,6 +440,24 @@ def apply_verdicts(cases: list[dict], old_doc: dict, readings: dict,
             if ub:
                 c["expected"]["use_god_branch"] = ub
             c["provenance"]["use_god_quote"] = uq
+        # 878 批：册可同时登记应期（yingqi / yingqi_branches / yingqi_quote）。
+        # 只收「支＋日/月/年」的单一主应期；引文须在段内且逐字——与 verdict 同一条门规。
+        # 用于自动采不到、但书的断语句里写明应期的案例（如「其妻死于辰日」「后报升于巳月」）。
+        yv = str(r.get("yingqi") or "")
+        yq = str(r.get("yingqi_quote") or "")
+        if yv:
+            if not re.fullmatch("[" + BRANCHES + "][日月年]", yv):
+                bad.append((str(c.get("_src")), f"yingqi 取值未登记：{yv}"))
+                continue
+            if not yq:
+                bad.append((str(c.get("_src")), "yingqi 缺逐字书证"))
+                continue
+            if yq not in win:
+                bad.append((str(c.get("_src")), yq))
+                continue
+            c["expected"]["yingqi"] = yv
+            c["expected"]["yingqi_branches"] = [yv[0]]
+            c["provenance"]["yingqi_quote"] = yq
     return bad
 
 

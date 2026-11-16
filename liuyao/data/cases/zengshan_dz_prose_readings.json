@@ -134,7 +134,9 @@
     },
     "zengshan_buyi_dz.dz.txt L595": {
       "verdict": "吉",
-      "quote": "临危有救，果于本日酉时遇名医救活也"
+      "quote": "临危有救，果于本日酉时遇名医救活也",
+      "yingqi": "亥日",
+      "yingqi_quote": "至巳亥日以全生"
     },
     "zengshan_buyi_dz.dz.txt L654": {
       "verdict": "吉",
@@ -242,7 +244,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1644": {
       "verdict": "凶",
-      "quote": "果然在第二年寅月没有中榜"
+      "quote": "果然在第二年寅月没有中榜",
+      "yingqi": "寅月",
+      "yingqi_quote": "果然在第二年寅月没有中榜"
     },
     "zengshan_buyi_dz.dz.txt L1716": {
       "verdict": "吉",
@@ -388,11 +392,15 @@
     },
     "zengshan_buyi_dz.dz.txt L1183": {
       "verdict": "凶",
-      "quote": "其妻死于辰日"
+      "quote": "其妻死于辰日",
+      "yingqi": "辰日",
+      "yingqi_quote": "其妻死于辰日"
     },
     "zengshan_buyi_dz.dz.txt L1215": {
       "verdict": "凶",
-      "quote": "后卒于六月"
+      "quote": "后卒于六月",
+      "yingqi": "未月",
+      "yingqi_quote": "应未月者"
     },
     "zengshan_buyi_dz.dz.txt L1231": {
       "verdict": "吉",
@@ -408,7 +416,9 @@
     },
     "zengshan_buyi_dz.dz.txt L1255": {
       "verdict": "吉",
-      "quote": "后报升于巳月"
+      "quote": "后报升于巳月",
+      "yingqi": "巳月",
+      "yingqi_quote": "后报升于巳月"
     },
     "zengshan_buyi_dz.dz.txt L3237": {
       "verdict": "凶",
