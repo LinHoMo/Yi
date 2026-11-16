@@ -1222,8 +1222,8 @@ def compute_classical_adjustment(
     classical_notes = []
     pattern_flags: list[str] = []
     # 问事归类门控（缺陷 D 修复，2026-10-09）：读 step2 单点产出的结构枚举
-    # question_class（映射表 data/rules/question_classes.json，判类前经
-    # normalize_question_text 简繁归一）。旧实现对问题自由文本做关键词子串嗅探
+    # question_class（映射表 data/rules/domain/question_classes.json，判类前经
+    # normalize_question_text 简繁归一；858 批更正路径，旧注释漏 domain/）。旧实现对问题自由文本做关键词子串嗅探
     # （含单字"失"），上游改写措辞/换简繁/换近义问法即静默变向。
     # 关键词族逐字继承旧 :805-810 三门；判类属现代问法启发式，非古籍定式——
     # 古籍只为其下的判定动作所本（各 note 的 basis 字段）。
