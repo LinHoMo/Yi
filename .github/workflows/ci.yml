@@ -21,6 +21,11 @@ jobs:
         run: python liuyao/dev_tools/check.py
       - name: 八字质量门
         run: python bazi/dev_tools/check.py
+      # 174 批起本账台被 CAPABILITY 称作「重放断言」，但一直没进 CI；753/909 批把它修到
+      # bad=0（47/47）后才具备可挂状态。它跑的是「读数 ↔ 代码」对账，与两科门不同层：
+      # 门看判据，账台看**登记过的数与实跑的数有没有分家**。需要 fetch-depth: 0（已具备）。
+      - name: 读数账台（两科共用·47 项）
+        run: python liuyao/dev_tools/readout_ledger.py
       - name: 候选池复验（只读；558 批 root-gates 下线后改由本工作流直呼）
         run: |
           python liuyao/dev_tools/verify_yilin_candidates.py
