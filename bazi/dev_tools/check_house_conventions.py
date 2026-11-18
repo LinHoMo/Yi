@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -24,6 +25,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DISC = HERE.parent
 ROOT = DISC.parent
+
+# git 解析：PATH 优先，其次 Windows 默认安装位置。两路都失败就别装作能核——
+# 本仓踩过「PATH 缺 git 导致假红／假绿」，所以这里显式报「没跑过」而不是抛 traceback。
+GIT_FALLBACK = r"C:\Program Files\Git\cmd\git.exe"
+
+
+def git_bin() -> str | None:
+    found = shutil.which("git")
+    if found:
+        return found
+    if Path(GIT_FALLBACK).is_file():
+        return GIT_FALLBACK
+    return None
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36,7 +50,11 @@ PLACEHOLDER = ("<name>", "yi_wt", "硬编码", "反面")
 
 
 def tracked(subject: str) -> list[str]:
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", subject],
+    exe = git_bin()
+    if exe is None:
+        raise RuntimeError("找不到 git（`shutil.which` 与 Windows 默认安装位置两路都失败）"
+                           "——本门**没有跑过**，不是通过")
+    r = subprocess.run([exe, "-C", str(ROOT), "ls-files", subject],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError("git ls-files 失败——门拒绝在盲状态下报绿：%s" % r.stderr[:80])

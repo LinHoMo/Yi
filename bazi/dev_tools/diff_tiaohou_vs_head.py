@@ -23,6 +23,7 @@ import argparse
 import ast
 import json
 import re
+import shutil
 import subprocess
 import sys
 
@@ -48,9 +49,27 @@ DATA_FIELDS = ("main", "assist", "quote")
 ENGINE_FIELDS = ("main", "assist")
 
 
+def _git_bin() -> str:
+    """git 可执行文件：PATH 优先，其次 Windows 默认安装位置。
+
+    裸 `git` 在 PATH 缺失时抛 FileNotFoundError，而 [20] CLI 编码门会把这条 stderr
+    当成「入口输出异常」判红——本仓已踩过「PATH 缺 git 导致假红／假绿」，故显式解析。
+    """
+    found = shutil.which("git")
+    if found:
+        return found
+    fallback = Path(r"C:\Program Files\Git\cmd\git.exe")
+    if fallback.is_file():
+        return str(fallback)
+    raise SystemExit("× 找不到 git（PATH 与 Windows 默认安装位置两路都失败）——本器没有跑过，不是通过")
+
+
+GIT = _git_bin()
+
+
 def _git_root() -> Path:
     """git 仓库根（扁平化后学科根不再是仓库根，git show 的路径须相对仓库根）。"""
-    proc = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+    proc = subprocess.run([GIT, "rev-parse", "--show-toplevel"],
                           cwd=Path(__file__).resolve().parent, capture_output=True)
     if proc.returncode != 0:
         raise SystemExit("× 找不到 git 仓库根")
@@ -63,7 +82,7 @@ GIT_ROOT = _git_root()
 def git_show(ref: str, rel_path: Path) -> str:
     """取回某 revision 下的文件内容（路径相对仓库根，cwd 也用仓库根）。"""
     rel = rel_path.resolve().relative_to(GIT_ROOT.resolve()).as_posix()
-    proc = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=GIT_ROOT,
+    proc = subprocess.run([GIT, "show", f"{ref}:{rel}"], cwd=GIT_ROOT,
                           capture_output=True)
     if proc.returncode != 0:
         raise SystemExit(f"× git show {ref}:{rel} 失败：{proc.stderr.decode('utf-8', 'replace')[:200]}")

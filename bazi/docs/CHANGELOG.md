@@ -1,3 +1,28 @@
+## 2026-11-18 · 第七百五十三批：收口——669 件本地产物入库，两件命名违规件改名，共享门不再依赖 PATH 里的 git
+
+**题目**：owner 授权「按新工程标准执行」。本批只动工程面：不改判据、不改案例、不动分数（tune 100.0%／holdout 100.0% 与 752 批同）。
+
+**一、为什么先入库**
+
+751 及以前的读数有一个共同前提：工作区自洽。实测两边差得很远——`bazi/tests` 盘上 162 件、`HEAD` 4 件；`bazi/references` 盘上 170 份、`HEAD` 11 份；`bridge_test.py` 的名单工作区 166 条、`HEAD` 7 条。也就是说：换机器或重新 clone，666–752 批的测试与判据文档会整批消失，CHANGELOG 里的批号变成「无实现可指」。
+
+| 组 | 件数 | 落库方式 |
+|---|---|---|
+| 测试 | 158 | 单批 commit，`KNOWN_UNTRACKED` 158 → 0 |
+| 判据文档 | 159 | 单批 commit（references 170／170） |
+| 代码与门 | 51 | 单批 commit，`KNOWN_UNTRACKED_CI` 2 → 0 |
+
+入库后两个门的登记值都归零，口径从「登记缺口有多大」改成「新增必须同批入库，非 0 即红」。
+
+**二、入库把两条旧账翻出来了**
+
+1. `bridge_verdict_ledger_test.py` 手解 `sys.argv`（违反 §三「每个 CLI 用 argparse」）→ `doc_commands_test` 判红。改正后 166 条桥测由「165 绿 1 红」转全绿。
+2. `bazi_scratch_handoff.md`／`scratch_handoff_test.py` 含 `VER_RE` 的 `HANDOFF`。§三 house 门只扫 tracked，此前未入库故一路看不见；一入库就红两处。处置是**改名不放宽门**：`bazi_scratch_dependency.*`，同批改 5 处指向与名单，件数不变。
+
+**三、共享门不再依赖 PATH 里的 git**
+
+`check_house_conventions` 与 `diff_tiaohou_vs_head` 裸调 `git`。本机 git 未进 PATH 时，前者崩栈（`§三 house 规矩核对未过`），后者让 `[20] CLI 编码` 把 `FileNotFoundError` 当入口异常判红——正是仓里早就记过的「PATH 缺 git 导致假红／假绿」。改走「`which` → Windows 默认安装位置 → 报『本门没有跑过』并返回非 0」，与仓内 5 处测试早就在用的 `GIT_FALLBACK` 同一口径。改的是 `devkit/shared/` 真源，产物由 `sync_devkit.py --write` 重生成。
+
 ## 2026-11-16 · 第七百五十二批：references 归簇成索引，量出「缩减的天花板」
 
 **题目**：owner 要「整理，缩减」。本批先把"能减多少"量出来，再决定怎么减——结论是**字节减不动，翻页能减**。
@@ -464,15 +489,3 @@ ZP030／ZP032／ZP035／ZP036 引 源L144／L142／L146／L140，全是通则或
 **五、边界**：只覆盖“文件消失／读不到”这一类（`PermissionError` 等一并跳过是刻意取舍：全扫里读不到一份 `.py` 不该崩整门，但会打 NOTE 点名）；不动 `check_cli_encoding.py`（`devkit/shared` 生成物，改它要走同步流程）；六爻侧同类写法未核（跨科待 owner）。
 
 **六、影响面**：`bazi/tests/flag_registration_test.py` 加一处 try＋`VANISHED`＋NOTE 打印。分数、指纹、下限、案例集一字未动；六爻未动。
-
-## 2026-11-16 · 第七百三十八批：结论句的出口
-
-**题目**：734–737 把下限、覆盖文件、集级分母、维级分母四条锁住，但**结算这一步**没核过。四件事：① `八字科质量门通过` 是整门的结论句，必须只在 `fails` 为空时出现——挪到 `if fails: return 1` 之前，判红会先打绿字再退出；② `--fast` 免责行必须在结论句之前，否则读者先读“通过”再读“不生效”；③ `[7]` 维度循环里不许有 `continue`，一维红就跳过同 split 其余维度，读者会以为只坏了一维；④ `[7]` 收到的 `fails` 必须是 main 的**同一个列表**——传副本时判红写进副本，最后 `if fails` 看不见，**门会绿着退出**。
-
-**一、判据（新门 `bazi/tests/verdict_order_test.py`，bridge 152）**：① 结论句全文件只出现一次，且在最近 `if fails:` 的 `return 1` 之后；② 免责行在结论句之前且存在；③ 维度循环体内无 `continue`；④ 调用实参里有裸 `fails`。四负例全红——结论句前移／循环塞 `continue`／传 `list(fails)`／免责行后移。
-
-**二、两处自咬**：① 找 `_alignment_floor` 调用时正则先命中**函数定义的签名**（`baseline: dict, fails: list[str], …`），正例被判红，加“前 12 字符含 `def ` 就跳过”才认对；② 实参有嵌套括号（`_alignment_floor(_effective_baseline(), fails, …)`），`[^)]*` 一进内层就断，改成“取调用点起三行原文找裸 `, fails`”。教训：**判据写正则时先问它能不能穿过嵌套**。
-
-**三、边界**：只核“结论怎么出、判红会不会被吞”，不改判据、不动分数／下限；不核 stdout 排版；`--fast` 下仍打印“通过”（附免责行）是既有约定，本批不改——要不要让 `--fast` 不那么叫属于文案取舍，待 owner；六爻侧同类结算未核（跨科）。
-
-**四、影响面**：只增一个测试＋一份文档，`check.py` 一字未改。分数、指纹、下限、案例集均不动；六爻未动。
