@@ -62,6 +62,8 @@
 | `references/bazi_liuqin_gongwei.md` | 六亲·家宅·家人：宫位与星双参；父母／配偶／子女／家里谁说了算怎么读、说到什么程度、哪句不能说 |
 | `references/bazi_qianshi_yanpan.md` | 前事·验盘：用已发生的事校准这张盘——时刻切法、定时辰流程、已过往运反推；「先说说我以前」与「时辰对不对」是同一件事 |
 | `references/bazi_doc_audit.md` | 文档收口（751 批）：18 dz／24 在盘口径分清，131 处位置指针改指名单，9 处错记已改 |
+| `references/bazi_closed_levers.md` | 已封死的改进面（753 批）：试过、判过、不再重复试的 9 条；重开须有新书证／新案例／新字段 |
+| `references/bazi_open_conflicts_for_decision.md` | 待裁清单（753 批）：书说 A 引擎做 B 的 10 条分叉（BC001–BC010），拍板前不动格名／用神｜ |
 | `references/bazi_doc_index.md` | 主题索引（752 批）：170 份 references 按 10 簇归档、每簇标权威件；先读权威再从属 |
 | `references/bazi_cong_ge_gap.md` | 从格缺口（750 批）：17/18 只缺 ZC014；真/假 15 例全由章位派生 |
 | `references/bazi_jian_ge_source.md` | 兼格来源（749 批）：52 例全追溯到非本气透出，24 组合中书证只覆盖 1 种 |

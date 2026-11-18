@@ -4,7 +4,7 @@
 > 本表列的是**件名主干**，真身是本目录下的同名 md；件数一律以
 > `python bazi/tests/references_index_test.py` 的现场读数为准，本表不抄数。
 >
-> 用途：169 份文档按主题归簇，每簇标一个**权威件**——先读权威件，再从属件按需查细节。
+> 用途：references 文档按主题归簇，每簇标一个**权威件**——先读权威件，再从属件按需查细节。
 > 这是「读者成本」的缩减：字节数没减（见末节：没有可删的重复），翻页次数减了。
 
 
@@ -52,9 +52,9 @@
 
 ## 门禁与账
 
-**权威**：`bazi_doc_audit`　｜　从属 53 份
+**权威**：`bazi_doc_audit`　｜　从属 55 份
 
-`bazi_baseline_numbers`，`bazi_baseline_override`，`bazi_basis_audit`，`bazi_cache_artifacts`，`bazi_cache_derivation`，`bazi_chlog_window`，`bazi_crash_chain`，`bazi_crash_survival`，`bazi_cross_disc`，`bazi_cross_disc_reverse`，`bazi_denominator_sync`，`bazi_devkit_manifest`，`bazi_devtools_edges`，`bazi_devtools_mount`，`bazi_doc_audit`，`bazi_doc_commands`，`bazi_doc_placement`，`bazi_fast_promise`，`bazi_flag_registration`，`bazi_floor_ratchet`，`bazi_gate_visibility`，`bazi_golden_baseline`，`bazi_governance_map`，`bazi_lazy_read`，`bazi_liuyao_guard_parity`，`bazi_premain_guard`，`bazi_references_index`，`bazi_report_layer_audit`，`bazi_rules_consumption`，`bazi_rules_readonly`，`bazi_run_log_identity`，`bazi_runtime_dir_refs`，`bazi_runtime_dirs`，`bazi_runtime_ignored`，`bazi_runtime_path_ast`，`bazi_runtime_prefix`，`bazi_runtime_reader_audit`，`bazi_scripts_entrypoints`，`bazi_selftest_face`，`bazi_selftest_fixture_site`，`bazi_selftest_liuyao_run`，`bazi_selftest_two_disc`，`bazi_summary_projection_registry`，`bazi_timeout_basis`，`bazi_transient_read`，`bazi_verdict_order`，`bazi_verdicts_ledger`，`bazi_write_sites`，`bazi_coverage_floor`，`bazi_bridge_inventory`，`bazi_bridge_track`，`bazi_bridge_untracked_ledger`，`bazi_bridge_verdicts`，`judge_comparability`
+`bazi_baseline_numbers`，`bazi_baseline_override`，`bazi_basis_audit`，`bazi_cache_artifacts`，`bazi_cache_derivation`，`bazi_chlog_window`，`bazi_crash_chain`，`bazi_crash_survival`，`bazi_cross_disc`，`bazi_cross_disc_reverse`，`bazi_denominator_sync`，`bazi_devkit_manifest`，`bazi_devtools_edges`，`bazi_devtools_mount`，`bazi_doc_audit`，`bazi_doc_commands`，`bazi_doc_placement`，`bazi_fast_promise`，`bazi_flag_registration`，`bazi_floor_ratchet`，`bazi_gate_visibility`，`bazi_golden_baseline`，`bazi_governance_map`，`bazi_lazy_read`，`bazi_liuyao_guard_parity`，`bazi_premain_guard`，`bazi_references_index`，`bazi_report_layer_audit`，`bazi_rules_consumption`，`bazi_rules_readonly`，`bazi_run_log_identity`，`bazi_runtime_dir_refs`，`bazi_runtime_dirs`，`bazi_runtime_ignored`，`bazi_runtime_path_ast`，`bazi_runtime_prefix`，`bazi_runtime_reader_audit`，`bazi_scripts_entrypoints`，`bazi_selftest_face`，`bazi_selftest_fixture_site`，`bazi_selftest_liuyao_run`，`bazi_selftest_two_disc`，`bazi_summary_projection_registry`，`bazi_timeout_basis`，`bazi_transient_read`，`bazi_verdict_order`，`bazi_verdicts_ledger`，`bazi_write_sites`，`bazi_coverage_floor`，`bazi_bridge_inventory`，`bazi_bridge_track`，`bazi_bridge_untracked_ledger`，`bazi_bridge_verdicts`，`judge_comparability`，`bazi_closed_levers`，`bazi_open_conflicts_for_decision`
 
 ## 书与底本
 
@@ -79,5 +79,6 @@
 | 删件会不会跌破下限 | `FLOOR_REFS` 是**棘轮**（只许前进） | 减件即判红，机器上就不允许 |
 
 所以「缩减」在本库只有两个合法口径：**① 减读者翻页（本索引）**；**② 减重复样板（0.4%，不划算）**。
-要真删整份，得 owner 同时下调 `FLOOR_REFS` 并接受不可逆（169 份全未入库、删了没有 `git` 可回）——
+要真删整份，得 owner 同时下调 `FLOOR_REFS` 并接受不可逆（该批时这批文档尚未入库、删了没有 `git` 可回；
+753 批起全部已入库，删件仍会跌破棘轮判红）——
 本批不做，留在登记。
