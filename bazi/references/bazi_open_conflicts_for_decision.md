@@ -138,6 +138,22 @@
 `BASELINE` 是 100.0 的**只准前进**下限（`check.py` 的 `[44]`）；一旦新例判错，基线当场破。
 所以先给清单与判语，由 owner 决定「入哪几例、入哪个 split」，再按 §四.1 分集出分。
 
+**756 批探针实测（临时案例文件，`$env:TEMP`，未入库）**：
+
+- 5 例（薛相公／金状元／宣参国／李参政／范太傅）以书判「成格」为期，跑 `eval/evaluate.py`
+  → **5/5 全中，pattern 维 100%**，与书证一致；说明这 5 例**入册不会破基线**。
+- 第 6 例（`壬戌、丁未、戊甲、乙卯`）**暂不可入**：底本「戊甲」不是一个合法柱（干干相连），
+  按上下文体例疑为「戊申」，但**不猜字**，等核到别的版本再说。
+- **真正的成本不在分数，在登记**：把 5 例真写进 `bazi_classical_cases.json` 后，8 个门
+  立刻判红（`case_anchor_census_test`／`entry_docs_test`／`denominator_sync_test`／
+  `dim_applicable_floor_test`／`jian_ge_inventory_test`／`cheng_bai_basis_label_test`／
+  `pattern_name_scope_test`／`jian_ge_source_test`），因为「案例数／维度分母」是**逐处登记**的
+  硬变量（`case_carry_audit_test` 的 `TOTAL 648／ENROLLED 464`、parity 文档的 36／24／12 等）。
+  该实验已**整体回退**（`git checkout`，工作区干净），只把结论留在这里：
+  **扩面一批＝同时改 8 处以上登记**，这是 BC011 报价的一部分，不是顺手能加的。
+- 方法论上还有一条自我约束：这 5 例都是**成格**例，扩进来只加分母不加判别力（破格仍是 5 例）。
+  真要扩，应成对取「同一章的成例 + 败例」，否则 100% 会越来越像自证。
+
 ## 拍板时要一并接受的代价
 
 - **改判据 ≠ 改分数**：BC001–BC005 任一落地都会动 `tune`／`holdout` 读数，必须按 §四.1 两个集合**分别出分**，
