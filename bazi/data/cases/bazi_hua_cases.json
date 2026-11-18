@@ -7,6 +7,7 @@
    "id": "HU001",
    "chapter": "化象段",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5053",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "乙丑",
     "month": "甲申",
@@ -27,6 +28,7 @@
    "id": "HU002",
    "chapter": "化象段",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5066",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "戊辰",
     "month": "壬戌",
@@ -47,6 +49,7 @@
    "id": "HU003",
    "chapter": "化象段",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5080",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "己卯",
     "month": "丁卯",
@@ -67,6 +70,7 @@
    "id": "HU004",
    "chapter": "化象段",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5094",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "己卯",
     "month": "丁卯",
@@ -87,6 +91,7 @@
    "id": "HU005",
    "chapter": "化象段",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5108",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "丙戌",
     "month": "戊戌",
@@ -107,6 +112,7 @@
    "id": "HU006",
    "chapter": "假化章",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5197",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "己卯",
     "month": "甲戌",
@@ -127,6 +133,7 @@
    "id": "HU007",
    "chapter": "假化章",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5211",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "甲子",
     "month": "丙子",
@@ -147,6 +154,7 @@
    "id": "HU008",
    "chapter": "假化章",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5224",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "甲寅",
     "month": "丁丑",
@@ -167,6 +175,7 @@
    "id": "HU009",
    "chapter": "假化章",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5238",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "甲寅",
     "month": "辛未",
@@ -187,6 +196,7 @@
    "id": "HU010",
    "chapter": "假化章",
    "location": "ditian_sui_chanwei_dz.dz.txt 源L5251",
+   "book": "滴天髓阐微",
    "pillars": {
     "year": "甲辰",
     "month": "丁卯",
@@ -207,6 +217,7 @@
    "id": "QH001",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1754",
+   "book": "千里命稿",
    "pillars": {
     "year": "戊辰",
     "month": "壬戌",
@@ -227,6 +238,7 @@
    "id": "QH002",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1756",
+   "book": "千里命稿",
    "pillars": {
     "year": "甲申",
     "month": "癸酉",
@@ -247,6 +259,7 @@
    "id": "QH003",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1758",
+   "book": "千里命稿",
    "pillars": {
     "year": "甲辰",
     "month": "丙子",
@@ -267,6 +280,7 @@
    "id": "QH004",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1760",
+   "book": "千里命稿",
    "pillars": {
     "year": "乙卯",
     "month": "丁卯",
@@ -287,6 +301,7 @@
    "id": "QH005",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1762",
+   "book": "千里命稿",
    "pillars": {
     "year": "丙戌",
     "month": "戊戌",
@@ -307,6 +322,7 @@
    "id": "QH009",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1776",
+   "book": "千里命稿",
    "pillars": {
     "year": "辛酉",
     "month": "丙申",
@@ -327,6 +343,7 @@
    "id": "QH010",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1778",
+   "book": "千里命稿",
    "pillars": {
     "year": "甲子",
     "month": "戊辰",
@@ -347,6 +364,7 @@
    "id": "QH011",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1780",
+   "book": "千里命稿",
    "pillars": {
     "year": "甲戌",
     "month": "丁丑",
@@ -367,6 +385,7 @@
    "id": "QH012",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1783",
+   "book": "千里命稿",
    "pillars": {
     "year": "壬寅",
     "month": "丁未",
@@ -387,6 +406,7 @@
    "id": "QH013",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1785",
+   "book": "千里命稿",
    "pillars": {
     "year": "丁丑",
     "month": "辛亥",
@@ -407,6 +427,7 @@
    "id": "QH014",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1789",
+   "book": "千里命稿",
    "pillars": {
     "year": "辛亥",
     "month": "庚子",
@@ -427,6 +448,7 @@
    "id": "QH015",
    "chapter": "千里命稿·化气格",
    "location": "qianli_minggao_dz.dz.txt 源L1792",
+   "book": "千里命稿",
    "pillars": {
     "year": "丙午",
     "month": "戊戌",

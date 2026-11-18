@@ -416,7 +416,12 @@ def score_case(eng: dict, exp: dict, model: str) -> dict:
     # 「一旦接上只注顺逆的例就会被静默压分」这个潜伏缺陷（第一百六十九批）。
     # 365 批关账：这个 0 不是待办而是真实读数——书文侧无书证（决定性语汇 0/338）、
     # 四柱-only 例的引擎起运是占位常数（不可比）、顺逆是定义式（回填＝自证）。
-    # 证据与判据见上方 ⑥ 段与门禁 [18] 第⑥段 `corpus_gap_check`；本维保持 N/A，    w = WEIGHTS["dayun"]
+    # 证据与判据见上方 ⑥ 段与门禁 [18] 第⑥段 `corpus_gap_check`；本维保持 N/A，
+    # 650 批把「双端断链」取证到三处：① 行运语料根本不在评分装载里（只作 [18] 见证）；
+    # ② 路径/形态不同（嵌套 expected.dayun.排法 vs 本函数读的顶层 dayun_direction）；
+    # ③ 词汇不同（引擎 forward/backward vs 书「顺行/逆行」，而下面按 `==` 硬比）；
+    # 且归一后顺逆 12/12 一致（定义式必然），接上＝自证；起运侧 0 例带岁数。见
+    # `tests/dayun_dual_break_test.py` 与 `references/bazi_dayun_dual_break.md`。    w = WEIGHTS["dayun"]
     x_dir, x_age = exp.get("dayun_direction"), exp.get("dayun_start_age")
     if not _na(x_dir) or not _na(x_age):
         w_app = (8 if not _na(x_dir) else 0) + (4 if not _na(x_age) else 0)

@@ -56,17 +56,32 @@ for _p in (str(DISC / "scripts"), str(CORE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from yishu_core.gate_kit import eval_metrics, run_step  # noqa: E402
-from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+# 728 批：`__main__` 的兜底 try 挂在这里**之后**——import 若失败（`core/` 被清、内核没同步、
+# 依赖缺），崩在兜底入口之前，`_crash_dump` 根本接不住，控制台只剩一段没人接的 traceback。
+# 所以先给一句能照着做的处方，再把异常原样抛出（不吞、不改退出码语义）。
+try:
+    from yishu_core.gate_kit import eval_metrics, run_step  # noqa: E402
+    from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+except Exception as _import_e:  # noqa: BLE001 —— 起不来就是起不来，任何异常都要出处方
+    print(
+        "**门禁自身起不来**：`bazi/core/yishu_core/` 不可用（"
+        f"{type(_import_e).__name__}: {_import_e}）\n"
+        "  处方：跑 `python kernel/sync_kernel.py --write` 重新分发内核；"
+        "若仍失败，看 `kernel/MANIFEST.json` 登记的模块是否在盘。\n"
+        "  注意：这次的退出码**不代表**八字科校验结果——门根本没跑起来。",
+        file=sys.stderr,
+    )
+    raise
 
 BASELINE_FILE = DISC / "dev_tools" / "check_baseline.json"   # 本地覆盖（gitignore）
 CASES_FILE = DISC / "data" / "cases" / "bazi_classical_cases.json"
 
 # 古籍案例对齐分（加权均分 %，strict）——2026-10-09 实测登记，非预测命中率
 BASELINE = {
-    "tune": 100.0,        # n=60（2026-10-13 按 #39 清冗余后的实测例数更正，原注 n=30）
+    "tune": 100.0,        # n=61（731 批按 `BASELINE_N` 更正，原写 n=60 是 #39 清冗余当次的旧数）
     # 308 批只准前进：96.6 → 99.5（实测；抬基线即收紧门，与 AGENTS.md §四.2 同口径）。
-    "holdout": 100.0,     # n=276（368 批清例：278→276，删两例重复考点；未参与调参）
+    "holdout": 100.0,     # n=279（731 批按 `BASELINE_N` 更正；368 批清例 278→276 是中间态，
+                          #  395 批《千里命稿》4 例入册与后续扩样后现场为 279；未参与调参）
                           #  97.6（2026-10-10）→ 99.5（308 批）→ 100.0（367 批按书证校正 2 份
                           #  写错的期望、368 批清例后实测；抬基线即收紧门，§四.2 只准前进）。
                           #  ⚠ 100.0 是**打印值**，真实均分 99.99x——百分比到顶后已看不出余量，
@@ -87,7 +102,10 @@ BASELINE_N = {"tune": 61, "holdout": 279}
 
 # 维度绝对命中数下限（= evaluate.py 明细里的「满分例数」；n/a 例不进分母故不影响本数）
 DIM_HITS = {
-    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1},
+    # 733 批：tune 侧 `pillars` 有适用例（满分 1/1）却一直没下限——`set(want) | seen` 会把它列出来
+    # 但只打印「本次未设下限」，回落不判红。补下限＝实测值（§四.2 只准前进）。
+    # `pattern`／`shensha`／`dayun` 在 tune 的适用例是 0，故不设（一有适用例，新门会抓）。
+    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
     "holdout": {"pillars": 213, "tiaohou": 51, "pattern": 36, "cong_ge": 17,
                 "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
 }
@@ -99,7 +117,22 @@ DIM_HITS = {
 FULL_CASES = {
     "tune": 61,
     "holdout": 278,
+}# 737 批：每个维度的**适用例数**也只准增。`full` 是绝对命中数，`applicable` 是这只尺子
+# 实际量了多少例——尺子悄悄变短（比如某维从 60 适用掉到 30），命中数照样够，但结论的
+# 底变薄了，`rate` 也会因为适用例变多而被稀释。登记时逐维记下，改小即红、改大要同批改。
+DIM_APPLICABLE = {
+    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
+    "holdout": {"pillars": 213, "tiaohou": 51, "pattern": 36, "cong_ge": 18,
+                "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
 }
+
+# [44] 覆盖水位（第六百九十四批）：干净克隆（`HEAD`）上的本门是**绿的**——它只跑 2 个老测试，
+# 而 `references/` 与 `tests/` 的 100+ 份新件没进版本库时，一个门都不报。694 批实测那份克隆：
+# 检视面从 120 份文档／775 条可验（本机）掉到 11 份／170 条，`check.py` 仍 EXIT=0。
+# 故把"检视面"钉成下限：份数跌破登记值即红，让缺口显形，而不是静默变绿。
+# 下限留 2 份头寸（新增只涨不跌，删减/缺件才触线）；只准前进（§四.2）。
+FLOOR_REFS = 170
+FLOOR_TESTS = 161
 # tiaohou 下限沿革：30／19（扁平化带入的陈旧字面量）→ 60／51（按实测上调）→ 60／**53**
 # （367 批：校正 MT042/MT046 两份写错的期望后，该维 holdout 满分数 51→53，下限随实测同升，
 # 依 §四.2「只准前进」）→ 60／**51**（368 批：清例删掉 MT529／MT540 两份重复考点，
@@ -174,6 +207,13 @@ def _effective_baseline() -> dict:
     local = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
     for key, value in local.items():
         floor = BASELINE.get(key)
+        if floor is None:
+            # 735 批：覆盖文件只认 `BASELINE` 里登记过的键。`--raise` 曾把 `measured` 里的
+            # `_note`（"n≠登记，均分未登记"）一并写进覆盖文件，`merged` 里就多出一个
+            # 无下限的键——它不影响判据，但让"这份覆盖到底改了什么"变得说不清。
+            raise SystemExit(
+                f"× {BASELINE_FILE.name} 里出现 `{key}`——`BASELINE` 没有这个键。"
+                f"覆盖文件只许覆盖已登记基线键，别夹带元信息。")
         if isinstance(floor, (int, float)) and isinstance(value, (int, float)) \
                 and value < floor:
             raise SystemExit(
@@ -235,6 +275,17 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
         avg, n = m.get("avg"), m.get("n")
         floor = baseline[split]
         base_n = BASELINE_N.get(split)
+        # 736 批：分母要三方对账（splits 登记例数 = 实评 n = BASELINE_N）。
+        # `eval_metrics` 先删旧落盘再重跑，n 不会拿旧值冒充；但 `splits` 里若有指向
+        # 不存在案例的孤儿 id，评测会静默跳过它——n 比登记少，而 `n < BASELINE_N`
+        # 的判红文案会把它说成"删例"。差在这里，责任方就分得清。
+        n_ids = len(ids)
+        if n is not None and n != n_ids:
+            fails.append(f"{split} 分母对不上：splits 登记 {n_ids} 例、实评 {n} 例——"
+                         f"splits 与 cases 不同步（孤儿 id 会被静默丢弃），先跑台账核对"
+                         f"（`--reconcile`）或核 examples")
+            print(f"  × {split} 分母对不上：splits {n_ids} vs 实评 {n}")
+            continue
         if base_n is not None and n is not None and n < base_n:
             print(f"  × {split} 分母缩水 n={n}（登记 {base_n}）——不得用删案例的方式过门")
             fails.append(f"{split} 分母由登记的 {base_n} 缩到 {n}：删例属口径变更，"
@@ -263,6 +314,14 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
             full, applicable, rate = cell.get("full"), cell.get("applicable", 0), cell.get("rate")
             if dim in want:
                 need = want[dim]
+                reg_app = (DIM_APPLICABLE.get(split) or {}).get(dim)
+                if reg_app is not None and applicable != reg_app:
+                    if applicable < reg_app:
+                        fails.append(f"{split}/{dim} 适用例数缩水 {applicable} < 登记 {reg_app}——"
+                                     f"尺子变短，命中数够也不能算过门")
+                    else:
+                        fails.append(f"{split}/{dim} 适用例数 {applicable} > 登记 {reg_app}——"
+                                     f"扩样稀释 `rate`，要同批改 DIM_APPLICABLE 并登记 CHANGELOG")
                 hit_ok = full is not None and full >= need
                 print(f"      · {dim:<13s} 满分 {full}/{applicable}（{rate}%）"
                       f"下限 ≥{need} {'√' if hit_ok else '×'}")
@@ -298,8 +357,164 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
             if len(below) > 5:
                 print(f"      · …另有 {len(below) - 5} 例未满分（合计 {len(below)} 例）")
 
+def coverage_floor_fails(refs_n: int, tests_n: int, floor_refs: int,
+                          floor_tests: int) -> list[str]:
+    """[44] 覆盖水位的判据本体（拆出来是为了让新门能拿负例自证，见 694 批）。"""
+    fails: list[str] = []
+    if refs_n < floor_refs:
+        fails.append(f"references/ 只剩 {refs_n} 份，低于登记下限 {floor_refs}"
+                     f"——检视面被静默削薄（书证/死链/索引门都会随之变松）")
+    if tests_n < floor_tests:
+        fails.append(f"tests/ 只剩 {tests_n} 个测试，低于登记下限 {floor_tests}"
+                     f"——门只看几个老测试就报绿（克隆态正是这种绿）")
+    return fails
+
+
+class _Tee:
+    """707 批：stdout 同时落 `scratch/` 下的运行日志。
+
+    706 批证明了一个真问题：任何一步超时（或任何异常）会让 `check.py` 以 traceback 崩掉，
+    而**前面所有小节的 √ 与读数随崩栈一起消失**，读的人只能全文重跑。这里把输出旁路落盘，
+    崩了也看得见"崩在第几步、前面哪几节已经过了"。
+    """
+
+    def __init__(self, stream, path):
+        self._stream = stream
+        self._path = path
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self._fh = open(path, "w", encoding="utf-8", errors="replace")
+            # 713 批：日志第一行写明"哪一次运行"。没有这行时，断掉/被并发截断的旧日志
+            # 与本次运行**长得一样**，读的人分不出"这是刚跑的还是上次剩下的"。
+            import datetime as _dt
+            import os as _os
+            _now = _dt.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+            self._fh.write(f"# run pid={_os.getpid()} start={_now} log=_check_run.log\n")
+        except OSError:
+            self._fh = None
+
+    def write(self, s):
+        try:
+            self._stream.write(s)
+        finally:
+            if self._fh is not None:
+                try:
+                    self._fh.write(s)
+                    self._fh.flush()
+                except (OSError, ValueError):
+                    self._fh = None
+        return len(s)
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
+def _crash_dump() -> None:
+    """707 批：崩栈落 `scratch/`，别让它只活在控制台里；709 批补一句「末小节」。"""
+    import traceback
+    try:
+        last = _last_section()
+        path = DISC / "scratch/_check_crash.txt"
+        # 718 批：三处留存"写失败"以前是 `except OSError: pass`——只剩一句猜（磁盘满／权限／
+        # 路径被占用）。改成把失败**记成病历**：落进 stderr，并写进那些**写成了的**副本末尾
+        # （`# 留存缺口：<处>=<异常类型>`），这样哪怕只有一处落地也看得见哪几处没写成。
+        gaps: list[str] = []
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as _e:
+            gaps.append(f"scratch={type(_e).__name__}")
+        # 714 批：崩栈也写运行身份，与日志首行的 `# run pid=` 对上——两次崩溃前后脚发生时，
+        # 读的人能一眼看出"这份崩栈是哪一次跑的"，而不是猜。
+        import datetime as _dt
+        import os as _os
+        _now = _dt.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+        head = f"# crash pid={_os.getpid()} start={_now}\n"
+        body = head + f"末小节：{last}\n\n" + traceback.format_exc()
+        try:
+            path.write_text(body, encoding="utf-8")
+        except OSError as _e:
+            gaps.append(f"scratch={type(_e).__name__}")
+        # 715 批：`scratch/` 按 710 批的结论"能随手清"，清了崩栈现场就一起消失。
+        # 再往系统临时目录留一份（AGENTS §二.1 允许跨科只读探针把产物落临时目录；
+        # 落仓库外的临时目录也不进 write_sites 的登记面）。
+        import tempfile as _tf
+        try:
+            mirror = Path(_tf.gettempdir()) / "bazi_last_crash.txt"
+            mirror.write_text(body, encoding="utf-8")
+        except OSError as _e:
+            mirror = None
+            gaps.append(f"temp={type(_e).__name__}")
+        if mirror is not None:
+            print(f"崩栈副本：{mirror}", file=sys.stderr)
+        # 716 批：再往 `logs/` 留一份**跨次累积**的账（`logs/` 整目录 gitignore、且是死链门
+        # RUNTIME_DIRS 的既有豁免目录）。`scratch/` 与系统临时目录都可能被清，`logs/` 是仓库里
+        # 唯一"允许留产物又不脏树"的地方。崩栈很少发生，所以这里是**追加**——但追加必须有界，
+        # 超过 KEEP_BYTES 就只留最后 KEEP_ENTRIES 条。
+        # 719 批：缺口行必须落在**自己那一块里面**（`# ---` 之前）。718 版把它们追加在分隔符之后，
+        # 于是下一块的头就变成缺口行——⑥「每块以 `# crash pid=` 开头」会因此判红。这里先把
+        # 已发生的缺口（scratch／temp）拼进块内，再写留档。
+        try:
+            ledger = DISC / "logs" / "check_crash.log"
+            ledger.parent.mkdir(parents=True, exist_ok=True)
+            inner = ("# 留存缺口：" + "、".join(gaps) + "\n") if gaps else ""
+            entry = body.rstrip() + "\n" + inner + "# ---\n"
+            prev = ledger.read_text(encoding="utf-8", errors="replace") if ledger.is_file() else ""
+            merged = prev + entry
+            if len(merged.encode("utf-8")) > 64 * 1024:
+                blocks = [b.strip() for b in merged.split("# ---") if b.strip()]
+                merged = "\n# ---\n".join(blocks[-3:]) + "\n# ---\n"
+            ledger.write_text(merged, encoding="utf-8")
+        except OSError as _e:
+            gaps.append(f"logs={type(_e).__name__}")
+        if gaps:
+            note = "# 留存缺口：" + "、".join(gaps) + "\n"
+            print(f"崩栈留存失败：{'、'.join(gaps)}", file=sys.stderr)
+            # 719 批：留档自己已经用 `inner` 把缺口写进块内了，这里**不再**往它末尾追加——
+            # 追加会落在 `# ---` 之后，变成一块"只有缺口行"的假块（实测末块首行就是缺口行）。
+            for carrier in (path, mirror):
+                try:
+                    if carrier is not None and Path(carrier).is_file():
+                        with open(carrier, "a", encoding="utf-8", errors="replace") as _fh:
+                            _fh.write(note)
+                except OSError as _e:
+                    # 缺口行没投递出去，也必须有人知道——别让"看得见的缺口"只剩文件里那份。
+                    gaps.append(f"carrier={type(_e).__name__}")
+                    print(f"崩栈缺口未投递：{carrier}（{type(_e).__name__}）", file=sys.stderr)
+    except OSError as _e:
+        # 727 批：链头自己崩了也不许静默——`except OSError: pass` 会让"崩栈一个字都没写出来"
+        # 这件事没有任何痕迹（喊"崩了"的只有 traceback，而 traceback 正在打给控制台）。
+        print(f"崩栈链断：{type(_e).__name__}", file=sys.stderr)
+
+
+def _last_section() -> str:
+    """709 批：从旁路日志里取最后一个 `[N] …` 小节标题。
+
+    崩栈只写 traceback 的话，读的人还得自己去翻日志对时序；抄一行过来，一眼就看出断在哪儿。
+    """
+    try:
+        log = DISC / "scratch/_check_run.log"
+        if not log.is_file():
+            return "（尚未进入任何小节）"
+        for line in reversed(log.read_text(encoding="utf-8", errors="replace").splitlines()):
+            s = line.strip()
+            if s.startswith("[") and "]" in s and s[1].isdigit():
+                return s[:120]
+    except Exception:  # 727 批：取末小节只是"附注"，任何异常都不许把崩栈本身顶掉
+        pass
+    return "（尚未进入任何小节）"
+
+
 def main() -> int:
     force_utf8_stdio()
+    sys.stdout = _Tee(sys.stdout, DISC / "scratch" / "_check_run.log")
+    # 708 批：复位。上次崩过留下的崩栈文件（`scratch/` 下）不许跨到这一次——否则跑通之后它还在，
+    # 读的人一看就以为"又崩了"（陈旧崩栈＝假事实）。
+    _stale_crash = DISC / "scratch/_check_crash.txt"
+    try:
+        if _stale_crash.exists():
+            _stale_crash.unlink()
+    except OSError:
+        pass
     ap = argparse.ArgumentParser(description="八字科质量门")
     ap.add_argument("--raise", dest="raise_baseline", action="store_true",
                     help="把本次实测 tune/holdout 均分写入本地基线文件（仅在确认改进后使用；"
@@ -399,7 +614,7 @@ def main() -> int:
 
     # 评测器存在性 + 框架自检（八字科评测是新立的尺子，必须校准）；分数下限见 [7]
     if not (DISC / "eval" / "evaluate.py").is_file():
-        fails.append("缺 eval/evaluate.py（八字科评测器实现；scripts/ 同名文件只是兼容 shim）")
+        fails.append("缺 eval/evaluate.py（八字科评测器实现；521 批已删除 scripts/ 下的兼容 shim，这里必须是 eval/ 的实现）")
         print("[6] 评测器 ×")
     else:
         code, out = run(["dev_tools/eval_selftest.py"])
@@ -692,9 +907,24 @@ def main() -> int:
     else:
         print("[28] 分层契约 √")
 
+    # [35] 内核同源（第六百一十二批接线，599 批登记）：kernel/ 是内核唯一真源，
+    # 两科 core/ 都是 sync_kernel.py 的产物；手改产物、塞野文件、第二份拷贝都判红。
+    # 为什么之前一直缺：599 批实测——591 批改命宫身宫时只改了产物没改真源，六爻
+    # [35] 红光着而八字侧连续八批「全绿」，因为八字 check.py 里根本没有这一节。
+    # 口径与六爻完全一致（同一脚本同一 --selftest，含改字节/塞野文件两类负例＋真盘对拍）。
+    print("\n[35] 内核同源（kernel/ 唯一真源；两科 core 是产物，手改/野文件即红）")
+    code, out = run(["../kernel/sync_kernel.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("内核同源未过（bazi/core 与 kernel/ 不一致／core 里有野文件／第二份拷贝）")
+    else:
+        print("[35] 内核同源 √")
+
     # [37] 门禁同源（第三百三十一批 A1-2）：devkit/ 是共享门的唯一真源，两科
     # dev_tools/ 里的同名文件是产物；手改、野文件、第二份拷贝都判红。
-    # 编号 [29]–[36] 在八字侧未使用（[37] 与六爻统一，便于跨科对表）。
+    # 编号 [29]–[36] 在八字侧除 [35] 外仍未使用（[37] 与六爻统一，便于跨科对表）。
     code, out = run(["../devkit/sync_devkit.py", "--selftest"])
     for line in out.splitlines():
         if line.strip():
@@ -804,6 +1034,21 @@ def main() -> int:
         else:
             print("[43] 四库本 raw→dz 重算 √")
 
+    # [44] 覆盖水位（第六百九十四批）：694 批在干净克隆上实跑本门——EXIT=0，而书证门只检视
+    # 11 份文档、170 条可验（本机 120 份、775 条）。缺件不报红，是因为本门根本不去看那些件。
+    # 这一节把"本门看得见多少东西"钉成下限：跌破即红，克隆态不再静默变绿。
+    print("\n[44] 覆盖水位（references/ 与 tests/ 的检视面不得低于登记下限）")
+    refs_n = len(list((DISC / "references").glob("*.md")))
+    tests_n = len([p for p in (DISC / "tests").glob("*.py") if p.name != "__init__.py"])
+    print(f"  · references {refs_n} 份（下限 {FLOOR_REFS}）｜tests {tests_n} 个（下限 {FLOOR_TESTS}）")
+    floor_fails = coverage_floor_fails(refs_n, tests_n, FLOOR_REFS, FLOOR_TESTS)
+    for line in floor_fails:
+        print("  × " + line)
+    if floor_fails:
+        fails.extend(floor_fails)
+    else:
+        print("[44] 覆盖水位 √")
+
     if ENC_WITNESS:
         fails.extend("产物编码退化：" + w for w in ENC_WITNESS)
     if fails:
@@ -815,7 +1060,8 @@ def main() -> int:
             # 241 批修：合并基取 _effective_baseline()（含盘上抬过的覆盖）非字面默认——
             # 旧形在 --fast 部分跑时把未测键的覆盖整段丢弃（读守卫防"写低"防不了"删键"）。
             new = dict(_effective_baseline())
-            new.update(measured)
+            # 735 批：`measured` 里的 `_note` 是给人看的说明，不是基线键，不许落进覆盖文件。
+            new.update({k: v for k, v in measured.items() if not k.startswith("_")})
             BASELINE_FILE.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n",
                                      encoding="utf-8")
             print(f"基线已登记 → {BASELINE_FILE}")
@@ -834,4 +1080,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except BaseException:
+        _crash_dump()
+        raise

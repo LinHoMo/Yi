@@ -31,9 +31,10 @@ CI = ROOT / ".github" / "workflows" / "ci.yml"
 CHECK = ROOT / "bazi" / "dev_tools" / "check.py"
 GIT_FALLBACK = r"C:\Program Files\Git\cmd\git.exe"
 
-# 693 批测得的账：ci.yml 直呼、但尚未进版本库的脚本数（`book_coverage.py`／`check_verdict_text.py`）。
+# 693 批测得的账：ci.yml 直呼、但尚未进版本库的脚本数（当时是 `book_coverage.py`／`check_verdict_text.py`）。
 # 克隆态下 CI 会在「八字书源对齐门」那一步就 `python: can't open file` 退出（rc=2），早于 pytest。
-KNOWN_UNTRACKED_CI = 2
+# 归档批已把两件入库：2 → 0。此后的规矩是「ci.yml 点名的脚本必须同批入库」，非 0 即红。
+KNOWN_UNTRACKED_CI = 0
 
 
 def ci_targets(text: str) -> list[str]:

@@ -11436,7 +11436,7 @@
    "id": "MT464",
    "split": "tune",
    "book": "穷通宝鉴",
-   "location": "论戊（三冬）",
+   "location": "论戊（三春）",
    "source_quote": "正二月先丙后甲，癸又次之",
    "pillars": {
     "datetime": "1984-03-05 10:00"
@@ -11506,7 +11506,7 @@
    "id": "MT474",
    "split": "tune",
    "book": "穷通宝鉴",
-   "location": "论戊（三冬）",
+   "location": "论戊（三春）",
    "source_quote": "三月先甲后丙，癸又次之，因戊土司权故也",
    "pillars": {
     "datetime": "1984-04-04 10:00"
@@ -11610,7 +11610,7 @@
    "id": "MT488",
    "split": "tune",
    "book": "穷通宝鉴",
-   "location": "论甲（三冬）",
+   "location": "论甲（三夏）",
    "source_quote": "五月先癸后丁庚金次之",
    "pillars": {
     "datetime": "1984-06-09 10:00"
@@ -11645,7 +11645,7 @@
    "id": "MT490",
    "split": "tune",
    "book": "穷通宝鉴",
-   "location": "论丙（三冬）",
+   "location": "论丙（三夏）",
    "source_quote": "五月亦耑用壬",
    "pillars": {
     "datetime": "1984-06-11 10:00"
@@ -11733,7 +11733,7 @@
    "id": "MT496",
    "split": "tune",
    "book": "穷通宝鉴",
-   "location": "论甲（三冬）",
+   "location": "论甲（三夏）",
    "source_quote": "六月庚丁两透，亦为上上之格",
    "pillars": {
     "datetime": "1984-07-09 10:00"
@@ -11999,7 +11999,7 @@
    "id": "MT526",
    "split": "holdout",
    "book": "穷通宝鉴",
-   "location": "论乙（三冬）",
+   "location": "论乙（三秋）",
    "source_quote": "三秋乙木，金神司令，先丙后癸，惟九月耑用癸水，恐丙暖戊土为病也",
    "pillars": {
     "datetime": "1984-10-08 10:00"
@@ -12017,7 +12017,7 @@
    "id": "MT528",
    "split": "holdout",
    "book": "穷通宝鉴",
-   "location": "论丁（三冬）",
+   "location": "论丁（三秋）",
    "source_quote": "九月耑用甲庚",
    "pillars": {
     "datetime": "1984-10-10 10:00"
@@ -12035,7 +12035,7 @@
    "id": "MT530",
    "split": "holdout",
    "book": "穷通宝鉴",
-   "location": "论己（三冬）",
+   "location": "论己（三秋）",
    "source_quote": "九月土盛，宜甲木疏之，余皆酌用",
    "pillars": {
     "datetime": "1984-10-12 10:00"
@@ -12369,7 +12369,7 @@
    "id": "QL001",
    "split": "tune",
    "book": "千里命稿",
-   "location": "外格·从财格之构成（源L1709）",
+   "location": "外格·从财格之构成（qianli_minggao_dz.dz.txt 源L1709）",
    "source_quote": "丙火日干生於酉月死地，正财提纲地支又全成申酉戌财地，天干乙木被庚合，己土又生财，日干全无一点生气，难以任财，是为从财格。",
    "pillars": {
     "year": "庚戌",
@@ -12388,7 +12388,7 @@
    "id": "QL002",
    "split": "holdout",
    "book": "千里命稿",
-   "location": "外格·从财格之构成（源L1712）",
+   "location": "外格·从财格之构成（qianli_minggao_dz.dz.txt 源L1712）",
    "source_quote": "丁火日干，生於酉月财地，地支已酉丑申会成财局，天干戊辛，又资生比辅财星，日干无气，亦作从财论。",
    "pillars": {
     "year": "戊申",
@@ -12407,7 +12407,7 @@
    "id": "QL003",
    "split": "holdout",
    "book": "千里命稿",
-   "location": "外格·从杀格之构成（源L1719）",
+   "location": "外格·从杀格之构成（qianli_minggao_dz.dz.txt 源L1719）",
    "source_quote": "乙木日干，生於酉月绝地，年日时支又皆墓绝之乡。七杀而令，而又众多乙木，全无生气，岂能任之。只得从杀，是即从杀格也。",
    "pillars": {
     "year": "戊戌",
@@ -12426,7 +12426,7 @@
    "id": "QL004",
    "split": "holdout",
    "book": "千里命稿",
-   "location": "外格·从强格之构成（源L1742）",
+   "location": "外格·从强格之构成（qianli_minggao_dz.dz.txt 源L1742）",
    "source_quote": "甲生卯月，值最旺之乡，干见壬癸之卯，甲不之比，地支又子水三朋，财官绝迹，强之极矣。舍从强之外，无其他善策。",
    "pillars": {
     "year": "壬子",

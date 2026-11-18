@@ -192,7 +192,15 @@ def main() -> int:
         if not OUT.is_file():
             print("  × 缺候选池文件（跑 --write）")
             return 1
-        if OUT.read_text(encoding="utf-8").replace("\r\n", "\n") != text:
+        # 578 批：开卷留痕（open_result／enroll_status）由 open_candidate_pools 后置写入，
+        # --check 只比对「生成内容」，故先把在盘池归一化回未开卷态再逐字节对拍；
+        # 生成字段（引文／四柱／归类／excluded）有任何改动仍会判红，绝不放行改数据。
+        on_disk = json.loads(OUT.read_text(encoding="utf-8"))
+        normalized = dict(on_disk)
+        normalized["open_result"] = None
+        normalized["cases"] = [dict(c, enroll_status="未开卷·不入册·不出分")
+                               for c in (on_disk.get("cases") or [])]
+        if json.dumps(normalized, ensure_ascii=False, indent=2) + "\n" != text:
             print("  × 候选池与底本/规则不一致（重跑 --write）")
             return 1
         print(f"  √ 候选池与底本逐字节一致：{len(pool['cases'])} 案")

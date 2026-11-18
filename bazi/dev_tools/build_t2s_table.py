@@ -18,6 +18,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -33,13 +34,25 @@ DISC = HERE.parent
 SIKU = DISC / "data" / "sources" / "sanming_tonghui_siku.wikitext.txt"
 T2S = HERE / "t2s_table.json"
 
-try:
-    import zhconv  # noqa: E402
-except ImportError:
-    raise SystemExit("需要 zhconv：pip install zhconv（表入库后日常校验/对拍不需要它）")
+def _load_zhconv():
+    """把 zhconv 的导入推迟到真正需要它的那一步（695 批）。
+
+    此前是模块级 `import zhconv` + `SystemExit`：没装 zhconv 的机器上连 `--help` 都跑不出来，
+    而本文件的命令行在文档里被点名，`--help` 应当是"先看用法再决定装不装"的入口（AGENTS §三）。
+    """
+    try:
+        import zhconv  # noqa: PLC0415
+    except ImportError:
+        raise SystemExit("需要 zhconv：pip install zhconv（表入库后日常校验/对拍不需要它）")
+    return zhconv
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description="按四库本用到的汉字生成繁→简对照表（需要 zhconv）")
+    ap.add_argument("--out", default=str(T2S), help="写出路径（默认 dev_tools/t2s_table.json）")
+    args = ap.parse_args()
+
+    zhconv = _load_zhconv()
     raw = SIKU.read_text(encoding="utf-8")
     chars = sorted({c for c in raw if "\u4e00" <= c <= "\u9fff"})
     tbl = {}
@@ -47,9 +60,10 @@ def main() -> int:
         s = zhconv.convert(c, "zh-cn")
         if s != c:
             tbl[c] = s
-    T2S.write_text(json.dumps(tbl, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+    out = Path(args.out)
+    out.write_text(json.dumps(tbl, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     print(f"四库本用到的汉字 {len(chars)} 个；需转换字对 {len(tbl)} 条")
-    print(f"写出 {T2S.relative_to(DISC)}")
+    print(f"写出 {out}")
     for c in ("乾", "齋", "動", "極", "著", "萬"):
         print(f"    {c} → {tbl.get(c, '（同形）')}")
     return 0

@@ -37,6 +37,256 @@ from ._common import (
 )
 from .congrge import _from_judge, hua_judge, judge_pattern_cheng_bai
 
+try:  # 十神推演走内核真源（643 批会支核查用）
+    from yishu_core.relations import ten_god as _ten_god
+except ImportError:  # pragma: no cover
+    _ten_god = None
+
+# 三合／三会各局定「旺神干」的工程口径：取该局中支（旺支）本气
+#   水局→子中癸、木局→卯中乙、火局→午中丁、金局→酉中辛。
+# 书只说「伤化为财」这类十神**类别**，不辨正偏；本表为正偏之唯一来源，故单列可审。
+_HUI_WANG_STEM = {"水": "癸", "木": "乙", "火": "丁", "金": "辛"}
+
+
+def _tou_gan_check(chart_json: dict, month_main_god: str, pattern: str) -> dict:
+    """月令透干核查（642 批）：报「本气透没透、透出了谁、按书取格会是什么格」。
+
+    书证（《子平真诠评注》dz 底本）：
+      · 源L150「假使寅月为提，不透甲而透丙」——寅藏甲丙戊，透丙即「非本气透」；
+      · 源L152「藏庚透壬，则化为财」——申藏庚壬戊，天干透壬（中气）即「化财」。
+    两条书例的「透」都是**同字**（申藏壬而天干见壬、寅藏丙而天干见丙），故本函数按同字判，
+    不按同五行判；同五行异字的情况单列在 `同五行异字` 里备查，**不参与取格**。
+
+    口径（**登记型，不覆盖 pattern**）：
+      · 本气透 → `本气透=True`，候选格即本气之格（与现行格应一致）；
+      · 本气不透而他神透 → 候选格＝该神之格（书「另取」）；
+      · 全不透 → 候选格空（书源L150 只规定「透出时另取」，未规定「全不透另取」，故不强改）。
+      · 比肩／劫财透出不入候选格：源L134「日与月同，本身不可为用…另取用神」，建禄月劫须另取。
+      · 本气透而他神亦透时取谁，书未写死（616／626 批待裁）——此处并列，不选优。
+    """
+    factors = chart_json.get("factors") or {}
+    pillars = chart_json.get("pillars") or {}
+    hidden = (factors.get("month") or {}).get("ten_gods") or []
+    outer = []
+    for p in ("year", "month", "hour"):
+        stem = (pillars.get(p) or {}).get("stem") or ""
+        if stem:
+            outer.append({"pillar": p, "stem": stem,
+                          "ten_god": (factors.get(p) or {}).get("stem_ten_god") or ""})
+    outer_chars = {o["stem"] for o in outer}
+
+    main = next((h for h in hidden if (h.get("layer") or "本气") == "本气"), None)
+    main_stem = (main or {}).get("stem") or ""
+    main_god = (main or {}).get("ten_god") or month_main_god
+    main_tou = bool(main_stem and main_stem in outer_chars)
+
+    tou = []
+    for h in hidden:
+        s = h.get("stem") or ""
+        if s and s in outer_chars:
+            tou.append({"stem": s, "layer": h.get("layer") or "本气",
+                        "ten_god": h.get("ten_god") or ""})
+
+    # 同五行异字：月支所藏之五行在天干出现、但字不同（备查，不参与取格）
+    elem_diff = []
+    for h in hidden:
+        s = h.get("stem") or ""
+        if not s or s in outer_chars:
+            continue
+        he = STEM_ELEMENTS.get(s) or ""
+        hit = [o["stem"] for o in outer if (STEM_ELEMENTS.get(o["stem"]) or "") == he]
+        if hit:
+            elem_diff.append({"藏干": s, "同五行透出": hit})
+
+    cands = []
+    for t in tou:
+        god = t["ten_god"]
+        if god in ("比肩", "劫财"):
+            continue                      # 源L134：日与月同，本身不可为用（建禄／月劫另取）
+        g = PATTERN_BY_MONTH_GOD.get(god) or ""
+        if g and g not in cands:
+            cands.append(g)
+
+    return {
+        "月支": (pillars.get("month") or {}).get("branch") or "",
+        "本气": {"干": main_stem, "十神": main_god, "透": main_tou},
+        "透出": tou,
+        "同五行异字": elem_diff,
+        "候选格": cands,
+        "现行格": pattern,
+        "与现格一致": (pattern in cands) if cands else True,
+        "书则": "《子平真诠评注》源L150 逐字「假使寅月为提，不透甲而透丙」；"
+                "源L152 逐字「藏庚透壬，则化为财」——本气不透则取透出者为格",
+        "未决": "本气透而他神亦透时取谁，书未写死（616 批待裁）；本条只登记不覆盖现行格",
+    }
+
+
+def _hui_zhi_check(chart_json: dict, month_main_god: str, pattern: str) -> dict:
+    """会支改格核查（643 批）：支成三合局／三会方，本气之格是否「化」成局之十神格。
+
+    书证（《子平真诠评注》dz 底本）：源L154「癸生寅月，月令伤官秉令，藏甲透丙，会午会戌，
+    则寅午戌三合，伤化为财」——月令本气是伤官，但支成火局（对癸为财），故「伤化为财」。
+
+    口径：
+      · 局成立＝三支齐且三支之间无冲（与 `strength_and_pattern` 内 `ju_bonus` 同一判法，
+        但此处**不**限「局与日主同类」——强弱加成只算生扶，格之变化财官食印皆可）。
+      · 局十神＝以「旺神干」对日主推（`_HUI_WANG_STEM`：水癸／木乙／火丁／金辛），
+        书只说「财」这类类别、不辨正偏，故正偏由该表落定，属可审的工程口径。
+      · 局十神 == 月令本气十神 → 不构成「化」，候选格空（书讲的是「化」，同则无需化）。
+      · 登记型：不覆盖现行 `pattern`；「会支与透干同时发生时谁先」——743 已裁定：书给的是「透与会并用」（源L221），不排序，见 references/bazi_ge_precedence.md。
+    """
+    pillars = chart_json.get("pillars") or {}
+    day_stem = (pillars.get("day") or {}).get("stem") or ""
+    month_branch = (pillars.get("month") or {}).get("branch") or ""
+    branches = [(pillars.get(p) or {}).get("branch") or "" for p in ("year", "month", "day", "hour")]
+    branches = [b for b in branches if b]
+
+    ju_chong: dict = {}
+    for b in branches:
+        for o in branches:
+            if o != b and ((b, o) in CHONG_PAIRS or (o, b) in CHONG_PAIRS):
+                ju_chong.setdefault(b, set()).add(o)
+
+    formed = []
+    for table, kind in ((SAN_HE_GROUPS, "三合局"), (SAN_HUI_GROUPS, "三会方")):
+        for elem, grp in table.items():
+            members = sorted({b for b in branches if b in grp})
+            if len(members) != 3:
+                continue
+            if any(BRANCH_ELEMENTS.get(o) != BRANCH_ELEMENTS.get(m)
+                   for m in members for o in ju_chong.get(m, ())):
+                continue
+            wang = _HUI_WANG_STEM.get(elem) or ""
+            god = (_ten_god(day_stem, wang) if (_ten_god and day_stem and wang) else "") or ""
+            formed.append({"kind": kind, "element": elem, "branches": members,
+                           "含月支": month_branch in members, "旺神干": wang, "十神": god})
+
+    cands = []
+    for f in formed:
+        god = f["十神"]
+        if not god or god == month_main_god:
+            continue                       # 同神不构成「化」
+        g = PATTERN_BY_MONTH_GOD.get(god) or ""
+        if g and g not in cands:
+            cands.append(g)
+
+    return {
+        "月支": month_branch,
+        "月令本气十神": month_main_god,
+        "成局": formed,
+        "候选格": cands,
+        "现行格": pattern,
+        "与现格一致": (pattern in cands) if cands else True,
+        "书则": "《子平真诠评注》源L154 逐字「癸生寅月，月令伤官秉令，藏甲透丙，会午会戌，"
+                "则寅午戌三合，伤化为财」——会支成局则本气之格化",
+        "未决": "会支与透干同时发生时的先后——743 已裁定：书给的是「并用」不是先后（源L221），本条只登记不覆盖现行格",
+    }
+
+
+def _jian_ge_check(chart_json: dict, month_main_god: str, pattern: str) -> dict:
+    """兼格核查（644 批）：本气之格为「正格」，其余透出之格并记为「兼格」。
+
+    书证（《子平真诠评注》dz 底本）：源L157「又有变之而不失本格者。如辛生寅月，透丙化官，
+    而又透甲，格成正财，正官乃其兼格也」——寅本气甲（对辛为正财）成**正格**，丙（正官）
+    虽透，只作**兼格**，不改正格。
+
+    口径：
+      · 正格＝现行 `pattern`（月令本气之格），本条**不动它**；
+      · 兼格＝「月支所藏之干同字透到年／月／时天干」且**非本气**、非比劫（源L134 建禄月劫另取）者之格；
+      · 兼格与正格同名者不记（否则等于把正格抄一遍）；
+      · 登记型：`pattern` 仍是单个字符串、没有「正格+兼格」合并写法————743 已裁定：书是「格成正财，正官乃其兼格也」（源L157），正格一名、兼格一名分列，不要求合并。
+    """
+    factors = chart_json.get("factors") or {}
+    pillars = chart_json.get("pillars") or {}
+    hidden = (factors.get("month") or {}).get("ten_gods") or []
+    outer_chars = {(pillars.get(p) or {}).get("stem") or "" for p in ("year", "month", "hour")}
+    outer_chars.discard("")
+
+    main = next((h for h in hidden if (h.get("layer") or "本气") == "本气"), None)
+    main_stem = (main or {}).get("stem") or ""
+    main_god = (main or {}).get("ten_god") or month_main_god
+
+    tou = []
+    jian = []
+    for h in hidden:
+        s = h.get("stem") or ""
+        god = h.get("ten_god") or ""
+        if not s or s not in outer_chars:
+            continue
+        g = PATTERN_BY_MONTH_GOD.get(god) or ""
+        item = {"干": s, "层": h.get("layer") or "本气", "十神": god, "格": g}
+        tou.append(item)
+        if s == main_stem or god == main_god or god in ("比肩", "劫财"):
+            continue
+        if g and g != pattern and g not in jian:
+            jian.append(g)
+
+    return {
+        "月支": (pillars.get("month") or {}).get("branch") or "",
+        "本气": {"干": main_stem, "十神": main_god},
+        "正格": pattern,
+        "兼格": jian,
+        "透出": tou,
+        "书则": "《子平真诠评注》源L157 逐字「又有变之而不失本格者。如辛生寅月，透丙化官，"
+                "而又透甲，格成正财，正官乃其兼格也」——本气之格为正，他神并记为兼",
+        "未决": "正格与兼格是否合并成一个格名——743 已裁定：书分列不合并（源L157）；"
+                "会支成局时的兼格书未给例，本条只取透出者；本条只登记不覆盖现行格",
+    }
+
+
+def _yin_cai_tui_wei_check(chart_json: dict, month_main_god: str, pattern: str) -> dict:
+    """印逢财退位核查（649 批）：印与财同透时，印是否让位——只出读数，不改 `pattern`。
+
+    书证（《子平真诠评注》dz 底本）：源L157「乙生申月，透壬化印，而又透戊，则财能生官，
+    印逢财而退位，虽通月令，格成伤官，戊官忌见」——同一盘里印透、财又透，书说**印退位**，
+    且明写「虽通月令」也不改结论。
+
+    这是本条与「会支／透干」两条的根本差别：那两条是**几何**（成局、透字），
+    这一条是**关系**（财克印）——648 批的影子对照证明几何判据无论怎么做都补不了 PBC002，
+    因为 PBC002 缺的是这一层。
+
+    口径（全部只登记，不覆盖 `pattern`、不进评分）：
+      · `印透[]／财透[]`：年月时天干上的印（正印／偏印）与财（正财／偏财）；
+      · `印财同透`：两侧皆非空——「财能克印」的**前置**成立，但书没给「夺尽」的权重；
+      · `退位`：`True` 仅当印财同透**且**月令本气之十神不是印（印来自他柱时才算「被夺位」）；
+        本气即印时印有根，书未言退，一律记 `False` 并写进 `未决`；
+      · `剩余格`：退位后按本气仍定的格（＝现行 `pattern`），**只用于对照**；
+      · `未决`：书只给「退位」这一结论，没给「退位后取谁」的判据——PBC002 书说「格成伤官」，
+        而本盘剩余格是本气之正官格，两者不同；「伤官」在书里由哪一步推出，文本未交代，
+        故本条**不替书补这一步**，只把分歧摆出来。
+    """
+    factors = chart_json.get("factors") or {}
+    pillars = chart_json.get("pillars") or {}
+    outer = {p: (pillars.get(p) or {}).get("stem") or "" for p in ("year", "month", "hour")}
+
+    yin, cai = [], []
+    day_stem = (pillars.get("day") or {}).get("stem") or ""
+    for pos, stem in outer.items():
+        if not stem:
+            continue
+        god = _ten_god(day_stem, stem)
+        if god in ("正印", "偏印"):
+            yin.append({"柱": pos, "干": stem, "十神": god})
+        elif god in ("正财", "偏财"):
+            cai.append({"柱": pos, "干": stem, "十神": god})
+
+    both = bool(yin) and bool(cai)
+    tui = both and month_main_god not in ("正印", "偏印")
+
+    return {
+        "月支": (pillars.get("month") or {}).get("branch") or "",
+        "本气十神": month_main_god,
+        "印透": yin,
+        "财透": cai,
+        "印财同透": both,
+        "退位": tui,
+        "剩余格": pattern,
+        "书则": "《子平真诠评注》源L157 逐字「乙生申月，透壬化印，而又透戊，则财能生官，"
+                "印逢财而退位，虽通月令，格成伤官，戊官忌见」——印财同透则印让位",
+        "未决": "书给了「印退位」这个结论，没给「退位后取谁」的判据；PBC002 书说「格成伤官」而"
+                "剩余格为本气正官格，书里的「伤官」由哪一步推出文本未交代，本条不替书补，只摆分歧",
+    }
+
 
 def strength_and_pattern(chart_json: dict) -> dict:
     """四柱 → {strength, strength_score, pattern, pattern_basis, useful_gods, taboo_gods}。"""
@@ -177,6 +427,14 @@ def strength_and_pattern(chart_json: dict) -> dict:
         "ju_bonus": {"total": round(ju_bonus, 2), "items": ju_items},
         "pattern": pattern,
         "pattern_basis": pattern_basis,
+        # 642 批：月令透干核查（登记型，不覆盖 pattern；见 _tou_gan_check docstring）
+        "pattern_tou_gan": _tou_gan_check(chart_json, month_main_god, pattern),
+        # 643 批：会支改格核查（登记型，不覆盖 pattern；见 _hui_zhi_check docstring）
+        "pattern_hui_zhi": _hui_zhi_check(chart_json, month_main_god, pattern),
+        # 644 批：兼格核查（登记型，不覆盖 pattern；见 _jian_ge_check docstring）
+        "pattern_jian_ge": _jian_ge_check(chart_json, month_main_god, pattern),
+        # 649 批：印逢财退位核查（登记型，不覆盖 pattern；见 _yin_cai_tui_wei_check docstring）
+        "pattern_yin_cai": _yin_cai_tui_wei_check(chart_json, month_main_god, pattern),
         "pattern_cheng_bai": cb["pattern_cheng_bai"],
         "pattern_cheng_bai_basis": cb["basis"],
         "tentative_special": tentative_from,

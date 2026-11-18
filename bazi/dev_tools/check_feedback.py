@@ -33,6 +33,7 @@ force_utf8_stdio()
 
 CORE_COPIES = (DISC / "core/yishu_core/feedback.py",
                ROOT / "liuyao/core/yishu_core/feedback.py")
+# ↑ 跨科只读：本门只比较两科孪生内核的 md5 是否一致，不 import 六爻模块、不往六爻目录写文件（AGENTS §二·零耦合）
 
 
 def _digest(p: Path) -> str:

@@ -108,8 +108,16 @@ def dayun_direction(year_stem: str, gender: str) -> str | None:
 
 
 # ================================================================ 命宫 / 身宫
-# 命宫：以寅起正月顺数至生月定月宫，再从月宫起子时**逆**数至生时。
-# 身宫：同法定月宫，再从月宫起子时**顺**数至生时。（子平通行起例，流派有别，见 references）
+# 起例（逢卯安命、逢酉安身），三步：
+#   ① 正月起子、逆数至生月 → 月宫（寅月→子、卯月→亥 … 丑月→丑）；
+#   ② 生时加于月宫、顺数十二位；
+#   ③ 卯所临之位为命宫，酉所临之位为身宫（故两宫恒差六位）。
+# 书据：《三命通会》源L344「次将所生之时加于所生之月顺行十二位逢卯即安命宫」；
+#       《命理探原》源L478「即以卯字所临手掌定位之支为某宫」，
+#       源L491「即以戊辰为宫」，源L495「即为未宫」；
+#       《神峰通考》源L9「原取逢卯安命，逢酉安身」。
+# 591 批改正：旧实现直接拿月支当时辰用（命宫＝月支−时支、身宫＝月支+时支），漏了①的月宫，
+# 与三书合证规则 144/144 不符；本批按起例重写，见 references/bazi_dayun_qili.md §五。
 def _month_num(month_branch: str) -> int | None:
     """月支 → 月序（寅=1、卯=2 … 子=11、丑=12）。"""
     if month_branch not in BRANCH_ELEMENTS:
@@ -125,20 +133,28 @@ def _hour_num(hour_branch: str) -> int | None:
     return EARTHLY_BRANCHES.index(hour_branch) + 1
 
 
+def _yue_gong(month_branch: str) -> int | None:
+    """月宫（地支序）：正月起子、逆数至生月。"""
+    mn = _month_num(month_branch)
+    return None if mn is None else (1 - mn) % 12
+
+
 def ming_gong_branch(month_branch: str, hour_branch: str) -> str | None:
-    """命宫地支。"""
-    mn, hn = _month_num(month_branch), _hour_num(hour_branch)
-    if mn is None or hn is None:
+    """命宫地支：月宫起生时顺数，卯所临之位（逢卯安命）。"""
+    yg, hn = _yue_gong(month_branch), _hour_num(hour_branch)
+    if yg is None or hn is None:
         return None
-    return EARTHLY_BRANCHES[(mn - hn + 2) % 12]
+    h = hn - 1  # 时支序（子=0）
+    return EARTHLY_BRANCHES[(yg + 3 - h) % 12]  # 3 = 卯
 
 
 def shen_gong_branch(month_branch: str, hour_branch: str) -> str | None:
-    """身宫地支。"""
-    mn, hn = _month_num(month_branch), _hour_num(hour_branch)
-    if mn is None or hn is None:
+    """身宫地支：同法，酉所临之位（逢酉安身）。"""
+    yg, hn = _yue_gong(month_branch), _hour_num(hour_branch)
+    if yg is None or hn is None:
         return None
-    return EARTHLY_BRANCHES[(mn + hn) % 12]
+    h = hn - 1
+    return EARTHLY_BRANCHES[(yg + 9 - h) % 12]  # 9 = 酉
 
 
 def _stem_by_tiger(year_stem: str, branch: str) -> str | None:

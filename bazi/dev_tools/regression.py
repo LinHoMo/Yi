@@ -29,6 +29,37 @@ from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 CASES = DISC / "data" / "cases" / "bazi_cases.json"
 
+
+def payload() -> str:
+    """`bazi_cases.json` 的生成内容（单一处定义，两处写点共用）。
+
+    699 批：`--json` 与 run() 此前各写一套 `_meta`（短/长两种文案）——同一文件两种内容，
+    谁后跑谁定，且幂等守卫会因为文案不同每次都重写。现统一为一套。
+    """
+    meta = {
+        "说明": "八字科机械因子回归用例（非古籍占验、非对齐分）",
+        "用途": "固定出生样例回归强弱/格局/空亡/四柱；禁止当预测率",
+        # 725 批：这文件是**生成物**却躺在受 git 管的真源目录（699 批登过账）。手改会在
+        # 下一次跑 regression 时被静默覆盖，所以把"别手改"写进文件自己身上，而不是只写在文档里。
+        "生成": "本文件由 dev_tools/regression.py 的 payload() 生成；"
+               "内容即 REGRESSION 常量本身，勿手改——下一次跑 regression 会覆盖",
+    }
+    return json.dumps(
+        {"_meta": meta, "tune": [], "holdout": [], "regression": REGRESSION},
+        ensure_ascii=False, indent=2) + "\n"
+
+
+def write_cases() -> bool:
+    """写回归用例文件；**内容相同则不落盘**（699 批：消除 mtime 噪声与无谓重写）。
+
+    返回 True＝真写了，False＝内容一致已跳过。
+    """
+    text = payload()
+    if CASES.is_file() and CASES.read_text(encoding="utf-8") == text:
+        return False
+    CASES.write_text(text, encoding="utf-8")
+    return True
+
 # 机械回归样例（非占验）：覆盖顺逆大运、空亡、不同月令格
 REGRESSION = [
     {
@@ -150,23 +181,7 @@ def run() -> int:
         print(f"  {case['id']} {'ok' if not any(case['id'] in f for f in fails) else 'FAIL'}")
 
     # persist mechanical regression set (not classical alignment)
-    CASES.write_text(
-        json.dumps(
-            {
-                "_meta": {
-                    "说明": "八字科机械因子回归用例（非古籍占验、非对齐分）",
-                    "用途": "固定出生样例回归强弱/格局/空亡/四柱；禁止当预测率",
-                },
-                "tune": [],
-                "holdout": [],
-                "regression": REGRESSION,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+    write_cases()
 
     if fails:
         print("机械回归失败：")
@@ -182,20 +197,6 @@ if __name__ == "__main__":
     ap.add_argument("--json", action="store_true", help="只写用例文件")
     args = ap.parse_args()
     if args.json:
-        CASES.write_text(
-            json.dumps(
-                {
-                    "_meta": {"说明": "八字科机械因子回归用例（非古籍占验）"},
-                    "tune": [],
-                    "holdout": [],
-                    "regression": REGRESSION,
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-        print("wrote", CASES)
+        print("wrote" if write_cases() else "unchanged", CASES)
         raise SystemExit(0)
     raise SystemExit(run())

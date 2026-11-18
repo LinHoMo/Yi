@@ -39,7 +39,7 @@ def san_hui_present(pillars: dict) -> list[dict]:
     for elem, grp in SAN_HUI_GROUPS.items():
         if set(grp) <= set(bs):
             out.append({"element": elem, "branches": list(grp),
-                        "basis": "三会方局（《三命通会》：寅卯辰木/巳午未火/申酉戌金/亥子丑水）"})
+                        "basis": "三会方局（《千里命稿》源L2459 逐字「寅卯辰为东方，已午未为南方，申酉戌为西方，亥子丑为北方」）"})
     return out
 
 

@@ -58,8 +58,8 @@
    "source": {
     "book": "《滴天髓》",
     "locator": "从化论/从象/假从章（任铁樵注；诀句原文见实现文件 docstring）",
-    "quote_in_code": "bazi/scripts/bazi_factors/congrge.py#从得真者只论从",
-    "quote_placement_note": "该锚点落在 bazi_factors/congrge.py 的 **docstring**，且为**简体转写**；繁体逐字原文另存 `data/verdicts.json#从格引文.verse`。本字段读作「实现处的指路注释」，不读作「引文住在代码里」（改字会违反 §二 照录不转简）",
+    "quote_in_code": "bazi/scripts/bazi_factors/congrge.py#從得真者只論從，從神又有吉和凶",
+    "quote_placement_note": "该锚点落在 bazi_factors/congrge.py 的 **docstring**，为**繁体逐字**（601 批由「从得真者只论从」简体转写改为照录，§二 照录不转简）；同串另存 `data/verdicts.json#从格引文.verse`，两处同一底本行（data/sources/di-tian-sui.wikitext.txt 源L335）。",
     "verified": true
    },
    "applicability": "从弱成立下判真/假从与从旺/从强/从气/从势；官杀当权不落从势（当令且透干或双透成党）；根被会夺/比劫虚浮等灰区维持登记不硬填",

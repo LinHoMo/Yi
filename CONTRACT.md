@@ -52,7 +52,7 @@
 | 科 | analyze 段的内部实现 | 对外键 | 说明 |
 |---|---|---|---|
 | 六爻 | `liuyao/engine/pipeline/step1.py`–`step5.py` 五步链（现状 → 取用神 → 旺衰 → 动变 → 综合），装配在 `liuyao/scripts/chain_assembly.py` | `thinking_chain` | `pipeline/step*` 可互相 import（现状 `step3 → step2`、`step4 → step2`、`step5 → step3/step4`）；`engine/**` 不得 import 叙述层（`narrate_core` / `narrate` / `advice_framework`）；`chain_verdicts` 是数据装载面（断语表），推演段取断语走它不算越界 |
-| 八字 | 单体 `analyze.py`：`bazi_factors.strength_and_pattern` → `dayun_table` / `liunian_table` → `conclusion`（格局判定在 `bazi/scripts/bazi_factors/strength.py`，`scripts/pattern.py` 为薄壳转发，属同一 analyze 段） | `conclusion` 等 26 键 | 八字**无** `step1`–`step5` 的对应物；不存在可照搬的推演链，也不为对称而克隆（历史架构记录 §六.3） |
+| 八字 | 单体 `analyze.py`：`bazi_factors.strength_and_pattern` → `dayun_table` / `liunian_table` → `conclusion`（格局判定在 `bazi/scripts/bazi_factors/strength.py`，`scripts/pattern.py` 为薄壳转发，属同一 analyze 段） | `conclusion` 等顶层键（**键数不在此钉快照**，现值以 §四 表与 `bazi/data/rules/layer_contract.json` 为准） | 八字**无** `step1`–`step5` 的对应物；不存在可照搬的推演链，也不为对称而克隆（历史架构记录 §六.3）。**638 批**：本格原把键数**写成了字面快照**，与 §四 表的现值早已不符（同 §六.6「现在时文案不钉会变数」），随本批改层界一并去掉，改指 §四 表与契约 JSON |
 
 ## §三 层间调用矩阵
 
@@ -98,9 +98,25 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
 | 六爻 | 7 | 15 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键 |
-| 八字 | 9 | 28 | `conclusion` 27 键／`xiang` 4 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
+| 八字 | 9 | 27 | `conclusion` 27 键／`xiang` 4 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
+
+### §四-bis 摘要键只许投影，不许二次计算（639 批）
+
+`analyze` 的 `chart_summary`（九子项：四柱／日主／命宫／身宫／强弱／格局／喜用／空亡／胎元）
+**没有一个是独立事实**：每项要么是另一个键的**副本**（同形同值），要么是它的**投影**
+（异形同源，须经映射；其中「喜用」list→顿号串、「胎元」结构体→干支串两处**有损不可逆**）。
+
+真值源是八字科的 `data/rules/summary_projections.json`（逐项声明 `summary` → `source` + `kind`，
+并有 `readonly` 段声明 `conclusion.pattern` 是 `strength.pattern` 的只读投影）；
+机器判据是该科 `tests/summary_projection_test.py`。**改任一副本或投影，必须同批改该表**。
+
+两条不许越的界：
+1. 摘要里的键**不得由引擎二次计算**——只能是取数或格式转换。今天「强弱」「格局」「空亡」与顶层
+   恰好同值，是投影的结果，不是两条独立路径碰巧一致；
+2. 报告层（`narrate`／`render`）**只读**摘要，不得回写、不得据摘要反推顶层。
+
 
 **信封 schema（353 批）**：跨科共用的顶级结构由 `devkit/layer_contract.schema.json`
 （JSON Schema 2020-12）约束；`check_layer_contract.py` 的

@@ -471,7 +471,7 @@ def yindong_relations(ctx: dict, gz: str, prefix: str = "大运") -> list[dict]:
 
 
 def tai_yuan(month_ganzhi: str) -> dict | None:
-    """胎元：月柱天干进一位、地支进三位（《三命通会》胎元起法）。"""
+    """胎元：月柱天干进一位、地支进三位（《命理探源》源L563 逐字「生月干前一位，支前三位即是」）。"""
     if len(month_ganzhi) < 2:
         return None
     s, b = month_ganzhi[0], month_ganzhi[1]
@@ -480,7 +480,8 @@ def tai_yuan(month_ganzhi: str) -> dict | None:
     si = (HEAVENLY_STEMS.index(s) + 1) % 10
     bi = (EARTHLY_BRANCHES.index(b) + 3) % 12
     return {"ganzhi": HEAVENLY_STEMS[si] + EARTHLY_BRANCHES[bi],
-            "basis": "月干进一位、月支进三位（《三命通会》胎元起法）"}
+            "basis": "月干进一位、月支进三位（《命理探源》源L563 逐字「生月干前一位，支前三位即是」；"
+                     "《三命通会》源L342 录其法而议之「今人多以法取胎元未审精当」）"}
 
 
 def liuyue_table(year_stem: str, day_stem: str = "", n: int = 12) -> list[dict]:

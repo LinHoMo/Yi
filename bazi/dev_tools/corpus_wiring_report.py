@@ -32,6 +32,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
+EVAL_ALL = ROOT / "data" / "cache" / "eval_all.json"
 sys.path.insert(0, str(ROOT / "dev_tools"))
 STEMS = "甲乙丙丁戊己庚辛壬癸"
 BRANCHES = "子丑寅卯辰巳午未申酉戌亥"
@@ -50,6 +51,11 @@ CLASS_F = {   # 判据论述在库、引擎无对应判据 ⇒ 论说句无处�
     # 新出现的「书证在库、引擎无判据」仍落此桶（D 门会先逼你逐条定性）。
 }
 CLASS_B = {   # 方法论登记：_meta 自述「不是判据、不进任何评分」，只供逐字回指
+    # 578 批：异文登记的「底本原句」是门禁夹具用的回指真值，不是交付正文——
+    # narrate 只印 `text` 字段（通行本，多一「此」字），本串永不进任何报告。
+    ("verdicts.json", "格局顺逆›逆用"):
+        "578 批《子平真诠评注》L121 异文登记的「底本原句」：只供 check_verdict_text.py "
+        "逐字回验与「只差一字」判定，不进 narrate 正文、不进任何评分",
     ("verdicts.json", "看命口诀"):
         "《三命通会》看命总纲方法论引文，_meta 明写「不是判据、不进任何评分」，只作 narrate 与文档的逐字回指",
     # 390 批：最后 4 条 D 逐条定性——三句是 dz 平行底本的「假從／假化」章句与注文，
@@ -108,7 +114,8 @@ def walk(node, path=(), out=None):
     if isinstance(node, str):
         cont = "›".join(path[:2])
         if "别称" in path:                      # 旁支字段：narrate 按主「性质名」取，别称另存出处
-            cont += "›别称"                     # （实测 60 支里唯 己丑 有：L262「己丑为天将之火」）
+            cont += "›别称"                     # （659 批实测：戊子、己丑 两格共有 3 条别名——
+                                                #   L261「又曰神龙之火」两格皆得、L262「己丑为天将之火」仅己丑）
         out.append((cont, node))
     elif isinstance(node, dict):
         for k, v in node.items():
@@ -120,8 +127,22 @@ def walk(node, path=(), out=None):
 
 
 def reachable():
-    """276 盘里可达的索引键集合：调候（月序+日干）与纳音（六十甲子）。"""
-    eo = json.loads((ROOT / "data" / "cache" / "eval_all.json").read_text(encoding="utf-8"))
+    """276 盘里可达的索引键集合：调候（月序+日干）与纳音（六十甲子）。
+
+    干净树自足（683 批补，与 `corpus_reports.py` 同族）：`eval_all.json` 是 gitignored 生成物
+    （`**/data/cache/` 整目录不入库），全新克隆上不存在。此前本函数直接 `read_text`，缺失时抛
+    `FileNotFoundError` 而不是给出可读的失败或现场重生——「清掉即重生」的仓口径在它这里断了。
+    现改为：缺件按 `evaluate.py` 声明过的生成路径（`--split all --save`）现场生成，生成失败即
+    `SystemExit`，不静默退回空集合（空集合会让「可达键集合」恒为空，把 A 类全部误判成盘外）。
+    """
+    if not EVAL_ALL.exists():
+        import subprocess
+        print("· eval_all.json 缺失（生成物不入库）——现场调用 evaluate --split all --save 生成")
+        r = subprocess.run([sys.executable, str(ROOT / "eval" / "evaluate.py"),
+                            "--split", "all", "--save"], cwd=str(ROOT))
+        if r.returncode != 0 or not EVAL_ALL.exists():
+            raise SystemExit("FAIL：eval_all.json 现生成失败——接线报告不装绿")
+    eo = json.loads(EVAL_ALL.read_text(encoding="utf-8"))
     tiao, nayin = set(), set()
     for charts in (eo.get("engine_output") or {}).values():
         for ch in charts or []:

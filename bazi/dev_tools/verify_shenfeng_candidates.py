@@ -6,7 +6,7 @@
   ② 每条 `source_quote` 是所指行**余文的逐字子串**，且该行行首四柱可解析；
   ③ 登记四柱与行首正则复算结果一致（登记非手抄）；
   ④ `pattern_suffix`／`gender`／`labels` 三项标签可由固定规则复算；
-  ⑤ 整池**无 expected／吉凶方向／用神**，`verdict` 一律 null，`open_result` 须 null（未开卷）；
+  ⑤ 整池**无 expected／吉凶方向／用神**，`verdict` 一律 null，`open_result` 须 null 或为**合法开卷留痕**（578 批双态：open_count==1／冻结指标／n<30 不出率值／result_sha）；
   ⑥ 预注册三要素齐备；`excluded` 每项带理由；
   ⑦ 与**在册案例**及《滴天髓》候选池**三方零同四柱**；
   ⑧ 条数固定（漏案或并案即红）。
@@ -96,13 +96,28 @@ def verify(pool: dict | None = None) -> list[str]:
             problems.append(f"{cid} 写了 expected（未开卷不得有映射，反推即红）")
         if case.get("verdict") is not None:
             problems.append(f"{cid} verdict 非 null（未开卷不得判吉凶）")
-        if case.get("enroll_status") != "未开卷·不入册·不出分":
+        if case.get("enroll_status") not in ("未开卷·不入册·不出分", "已开卷一次·逐例红绿·无率值"):
             problems.append(f"{cid} enroll_status 非法：{case.get('enroll_status')}")
         if not case.get("block"):
             problems.append(f"{cid} 缺入册阻断说明")
 
-    if pool.get("open_result") is not None:
-        problems.append("open_result 非 null：本池尚未授权开卷，开卷须另获授权并留痕")
+    # 578 批：568 批已把本池一次性开卷。按 569 批 verify_dts_manual_candidates 的双态范式，
+    # 放行合法的开卷留痕，但仍校验其结构（开卷只许一次／冻结指标／n<30 不出率值／判卷指纹）。
+    res = pool.get("open_result")
+    if res is not None:
+        if res.get("open_count") != 1:
+            problems.append("open_result.open_count 不是 1（开卷只许一次）")
+        if not res.get("metric_frozen"):
+            problems.append("open_result 缺冻结主指标（metric_frozen）")
+        if res.get("aggregate") is not None:
+            problems.append("aggregate 非 null（可判 n<30，按冻结口径不得出率值）")
+        if not res.get("result_sha"):
+            problems.append("open_result 缺 result_sha（判卷痕迹指纹）")
+        for case in cases:
+            if case.get("enroll_status") != "已开卷一次·逐例红绿·无率值":
+                problems.append(f"{case.get('id')} 已开卷但入册状态未同步")
+                break
+
 
     pre = pool.get("preregistration") or {}
     for key in ("判卷规则", "禁止", "开卷条件"):
@@ -150,7 +165,10 @@ def selftest() -> int:
     red("gender 与机械抽取不符", lambda p: p["cases"][0].__setitem__("gender", "男"))
     red("写了 expected", lambda p: p["cases"][0].__setitem__("expected", {"verdict": "吉"}))
     red("verdict 非 null", lambda p: p["cases"][0].__setitem__("verdict", "吉"))
-    red("open_result 非 null", lambda p: p.__setitem__("open_result", {"opened": True}))
+    red("open_result 结构非法（open_count≠1）",
+        lambda p: p.__setitem__("open_result", dict(p["open_result"], open_count=2)))
+    red("开卷后入册状态未同步",
+        lambda p: p["cases"][0].__setitem__("enroll_status", "未开卷·不入册·不出分"))
     red("删预注册", lambda p: p.__setitem__("preregistration", {}))
     red("候选漏案", lambda p: p["cases"].pop())
     red("excluded 无理由", lambda p: p["excluded"][0].pop("reason", None))

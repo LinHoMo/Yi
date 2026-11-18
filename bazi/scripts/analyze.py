@@ -2,10 +2,12 @@
 """命·因子推演（analyze 段）—— 机械格局/强弱/大运，不写命运断语。
 
 输出契约（字面以 CONTRACT.md 为准；八字侧 layer_contract.json 第三百一十一批补）：
-  {question, pillars, factors, shensha, ming_shen_gong,
+  {question, pillars, factors, shensha,
    conclusion: {方向: "", verdicts: [机械标签], 说明, 所本,
                 strength, pattern, useful_gods, dayun},
    chart_summary}
+  638 批：`ming_shen_gong` 不再出现在本段输出（它是 chart 层字段，本段只在建 chart_summary 的
+  命宫/身宫时读它两次）；顶层键面 27 键。
 """
 from __future__ import annotations
 
@@ -46,8 +48,10 @@ from bazi_factors import (  # noqa: E402
 def female_fu_zi(chart_json: dict) -> dict | None:
     """女命夫子星（机械标注，不批吉凶）。
 
-    《渊海子平·女命论》：女命以官杀为夫星（正官正夫、七杀偏夫），以食伤为子星
-    （食神为女、伤官为男）。机械扫描四柱天干 `ten_god` 与地支藏干 `ten_gods`，
+    《渊海子平》：女命以官杀为夫星（源L487「取官星为夫星；七杀是偏夫」），以食伤为子星
+    ——**同书子星两说相反**：源L487「食神是男；伤官是女」vs 源L549「女命取伤官是子，
+    食神是女」，本函数取 L549 一侧（食神为女、伤官为男），两说不调和、如实并列。
+    机械扫描四柱天干 `ten_god` 与地支藏干 `ten_gods`，
     标出夫星/子星所在柱与位置；不评旺衰吉凶（SKILL.md 铁律三）。男命不调用。
     夫星/子星取法绑定 core.relations.LIUQIN_TO_SHISHEN 单源，不另写字面量。
 
@@ -84,8 +88,9 @@ def female_fu_zi(chart_json: dict) -> dict | None:
         "gender": "女",
         "夫星": fu_hits,
         "子星": zi_hits,
-        "basis": "《渊海子平·女命论》：官杀为夫星（正官正夫、七杀偏夫），"
-                 "食伤为子星（食神女、伤官男）；仅机械标注所在，不评旺衰吉凶",
+        "basis": "《渊海子平》源L487 逐字「取官星为夫星；七杀是偏夫」，"
+                 "源L549 逐字「女命取伤官是子，食神是女」；同书两说相反——L487 作「食神是男；伤官是女」，"
+                 "本引擎取 L549 侧；仅机械标注所在，不评旺衰吉凶",
     }
 
 
@@ -198,7 +203,8 @@ def analyze(chart_json: dict) -> dict:
         verdicts.append({
             "code": "tian_ke_di_chong",
             "label": f"天克地冲 {len(tkdc)} 处",
-            "basis": "运/年柱与日柱天干相克且地支相冲（《渊海子平》）；只标记不批吉凶",
+            "basis": "运/年柱与日柱天干相克且地支相冲（《滴天髓阐微》源L7508 逐字「最凶者天克地冲」）；"
+                     "只标记不批吉凶",
         })
     if tg:
         verdicts.append({
@@ -257,7 +263,7 @@ def analyze(chart_json: dict) -> dict:
         logging.getLogger(__name__).warning(
             "八字象层装配失败：跳过（推演与结论不受影响）：%s", exc, exc_info=True)
 
-    return {
+    out = {
         **result,
         "chart_summary": summary,
         "strength": sp,
@@ -311,17 +317,23 @@ def analyze(chart_json: dict) -> dict:
                 "pattern_perspective": tpc["pattern_perspective"] if tpc else "",
                 "detail": tpc["detail"] if tpc else "",
                 "basis": "调候与格局冲突仲裁层（只登记差异、不自动选优）；"
-                         "口径依据：《穷通宝鉴》「贵在折衷，归於中道」未给两层排先后",
+                         "口径依据：《穷通宝鉴》源L11 逐字「所以贵在折衷，归於中道」未给两层排先后",
             } if tpc else None,
             "nayin_xiangge": {
                 "性质名": nxq["性质名"] if nxq else "",
                 "出处": nxq["出处"] if nxq else "",
                 "label": nxq["label"] if nxq else "",
-                "basis": "纳音取象·物性标签旁证（《五行精纪》纳音性质名），"
+                "basis": "纳音取象·物性标签旁证（《五行精纪》源L215 逐字「甲子从革之金，其气散」），"
                          "不计格、不评分，与子平格局层并列",
             } if nxq else None,
         },
     }
+    # 638 批：`ming_shen_gong` 是 `chart_summary.命宫/身宫` 的第二份副本（内容逐项相同），
+    # 交付路径零读者（636 批实测 0 处），故不进 analyze 顶层键面。
+    # chart 层仍产出该键（chart 白名单 9 键不变），本函数只在 `chart_summary` 里取它两次（上 139/140 行）；
+    # 删副本不改任何读数：金标双指纹与两集分数均未动。
+    out.pop("ming_shen_gong", None)
+    return out
 
 
 def main() -> int:

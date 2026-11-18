@@ -35,16 +35,31 @@ SRC_DIR = DISC / "data" / "sources"
 LINE_REF = re.compile(r"源\s*L\s*(\d+)")
 
 def _source_titles() -> dict:
-    """底本文件名 → 书名（取 provenance 的 title 字段）。用于判「锚点属于哪本书」。"""
-    m = {}
+    """书名 → 底本文件名（取 provenance 的 title 与 source_file）。用于判「锚点属于哪本书」。
+
+    第六百零二批两处修正：
+      ① 底本名**不再靠「把 .provenance.json 改成 .dz.txt」推**——本仓有 5 份 provenance
+         指向 `.wikitext.txt`（《滴天髓》《滴天髓闡微》《穷通宝鉴》《神峰通考》《渊海子平》
+         的 wikitext 版），推出来的名字在盘上不存在，于是这些书名的锚点**一律被判「属别书」**，
+         即便文档声明了也绑不上。改读 provenance 自带的 `source_file`，缺失时才回落旧写法。
+      ② 同名双底本（dz 与 wikitext 同书）**优先 dz**：本仓正文的行号一律按 dz 本标注，
+         选 dz 才与既有引文同号；wikitext 独有章节的书（如《滴天髓》）只剩一个候选，不受影响。
+    """
+    cand: dict[str, list[str]] = {}
     for pf in SRC_DIR.glob("*.provenance.json"):
         try:
-            title = json.loads(pf.read_text(encoding="utf-8")).get("title") or ""
+            d = json.loads(pf.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if title:
-            m[title] = pf.name.replace(".provenance.json", ".dz.txt")
-    return m
+        title = d.get("title") or ""
+        if not title:
+            continue
+        sf = (d.get("source_file") or "").replace("\\", "/").split("/")[-1]
+        fname = sf if sf and (SRC_DIR / sf).exists() else \
+            pf.name.replace(".provenance.json", ".dz.txt")
+        cand.setdefault(title, []).append(fname)
+    return {t: sorted(set(fs), key=lambda x: (not x.endswith(".dz.txt"), x))[0]
+            for t, fs in cand.items()}
 
 
 # 书名归一（第三百一十七批）：provenance 的 title 有繁有简（滴天髓闡微／增刪卜易），
@@ -56,13 +71,28 @@ _TITLE_FOLD = str.maketrans({
 })
 
 
+# 异名归一（第五百九十三批）：同一本书在本仓正文里有两种写法（provenance 只取其一），
+# 另一种就查不到 → 锚点**静默回落主底本**。后果不是"跳过"而是"拿错书比对"：
+# 主底本恰是同一本时看不出问题（所以 590/591 批《命理探原》一路绿是碰巧），
+# 主底本是别书时，逐字正确的引文被判红、或更糟——错书里的同字串被当命中。
+# 只归书名，不动正文与行号。
+_TITLE_ALIAS = {
+    "命理探原": "命理探源",   # 原／源 异写，正文两写并存（provenance 作「命理探源」）
+}
+
+
+def _canon_title(s: str) -> str:
+    t = _fold_title(s)
+    return _TITLE_ALIAS.get(t, t)
+
+
 def _fold_title(s: str) -> str:
     return "".join(s.split()).translate(_TITLE_FOLD)
 
 
 def _anchor_owner(pos: int, ln: str, titles: dict, declared: set[str],
-                  home_file: str) -> tuple[str, bool]:
-    """锚点归哪一本底本：返回 (底本文件名, 是否属于未声明底本)。
+                  home_file: str) -> tuple[str, bool, str]:
+    """锚点归哪一本底本：返回 (底本文件名, 是否属于未声明底本, 未能解析的书名)。
 
     第三百一十七批前，本器只认文档头声明的**一个**底本：锚点左边的《书名》若指向
     另一本书，整条锚被剔除并记「跨书锚点，按底本无从回验」——于是多书合写的读法
@@ -70,17 +100,22 @@ def _anchor_owner(pos: int, ln: str, titles: dict, declared: set[str],
     说成"已尽力"。现在文档可用 `附底本：data/sources/….dz.txt` 显式声明多本，
     锚点按最近的《书名》绑到对应底本，逐字回验照跑；未声明的书仍只记不判
     （宁可显式说"没核"，不给假绿）。
+
+    第五百九十三批：第三项是**盲区计数器**。书名若在 provenance 里查不到，旧实现
+    一声不响地回落到主底本——等于"把别书的引文拿去主底本里找"，找得到就是假绿，
+    找不到就是错红。593 批正是被这一条咬到（《命理探原》异写）。现在把书名回传，
+    由 `verify_doc` 记成 NOTE，让"回落"从静默变成看得见。
     """
     tail = ln[max(0, pos - 16):pos]
     ms = re.findall(r"《([^》]{2,12})》", tail)
     if not ms:
-        return home_file, False
-    f = titles.get(_fold_title(ms[-1]))
+        return home_file, False, ""
+    f = titles.get(_canon_title(ms[-1]))
     if not f:
-        return home_file, False
+        return home_file, False, ms[-1]
     if f in declared:
-        return f, False
-    return home_file, True
+        return f, False, ""
+    return home_file, True, ""
 
 
 # 范围式（「源 L261-L292」）与回指式（「引文在源L180 处本身截断」）都不是逐字声明：
@@ -89,7 +124,11 @@ RANGE_REF = re.compile(r"源\s*L\s*\d+\s*[-–—~]\s*(?:L\s*)?\d+")
 BACK_REF = re.compile(r"在源\s*L\s*\d+|上一条|前文|本条")
 QUOTE_BACKTICK = re.compile(r"`([^`]{6,400})`")
 QUOTE_CORNER = re.compile(r"「([^」]{6,200})」")
-SOURCE_DECL = re.compile(r"data/sources/([\w\-\.]+\.dz\.txt)")
+# 文档头「书源：data/sources/…」与「附底本：data/sources/…」的抓取式。
+# 第六百零二批：原来只认 .dz.txt 这一个后缀，本仓四份 `.wikitext.txt` 底本**永远无法被声明**——
+# 以它们为书证的段落只能落「属别书·只记不判」，不是引文错，是门看不见那本书。
+# 现按底本在盘的实际后缀收两种（本仓底本只有 .dz.txt 与 .wikitext.txt 两类）。
+SOURCE_DECL = re.compile(r"data/sources/([\w\-\.]+\.(?:dz|wikitext)\.txt)")
 
 # 归一化：去空白，统一中西标点和已知繁简/异体对照（两桶对称施加）
 _DROP = re.compile(r"[\s，。、；：「」『』“”\"'‘’（）()\[\]【》《〈〉·．\-—_<>=|]+")
@@ -121,6 +160,20 @@ def _is_classical_quote(q: str) -> bool:
     return len(CJK.findall(n)) * 10 >= len(n) * 7  # ≥70% 汉字
 
 
+def _quote_hit(nq: str, window: str) -> bool:
+    """引文与底本邻域是否相合：**支持省略号分段**（与代码门 `_seg_hit` 同口径）。
+
+    第六百零二批：文档里大量引文用「……」省略中间（古文长句只取两头是常规写法，
+    本仓《千里命稿》源L2465 的 8 对／4 对两句就是如此），而归一化**保留省略号**，
+    于是这类引文**永远匹配不上**——不是引文错，是比不了。改动前它们只能落
+    「该行无同行引文」的盲区（真欠账），改动后按分段逐段命中，段段都要在邻域里。
+    """
+    segs = [s for s in nq.split("…") if s]
+    if not segs:
+        return False
+    return all(s in window for s in segs)
+
+
 def _same_line_quotes(txt: str) -> list[str]:
     """取**同一行**内的书证引文（先反引号整段，再「」），代码串已剔除。"""
     out: list[str] = []
@@ -134,8 +187,9 @@ def _same_line_quotes(txt: str) -> list[str]:
 
 def _line_pairs(ln: str, home_title: str = "", titles=None,
                 declared: set[str] | None = None,
-                home_file: str = "") -> tuple[list[tuple[str, int, str]], list[tuple[str, int, int]], int]:
-    """本行的 **（底本, 锚行号, 该锚自己的引文）** 与 **没有引文的锚**。
+                home_file: str = "") -> tuple[list[tuple[str, int, str]],
+                                              list[tuple[str, int, int]], int, list[str]]:
+    """本行的 **（底本, 锚行号, 该锚自己的引文）** 与 **没有引文的锚**，外加两个计数/名单。
 
     旧实现根本不做绑定：它取「本行最长的一条引文」去配本行**所有**锚
     （`for m in LINE_REF.finditer(ln): q = max(quotes, key=len)`）。
@@ -154,8 +208,11 @@ def _line_pairs(ln: str, home_title: str = "", titles=None,
     _declared = declared or {home_file}
     owned: list[tuple[int, int, int, str]] = []
     foreign = 0
+    unresolved: list[str] = []
     for pos, n, end in refs:
-        f, is_foreign = _anchor_owner(pos, ln, _titles, _declared, home_file or "")
+        f, is_foreign, no_title = _anchor_owner(pos, ln, _titles, _declared, home_file or "")
+        if no_title:
+            unresolved.append(no_title)
         if is_foreign:
             foreign += 1
         else:
@@ -179,7 +236,7 @@ def _line_pairs(ln: str, home_title: str = "", titles=None,
     bare = [(f, n, p) for p, n, _e, f in owned
             if p not in used and not any(a <= p < b for a, b in rng)]
 
-    return pairs, bare, foreign
+    return pairs, bare, foreign, unresolved
 
 
 def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, int]:
@@ -238,10 +295,13 @@ def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, in
         if RANGE_REF.search(ln) and not _same_line_quotes(ln):
             # 纯范围引用（如「推月法 L261-L292」的行号总述）不是逐字声明
             continue
-        pairs, bare, n_foreign = _line_pairs(ln, home_title, titles, declared_set, home_file)
+        pairs, bare, n_foreign, no_titles = _line_pairs(ln, home_title, titles, declared_set, home_file)
         if n_foreign:
             notes.append(f"{md.name} 第{i+1}行：{n_foreign} 处锚点属别书《书名》源L"
                          "（未在「附底本」声明），按本文已声明底本无从回验，只记不判")
+        for t in no_titles:
+            notes.append(f"{md.name} 第{i+1}行：《{t}》源L 的书名在底本 provenance 里查不到，"
+                         "已按主底本回验（等于假定它就是主底本）——若实为别书，此条不可信")
         for f, lineno, q in pairs:
             nq = norm(q)
             checked += 1
@@ -251,7 +311,7 @@ def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, in
                 continue
             # 底本一段常被排成多行，窗口取 L(n-1)..L(n+3)；两桶同样归一化
             window = "".join(norm(x) for x in src_lines[max(0, lineno - 2):lineno + 3])
-            if nq in window:
+            if _quote_hit(nq, window):
                 passed += 1
                 verified_lines.add((f, lineno))
             elif len(nq) >= FAIL_MIN:
@@ -262,7 +322,7 @@ def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, in
     for i, ln in enumerate(lines):
         if RANGE_REF.search(ln) and not _same_line_quotes(ln):
             continue
-        pairs, bare, n_foreign = _line_pairs(ln, home_title, titles, declared_set, home_file)
+        pairs, bare, n_foreign, _ = _line_pairs(ln, home_title, titles, declared_set, home_file)
         for f, lineno, at in bare:
             if BACK_REF.search(ln[:at + 24]):
                 notes.append(f"{md.name} 《{f}》源L{lineno}：回指式引用（指回已验的引文），未检视")
@@ -375,6 +435,83 @@ def selftest(problems: list[str]) -> None:
             problems.append(f"多底本自证假阳性：真引文被判错 → {sub_p2}")
     finally:
         tmp2.unlink(missing_ok=True)
+
+    # ── wikitext 附底本自证（第六百零二批）──
+    # 只改正则还不够：`_source_titles` 若仍「把 .provenance.json 改成 .dz.txt」，wikitext 的书名
+    # 会指向一个**不存在的** `.dz.txt`，于是声明了也绑不上、锚点照样落「属别书」。这条自证同时
+    # 钉住两处修正——找一本「书名只在 wikitext 上」的底本，声明它、引它，必须**真核**（不是仅仅不判红）。
+    wx_name, wx_book = "", ""
+    for f in sorted(SRC_DIR.glob("*.wikitext.txt")):
+        owners = [k for k, v in titles.items() if v == f.name]
+        if owners:
+            wx_name, wx_book = f.name, owners[0]
+            break
+    if not wx_name:
+        problems.append("wikitext 自证无法执行：找不到「书名只在 wikitext 上」的底本")
+        return
+    wx_lines = (SRC_DIR / wx_name).read_text(encoding="utf-8", errors="replace").splitlines()
+    wx_no, wx_good = 0, ""
+    for n, t in enumerate(wx_lines, 1):
+        # 必须挑「以汉字为主」的行：wikitext 前几行是 {{Header|…}} 模板，造出来的引文
+        # 会被 _is_classical_quote 判成代码标识符而拒收，自证就成了假失败。
+        if len(norm(t)) >= FAIL_MIN and _is_classical_quote(t):
+            wx_no, wx_good = n, norm(t)
+            break
+    if not wx_good:
+        problems.append(f"wikitext 自证无法执行：《{wx_book}》找不到够长的行")
+        return
+    tmp3 = REF_DIR / "_selftest_wikitext_source.md"
+    tmp3.write_text(
+        f"书源：data/sources/{real.name}\n"
+        f"附底本：data/sources/{wx_name}\n\n"
+        f"wikitext 引文（《{wx_book}》源L{wx_no} 逐字）：`{wx_good[:30]}`\n",
+        encoding="utf-8")
+    try:
+        sub_p3: list[str] = []
+        sub_n3: list[str] = []
+        checked3, passed3 = verify_doc(tmp3, sub_p3, sub_n3)
+        if passed3 < 1:
+            problems.append(f"wikitext 自证失效：《{wx_book}》的逐字引文没被回验命中"
+                            f"（可验 {checked3}／命中 {passed3}）→ {sub_p3}｜{sub_n3}")
+        if any("属别书" in x for x in sub_n3):
+            problems.append(f"wikitext 自证失效：声明了 {wx_name} 仍被判「属别书」"
+                            f"（SOURCE_DECL 或 _source_titles 未修）→ {sub_n3}")
+        if sub_p3:
+            problems.append(f"wikitext 自证假阳性：逐字正确的引文被判错 → {sub_p3}")
+    finally:
+        tmp3.unlink(missing_ok=True)
+
+    # ── 省略号分段自证（第六百零二批）──
+    # 引文用「……」省略中间是文档常规写法（古文长句只取两头）。改动前归一化保留省略号，
+    # 这类引文**永远匹配不上**，只能落「真欠账」盲区；改动后按分段逐段命中。
+    # 这条自证同时钉住两半：省略号两段都真 ⇒ 必须命中；只一段真 ⇒ 必须判红。
+    ell_line = next((n for n, t in enumerate(real.read_text(encoding="utf-8",
+                                                             errors="replace").splitlines(), 1)
+                     if len(norm(t)) >= 40 and _is_classical_quote(t)), 0)
+    if not ell_line:
+        problems.append("省略号分段自证无法执行：主底本里找不到够长的行")
+        return
+    ell_txt = norm(real.read_text(encoding="utf-8", errors="replace").splitlines()[ell_line - 1])
+    tmp4 = REF_DIR / "_selftest_ellipsis_quote.md"
+    tmp4.write_text(
+        f"书源：data/sources/{real.name}\n\n"
+        f"省略号引文（源L{ell_line} 逐字）：`{ell_txt[:14]}……{ell_txt[-14:]}`\n\n"
+        f"半假引文（源L{ell_line} 逐字）：`{ell_txt[:14]}……此串绝无可能出现在任何古籍里`\n",
+        encoding="utf-8")
+    try:
+        sub_p4: list[str] = []
+        sub_n4: list[str] = []
+        checked4, passed4 = verify_doc(tmp4, sub_p4, sub_n4)
+        ell_hit = any("省略号引文" in x for x in sub_p4) or passed4 >= 1
+        fake_flagged = any("绝无可能出现在任何古籍里" in x for x in sub_p4)
+        if not ell_hit:
+            problems.append(f"省略号分段自证失效：两段都真的省略号引文没被回验命中"
+                            f"（可验 {checked4}／命中 {passed4}）→ {sub_p4}｜{sub_n4}")
+        if not fake_flagged:
+            problems.append("省略号分段自证失效：只对一半的省略号引文没被判红"
+                            f"（分段后只要有一段不在底本就该红）→ {sub_p4}")
+    finally:
+        tmp4.unlink(missing_ok=True)
 
 
 def main() -> int:

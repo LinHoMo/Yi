@@ -1,8 +1,8 @@
 {
- "count": 57,
+ "count": 59,
  "by_tier": {
   "tool": 2,
-  "ondemand": 16,
+  "ondemand": 18,
   "build": 8,
   "blocking": 30,
   "nightly": 1
@@ -46,6 +46,13 @@
    "guards": "八字判断维×常数基线配对对照（187 批 A3 读数器）",
    "run_by_check_py": false,
    "doc": "八字基线库（第一百八十七批·A3）——一行规则丈量八字判断维，配对 McNemar 与六爻侧同构。"
+  },
+  {
+   "script": "book_coverage.py",
+   "tier": "ondemand",
+   "guards": "书源引用覆盖度可复算台账（578 批：24 份在盘底本按文件分列指针被引行/精确引/书名引/案例归属，--write 生成台账、--reconcile 逐格对账防快照漂移；5 类内存负例，真盘零写入）",
+   "run_by_check_py": false,
+   "doc": "八字科书源引用覆盖度：可复算台账工具（第五百七十八批）。"
   },
   {
    "script": "book_strength_probe.py",
@@ -256,6 +263,13 @@
    "guards": "书证引文逐字回验（源L行号）",
    "run_by_check_py": true,
    "doc": "八字参考文档「源L<行号> + 引文」的逐字回验器。"
+  },
+  {
+   "script": "check_verdict_text.py",
+   "tier": "ondemand",
+   "guards": "verdicts.json 的 text 字段逐字回验（578 批：465 批 [12] 门只验 quote/full_quote/cond_quote/verse_quote，格局三条 text 在盲区；本器验 locator+所本+底本在册+逐字/异文只差一字，并守 _meta 不复活『原书全文未入库』假事实与『值=书源句逐字』假口径；10 类内存负例）",
+   "run_by_check_py": false,
+   "doc": "八字 `verdicts.json` 的 `text` 字段逐字回验门（第五百七十八批）。"
   },
   {
    "script": "check_xiang.py",

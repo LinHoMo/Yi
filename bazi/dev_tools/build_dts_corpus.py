@@ -185,6 +185,11 @@ def build() -> dict:
             raise SystemExit(f"章名与预期不符：{k} 实为「{toc[k]}」，预期「{name}」")
 
     chapters: dict[str, dict] = {}
+    # 640 批：天干論的逐干切分只作中间量造 day_stem，**不再同时写进章节**——
+    # 原来章节层那份逐干副本（`stems` 键）的 verse/notes 与 `day_stem[干]` 字节级完全相同，
+    # 而读取方只有 `narrate._day_stem_block`（读 day_stem）。章节层保留摊平的 verse/notes
+    # （那是通用章节接口 `_dts_verse`／`_dts_block` 的形状），两者一致性由测试锁住。
+    stems_split: dict = {}
     for k, name in WANTED.items():
         comment_lineno, block = blocks[k]
         items = read_page(block, comment_lineno + 1)
@@ -203,11 +208,11 @@ def build() -> dict:
             "source_lines": source_lines_label(k, comment_lineno, items, picked),
         }
         if k == "02":
-            entry["stems"] = split_stem_sections(items)
+            stems_split = split_stem_sections(items)
         chapters[name] = entry
 
     stems_flat = {}
-    for stem, data in (chapters["天干論"].get("stems") or {}).items():
+    for stem, data in stems_split.items():
         stems_flat[stem] = {
             "verse": data["verse"],
             "notes": data["notes"],
