@@ -88,6 +88,10 @@
 
 账台 `capability.golden` 的锚点在 T1 声明里（未迁出），拆后实跑仍 47/47。
 
+**同批连带（六爻侧 910 批滑窗化的对账影响，两科共用门）**：`selftest_two_disc_test` 的
+`EXACT_TESTS["liuyao"]` 0→1（六爻新增 `chlog_window_test.py` 自带 `--selftest`）、`ZERO_OK` 清空；
+`bazi_bridge_verdicts.md` 逐件账 166→167 行并重排行号。五个负例逐条复验判红。
+
 
 
 ## 2026-11-16 · 第七百五十二批：references 归簇成索引，量出「缩减的天花板」

@@ -13,10 +13,13 @@
 八字反过来，`tests/` 每份自带 `--selftest`，`dev_tools/` 也有 35 份。**这不是谁落后**，是两条路线；
 但此前没有任何地方把这张表写下来，于是"六爻 tests 一份自证都没有"这件事看起来像遗漏。
 
+**910 批变化**：六爻 `tests/` 新增 `chlog_window_test.py`（CHANGELOG 滑窗门），它自带 `--selftest`，
+于是六爻 tests 的自证面由 0 变 1。上表是 700 批的实测快照（不改写历史）。
+
 判据：
   ① 每科 `dev_tools` 的自证份数 **不得低于登记下限**（只许增——增了不用改登记，减了才红）；
   ② 每科 `tests` 的自证份数 **必须等于登记值**（测试数少、变动慢，精确钉）
-  ③ 某科"自证面为 0"必须登记过理由（六爻 `tests/` 的 0 已登记：由 `dev_tools` 承载）；
+  ③ 某科"自证面为 0"必须登记过理由（910 批起四个面都非零，登记表为空是刻意的）；
   ④ 四个扫描面都非零。
 
 【跨科只读】本门读 `liuyao/**/*.py` 的源码文本做静态统计，不执行、不写其目录。
@@ -36,9 +39,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 
 FLOOR_DEV = {"bazi": 33, "liuyao": 67}     # 只许增（702 批按"真注册"口径重算）
-EXACT_TESTS = {"bazi": 79, "liuyao": 0}      # 精确
-ZERO_OK = {("liuyao", "tests"):
-               "六爻测试是原生 pytest 风格（CI `pytest -q` 跑），负例自证承载在 dev_tools 的 67 份门里"}
+EXACT_TESTS = {"bazi": 79, "liuyao": 1}      # 精确（910 批：六爻 tests 0→1，新增 chlog_window_test）
+ZERO_OK: dict[tuple[str, str], str] = {}     # 910 批起四个面都非零，不再有「0 的理由」
 
 # 702 批：字面量出现但**自己不注册**的 --selftest —— 它们只是调用别的脚本。登记后不再虚计。
 CALLERS_ONLY = {
@@ -125,10 +127,11 @@ def main() -> int:
         f1, _ = check(faces, {"bazi": FLOOR_DEV["bazi"] + 1, "liuyao": FLOOR_DEV["liuyao"]},
                       EXACT_TESTS, ZERO_OK)
         ok1 = any("跌破下限" in x for x in f1)
-        bad_exact = dict(EXACT_TESTS, liuyao=1)
+        bad_exact = dict(EXACT_TESTS, liuyao=2)
         f2, _ = check(faces, FLOOR_DEV, bad_exact, ZERO_OK)
-        ok2 = any("≠ 登记 1" in x for x in f2)
-        f3, _ = check(faces, FLOOR_DEV, EXACT_TESTS, {})
+        ok2 = any("≠ 登记" in x for x in f2)
+        zeroed = {"bazi": dict(faces["bazi"]), "liuyao": dict(faces["liuyao"], tests=0)}
+        f3, _ = check(zeroed, FLOOR_DEV, EXACT_TESTS, {})
         ok3 = any("一份自证都没有" in x for x in f3)
         empty = {"bazi": {"dev_tools": 0, "tests": 0}, "liuyao": {"dev_tools": 0, "tests": 0}}
         f4, _ = check(empty, FLOOR_DEV, EXACT_TESTS, ZERO_OK)
@@ -153,7 +156,7 @@ def main() -> int:
         return 1
     print(f"√ 两科自证面：八字 dev_tools {faces['bazi']['dev_tools']}／tests {faces['bazi']['tests']}；"
           f"六爻 dev_tools {faces['liuyao']['dev_tools']}／tests {faces['liuyao']['tests']}"
-          f"（六爻 tests 的 0 是既定分工，自证在 dev_tools）")
+          f"（六爻 tests 原为 0，910 批随 CHANGELOG 滑窗门变 1）")
     return 0
 
 
