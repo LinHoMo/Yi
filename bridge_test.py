@@ -24,6 +24,7 @@ MAIN_STYLE_TESTS: tuple[str, ...] = (
     "liuyao/tests/thinking_chain_tests.py",
     "liuyao/tests/use_god_dedup_test.py",
     "liuyao/tests/yingqi_switch_test.py",
+    "liuyao/tests/chlog_window_test.py",
     "bazi/tests/smoke_test.py",
     "bazi/tests/regression_test.py",
     "bazi/tests/ganzhi_song_test.py",
