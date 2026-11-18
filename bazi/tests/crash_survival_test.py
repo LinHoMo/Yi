@@ -6,7 +6,8 @@
 崩栈现场就一起消失**，后到的人只看到一片干净，身份判据（132 的 ⑤⑥）也一并失效。
 
 715 批的对策：`_crash_dump` 在写 `scratch/` 的同时，往**系统临时目录**再留一份
-`<临时目录>/bazi_last_crash.txt`，并在 stderr 打印副本路径。落点在仓库外，既不进 `write_sites_test` 的
+`<临时目录>/bazi_last_crash_<检出指纹>.txt`，并在 stderr 打印副本路径。**753 批起镜像名带指纹**：
+原先的全局固定名会让同机其它克隆的崩溃覆盖本检出那份（实测已造成一次假红）。落点在仓库外，既不进 `write_sites_test` 的
 留存区桶、也不污染 `git status`（`AGENTS.md` §二.1 早把"产物落系统临时目录"写成允许的口径）。
 
 实测：同进程崩一次 → `scratch/_check_crash.txt` 与 `<临时目录>/bazi_last_crash.txt` 首行 pid 相同
@@ -40,8 +41,18 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "bazi" / "dev_tools" / "check.py"
-NAME = "bazi_last_crash.txt"
-TEMP_COPY = Path(__import__("tempfile").gettempdir()) / NAME
+NAME = "bazi_last_crash"
+
+
+def _mirror_path() -> Path:
+    """镜像名带本检出指纹（753 批）：同机的其它克隆崩一次，不该污染本检出的判据。"""
+    import hashlib
+    import tempfile
+    tag = hashlib.sha1(str(ROOT / "bazi").encode("utf-8")).hexdigest()[:8]
+    return Path(tempfile.gettempdir()) / f"{NAME}_{tag}.txt"
+
+
+TEMP_COPY = _mirror_path()
 SCRATCH_COPY = ROOT / "bazi" / "scratch" / "_check_crash.txt"
 LEDGER = ROOT / "bazi" / "logs" / "check_crash.log"
 CHEAD = re.compile(r"^# crash pid=(\d+) start=")
@@ -150,11 +161,42 @@ def ledger_gap_fails(lg: str | None) -> list[str]:
     return fails
 
 
+def _isolated_crash() -> tuple[str | None, str | None, str | None]:
+    """自己制造一次崩溃：三处留存全部落临时目录（753 批：不再读盘上的真实产物）。
+
+    原实现读 `scratch/`、系统临时目录、`logs/` 三份**真实**产物，于是判据只在「刚崩过
+    一次」时成立：克隆里崩一次、主仓再崩一次，pid 就必然分家——判据把「环境时序」当成了
+    「写失败」。现在由本测试触发一次崩溃，`YI_CRASH_DISC` 把三处落点整体改指临时目录，
+    三份天然同源；被测的是**写点本身**，不是盘上残留。
+    """
+    import hashlib
+    import os
+    import subprocess
+    import tempfile
+    td = Path(tempfile.mkdtemp(prefix="yi-crash-"))
+    (td / "scratch").mkdir(parents=True, exist_ok=True)
+    (td / "logs").mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, YI_CRASH_DISC=str(td), TEMP=str(td), TMP=str(td))
+    subprocess.run([sys.executable, "-X", "utf8", "-c", "import check; check._crash_dump()"],
+                   cwd=str(SRC.parent), env=env, capture_output=True, text=True)
+
+    def rd(p: Path) -> str | None:
+        return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else None
+
+    tag = hashlib.sha1(str(td).encode("utf-8")).hexdigest()[:8]
+    return (rd(td / "scratch" / "_check_crash.txt"),
+            rd(td / f"{NAME}_{tag}.txt"),
+            rd(td / "logs" / "check_crash.log"))
+
+
 def main() -> int:
     src = SRC.read_text(encoding="utf-8", errors="replace")
-    sc = SCRATCH_COPY.read_text(encoding="utf-8", errors="replace") if SCRATCH_COPY.is_file() else None
-    tp = TEMP_COPY.read_text(encoding="utf-8", errors="replace") if TEMP_COPY.is_file() else None
-    lg = LEDGER.read_text(encoding="utf-8", errors="replace") if LEDGER.is_file() else None
+    sc, tp, lg = _isolated_crash()
+    # 真实产物仍要读一遍：pid 同源只能由「自证崩溃」那三份判（不同进程、不同时刻写，
+    # 拿它们比 pid 是把环境时序当缺陷），但**块结构**（每块以 `# crash pid=` 开头）
+    # 与缺口行格式是跨次累积的性质，必须在真实留档上验。
+    real_sc = SCRATCH_COPY.read_text(encoding="utf-8", errors="replace") if SCRATCH_COPY.is_file() else None
+    real_lg = LEDGER.read_text(encoding="utf-8", errors="replace") if LEDGER.is_file() else None
 
     if "--selftest" in sys.argv:
         base = (src_fails(src) + pair_fails(sc, tp) + ledger_src_fails(src)
@@ -195,18 +237,18 @@ def main() -> int:
         return 0 if ok else 1
 
     fails = (src_fails(src) + pair_fails(sc, tp) + ledger_src_fails(src)
-             + ledger_disk_fails(lg) + three_way_fails(sc, tp, lg)
+             + ledger_disk_fails(real_lg) + three_way_fails(sc, tp, lg)
              + gap_src_fails(src)
              + gap_text_fails({"scratch": sc, "temp": tp, "logs": lg})
-             + ledger_gap_fails(lg))
+             + gap_text_fails({"scratch": real_sc, "logs": real_lg})
+             + ledger_gap_fails(real_lg))
     for f in fails:
         print("×", f)
     if fails:
         return 1
-    state = ("两份都在、同源" if (sc and tp) else
-             ("只有临时副本（`scratch/` 被清过——这正是 715 要保住的情形）" if tp else
-              "只有 `scratch/` 一份（本次崩后还没再清）"))
-    print(f"√ 崩栈留存：镜像落点在系统临时目录（{TEMP_COPY}）；{state}")
+    state = ("三处都在、同源（本次自证崩溃）" if (sc and tp and lg) else
+             f"本次自证缺处：scratch={'有' if sc else '无'}／temp={'有' if tp else '无'}／logs={'有' if lg else '无'}")
+    print(f"√ 崩栈留存：三处落点由 `YI_CRASH_DISC` 指向临时目录，{state}")
     return 0
 
 

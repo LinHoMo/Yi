@@ -410,11 +410,19 @@ class _Tee:
 
 
 def _crash_dump() -> None:
-    """707 批：崩栈落 `scratch/`，别让它只活在控制台里；709 批补一句「末小节」。"""
+    """707 批：崩栈落 `scratch/`，别让它只活在控制台里；709 批补一句「末小节」。
+
+    753 批：`YI_CRASH_DISC` 可把三处留存整体改指别处——**只为测试自证**用。判据
+    `crash_survival_test` 原先读盘上三份真实产物，于是它只在「刚崩过一次」时成立，
+    之后任何一处被别的进程重写就假红（实测：克隆崩溃与主仓崩溃交替污染）。给了
+    这个开关，测试就自己制造一次崩溃、三份都落临时目录，与盘上状态彻底解耦。
+    """
     import traceback
+    import os as _os
     try:
+        disc = Path(_os.environ["YI_CRASH_DISC"]) if _os.environ.get("YI_CRASH_DISC") else DISC
         last = _last_section()
-        path = DISC / "scratch/_check_crash.txt"
+        path = disc / "scratch/_check_crash.txt"
         # 718 批：三处留存"写失败"以前是 `except OSError: pass`——只剩一句猜（磁盘满／权限／
         # 路径被占用）。改成把失败**记成病历**：落进 stderr，并写进那些**写成了的**副本末尾
         # （`# 留存缺口：<处>=<异常类型>`），这样哪怕只有一处落地也看得见哪几处没写成。
@@ -426,7 +434,6 @@ def _crash_dump() -> None:
         # 714 批：崩栈也写运行身份，与日志首行的 `# run pid=` 对上——两次崩溃前后脚发生时，
         # 读的人能一眼看出"这份崩栈是哪一次跑的"，而不是猜。
         import datetime as _dt
-        import os as _os
         _now = _dt.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
         head = f"# crash pid={_os.getpid()} start={_now}\n"
         body = head + f"末小节：{last}\n\n" + traceback.format_exc()
@@ -439,7 +446,14 @@ def _crash_dump() -> None:
         # 落仓库外的临时目录也不进 write_sites 的登记面）。
         import tempfile as _tf
         try:
-            mirror = Path(_tf.gettempdir()) / "bazi_last_crash.txt"
+            # 753 批：镜像名加**本检出的指纹**。原先是全局固定名（同机所有检出共用一个），
+            # 于是同一台机器上任何一份克隆崩一次，都会覆盖别的检出的那份——
+            # 实测后果：干净克隆里跑 pytest 崩在 [35]，主仓库的 `crash_survival_test`
+            # 读到别人的 pid，判「三处不同源」假红。指纹只取 `DISC` 路径的 sha1 前 8 位，
+            # `DISC` 不进镜像名本身，故不会把镜像落回学科目录（715 批的口径不变）。
+            import hashlib as _hl
+            tag = _hl.sha1(str(disc).encode("utf-8")).hexdigest()[:8]
+            mirror = Path(_tf.gettempdir()) / f"bazi_last_crash_{tag}.txt"
             mirror.write_text(body, encoding="utf-8")
         except OSError as _e:
             mirror = None
@@ -454,7 +468,7 @@ def _crash_dump() -> None:
         # 于是下一块的头就变成缺口行——⑥「每块以 `# crash pid=` 开头」会因此判红。这里先把
         # 已发生的缺口（scratch／temp）拼进块内，再写留档。
         try:
-            ledger = DISC / "logs" / "check_crash.log"
+            ledger = disc / "logs" / "check_crash.log"
             ledger.parent.mkdir(parents=True, exist_ok=True)
             inner = ("# 留存缺口：" + "、".join(gaps) + "\n") if gaps else ""
             entry = body.rstrip() + "\n" + inner + "# ---\n"

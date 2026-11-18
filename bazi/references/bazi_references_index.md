@@ -1,7 +1,9 @@
-# references 文档三向对账：实存 ＝ README 索引 ＝ SKILL 索引（670 批）
+# references 三向对账（670 批立；753 批改链式判据）：实存 ＝ README 索引 ＝ 主题索引，SKILL 指向索引
 
-> 真源三方：`bazi/references/*.md`（实存）＋ `bazi/README.md`（贡献者视角索引）＋ `bazi/SKILL.md`（调用者
-> 视角索引，行里带「何时问」列）。机器断言：`bazi/tests/references_index_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）。
+> 真源：`bazi/references/*.md`（实存）＋ `bazi/README.md`（贡献者视角索引）＋
+> `bazi/references/bazi_doc_index.md`（10 簇主题索引）；`bazi/SKILL.md` 只作**入口**指向该索引。
+> 机器断言：`bazi/tests/references_index_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）
+> ＋ `bazi/tests/doc_topic_index_test.py`（索引自身的「每份恰好一次」门）。
 
 ## 一、为什么需要这道门
 
@@ -25,12 +27,16 @@
 
 补完后三向相等：**实存 102 ＝ README 102 ＝ SKILL 102**，无漏登记、无幽灵项。
 
-## 三、判据四条
+## 三、判据四条（753 批起为**链式**）
 
-1. 两张索引的 `references/*.md` 引用集**都必须等于实存集合**（三向相等）；
+1. README 的 `references/*.md` 引用集必须等于实存集合；SKILL 必须点名
+   `references/bazi_doc_index.md`，而该索引（补 `.md` 后的裸件名）必须覆盖实存全部
+   —— 两者并集也须等于实存。**SKILL 不再承担逐份罗列 170 篇的职责**：调用者要的是
+   「问什么读哪份」，不是「哪一批修过什么」；清单的单一真源移到索引，索引自己另有一道
+   「每份恰好出现一次」的门。
 2. 不得有幽灵项（登记了但盘上没有）；
 3. 不得有 `EXEMPT_FROM_INDEX` 之外的漏登记项（该集合当前**为空**，只为将来「确有不该公开索引的文档」留位）；
-4. 计数非零（实存 ≥ 50、两表各 ≥ 50）。
+4. 计数非零（实存 ≥ 50、README ≥ 50），防「扫了 0 份」式假绿。
 
 ## 四、一处披露（跨科，只读、不改）
 
@@ -41,8 +47,10 @@ AGENTS.md §一.2 把案例库写作「`*/data/cases/` 与 案例库索引文档
 
 ## 五、负例自证（`--selftest`，只改内存）
 
-① 从 README 删一条索引行 → 点名 README 漏登记；② 往 SKILL 塞一个不存在的 `references/__no_such__doc.md`
-→ 点名幽灵；③ 从 SKILL 删一条 → 点名 SKILL 漏登记。
+① 从 README 删一条索引行 → 判红（点名「不对应」或「漏登记」）；
+② 往 SKILL 塞一个不存在的 `references/__no_such__doc.md` → 点名幽灵；
+③ 从 **SKILL** 删一条（索引仍在）→ **必须不判红**（链式登记生效的正面证据，改判据时不能只测红）；
+④ 从 SKILL 与索引**都**删同一条 → 判红并点名漏登记。
 
 ## 六、零行为变更
 
