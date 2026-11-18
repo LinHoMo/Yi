@@ -30,7 +30,9 @@ CHART_KEYS = {"birth", "calendar_policy", "discipline", "factors", "ming_shen_go
               "pillars", "question", "shensha", "xunkong"}
 ANALYZE_KEYS = {"birth", "calendar_policy", "chart_summary", "conclusion", "dayun",
                 "dayun_ming_yindong", "discipline", "factors", "female_fu_zi", "liu_yue",
-                "liunian_ming_yindong", "ming_shen_gong", "pillar_relations", "pillars",
+                "liunian_ming_yindong", "pillar_relations", "pillars",
+                # 638 批：`ming_shen_gong` 已不进 analyze 顶层（chart_summary.命宫/身宫 是唯一交付路径），
+                # 27 键；chart 层仍是 9 键、仍产该键
                 "question", "san_hui", "shensha", "strength", "tai_yuan", "ten_god_combos",
                 "tian_ke_di_chong", "tiaohou", "tong_guan", "xiao_yun", "xunkong", "bing_yao",
                 # 362 批：象层（宫位/六亲/脏腑）——optional，素材不齐或装配失败时整块不产
