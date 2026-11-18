@@ -23,6 +23,10 @@
 
 `check_house_conventions` 与 `diff_tiaohou_vs_head` 裸调 `git`。本机 git 未进 PATH 时，前者崩栈（`§三 house 规矩核对未过`），后者让 `[20] CLI 编码` 把 `FileNotFoundError` 当入口异常判红——正是仓里早就记过的「PATH 缺 git 导致假红／假绿」。改走「`which` → Windows 默认安装位置 → 报『本门没有跑过』并返回非 0」，与仓内 5 处测试早就在用的 `GIT_FALLBACK` 同一口径。改的是 `devkit/shared/` 真源，产物由 `sync_devkit.py --write` 重生成。
 
+**四、顺带把六爻账台从「假异常」里捞出来**
+
+`readout_ledger.py` 同样裸调 `git`（三处变成 `取数异常 WinError 2`），另有一项读已删的根 `GOVERNANCE.md`。修后账台 bad=8 → 5，且不再把「没核」写成异常。余 5 项是真实分家，按 §六.2 立案，不在本批动。
+
 ## 2026-11-16 · 第七百五十二批：references 归簇成索引，量出「缩减的天花板」
 
 **题目**：owner 要「整理，缩减」。本批先把"能减多少"量出来，再决定怎么减——结论是**字节减不动，翻页能减**。

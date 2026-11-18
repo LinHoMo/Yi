@@ -31,6 +31,25 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DISC = HERE.parent
 ROOT = DISC.parent
+
+# git 解析：PATH 优先，其次 Windows 默认安装位置。本机 `git` 未进 PATH 时，
+# 裸调会让「tracked×ignore 漂移」「登记×提交在册」三项直接变成 `取数异常 WinError 2`——
+# 账台把「没核」写成异常读数，比不动手更糟。
+GIT_FALLBACK = r"C:\Program Files\Git\cmd\git.exe"
+
+
+def git_bin() -> str | None:
+    import shutil
+    found = shutil.which("git")
+    if found:
+        return found
+    if Path(GIT_FALLBACK).is_file():
+        return GIT_FALLBACK
+    return None
+
+
+GIT = git_bin() or "git"
+
 sys.path.insert(0, str(DISC / "scripts"))
 sys.path.insert(0, str(HERE))
 from kernel_path import ensure_kernel_on_path  # noqa: E402
@@ -424,8 +443,10 @@ def checks():
     # 主读数**至少一处**——文档被改回旧值（176 批 97.3 事故族）时现值消失即红。
     # 不查"旧值不得出现"：更正记录合法引用旧值，absence 判据在该域机械不可分（235 探针实证）。
     def c_headline_present(t):
+        # 归档批：清单里的根 `GOVERNANCE.md` 已随扁平化删除（本仓现只有两科 docs/GOVERNANCE-MAP.json），
+        # 读它必抛 `Errno 2`，本项于是长期报「取数异常」而不是判据。现值文档只留真实存在的三份。
         docs = [(ROOT / x).read_text(encoding="utf-8") for x in
-                ("liuyao/README.md", "bazi/README.md", "CAPABILITY.md", "GOVERNANCE.md")]
+                ("liuyao/README.md", "bazi/README.md", "CAPABILITY.md")]
         # 235 批清单按当时现值；308 批 bazi holdout 97.6→99.5、368 批再→100.0，
         # 97.6 只作历史注记（163 批），不再入「现值在位」清单；387 批换成 93.3；
         # 395 批千里 3 造入 holdout 后 cong 14/15→17/18，按现状改为 94.4。
@@ -439,7 +460,7 @@ def checks():
     # tracked×ignore 漂移（237 批）：任何已跟踪文件不得再命中 ignore 规则（产物规矩的存量面）。
     def c_ignore_drift(t):
         import subprocess as sp
-        r = sp.run(["git", "-C", str(ROOT), "ls-files", "-i", "-c", "--exclude-standard"],
+        r = sp.run([GIT, "-C", str(ROOT), "ls-files", "-i", "-c", "--exclude-standard"],
                    capture_output=True, text=True, encoding="utf-8", errors="replace")
         rows = [x for x in (r.stdout or "").splitlines() if x.strip()]
         return str(len(rows))
@@ -455,7 +476,7 @@ def checks():
         # 二进制按扩展名豁免；文本仍全量解码，JSON 仍全量解析。
         BINARY_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".bmp",
                          ".woff", ".woff2", ".ttf", ".otf", ".tgz", ".zip", ".gz", ".pdf"}
-        files = sp.run(["git", "-C", str(ROOT), "ls-files", "-z"],
+        files = sp.run([GIT, "-C", str(ROOT), "ls-files", "-z"],
                        capture_output=True).stdout.split(b"\0")
         bd = bj = 0
         for f in filter(None, files):
@@ -621,12 +642,12 @@ def checks():
             # 的 `## 日期 第N批` 标题保留进 `CHANGELOG-HISTORY-INDEX.md`；批号一个没少，
             # 只是换了文件。只读主文件会把它们全判成孤儿。
             for fn in ("docs/CHANGELOG.md", "docs/CHANGELOG-HISTORY-INDEX.md"):
-                txt = _sp.run(["git", "-C", str(ROOT), "show", f"HEAD:{d}/{fn}"],
+                txt = _sp.run([GIT, "-C", str(ROOT), "show", f"HEAD:{d}/{fn}"],
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace").stdout
                 heads |= {parse(x) for x in _re.findall(
                     r"^## \d{4}-\d{2}-\d{2} 第([零〇一二两三四五六七八九十百千]+)批", txt, _re.M)}
-        body = _sp.run(["git", "-C", str(ROOT), "log", "--format=%B\x01"],
+        body = _sp.run([GIT, "-C", str(ROOT), "log", "--format=%B\x01"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         men = ({parse(x) for x in _re.findall(r"第([零〇一二两三四五六七八九十百千]+)批", body)}
                | {int(x) for x in _re.findall(r"第(\d{1,4})批", body)})
