@@ -1,0 +1,384 @@
+path,bytes,mtime,first_line
+bazi/scratch/__bak_before_repair.md,54056,2026-11-15,**题目**：647 把差距量清（同类 2／7），但「按书改格名」能补回几例、又要动掉全库多少例，一直没有数。本批做**只读实验**把它算出来——不改引擎、不改
+bazi/scratch/_build752_index.py,7503,2026-11-16,752 批：生成 references 主题索引（169 份逐一归簇，去重自证）。
+bazi/scratch/_changelog622.py,6772,2026-11-15,622 批 CHANGELOG 收口：622 入主文件顶部、607 滚入历史索引。一次性脚本（scratch 语义，不入库）。
+bazi/scratch/_changelog623.py,6548,2026-11-15,623 批 CHANGELOG 收口：623 入主文件顶部、608 滚入历史索引。行尾按现状探测（上次事故的教训）。
+bazi/scratch/_check_run.log,80389,2026-11-18,usage: check.py [-h] [--raise] [--fast]
+bazi/scratch/_chlog_append.py,3406,2026-11-15,CHANGELOG 追加／滚窗工具（649 批重写：滚窗改为「结构决定」而非「按标签决定」）。
+bazi/scratch/_chlog_repair648.py,2725,2026-11-15,648 批附带修：CHANGELOG 主文件滑窗复原。
+bazi/scratch/_chlog_repair648b.py,2768,2026-11-15,修正 _chlog_repair648 的批号解析（643／644 标题里出现第二个「批」字导致误判），
+bazi/scratch/_entry624.md,3730,2026-11-15,
+bazi/scratch/_entry625.md,5322,2026-11-15,
+bazi/scratch/_entry626.md,4160,2026-11-15,
+bazi/scratch/_entry627.md,4272,2026-11-15,
+bazi/scratch/_entry628.md,4359,2026-11-15,
+bazi/scratch/_entry629.md,3957,2026-11-15,
+bazi/scratch/_entry630.md,4625,2026-11-15,
+bazi/scratch/_entry631.md,3593,2026-11-15,
+bazi/scratch/_entry632.md,3033,2026-11-15,
+bazi/scratch/_entry633.md,4299,2026-11-15,
+bazi/scratch/_entry634.md,3988,2026-11-15,
+bazi/scratch/_entry635.md,3597,2026-11-15,
+bazi/scratch/_entry636.md,2965,2026-11-15,
+bazi/scratch/_entry637.md,3949,2026-11-15,
+bazi/scratch/_entry638.md,3436,2026-11-15,
+bazi/scratch/_entry639.md,3552,2026-11-15,
+bazi/scratch/_entry640.md,3316,2026-11-15,
+bazi/scratch/_entry641.md,3544,2026-11-15,
+bazi/scratch/_entry642.md,3519,2026-11-15,**题目**：626 批把「定格只读月令本气、透干对格名零影响」取证到位；本批把书里那两句做成**可查的读数**，
+bazi/scratch/_entry643.md,3506,2026-11-15,**题目**：626 批登记三条路径（透干／会支／兼格），642 做了透干，本批做**会支**，仍走登记型。
+bazi/scratch/_entry644.md,3550,2026-11-15,**题目**：626 三条路径的最后一条（兼格）。前两条（642 透干／643 会支）是**替换**，本条是**并列**。
+bazi/scratch/_entry645.md,3099,2026-11-15,**题目**：642–644 三条书判据都做成了读数，但 `expected.pattern` 在 56 例里命中 0，改了也无法验证。本批不写数据，只查「补期
+bazi/scratch/_entry646.md,3316,2026-11-15,**题目**：645 查明现案例库只有 4 例书明说该造八格名，撑不起验证。本批**另建见证集**（不进案例库、不进评分），先收 5 例书明说格的带盘实例，把「
+bazi/scratch/_entry647.md,2410,2026-11-15,**题目**：646 立的见证集只有 5 例，子平真诠「论用神变化」章还有两条成句未取。本批补齐，只加数据、 **不动评分**。
+bazi/scratch/_entry648.md,4878,2026-11-15,**题目**：647 把差距量清（同类 2／7），但「按书改格名」能补回几例、又要动掉全库多少例，一直没有数。本批做**只读实验**把它算出来——不改引擎、不改
+bazi/scratch/_entry649.md,4060,2026-11-15,**题目**：648 的影子对照把话说死了——会支／透干两种几何判据怎么组合，7 例书证最多 6／7，剩 PBC002 过不去。本批做那一层缺的东西：**财克印
+bazi/scratch/_entry650.md,4038,2026-11-15,**题目**：633 批登记「`expected.dayun` ↔ 评分器 `dayun_direction`／`dayun_start_age` 双端断链」，
+bazi/scratch/_entry651.md,4313,2026-11-15,**题目**：调候用神是从格／化格之外唯一还没系统查过的一维（`tiaohou_of` 查表、119 例带期望）。本批查表本身：120 格到底全不全、空的那几格
+bazi/scratch/_entry652.md,4313,2026-11-15,**题目**：651 查完调候的空格，本批反过来查「分数是怎么算出来的」。`WEIGHTS` 自称「权重合计 100」，容易读成「神煞占总分 8%、行运占 12
+bazi/scratch/_entry653.md,4591,2026-11-15,**起因**：652 查明 holdout 279 例里唯一非满分是 **ZC014 98.08%**（`from_type`：书标假从、引擎判真从），我上一轮
+bazi/scratch/_entry654.md,4167,2026-11-15,**题目**：653 把真假从关掉之后，本批换到「案例库的书证指针」。书证门只回验 `references/*.md` 的「源L + 引文」，而**案例库 64
+bazi/scratch/_entry655.md,4106,2026-11-15,**题目**：654 批核的是「底本名 + 源L」那族 57 例。顺着同一张图往边境走，`location` 里还藏着**第二族指针**：只写「表 L337」这
+bazi/scratch/_entry656.md,3463,2026-11-15,**题目**：654 核「底本名 + 行号」57 例、655 核「表 L」174 例。带定位信息的**第三族**是章节名，其中**规范形态** `第09章 论用
+bazi/scratch/_entry657.md,3556,2026-11-15,**题目**：656 批发现案例里同一行号写在**两处**（`location` 与 `provenance.line`）。顺这一条查下去，抓到 654 批的一
+bazi/scratch/_entry658.md,3275,2026-11-15,**题目**：657 批发现 648 例里 225 例没有 `book` 字段。按「指针已经把书写明白了」筛一遍，其中 **41 例**其实有底本指针却空着书名
+bazi/scratch/_entry659.md,3925,2026-11-15,**题目**：`[8]` 语料接线报 `nayin_quxiang.json` **179/182 条**进 340 盘报告并集。同口径（跳过 `_meta`、
+bazi/scratch/_entry660.md,4043,2026-11-15,**题目**：656 批给 36 例《子平真诠》章节名挂了序位判据，但案例库还有一族**行号指针**从没被门管过：`语料行 982`、`二月丙火（行365）` 
+bazi/scratch/_entry661.md,3260,2026-11-15,**题目**：660 把 648 例的锚分族数清后，「论干（季段）」59 例（全属《穷通宝鉴》，`location` 写作 `论甲（三春）`）**没有任何门**
+bazi/scratch/_entry662.md,3203,2026-11-15,**题目**：660 分族时把 `论乙·正月`、`论戊·三春（季节总论）`、`论甲·冬月`、`论丙·腊月` 这类写法的 52 例归进「其它自由形态」——字面上既
+bazi/scratch/_entry663.md,3101,2026-11-15,**题目**：662 收掉穷通宝鉴 52 例「论X·月／季」后，648 例里真自由形态剩 50 例，其中 **41 例**属《滴天髓阐微》——`ZC001–01
+bazi/scratch/_entry664.md,3036,2026-11-15,**题目**：656–663 八批把 648 例的锚按形态逐族立门，但「怎么分、各多少」只写在每批读数行里，没有机器钉过。文档里的数没人对，一加例／改锚写法就会
+bazi/scratch/_entry665.md,2964,2026-11-15,**题目**：664 的分区台账把「无底本 9 例」拆成「书在库待收 2」与「确实不在库 7」，其中 `BY001`（年时上官星格／临川会元山御史贵命）、`BY
+bazi/scratch/_entry666.md,2689,2026-11-15,**题目**：锚族收口后换一条线。`bridge_test.py` 的 `MAIN_STYLE_TESTS` 是 main 式测试的唯一真源（conftest 
+bazi/scratch/_entry667.md,2875,2026-11-15,**题目**：666 批查「测试文件有没有进收集器」，本批查它的另一半——**门文件有没有被挂上**。一处门只活两种形态：被 `<科>/dev_tools/ch
+bazi/scratch/_entry668.md,3222,2026-11-15,**题目**：`sync_devkit.py --check` 报「12 个共享件与 devkit/shared/ 逐字节一致」。但「门说它绿」与「盘上真的绿」
+bazi/scratch/_entry669.md,3173,2026-11-15,**题目**：CHANGELOG 主文件恒 15 条、旧条滚进历史索引，滚出动作由 `scratch/_chlog_append.py` 做——**它只报自己看
+bazi/scratch/_entry670.md,2813,2026-11-15,**题目**：`bazi/references/*.md` 是学科的知识面，入口侧有两张手写索引表——`README.md`（贡献者视角）与 `SKILL.md
+bazi/scratch/_entry671.md,2622,2026-11-15,**题目**：`bazi/data/rules/` 下七张 json。目录名让人默认「每张都被引擎读」，实际不然：有的被生产路径（`scripts/`／`dev
+bazi/scratch/_entry672.md,2784,2026-11-15,**题目**：`bazi/scripts/` 是扁平模块层（四段＋拆包＋两个辅助）。改名、拆包、薄壳之后，「这个文件还在不在流水线里」只能靠记忆回答。本批按**
+bazi/scratch/_entry673.md,2669,2026-11-15,**题目**：`bazi/dev_tools/` 有 59 个模块。绝大多数是**互不依赖的门**（由 `check.py` 统一调度），少数是数据流水线上的兄
+bazi/scratch/_entry674.md,3048,2026-11-15,**题目**：`bazi/data/` 下十六份数据表（排除 `cases/`／`sources/`／`collation/`／`cache` 四类语料与缓存）
+bazi/scratch/_entry675.md,2562,2026-11-15,**题目**：`bazi/references/` 有 107 份文档。读者打开一份时，前十二行决定他能不能判断「这跟我手上的问题有关吗」。本仓形成过两种体例，
+bazi/scratch/_entry676.md,2956,2026-11-15,**题目**：`README.md`（贡献者第一入口）与 `SKILL.md`（调用者第一入口）都写着读数与可跑命令。这些数只能从 `dev_tools/che
+bazi/scratch/_entry677.md,2190,2026-11-15,**题目**：676 批实见一件事却没改：`check.py` 的 `DIM_HITS` 有 **7 个维度**（holdout 里还有 `shensha` 5
+bazi/scratch/_entry678.md,2054,2026-11-15,**题目**：README 的评分表每格写「满分例数／适用例数」，holdout 行还跟着该维百分比（`cong_ge` 17/18 94.4%）。这些数都是手
+bazi/scratch/_entry679.md,2573,2026-11-15,**题目**：678 只核了 README 一表之内的算术。本批管两件事：**① 同一读数在 README 与 SKILL 之间是否同值**；**② 入口文档有
+bazi/scratch/_entry680.md,2132,2026-11-15,**题目**：SKILL 的「## 能力」表列着 5 个入口（`scripts/chart.py`／`analyze.py`／`narrate.py`／`ren
+bazi/scratch/_entry681.md,1971,2026-11-15,**题目**：680 起本门开始真起子进程（`--help`）。步长再往前一格：README 声称的两条评测命令（`eval/evaluate.py --spl
+bazi/scratch/_entry682.md,1917,2026-11-15,**题目**：`evaluate.py --help` 显示它还收 `all` 与 `external_holdout` 两个集合，而 README 只写 tu
+bazi/scratch/_entry683.md,2738,2026-11-15,"**题目**：`bazi/data/cache/` 是 337 批定的生成物收容所（`**/data/cache/` 整目录 gitignore，""清掉即现场重"
+bazi/scratch/_entry684.md,3484,2026-11-15,**题目**：`AGENTS.md` §二「零耦合」第 2 条原文——「某一科的脚本**不得往另一科的目录里写任何文件**（含 `scratch/`）；跨科**
+bazi/scratch/_entry685.md,3620,2026-11-15,"**题目**：683／684 两批把 `data/cache` 与跨科读写钉成断言，本批补同一个""生成物目录""的邻居 `scratch/`。区别在于：`scra"
+bazi/scratch/_entry686.md,2807,2026-11-15,**题目**：AGENTS §三 表最后一行——产物（`outputs/`、`*.html`、`*.jsonl`）全部 gitignore，**需要留存样例的进
+bazi/scratch/_entry687.md,2877,2026-11-15,"**题目**：686 批钉住 `docs/`""必须入库""，但**归属**没钉——`docs/` 与 `references/` 都能放 Markdown，谁该放"
+bazi/scratch/_entry688.md,3509,2026-11-15,**题目**：683–687 五批钉住三类落点（`data/cache/` 可重生、`scratch/` 工作目录、`docs/` 留存样例），还剩**运行期输
+bazi/scratch/_entry689.md,3155,2026-11-15,**题目**：683–688 六批把五类落点**按目录**钉成了门，但**按写方**的索引一直空着：到底哪些模块会写盘、写到哪个桶，此前没人列过。本批补这张表—
+bazi/scratch/_entry690.md,3244,2026-11-15,**题目**：689 批的总表把 26 个写方的桶都归到粗粒度的 `data`，看不出**哪份子目录是真源、哪份是产物**。本批细看 `data/rules/`
+bazi/scratch/_entry691.md,3200,2026-11-15,"**题目**：683 批在 `data/cache` 抓""读方没守卫""、690 批在 `data/rules` 抓""测试夹具没入库""。本批把同一问题在 `dat"
+bazi/scratch/_entry692.md,2843,2026-11-15,**题目**：691 批量到 `bazi/tests` 盘上 110 份／`HEAD` 4 份。本批顺着 `bridge_test.py` 的机制把这个缺口算成
+bazi/scratch/_entry693.md,2541,2026-11-15,"**题目**：692 批算了""`pytest` 在克隆态会红 106 条""。但 CI 的顺序是 六爻门 → 八字门 → 候选池复验 → **八字书源对齐门** "
+bazi/scratch/_entry694.md,2543,2026-11-15,"**题目**：691–693 批反复量到""`bazi` 侧一百多份产物没进版本库""。本批做完整取证：从 `HEAD` 真 `git clone` 到临时目录，在"
+bazi/scratch/_entry695.md,2704,2026-11-15,"**题目**：死链门只判路径可达，管不到""这条命令本身跑不跑得起来""。三类错能一路绿：① 旗标不存在（脚本没注册，抄命令的人第一次跑就撞）；② 命令指向没人执行"
+bazi/scratch/_entry696.md,2549,2026-11-15,"**题目**：359 批把八字评测实现搬进 `bazi/eval/`、原位置留了兼容 shim；521 批把那份 shim **删了**。本批核对""删了以后文档"
+bazi/scratch/_entry697.md,3090,2026-11-15,"**题目**：`docs/GOVERNANCE-MAP.json` 是 `docs/` 里唯一的机器件（59 行，记每个 dev_tools 的档位与""是否被 "
+bazi/scratch/_entry698.md,2179,2026-11-15,"**题目**：684 批的跨科写门是 `ENFORCE = ""bazi""`，只判""八字写六爻""；697 批抓到反向第一处真写。本批把反向面补成**登记表**。"
+bazi/scratch/_entry699.md,2759,2026-11-15,"**题目**：698 批把跨科面的 13 份候选裁定完，""执行""这一类（`check_raise_regression --with-bazi` 与 `swee"
+bazi/scratch/_entry700.md,2777,2026-11-15,**题目**：AGENTS §四.8 要求新门必须做负例自证，本仓二十多批一直照做——但**从没有人把所有门的自证跑过一遍**。每份只在被修的那一轮跑过，之后判
+bazi/scratch/_entry701.md,1970,2026-11-15,**题目**：700 批把八字侧 36 份 `--selftest` 全跑了一遍。本批把同一把尺子量到六爻侧。
+bazi/scratch/_entry702.md,2893,2026-11-15,**题目**：701 批说六爻的自证在 `dev_tools` 的 69 份门里。本批把那 69 份真跑一遍（只读实测＋前后快照）。
+bazi/scratch/_entry703.md,2339,2026-11-15,**题目**：702 批发现 4 份脚本自己不注册 `--selftest`（只转给别的脚本）。反过来问：**有没有人给它们传这个旗标？** 传了 `argpa
+bazi/scratch/_entry704.md,2803,2026-11-15,"**题目**：703 的门判""谁给不注册 `--selftest` 的脚本传旗标""，读数是 **18 处调用、0 处违规**。本批问的是**门自己可信不可信**"
+bazi/scratch/_entry705.md,2132,2026-11-15,"**题目**：703／704 查""旗标有没有注册""，本批查同一族的另一半——**命令的基准目录有没有锚定**。`run([""dev_tools/x.py"", …"
+bazi/scratch/_entry706.md,2150,2026-11-15,**题目**：705 证明相对路径的锚定全在两个 `run()` 包装器里。包装器里除 `cwd` 还钉了 `timeout=60`。本批拷问这个超时。
+bazi/scratch/_entry707.md,1786,2026-11-16,**题目**：706 批登记的缺陷（`gate_kit.run_step` 不捕 `TimeoutExpired`，超时即整门崩）没法就地修——它是生成产物。但
+bazi/scratch/_entry708.md,1516,2026-11-16,"**题目**：707 把崩栈落到 `scratch/`，但它是""崩了才写""。于是有一个必然发生的假事实：**这次跑通、上次崩过**——旧文件一直躺着，谁打开目录"
+bazi/scratch/_entry709.md,1219,2026-11-16,"**题目**：707／708 让崩溃有了留底、也有了复位。还剩最后一环——崩栈只写 traceback，**不写""崩在第几小节""**，读的人得自己把 `_che"
+bazi/scratch/_entry710.md,2056,2026-11-16,**题目**：707–709 把运行日志与崩栈都落进 `scratch/`。而 `scratch/` 的规矩是**工作目录**——gitignore、可随手清。
+bazi/scratch/_entry711.md,2038,2026-11-16,"**题目**：710 问过""`scratch/` 能不能随手清""，本批问另一半——**负例夹具落在哪儿？** §四.8 的口径是""只走临时目录""。实测（711）"
+bazi/scratch/_entry712.md,2165,2026-11-16,**题目**：711 批证明并发会互踩。三份 20MB 级评测缓存（`data/cache/eval_*.json`）被写坏会怎样——会不会**悄悄改分**？
+bazi/scratch/_entry713.md,1615,2026-11-16,"**题目**：707 装了 `_Tee`（输出落 `scratch/_check_run.log`），708 让崩栈不跨次，709 让崩栈标题写""末小节""。还剩"
+bazi/scratch/_entry714.md,1981,2026-11-16,**题目**：713 给**日志**装了身份行（`# run pid=…`），但**崩栈**（`scratch/_check_crash.txt`）还只有「末小
+bazi/scratch/_entry715.md,1941,2026-11-16,"**题目**：710 批的结论是""`scratch/` 能随手清""。713／714 把运行身份写进 `scratch/` 两份文件——于是新问题：**清掉 `s"
+bazi/scratch/_entry716.md,2135,2026-11-16,"**题目**：715 把崩栈复制到系统临时目录，但临时目录也会被系统清理、换机就没了。仓库里真正的""允许留产物又不脏树""的落点只有一个：`logs/`（`.gi"
+bazi/scratch/_entry717.md,1860,2026-11-16,"**题目**：716 之后崩栈有三处留存（`scratch/`、系统临时目录、`logs/`）。三处**各有各的写失败面**，如果没人对号，""某处没写成""就被读"
+bazi/scratch/_entry718.md,1568,2026-11-16,"**题目**：717 的判据能发现""三处对不上""，但**原因只有一句猜**（磁盘满／权限／路径被占用）——因为 `_crash_dump` 里三处写点原本都是 "
+bazi/scratch/_entry719.md,1771,2026-11-16,**题目**：718 把缺口行**追加在 `# ---` 之后**，于是下一块的头变成缺口行——⑥「每块以 `# crash pid=` 开头」会因此判红。71
+bazi/scratch/_entry720.md,2478,2026-11-16,**题目**：死链门把运行期目录（`outputs/`／`scratch/`／`logs/`／`assets/`）的引用**整类豁免**——刻意如此（那些东西跑
+bazi/scratch/_entry721.md,3036,2026-11-16,**题目**：710 批说过「`scratch/` 能随手清，删了现场重生」。本批把这句话**真跑一遍**：删掉整个 `bazi/scratch/` 与 `ba
+bazi/scratch/_entry722.md,1958,2026-11-16,**题目**：720／721 两批都在**正则**上摔过，本批换成 AST 并钉住三条不变量。
+bazi/scratch/_entry723.md,2017,2026-11-16,"**题目**：722 钉住了""代码拼出哪些运行期路径""；本批问下一步——**拼出来的那些，谁在读？** 只写不读的文件不会喊：每次跑都写一遍、没人消费，写坏了也"
+bazi/scratch/_entry724.md,1920,2026-11-16,"**题目**：722 钉住""拼出哪些路径""、723 钉住""谁在读""，本批补最后一段——**它们必须真的被 git 忽略**。"
+bazi/scratch/_entry725.md,1947,2026-11-16,**题目**：699 批抓到 `bazi/data/cases/bazi_cases.json` 是生成物却躺在受 git 管的真源目录，当时把写点收进 `wr
+bazi/scratch/_entry726.md,1857,2026-11-16,**题目**：`bazi/core/yishu_core/`（15 份）与 `bazi/dev_tools/` 里的共享门（12 份）都是生成物，由 `kern
+bazi/scratch/_entry727.md,2243,2026-11-16,**题目**：707–719 把三处留存（`scratch/`、系统临时目录、`logs/`）与缺口病历建起来了。727 复查 `_crash_dump()` 
+bazi/scratch/_entry728.md,2379,2026-11-16,"**题目**：707 批把 `try/except BaseException → _crash_dump()` 挂在 `if __name__ == ""__m"
+bazi/scratch/_entry729.md,1816,2026-11-16,**题目**：728 批只在**八字侧**给导入期崩点加了处方。六爻侧 `liuyao/dev_tools/check.py` 到底什么状况，此前**没有测量过
+bazi/scratch/_entry730.md,2362,2026-11-16,**题目**：`bridge_test.py` 名单（144 条）是“`HEAD` 上 `pytest -q` 会红多少条”的账本，对账靠 `bridge_tr
+bazi/scratch/_entry731.md,1792,2026-11-16,**题目**：AGENTS §六.3——文档说的和代码做的不一致，本身就是缺陷。`check.py` 的 `BASELINE` 两个键旁边各写着 `n=<例数>
+bazi/scratch/_entry732.md,1904,2026-11-16,**题目**：`check.py` 的 docstring 承诺三件事——`--fast` 跳过 [7]、输出显式写「未生效」、合入前必须重跑整门。真正危险的不
+bazi/scratch/_entry733.md,2172,2026-11-16,**题目**：`[7]` 判维度写的是 `for dim in sorted(set(want) | seen)`——`want`＝`DIM_HITS[spli
+bazi/scratch/_entry734.md,2069,2026-11-16,**题目**：`check.py` 有七组下限——`BASELINE`（均分）、`BASELINE_N`（分母）、`DIM_HITS`（维度命中数）、`FULL
+bazi/scratch/_entry735.md,1971,2026-11-16,**题目**：734 把**字面量**锁进了快照，但 `dev_tools/check_baseline.json`（gitignore，`--raise` 的
+bazi/scratch/_entry736.md,2487,2026-11-16,**题目**：734／735 把“下限”从字面量、快照、覆盖文件三个方向锁住了，但**分母**这条侧门没核。`[7]` 的 `n` 来自 `gate_kit.e
+bazi/scratch/_entry737.md,2336,2026-11-16,**题目**：`[7]` 判维度只用**绝对命中数**（`full >= need`），`applicable` 只被打印、从不比较。于是两个方向都能悄悄过关：
+bazi/scratch/_entry738.md,2084,2026-11-16,**题目**：734–737 把下限、覆盖文件、集级分母、维级分母四条锁住，但**结算这一步**没核过。四件事：① `八字科质量门通过` 是整门的结论句，必须只
+bazi/scratch/_entry739.md,2542,2026-11-16,**题目**：736 首跑、738 首跑，整门都在 `check_cli_encoding` 的 `--help` 探针上报 `tests/flag_regis
+bazi/scratch/_entry740.md,2776,2026-11-16,"**题目**：739 修完一处；""`rglob`/`glob` 惰性遍历后裸 `read_text`""这个写法散在全仓，没人知道还有几处。不数清就补单点，等于按"
+bazi/scratch/_entry741.md,4360,2026-11-16,**题目**：740 批靠一次偶然发现「`runtime_dirs_test` 红了 13 批没人管」——因为它挂在 bridge 名单（靠 `pytest` 
+bazi/scratch/_entry742.md,3418,2026-11-16,**题目**：741 批逐件跑出三条红，红点全指向 `bazi/scripts/bazi_factors/strength.py`，文案都写「引擎已做改取／口径
+bazi/scratch/_entry743.md,3376,2026-11-16,**题目**：742 收窄了判据，但两件**真待裁**还挂着——616／626 批的「会支与透干同时发生谁先」、644 批的「正格与兼格是否合并格名」。两问都只
+bazi/scratch/_entry744.md,2416,2026-11-16,**题目**：743 裁定「书要正格一名＋兼格一名分列」。裁定之后该问的是「引擎算的兼格对不对」。本批**只读盘点**，不改判词、不改格名。
+bazi/scratch/_entry745.md,2461,2026-11-16,**题目**：744 查明格名没有案例期望，兼格不可评测。但格名体系里**有一面是有书证的**——成败（`pattern_cheng_bai`，36 例书里明写
+bazi/scratch/_entry746.md,2432,2026-11-16,**题目**：745 证明了成败 36 例**结论**全对且非退化。但结论对不等于**理由**对——`pattern_cheng_bai_basis` 是引擎给
+bazi/scratch/_entry747.md,2819,2026-11-16,**题目**：746 数出「理由同源 5/36」。但「指得回原文」不等于「引的是**本例那一句**」——书里大量句子是**通则**（何谓救应／何谓败），命盘句另
+bazi/scratch/_entry748.md,3219,2026-11-16,**题目**：744 起挂着「格名不可评测」（案例库格名期望 0 例）。747 把成败那一面挖到底后，轮到 `pattern` 这一面：**引擎给的格名，书里认
+bazi/scratch/_entry749.md,3023,2026-11-16,**题目**：744 数出「50 例／24 组合／格名期望 0」，结论是兼格不可评测。但它没答更前一层：**兼格的第二格从哪来**？书里明文配对（743 裁定的
+bazi/scratch/_entry750.md,3327,2026-11-16,**题目**：`DIM_APPLICABLE` 记 holdout `cong_ge` 可评 18／命中 17（94.4%）——**那 1 例是谁、缺什么，从没
+bazi/scratch/_entry751.md,3710,2026-11-16,**题目**：owner 要求「八字收口，文档整理，确保每一个都记录正确」。本批不是写新结论，是**把已有 169 份文档逐条对回现场**，改错记、废掉会漂的指
+bazi/scratch/_entry752.md,2984,2026-11-16,"**题目**：owner 要「整理，缩减」。本批先把""能减多少""量出来，再决定怎么减——结论是**字节减不动，翻页能减**。"
+bazi/scratch/_fix696.py,928,2026-11-15,import io
+bazi/scratch/_fix696b.py,2707,2026-11-15,import io
+bazi/scratch/_fix696c.py,921,2026-11-15,import io
+bazi/scratch/_fix697.py,669,2026-11-15,import io
+bazi/scratch/_fix697b.py,1960,2026-11-15,import io
+bazi/scratch/_fix698.py,816,2026-11-15,import io
+bazi/scratch/_fix698b.py,462,2026-11-15,import io
+bazi/scratch/_fix699.py,3151,2026-11-15,699 批：把 regression.py 的两处写点改成幂等（内容相同则不写），并抽出统一 payload。
+bazi/scratch/_fix699b.py,1695,2026-11-15,699 批第二步：`--json` 与 run() 两条写点的 _meta 文案统一（消除翻转重写）。
+bazi/scratch/_fix699c.py,609,2026-11-15,import io
+bazi/scratch/_fix699d.py,981,2026-11-15,import io
+bazi/scratch/_fix700.py,1992,2026-11-15,700 批：修三个门自咬（cross_disc / data_docs 文档靶子 / write_sites 桶集合）。
+bazi/scratch/_fix700b.py,4365,2026-11-15,"700 批：write_sites 的桶集合是""文件内出现过这个字面量""，不是""写到那儿""。"
+bazi/scratch/_fix700c.py,2540,2026-11-15,"700 批修正：把""幽灵豁免""做成真判据（豁免条目必须对应盘上真出现的桶），负例④才指向它。"
+bazi/scratch/_fix700d.py,1629,2026-11-15,700 批收口：三处连带登记/口径。
+bazi/scratch/_fix700e.py,1368,2026-11-15,700 批收口：三处连带登记/口径。
+bazi/scratch/_fix700f.py,702,2026-11-15,import io
+bazi/scratch/_fix700g.py,526,2026-11-15,import io
+bazi/scratch/_fix701.py,900,2026-11-15,701：本门自带 --selftest，八字 tests 的精确值 36→37；同时上调 700 批的门（36→37）与棘轮。
+bazi/scratch/_fix702.py,4577,2026-11-15,"702 批：把""带 --selftest""的口径从**字面量**改成**真注册**。"
+bazi/scratch/_fix702b.py,1278,2026-11-15,702 批：给「只调用不收旗标」的登记补一条负例（负例⑤）。
+bazi/scratch/_fix702c.py,1571,2026-11-15,"702 收口：棘轮 +1（27→38）与负例④靶子换成""不注册""的那份。"
+bazi/scratch/_fix703.py,3604,2026-11-15,"703 修正：调用识别从""整段源码含字面量""改成""同一参数容器里既有一 .py 又有 --selftest""。"
+bazi/scratch/_fix703b.py,2667,2026-11-15,"703 修正二：路径解析优先用""仓库相对路径""，避免同名脚本（两科各有 check.py）解析失败；"
+bazi/scratch/_fix704.py,4011,2026-11-15,"704：把 703 的门从""看得见 18 处""改成""看得见 61 处""，并把盲点写进文档。"
+bazi/scratch/_fix707.py,2433,2026-11-16,"707：给 check.py 加""崩溃前结论留底""——stdout 同时落 scratch/_check_run.log，崩了再落 _check_crash.t"
+bazi/scratch/_fix707b.py,3942,2026-11-16,707：给 timeout_margin_test 补两条判据——崩溃前结论留底是否还在。
+bazi/scratch/_fix708.py,1127,2026-11-16,708：一键复位——上一次的崩栈不许留到这一次。
+bazi/scratch/_fix708b.py,2955,2026-11-16,708：给 timeout_margin_test 补判据⑦——陈旧崩栈必须每次开跑就复位。
+bazi/scratch/_fix709.py,1833,2026-11-16,709：崩栈文件头补一句「末小节」——崩了就知道断在哪一节，不用自己对着日志数。
+bazi/scratch/_fix709b.py,2846,2026-11-16,709：给 timeout_margin_test 补判据⑧——崩栈文件头必须有「末小节」。
+bazi/scratch/_p626.py,931,2026-11-15,import sys
+bazi/scratch/_p627.py,703,2026-11-15,import json
+bazi/scratch/_p628.py,409,2026-11-15,import sys
+bazi/scratch/_p629.py,553,2026-11-15,import io
+bazi/scratch/_p630.py,613,2026-11-15,import sys
+bazi/scratch/_p631.py,1305,2026-11-15,import io
+bazi/scratch/_p632.py,1301,2026-11-15,import io
+bazi/scratch/_p633.py,716,2026-11-15,import io
+bazi/scratch/_p634.py,1554,2026-11-15,import sys
+bazi/scratch/_p635.py,1128,2026-11-15,import io
+bazi/scratch/_p636.py,902,2026-11-15,import io
+bazi/scratch/_p636b.py,1200,2026-11-15,import io
+bazi/scratch/_p637.py,1172,2026-11-15,import json
+bazi/scratch/_p640.py,998,2026-11-15,640 批：改动前后 narrate 正文指纹（证明删章节副本零行为变更）。
+bazi/scratch/_p640b.py,354,2026-11-15,import io
+bazi/scratch/_p642.py,1326,2026-11-15,642 批探针：月令透干核查在实证盘与书三例上的读数。
+bazi/scratch/_p642b.py,2104,2026-11-15,642 批：全库量化——月令透干核查 vs 现行格。只读，不落盘。
+bazi/scratch/_p642c.py,838,2026-11-15,642 批：核对两条书句在 dz 底本里的逐字与行号。
+bazi/scratch/_p643.py,1156,2026-11-15,643 批探针：会支改格核查读数。
+bazi/scratch/_p643b.py,1798,2026-11-15,643 批：全库量化——会支改格 vs 现行格；并给两个非书例的构造盘。
+bazi/scratch/_p644.py,1682,2026-11-15,644 批探针：兼格核查读数 + 全库量化。
+bazi/scratch/_p645.py,1218,2026-11-15,645 批探针：56 例原文里的「格」提及逐条列出（只为分类，不写数据）。
+bazi/scratch/_p645b.py,2293,2026-11-15,645 批探针 v2：只按格名表匹配，分三类（点名格／只论成败／不谈格），并比引擎。
+bazi/scratch/_p646.py,1414,2026-11-15,646 批探针：见证集 5 例的书说格 vs 引擎格。
+bazi/scratch/_p648.py,3775,2026-11-15,648 批只读探针：三种格名取法的影子读数（不写盘、不改引擎）。
+bazi/scratch/_p648_reg.py,1707,2026-11-15,648 批：把影子对照行插到 README／SKILL 的 pattern_book_cases 行之前（保留原行尾）。
+bazi/scratch/_p649_reg.py,1715,2026-11-15,649 批：README／SKILL 各插一行（插在 pattern_policy_shadow 行之前，保留原行)。
+bazi/scratch/_p650.py,1466,2026-11-15,650 批只读探针：`dayun` 双端断链的两端各自是什么。
+bazi/scratch/_p650_reg.py,1764,2026-11-15,650 批：README／SKILL 各插一行（插在 yin_cai_tuiwei 行之前）。
+bazi/scratch/_p652_bad.py,1696,2026-11-15,652 探针③：holdout 的非满分例是谁（min 98.1），以及每例的 applicable 分母。
+bazi/scratch/_p652_dim2.py,546,2026-11-15,652 探针②：每维在每 split 的适用例数（applicable），以及「n=61/279」到底代表什么。
+bazi/scratch/_p652_global.py,1928,2026-11-15,652 探针：WEIGHTS 到底是「全局权重」还是「例内权重」。
+bazi/scratch/_p652_json.py,1230,2026-11-15,652 探针：bazi/data 下哪些 JSON 的表体实质是「干支表」（与内核同型），逐份列出。
+bazi/scratch/_p652_scan.py,413,2026-11-15,扫 bazi/scripts 与 bazi/data 里的大写表名，列出与内核表同名/近名的位置。
+bazi/scratch/_p652_static.py,1246,2026-11-15,652 探针④：静态（只读案例期望）复算每个 split 的每维承载例数，与缓存读数对拍。
+bazi/scratch/_p652_weights.py,1193,2026-11-15,652 探针：8 维权重 × 承载面（各维有多少例带期望 → 该维的实际分母）。
+bazi/scratch/_p653.py,1878,2026-11-15,653 探针：真假从的可分性——ZC014 判错能不能用「通用规则」修（不写特例）。
+bazi/scratch/_p653b.py,3158,2026-11-15,653 探针②：四条候选「通用判据」在 15 例真假从上的读数（影子评估，不改引擎）。
+bazi/scratch/_p654.py,2157,2026-11-15,654 探针：案例库每例 source_quote + location 里的「源L<n>」是否真指向那一行。
+bazi/scratch/_p654b.py,1584,2026-11-15,654 探针②：对不上邻域的案例，实际行号在哪、偏移多少。
+bazi/scratch/_p654c.py,1261,2026-11-15,654 探针③：19 例的行号能否唯一定位（引文在底本里唯一出现？）。
+bazi/scratch/_p654fix.py,2308,2026-11-15,654 修复器（文本级）：只替换 location 字符串里的「源L<n>」，不动文件其它任何字节。
+bazi/scratch/_p655.py,1382,2026-11-15,655 探针：无行号锚的 595 例，location 里写的是什么形态？章节名在底本里找得到吗？
+bazi/scratch/_p655b.py,1449,2026-11-15,655 探针②：location 里所有「指针」形态清点（源L / 表 L / 裸 L / 章节名 / 空）。
+bazi/scratch/_p655c.py,3497,2026-11-15,655 探针③：表L / 无底本名的源L 这些「半指针」能否落到真实行，且行内容与案例自洽？
+bazi/scratch/_p655d.py,1635,2026-11-15,655 探针④：表L 行号到底指哪个文件？dz 越界的那 73 例，在 wikitext 里成立吗？
+bazi/scratch/_p655e.py,1745,2026-11-15,655 探针⑤：表L 是否= wikitext 的 wikitable 起点行，且该表内含有该例四柱。
+bazi/scratch/_p655f.py,1846,2026-11-15,655 探针⑥：174 例「表 L」在 wikitext 表块内能否复原出该例四柱（时日月年列序）。
+bazi/scratch/_p655fix.py,1949,2026-11-15,655 修复器（文本级）：给 4 例无底本名的行号指针补上底本名（QL001–QL004）。
+bazi/scratch/_p656.py,2361,2026-11-15,656 探针：233 例「只有章节名」的 location，章节名在对应底本里找得到吗？
+bazi/scratch/_p656b.py,2286,2026-11-15,656 探针②：ZP 案例的「第NN章 论X」与底本「NN．论X」的章号是否一致（含中文数字换算）。
+bazi/scratch/_p656c.py,1758,2026-11-15,656 探针③：按「标题出现序位」而非底本自带编号，核 ZP 的「第NN章 论X」。
+bazi/scratch/_p656d.py,2402,2026-11-15,656 探针③b：序位法 vs 底本自带编号。
+bazi/scratch/_p657.py,2008,2026-11-15,657 探针：案例 book 字段 vs location 所指底本的书名，是否同源？
+bazi/scratch/_p657b.py,1705,2026-11-15,657 探针②：225 例缺 book 里，有多少能由指针唯一补出书名？补了会不会动 [41] 的判读？
+bazi/scratch/_p657c.py,2036,2026-11-15,657 探针③：这 41 例补上书名前，先验它们的引文在对应底本里是不是原样成句（补后会被 [41] 逐条回验）。
+bazi/scratch/_p657d.py,1902,2026-11-15,657 探针：案例里的第二处行号 `provenance.line` —— 654 批只修了 location，这处是否还停在旧号？
+bazi/scratch/_p657e.py,2236,2026-11-15,657 探针②：location 与 provenance.line 各自指向什么行？——「四柱行」还是「引文行」？
+bazi/scratch/_p657fix.py,1985,2026-11-15,657 修复器（文本级）：把 654 改过的 19 例 location 行号恢复为 provenance.line（案例块起点，即四柱行）。
+bazi/scratch/_p658b.py,1654,2026-11-15,658 探针②：把 book 写成**登记键**（简体书名）后，这 41 例的引文能否在登记底本里命中？
+bazi/scratch/_p658c.py,1322,2026-11-15,658 探针③：登记键下按书分组统计命中（不限 location 是否带行号）。
+bazi/scratch/_p658d.py,828,2026-11-15,658 探针④：直接问门的路由函数——CE001 现在被判到哪、为什么。
+bazi/scratch/_p658fix.py,2388,2026-11-15,658 修复器（文本级）：给「有底本指针、但 book 为空」的 41 例补上 `book` 字段。
+bazi/scratch/_p658fix2.py,734,2026-11-15,658 修复器②：把刚补的 19 例 book 由繁体「滴天髓闡微」改为登记键简体「滴天髓阐微」。
+bazi/scratch/_p659.py,1460,2026-11-15,659 探针：nayin_quxiang.json 182 条里，哪 3 条没被多盘报告的并集接住？
+bazi/scratch/_p659b.py,1202,2026-11-15,659 探针②：nayin_quxiang.json 里哪 3 条叶子串没进多盘报告并集？
+bazi/scratch/_p659c.py,968,2026-11-15,659 探针③：按 [8] 的同口径（跳过 _meta、MIN_LEAF_LEN=4）找 nayin_quxiang 未接线的叶子串。
+bazi/scratch/_p659d.py,1711,2026-11-15,659 探针④：按《性质名口径》逐格复算，看主条与别称是否都合规。
+bazi/scratch/_p660.py,1650,2026-11-15,660 探针①：案例库的 location 分族清点，并列出「自由形态」197 例的原文形态。
+bazi/scratch/_p660b.py,1897,2026-11-15,660 探针②：223 例「自由形态」按形态归类，并试算「论X（三春）」这一类能不能机械核。
+bazi/scratch/_p660c.py,1233,2026-11-15,660 探针③：带「语料行 N」／「（行 N）」locator 的案例，locator 能否解析到该书的行、引文是否落在此处。
+bazi/scratch/_p660d.py,1836,2026-11-15,660 探针④：36 例带行 locator 的案例，locator 落到哪份底本？行号越界吗？引文在不在那儿？
+bazi/scratch/_p660e.py,2260,2026-11-15,660 探针⑤：36 例行 locator 对到 wikitext：行在册？引文落在该行附近多少行内？
+bazi/scratch/_p660f.py,1279,2026-11-15,660 探针⑥：d=None 的 12 例到底缺什么——无引文？跨行？还是行号指向标题？
+bazi/scratch/_p660g.py,2134,2026-11-15,660 探针⑦：改进归一（去 wiki 标记），逐例量引文距 locator 行几行，定判据窗口。
+bazi/scratch/_p660h.py,806,2026-11-15,660 探针⑧：DT 的 d=18 是不是稳定结构；QTBJ011 的 4 行差、QTBJ015 的 None 是什么。
+bazi/scratch/_p660i.py,2878,2026-11-15,660 探针⑨：定判据——wikitext 行范围、locator 非空行、引文在 0..20 行内；并核「dz 装不下」的具体例。
+bazi/scratch/_p660j.py,1783,2026-11-15,660 探针⑩：文档要用的分族实数。
+bazi/scratch/_p661.py,1742,2026-11-15,661 探针①：「论X（三Y）」59 例的锚 vs 四柱——日干对不对？月支落在该季对不对？
+bazi/scratch/_p661b.py,1816,2026-11-15,661 探针②：用内核干支历反算 MT 系列的四柱，再核「论X（三Y）」锚的干与季。
+bazi/scratch/_p661c.py,2494,2026-11-15,661 探针③：59 例「论X（三Y）」——按《穷通宝鉴》wikitext 的章节结构定位引文，得出「应有」的干与季。
+bazi/scratch/_p661d.py,2727,2026-11-15,"661 探针④：三向一致核验——锚（干,季）↔ 书中节 ↔ 案例四柱（日干、月支所在季）。"
+bazi/scratch/_p661fix.py,1224,2026-11-15,661 修错：8 例「论X（三冬）」的季段错标 → 改为引文实际所在节。
+bazi/scratch/_p662.py,1964,2026-11-15,662 探针①：102 例自由形态锚的形态清点（按书、按标签结构）。
+bazi/scratch/_p662b.py,3545,2026-11-15,662 探针②：A 类「论干·月」42 例——锚的干/月 vs 案例日干/月支；引文是否落在该干章节的该月段。
+bazi/scratch/_p662c.py,3566,2026-11-15,662 探针③：A2 类「论干·三季（季节总论）」6 例 + B 类「下篇·篇名」滴天髓 41 例。
+bazi/scratch/_p662d.py,2420,2026-11-15,662 探针④：冬月/腊月 11 例的月支映射；以及「月段落」标记（'''正月'''乙木）能否用作更细的锚。
+bazi/scratch/_p662e.py,671,2026-11-15,662 探针⑤：穷通宝鉴里「月段起点」有没有稳定写法？能不能做月级锚？
+bazi/scratch/_p662f.py,2699,2026-11-15,662 探针⑥：月级锚可行性——「'''N月X木'''」月段区间内是否含该例引文。
+bazi/scratch/_p662g.py,1080,2026-11-15,662 探针⑦：MT499（丁·六月）与 MT509（戊·七月）为什么没有月段标记。
+bazi/scratch/_p662h.py,4452,2026-11-15,662 探针⑧：定案——52 例「论干·X」的最终三判 + 月段加强检查（44 可查、2 登记）。
+bazi/scratch/_p662i.py,937,2026-11-15,662 探针⑨：MT499 的「六月丁火」段落在书里到底怎么写（为什么没有粗体月段）。
+bazi/scratch/_p662j.py,2327,2026-11-15,662 探针⑩：把「'''六月之丁'''」这类变体纳入月段标记后，覆盖率与命中率。
+bazi/scratch/_p663a.py,626,2026-11-15,663 探针①：滴天髓 wikitext 的标题结构（通神论/六亲论/下篇 各篇标题与序号）。
+bazi/scratch/_p663b.py,3492,2026-11-15,663 探针②：滴天髓 41 例（下篇·从象/假从 15 ＋ 通神论·NN、名 26）能否三判全过。
+bazi/scratch/_p664a.py,2321,2026-11-15,664 探针①：648 例按锚族分区实算（含空锚 184 例的来源分布、9 例「底本不在库」的具体 id）。
+bazi/scratch/_p665a.py,1093,2026-11-15,665 探针①：神峰通考里 BY001/BY002 的段落与命例行，能不能做结构锚。
+bazi/scratch/_p665b.py,1889,2026-11-15,665 探针②：BY001/BY002 三判可行性——命例行（四柱＋人名）、格名（楠曰：X…）、引文逐字。
+bazi/scratch/_p666a.py,1409,2026-11-15,666 探针①：bridge 清单 ↔ tests 目录实存 的一一对应现状（缺登记、幽灵登记、原生 pytest、辅助模块）。
+bazi/scratch/_p667a.py,800,2026-11-15,667 探针①：bazi/dev_tools 下每个 .py 是否被 check.py 挂上（含共享门生成物与一次性工具）。
+bazi/scratch/_p667b.py,1503,2026-11-15,667 探针②：check_*.py 是否至少被一处挂载（check.py 引用 ∪ ci.yml 直呼）；check.py 的 [N] 编号是否连续。
+bazi/scratch/_p667c.py,1034,2026-11-15,667 探针③：按「非注释行」取小节号，看真实小节集与缺号；并核对门的挂载用的是路径串还是裸名。
+bazi/scratch/_p668a.py,1369,2026-11-15,"668 探针①：从两科 check.py 的调用表抽 (门号, 门文件)，与 devkit/MANIFEST.json 的 gate_ids 对拍。"
+bazi/scratch/_p668b.py,1275,2026-11-15,668 探针②：按「最近一次出现的 [N]」给每个门文件定号，再与 MANIFEST 的 gate_ids 对拍。
+bazi/scratch/_p668c.py,1196,2026-11-15,668 探针③：按「run 行往上找最近的小节标题注释 # [N]」定号，再与 MANIFEST gate_ids 对拍。
+bazi/scratch/_p672a.py,1856,2026-11-15,672 探针：scripts/ 七个模块的入边台账（AST import ＋ 生产文件里的路径串，scratch 不计）。
+bazi/scratch/_probe698.py,942,2026-11-15,import re
+bazi/scratch/_probe698b.py,676,2026-11-15,import re
+bazi/scratch/_probe698c.py,1093,2026-11-15,import re
+bazi/scratch/_probe698d.py,725,2026-11-15,import pathlib
+bazi/scratch/_probe699.py,1088,2026-11-15,import re
+bazi/scratch/_probe699b.py,303,2026-11-15,import io
+bazi/scratch/_probe699c.py,339,2026-11-15,import hashlib
+bazi/scratch/_probe699d.py,2880,2026-11-15,699 取证：六爻两处「跨科执行」到底在八字树里留下什么。
+bazi/scratch/_probe699e.py,673,2026-11-15,import pathlib
+bazi/scratch/_probe699f.py,642,2026-11-15,import pathlib
+bazi/scratch/_probe699g.py,746,2026-11-15,import pathlib
+bazi/scratch/_probe699h.py,1345,2026-11-15,identifier: 谁在重写 bazi/data/cases/bazi_cases.json（内容不变、mtime 变）。
+bazi/scratch/_probe699i.py,639,2026-11-15,import pathlib
+bazi/scratch/_probe699j.py,949,2026-11-15,import hashlib
+bazi/scratch/_probe699k.py,571,2026-11-15,import pathlib
+bazi/scratch/_probe700.py,1164,2026-11-15,"700 探针：bazi/data/** 每份文件的""是否有写方""普查。"
+bazi/scratch/_probe700b.py,626,2026-11-15,700 探针：bazi/tests 121 份里有多少带 --selftest（负例自证入口）。
+bazi/scratch/_probe700c.py,1189,2026-11-15,700 取证：把 bazi/tests 里带 `--selftest` 的门全部实跑一遍，记录 rc 与耗时。
+bazi/scratch/_probe700d.py,376,2026-11-15,import io
+bazi/scratch/_probe701.py,809,2026-11-15,701 探针：六爻侧 tests 的自证面（只读静态统计，不执行）。
+bazi/scratch/_probe701b.py,456,2026-11-15,import pathlib
+bazi/scratch/_probe702.py,2468,2026-11-15,702 取证：六爻 dev_tools 69 份 `--selftest` 全跑一遍（只读实测＋副作用快照）。
+bazi/scratch/_probe702b.py,969,2026-11-15,702 校正统计：`--selftest` 必须真的注册（argparse 或 argv 检查），不能只是字面量出现。
+bazi/scratch/_probe703.py,1060,2026-11-15,"703 探针：谁在给""不接受 --selftest 的脚本""传 --selftest（静默失效的调用）。"
+bazi/scratch/_probe703b.py,1330,2026-11-15,703 精确探针：只看**代码行**里的调用（含 run(／subprocess／Popen／check_output），跳过注释与字符串文档。
+bazi/scratch/_probe704.py,1576,2026-11-15,"704 探针：703 的门只看""参数容器里同时有 .py 字面量与 --selftest""。那**命令由变量拼出来**的呢？"
+bazi/scratch/_probe705.py,1705,2026-11-15,705 探针：相对路径的子进程调用有没有显式给 cwd。
+bazi/scratch/_probe706.py,955,2026-11-15,706 探针一：超时到了会怎样。用 2 秒超时跑一个睡 5 秒的临时脚本，看是不是抛出异常。
+bazi/scratch/_probe706b.py,1617,2026-11-15,706 探针二：逐个量八字 check.py 里每一步的耗时，看离 60 秒超时还有多少余量。
+bazi/scratch/_probe710.py,1501,2026-11-16,"710 探针：谁在读 `scratch/`？""工作目录""若被当数据源，就不再可随手清。"
+bazi/scratch/_probe714.py,1080,2026-11-16,714 崩栈身份实测：人为抛异常，核对崩栈首行与日志首行是同一个 pid。
+bazi/scratch/_probe714b.py,629,2026-11-16,714 端到端实测：同进程内先落日志、再崩，核对崩栈 pid == 日志 pid。
+bazi/scratch/_probe741_bridge_run.py,1676,2026-11-16,741 探针：把 bridge 名单（`MAIN_STYLE_TESTS`）逐个真跑一遍，看谁红。
+bazi/scratch/_probe744_jian.py,2267,2026-11-16,744 探针：holdout 279 例的兼格盘点（只读，产物落系统临时目录）。
+bazi/scratch/_probe744_jian2.py,1220,2026-11-16,744 探针②：兼格 50 例与「书说没说兼格」的对照（只读）。
+bazi/scratch/_probe744_jian3.py,1269,2026-11-16,744 探针③：兼格 与「有书证格期望」的重叠（只读）。
+bazi/scratch/_probe745_cb.py,1340,2026-11-16,745 探针：36 例「成败」书证 vs 引擎判定（只读）。
+bazi/scratch/_probe746_basis.py,1184,2026-11-16,746 探针：36 例成败的「引擎理由」与「书证原文」并排（只读）。
+bazi/scratch/_probe746_basis2.py,1865,2026-11-16,746 探针②：理由的自报标记与书证片段重合（只读）。
+bazi/scratch/_probe746_basis3.py,1633,2026-11-16,746 探针③：basis 里 源L 引注的逐字回验（只读）。
+bazi/scratch/_probe747_ctx.py,1705,2026-11-16,747 探针：5 条 源L 引注的上下文与本案四柱并排（只读）。
+bazi/scratch/_probe748_ge.py,2359,2026-11-16,748 探针：36 例成败案例的「格名」有没有被书点名（只读）。
+bazi/scratch/_probe749_jg.py,1713,2026-11-16,749 探针：50 例兼格的「第二格」来自身哪（只读）。
+bazi/scratch/_probe749_jg2.py,2321,2026-11-16,749 探针②：兼格 50 例的第二格来自身哪（全库有柱案例，只读）。
+bazi/scratch/_probe749_jg3.py,2132,2026-11-16,749 探针③：兼格计数与第二格来源的严格对账（只读）。
+bazi/scratch/_probe749_jg4.py,1875,2026-11-16,749 探针④：24 组合与书证配对的对账（只读）。
+bazi/scratch/_probe750_cong.py,1678,2026-11-16,750 探针：从格维度的 17/18 缺口与 from_kind／from_type 对账（只读）。
+bazi/scratch/_probe750_cong2.py,1043,2026-11-16,750 探针②：缓存里 18 例 cong_ge 的逐例命中与缺口定位（只读）。
+bazi/scratch/_probe750_cong3.py,1565,2026-11-16,750 探针③：ZC014 的 真/假 分歧与缺 from_type 的例（只读）。
+bazi/scratch/_probe750_cong4.py,931,2026-11-16,750 探针④：真/假 是否纯章位派生（只读）。
+bazi/scratch/_probe751_assert.py,1854,2026-11-16,收口探针⑤：文档里的「机器断言」是否在位、是否在册、第 N 项是否对得上（只读）。
+bazi/scratch/_probe751_audit.py,2144,2026-11-16,收口探针③：全库 references 的「语料份数／案例例数／门禁下限」逐条现算比对（只读）。
+bazi/scratch/_probe751_audit2.py,1748,2026-11-16,收口探针④：批号引用是否都在 CHANGELOG 索引里；「N 份／N 个／N 条」裸计数全扫（只读）。
+bazi/scratch/_probe751_facts.py,1523,2026-11-16,收口探针②：把待核的事实逐条现算（只读）。
+bazi/scratch/_probe751_snap.py,1618,2026-11-16,收口探针①：references 全部文档里的「现在时数字快照」与批号引用（只读）。
+bazi/scratch/_probe752_cluster.py,2821,2026-11-16,752 探针④：按关键词把 169 份 references 粗分簇，输出供人工校正。
+bazi/scratch/_probe752_dup.py,989,2026-11-16,752 探针②：跨文档完全重复的行（样板句），排除引文与数字断言。
+bazi/scratch/_probe752_dup2.py,986,2026-11-16,752 探针③：文档两两内容重叠（行集 Jaccard），找真正的重复候选。
+bazi/scratch/_probe752_size.py,1676,2026-11-16,752 探针：references 体量与互相引用度（谁被别处引用、谁只被索引列名）。
+bazi/scratch/_rebuild622.py,2208,2026-11-15,重建 bazi/docs/CHANGELOG.md（622..608 共 15 条）：622 用本批正文，621..608 用 trajectory 回收块。
+bazi/scratch/_rebuild623.py,3623,2026-11-15,重建 CHANGELOG（623..608 共 16 条？不，15 条 = 623 + 622..609），从 scratch 回收块 + 本批 ENT 组装。
+bazi/scratch/_rec622.json,409477,2026-11-15,{
+bazi/scratch/_rec622_dump.txt,14371,2026-11-15,"C:\Users\31103\Desktop\Yi\kernel\MANIFEST.json:20:      ""yingqi.py"
+bazi/scratch/_recover622.py,1828,2026-11-15,按「## 2026 开头」切块，从全部会话 trajectory 回收 CHANGELOG 条目（应急恢复，不入库）。
+bazi/scratch/_recover622b.py,2964,2026-11-15,第二遍回收：按 tag 保留全部候选块，择优（含「滑窗」且以「EXIT=0。」收尾）后写回 JSON。
+bazi/scratch/_reg697.py,1097,2026-11-15,import io
+bazi/scratch/_reg697b.py,1005,2026-11-15,import io
+bazi/scratch/_reg698.py,1104,2026-11-15,import io
+bazi/scratch/_reg699.py,1068,2026-11-15,import io
+bazi/scratch/_reg700.py,1056,2026-11-15,import io
+bazi/scratch/_reg701.py,1580,2026-11-15,701 收口：错字、bridge/README/SKILL 登记、棘轮 +1。
+bazi/scratch/_reg702.py,1313,2026-11-15,702 收口登记。
+bazi/scratch/_reg703.py,1795,2026-11-15,703 收口登记。
+bazi/scratch/_reg705.py,1749,2026-11-15,705 收口登记。
+bazi/scratch/_reg706.py,1941,2026-11-15,706 收口登记。
+bazi/scratch/_reg710.py,1976,2026-11-16,710 收口登记。
+bazi/scratch/_reg711.py,1947,2026-11-16,711 收口登记。
+bazi/scratch/_reg712.py,1957,2026-11-16,712 收口登记。
+bazi/scratch/_reg713.py,1926,2026-11-16,713 收口登记。
+bazi/scratch/_rows742.md,1962,2026-11-16,| 40 | 会支 | （导入区） | 行尾注释 |
+bazi/scratch/analyze.json,54213,2026-11-18,{
+bazi/scratch/audit_quote_claims.py,4201,2026-11-13,578 批只读审计：全库「自称照录」的中文串是否真能在 24 份在盘底本里逐字回指。
+bazi/scratch/bingyao_mask_post.json,4059,2026-11-14,[
+bazi/scratch/bingyao_mask_pre.json,4059,2026-11-14,[
+bazi/scratch/chart.json,3834,2026-11-18,{
+bazi/scratch/corpus_reports.txt,5536259,2026-11-18,四柱：丙午 庚寅 丙午 庚寅（年月日时）。日主：丙。
+bazi/scratch/coverage_probe.py,4667,2026-11-13,一次性只读探针：八字科 23 份底本的引用覆盖度重算（不入库，产物落 scratch/）。
+bazi/scratch/gen_605_test.py,14585,2026-11-14,605 批：生成 tests/verdicts_ledger_test.py（把现场算出的台账冻进测试）。
+bazi/scratch/gen_608_table.py,5874,2026-11-14,608 批：生成 tests/tonghui_gebiao_test.py（把现场算出的「通会喜忌 × 引擎十格」整表冻进测试）。
+bazi/scratch/gen_608_test.py,13154,2026-11-14,608 批：生成 tests/tonghui_gebiao_test.py（把现场算出的整表冻进测试）。
+bazi/scratch/golden_ming_before.json,58599,2026-11-14,{
+bazi/scratch/ledger_605.json,2548,2026-11-14,{
+bazi/scratch/patch_604_verdicts.py,3677,2026-11-14,604 批：把 578 批的三态分类落进 verdicts.json 的「格局成败引文」节。
+bazi/scratch/probe_604_reverse.py,4051,2026-11-14,604 批取证探针：把 15 条引文**反向替换回 604 改前的旧值**，重算 40 例 conclusion 哈希，
+bazi/scratch/probe_605_ledger.py,7884,2026-11-14,605 批探测器：verdicts.json 全表可回指性台账（**直接复用门自己的口径**）。
+bazi/scratch/probe_bingyao_mask.py,2231,2026-11-14,603 批取证探针：40 个金标用例的「遮蔽全部 basis」后 conclusion 哈希。
+bazi/scratch/probe_congrge_quotes.py,6673,2026-11-14,601 批探测器 v2：把 congrge 消费的判据引文逐条拿去底本里撞，五分类。
+bazi/scratch/probe_wikitext_decl.py,2942,2026-11-14,602 批原型：把「附底本」从只认 .dz.txt 扩到 .dz/.wikitext，
+bazi/scratch/slide_601.py,7679,2026-11-14,601 批文档手术：CHANGELOG 入 601／滚出 586；INDEX 收 586。纯行级操作。
+bazi/scratch/slide_602.py,6162,2026-11-14,602 批文档手术：CHANGELOG 入 602／滚出 587；INDEX 收 587。纯行级操作。
+bazi/scratch/slide_603.py,6401,2026-11-14,603 批文档手术：CHANGELOG 入 603／滚出 588；INDEX 收 588。纯行级操作。
+bazi/scratch/slide_604.py,7557,2026-11-14,604 批文档手术：CHANGELOG 入 604／滚出 589；INDEX 收 589；CAPABILITY 加 604 节。
+bazi/scratch/slide_605.py,9297,2026-11-14,605 批文档手术：CHANGELOG 入 605／滚出 590；INDEX 收 590；CAPABILITY 加 605 节；
+bazi/scratch/slide_606.py,8359,2026-11-14,606 批文档手术：CHANGELOG 入 606／滚出 591；INDEX 收 591；CAPABILITY 加 606 节；
+bazi/scratch/slide_607.py,9044,2026-11-14,607 批文档手术：CHANGELOG 入 607／滚出 592；INDEX 收 592；CAPABILITY 加 607 节；
+bazi/scratch/slide_608.py,9417,2026-11-14,608 批文档手术：CHANGELOG 入 608／滚出 593；INDEX 收 593；CAPABILITY 加 608 节；
+bazi/scratch/slide_609.py,9033,2026-11-14,609 批文档手术：CHANGELOG 入 609／滚出 594；INDEX 收 594；CAPABILITY 加 609 节；
+bazi/scratch/slide_610.py,8752,2026-11-14,610 批文档手术：CHANGELOG 入 610／滚出 595；INDEX 收 595；CAPABILITY 加 610 节；
+bazi/scratch/tonghui_gebiao_table.json,3817,2026-11-14,{

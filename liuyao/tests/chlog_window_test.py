@@ -132,9 +132,11 @@ def check(ch_text: str, ix_text: str) -> tuple[list[str], dict]:
     if set(ix_dups) != KNOWN_DUPLICATE_BATCHES:
         fails.append(f"索引重复批号集合变了：{ix_dups}（登记例外 {sorted(KNOWN_DUPLICATE_BATCHES)}）；"
                      f"新增重复＝又有一批被登记两次")
-    if ch_nums and ix_nums and min(ch_nums) - 1 != max(ix_nums):
-        fails.append(f"滑窗与索引不紧邻：滑窗最小第{min(ch_nums)}批，索引最大第{max(ix_nums)}批"
-                     f"（应差 1，否则中间有一批既不在滑窗也不在索引）")
+    if ch_nums and ix_nums:
+        gap_at_boundary = (min(ch_nums) - 1) in KNOWN_GAPS and (min(ch_nums) - 2) == max(ix_nums)
+        if not (min(ch_nums) - 1 == max(ix_nums)) and not gap_at_boundary:
+            fails.append(f"滑窗与索引不紧邻：滑窗最小第{min(ch_nums)}批，索引最大第{max(ix_nums)}批"
+                         f"（应差 1，或差 2 且中间那一号已在 KNOWN_GAPS 登记）")
     stray = [l for l in ix_text.splitlines()
              if l.strip() and not l.startswith(("- ", "# ", ">"))]
     if stray:

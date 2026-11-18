@@ -32,6 +32,8 @@ GIT_FALLBACK = r"C:\Program Files\Git\cmd\git.exe"
 # docs 下的非 Markdown 件：必须登记用途。
 REGISTERED = {
     "GOVERNANCE-MAP.json": "治理表（本文档区唯一的机器件）：治理面/挂载/口径的机器真源；读它的是六爻侧 `readout_ledger.py` 与 `governance_map.py`（跨科只读）",
+    "scratch_manifest.csv": "`bazi/scratch/` 383 件的只读盘点册（754 批）：path／bytes／mtime／首行；"
+                            "scratch 目录本身不入库，本表是它唯一的检索入口，故须入库",
 }
 
 

@@ -128,9 +128,15 @@ def report(cases, splits, with_scores=False):
         print("  %-28s %d/%d" % (sp_name, cnt, len(ids)))
 
     if with_scores:
-        _print_scores(cases, exact, differ)
+        _print_scores(cases, exact, differ, splits)
 
-def _print_scores(cases, exact, differ):
+def _print_scores(cases, exact, differ, splits):
+    """去重前后两套读数：**整体**与**逐分片**（内存重算，零写入）。
+
+    910 批补逐分片（T11 影子读数）：同一条案例可能同时属于多个分片，所以
+    「含重复」列按分片条次累计，「去重后」列只保留每组 id 最小的一份。
+    两列分母不同（副本被剔除），**差值只用于量化「副本稀释」，不可当作提升/回归**。
+    """
     from eval.case_runner import run_case
     from eval.evaluate import score_case
 
@@ -139,32 +145,56 @@ def _print_scores(cases, exact, differ):
         keep_ids.add(sorted(c["id"] for c in g)[0])
     dropped = {c["id"] for _, g, _ in exact for c in g} | {c["id"] for _, g, _ in differ for c in g}
     dropped -= keep_ids
-    dedup = [c for c in cases if c["id"] not in dropped]
 
-    def rate(sub):
-        te = tw = le = lw = 0.0
-        for c in sub:
-            try:
-                out = run_case(c)
-            except Exception:
-                continue
-            out.setdefault("id", c["id"])
-            for mode, acc in (("strict", "s"), ("legacy", "l")):
-                sc = score_case(out, c.get("expected") or {}, mode, case=c)
-                e_ = sum(v[0] for v in sc.values() if isinstance(v, tuple) and len(v) == 3)
-                w_ = sum(v[1] for v in sc.values() if isinstance(v, tuple) and len(v) == 3)
-                if acc == "s":
-                    te += e_; tw += w_
-                else:
-                    le += e_; lw += w_
-        return (te, tw, le, lw)
+    scored = []          # [(case, (se, sw, le, lw))]
+    skipped = 0
+    for c in cases:
+        try:
+            out = run_case(c)
+        except Exception:
+            skipped += 1
+            continue
+        out.setdefault("id", c["id"])
+        se = sw = le = lw = 0.0
+        for mode, acc in (("strict", "s"), ("legacy", "l")):
+            sc = score_case(out, c.get("expected") or {}, mode, case=c)
+            e_ = sum(v[0] for v in sc.values() if isinstance(v, tuple) and len(v) == 3)
+            w_ = sum(v[1] for v in sc.values() if isinstance(v, tuple) and len(v) == 3)
+            if acc == "s":
+                se += e_; sw += w_
+            else:
+                le += e_; lw += w_
+        scored.append((c, (se, sw, le, lw)))
+
+    def total(rows):
+        se = sum(r[1][0] for r in rows); sw = sum(r[1][1] for r in rows)
+        le = sum(r[1][2] for r in rows); lw = sum(r[1][3] for r in rows)
+        return se, sw, le, lw
+
+    def fmt(se, sw, le, lw, n):
+        return ("n=%3d strict %6.2f%% (%d/%d)  legacy %6.2f%% (%d/%d)" % (
+            n, 100 * se / sw if sw else 0, se, sw, 100 * le / lw if lw else 0, le, lw))
 
     print("\n去重前后估算读数（**内存重算，零写入**）：")
-    for tag, sub in (("含重复", cases), ("去重后", dedup)):
-        te, tw, le, lw = rate(sub)
-        print("  %-6s n=%3d strict %.2f%% (%d/%d)  legacy %.2f%% (%d/%d)" % (
-            tag, len(sub), 100 * te / tw if tw else 0, te, tw,
-            100 * le / lw if lw else 0, le, lw))
+    all_rows = scored
+    dedup_rows = [r for r in scored if r[0]["id"] not in dropped]
+    for tag, rows in (("含重复", all_rows), ("去重后", dedup_rows)):
+        print("  %-6s %s" % (tag, fmt(*total(rows), len(rows))))
+    if skipped:
+        print("  （%d 例引擎异常，未计入任何一列）" % skipped)
+
+    print("\n逐分片两套读数（同案副本按其分片归属重复计）：")
+    print("  %-28s %-42s %-42s" % ("分片", "含重复", "去重后"))
+    for name, ids in splits.items():
+        if not isinstance(ids, list) or not ids:
+            continue
+        sel = [r for r in scored if r[0]["id"] in ids]
+        ded = [r for r in sel if r[0]["id"] not in dropped]
+        if not sel:
+            continue
+        print("  %-28s %-42s %-42s" % (name, fmt(*total(sel), len(sel)), fmt(*total(ded), len(ded))))
+    print("\n⚠ 两列**不可比**：去重列剔除了同案副本，分母因此变小；差值只作「副本稀释」的量度，"
+          "既不是提升也不是回归（口径见 liuyao/docs/CHANGELOG.md 第八百九十八批／第九百一十一批）。")
 
 
 def selftest():
