@@ -98,7 +98,7 @@
 | `references/bazi_run_log_identity.md` | 运行日志与崩栈都自带身份（713／714 批）：pid 对号，覆盖写 |
 | `references/bazi_cache_derivation.md` | 评测缓存是纯派生（712 批）：截断后重算字节相同，写坏不改分 |
 | `references/bazi_selftest_fixture_site.md` | 自检夹具落点（711 批）：6 处固定名夹具写在真源目录，并发互踩已实证 |
-| `references/bazi_scratch_handoff.md` | `scratch/` 依赖面（710 批）：2 处读点全是「先写后读」，清掉能重生 |
+| `references/bazi_scratch_dependency.md` | `scratch/` 依赖面（710 批）：2 处读点全是「先写后读」，清掉能重生 |
 | `references/bazi_timeout_basis.md` | 超时口径（706 批）：34 步最慢 12.4s／60s；`TimeoutExpired` 未捕＝缺陷待裁 |
 | `references/bazi_cwd_basis.md` | 命令基准目录（705 批）：45 处相对路径调用全部锚 cwd，正确性在两个 `run()` 包装器里 |
 | `references/bazi_flag_registration.md` | 旗标注册面（703 批）：18 处 `--selftest` 调用、0 处指向不注册的脚本 |

@@ -147,7 +147,7 @@ MAIN_STYLE_TESTS: tuple[str, ...] = (
     "bazi/tests/flag_registration_test.py",
     "bazi/tests/cwd_basis_test.py",
     "bazi/tests/timeout_margin_test.py",
-    "bazi/tests/scratch_handoff_test.py",
+    "bazi/tests/bazi_scratch_dependency_test.py",
     "bazi/tests/selftest_fixture_site_test.py",
     "bazi/tests/cache_derivation_test.py",
     "bazi/tests/run_log_identity_test.py",

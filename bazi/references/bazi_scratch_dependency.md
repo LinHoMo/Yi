@@ -1,7 +1,7 @@
 # `scratch/` 依赖面：它真的可以随手清（710 批）
 
 > 真源：全仓 `.py` 里从 `scratch/` **读文件**的调用节点。
-> 机器断言：`bazi/tests/scratch_handoff_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）。
+> 机器断言：`bazi/tests/bazi_scratch_dependency_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）。
 > 【跨科只读】只读源码文本与 `liuyao` 的登记表，不执行、不写六爻目录。
 
 ## 一、为什么查这个

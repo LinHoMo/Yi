@@ -145,7 +145,7 @@
 | 126 | `bazi/tests/flag_registration_test.py` | 绿 |
 | 127 | `bazi/tests/cwd_basis_test.py` | 绿 |
 | 128 | `bazi/tests/timeout_margin_test.py` | 绿 |
-| 129 | `bazi/tests/scratch_handoff_test.py` | 绿 |
+| 129 | `bazi/tests/bazi_scratch_dependency_test.py` | 绿 |
 | 130 | `bazi/tests/selftest_fixture_site_test.py` | 绿 |
 | 131 | `bazi/tests/cache_derivation_test.py` | 绿 |
 | 132 | `bazi/tests/run_log_identity_test.py` | 绿 |

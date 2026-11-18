@@ -115,7 +115,7 @@
 | `references/bazi_run_log_identity.md` | 日志首行 `# run pid=`、崩栈首行 `# crash pid=`，两者 pid 必须一致 | 看到可疑日志／崩栈时 |
 | `references/bazi_cache_derivation.md` | `data/cache/` 可删可坏，门会重算覆盖（712 批实证） | 想清缓存或怀疑分数异常时 |
 | `references/bazi_selftest_fixture_site.md` | 别同时起两个 `check.py`（711 批实证会双双假红） | 想并行跑门禁时 |
-| `references/bazi_scratch_handoff.md` | 读 `scratch/` 必须写清谁写的（710 批）：写点相对路径、读点绝对路径，靠门绑住 | 想清 scratch 或改输出路径时 |
+| `references/bazi_scratch_dependency.md` | 读 `scratch/` 必须写清谁写的（710 批）：写点相对路径、读点绝对路径，靠门绑住 | 想清 scratch 或改输出路径时 |
 | `references/bazi_timeout_basis.md` | 门里任一步超时会让整门 traceback 崩（706 批取证）：读崩栈时先看是不是超时 | 门报 traceback 时 |
 | `references/bazi_cwd_basis.md` | 起子进程用相对路径必须锚 `cwd=`（705 批）：否则从哪个目录跑就指哪儿 | 写新门／新脚本调子进程时 |
 | `references/bazi_flag_registration.md` | 「给某脚本传某旗标」必须该脚本真注册（703 批）：否则 rc=2 静默失效 | 加新门／加 CI 步骤时 |

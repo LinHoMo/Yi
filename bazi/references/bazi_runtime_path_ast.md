@@ -39,7 +39,7 @@ AST 只认 `/` 运算链、且 `/` 两侧都是字符串常量：既不漏分段
 ## 四、判据的边界（不吹）
 
 - 本门只管**由 `/` 运算链拼出来**的路径。名字来自变量（`name`、`f"{x}"`）时 AST 看不到，
-  那条路仍由 `write_sites_test.py`（写点总表）与 `scratch_handoff_test.py`（读点登记）兜；
+  那条路仍由 `write_sites_test.py`（写点总表）与 `bazi_scratch_dependency_test.py`（读点登记）兜；
 - 本门不判"文件该不该存在"——运行期件跑过才有，那是 720 的口径；
 - 本门也不判"写点是否原子"（712 批已登记 `evaluate.py:675` 非原子，未修）。
 

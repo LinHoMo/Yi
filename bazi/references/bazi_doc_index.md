@@ -48,7 +48,7 @@
 
 **权威**：`bazi_case_anchor_census`　｜　从属 25 份
 
-`bazi_case_anchor_census`，`bazi_case_book_field`，`bazi_case_carry_audit`，`bazi_case_chapter_name`，`bazi_case_corpus_line_anchor`，`bazi_case_location_anchor`，`bazi_case_month_anchor`，`bazi_case_shenfeng_ge`，`bazi_location_semantics`，`bazi_table_anchor`，`bazi_chapter_anchor`，`bazi_cwd_basis`，`bazi_data_tracking`，`bazi_regression_case_json`，`bazi_kaodian_impl_map`，`bazi_kaodian_ledger`，`bazi_single_source_candidates`，`bazi_single_source_regression_lock`，`bazi_dts_shigan_copy`，`bazi_dts_shigan_single_copy`，`bazi_generated_notice`，`bazi_generated_source`，`bazi_docs_artifacts`，`bazi_scratch_handoff`，`bazi_scratch_ledger`，`book_coverage`
+`bazi_case_anchor_census`，`bazi_case_book_field`，`bazi_case_carry_audit`，`bazi_case_chapter_name`，`bazi_case_corpus_line_anchor`，`bazi_case_location_anchor`，`bazi_case_month_anchor`，`bazi_case_shenfeng_ge`，`bazi_location_semantics`，`bazi_table_anchor`，`bazi_chapter_anchor`，`bazi_cwd_basis`，`bazi_data_tracking`，`bazi_regression_case_json`，`bazi_kaodian_impl_map`，`bazi_kaodian_ledger`，`bazi_single_source_candidates`，`bazi_single_source_regression_lock`，`bazi_dts_shigan_copy`，`bazi_dts_shigan_single_copy`，`bazi_generated_notice`，`bazi_generated_source`，`bazi_docs_artifacts`，`bazi_scratch_dependency`，`bazi_scratch_ledger`，`book_coverage`
 
 ## 门禁与账
 
