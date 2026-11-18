@@ -1,6 +1,9 @@
 # 八字科 API
 
-四段契约与 `SKILL.md` 描述一致。输出机械因子与推演标签，**无命运断言**。
+> **这篇解决什么**：四段契约（chart→analyze→narrate→render）之间**能传什么、不能传什么**的字段级答案。
+> 条文与 `SKILL.md` 描述一致，机器判据是 `dev_tools/check_layer_contract.py`（`check.py` 的 `[28]` 小节）
+> 与 `data/rules/layer_contract.json`；改层界＝同批改三处（CONTRACT.md ＋ JSON ＋ CHANGELOG）。
+> 输出只有机械因子与推演标签，**无命运断言**。
 
 ## chart
 

@@ -1,0 +1,49 @@
+# 金标基线：`data/golden/digest.json` 是什么、谁在写、为什么漂移要写进 CHANGELOG（674 批）
+
+> 本批**只写文档**：`data/golden/digest.json` 一直入库（随 git 跟踪）、被 `dev_tools/golden.py` 读写，
+> 但**没有任何一份文档解释过它是什么**——674 批的对账门就是这么抓到的。金标双指纹是全仓最重要的读数基线
+> （tune／holdout 的 100.0% 就是与它比对得出的），它的存放位置与判据不该只活在代码里。
+
+## 一、这份文件是什么
+
+`bazi/data/golden/digest.json`：40 例样例的**全字段快照**，两枚指纹分列：
+
+- **机械层**（`b82a570e322ea235`）：`conclusion` 的全部字段（经规范化后整份哈希），另含 `conclusion_sha`。
+  凡与推演、因子、结构有关的字段变动，都在这一层显形；
+- **措辞层**（`0c42511432477ff4`）：`narrate` 段生成的正文。
+
+两层分列是为了**归因**：机械层动了＝行为变了；只有措辞层动了＝断语措辞变了。两者同时动，先查机械层。
+
+## 二、谁在写、谁在读
+
+- **写**：`dev_tools/golden.py`（`main()` 落盘 `data/golden/digest.json`，配对 `golden_kit` 的口径）；
+- **读**：`dev_tools/check.py` 的 `[4]` 金标准小节——三个 hash seed 各跑一遍行为层，要求
+  **机械／措辞两枚指纹全同**，且静态层 31 文件零集合 join（即：不同 seed 不得改变任何输出集合）。
+
+## 三、漂移纪律
+
+1. **零行为变更批次**：两枚指纹必须与基线**字节级完全相同**。同批的 CHANGELOG 里写「指纹不动属预期」；
+2. **确有行为变更**（改评分口径、改断语、改字段）：必须①同批重算 digest、②在 CHANGELOG 声明
+   **新旧读数不可比**（AGENTS §四.4）、③若动到分维度基线还需同时改 `dev_tools/check.py` 的 `baseline` 表；
+3. **不得为了让门变绿而改 digest**：那等于把「现状」冒充「基线」，与 §三.4「禁止用引擎输出反推 expected」同因。
+
+## 四、本批的对账口径（674 批）
+
+`bazi/tests/data_docs_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）判三条：
+
+1. `data/` 下每一份**入库数据表**（排除 `cases/`／`sources/`／`collation/`／`cache/` 四类语料与缓存）
+   至少在**一份非历史文档**（`references/*.md`、`README.md`、`SKILL.md`、`docs/` 下非 CHANGELOG／索引的文档）
+   里被提到——否则「这份表是什么」只能靠读代码猜；
+2. 文档里写出的 `data/<…>.json` 路径**全部在盘**（无死路径）；
+3. 计数非零（数据表 ≥ 10）。
+
+历史文档（`docs/CHANGELOG.md` 与历史索引）**不算解释**：它们只是「某批提过这个名字」，不承担「这是什么」。
+
+## 五、实算（16 份）
+
+除本份 `digest.json` 外，其余 15 份在文档里的提及数：`verdicts.json` 16、`layer_contract.json` 10、
+`rule_registry.json` 9、`ditian_sui.json` 6、`pattern_book_cases.json` 6、`nayin_quxiang.json` 5、
+`summary_projections.json` 5、`tiaohou_quotes.json` 5、`case_quote_exempt.json` 4、`liushen_image.json` 3、
+`narrative_templates.json` 2、`dayun_quotes.json` 2、`expected_coverage.json` 2、
+`shi_shen_actions.json` 1（仅 `api_spec.md` 的字段清单）、`xiang_layer.json` 1（同上）。
+后两份「只有字段清单提到」属**弱解释**，够用但薄——本批不补，登记在此备查。
