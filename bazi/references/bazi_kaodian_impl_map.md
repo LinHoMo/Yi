@@ -60,7 +60,8 @@ if not _na(x_dir) or not _na(x_age):
 `eval/evaluate.py` 的注释里仍写着「主评分语料 338 例（tune 60／holdout 278）」时代的维度计数：
 `pillars·ten_gods·hidden_stems 各 214`、`tiaohou 113`、`cong_ge·from_kind·from_type 各 15`。
 
-现在计分语料是 **340 例**（tune 61 ＋ holdout 279），实测：
+现在计分语料是 **359 例**（tune 61 ＋ holdout 298，772 批实值）；下表是 **754 批时**的逐维快照，
+只作「注释值 vs 实测」的历史对照，现行逐维读数以 `eval/evaluate.py` 现场打印为准（AGENTS §六.6）。
 
 | 键 | 注释值 | 实测 |
 |---|---|---|

@@ -18,20 +18,20 @@ README（贡献者第一入口）与 SKILL（调用者第一入口）都写着�
 
 ## 二、实测
 
-`BASELINE` ＝ tune 100.0／holdout 100.0，`BASELINE_N` ＝ tune 61／holdout 279，与 README 评分表**同值**；
+`BASELINE` ＝ tune 100.0／holdout 100.0，`BASELINE_N` ＝ tune 61／holdout **298**（772 批实值），与 README 评分表**同值**；
 文档里 6 条 `python …` 命令全部在盘、2 个 `--split`（tune／holdout）都在册。SKILL 的四段入口全部在盘。
 
 ## 三、`DIM_HITS` 的七维与 README 表（677 批补齐）
 
-`check.py` 的 `DIM_HITS` 有 **7 个维度**：tune 4（`tiaohou` 60／`ten_gods` 1／`hidden_stems` 1／`cong_ge` 1）、
-holdout 7（`pillars` 213／`tiaohou` 51／`pattern` 36／`cong_ge` 17／`ten_gods` 213／`hidden_stems` 213／
-`shensha` 5）。
+`check.py` 的 `DIM_HITS` 有 **7 个维度**：tune 5（`tiaohou` 60／`ten_gods` 1／`hidden_stems` 1／`cong_ge` 1／`pillars` 1）、
+holdout 7（`pillars` **232**／`tiaohou` 51／`pattern` **53**／`cong_ge` **19**／`ten_gods` **213**／`hidden_stems` **213**／
+`shensha` 5）——772 批实值。
 
 676 批实见：README 的 holdout 行只列了 6 维、**`shensha` 缺席**——机器在查这一维、文档里却没有，读者会以为
 这维不存在。当时的判断是「补它得先核适用例数，不造数」，于是只披露不改。677 批把数核到了：
 
-- 跑 `python eval/evaluate.py --split holdout`，明细打印 `shensha 5/5 n/a=274 100.0% 随机基线≈6.2%`
-  ——**满分 5／适用 5**（279 例里 274 例 n/a，故分母是 5，不是 279）；
+- 跑 `python eval/evaluate.py --split holdout`，明细打印 `shensha 5/5 n/a=293 100.0% 随机基线≈6.2%`
+  ——**满分 5／适用 5**（298 例里 293 例 n/a，故分母是 5，不是 298）；
 - README 的 holdout 行补 `｜\`shensha\` 5/5 100.0%（≈6.2%）`，与前六维同列；
 - 676 的「披露」升级成**判据**：`DIM_HITS` 的每个维度都必须出现在对应 split 的评分行里，且「满分例数」
   与该表同值（否则判红）。判据刻意为「分子对得上」——分母（适用例数）由评测器现场打印，本门不另算一份。

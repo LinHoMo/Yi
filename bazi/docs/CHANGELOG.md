@@ -1,3 +1,17 @@
+## 2026-11-19 · 第七百七十四批（活文档旧读数收口：entry_docs／kaodian／from_type／BC011）
+
+773 批扫到四处「活文档写着旧分母」，逐条核后只改读数、不改判据：
+
+- `bazi_entry_docs.md`：`BASELINE_N` holdout 279→**298**；`DIM_HITS` 表补 tune `pillars 1`，
+  holdout 改为 **232／51／53／19／213／213／5**（772 实值）；shensha 例子 `n/a=274`→**293**（298−5）。
+- `bazi_kaodian_impl_map.md`：计分语料 340→**359**（tune 61＋holdout 298）；把逐维对照表明确标为
+  「754 批时快照」，现行读数以 `evaluate` 现场打印为准。
+- `bazi_from_type_label.md`：652 批的「holdout 279」改写成「652 批时 279，现 298，ZC014 仍是唯一非满分」，
+  保留历史语境，不把旧分母当现值。
+- `bazi_open_conflicts_for_decision.md` BC011 行：`classical 340` 标为「754 批时」，补「769 后 359」。
+
+本批纯文档：`check.py --full` 全绿（162/162）；六爻 9/9、账台 47/47 未动。
+
 ## 2026-11-19 · 第七百七十三批（梳理报告现状读数同步；BC008 乙类 6 格影子核算，只读不改数据）
 
 **一、报告现状同步**
@@ -565,32 +579,3 @@ BC012（成败三档口径）仍待裁；论正官／论阳刃剩余候选未入
 
 李侍郎**未进案例库**：案例数一改要动 15 处登记（759 批实测），等 T17 收口后随扩面批次一起入。
 BC013 在待裁表里改记「已修（760 批）」。
-
-## 2026-11-18 · 第七百五十九批（从格两例探针；加 1 例撞 15 个门；T17 登记面收口）
-
-**一、从格探针（只读）**
-
-- `庚申、乙酉、丙申、乙丑`（王十万，论杂格）：书「弃命保财」，引擎 **从财·真从**，一致。
-- `乙酉、乙酉、乙酉、甲申`（李侍郎，论杂格）：书「弃命从煞…格成大贵」，引擎
-  `from_kind=None`（只判偏官格）→ **引擎缺口**，记 BC013。书只排除「伤食制煞」「印化煞」，
-  未排除比劫透干；修须走 §四.1 双集出分，不许写私有分支。
-
-**二、把王十万真写进库（ZC016）→ 15 个门判红**
-
-`kaodian_ledger`／`tou_gan_dingge`／`hui_zhi_gaige`／`jian_ge_dingge`／`pattern_expect_fillable`／
-`yin_cai_tuiwei`／`weight_carrying_surface`／`from_type_separability`／`case_chapter_anchor`／
-`case_anchor_census`／`entry_docs`／`denominator_sync`／`jian_ge_inventory`／`jian_ge_source`／
-`cong_ge_gap`。实验**整体回退**，本轮数据面零改动。
-
-**三、反证出一条更硬的口径问题**
-
-`cong_ge_gap_test` 的报红原话：「ZC016 的 `from_type=真从` 与其章位『第47章 论杂格』不符——
-真假开始由结构判读而非章位派生，口径须重写」。说明**既有 19 例的 `from_type` 是按章位推的**，
-不是结构判出来的——与 §三.4 同源，只是以前没人说破。
-
-**四、结论：扩面让位于 T17**
-
-在「案例数／维度分母／章节锚／from_type 分布」这些逐处手抄的登记收进单一真源之前，加例
-只会把手抄改成 15 次手工对账。T17（案例登记单一真源）写进 To do list，作为扩面的前置。
-
-**门**：数据面零改动；`bazi check.py` RC=0；`pytest` 209 全绿；本批只改 references 与报告。
