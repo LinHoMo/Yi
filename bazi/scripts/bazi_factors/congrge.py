@@ -447,9 +447,26 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     # 旧末项写作 `(not day_root or strong_yinbi)`，与本函数 docstring 自述的口径
     # （「有根有印比者归正格」）直接相反：印比有力时 OR 反而放行了从格。
     # 现按书源改为「日主生扶有力者不入从格」。
+    # 比劫透干是否「有根」（760 批，BC013）：三比劫透干但**个个无根**时，仍属「自顾不暇」，
+    # 不构成自立生扶。书证：《滴天髓·假从》任注「局中虽有劫印，亦自顾不暇」；《子平真诠·
+    # 论偏官》只以「有伤食则煞受制、有印则化煞」排除从煞，未以比劫透干排除。
+    # 反例守：三比劫任一通根（本气/中气）即仍按「生扶有力」排除，见 ZC 各假从例。
+    dry_bijie_rooted = False
+    for pname in ("year", "month", "hour"):
+        p = pillars.get(pname) or {}
+        if p.get("ten_god") not in ("比肩", "劫财"):
+            continue
+        br = p.get("branch") or ""
+        if not br or br in sanhe_branches or _tightly_clashed(pname):
+            continue
+        hid = _hidden(pname)[:2]
+        if any(STEM_ELEMENTS.get(h) == day_elem for h in hid):
+            dry_bijie_rooted = True
+            break
+
     if from_weight >= 4.0 and not ling_effective and not day_root_strong \
             and not hidden_benqi_yin \
-            and dry_bijie_count < 3 \
+            and (dry_bijie_count < 3 or not dry_bijie_rooted) \
             and not (dry_yinbi_zhongqi or yin_zhongqi_hidden) \
             and not support_strong:
         if top_w - second_w < 0.8:

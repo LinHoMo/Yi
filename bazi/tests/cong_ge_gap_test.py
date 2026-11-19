@@ -120,6 +120,28 @@ def judge(m: dict, doc: str) -> list[str]:
                        ("from_type", sum(EXPECT_TYPE.values())), ("缺口", EXPECT_HOLDOUT_FULL)):
         if f"**{val}**" not in doc:
             fails.append(f"文档里找不到「{label}＝{val}」——数字漂移或没写")
+    fails.extend(check_bc013())
+    return fails
+
+
+def check_bc013() -> list[str]:
+    """BC013 回归锚（760 批）：三比劫透干而个个无根 → 仍入从格。
+
+    书证：《子平真诠·论偏官》「有弃命从煞者…如乙酉、乙酉、乙酉、甲申，李侍郎命是也」
+    （只以伤食/印排除，未以比劫透干排除）；《滴天髓·假从》任注「局中虽有劫印，亦自顾不暇」。
+    本锚不进案例库（案例数一改要动 15 处登记，见 T17），只在此门内钉住引擎行为。
+    """
+    from chart import chart_from_pillars  # noqa: PLC0415
+    from analyze import analyze  # noqa: PLC0415
+
+    st = analyze(chart_from_pillars({"year": "乙酉", "month": "乙酉", "day": "乙酉",
+                                     "hour": "甲申", "gender": "男"}))["strength"]
+    fails = []
+    if st.get("from_kind") != "从官杀":
+        fails.append(f"BC013 回归：李侍郎（乙酉乙酉乙酉甲申）应判从官杀，实判 {st.get('from_kind')!r}"
+                     "——三比劫无根仍属自顾不暇")
+    if st.get("from_type") != "真从":
+        fails.append(f"BC013 回归：李侍郎应判真从，实判 {st.get('from_type')!r}")
     return fails
 
 
