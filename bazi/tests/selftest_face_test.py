@@ -36,7 +36,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "bazi" / "tests"
-WITH_SELFTEST_N = 79      # 700 批实测 35 ＋ 本门
+WITH_SELFTEST_N = 80      # 700 批实测 35 ＋ 本门；770 批新增 bc016_evidence_test
 NO_SELFTEST_N = 82        # 700 批实测：117 份里 82 份没有 --selftest（棘轮：只许减）
 FAIL_EXIT = re.compile(r"return 1|SystemExit\(1\)|exit\(1\)")
 

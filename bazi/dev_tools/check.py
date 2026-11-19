@@ -132,7 +132,7 @@ DIM_APPLICABLE = {
 # 故把"检视面"钉成下限：份数跌破登记值即红，让缺口显形，而不是静默变绿。
 # 下限留 2 份头寸（新增只涨不跌，删减/缺件才触线）；只准前进（§四.2）。
 FLOOR_REFS = 173  # 753 批：补「已封死台账」与「待裁清单」两份（棘轮只准前进）
-FLOOR_TESTS = 161
+FLOOR_TESTS = 162
 # tiaohou 下限沿革：30／19（扁平化带入的陈旧字面量）→ 60／51（按实测上调）→ 60／**53**
 # （367 批：校正 MT042/MT046 两份写错的期望后，该维 holdout 满分数 51→53，下限随实测同升，
 # 依 §四.2「只准前进」）→ 60／**51**（368 批：清例删掉 MT529／MT540 两份重复考点，
@@ -540,7 +540,7 @@ def main() -> int:
                     help="跳过 [7] 案例评测——**跳过即分数下限不生效**，"
                          "输出里会显式写明「未生效」，不假装通过")
     ap.add_argument("--full", action="store_true",
-                    help="含 [46] 全测面（161 个 *_test.py 并发跑）；CI 与发版必开")
+                    help="含 [46] 全测面（162 个 *_test.py 并发跑）；CI 与发版必开")
     args = ap.parse_args()
     fails: list[str] = []
     measured: dict[str, float] = {}
@@ -1084,7 +1084,7 @@ def main() -> int:
     # [46] 全测面（第七百六十八批）：此前 161 个测试里只有 smoke/regression 两个被点名，
     # 其余全靠人手跑——765 批扩例后实测 24 个静默变红而全门仍绿。本门并发跑全部测试，
     # 任一红即判门红；负例（临时假测试退码 1）写在 run_all_tests.py --selftest。
-    print("\n[46] 全测面（161 个 *_test.py 全量跑）")
+    print("\n[46] 全测面（162 个 *_test.py 全量跑）")
     if "--full" not in sys.argv:
         print("  · 跳过（默认门跑 --full 才跑全测；CI 与发版须 --full）")
     else:

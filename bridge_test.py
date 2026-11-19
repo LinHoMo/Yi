@@ -180,6 +180,7 @@ MAIN_STYLE_TESTS: tuple[str, ...] = (
     "bazi/tests/jian_ge_inventory_test.py",
     "bazi/tests/cheng_bai_parity_test.py",
     "bazi/tests/cheng_bai_basis_label_test.py",
+    "bazi/tests/bc016_evidence_test.py",
     "bazi/tests/citation_scope_test.py",
     "bazi/tests/pattern_name_scope_test.py",
     "bazi/tests/jian_ge_source_test.py",
