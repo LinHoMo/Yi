@@ -21,7 +21,7 @@
     27 键／**29 个引文组**／**29 组全部单行逐字命中**
     按底本：滴天髓闡微(dz) 12｜滴天髓(wikitext) 6｜千里命稿 5｜三命通会 6
     引擎口径 3 条已冠「（引擎口径…）」与书证分离；零消费 3 条已就地标注
-    `congrge.py` 源L 锚 **1 → 13**（带引文 **0 → 9**）
+    `congrge.py` 源L 锚 **1 → 14**（带引文 **0 → 10**）
 
 **两条不改的**
 
@@ -73,11 +73,11 @@ N_BY_BOOK = {
 ENGINE_ONLY = ("cong_shen_chong", "cong_bu_pan", "yinbi_wuqi")
 UNUSED = ("hua_gu_zhen", "hua_hua_shen", "verse_note")
 THRESHOLDS = ("4.0", "3.5", "3.0", "2.5", "0.8", "5.0")
-N_ANCHORS = 13       # congrge.py 里含「源L」的行数
-N_QUOTED = 9         # 其中锚后紧跟「引文」的条数
+N_ANCHORS = 14       # congrge.py 里含「源L」的行数（770 批伤官合杀分支 +1）
+N_QUOTED = 10        # 其中锚后紧跟「引文」的条数（770 批伤官合杀分支 +1）
 
 OK_MSG = ("√ 从格／化格引文：27 键／29 组全部单行逐字命中（dz 12·wikitext 6·千里 5·通会 6）；"
-          "3 条引擎口径与书证分离；阈值 0 书证已登记；congrge.py 源L 锚 1→13（带引文 0→9）")
+          "3 条引擎口径与书证分离；阈值 0 书证已登记；congrge.py 源L 锚 1→14（带引文 0→10）")
 
 _LINES: dict[str, list[str]] = {}
 

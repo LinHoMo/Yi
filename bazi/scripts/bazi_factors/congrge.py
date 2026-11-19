@@ -571,6 +571,18 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     if pattern == "伤官格" and ("官杀" in roles) and ("印" in roles):
         return _cb("成格", _CB["shang_pei_sha_yin"])
 
+    # 伤官格官杀透、比劫干合杀：刃杀相帮，作救应（770 批，书证 SFC102）
+    # 《神峰通考》源L591「透出阳刃，合去壬杀，正谓刃杀相帮，威权万里」（标题见 L589）。
+    # 只认「官杀透 ∧ 比劫透 ∧ 比劫与官杀天干五合」；不按日主强弱另加条件（书未言弱）。
+    if pattern == "伤官格" and "官杀" in roles:
+        guan_sha = [g for g in gods_detail if _role(g["god"]) == "官杀"]
+        bi_jie = [g for g in gods_detail if _role(g["god"]) == "比劫"]
+        he_sha = [b for b in bi_jie
+                  if any(stems_wuhe(b["stem"], g["stem"]) for g in guan_sha)]
+        if he_sha:
+            basis_parts.append("比劫干合官杀")
+            return _cb("救应成格", _CB["jiu_cheng"])
+
     # 财格特判
     if pattern in ("正财格", "偏财格"):
         zheng_guan = [g for g in gods_detail if g["god"] == "正官"]
