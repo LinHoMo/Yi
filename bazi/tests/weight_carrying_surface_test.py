@@ -42,8 +42,8 @@ KEYMAP = {"pillars": ["pillars"], "ten_gods": ["ten_gods"], "hidden_stems": ["hi
           "dayun": ["dayun", "dayun_direction"]}
 WANT_TUNE = {"pillars": 1, "ten_gods": 1, "hidden_stems": 1, "tiaohou": 60,
              "pattern": 0, "cong_ge": 1, "shensha": 0, "dayun": 0}
-WANT_HOLD = {"pillars": 227, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
-             "pattern": 48, "cong_ge": 20, "shensha": 5, "dayun": 0}
+WANT_HOLD = {"pillars": 232, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
+             "pattern": 53, "cong_ge": 20, "shensha": 5, "dayun": 0}
 
 
 def main() -> int:

@@ -135,7 +135,7 @@ def check_corpus(errs: list[str]) -> None:
             if hz["候选格"] and not hz["与现格一致"]:
                 diff += 1
                 ids.append(c.get("id"))
-    if (n, ju, diff) != (70, 9, 4):
+    if (n, ju, diff) != (75, 9, 4):
         errs.append(f"读数 (总{n}／成局{ju}／分歧{diff}) ≠ 登记 (70/9/4)")
     if ids and sorted(ids) != sorted(["ZC004", "ZC005", "ZC019", "ZC020"]):
         errs.append(f"分歧例 id {ids} ≠ 登记 ZC004／ZC005／ZC019／ZC020")

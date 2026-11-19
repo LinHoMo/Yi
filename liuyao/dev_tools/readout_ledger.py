@@ -437,15 +437,15 @@ def checks():
         from collections import Counter
         c = Counter(x.get("split") for x in cc)
         return (str(c["tune"]), str(c["holdout"]), str(len(ex.get("cases") or ex)))
-    add("八字案例分母(61/293/69)", "234批；339 批实跑 53→62（326/329 批语料扩样后外部集 +9 例）；"
+    add("八字案例分母(61/298/69)", "234批；339 批实跑 53→62（326/329 批语料扩样后外部集 +9 例）；"
         "368 批清例后 holdout 278→276（两例同考点双建被清，非引擎回归）；"
         "395 批《千里命稿》从格 4 例入册（QL001 进 tune、QL002-004 进 holdout）→ 60/276→61/279；"
         "411 批（原 401）外部集《消息赋》3 例入册 → 62→65；"
         "412 批《命理约言》MY001 入册 → 65→66（该批只改语料未回改本账，408 批补登）；"
         "414 批 MY002 入册 → 66→67（同批未回改本账，414 六爻批补登）；"
         "415 批 YP001/YP002 入册 → 67→69（同批未回改本账，416 批补登）；"
-        "**765 批渊海 ZC028／ZC029 入 holdout → 291→293**（本账长期停在 279，属登记欠账）",
-        c_bazi_denoms, ("61", "293", "69"))
+        "**765 批渊海 ZC028／ZC029 入 holdout → 291→293**（本账长期停在 279，属登记欠账）；**769 批神峰 SF001–SF005 入 holdout → 293→298**",
+        c_bazi_denoms, ("61", "298", "69"))
 
     # 头牌值在位性（235 批）：现状文档（README×2/CAPABILITY/GOVERNANCE）必须各含每个
     # 主读数**至少一处**——文档被改回旧值（176 批 97.3 事故族）时现值消失即红。
@@ -736,10 +736,10 @@ def checks():
             m = re.search(r"^\s*%s\s+(\d+)/(\d+)\s+\d+\s+[\d.]+%%" % name, s, re.M)
             out.append((m.group(1) + "/" + m.group(2)) if m else None)
         return tuple(out)
-    add("bazi.holdout 分维(227/227×1 213/213×2 51/51 48/48 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
+    add("bazi.holdout 分维(232/232×1 213/213×2 51/51 53/53 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
         "（368 批 ZC015 收掉：cong 13/15→14/15；395 批千里 3 造入 holdout：cong 14/15→17/18；"
-        "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20）", c_bazi_dims,
-        ("227/227", "213/213", "213/213", "51/51", "48/48", "19/20"))
+        "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20；769 批神峰 5 例：pillars 227→232、pattern 48→53）", c_bazi_dims,
+        ("232/232", "213/213", "213/213", "51/51", "53/53", "19/20"))
 
     def c_dimlock(t):
         s = sh(["dev_tools/" + "check_dim" + "_lock.py"], cwd=ROOT / "bazi")  # 拼接防 [11] 当六爻路径声明；跨科只读调用非 import，零耦合不破
@@ -997,7 +997,7 @@ def _gov_counts():
 QUICK_SKIP = {"liuyao.wiki top1/top3(31.8/61.4)", "liuyao.baselines 用神25.0/日辰4.5",
               "bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
               "liuyao.collate(卦面0/47 判词1/37)",
-              "bazi.holdout 分维(227/227×1 213/213×2 51/51 48/48 19/20)",
+              "bazi.holdout 分维(232/232×1 213/213×2 51/51 53/53 19/20)",
               "bazi.external(n69 强弱34/57 report-only)"}
 
 

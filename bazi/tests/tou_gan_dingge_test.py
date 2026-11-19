@@ -61,7 +61,7 @@ def _report(errs: list[str]) -> int:
         return 1
     print("√ 月令透干核查：书三例全部复现（己生申月藏庚透壬→正财格／癸生寅月本气透→含伤官格／"
           "乙生申月透壬→含正印格）；`pattern` 与 `pattern_basis` 一字未改、评分器零读取；"
-          "全库 68 例读数：本气透 20／本气不透·他神透 13／无透 35，候选≠现行 12 例"
+          "全库 75 例读数：本气透 24／本气不透·他神透 13／无透 38，候选≠现行 15 例"
           "（含 3 例「建禄格」按源L134 另取食神格）")
     return 0
 
@@ -154,9 +154,9 @@ def check_corpus(errs: list[str]) -> None:
             nt += 1
         if t.get("候选格") and not t.get("与现格一致"):
             diff += 1
-    if n != 70:
+    if n != 75:
         errs.append(f"有全四柱的例 {n} 例 ≠ 登记 68（语料变了，读数须重算）")
-    if (tp, ot, nt, diff) != (21, 13, 36, 14):
+    if (tp, ot, nt, diff) != (24, 13, 38, 15):
         errs.append(f"读数 (透{tp}／他神透{ot}／无透{nt}／分歧{diff}) ≠ 登记 (21/13/36/14)")
 
 

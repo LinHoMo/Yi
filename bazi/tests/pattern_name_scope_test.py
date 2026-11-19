@@ -32,10 +32,10 @@ CASES = ROOT / "bazi" / "data" / "cases" / "bazi_classical_cases.json"
 DZ = ROOT / "bazi" / "data" / "sources" / "ziping_zhenquan_pingzhu_dz.dz.txt"
 DOC = ROOT / "bazi" / "references" / "bazi_pattern_name_scope.md"
 
-EXPECT_NAMES = frozenset({"伤官格", "偏官格", "偏财格", "建禄格", "月刃格", "正印格", "正官格", "正财格"})
+EXPECT_NAMES = frozenset({"伤官格", "偏官格", "偏财格", "建禄格", "月刃格", "正印格", "正官格", "正财格", "食神格"})
 EXPECT_QUOTE_HITS = 0
-EXPECT_NOTE_HITS = 4
-EXPECT_BOOK_HITS = 11
+EXPECT_NOTE_HITS = 9
+EXPECT_BOOK_HITS = 12
 
 
 def measure() -> dict:

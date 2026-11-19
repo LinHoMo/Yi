@@ -376,7 +376,12 @@
    "ZC026",
    "ZC027",
    "ZC028",
-   "ZC029"
+   "ZC029",
+   "SF001",
+   "SF002",
+   "SF003",
+   "SF004",
+   "SF005"
   ]
  },
  "cases": [
@@ -12801,6 +12806,151 @@
    "expected": {
     "cong_ge": true,
     "from_kind": "从强"
+   }
+  },
+  {
+   "id": "SF001",
+   "split": "holdout",
+   "book": "神峰通考",
+   "location": "语料行 126",
+   "source_quote": "宜黄县刘景八公富命生生活巳格",
+   "pillars": {
+    "year": "甲午",
+    "month": "丁丑",
+    "day": "壬辰",
+    "hour": "乙巳"
+   },
+   "gender": "",
+   "note": "书判富命，引擎正官格·成格（769 批 BC011 扩面；dz 源L66）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "甲午",
+     "month": "丁丑",
+     "day": "壬辰",
+     "hour": "乙巳"
+    }
+   },
+   "provenance": {
+    "file": "data/sources/shenfeng_tongkao_dz.dz.txt",
+    "line": 66,
+    "verified": "quote-in-line 2026-11-19"
+   }
+  },
+  {
+   "id": "SF002",
+   "split": "holdout",
+   "book": "神峰通考",
+   "location": "语料行 162",
+   "source_quote": "孤夭女土重木轻格",
+   "pillars": {
+    "year": "甲辰",
+    "month": "甲戌",
+    "day": "癸未",
+    "hour": "壬戌"
+   },
+   "gender": "",
+   "note": "书判孤夭，引擎正官格·破格（769 批 BC011 扩面；dz 源L84）",
+   "expected": {
+    "pattern_cheng_bai": "破格",
+    "pillars": {
+     "year": "甲辰",
+     "month": "甲戌",
+     "day": "癸未",
+     "hour": "壬戌"
+    }
+   },
+   "provenance": {
+    "file": "data/sources/shenfeng_tongkao_dz.dz.txt",
+    "line": 84,
+    "verified": "quote-in-line 2026-11-19"
+   }
+  },
+  {
+   "id": "SF003",
+   "split": "holdout",
+   "book": "神峰通考",
+   "location": "语料行 316",
+   "source_quote": "进贤朱逢升尚书 贵命土厚埋金格",
+   "pillars": {
+    "year": "丙戌",
+    "month": "戊戌",
+    "day": "辛未",
+    "hour": "壬辰"
+   },
+   "gender": "",
+   "note": "书判贵命，引擎正印格·成格（769 批 BC011 扩面；dz 源L161）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "丙戌",
+     "month": "戊戌",
+     "day": "辛未",
+     "hour": "壬辰"
+    }
+   },
+   "provenance": {
+    "file": "data/sources/shenfeng_tongkao_dz.dz.txt",
+    "line": 161,
+    "verified": "quote-in-line 2026-11-19"
+   }
+  },
+  {
+   "id": "SF004",
+   "split": "holdout",
+   "book": "神峰通考",
+   "location": "语料行 454",
+   "source_quote": "克损七夫金有余财不足之格",
+   "pillars": {
+    "year": "庚寅",
+    "month": "甲申",
+    "day": "戊辰",
+    "hour": "丁巳"
+   },
+   "gender": "",
+   "note": "书判克损七夫，引擎食神格·破格（769 批 BC011 扩面；dz 源L230）",
+   "expected": {
+    "pattern_cheng_bai": "破格",
+    "pillars": {
+     "year": "庚寅",
+     "month": "甲申",
+     "day": "戊辰",
+     "hour": "丁巳"
+    }
+   },
+   "provenance": {
+    "file": "data/sources/shenfeng_tongkao_dz.dz.txt",
+    "line": 230,
+    "verified": "quote-in-line 2026-11-19"
+   }
+  },
+  {
+   "id": "SF005",
+   "split": "holdout",
+   "book": "神峰通考",
+   "location": "语料行 814",
+   "source_quote": "盱江张思布政贵命木火通明之格。",
+   "pillars": {
+    "year": "甲午",
+    "month": "丙寅",
+    "day": "乙丑",
+    "hour": "癸未"
+   },
+   "gender": "",
+   "note": "书判贵命，引擎月刃格·救应成格（769 批 BC011 扩面；dz 源L410）",
+   "expected": {
+    "pattern_cheng_bai": "救应成格",
+    "pillars": {
+     "year": "甲午",
+     "month": "丙寅",
+     "day": "乙丑",
+     "hour": "癸未"
+    }
+   },
+   "provenance": {
+    "file": "data/sources/shenfeng_tongkao_dz.dz.txt",
+    "line": 410,
+    "verified": "quote-in-line 2026-11-19"
    }
   }
  ]
