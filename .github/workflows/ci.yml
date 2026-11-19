@@ -19,8 +19,8 @@ jobs:
           python-version: "3.12"
       - name: 六爻质量门
         run: python liuyao/dev_tools/check.py
-      - name: 八字质量门
-        run: python bazi/dev_tools/check.py
+      - name: 八字质量门（--full 含 [46] 全测面）
+        run: python bazi/dev_tools/check.py --full
       # 174 批起本账台被 CAPABILITY 称作「重放断言」，但一直没进 CI；753/909 批把它修到
       # bad=0（47/47）后才具备可挂状态。它跑的是「读数 ↔ 代码」对账，与两科门不同层：
       # 门看判据，账台看**登记过的数与实跑的数有没有分家**。需要 fetch-depth: 0（已具备）。

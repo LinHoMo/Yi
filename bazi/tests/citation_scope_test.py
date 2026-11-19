@@ -41,7 +41,7 @@ DOC = ROOT / "bazi" / "references" / "bazi_citation_scope.md"
 
 CITE = re.compile(r"源L(\d+)「([^」]+)」")
 # 类分布登记（741 类改动要同批改这里＋文档）
-EXPECT_A, EXPECT_B, EXPECT_C = 0, 1, 4
+EXPECT_A, EXPECT_B, EXPECT_C = 0, 2, 6
 B_CASE, B_CITE_LINE, B_PROOF_LINE = "ZP027", 146, 602
 C_IDS = ("ZP030", "ZP032", "ZP035", "ZP036")
 NOTE_MARKS = ("原文", "书源")

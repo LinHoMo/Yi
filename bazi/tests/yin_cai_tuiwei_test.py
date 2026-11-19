@@ -46,7 +46,7 @@ WANT_PATTERN = {
     "PBC005": "偏印格", "PBC006": "月刃格", "PBC007": "偏财格",
 }
 # 68 例全库：印财同透（＝退位）的 14 例
-WANT_BOTH = {"MT017", "ZC003", "ZC015", "ZP009", "ZP012", "ZP020", "ZP031", "QL001", "ZC016", "ZC018", "ZC019", "ZC022", "ZC024", "ZC025"}
+WANT_BOTH = {"MT017", "ZC003", "ZC015", "ZP009", "ZP012", "ZP020", "ZP031", "QL001", "ZC016", "ZC018", "ZC019", "ZC022", "ZC024", "ZC025", "ZC028"}
 # 三盘正文指纹（640 时点记录，本批须一字未变）
 WANT_FP = {
     "实证盘": ("6174", "e96b7cf584e943b2", "6629", "dd7a8c88437eccad"),
@@ -127,7 +127,7 @@ def main() -> int:
             ids.add(c["id"])
             if y["剩余格"] != sp["pattern"]:
                 errs.append(f"{c['id']}：剩余格与现行格不一致")
-    if both != 14:
+    if both != 15:
         errs.append(f"56 例印财同透 {both}，锁数 8")
     if ids != WANT_BOTH:
         errs.append(f"56 例同透名单不符：差 {sorted(WANT_BOTH - ids)} / 多 {sorted(ids - WANT_BOTH)}")

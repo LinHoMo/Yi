@@ -10,9 +10,9 @@
 
 ## 格与格局
 
-**权威**：`bazi_geju_gaodi`　｜　从属 33 份
+**权威**：`bazi_geju_gaodi`　｜　从属 34 份
 
-`bazi_cheng_bai_basis`，`bazi_cheng_bai_parity`，`bazi_chengbai_jiuying`，`bazi_cheng_condition_source`，`bazi_citation_scope`，`bazi_cong_ge_gap`，`bazi_congge_huage`，`bazi_dingge_bianhua`，`bazi_dingge_source`，`bazi_from_type_label`，`bazi_ge_precedence`，`bazi_geju_gaodi`，`bazi_hui_zhi_gaige`，`bazi_jian_ge_dingge`，`bazi_jian_ge_inventory`，`bazi_jian_ge_source`，`bazi_jiu_condition_source`，`bazi_pattern_book_cases`，`bazi_pattern_expect_fillable`，`bazi_pattern_ji_layer`，`bazi_pattern_jiu_layer`，`bazi_pattern_name_scope`，`bazi_pattern_policy_shadow`，`bazi_sha_ren_source`，`bazi_shangguan_ji_source`，`bazi_tou_gan_dingge`，`bazi_weici`，`bazi_xingyun_chengbian`，`bazi_xingyun_ganqudao`，`bazi_yangren_ji_source`，`bazi_yangren_source`，`bazi_yincheng_debai`，`bazi_yin_cai_tuiwei`，`bazi_yue_shi_ge`
+`bazi_cheng_bai_basis`，`bazi_cheng_bai_level_boundary`，`bazi_cheng_bai_parity`，`bazi_chengbai_jiuying`，`bazi_cheng_condition_source`，`bazi_citation_scope`，`bazi_cong_ge_gap`，`bazi_congge_huage`，`bazi_dingge_bianhua`，`bazi_dingge_source`，`bazi_from_type_label`，`bazi_ge_precedence`，`bazi_geju_gaodi`，`bazi_hui_zhi_gaige`，`bazi_jian_ge_dingge`，`bazi_jian_ge_inventory`，`bazi_jian_ge_source`，`bazi_jiu_condition_source`，`bazi_pattern_book_cases`，`bazi_pattern_expect_fillable`，`bazi_pattern_ji_layer`，`bazi_pattern_jiu_layer`，`bazi_pattern_name_scope`，`bazi_pattern_policy_shadow`，`bazi_sha_ren_source`，`bazi_shangguan_ji_source`，`bazi_tou_gan_dingge`，`bazi_weici`，`bazi_xingyun_chengbian`，`bazi_xingyun_ganqudao`，`bazi_yangren_ji_source`，`bazi_yangren_source`，`bazi_yincheng_debai`，`bazi_yin_cai_tuiwei`，`bazi_yue_shi_ge`
 
 ## 调候
 
@@ -52,9 +52,9 @@
 
 ## 门禁与账
 
-**权威**：`bazi_doc_audit`　｜　从属 55 份
+**权威**：`bazi_doc_audit`　｜　从属 56 份
 
-`bazi_baseline_numbers`，`bazi_baseline_override`，`bazi_basis_audit`，`bazi_cache_artifacts`，`bazi_cache_derivation`，`bazi_chlog_window`，`bazi_crash_chain`，`bazi_crash_survival`，`bazi_cross_disc`，`bazi_cross_disc_reverse`，`bazi_denominator_sync`，`bazi_devkit_manifest`，`bazi_devtools_edges`，`bazi_devtools_mount`，`bazi_doc_audit`，`bazi_doc_commands`，`bazi_doc_placement`，`bazi_fast_promise`，`bazi_flag_registration`，`bazi_floor_ratchet`，`bazi_gate_visibility`，`bazi_golden_baseline`，`bazi_governance_map`，`bazi_lazy_read`，`bazi_liuyao_guard_parity`，`bazi_premain_guard`，`bazi_references_index`，`bazi_report_layer_audit`，`bazi_rules_consumption`，`bazi_rules_readonly`，`bazi_run_log_identity`，`bazi_runtime_dir_refs`，`bazi_runtime_dirs`，`bazi_runtime_ignored`，`bazi_runtime_path_ast`，`bazi_runtime_prefix`，`bazi_runtime_reader_audit`，`bazi_scripts_entrypoints`，`bazi_selftest_face`，`bazi_selftest_fixture_site`，`bazi_selftest_liuyao_run`，`bazi_selftest_two_disc`，`bazi_summary_projection_registry`，`bazi_timeout_basis`，`bazi_transient_read`，`bazi_verdict_order`，`bazi_verdicts_ledger`，`bazi_write_sites`，`bazi_coverage_floor`，`bazi_bridge_inventory`，`bazi_bridge_track`，`bazi_bridge_untracked_ledger`，`bazi_bridge_verdicts`，`judge_comparability`，`bazi_closed_levers`，`bazi_open_conflicts_for_decision`
+`bazi_bai_ge_scan`，`bazi_baseline_numbers`，`bazi_baseline_override`，`bazi_basis_audit`，`bazi_cache_artifacts`，`bazi_cache_derivation`，`bazi_chlog_window`，`bazi_crash_chain`，`bazi_crash_survival`，`bazi_cross_disc`，`bazi_cross_disc_reverse`，`bazi_denominator_sync`，`bazi_devkit_manifest`，`bazi_devtools_edges`，`bazi_devtools_mount`，`bazi_doc_audit`，`bazi_doc_commands`，`bazi_doc_placement`，`bazi_fast_promise`，`bazi_flag_registration`，`bazi_floor_ratchet`，`bazi_gate_visibility`，`bazi_golden_baseline`，`bazi_governance_map`，`bazi_lazy_read`，`bazi_liuyao_guard_parity`，`bazi_premain_guard`，`bazi_references_index`，`bazi_report_layer_audit`，`bazi_rules_consumption`，`bazi_rules_readonly`，`bazi_run_log_identity`，`bazi_runtime_dir_refs`，`bazi_runtime_dirs`，`bazi_runtime_ignored`，`bazi_runtime_path_ast`，`bazi_runtime_prefix`，`bazi_runtime_reader_audit`，`bazi_scripts_entrypoints`，`bazi_selftest_face`，`bazi_selftest_fixture_site`，`bazi_selftest_liuyao_run`，`bazi_selftest_two_disc`，`bazi_summary_projection_registry`，`bazi_timeout_basis`，`bazi_transient_read`，`bazi_verdict_order`，`bazi_verdicts_ledger`，`bazi_write_sites`，`bazi_coverage_floor`，`bazi_bridge_inventory`，`bazi_bridge_track`，`bazi_bridge_untracked_ledger`，`bazi_bridge_verdicts`，`judge_comparability`，`bazi_closed_levers`，`bazi_open_conflicts_for_decision`
 
 ## 书与底本
 

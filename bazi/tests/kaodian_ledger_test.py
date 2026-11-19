@@ -37,14 +37,14 @@ if str(BAZI / "scripts") not in sys.path:
 
 CASES_DIR = BAZI / "data" / "cases"
 
-ENROLLED = 476
+ENROLLED = 478
 DIMS = {
-    "pillars": 237, "ten_gods": 219, "hidden_stems": 214, "tiaohou": 119,
+    "pillars": 239, "ten_gods": 219, "hidden_stems": 214, "tiaohou": 119,
     "strength": 57, "strength_book_category": 57, "cong_ge": 40, "from_kind": 40,
-    "pattern_cheng_bai": 46, "hua_type": 22, "from_type": 15, "dayun": 12,
+    "pattern_cheng_bai": 48, "hua_type": 22, "from_type": 15, "dayun": 12,
     "shensha": 9, "bing_yao": 2, "pattern": 2,
 }
-SPLITS = {"holdout": 291, "external_holdout": 69, "tune": 61, None: 41, "witness": 14}
+SPLITS = {"holdout": 293, "external_holdout": 69, "tune": 61, None: 41, "witness": 14}
 HUA_NONE = 22  # hua_type 全集均为 split=None
 BOOK_DUPE = {"《神峰通考》": 9, "神峰通考": 2}
 

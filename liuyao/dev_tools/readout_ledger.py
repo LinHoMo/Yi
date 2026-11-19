@@ -311,7 +311,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(95/59, blk 37/30)",
+    add("governance(95/61, blk 37/32)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -373,8 +373,11 @@ def checks():
         "带支的案例，其支须属本卦六爻或本宫首卦同位〔伏神〕，孤支判红；首跑即抓到 11 例「有类别无支」"
         "的半基准与 BZ035 取到的「巳」根本不在卦上）——同批入治理表 CURATED 并接进 check.py，属正当 +1"
         "；**693 批：六爻 92→93、blocking 36→37** 是新增 `check_cases_expected_stability.py`（门 [50]："
-        "取用基准由非空变空即判红，用 692 的真实事故回放验证——重建 bushi_zhengzong 即判红 36 处）",
-        lambda t: _gov_counts(), ("95", "59", "37", "30"))
+        "取用基准由非空变空即判红，用 692 的真实事故回放验证——重建 bushi_zhengzong 即判红 36 处）"
+        "；**767 批：八字 59→60、blk 30→31** 是新增 `check_level_boundary.py`（门 [45]，blocking；"
+        "同批入治理表 CURATED）；**768 批：八字 60→61、blk 31→32** 是新增 `run_all_tests.py`"
+        "（`[46]` 全测面执行器，blocking；同批入治理表）",
+        lambda t: _gov_counts(), ("95", "61", "37", "32"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -433,14 +436,15 @@ def checks():
         from collections import Counter
         c = Counter(x.get("split") for x in cc)
         return (str(c["tune"]), str(c["holdout"]), str(len(ex.get("cases") or ex)))
-    add("八字案例分母(61/279/69)", "234批；339 批实跑 53→62（326/329 批语料扩样后外部集 +9 例）；"
+    add("八字案例分母(61/293/69)", "234批；339 批实跑 53→62（326/329 批语料扩样后外部集 +9 例）；"
         "368 批清例后 holdout 278→276（两例同考点双建被清，非引擎回归）；"
         "395 批《千里命稿》从格 4 例入册（QL001 进 tune、QL002-004 进 holdout）→ 60/276→61/279；"
         "411 批（原 401）外部集《消息赋》3 例入册 → 62→65；"
         "412 批《命理约言》MY001 入册 → 65→66（该批只改语料未回改本账，408 批补登）；"
         "414 批 MY002 入册 → 66→67（同批未回改本账，414 六爻批补登）；"
-        "415 批 YP001/YP002 入册 → 67→69（同批未回改本账，416 批补登）",
-        c_bazi_denoms, ("61", "279", "69"))
+        "415 批 YP001/YP002 入册 → 67→69（同批未回改本账，416 批补登）；"
+        "**765 批渊海 ZC028／ZC029 入 holdout → 291→293**（本账长期停在 279，属登记欠账）",
+        c_bazi_denoms, ("61", "293", "69"))
 
     # 头牌值在位性（235 批）：现状文档（README×2/CAPABILITY/GOVERNANCE）必须各含每个
     # 主读数**至少一处**——文档被改回旧值（176 批 97.3 事故族）时现值消失即红。
@@ -713,7 +717,7 @@ def checks():
         sv = [len(ml["tier_link_violations"]["referenced_not_blocking"]),
               len(mb["tier_link_violations"]["referenced_not_blocking"])]
         return tuple(map(str, hv + sv))
-    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）",
+    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）；**767／768 批新增的两器（check_level_boundary／run_all_tests）均登记 blocking 并被 check.py 消费，故进 blocking 而非软清单——八字的软清单仍 4 条，未膨胀**",
         c_tier_consistency, ("0", "0", "11", "4"))
 
     # --- 八字侧 ---
@@ -731,9 +735,10 @@ def checks():
             m = re.search(r"^\s*%s\s+(\d+)/(\d+)\s+\d+\s+[\d.]+%%" % name, s, re.M)
             out.append((m.group(1) + "/" + m.group(2)) if m else None)
         return tuple(out)
-    add("bazi.holdout 分维(213/213×3 51/51 36/36 17/18)", "bazi README 表/187批→308批→368批→395批改期望"
-        "（368 批 ZC015 收掉：cong 13/15→14/15；395 批千里 3 造入 holdout：cong 14/15→17/18）", c_bazi_dims,
-        ("213/213", "213/213", "213/213", "51/51", "36/36", "17/18"))
+    add("bazi.holdout 分维(227/227×1 213/213×2 51/51 48/48 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
+        "（368 批 ZC015 收掉：cong 13/15→14/15；395 批千里 3 造入 holdout：cong 14/15→17/18；"
+        "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20）", c_bazi_dims,
+        ("227/227", "213/213", "213/213", "51/51", "48/48", "19/20"))
 
     def c_dimlock(t):
         s = sh(["dev_tools/" + "check_dim" + "_lock.py"], cwd=ROOT / "bazi")  # 拼接防 [11] 当六爻路径声明；跨科只读调用非 import，零耦合不破
@@ -991,7 +996,7 @@ def _gov_counts():
 QUICK_SKIP = {"liuyao.wiki top1/top3(31.8/61.4)", "liuyao.baselines 用神25.0/日辰4.5",
               "bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
               "liuyao.collate(卦面0/47 判词1/37)",
-              "bazi.holdout 分维(213/213×3 51/51 36/36 17/18)",
+              "bazi.holdout 分维(227/227×1 213/213×2 51/51 48/48 19/20)",
               "bazi.external(n69 强弱34/57 report-only)"}
 
 

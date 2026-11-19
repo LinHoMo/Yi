@@ -1,58 +1,58 @@
 {
-  "schema": "yi-bazi-floors/1",
-  "batch": 753,
-  "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。",
-  "floors": {
-    "BASELINE": {
-      "tune": 100.0,
-      "holdout": 100.0
-    },
-    "BASELINE_N": {
-      "tune": 61,
-      "holdout": 279
-    },
-    "DIM_HITS": {
-      "tune": {
-        "tiaohou": 60,
-        "ten_gods": 1,
-        "hidden_stems": 1,
-        "cong_ge": 1,
-        "pillars": 1
-      },
-      "holdout": {
-        "pillars": 213,
-        "tiaohou": 51,
-        "pattern": 36,
-        "cong_ge": 17,
-        "ten_gods": 213,
-        "hidden_stems": 213,
-        "shensha": 5
-      }
-    },
-    "FULL_CASES": {
-      "tune": 61,
-      "holdout": 278
-    },
-    "AGENTS_TUNE_FLOOR": 95.0,
-    "FLOOR_REFS": 172,
-    "FLOOR_TESTS": 161,
-    "DIM_APPLICABLE": {
-      "tune": {
-        "tiaohou": 60,
-        "ten_gods": 1,
-        "hidden_stems": 1,
-        "cong_ge": 1,
-        "pillars": 1
-      },
-      "holdout": {
-        "pillars": 213,
-        "tiaohou": 51,
-        "pattern": 36,
-        "cong_ge": 18,
-        "ten_gods": 213,
-        "hidden_stems": 213,
-        "shensha": 5
-      }
-    }
+ "schema": "yi-bazi-floors/1",
+ "batch": 765,
+ "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。",
+ "floors": {
+  "BASELINE": {
+   "tune": 100.0,
+   "holdout": 100.0
+  },
+  "BASELINE_N": {
+   "tune": 61,
+   "holdout": 293
+  },
+  "DIM_HITS": {
+   "tune": {
+    "tiaohou": 60,
+    "ten_gods": 1,
+    "hidden_stems": 1,
+    "cong_ge": 1,
+    "pillars": 1
+   },
+   "holdout": {
+    "pillars": 227,
+    "tiaohou": 51,
+    "pattern": 48,
+    "cong_ge": 19,
+    "ten_gods": 213,
+    "hidden_stems": 213,
+    "shensha": 5
+   }
+  },
+  "FULL_CASES": {
+   "tune": 61,
+   "holdout": 292
+  },
+  "AGENTS_TUNE_FLOOR": 95.0,
+  "FLOOR_REFS": 173,
+  "FLOOR_TESTS": 161,
+  "DIM_APPLICABLE": {
+   "tune": {
+    "tiaohou": 60,
+    "ten_gods": 1,
+    "hidden_stems": 1,
+    "cong_ge": 1,
+    "pillars": 1
+   },
+   "holdout": {
+    "pillars": 227,
+    "tiaohou": 51,
+    "pattern": 48,
+    "cong_ge": 20,
+    "ten_gods": 213,
+    "hidden_stems": 213,
+    "shensha": 5
+   }
   }
+ }
 }

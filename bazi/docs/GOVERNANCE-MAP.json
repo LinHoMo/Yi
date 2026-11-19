@@ -1,10 +1,10 @@
 {
- "count": 59,
+ "count": 61,
  "by_tier": {
   "tool": 2,
   "ondemand": 18,
   "build": 8,
-  "blocking": 30,
+  "blocking": 32,
   "nightly": 1
  },
  "unclassified": [],
@@ -230,6 +230,13 @@
    "doc": "分层契约门（CONTRACT.md §三／§四）：键白名单 + 层间禁边 + 文档摘要同步。"
   },
   {
+   "script": "check_level_boundary.py",
+   "tier": "blocking",
+   "guards": "层次边界门（[45]；767 批新增）：expected 无层次类键／神峰两造不得按 pillars 入评分集／破格期望 ≥2",
+   "run_by_check_py": true,
+   "doc": "层次边界门（第七百六十七批）：成格只判结构成立，命贫／富贵属另一维，不进对齐分。"
+  },
+  {
    "script": "check_pillar_laws.py",
    "tier": "blocking",
    "guards": "排盘入参历法自洽",
@@ -375,6 +382,13 @@
    "guards": "5 例手写出生时刻机械断言",
    "run_by_check_py": true,
    "doc": "八字科机械因子回归用例：固定出生样例 → 断言四柱/强弱/格局/空亡/大运方向/通关关隔。"
+  },
+  {
+   "script": "run_all_tests.py",
+   "tier": "blocking",
+   "guards": "全测面执行器（[46]；768 批新增）：161 个 *_test.py 并发跑，任一红即判门红",
+   "run_by_check_py": true,
+   "doc": "bazi/tests 全量跑（768 批）：161 个测试此前只有 smoke/regression 被 check.py 点名，"
   },
   {
    "script": "scan_siku_gaps.py",

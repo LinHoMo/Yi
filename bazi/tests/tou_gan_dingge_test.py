@@ -154,10 +154,10 @@ def check_corpus(errs: list[str]) -> None:
             nt += 1
         if t.get("候选格") and not t.get("与现格一致"):
             diff += 1
-    if n != 68:
+    if n != 70:
         errs.append(f"有全四柱的例 {n} 例 ≠ 登记 68（语料变了，读数须重算）")
-    if (tp, ot, nt, diff) != (20, 13, 35, 14):
-        errs.append(f"读数 (透{tp}／他神透{ot}／无透{nt}／分歧{diff}) ≠ 登记 (20/13/35/14)")
+    if (tp, ot, nt, diff) != (21, 13, 36, 14):
+        errs.append(f"读数 (透{tp}／他神透{ot}／无透{nt}／分歧{diff}) ≠ 登记 (21/13/36/14)")
 
 
 # ============================================================ ⑤ 变异自证（只改内存）

@@ -82,6 +82,7 @@ WRITERS = {
     "bazi/dev_tools/mine_shenfeng_candidates.py": ("cases", "data", "sources"),
     "bazi/dev_tools/open_candidate_pools.py": ("cases", "data"),
     "bazi/dev_tools/regression.py": ("cases", "data"),
+    "bazi/dev_tools/run_all_tests.py": (),
     "bazi/dev_tools/scan_siku_gaps.py": ("collation", "data", "sources"),
     "bazi/dev_tools/sync_tiaohou_engine.py": ("data",),
     "bazi/dev_tools/verdict_audit.py": ("data", "scratch"),

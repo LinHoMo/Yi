@@ -40,11 +40,11 @@ DT_CHAPTER = re.compile(r"(通神论|六亲论)·[〇零一二三四五六七八
 SHENFENG_GE = re.compile(r"人命见验说类·.+?（.+）")
 
 EXPECT = {
-    "file": 57, "table": 174, "corpus_line": 36, "chapter": 48,
+    "file": 57, "table": 174, "corpus_line": 38, "chapter": 48,
     "gan_paren": 59, "gan_season": 6, "gan_month": 46, "dt_chapter": 41,
     "shenfeng_ge": 2, "nobook": 7, "empty": 184,
 }
-TOTAL = 660
+TOTAL = 662
 EMPTY_FILES = {"shenfeng_candidates.json", "dts_candidates.json", "dts_manual_candidates.json"}
 
 # 书名 → 在库底本（只列在库者；不在表里即「底本不在库」，须在 NO_SOURCE 里具名）

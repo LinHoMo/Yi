@@ -125,8 +125,8 @@ def check_rest(errs: list[str]) -> None:
              "煞刃格", "阳刃格", "羊刃格", "月刃格", "建禄格", "禄格", "弃命从杀格", "贵格", "美格"]
     store = _store()
     rest = [c for c in _with_pillars(store) if c["id"] not in ADJ]
-    if len(rest) != 54:
-        errs.append(f"其余例数 {len(rest)} ≠ 42（14 例之外的都该不含格名词）")
+    if len(rest) != 56:
+        errs.append(f"其余例数 {len(rest)} ≠ 56（14 例之外的都该不含格名词）")
     for c in rest:
         q = c.get("source_quote") or ""
         hit = [w for w in words if w in q]

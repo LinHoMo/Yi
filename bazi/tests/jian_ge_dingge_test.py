@@ -138,8 +138,8 @@ def check_corpus(errs: list[str]) -> None:
             has += 1
             if len(jg["兼格"]) > 1:
                 multi += 1
-    if (n, has, multi) != (68, 15, 1):
-        errs.append(f"读数 (总{n}／有兼格{has}／多于一个{multi}) ≠ 登记 (68/15/1)")
+    if (n, has, multi) != (70, 16, 1):
+        errs.append(f"读数 (总{n}／有兼格{has}／多于一个{multi}) ≠ 登记 (70/16/1)")
 
 
 # ============================================================ ⑤ 变异自证（只改内存）
