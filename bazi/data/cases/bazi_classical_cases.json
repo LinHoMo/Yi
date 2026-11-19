@@ -364,7 +364,12 @@
    "QL003",
    "QL004",
    "ZC016",
-   "ZC017"
+   "ZC017",
+   "ZC018",
+   "ZC019",
+   "ZC020",
+   "ZC021",
+   "ZC022"
   ]
  },
  "cases": [
@@ -9979,6 +9984,126 @@
      "month": "乙酉",
      "day": "乙酉",
      "hour": "甲申"
+    }
+   }
+  },
+  {
+   "id": "ZC018",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第31章 论正官",
+   "source_quote": "如薛相公命，甲申、壬申、乙巳，戊寅，壬印戊财，以乙隔之，水与土不相碍，故为大贵",
+   "pillars": {
+    "year": "甲申",
+    "month": "壬申",
+    "day": "乙巳",
+    "hour": "戊寅"
+   },
+   "gender": "",
+   "note": "财印并透两不相碍，书判大贵（762 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "甲申",
+     "month": "壬申",
+     "day": "乙巳",
+     "hour": "戊寅"
+    }
+   }
+  },
+  {
+   "id": "ZC019",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第31章 论正官",
+   "source_quote": "如金状元命，乙卯、丁亥、丁未、庚戌，此并用财印，无伤官而不杂煞，所谓去其忌而存其喜者也",
+   "pillars": {
+    "year": "乙卯",
+    "month": "丁亥",
+    "day": "丁未",
+    "hour": "庚戌"
+   },
+   "gender": "",
+   "note": "并用财印，去忌存喜，书判大贵之格（762 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "乙卯",
+     "month": "丁亥",
+     "day": "丁未",
+     "hour": "庚戌"
+    }
+   }
+  },
+  {
+   "id": "ZC020",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第31章 论正官",
+   "source_quote": "如宣参国命，己卯、辛未、壬寅、辛亥，未中己官透干用清，支会木局，两辛解之，是遇伤而佩印也",
+   "pillars": {
+    "year": "己卯",
+    "month": "辛未",
+    "day": "壬寅",
+    "hour": "辛亥"
+   },
+   "gender": "",
+   "note": "遇伤佩印，书判成格（762 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "己卯",
+     "month": "辛未",
+     "day": "壬寅",
+     "hour": "辛亥"
+    }
+   }
+  },
+  {
+   "id": "ZC021",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第31章 论正官",
+   "source_quote": "李参政命，庚寅、乙酉、甲子、戊辰，甲用酉官，庚金混杂，乙以合之，合煞留官，是杂煞而取清也",
+   "pillars": {
+    "year": "庚寅",
+    "month": "乙酉",
+    "day": "甲子",
+    "hour": "戊辰"
+   },
+   "gender": "",
+   "note": "杂煞取清，书判成格（762 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "庚寅",
+     "month": "乙酉",
+     "day": "甲子",
+     "hour": "戊辰"
+    }
+   }
+  },
+  {
+   "id": "ZC022",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第31章 论正官",
+   "source_quote": "如范太傅命，丁丑、壬寅、己巳、丙寅，支具巳丑，会金伤官，丙丁解之",
+   "pillars": {
+    "year": "丁丑",
+    "month": "壬寅",
+    "day": "己巳",
+    "hour": "丙寅"
+   },
+   "gender": "",
+   "note": "去忌存喜，书判成格（762 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "丁丑",
+     "month": "壬寅",
+     "day": "己巳",
+     "hour": "丙寅"
     }
    }
   },

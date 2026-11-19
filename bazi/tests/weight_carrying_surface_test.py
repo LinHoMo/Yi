@@ -12,7 +12,7 @@
       tune 的 pillars / ten_gods / hidden_stems / cong_ge **各只有 1 例**，
       tiaohou 60 例，pattern / shensha / dayun **0 例**
       ⇒ tune 的 100.0% 实际上是「调候一维的均分」；§四.2 那条 tune 回归门槛几乎只对调候生效。
-      真正的承载面在 holdout：215 / 213 / 213 / 51 / 36 / 20 / 5 / 0。
+      真正的承载面在 holdout：220 / 213 / 213 / 51 / 41 / 20 / 5 / 0。
 
   三、holdout 的 100.0% 是**四舍五入**：唯一非满分例 ZC014 得 98.08%（`cong_ge` 3/4，真/假判成真从），
       279 例平均 99.9931 → 显示 100.0，基线 ≥100 照样通过。
@@ -42,8 +42,8 @@ KEYMAP = {"pillars": ["pillars"], "ten_gods": ["ten_gods"], "hidden_stems": ["hi
           "dayun": ["dayun", "dayun_direction"]}
 WANT_TUNE = {"pillars": 1, "ten_gods": 1, "hidden_stems": 1, "tiaohou": 60,
              "pattern": 0, "cong_ge": 1, "shensha": 0, "dayun": 0}
-WANT_HOLD = {"pillars": 215, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
-             "pattern": 36, "cong_ge": 20, "shensha": 5, "dayun": 0}
+WANT_HOLD = {"pillars": 220, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
+             "pattern": 41, "cong_ge": 20, "shensha": 5, "dayun": 0}
 
 
 def main() -> int:

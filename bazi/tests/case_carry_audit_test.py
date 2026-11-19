@@ -41,8 +41,8 @@ if str(BAZI / "scripts") not in sys.path:
 
 CASES_DIR = BAZI / "data" / "cases"
 
-TOTAL = 650
-ENROLLED = 466
+TOTAL = 655
+ENROLLED = 471
 POOL = 184
 POOL_FILES = {"shenfeng_candidates.json": 157, "dts_candidates.json": 15,
               "dts_manual_candidates.json": 12}
@@ -83,7 +83,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 案例承载面审计：全库 650 例＝入册 466（expected 非空、一例一考点）＋候选 184（无 expected，"
+    print("√ 案例承载面审计：全库 655 例＝入册 471（expected 非空、一例一考点）＋候选 184（无 expected，"
           "来自 shenfeng/dts/dts_manual 三个候选池）；入册 quote 含「有情」9 例而 expected 无一能承载，"
           "含「因成得败」1 例（ZP031）同理；有力／无力／格之最高／用之杂者／兼格 五词在入册库 0 覆盖")
     return 0

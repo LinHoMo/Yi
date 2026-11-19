@@ -37,11 +37,11 @@ DOC = ROOT / "bazi" / "references" / "bazi_jian_ge_source.md"
 
 TEN2GE = {"食神": "食神格", "伤官": "伤官格", "偏财": "偏财格", "正财": "正财格",
           "七杀": "偏官格", "正官": "正官格", "偏印": "偏印格", "正印": "正印格"}
-EXPECT_PILLAR = 232
-EXPECT_JIAN = 52
-EXPECT_COMBOS = 24
+EXPECT_PILLAR = 237
+EXPECT_JIAN = 54
+EXPECT_COMBOS = 26
 EXPECT_MAX = 4
-EXPECT_MULTI = 1
+EXPECT_MULTI = 2
 BOOK_PAIR = ("正财格", ("正官格",))
 EXPECT_BOOK_COMBOS = 1
 EXPECT_BOOK_HITS = 3
