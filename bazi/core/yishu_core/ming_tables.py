@@ -187,7 +187,7 @@ def ming_shen_gong(year_stem: str, month_branch: str, hour_branch: str) -> dict:
 # ================================================================ 调候用神表
 # 《穷通宝鉴》按月令×日主定调候（"正月甲木，得丙癸逢"）。本表只收**原文有明文**的
 # 格——由 `bazi/dev_tools/build_tiaohou.py` 从 data/sources/
-# qiong-tong-bao-jian.wikitext.txt 机械提取并逐格校验「引文为原文子串」（110/120 格，
+# qiong-tong-bao-jian.wikitext.txt 机械提取并逐格校验「引文为原文子串」（114/120 格，
 # 逐格引文见 bazi/data/tiaohou_quotes.json；其中 11 格为季节总论句兜底
 # （仅该格无精确月头时才启用），via 标记 season，已知可能过泛，外集批会校验）。未提取到的格不在表里（宁缺勿滥，
 # 查不到返回 None，调用方按"无明文"处理，不得凭记忆补格）。
@@ -206,6 +206,7 @@ TIAO_HOU: dict[str, dict[str, dict[str, str]]] = {
         "癸": {"main": "辛", "assist": "丙"},
     },
     "卯": {
+        "甲": {"main": "庚", "assist": ""},
         "乙": {"main": "丙", "assist": "癸"},
         "丙": {"main": "壬", "assist": ""},
         "丁": {"main": "庚", "assist": "甲"},
@@ -235,6 +236,7 @@ TIAO_HOU: dict[str, dict[str, dict[str, str]]] = {
         "丁": {"main": "甲", "assist": ""},
         "戊": {"main": "甲", "assist": ""},
         "庚": {"main": "壬", "assist": ""},
+        "辛": {"main": "壬", "assist": ""},
         "壬": {"main": "壬", "assist": "辛"},
         "癸": {"main": "辛", "assist": ""},
     },
@@ -242,6 +244,7 @@ TIAO_HOU: dict[str, dict[str, dict[str, str]]] = {
         "甲": {"main": "癸", "assist": "丁"},
         "乙": {"main": "癸", "assist": ""},
         "丙": {"main": "壬", "assist": ""},
+        "丁": {"main": "庚", "assist": "壬"},
         "戊": {"main": "壬", "assist": "甲"},
         "庚": {"main": "壬", "assist": ""},
         "辛": {"main": "壬", "assist": "己"},
@@ -298,6 +301,7 @@ TIAO_HOU: dict[str, dict[str, dict[str, str]]] = {
     "亥": {
         "甲": {"main": "庚", "assist": ""},
         "乙": {"main": "丙", "assist": "戊"},
+        "丙": {"main": "甲", "assist": "戊"},
         "丁": {"main": "庚", "assist": "甲"},
         "戊": {"main": "甲", "assist": ""},
         "己": {"main": "丙", "assist": ""},

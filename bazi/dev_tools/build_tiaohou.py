@@ -116,6 +116,9 @@ PATTERNS = [
     # 故排在上面处方句之后（否则抢命中，把条件句里的字误当主神）。 ----
     (re.compile(rf"({S})({S})两透"), "XY两透"),
     (re.compile(rf"得({S})({S})"), "得XY"),
+    # 「得见甲戊庚出干，可云科甲」（十月丙火，源L554）：三干并列、以「出干」收尾。
+    # 契约只承载 main+assist，取前两干（甲→戊），第三干庚由引文逐字保留可追。
+    (re.compile(rf"得见({S})({S})({S})?出干"), "得见XYZ出干"),
     (re.compile(rf"({S})({S})并用"), "XY并用"),
     (re.compile(rf"({S})({S})兼全"), "XY兼全"),
     # 「六月用壬，但借庚金为佐」——「借X为佐」给出的是**佐神**，主神在「用壬」。
@@ -139,6 +142,13 @@ PATTERNS = [
     (re.compile(rf"({S})[火木土金水]?为用"), "X为用"),
     (re.compile(rf"({S})[火木土金水]?为尊"), "X为尊"),
     (re.compile(rf"独爱({S})[火木土金水]?"), "独爱X"),
+    # 「庚金得所，名阳刃驾杀」（二月甲木，源L60）：以「得所」肯定该干当令得地。
+    # 优先级压在「独爱X」之后：九月甲木「独爱丁火…庚金得所」同句有两个候选，
+    # 主神是丁（作者明写「独爱」），不能因后文「庚金得所」改取庚。
+    (re.compile(rf"({S})[火木土金水]?得所"), "X得所"),
+    # 「忌丙火之燥烈，喜壬水之洗淘」（四月辛金，源L1607）：一忌一喜，取所喜。
+    # 排在所有「用X」类之后；「喜」字本身较泛，只在没有更明确的处方动词时才采。
+    (re.compile(rf"喜({S})[火木土金水]?"), "喜X"),
 ]
 
 # 宽松模式：**只用于精确 `'''N月X干'''` 月头块内**。理由：月令归属在该块内已由书源
@@ -284,6 +294,8 @@ def build_table() -> dict:
     blocks: dict[str, list[str]] = {s: [] for s in STEMS}
     # 精确 `'''N月X干'''` 头 → 该头下的逐句原文（已逐句切分，保证每条 quote 是原文子串）
     exact_paras: dict[tuple[int, str], list[str]] = {}
+    # `'''N月X干'''` 月头与下一段之间隔一空行时，下一段首行（仅在该月头正文抽不出主神时启用）
+    exact_next: dict[tuple[int, str], list[str]] = {}
     # 作者自述的**月度小结句**：`N月X干，专用X，次用Y` 独立成行（书源约 18 行）。
     # 权威性高于 `'''N月X干'''` 大段（大段含大量「若…则…」特例与示例盘），
     # 故作为最高优先级 a0 层。例如「九月壬水，专用甲木，次用丙火」是大段里
@@ -362,6 +374,16 @@ def build_table() -> dict:
                 sents.append(lines[j].strip())
                 j += 1
             exact_paras.setdefault((num, stem), []).extend(sents)
+            # 续段：月头正文与下一段之间常隔一个空行（五月丁火「得庚壬两透」即如此）。
+            # 旧逻辑一遇空行就停，整格误落空。这里只登记**下一段首行**，且仅在
+            # 月头正文抽不出主神时才启用（见下方 a2），不改变其他格的既有取句。
+            k = j
+            if k < len(lines) and not lines[k].strip():
+                k += 1
+            if k < len(lines):
+                nxt = lines[k].strip()
+                if nxt and not nxt.startswith(("'''", "==", "|", "{|", "}")):
+                    exact_next.setdefault((num, stem), []).append(nxt)
 
     table: dict[str, dict] = {}
     for month in range(1, 13):
@@ -410,6 +432,26 @@ def build_table() -> dict:
                         break
                 if main:
                     break
+            # a2) 月头续段：仅当精确月头存在、但其正文抽不出主神时，才看月头后隔一空行的
+            #     下一段首行。理由：同一 `'''N月X干'''` 标题下的下一段仍是该月令内容
+            #     （五月丁火「得庚壬两透」即在下一段）；但不能把「三冬丁火」这类季段总论
+            #     当成月令专属句，故跳过以三春/三夏/三秋/三冬开头的续段。
+            if not main:
+                for sent in exact_next.get((month, stem), []):
+                    if sent.startswith(("三春", "三夏", "三秋", "三冬")):
+                        continue
+                    for sent2 in split_sentences(sent) or [sent]:
+                        if _has_month_word(sent2) and not mentions_month(sent2, month):
+                            continue
+                        mm, aa, nn = try_extract(sent2)
+                        if mm:
+                            main, assist, how = mm, aa, nn
+                            quote = sent2.strip()
+                            section = f"论{stem}·{mw}月（续段）"
+                            exact_flag = True
+                            break
+                    if main:
+                        break
             # b) 大段内逐句按月词检索（剔除示例盘后检索，保证 quote 是原文逐字子串）
             if not main:
                 for s in split_sentences(_clean_block("\n".join(blocks[stem]))):
@@ -482,7 +524,8 @@ def main() -> int:
     if args.check:
         return corpus_kit.report(OUT.name, corpus_kit.check(OUT, table))
 
-    OUT.write_text(json.dumps(table, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(table, ensure_ascii=False, indent=1), encoding="utf-8",
+                   newline="\n")
 
     # 人审清单
     ok = sum(1 for v in table.values() if v["main"])

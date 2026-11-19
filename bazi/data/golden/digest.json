@@ -3,8 +3,8 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "4be89999e7d827bc",
-  "narrate_digest": "22fa458b33c1d31a",
+  "digest": "6524ef20f499531a",
+  "narrate_digest": "8ea9e1f74011c87c",
   "drift_log": [
     {
       "from": "57dc7e890af222fa",
@@ -101,21 +101,15 @@
       "to": "4be89999e7d827bc",
       "date": "2026-11-19",
       "reason": "771 批 BC016 方案 A：伤官格官杀透、比劫干合杀改判救应；金标 fixture MP076（壬寅/丁未/丙申/壬辰，伤官格、丁壬合）由破格转救应，属有意行为变更，逐条比对仅此 1 条"
+    },
+    {
+      "from": "4be89999e7d827bc",
+      "to": "6524ef20f499531a",
+      "date": "2026-11-19",
+      "reason": "772 批补调候甲类 5 格：MP098（亥·丙）由无明文变为主甲佐戊，新增 tiaohou_pattern_conflict 诊断；评分集 tiaohou 51/51 未变，属覆盖扩张不是退步"
     }
   ],
   "narrate_drift_log": [
-    {
-      "from": "1a0f165ebfa7b6da",
-      "to": "3512deff79fa1f72",
-      "date": "2026-10-26",
-      "reason": "第三百二十批：从格试探档不再吞正格成败——judge 早退条件收窄（tentative_from 档照判成败救应+basis 备参注），书据《子平真诠》格局法月令定格论成败（ZP 七例书答均在正格框架）；pattern 29/36→36/36，holdout 96.6→99.5"
-    },
-    {
-      "from": "3512deff79fa1f72",
-      "to": "baa156000cf1d8cc",
-      "date": "2026-10-30",
-      "reason": "第三百六十二批：八字象层上线——①analyze 增 xiang（宫位象/六亲象/五行脏腑象），象目逐块带 basis，六亲按性别分野（男命正财为妻、女命正官为夫），五类六亲反查内核 LIUQIN_TO_SHISHEN；②正文增【象上看】段，并在 check_dim_surface.NON_SCORED_SECTIONS 登记「象只呈现不评分」的理由；③象层进 yi_bazi 结构化输出；④新增 [39] 象层门与 dev_tools/xiang_coverage.py 读数器；⑤smoke 键面接收 xiang。机械层零漂移（评分未动），措辞层漂移全部来自新增象段。"
-    },
     {
       "from": "baa156000cf1d8cc",
       "to": "168cfe8e474fe7c4",
@@ -223,6 +217,18 @@
       "to": "22fa458b33c1d31a",
       "date": "2026-11-19",
       "reason": "771 批 BC016 方案 A：伤官格官杀透、比劫干合杀改判救应；金标 fixture MP076（壬寅/丁未/丙申/壬辰，伤官格、丁壬合）由破格转救应，属有意行为变更，逐条比对仅此 1 条"
+    },
+    {
+      "from": "22fa458b33c1d31a",
+      "to": "0f5564c68cc5047b",
+      "date": "2026-11-19",
+      "reason": "772 批补调候甲类 5 格：MP098（亥·丙）由无明文变为主甲佐戊，新增 tiaohou_pattern_conflict 诊断；评分集 tiaohou 51/51 未变，属覆盖扩张不是退步"
+    },
+    {
+      "from": "0f5564c68cc5047b",
+      "to": "8ea9e1f74011c87c",
+      "date": "2026-11-19",
+      "reason": "772 批最终只补甲类 4 格（卯甲/巳辛/午丁/亥丙），子丁月头为从杀特例、通用句属三冬总论，回退为空；机械层 6524ef20f499531a 不变，措辞层随子丁恢复无明文而变"
     }
   ]
 }
