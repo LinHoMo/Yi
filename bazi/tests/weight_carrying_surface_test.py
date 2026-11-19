@@ -12,7 +12,7 @@
       tune 的 pillars / ten_gods / hidden_stems / cong_ge **各只有 1 例**，
       tiaohou 60 例，pattern / shensha / dayun **0 例**
       ⇒ tune 的 100.0% 实际上是「调候一维的均分」；§四.2 那条 tune 回归门槛几乎只对调候生效。
-      真正的承载面在 holdout：213 / 213 / 213 / 51 / 36 / 18 / 5 / 0。
+      真正的承载面在 holdout：215 / 213 / 213 / 51 / 36 / 20 / 5 / 0。
 
   三、holdout 的 100.0% 是**四舍五入**：唯一非满分例 ZC014 得 98.08%（`cong_ge` 3/4，真/假判成真从），
       279 例平均 99.9931 → 显示 100.0，基线 ≥100 照样通过。
@@ -42,8 +42,8 @@ KEYMAP = {"pillars": ["pillars"], "ten_gods": ["ten_gods"], "hidden_stems": ["hi
           "dayun": ["dayun", "dayun_direction"]}
 WANT_TUNE = {"pillars": 1, "ten_gods": 1, "hidden_stems": 1, "tiaohou": 60,
              "pattern": 0, "cong_ge": 1, "shensha": 0, "dayun": 0}
-WANT_HOLD = {"pillars": 213, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
-             "pattern": 36, "cong_ge": 18, "shensha": 5, "dayun": 0}
+WANT_HOLD = {"pillars": 215, "ten_gods": 213, "hidden_stems": 213, "tiaohou": 51,
+             "pattern": 36, "cong_ge": 20, "shensha": 5, "dayun": 0}
 
 
 def main() -> int:
@@ -92,11 +92,11 @@ def main() -> int:
         if got != want:
             errs.append(f"{sp} 承载面变了：{got} ≠ {want}")
 
-    # ---------------------------------------------- ④ 唯一非满分例（只跑 cong_ge 那 18 例）
+    # ---------------------------------------------- ④ 唯一非满分例（只跑 cong_ge 那 20 例）
     cong_ids = [cid for cid in (splits.get("holdout") or [])
                 if (by_id[cid].get("expected") or {}).get("cong_ge") not in (None, [], {}, "")]
-    if len(cong_ids) != 18:
-        errs.append(f"holdout 带 cong_ge 的例数 {len(cong_ids)} ≠ 18")
+    if len(cong_ids) != 20:
+        errs.append(f"holdout 带 cong_ge 的例数 {len(cong_ids)} ≠ 20")
     out = E.run_ids(cong_ids, gender_default="男")
     eng = {c["id"]: c for c in out["cases"]}
     bad, best = [], None
@@ -147,7 +147,7 @@ def main() -> int:
     print("√ WEIGHTS 是例内权重（pct=earned/applicable，avg 为各例无权平均）："
           "只考神煞 8 分全对＝100%，与八维齐全全对等价、且与权重数值无关；"
           "承载面 tune 1/1/1/60/0/1/0/0（四维各一例、调候 60、格局神煞行运 0）"
-          " vs holdout 213/213/213/51/36/18/5/0；"
+          " vs holdout 215/213/213/51/36/20/5/0；"
           "holdout 唯一非满分例 ZC014 98.08%（cong_ge 3/4 真假判真），279 例均 99.9931 → 显示 100.0")
     return 0
 

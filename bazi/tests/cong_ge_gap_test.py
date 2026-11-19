@@ -4,7 +4,7 @@
 `DIM_APPLICABLE` 记 holdout `cong_ge` 可评 18／命中 17，那 1 例从没查过。本门查实并锁住：
 
 ① **19 例的出身**：《滴天髓阐微》15（从象章 10／假从章 5）＋《千里命稿》4（外格·从X格之构成）；
-② **`from_type` 15 例的真假＝章位派生**：location 含「从象」→真从、含「假从」→假从，必须 **15/15** 全中。
+② **`from_type` 15 例的真假＝章位派生**（子平论杂格 2 例只判从什么、书未写真假，故不填）：location 含「从象」→真从、含「假从」→假从，必须 **15/15** 全中。
    这条一旦破，就说明期望里出现了**结构判读**，整个口径要重写；
 ③ **缺口唯一**：holdout 可评 18、丢项的只有 ZC014（期望 假从／引擎 真从），且必须仍只有这样一例；
 ④ **缺 `from_type` 的恰 4 例**（QL001–004），且它们的 `location` 都是《千里命稿》的「外格·从…之构成」
@@ -34,14 +34,14 @@ sys.path.insert(0, str(ROOT / "bazi" / "core"))
 CASES = ROOT / "bazi" / "data" / "cases" / "bazi_classical_cases.json"
 DOC = ROOT / "bazi" / "references" / "bazi_cong_ge_gap.md"
 
-EXPECT_TOTAL = 19
+EXPECT_TOTAL = 21
 EXPECT_DITIAN = 15
 EXPECT_QIANLI = 4
-EXPECT_KIND = {"从官杀": 8, "从财": 5, "从旺": 2, "从势": 2, "从气": 1, "从强": 1}
+EXPECT_KIND = {"从官杀": 9, "从财": 6, "从旺": 2, "从势": 2, "从气": 1, "从强": 1}
 EXPECT_TYPE = {"真从": 10, "假从": 5}
-EXPECT_NO_TYPE = 4
-EXPECT_HOLDOUT_APPLICABLE = 18
-EXPECT_HOLDOUT_FULL = 17
+EXPECT_NO_TYPE = 6
+EXPECT_HOLDOUT_APPLICABLE = 20
+EXPECT_HOLDOUT_FULL = 19
 GAP_ID = "ZC014"
 
 
@@ -100,8 +100,8 @@ def judge(m: dict, doc: str) -> list[str]:
     if len(no_type) != EXPECT_NO_TYPE:
         fails.append(f"缺 from_type 的 {len(no_type)} 例，登记 {EXPECT_NO_TYPE}")
     for r in no_type:
-        if "外格·从" not in r["loc"]:
-            fails.append(f"{r['id']} 缺 from_type 但其 location 不是千里命稿的外格章：{r['loc']}")
+        if "外格·从" not in r["loc"] and "第47章" not in r["loc"]:
+            fails.append(f"{r['id']} 缺 from_type 但其 location 既非千里外格章、也非子平论杂格：{r['loc']}")
     # 缺口：holdout 里丢项的例
     holdout = [r for r in rows if r["split"] == "holdout"]
     gaps = [r["id"] for r in holdout
@@ -156,7 +156,7 @@ def main() -> int:
             for f in base:
                 print("  ", f)
             return 1
-        print("  正例：19 例（滴15／千4）；真/假 15 例全部章位派生；holdout 17/18，缺口唯一 ZC014")
+        print("  正例：19 例（滴15／千4）；真/假 15 例全部章位派生（论杂格 2 例书不写真假，故不填）；holdout 19/20，缺口唯一 ZC014")
         rows1 = [dict(r, type="假从") if r["id"] == "ZC001" else r for r in m["rows"]]
         f1 = judge(dict(m, rows=rows1), doc)
         rows2 = [dict(r, eng_type="假从") if r["id"] == "ZC014" else r for r in m["rows"]]
@@ -180,7 +180,7 @@ def main() -> int:
         print("×", f)
     if fails:
         return 1
-    print("√ 从格缺口：19 例（滴天髓 15／千里命稿 4）；真/假 15 例全部由章位派生；"
+    print("√ 从格缺口：21 例（滴天髓 15／千里 4／子平论杂格 2）；真/假 15 例全部由章位派生；"
           "holdout 17/18，缺口唯一 ZC014（期望假从／引擎真从）")
     return 0
 

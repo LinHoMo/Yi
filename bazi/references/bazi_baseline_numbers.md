@@ -44,3 +44,7 @@ AGENTS §六.3：文档说的和代码做的不一致，本身就是缺陷。`ch
 
 - 只管 `bazi/dev_tools/check.py`；`liuyao` 侧同类注释未查（跨科，待 owner）；
 - 不判 `DIM_HITS`／`FULL_CASES` 的注释数字——那两处与 `--raise` 写点绑定，等有批次动它们时同批做。
+
+## 761 批复算（原表保留）
+
+tune **61**／holdout **281**，均分 100.0／100.0；`BASELINE_N` 已同批改 281，新旧分母不可比。

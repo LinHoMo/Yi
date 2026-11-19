@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""入册 464 例的考点维度台账：15 个维度、split 五档，两处数据脏（632 批立）。
+"""入册 466 例的考点维度台账：15 个维度、split 五档，两处数据脏（632 批立）。
 
 一、台账（按 `expected` 键计；一例可带多维，故各维之和 > 464）
   pillars 225／ten_gods 219／hidden_stems 214（定义式维度，机械可核）
-  tiaohou 119／strength 57／strength_book_category 57／cong_ge 38／from_kind 38
+  tiaohou 119／strength 57／strength_book_category 57／cong_ge 40／from_kind 40
   pattern_cheng_bai 36／hua_type 22／from_type 15／dayun 12／shensha 9／bing_yao 2／pattern 2
   ⇒ 共 15 个维度，每个维度至少 2 例（**没有只 1 例的维度**）。
 
 二、split 五档（入册 464 的内部构成）
-  holdout 279／external_holdout 69／tune 61／**None 41**／witness 14。
+  holdout 281／external_holdout 69／tune 61／**None 41**／witness 14。
   对齐分只算 tune＋holdout＝340；余 124（external 69／None 41／witness 14）不计入。
   其中 **`split` 为 None 的 41 例**：cong_ge 19、hua_type 22 —— 即**化格维度 22 例全部不计分**。
 
@@ -37,14 +37,14 @@ if str(BAZI / "scripts") not in sys.path:
 
 CASES_DIR = BAZI / "data" / "cases"
 
-ENROLLED = 464
+ENROLLED = 466
 DIMS = {
-    "pillars": 225, "ten_gods": 219, "hidden_stems": 214, "tiaohou": 119,
-    "strength": 57, "strength_book_category": 57, "cong_ge": 38, "from_kind": 38,
+    "pillars": 227, "ten_gods": 219, "hidden_stems": 214, "tiaohou": 119,
+    "strength": 57, "strength_book_category": 57, "cong_ge": 40, "from_kind": 40,
     "pattern_cheng_bai": 36, "hua_type": 22, "from_type": 15, "dayun": 12,
     "shensha": 9, "bing_yao": 2, "pattern": 2,
 }
-SPLITS = {"holdout": 279, "external_holdout": 69, "tune": 61, None: 41, "witness": 14}
+SPLITS = {"holdout": 281, "external_holdout": 69, "tune": 61, None: 41, "witness": 14}
 HUA_NONE = 22  # hua_type 全集均为 split=None
 BOOK_DUPE = {"《神峰通考》": 9, "神峰通考": 2}
 
@@ -76,10 +76,10 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 考点维度台账：入册 464 例共 15 个维度（pillars 225／ten_gods 219／hidden_stems 214／"
-          "tiaohou 119／strength 57／strength_book_category 57／cong_ge 38／from_kind 38／"
+    print("√ 考点维度台账：入册 466 例共 15 个维度（pillars 225／ten_gods 219／hidden_stems 214／"
+          "tiaohou 119／strength 57／strength_book_category 57／cong_ge 40／from_kind 40／"
           "pattern_cheng_bai 36／hua_type 22／from_type 15／dayun 12／shensha 9／bing_yao 2／pattern 2），"
-          "无只 1 例的维度；split 五档 holdout 279／external 69／tune 61／None 41／witness 14；"
+          "无只 1 例的维度；split 五档 holdout 281／external 69／tune 61／None 41／witness 14；"
           "化格 22 例全部 split=None 不计分；book 存在同书异写（《神峰通考》9／神峰通考 2）")
     return 0
 

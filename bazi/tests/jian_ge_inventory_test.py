@@ -4,7 +4,7 @@
 743 判定了「书要分列」，但「算出来的兼格对不对」此前没人量过。本门把
 `bazi/references/bazi_jian_ge_inventory.md` §二 的六个数**当场复算**：
 
-① 有柱例 214（tune 1／holdout 213）；
+① 有柱例 216（tune 1／holdout 213）；
 ② 判出兼格的 50 例（全在 holdout）；
 ③ 兼格组合去重 24 种；④ 兼格多于一个的 1 例；
 ⑤ 有「格名」期望的例 0（pattern 维走 `pattern_cheng_bai`）；

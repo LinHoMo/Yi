@@ -1,11 +1,11 @@
 # -*- utf-8 -*-
-"""案例库锚族分区台账：648 例每一例都恰好落进一族，且各族计数与在盘实测相符（第六百六十四批）。
+"""案例库锚族分区台账：650 例每一例都恰好落进一族，且各族计数与在盘实测相符（第六百六十四批）。
 
-为什么需要它：656–663 八批把 648 例的锚按形态分成七族逐族立门，但「分区」这件事本身只存在于
+为什么需要它：656–663 八批把 650 例的锚按形态分成七族逐族立门，但「分区」这件事本身只存在于
 每批的读数行里——没人用机器钉过。这条门把 660 起的分区固化成断言：
 
-  文件指针 57 ｜ `表 L` 174 ｜ `语料行 N` 36 ｜ `第NN章` 36 ｜ `论X（三Y）` 59 ｜
-  `论X·三Y（括注）` 6 ｜ `论X·N月` 46 ｜ 滴天髓章节 41 ｜ 无底本 9 ｜ 空锚 184  ＝ **648**
+  文件指针 57 ｜ `表 L` 174 ｜ `语料行 N` 36 ｜ `第NN章` 38 ｜ `论X（三Y）` 59 ｜
+  `论X·三Y（括注）` 6 ｜ `论X·N月` 46 ｜ 滴天髓章节 41 ｜ 无底本 9 ｜ 空锚 184  ＝ **650**
 
 并且把「无底本 9 例」拆成两类写清：**7 例的书确实不在库**（珞琭子三命消息赋注 3、命理约言 2、袁氏命谱 2），
 **2 例的书在库但尚未收**（神峰通考 `BY001`／`BY002`，书里已有 `从化格` 等标题）——
@@ -40,11 +40,11 @@ DT_CHAPTER = re.compile(r"(通神论|六亲论)·[〇零一二三四五六七八
 SHENFENG_GE = re.compile(r"人命见验说类·.+?（.+）")
 
 EXPECT = {
-    "file": 57, "table": 174, "corpus_line": 36, "chapter": 36,
+    "file": 57, "table": 174, "corpus_line": 36, "chapter": 38,
     "gan_paren": 59, "gan_season": 6, "gan_month": 46, "dt_chapter": 41,
     "shenfeng_ge": 2, "nobook": 7, "empty": 184,
 }
-TOTAL = 648
+TOTAL = 650
 EMPTY_FILES = {"shenfeng_candidates.json", "dts_candidates.json", "dts_manual_candidates.json"}
 
 # 书名 → 在库底本（只列在库者；不在表里即「底本不在库」，须在 NO_SOURCE 里具名）
@@ -112,7 +112,7 @@ def check(rows) -> tuple[list[str], dict]:
         fam.setdefault(f, []).append(r)
     info = {"total": len(rows), "fam": {k: len(v) for k, v in fam.items()}}
     if len(rows) != TOTAL:
-        fails.append(f"案例总数 {len(rows)} ≠ {TOTAL}（分区表按 648 例维护，先查是不是真加了例）")
+        fails.append(f"案例总数 {len(rows)} ≠ {TOTAL}（分区表按 650 例维护，先查是不是真加了例）")
     for k, want in EXPECT.items():
         got = info["fam"].get(k, 0)
         if got != want:
