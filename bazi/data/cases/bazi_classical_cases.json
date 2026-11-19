@@ -369,7 +369,12 @@
    "ZC019",
    "ZC020",
    "ZC021",
-   "ZC022"
+   "ZC022",
+   "ZC023",
+   "ZC024",
+   "ZC025",
+   "ZC026",
+   "ZC027"
   ]
  },
  "cases": [
@@ -10104,6 +10109,126 @@
      "month": "壬寅",
      "day": "己巳",
      "hour": "丙寅"
+    }
+   }
+  },
+  {
+   "id": "ZC023",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第43章 论阳刃",
+   "source_quote": "若己酉、丙子、壬寅、丙午，官透有力，旺财生之，丞相命也",
+   "pillars": {
+    "year": "己酉",
+    "month": "丙子",
+    "day": "壬寅",
+    "hour": "丙午"
+   },
+   "gender": "",
+   "note": "官透有力、旺财生之，丞相命（763 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "己酉",
+     "month": "丙子",
+     "day": "壬寅",
+     "hour": "丙午"
+    }
+   }
+  },
+  {
+   "id": "ZC024",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第43章 论阳刃",
+   "source_quote": "又辛酉、甲午、丙申、壬辰，透煞根浅，财印助之，亦丞相命也",
+   "pillars": {
+    "year": "辛酉",
+    "month": "甲午",
+    "day": "丙申",
+    "hour": "壬辰"
+   },
+   "gender": "",
+   "note": "透煞根浅、财印助之，亦丞相命（763 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "辛酉",
+     "month": "甲午",
+     "day": "丙申",
+     "hour": "壬辰"
+    }
+   }
+  },
+  {
+   "id": "ZC025",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第43章 论阳刃",
+   "source_quote": "如穆同知命，甲午、癸酉、庚寅、戊寅，癸水伤寅午之官，而戊以合之，所谓印护也",
+   "pillars": {
+    "year": "甲午",
+    "month": "癸酉",
+    "day": "庚寅",
+    "hour": "戊寅"
+   },
+   "gender": "",
+   "note": "印护（救应机制），书判成（763 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "甲午",
+     "month": "癸酉",
+     "day": "庚寅",
+     "hour": "戊寅"
+    }
+   }
+  },
+  {
+   "id": "ZC026",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第43章 论阳刃",
+   "source_quote": "如贾平章命，甲寅、庚午、戊申、甲寅，煞两透而根太重，食以制之，所谓裁损也",
+   "pillars": {
+    "year": "甲寅",
+    "month": "庚午",
+    "day": "戊申",
+    "hour": "甲寅"
+   },
+   "gender": "",
+   "note": "食制煞（裁损），书判成（763 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "甲寅",
+     "month": "庚午",
+     "day": "戊申",
+     "hour": "甲寅"
+    }
+   }
+  },
+  {
+   "id": "ZC027",
+   "split": "holdout",
+   "book": "子平真诠评注",
+   "location": "第43章 论阳刃",
+   "source_quote": "如丙戌、丁酉、庚申、壬午，官煞竞出 ，而壬合丁官，煞纯而不杂。况阳刃之格，利于留煞，所谓取清也",
+   "pillars": {
+    "year": "丙戌",
+    "month": "丁酉",
+    "day": "庚申",
+    "hour": "壬午"
+   },
+   "gender": "",
+   "note": "合官留煞取清，书判成（763 批入册）",
+   "expected": {
+    "pattern_cheng_bai": "成格",
+    "pillars": {
+     "year": "丙戌",
+     "month": "丁酉",
+     "day": "庚申",
+     "hour": "壬午"
     }
    }
   },

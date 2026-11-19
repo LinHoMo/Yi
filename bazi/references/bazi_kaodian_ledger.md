@@ -77,3 +77,7 @@
 ## 762 批复算（原表保留）
 
 论正官 5 例入册后：入册 **471**、`pillars` **232**、`pattern_cheng_bai` **41**；holdout **286**。
+
+## 763 批复算（原表保留）
+
+入册 **476**、`pillars` **237**、`pattern_cheng_bai` **46**；holdout **291**。

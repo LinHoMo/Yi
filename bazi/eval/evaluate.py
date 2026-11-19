@@ -354,7 +354,11 @@ def score_case(eng: dict, exp: dict, model: str) -> dict:
             bits.append(f"格{'√' if ok else '×'}")
         if not cb_na:
             got_cb = strength.get("pattern_cheng_bai")
-            ok = got_cb is not None and got_cb == exp.get("pattern_cheng_bai")
+            exp_cb = exp.get("pattern_cheng_bai")
+            # BC012（763 批裁定）：书只判「成／败」两档；引擎的「救应成格」是成格子类，
+            # 评分按二分类兼容，不把救应语强行升格为独立档。
+            ok = got_cb is not None and (got_cb == exp_cb or
+                                         (exp_cb == "成格" and got_cb == "救应成格"))
             earned += 4 if ok else 0
             bits.append(f"成败{'√' if ok else '×'}")
         dims["pattern"] = (min(earned, w_app), w_app, " ".join(bits))

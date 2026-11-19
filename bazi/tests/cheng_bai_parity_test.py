@@ -71,7 +71,8 @@ def measure() -> dict:
         exp, got = e["pattern_cheng_bai"], st.get("pattern_cheng_bai")
         exp_c[exp] += 1
         got_c[got] += 1
-        if exp == got:
+        # BC012：评分二分类——「救应成格」是「成格」子类，算一致
+        if exp == got or (exp == "成格" and got == "救应成格"):
             same += 1
         else:
             diffs.append((cs["id"], exp, got))
