@@ -1,11 +1,11 @@
 {
- "count": 95,
+ "count": 96,
  "by_tier": {
   "tool": 4,
   "ondemand": 27,
   "nightly": 12,
   "build": 15,
-  "blocking": 37
+  "blocking": 38
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -578,6 +578,13 @@
    "guards": "引文归属核查报表（901 批：六爻项 >12 提示引文前已有整卦，供核引文是否属本案例那一卦；--selftest 单卦不提示/双卦提示正负例）",
    "run_by_check_py": false,
    "doc": "引文归属核查报表（只读）：提示「引文之前可能已有一卦以上」的册内条目。"
+  },
+  {
+   "script": "run_all_tests.py",
+   "tier": "blocking",
+   "guards": "全测面执行器（[51]；769 批新增）：9 个测试（8 个 *_test.py＋thinking_chain_tests.py）并发跑，任一红即判门红",
+   "run_by_check_py": true,
+   "doc": "liuyao/tests 全量跑（769 批）：与八字 [46] 同构。"
   },
   {
    "script": "stable_write.py",

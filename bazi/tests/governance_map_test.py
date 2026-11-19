@@ -40,7 +40,7 @@ CHECK = DISC / "dev_tools" / "check.py"
 DEVTOOLS = DISC / "dev_tools"
 
 # 软清单的登记条数（"被 required 清单提及但未被 check 执行"是合法形态：保全引用⇏执行）。
-KNOWN_SOFT = 4
+KNOWN_SOFT = 4  # 769 批：六爻新增 run_all_tests 为 blocking，软清单仍 4
 # 跨科写白名单：治理表是**跨科汇总件**，由六爻侧的 `governance_map.py` 给两科各落一份。
 # 这与 AGENTS §二「某一科脚本不得往另一科目录写文件」按字面冲突——本批只登记、不处置（改 AGENTS 是 owner 的事）。
 CROSS_WRITES = {

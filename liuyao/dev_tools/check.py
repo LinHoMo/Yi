@@ -1093,6 +1093,18 @@ def main() -> int:
             if rc != 0:
                 failures.append(f"[46] 构建器同源复验（{label}）未通过")
 
+    # 第七百六十九批：与八字 [46] 同构。此前只有 smoke_test／classical_tables_test
+    # 被点名，其余 6 个 *_test.py 与 thinking_chain_tests.py 从不进任何门——768 批在
+    # 八字侧实测过这条缝（24 个静默变红而全门仍绿）。本门并发跑全部测试，任一红即判红。
+    if want("test_surface"):
+        print("\n[51] 全测面（9 个测试全量跑）")
+        rc, out = run([sys.executable, "dev_tools/run_all_tests.py", "--selftest"])
+        for line in out.splitlines():
+            if line.strip():
+                print("  " + line.strip())
+        if rc != 0:
+            failures.append("[51] 全测面未过（有测试变红，见上）")
+
     print("\n" + "=" * 62)
     if failures:
         print("质量门未通过：")
