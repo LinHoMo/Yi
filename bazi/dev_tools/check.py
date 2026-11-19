@@ -1063,6 +1063,19 @@ def main() -> int:
     else:
         print("[44] 覆盖水位 √")
 
+    # [45] 层次边界（第七百六十七批）：BC015 裁定①——成格只判结构成立，命贫／富贵属另一维，
+    # 不进对齐分。本门守三条：expected 无层次类键／神峰「书判贫·引擎成格」两造不得入评分集／
+    # 破格期望不得少于 2 例（防档位退化）。负例三条见 check_level_boundary.py --selftest。
+    print("\n[45] 层次边界（成格≠命贫，富贵层次不进对齐分）")
+    code, out = run(["dev_tools/check_level_boundary.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("层次边界未过（富贵层次被塞进对齐分／神峰两造误入评分集／破格档退化）")
+    else:
+        print("[45] 层次边界 √")
+
     if ENC_WITNESS:
         fails.extend("产物编码退化：" + w for w in ENC_WITNESS)
     if fails:

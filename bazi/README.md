@@ -70,6 +70,7 @@
 | `references/bazi_pattern_name_scope.md` | 格名范围（748 批）：书证引文 0/36 命中「X格」，八个类别词全在书里 |
 | `references/bazi_citation_scope.md` | 5 条引注引的是通则还是此盘（747 批）：A 同句指此盘 0／B 通则＋此盘在别章 1／C 通则无此盘例 4 |
 | `references/bazi_cheng_bai_basis.md` | 成败理由出身（746 批）：36 条全自报，指回底本 5／结构 22／概述 9／无标注 0 |
+| `references/bazi_cheng_bai_level_boundary.md` | 成格≠命贫的维度边界（767 批）：BC015 裁定①——成败只判结构成立，富贵层次无客观标的不入对齐分；神峰两造作边界见证、不入册；门 `[45]` 守「expected 无层次键／两造不得入评分集／破格期望 ≥2」 |
 | `references/bazi_cheng_bai_parity.md` | 格之成败（745 批）：36 例逐例对读 36 一致、三档齐，非退化满格 |
 | `references/bazi_jian_ge_inventory.md` | 兼格盘点（744 批）：214 例有柱、50 例判出兼格、格名期望 0 例——不可评测已记账 |
 | `references/bazi_ge_precedence.md` | 透干／会支先后与兼格合并两问的裁定（743 批）：书要「并用」、兼格分列，6 条引文逐字锚定 |
