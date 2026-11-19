@@ -10,6 +10,8 @@
   不许"没登记就算安全"。
 
 740 实测：修掉 739 那处后，八字侧共 **14 处**未兜底，全部落在资料目录；**0 处**落在会建删的目录。
+776 批 `congge_huage_test.check_unused` 补 `FileNotFoundError` 兜底（并发全测面撞上临时探针删除），
+本表相应撤销该条登记，未兜底点降为 **13 处**。
 
 负例自证（`--selftest`，只改内存，不碰盘）：
 ① 塞一处"扫 tests/ 却裸读"的假点 → 必红；
@@ -48,8 +50,6 @@ REGISTRY = {
         "扫 `references/sources/*.provenance.json`",
     ("bazi/tests/case_table_anchor_test.py", "book_to_wikitext"):
         "扫 `references/sources/*.provenance.json`",
-    ("bazi/tests/congge_huage_test.py", "check_unused"):
-        "扫 `scripts/`／`core/` 的 `.py`（生产源码，夹具不建删）",
     ("bazi/tests/dizhi_guanxi_test.py", "main"):
         "扫 `core/`／`scripts/` 的 `.py`",
     ("bazi/tests/dts_shigan_single_copy_test.py", "check_readers"):

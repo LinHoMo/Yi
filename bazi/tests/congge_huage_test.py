@@ -231,7 +231,12 @@ def check_unused(errs: list[str]) -> None:
     blob = ""
     for sub in ("scripts", "core"):
         for p in (BAZI / sub).rglob("*.py"):
-            blob += p.read_text(encoding="utf-8", errors="replace")
+            try:
+                blob += p.read_text(encoding="utf-8", errors="replace")
+            except FileNotFoundError:
+                # 并发全测面下，别的测试的临时探针可能在 rglob 与 read_text 之间被 unlink；
+                # 这种瞬时文件不是本门要看的源码，跳过即可（768 批全测面并发 16 的竞态）。
+                continue
     for g in GROUPS:
         for k in UNUSED:
             if k not in data[g]:

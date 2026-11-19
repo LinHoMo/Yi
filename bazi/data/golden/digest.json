@@ -3,8 +3,8 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "6524ef20f499531a",
-  "narrate_digest": "8ea9e1f74011c87c",
+  "digest": "c5368f8a1acfceae",
+  "narrate_digest": "9db7fbd4bf577c1b",
   "drift_log": [
     {
       "from": "57dc7e890af222fa",
@@ -107,15 +107,15 @@
       "to": "6524ef20f499531a",
       "date": "2026-11-19",
       "reason": "772 批补调候甲类 5 格：MP098（亥·丙）由无明文变为主甲佐戊，新增 tiaohou_pattern_conflict 诊断；评分集 tiaohou 51/51 未变，属覆盖扩张不是退步"
+    },
+    {
+      "from": "6524ef20f499531a",
+      "to": "c5368f8a1acfceae",
+      "date": "2026-11-19",
+      "reason": "776批 BC008 A：调候乙类6格按季段总论补入并标season（120/120）；MP230/MP212两条金标因调候落格由N/A转为有明文季论而漂移，期望未回填"
     }
   ],
   "narrate_drift_log": [
-    {
-      "from": "baa156000cf1d8cc",
-      "to": "168cfe8e474fe7c4",
-      "date": "2026-10-30",
-      "reason": "363批 新增行运成格变格分列读数（dayun_cheng_bai 裁决层）：narrate 新增【行运成格变格】段，属有意措辞扩展，只命名结构引动，不覆写本命格局成败结论、不进评分"
-    },
     {
       "from": "168cfe8e474fe7c4",
       "to": "72b4802cb4065f96",
@@ -229,6 +229,12 @@
       "to": "8ea9e1f74011c87c",
       "date": "2026-11-19",
       "reason": "772 批最终只补甲类 4 格（卯甲/巳辛/午丁/亥丙），子丁月头为从杀特例、通用句属三冬总论，回退为空；机械层 6524ef20f499531a 不变，措辞层随子丁恢复无明文而变"
+    },
+    {
+      "from": "8ea9e1f74011c87c",
+      "to": "9db7fbd4bf577c1b",
+      "date": "2026-11-19",
+      "reason": "776批 BC008 A：调候乙类6格按季段总论补入并标season（120/120）；MP230/MP212两条金标因调候落格由N/A转为有明文季论而漂移，期望未回填"
     }
   ]
 }
