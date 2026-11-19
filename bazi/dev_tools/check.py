@@ -98,7 +98,7 @@ AGENTS_TUNE_FLOOR = 95.0  # SKILL.md 的均分硬下限；BASELINE 必须严于�
 #       n > 登记值 → 均分**不可比**，只报 NOTE，门槛交给 DIM_HITS 与 FULL_CASES
 #                    （两者都是绝对量，扩样不会压低它们）；
 #       n = 登记值 → 照旧按均分判。改本表须与 BASELINE 同批改并登记 CHANGELOG。
-BASELINE_N = {"tune": 61, "holdout": 291}
+BASELINE_N = {"tune": 61, "holdout": 293}
 
 # 维度绝对命中数下限（= evaluate.py 明细里的「满分例数」；n/a 例不进分母故不影响本数）
 DIM_HITS = {
@@ -106,7 +106,7 @@ DIM_HITS = {
     # 但只打印「本次未设下限」，回落不判红。补下限＝实测值（§四.2 只准前进）。
     # `pattern`／`shensha`／`dayun` 在 tune 的适用例是 0，故不设（一有适用例，新门会抓）。
     "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
-    "holdout": {"pillars": 225, "tiaohou": 51, "pattern": 46, "cong_ge": 19,
+    "holdout": {"pillars": 227, "tiaohou": 51, "pattern": 48, "cong_ge": 19,
                 "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
 }
 # 满分例数下限（368 批新增）：**专门堵「均分四舍五入掩盖余量」这个洞**。
@@ -116,13 +116,13 @@ DIM_HITS = {
 # 只数 pct==100 的例：新增案例只涨分母、不会压低它（§四.2 同口径）。
 FULL_CASES = {
     "tune": 61,
-    "holdout": 290,
+    "holdout": 292,
 }# 737 批：每个维度的**适用例数**也只准增。`full` 是绝对命中数，`applicable` 是这只尺子
 # 实际量了多少例——尺子悄悄变短（比如某维从 60 适用掉到 30），命中数照样够，但结论的
 # 底变薄了，`rate` 也会因为适用例变多而被稀释。登记时逐维记下，改小即红、改大要同批改。
 DIM_APPLICABLE = {
     "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
-    "holdout": {"pillars": 225, "tiaohou": 51, "pattern": 46, "cong_ge": 20,
+    "holdout": {"pillars": 227, "tiaohou": 51, "pattern": 48, "cong_ge": 20,
                 "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
 }
 
