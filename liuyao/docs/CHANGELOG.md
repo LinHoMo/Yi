@@ -1,3 +1,17 @@
+## 2026-11-20 第九百二十批（919 测试补原生 pytest 入口：桥接清单实抓「收集到 0 个用例」）
+
+919 的 `d2_verdict_test.py` 只有 `main()`，pytest 会 import 却收集 0 个用例；
+八字 `bridge_inventory_test.py` 立刻判红（「既没登记 bridge、也不是原生 pytest」）。
+这不是新缺陷，是 919 自己的测试形态没进任何收集器——本轮按桥接清单的既有判据修复。
+
+- 把两段断言拆成顶层 `test_d2_five_verdicts()`／`test_d2_negative_drop()`，
+  `main()` 仍可单跑；pytest 原生收集 2 个用例，桥接清单不再判红。
+- `python liuyao/tests/d2_verdict_test.py` 与 `python bazi/tests/bridge_inventory_test.py`
+  均绿；桥接清单实测：登记 168 项全在盘、原生 pytest 4 个、辅助模块 0。
+- 同批补 UTF-8 守卫：`check_cli_encoding.py` 静态红线抓到本测试是「中文 CLI 115 个里
+  缺守卫的 1 个」，在入口加 `sys.stdout.reconfigure(encoding="utf-8")` 后 [20] 转绿。
+- 零案例、零 expected、零引擎、零评分改动。
+
 ## 2026-11-20 第九百一十九批（D2 五例 verdict 常驻测试：5/5 钉死，抽 1 例即 4/5）
 
 917 批把 D2 从「待授权」改判「已消解」，但只靠文档与一次性审计；案例库再被构建器
@@ -506,26 +520,4 @@ if use_void or (transform_to_void and not _void_ke):  # 用神自身空照旧判
 
 零写入：`all` strict **79.9%**、`prose_holdout` 69.3%（69）、`prose_direction` 70.5%（59）、`wikisource` 80.3（50）、
 `yiin` 85.6（56）、`bushi_zhengzong` 85.5（38）、`zengshan_dz` 88.0（29）、`tune` 97.9、`holdout` 93.6。`check.py` 全绿。
-
-## 2026-11-16 第九百零五批（用神两现·化绝改判的收窄重试：判负且证死范围）
-
-904 把「化绝」从自伤项整体摘掉是净负（all −1.9、wikisource −6.6）。本批按书证收窄重试：
-只在**用神两现**场景下不计化绝（《增删卜易》源L1396 逐字「用神两现…舍其静爻，而用动爻」）。
-
-实现：`step2.py` 的 `_self_hurt()` 加 `_two_present = len(use_god_positions) >= 2` 门（开关 `YI_LIANGXIAN_JUE`）。
-
-实测四分片与 904 全库版**逐位相同**：
-
-| 分片 | 改前 | 两现版 | 904 全库版 |
-|---|---|---|---|
-| `all` strict | 79.9% | **78.0%** | 78.0% |
-| `wikisource_holdout` | 80.3% | **73.7%** | 73.7% |
-| `zengshan_dz_prose_holdout` | 69.3% | **69.4%** | 69.4% |
-| `yiin_holdout` | 85.6% | **84.5%** | 84.5% |
-
-读数相同即证明：「化绝被算作自伤」的案例**几乎全在两现族**，收窄条件不改变任何案例。
-ZS025（贲之家人，书取动爻妻财子水、断吉）属书里的「日月帮比」例外（《卜筮正宗》源L1082 逐字
-「如土化出巳有日月帮比，不云化绝，乃云回头生也」），个案不足以改通用轨——与 902 讼事族同一判法。
-
-**处置**：`git checkout -- liuyao/engine/pipeline/step2.py`，残留 0，读数回 79.9。`check.py` 全绿。
 

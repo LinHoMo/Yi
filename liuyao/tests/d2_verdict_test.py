@@ -18,6 +18,8 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _DISC = os.path.dirname(_HERE)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.join(_DISC, "dev_tools"))
 sys.path.insert(0, os.path.join(_DISC, "eval"))
 sys.path.insert(0, os.path.join(_DISC, "scripts"))
@@ -27,16 +29,23 @@ import audit_readout_alignment as A  # noqa: E402
 import case_runner  # noqa: E402
 
 
-def main() -> int:
+def _rep():
     cases = case_runner.load_cases()
     ids = case_runner.load_ids("all")
-    rep = A.audit(cases, ids)
+    return cases, ids, A.audit(cases, ids)
+
+
+def test_d2_five_verdicts():
+    cases, ids, rep = _rep()
     assert rep["d2_ok"] == 5, rep
     for d in rep["d2"]:
         assert d["in_scored"], d
         assert d["expected_verdict"] in ("吉", "凶"), d
         assert d["verdict_quote"], d
 
+
+def test_d2_negative_drop():
+    cases, ids, _ = _rep()
     broken = copy.deepcopy(cases)
     for c in broken:
         if c.get("id") == "ZDP003":
@@ -44,6 +53,11 @@ def main() -> int:
             break
     rep_bad = A.audit(broken, ids)
     assert rep_bad["d2_ok"] == 4, rep_bad
+
+
+def main() -> int:
+    test_d2_five_verdicts()
+    test_d2_negative_drop()
     print("√ D2 五例：expected.verdict 5/5、书证 5/5、全部进评分；抽掉 1 例即 4/5")
     return 0
 
