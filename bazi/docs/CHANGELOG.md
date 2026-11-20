@@ -1,3 +1,52 @@
+## 2026-11-20 · 第七百八十批（BC006 用神仲裁改名实：调候 vs 扶抑；佐神对称参比）
+
+承接 621 批登记的「名为调候 vs 格局、实比调候 vs 扶抑」。本批按 BC006 的建议走
+**改名实**，不升三方仲裁；同时补上分歧分支的佐神参比。**分数零变更。**
+
+**一、改名实**
+
+- 内核真源 `kernel/yishu_core/common/conflict_resolution.py`：
+  `resolve_tiaohou_vs_pattern` → `resolve_tiaohou_vs_fuyi`（旧名只留 import 别名）。
+- 结果字段：`pattern_perspective` → `fuyi_perspective`；新增 `scope="tiaohou_vs_fuyi"`。
+- `conclusion` 键：`tiaohou_pattern_conflict` → `tiaohou_fuyi_conflict`；
+  `verdicts[].code` 同步；文案「调候格局关系」→「调候扶抑关系」。
+- 格局 `ji` 仍不进场：本层只比调候与扶抑；格局与扶抑的直接冲突（建禄忌印／扶抑喜印）
+  作为已知边界登记，不冒充已裁决。
+
+**二、佐神对称参比（621 的第二个缺口）**
+
+「主神落扶抑忌」分支原只看主神。现补：
+- 佐神也落忌 → `主神与佐神皆分歧`；
+- 佐神落喜 → `主神分歧·佐神一致`；
+- 佐神未匹配 → `主神分歧·佐神未匹配`；
+- 无佐神 → `调候与扶抑分歧`。
+
+实证盘 壬午／戊寅／甲申／庚午（建禄格·偏弱 −2.3）：主丙（食伤）落扶抑忌、
+佐癸（印）落扶抑喜 → `主神分歧·佐神一致`；格局 `ji` 的那个「印」仍在格局层，未并入仲裁。
+
+**三、门与契约**
+
+- `yongshen_arbitration_test.py`：断言函数名／scope／`fuyi_perspective`、两分支佐神对称、
+  三种标签齐全；变异自证新增第 4 条（把三分支标签压回一个）。
+- `bazi/data/rules/layer_contract.json` 的 `conclusion` 白名单键同步改名（仍 27 键）。
+- `devkit/shared/variants/golden.bazi.py` 的逐字段行同步，`sync_devkit.py --write` 已落。
+- 账台 `liuyao/dev_tools/readout_ledger.py` 的「集合互斥泄漏」项同步跳过 915 批新增的
+  `*_shadow`（与 `check_split_ledger.py` 的 active 口径同源），账台恢复 47/47。
+
+**四、读数与金标**
+
+- 评分不变：holdout n=298／100.0%，tune 61／100.0%；八维逐位不动。
+- `golden.py capture`：机械层 `c5368f8a1acfceae` → `6a8d036580f046c9`；
+  措辞层 `9db7fbd4bf577c1b` **未变**（只改 conclusion 形状与字段名，叙述未动）。
+- `tests/regression_test.py` 三例 conclusion 指纹按实测更新（四柱／pattern／strength／
+  useful_gods／dayun 未动）；`check.py --full` 162/162。
+
+**五、余留**
+
+BC006 ③「扶抑是否从 `conclusion.useful_gods` 降格为取运参考」未裁；升三方仲裁未做。
+BC001–BC005、BC016 B/C、OC008 主切、B8 隐私授权不在本批。
+
+
 ## 2026-11-20 · 第七百七十九批（BC007 从旺／从强用神对齐：喜印／比劫，忌克泄耗）
 
 承接 620 批登记的层间冲突（从格层判「真从·从旺」、用神层却给克泄）。本批按「顺其势」
@@ -581,41 +630,3 @@ pillars 225→227、holdout 291→293）后逐条跑全量，实测 **24 个红*
 
 纯文档回填，**零代码、零数据、零分数改动**；全门 EXIT=0。历史批次读数一律不改，
 只改「现在时」的入口文档（AGENTS §六.6）。
-
-## 2026-11-19 · 第七百六十五批（换书找带盘败例：渊海子平 2 例入册，成败维首现真破格）
-
-**一、扫描（只读，18 份底本）**
-
-- 《滴天髓阐微》19 处带盘、带判语 2 处，均为「战局」举例（`甲寅、庚申、乙卯、辛酉`／
-  `丙寅、壬申、丁卯、癸酉`，句末「之类…其势速凶」），不是对某一命造成败的裁决，不取。
-- 《三命通会》两份底本（含四库本）**0 处**可切四柱：底本无标点、干支连写，机械切盘不可行。
-- 《神峰通考》13 处带判语，其中 `癸亥、癸亥、癸亥、戊午，贫管货药`（源L816）、
-  `辛未，辛丑，庚戌，庚辰…功名无成，终自鳏独`（源L1819）是明确带盘败判，但**引擎判成格**
-  （月刃格／正印格），按「不得由引擎反推 expected、也不得为书例改私有规则」不入册，立 BC015。
-- 《渊海子平》7 处带判语，两例引擎同判**破格**，入册。
-
-**二、入册（ZC028／ZC029）**
-
-- ZC028：`庚申，乙酉，丙申，丙申`（源L249，论偏财）——「日弱…财旺生鬼，败剋其身…所以贫也」；
-  引擎 **正财格·破格**，书判「贫」同档。
-- ZC029：`甲午，丙寅，庚子，丙子`（源L331，论七杀）——「身弱杀旺，又无制伏，宜乎带病贫薄」；
-  引擎 **偏财格·破格**，书判「贫薄」同档。
-- 两例 `expected` 只写 `pattern_cheng_bai: 破格`＋`pillars`，并带 `provenance`（file／line／
-  quote-in-line）；`source_quote` 为底本逐字（含【】与全角标点），脚本已 assert 子串。
-- 意义：**成败维此前 46 例全是成格，本批起有 2 例真破格**；这是「论正官无败格例」之后
-  第一次在带盘命例上把「破格」评出来。
-
-**三、登记面（同批 16 处）**
-
-- `BASELINE_N` holdout 291→**293**；`DIM_HITS` holdout pattern 46→48、pillars 225→**227**、
-  `FULL_CASES` 290→**292**；`DIM_APPLICABLE` holdout pattern 46→48、pillars 225→227。
-- `expected_coverage.json`：case_count 352→354、pillars min 226→228、pattern min 46→48。
-- `check_dayun_cases.py` 的 `YUN_NEAR_MISS` 增 ZC028（「运行西方金乡」为方位泛言，无干支无岁数）。
-- 文档：`bazi_case_anchor_census.md` 增 765 增量节（语料行族 36→38，不再回填快照总数）、
-  `bazi_baseline_numbers.md` 增 765 复算节。
-
-**四、读数与口径（AGENTS §四.4）**
-
-tune **61** 100.0%；holdout **293** 100.0%（pattern 48/48、pillars 227/227）。分母由 291→293，
-**新旧读数不可比**；本批不改任何已有例子，不调阈值、不改判据。
-全门 EXIT=0（16 门）。

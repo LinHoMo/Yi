@@ -13,7 +13,7 @@
 `analyze` 输出 14 类**结构标签**（`conclusion.verdicts[].code`）：
 `strength`／`pattern`／`special_pattern`／`dayun`／`xunkong`／`pillar_relations`／`tai_yuan`／
 `tian_ke_di_chong`／`tong_guan`／`female_fu_zi`／`bing_yao`／`bing_yao_medicine`／
-`nayin_xiangge`／`tiaohou_pattern_conflict`。
+`nayin_xiangge`／`tiaohou_fuyi_conflict`。
 
 **`conclusion.方向` 恒为空**——即引擎在 analyze 层**不产出机械吉凶方向**，只给结构标签（570 批实测）。
 

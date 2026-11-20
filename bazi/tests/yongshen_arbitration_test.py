@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""用神三套口径：仲裁层叫「调候 vs 格局」，实参却只有扶抑；佐神在分歧分支不参比（621 批立）。
+"""用神三套口径：仲裁层已改名实为「调候 vs 扶抑」，佐神两分支对称参比（621 立，780 改判）。
 
 同一份 `conclusion` 里有三套「用神」口径：
 
@@ -9,16 +9,18 @@
 | 扶抑 | `useful_gods`／`taboo_gods` | 非「用神」，是取运辅助（620 批：骨架句有据、限缩未实现） |
 | 调候 | `tiaohou`（主神／佐神） | 《穷通宝鉴》源L11「所以贵在**折衷**，归於中道」（只给折衷，不给排序） |
 
-只有一处仲裁：`tiaohou_pattern_conflict`。而它的实参是——
+621 批登记的缺陷：仲裁字段名叫 `tiaohou_pattern_conflict`（「调候与格局」），实参只有
+`useful_gods`／`taboo_gods`（扶抑），格局层自己的 `ji` 表（如建禄格 `ji=("印",)`）从不进场；
+且佐神只在「主神一致」分支参比，主神落忌类时不参比。
 
-```python
-useful = strength_result.get("useful_gods")      # 扶抑喜
-taboo  = strength_result.get("taboo_gods")       # 扶抑忌
-pattern_desc = f"格局={pattern}，强弱={strength}，扶抑喜用=…，忌=…"
-```
+**780 批（BC006）改判：走「改名实」，不升三方。**
 
-⇒ **名字叫「调候与格局」，实际比的是「调候 vs 扶抑」**：格局层自己的 `ji` 表（如建禄格 `ji=("印",)`）
-根本没进场。于是同一个「印」在同一份输出里有三种说法，仲裁只登记了其中一路。
+- 函数／标签／字段一律改称「扶抑」：`resolve_tiaohou_vs_fuyi`、`tiaohou_fuyi_conflict`、
+  `fuyi_perspective`、`scope="tiaohou_vs_fuyi"`；旧函数名仅留 import 别名。
+- 佐神在「主神落忌」分支同步参比：佐神在喜 →「主神分歧·佐神一致」，在忌 →
+  「主神与佐神皆分歧」，未匹配 →「主神分歧·佐神未匹配」。
+- 格局 `ji` 仍不进本层。格局与扶抑的直接冲突（建禄忌印／扶抑喜印）**不在本层裁决**，
+  作为已知边界登记；若要升三方须另批、另定排序。
 
 实证盘 壬午／戊寅／甲申／庚午（建禄格、偏弱 −2.3）：
 
@@ -27,16 +29,10 @@ pattern_desc = f"格局={pattern}，强弱={strength}，扶抑喜用=…，忌=�
 | 格局（`ji=("印",)`） | basis 写「**忌神透:印**」 |
 | 扶抑（偏弱） | `useful_gods` 写「**喜 印**」 |
 | 调候（主丙／佐癸） | 佐神癸＝**印** |
-| 仲裁层 | 只说「调候主神丙（食伤）落在格局扶抑忌类…」——**佐神癸（印）一个字没提** |
+| 仲裁层 | 主神丙（食伤）落扶抑忌、佐神癸（印）落扶抑喜 →「**主神分歧·佐神一致**」 |
 
-而佐神只在「主神一致」分支里被检查（源码 `if assist_stem and assist_role and assist_role not in useful_set`），
-**主神落忌类时佐神完全不参比** ⇒ 上面那条「格局忌印／扶抑喜印」的反向冲突留在了暗处。
-
-本批**不改**：改仲裁层＝改判据与 detail 文案（`verdicts` 会变，读数不可比），且要先裁
-「三套口径的先后」（书只给「专求月令」＋「贵在折衷」，未给排序）。本批只登记、只实证。
-
-对应文档：`bazi/references/bazi_yongshen_arbitration.md`（621 批）。
-零行为变更：只读底本、真源源码与实跑读数。
+对应文档：`bazi/references/bazi_yongshen_arbitration.md`（621 立，780 增补）。
+本批改文案与字段名，不改分数；金标须同批 capture。
 """
 from __future__ import annotations
 
@@ -66,8 +62,9 @@ BOOK = {
 P_CONFLICT = {"year": "壬午", "month": "戊寅", "day": "甲申", "hour": "庚午"}
 
 _OK = ("√ 用神三套口径核对：书源L121「八字用神，专求月令」与源L347「月令，本也；外格，末也」逐字在位；"
-       "仲裁层名叫「调候与格局」却只读扶抑喜忌（格局 ji 表未进场）；佐神只在「主神一致」分支参比；"
-       "实证盘 壬午／戊寅／甲申／庚午 的「印」在格局是忌、在扶抑是喜、在调候是佐神，仲裁只登记了主神那一路")
+       "仲裁层已改名实为「调候 vs 扶抑」（`tiaohou_fuyi_conflict`／`fuyi_perspective`），格局 ji 仍不进场；"
+       "佐神在「主神一致」与「主神落忌」两分支对称参比；实证盘的「印」在格局是忌、扶抑是喜、调候是佐神，"
+       "仲裁标「主神分歧·佐神一致」")
 
 _CACHE: dict[str, str] = {}
 
@@ -102,38 +99,46 @@ def check_book(errs: list[str]) -> None:
                 errs.append(f"{path.name} 源L{n} 未见「{frag}」——书证锚须重核")
 
 
-# ============================================================ ② 仲裁层的实参是扶抑，不是格局
+# ============================================================ ② 仲裁层的实参是扶抑，且名实已改
 def check_params(errs: list[str]) -> None:
     src = _text(ARB)
     if "useful_gods" not in src or "taboo_gods" not in src:
         errs.append("仲裁层没读 useful_gods／taboo_gods——登记的前提断了")
     for kw in ("PATTERN_CB_RULES", "pattern_cheng_bai", '"ji"'):
         if kw in src:
-            errs.append(f"仲裁层里出现「{kw}」——若格局层已进场，621 登记须撤销")
-    if "扶抑喜用=" not in src:
-        errs.append("pattern_desc 文案里没有「扶抑喜用=」——「名为格局实比扶抑」的定位断了")
+            errs.append(f"仲裁层里出现「{kw}」——若格局层已进场，780 的「只比扶抑」口径须重核")
+    if "def resolve_tiaohou_vs_fuyi(" not in src:
+        errs.append("仲裁函数未改名为 resolve_tiaohou_vs_fuyi——780 的改名实没落")
+    if 'scope": "tiaohou_vs_fuyi"' not in src:
+        errs.append("结果里没有 scope=tiaohou_vs_fuyi——名实仍不清")
+    if "fuyi_perspective" not in src or "pattern_perspective" in src:
+        errs.append("结果字段仍是 pattern_perspective／缺 fuyi_perspective——改名实未完成")
+    if "扶抑口径：" not in src:
+        errs.append("fuyi_perspective 文案里没有「扶抑口径：」——定位断了")
     # 真源与产物必须同源（改真源才会同步，手改产物会被 [35] 判红）
     if _text(ARB_SRC) != src:
         errs.append("产物 core 与 kernel 真源不一致——请先跑 sync_kernel，再复算本批")
 
 
-# ============================================================ ③ 佐神在分歧分支不参比
+# ============================================================ ③ 佐神在两分支对称参比
 def check_assist(errs: list[str]) -> None:
     src = _text(ARB)
-    # 「主神落忌类」分支：从 `if main_role in taboo:` 到 return
-    at = src.find("if main_role in taboo:")
-    if at < 0:
-        errs.append("找不到「主神落忌类」分支——登记前提断了")
-        return
-    end = src.find("\n    return {", at)
-    seg = src[at:end if end > 0 else at + 400]
-    if "assist" in seg:
-        errs.append("「主神落忌类」分支里出现 assist——若佐神已参比，621 登记须撤销")
-    # 「主神一致」分支里必须有佐神检查（对照用）
+    # 「主神一致」分支：必须检查佐神是否落在喜类
     ok_at = src.find("if main_role in useful_set:")
-    ok_end = src.find("if main_role in taboo:", ok_at)
-    if ok_at < 0 or ok_end < 0 or "assist_role" not in src[ok_at:ok_end]:
-        errs.append("「主神一致」分支里的佐神检查不见了——两分支的对照前提断了")
+    neg_at = src.find("if main_role in taboo_set:", ok_at)
+    if ok_at < 0 or neg_at < 0:
+        errs.append("找不到主神一致／主神落忌两分支——登记前提断了")
+        return
+    if "assist_role" not in src[ok_at:neg_at]:
+        errs.append("「主神一致」分支里的佐神检查不见了——对称参比前提断了")
+    # 「主神落忌」分支：780 后必须检查佐神，并给出三种标签
+    end = src.find("\n    return {", neg_at)
+    seg = src[neg_at:end if end > 0 else neg_at + 800]
+    if "assist_role" not in seg:
+        errs.append("「主神落忌」分支里没有佐神参比——780 的对称补丁没落")
+    for label in ("主神与佐神皆分歧", "主神分歧·佐神一致", "主神分歧·佐神未匹配"):
+        if label not in seg:
+            errs.append(f"「主神落忌」分支缺标签「{label}」——佐神三分支没写全")
 
 
 # ============================================================ ④ 实证：同一「印」三说法
@@ -152,14 +157,22 @@ def check_probe(errs: list[str]) -> None:
         errs.append("实证盘扶抑喜里没有「印」——「扶抑喜印」的前提断了")
     if "忌神透:印" not in str(s.get("pattern_cheng_bai_basis") or ""):
         errs.append("实证盘 basis 里没有「忌神透:印」——同盘相反的两读数定位断了")
-    tpc = concl.get("tiaohou_pattern_conflict") or {}
+    tpc = concl.get("tiaohou_fuyi_conflict") or {}
     if not tpc.get("conflict"):
         errs.append("实证盘不再登记仲裁分歧")
+    if tpc.get("scope") != "tiaohou_vs_fuyi":
+        errs.append(f"实证盘仲裁 scope＝{tpc.get('scope')!r}，不是 tiaohou_vs_fuyi")
+    if tpc.get("label") != "主神分歧·佐神一致":
+        errs.append(f"实证盘标签＝{tpc.get('label')!r}，应为「主神分歧·佐神一致」")
     if "佐神" not in str(tpc.get("tiaohou_perspective") or ""):
         errs.append("tiaohou_perspective 里没有佐神——调候佐神的前提断了")
-    # 分歧分支的 detail 里佐神只能出现在描述串里一次（tiaohou_desc），不能有二次比对
-    if str(tpc.get("detail") or "").count("佐神") > 1:
-        errs.append("分歧分支的 detail 里二次提到佐神——若佐神已参比，621 登记须撤销")
+    if "扶抑口径" not in str(tpc.get("fuyi_perspective") or ""):
+        errs.append("fuyi_perspective 里没有「扶抑口径」——780 改名实的前提断了")
+    # 分歧分支的 detail 必须二次提到佐神（描述串一次＋参比一次），且写明「佐神一致」
+    if str(tpc.get("detail") or "").count("佐神") < 2 or "佐神一致" not in str(tpc.get("detail") or ""):
+        errs.append("分歧分支的 detail 未记录佐神参比——780 的对称补丁没落")
+    if "pattern_perspective" in tpc:
+        errs.append("旧字段 pattern_perspective 仍在——780 改名实未清干净")
 
 
 # ============================================================ ⑤ 变异自证
@@ -197,6 +210,19 @@ def check_mutations(errs: list[str]) -> None:
         P_CONFLICT.update(saved_p)
     if not e:
         errs.append("变异③未被识别：把实证盘月支换成辰（偏财格）仍判「建禄忌印」")
+
+    # ④ 把三分支标签全部压回一个「分歧」（应被 check_assist 抓到）
+    e = []
+    saved_arb2 = _text(ARB)
+    try:
+        _CACHE[str(ARB)] = (saved_arb2.replace("主神与佐神皆分歧", "分歧")
+                            .replace("主神分歧·佐神一致", "分歧")
+                            .replace("主神分歧·佐神未匹配", "分歧"))
+        check_assist(e)
+    finally:
+        _CACHE[str(ARB)] = saved_arb2
+    if not e:
+        errs.append("变异④未被识别：佐神三分支标签被压回一个仍判通过")
 
 
 def main() -> int:

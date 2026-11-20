@@ -3,7 +3,7 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "c5368f8a1acfceae",
+  "digest": "6a8d036580f046c9",
   "narrate_digest": "9db7fbd4bf577c1b",
   "drift_log": [
     {
@@ -113,6 +113,12 @@
       "to": "c5368f8a1acfceae",
       "date": "2026-11-19",
       "reason": "776批 BC008 A：调候乙类6格按季段总论补入并标season（120/120）；MP230/MP212两条金标因调候落格由N/A转为有明文季论而漂移，期望未回填"
+    },
+    {
+      "from": "c5368f8a1acfceae",
+      "to": "6a8d036580f046c9",
+      "date": "2026-11-20",
+      "reason": "780 批：仲裁层改名实（tiaohou_fuyi_conflict／fuyi_perspective）＋佐神对称参比；只改键名与文案，分数未动"
     }
   ],
   "narrate_drift_log": [

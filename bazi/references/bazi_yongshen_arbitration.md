@@ -1,6 +1,7 @@
-# 用神三套口径：仲裁层叫「调候 vs 格局」，实参却只有扶抑；佐神在分歧分支不参比（621 批）
+# 用神三套口径：仲裁层只比「调候 vs 扶抑」（621 批立，780 批改名实）
 
-> 同一份 `conclusion` 并列三套「用神」口径，只有一处仲裁，而那一处的名与实不符。
+> 同一份 `conclusion` 并列三套「用神」口径，只有一处仲裁；621 批查出它名实不符，
+> 780 批按「改名实」收口，并把佐神参比补成对称。
 > 机器断言：`bazi/tests/yongshen_arbitration_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，5 组）。
 > **附底本**：`data/sources/ziping_zhenquan_pingzhu_dz.dz.txt`（《子平真诠评注》dz）、
 > `data/sources/qiong_tong_bao_jian_dz.dz.txt`（《穷通宝鉴》dz）。行号即各自文件行号。
@@ -18,27 +19,33 @@
 
 书的用神主线只有一条：**专求月令**（见 §一前两行）。扶抑与调候都是辅助口径，谁先谁后书里没有给。
 
-## 二、仲裁层的名与实（真源 `kernel/yishu_core/common/conflict_resolution.py`）
+## 二、仲裁层的名与实（780 后）
+
+真源 `kernel/yishu_core/common/conflict_resolution.py`：
 
 ```python
-useful = strength_result.get("useful_gods")     # 扶抑喜
-taboo  = strength_result.get("taboo_gods")      # 扶抑忌
-pattern_desc = f"格局={pattern}，强弱={strength}，扶抑喜用=…，忌=…"
+def resolve_tiaohou_vs_fuyi(strength_result, day_stem, tiaohou_result=None):
+    useful = strength_result.get("useful_gods")     # 扶抑喜
+    taboo  = strength_result.get("taboo_gods")      # 扶抑忌
+    fuyi_desc = "扶抑口径：强弱=…，喜用=…，忌=…"
 ```
 
-结论字段叫 `tiaohou_pattern_conflict`（「调候与格局冲突」），description 也写「格局口径」，
-但它读的**只有扶抑喜忌**：格局层自己的 `ji` 表（如建禄格 `ji=("印",)`）从不进场。
-⇒ **名为「调候 vs 格局」，实为「调候 vs 扶抑」**，格局层被「格局=…，强弱=…，扶抑喜用=…」
-这一句替身了。
+- 函数名：`resolve_tiaohou_vs_fuyi`；旧名 `resolve_tiaohou_vs_pattern` 只留 import 别名，不再作语义声明。
+- 输出字段：`tiaohou_fuyi_conflict`／`fuyi_perspective`／`scope="tiaohou_vs_fuyi"`。
+- **格局层仍不进场**：`PATTERN_CB_RULES`、`pattern_cheng_bai`、`ji` 均不读。格局与扶抑的直接冲突
+  （如建禄格 `ji=("印",)` 而扶抑 `useful_gods` 含印）**不在本层裁决**，作为已知边界登记；
+  若要升三方仲裁，须另批并先定「专求月令」与扶抑的先后。
 
-## 三、佐神只在「主神一致」分支里参比
+## 三、佐神在两分支对称参比（780 补）
 
-源码两个分支不对称：
-
-| 分支 | 是否比佐神 |
-|---|---|
-| 主神**落在喜用**（`if main_role in useful_set`） | 比——`if assist_stem and assist_role and assist_role not in useful_set` ⇒ 标「主神一致·佐神分歧」 |
-| 主神**落在忌类**（`if main_role in taboo`） | **不比**——detail 只写主神，佐神只在描述串里出现一次 |
+| 分支 | 主神 | 佐神 | 标签 |
+|---|---|---|---|
+| 主神落扶抑喜 | 一致 | 佐神也落喜 | `一致` |
+| 主神落扶抑喜 | 一致 | 佐神落忌 | `主神一致·佐神分歧` |
+| 主神落扶抑忌 | 分歧 | 佐神也落忌 | `主神与佐神皆分歧` |
+| 主神落扶抑忌 | 分歧 | 佐神落喜 | `主神分歧·佐神一致` |
+| 主神落扶抑忌 | 分歧 | 佐神未匹配 | `主神分歧·佐神未匹配` |
+| 主神落扶抑忌 | 分歧 | 无佐神 | `调候与扶抑分歧` |
 
 ## 四、实证：同一个「印」，三处三种说法
 
@@ -49,45 +56,52 @@ pattern_desc = f"格局={pattern}，强弱={strength}，扶抑喜用=…，忌=�
 | 格局 | **忌**——`ji=("印",)`，basis 写「忌神透:印」 | `PATTERN_CB_RULES["建禄格"]` |
 | 扶抑 | **喜**——`useful_gods=["印","比劫"]` | `strength.py` |
 | 调候 | **佐神**——主丙（食伤）、佐癸（印） | `tiaohou` |
-| 仲裁 | 只写「调候主神丙（食伤）落在格局扶抑忌类…」——佐神癸（印）**不参比** | `tiaohou_pattern_conflict.detail` |
+| 仲裁 | 主神丙（食伤）落扶抑忌、佐神癸（印）落扶抑喜 →「**主神分歧·佐神一致**」 | `tiaohou_fuyi_conflict` |
 
-于是同一份输出里：格局说「印是忌」、扶抑说「印是喜」，而仲裁把这场冲突记成了
-「调候 vs 格局」——三件事被压成一件，且压掉了最关键的那一件（格局与扶抑直接冲突）。
+780 后，仲裁不再把这场三方关系压成「调候 vs 格局」一件；它明确只裁调候与扶抑，
+并把佐神那一路写进 detail。格局忌印／扶抑喜印的直接冲突仍留在格局层与扶抑层，
+不冒充已被仲裁处理。
 
 ## 五、族谱位置
 
 | 批 | 层 | 形态 |
 |---|---|---|
 | 619 | 忌神表 | 书同一句两角色，单值集合表达不了 |
-| 620 | 扶抑用神 | 书有骨架、限缩未实现 ＋ 与从格层方向相反 |
+| 620 | 扶抑用神 | 书有骨架、限缩未实现 ＋ 与从格层方向相反（779 已对齐从旺／从强） |
 | **621** | **仲裁层** | **口径三套只有一套半进场；名实不符；佐神在分歧分支缺席** |
+| **780** | **仲裁层** | **改名实为「调候 vs 扶抑」；佐神两分支对称；格局 ji 仍不进场** |
 
-619／620 是「某一层的表错了」，621 是「**层与层之间没有仲裁，还挂了个名不副实的仲裁**」——
-问题在接口，不在单表。
+## 六、780 改判：做了什么、没做什么
 
-## 六、为什么不本批修
+**做了**：
 
-1. 改仲裁层会改 `verdicts` 与 `detail` 文案（`tiaohou_pattern_conflict` 是输出字段），读数与文案不可比。
-2. 修法有三种且互斥：① 把格局 `ji` 也拉进仲裁（三方仲裁，输出变复杂）；
-   ② 把「扶抑喜忌」改名（承认它就是仲裁的一方，去掉「格局」二字）；
-   ③ 干脆把扶抑从仲裁里撤出（书里它不在用神位）。
-   三条都要先定「三套口径的先后」，而书只给「专求月令」＋「贵在折衷」。
+1. 函数／标签／字段改称扶抑，消除「名为调候 vs 格局、实比调候 vs 扶抑」的名实不符。
+2. 「主神落忌」分支补佐神参比，与「主神一致」分支对称；新增三种差异标签。
+3. `conclusion` 键由 `tiaohou_pattern_conflict` 改为 `tiaohou_fuyi_conflict`；
+   `pattern_perspective` 改为 `fuyi_perspective`；新增 `scope`。
+4. 契约 JSON、测试、CAPABILITY、金标同批同步。
 
-**登记待裁（新增三问）**：
-① 仲裁是升成三方（格局 `ji`＋扶抑＋调候），还是改名承认只有两方？
-② 分歧分支是否补佐神参比（与「主神一致」分支对称）？
-③ 扶抑在书里不在「用神」位——是否把它从 `conclusion.useful_gods` 降格为「取运参考」？
+**没做**：
 
-## 七、机器断言与零行为变更
+1. 不升三方仲裁（格局 `ji` 不进本层）；格局与扶抑谁优先，书只给「专求月令」，未给与扶抑的排序。
+2. 不把扶抑从 `conclusion.useful_gods` 降格为「取运参考」——那是另一项（BC006 ③）。
+3. 不改任何分数；改的是文案与字段名。
+
+## 七、机器断言
 
 `bazi/tests/yongshen_arbitration_test.py` 五组：
 
 1. 三处书证逐字在位（专求月令、专凭月令、贵在折衷）；
-2. 仲裁层只读 `useful_gods`／`taboo_gods`，源码里**没有** `PATTERN_CB_RULES`／`pattern_cheng_bai`／`"ji"`
-   （格局未进场）；`pattern_desc` 含「扶抑喜用=」（名实不符的定位）；产物与 kernel 真源同源；
-3. 两分支不对称：分歧分支（`if main_role in taboo:`）里不出现 `assist`，一致分支里有佐神检查；
-4. 实证盘：建禄格 `ji` 含印、`useful_gods` 含印、basis 含「忌神透:印」、仲裁 `conflict=True`
-   且 detail 里佐神只出现一次（未参比）；
-5. 变异自证三类：改书句、往仲裁层塞 `PATTERN_CB_RULES`、实证盘换成偏财格。**变异只改内存，不落盘。**
+2. 名实：函数名为 `resolve_tiaohou_vs_fuyi`、结果含 `scope=tiaohou_vs_fuyi`／`fuyi_perspective`、
+   源码无 `PATTERN_CB_RULES`／`pattern_cheng_bai`／`"ji"`；产物与 kernel 真源同源；
+3. 佐神两分支对称：一致分支有 `assist_role`，落忌分支有 `assist_role` 且三种标签齐全；
+4. 实证盘：建禄格 `ji` 含印、`useful_gods` 含印、basis 含「忌神透:印」、仲裁
+   `conflict=True`／`label=主神分歧·佐神一致`／detail 二次提到佐神；旧字段 `pattern_perspective` 不存；
+5. 变异自证四类：改书句、往仲裁层塞 `PATTERN_CB_RULES`、实证盘换偏财格、佐神三分支标签压回一个。
 
-零行为变更：不改任何判据、字段与文案；金标机械 `b82a570e322ea235`／措辞 `0c42511432477ff4` 零漂移。
+## 八、读数与金标
+
+- 分数不变：holdout n=298／100.0%，tune 61／100.0%。
+- 文案与字段名变更会动 40 例金标指纹，780 批已 `golden.py capture` 并在 `digest.json` 记
+  from／to／reason；`CAPABILITY.md` T1 与账台同步。
+</content>

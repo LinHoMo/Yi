@@ -8,10 +8,14 @@
 
 `bazi/data/golden/digest.json`：40 例样例的**全字段快照**，两枚指纹分列：
 
-- **机械层**（`c5368f8a1acfceae`，776 批）：`conclusion` 的全部字段（经规范化后整份哈希），另含 `conclusion_sha`。
+- **机械层**（`6a8d036580f046c9`，780 批）：`conclusion` 的全部字段（经规范化后整份哈希），另含 `conclusion_sha`。
   凡与推演、因子、结构有关的字段变动，都在这一层显形；
 - **措辞层**（`9db7fbd4bf577c1b`，776 批）：`narrate` 段生成的正文。
 
+> 780 批漂移归因：仲裁层按 BC006 改名实——`tiaohou_pattern_conflict` → `tiaohou_fuyi_conflict`、
+> `pattern_perspective` → `fuyi_perspective`，并补佐神参比。只改字段名与文案，分数未动；
+> 机械层由 `c5368f8a1acfceae` 变 `6a8d036580f046c9`，措辞层 `9db7fbd4bf577c1b` 未变。
+>
 > 776 批漂移归因：补调候乙类 6 格后，`corpus_MP230`（巳·己）与 `corpus_MP212`（子·戊）
 > 由「无明文」变季段总论（MP230 主癸佐丙、MP212 主丙佐甲），两例都新增
 > `tiaohou_pattern_conflict` 诊断；机械层由 `6524ef20f499531a` 变 `c5368f8a1acfceae`，

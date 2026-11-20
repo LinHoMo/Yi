@@ -59,10 +59,13 @@ from analyze import analyze  # noqa: E402
 # 用例的 conclusion 哈希，与 603 落盘时留存的逐例行（scratch/golden_ming_before.json）
 # 对拍——**逐例相同 40／不同 0**⇒ 漂移全部落在那 15 个引文串上，判据与读数一字未动。
 # 格局成败 basis 在 `conclusion.pattern_cheng_bai_basis` 字段里，故三例期望值再次变。
+# 780 批：仲裁层改名实（tiaohou_pattern_conflict → tiaohou_fuyi_conflict、
+# pattern_perspective → fuyi_perspective），并补佐神参比。**只改键名与文案**，
+# 四柱、pattern、strength、useful_gods、dayun 一律未动；三例 conclusion 指纹按实测更新。
 CASES = [
-    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "80ad76c62c6da2ab"),
-    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "ede110a770ba031f"),
-    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "bf97ba864f35ff09"),
+    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "f4432e88364e7d17"),
+    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "39f8e19ad7836826"),
+    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "37efda096500117a"),
 ]
 
 

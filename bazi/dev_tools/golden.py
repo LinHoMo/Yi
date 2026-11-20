@@ -135,7 +135,7 @@ def fingerprint() -> list[dict]:
             "pattern_cheng_bai": con.get("pattern_cheng_bai"),
             "useful_gods": con.get("useful_gods"),
             "taboo_gods": con.get("taboo_gods"),
-            "tiaohou_pattern_conflict": con.get("tiaohou_pattern_conflict"),
+            "tiaohou_fuyi_conflict": con.get("tiaohou_fuyi_conflict"),
             "dayun_head": (con.get("dayun") or [{}])[0] if con.get("dayun") else None,
             "dayun_len": len(con.get("dayun") or []),
             "direction": con.get("方向"),
