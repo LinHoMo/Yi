@@ -103,6 +103,7 @@ def line_at(path: Path, n: int) -> str:
 OK_MSG = ("√ 月刃格忌神出处收口：论阳刃章四句逐字在位（财＝L574「格所不喜」、"
           "食伤＝L564「忌制伏」／L576「不喜伤食合官」），两句条件性反证（L570／L578）在场；"
           "源L140 刃格分句仍无这两神；缺失型败条件缺口已实证（无官杀 → 引擎「成格」vs 书「败」）；"
+          "779 后其实证盘同判真从·从旺、用神按顺其势给印／比劫（旧「用神列官杀」断言撤销）；"
           "伤官格引注归位——该键零消费、诗诀五句两书同现、属 ji 层分五行细则而非救应证据")
 
 
@@ -172,7 +173,9 @@ def check_absence_gap(errs: list[str]) -> None:
     from chart import chart_from_pillars
     from analyze import analyze
 
-    concl = analyze(chart_from_pillars(dict(PROBE)))["conclusion"]
+    out = analyze(chart_from_pillars(dict(PROBE)))
+    concl = out["conclusion"]
+    st = out["strength"]
     if concl.get("pattern") != "月刃格":
         errs.append(f"实证盘定格＝{concl.get('pattern')!r}，不是月刃格——实证前提断了")
     roles = {CM._role(g["god"]) for g in CM._god_detail(chart_from_pillars(dict(PROBE)))}
@@ -184,9 +187,12 @@ def check_absence_gap(errs: list[str]) -> None:
     # 缺口成立时，报告里给的字样必须是「忌神未犯，格成」那条概述改写
     if "忌神未犯，格成" not in str(concl.get("pattern_cheng_bai_basis") or ""):
         errs.append("成格不是走 `cheng_wu_ji` 分支——缺口定位须重核")
-    # 同盘用神仍列「官杀」⇒ 引擎自己承认官杀是这一格的用神，只是判败时不看「缺」
-    if "官杀" not in (concl.get("useful_gods") or []):
-        errs.append("实证盘用神里没有「官杀」——「用神要官杀、判败不看缺」的自相矛盾前提断了")
+    # 779 批（BC007）后，该盘同时被判「真从·从旺」，用神按「顺其势」给印／比劫；
+    # 620 批登记的「用神仍列官杀」层间冲突已解，旧断言撤销。BC001 余留的是缺失型败条件。
+    if not (st.get("from_type") == "真从" and st.get("from_kind") == "从旺"):
+        errs.append("实证盘的从格层不再是「真从·从旺」——779 后的用神对齐前提断了")
+    if st.get("useful_gods") != ["印", "比劫"]:
+        errs.append(f"实证盘用神＝{st.get('useful_gods')}，未按从旺「顺其势」给印／比劫")
 
 
 # ============================================================ ⑤ 伤官格引注层位

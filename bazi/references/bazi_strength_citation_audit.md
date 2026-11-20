@@ -56,9 +56,9 @@
 | 240 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
 | 244 | 透干、会支 | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
 | 284 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
-| 430 | 透干 | `strength_and_pattern` | 行尾注释 |
-| 432 | 会支 | `strength_and_pattern` | 行尾注释 |
-| 434 | 兼格 | `strength_and_pattern` | 行尾注释 |
+| 440 | 透干 | `strength_and_pattern` | 行尾注释 |
+| 442 | 会支 | `strength_and_pattern` | 行尾注释 |
+| 444 | 兼格 | `strength_and_pattern` | 行尾注释 |
 
 合计 **33 行／45 次出现**（去重后 42 个「行·token」锚点）。743 批在这几行的登记文案里补了裁定指针，本表随之重生成——行号未变，锚点由 38 增至 42。
 

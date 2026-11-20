@@ -414,6 +414,16 @@ def strength_and_pattern(chart_json: dict) -> dict:
         useful = ["印", "财", "官杀"]
         taboo = ["比劫"]
 
+    # 779 批（BC007）：从格层已判「真从·从旺／从强」的盘，用神改按「顺其势」——
+    # 同气（印／比劫）为喜，克泄耗（官杀／食伤／财）为忌。书证：《滴天髓·从象》任注
+    # 「从旺者，四柱皆比劫……从其旺神也」＋「从强者，四柱印绶重重，比劫叠叠」；
+    # 同章命例「满局金水，反取金水……可顺而不可逆」。只覆盖 from_kind 从旺／从强，
+    # 专旺五格（曲直／炎上／稼穑／从革／润下）另行评估，不在本批扩张。
+    from_wang_qiang = (from_type == "真从" and from_kind in ("从旺", "从强"))
+    if from_wang_qiang:
+        useful = ["印", "比劫"]
+        taboo = ["官杀", "食伤", "财"]
+
     cb = judge_pattern_cheng_bai(pattern, chart_json,
                                  tentative_from=bool(tentative_from),
                                  strength=strength)
@@ -449,7 +459,10 @@ def strength_and_pattern(chart_json: dict) -> dict:
         "useful_gods": useful,
         "taboo_gods": taboo,
         "useful_basis": (
-            "身旺喜克泄耗（官杀/食伤/财），身弱喜生扶（印/比劫）——扶抑用神通行口径"
+            "从旺／从强格顺其势：同气（印/比劫）为喜，克泄耗（官杀/食伤/财）为忌——"
+            "《滴天髓·从象》任注「从其旺神」"
+            if from_wang_qiang
+            else "身旺喜克泄耗（官杀/食伤/财），身弱喜生扶（印/比劫）——扶抑用神通行口径"
             if strength != "中和"
             else "中和取五行流通（印/财/官杀）"
         ),
