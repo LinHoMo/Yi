@@ -1,11 +1,13 @@
-# 成条件层的附加条件：八格八句几乎没有一句是无条件的（614 批）
+# 成条件层的附加条件：八格八句几乎没有一句是无条件的（614 批立／782 批补条件位 schema）
 
 > **承接 613 批**：那一批查的是**忌**层——败段里伤官格一条塞着三条败因，第①条还自带「非金水」，
-> 而引擎的规则表没有写条件的位置。本批把同一把尺子挪到**成**层：
+> 而引擎的规则表没有写条件的位置。614 批把同一把尺子挪到**成**层：
 > 书里那些成条件，自己带不带条件？
 > 答案：八格八句里**十二处附加条件、六类**，而引擎的成条件判定只有一行——
 > `cheng_hit = [c for c in rule["cheng"] if c in roles]`，`roles` 是**透干十神的类别集合**。
-> 对应机器断言：`bazi/tests/cheng_condition_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，7 组断言）。
+> **782 批**：这 12 条全部登记进 `pattern_conditions.py`，但**全部 `registered`（未实现）**；
+> 成层判定仍是那一行，唯一 `active` 条件在忌层（伤官「非金水」）。
+> 对应机器断言：`bazi/tests/cheng_condition_test.py`（7 组断言）。
 > **附底本**：`data/sources/ziping_zhenquan_pingzhu_dz.dz.txt`（《子平真诠评注》dz）。行号即该文件行号。
 
 ## 一、结论摘要
@@ -13,9 +15,10 @@
 | 项 | 结论 |
 |---|---|
 | 书里的成条件是无条件的吗 | **不是**——八格里每一格都附了条件：无刑冲破害／身强带比／位置妥贴／印轻／根轻／无财／不见伤官／遇制伏… |
-| 引擎能表达哪些 | 只有**一个**：`strength`（且只取「偏弱」一支，用在少数特判） |
+| 引擎能表达哪些 | 成层只有**一个**：`strength`（且只取「偏弱」一支，用在少数特判）；782 的 12 条成条件全登记为 `registered`，一条未实现 |
 | 其余五类呢 | **无字段**：刑冲破害、位置、根气轻重、有无（无财／不见伤官）、制伏，判据里一处都不读 |
-| 实证（本批现场跑） | ① 正官格 财印双透＋卯酉冲＋酉酉自刑 → 引擎「成格」，书要求「又无刑冲破害」<br>② 月刃格 官杀财印伤官齐透 → 引擎「成格」，且 basis 明写「忌神透:食伤/财」 |
+| 条件位 schema | 782 新增 `pattern_conditions.py`：13 条记录、七族谓词；只有忌层「伤官非金水」1 条 `active`，其余 12 条 `registered`（求值 `None`） |
+| 实证（782 后仍成立） | ① 正官格 财印双透＋卯酉冲＋酉酉自刑 → 引擎「成格」，书要求「又无刑冲破害」<br>② 月刃格 官杀财印伤官齐透 → 引擎「成格」，且 basis 明写「忌神透:食伤/财」 |
 | 与前三批的关系 | 604／609／613 都在忌层；611 的月刃「缺成条件即败」与本批同根——**判定树没有条件项结构** |
 
 ## 二、八格成句逐字
@@ -66,6 +69,9 @@ cheng_hit = [c for c in rule["cheng"] if c in roles]
 `roles` 来自 `_god_detail`——**四柱天干的十神类别集合**。它不含支位、不含藏干、不含关系、
 不含位置。判定顺序是「成 → 忌 → 救」，成条件一命中就直接出「成格」。
 
+782 批只在 **ji 层**接线：`ji_hit` 先过 `filter_ji_hit`（条件记录见
+`pattern_conditions.py`），成层那行**原样未动**；12 条成条件全部 `registered`。
+
 ## 五、两盘实证
 
 | 盘 | 四柱 | 书 | 引擎 |
@@ -91,38 +97,72 @@ cheng_hit = [c for c in rule["cheng"] if c in roles]
 判据本身没错——它在自己声明的定位下（结构标签、不批吉凶、CONTRACT §五-bis）自洽，
 缺的是**条件项这一层结构**。
 
-## 七、为什么不本批修
+## 七、614 为什么不本批修；782 的 schema 回答
+
+614 当时不修，三个理由：
 
 1. **要动结构**：把「无刑冲破害／位置／根气／有无／制伏」落进判据，规则表得从「三键裸十神」
    改成带条件的结构，并要求引擎在判成败时读 `pillar_relations`、藏干根气、柱位——这是新增判据
    （613 批已登记同一问题，本批为它补上了成层这一半证据）。
-2. **读数不会告诉你修对了**：tune／holdout 对齐分已 100.0 饱和（61／279），
+2. **读数不会告诉你修对了**：tune／holdout 对齐分已 100.0 饱和（61／298），
    两集 340 例的 expected **不评 pattern**（本批机械核实）⇒ 改 pattern 判据不动对齐分。
 3. **会误伤**：一刀切加「有刑冲即不成」会把救应那一条也判掉——
    书自己给了后路（见下），补条件必须同时补救应判定。
 
 《子平真诠评注》源L146「刑冲而会合以解之」
 
-**登记待裁的两问**：
+**登记待裁的两问（782 已答②的结构部分）**：
 ① 条件项是「十格统一加结构」，还是按格开特例（书本身就是逐格分说的）？
+→ 782 另立并列表，不往三键里塞；按格登记，谓词共用。
 ② 「刑冲破害」这一条要不要先做（它书证最硬、且 `pillar_relations` 已经在盘上）？
+→ 782 **没有**先做它；只把 12 条成条件登记为 `registered`，首个 `active` 条件给了
+   忌层「伤官非金水」（不需要 `pillar_relations`）。刑冲破害仍待后续。
 
-## 八、机器断言与零行为变更
+## 八、机器断言（782 后仍七组）
 
-`bazi/tests/cheng_condition_test.py` 七组：
+`bazi/tests/cheng_condition_test.py`：
 
 1. 八格成句逐字在位＋十二处条件短语逐字在位；
-2. 判定函数只读 `roles`＋`strength`（出现 `pillar_relations`／`chong`／`位置`／`根轻`／`不见` 即红）；
+2. 成条件判定只读 `roles`＋`strength`（出现 `pillar_relations`／`chong`／`位置`／`根轻`／`不见` 即红）；
+   782 另查 `filter_ji_hit` 已接线、12 条成条件全部 `registered`、求值 `None`；
    `_god_detail` 不读藏干／支位／关系；
 3. 实证①：正官格财印双透＋刑冲盘真跑判成格，且关系层确实认出「六冲」与「三刑」；
 4. 实证②：月刃格齐透盘真跑判成格，basis 同时含「成条件透:官杀」与「忌神透:食伤/财」；
 5. 规则表十格仍只有三键、`cheng` 全是裸十神类名；
-6. 案例覆盖：对齐分 340 例无 `pattern` 维度（「读数不动属预期」的前提）；
+6. 案例覆盖：对齐分 359 例无 `pattern` 维度（「读数不动属预期」的前提）；
 7. 变异自证四类：抽掉底本「又无刑冲破害」、让判定函数假装读 `pillar_relations`、
    把实证①年支改亥（无冲）、给 `cheng` 塞「无刑冲」——逐个判红。
 
-**零行为变更**：本批只读底本、规则表与判定函数源码，不改 `verdicts.json`／`congrge.py`／
-`_common.py`／任何底本；金标机械 `b82a570e322ea235`／措辞 `0c42511432477ff4` 双指纹零漂移。
+若成层条件哪天被实现，②③④ 必须同批改写——本文件的反向断言就是为这个准备的。
+
+**782 行为变更（不是零变更）**：新增 `pattern_conditions.py`，`ji_hit` 过条件位；
+359 例标签翻转 0、pattern 0、basis 3（`ZP011`／`ZP017`／`MT548` 的「忌神透:官杀」→
+「条件豁免:官杀」）；金标双指纹未漂移（`e675a905c585dc0e`／`9f66938f8d610790`）。
+**成层仍未动**：12 条成条件一条未实现，`cheng_hit` 那行原样。
 
 **纪律**：只核结构与条件项，不判吉凶（CONTRACT §五-bis）；「书有条件、引擎无条件」是**口径登记**，
 不是判错——引擎从未声称自己能判「位置妥贴」这类事，缺的是把这条边界写进结构。
+
+## 九、782 的条件位 schema（与本文 12 条逐条对应）
+
+`bazi/scripts/bazi_factors/pattern_conditions.py` 的 `CONDITIONS` 里，本文十二处成条件
+逐条登记为（`id` 后缀即本文条件短语）：
+
+| 成句条件 | 记录 id | 谓词族 | 状态 |
+|---|---|---|---|
+| 又无刑冲破害 | `BC004.ZG.CHENG.NO_XINGCHONG` | `relation` | `registered` |
+| 财逢食生而身强带比 | `BC004.CAI.CHENG.SHEN_QIANG_DAI_BI` | `strength` | `registered` |
+| 财格透印而位置妥贴 | `BC004.CAI.CHENG.WEIZHI_TUOTIE` | `position` | `registered` |
+| 印轻逢煞 | `BC004.YIN.CHENG.YIN_QING` | `root` | `registered` |
+| 印多逢财而财透根轻 | `BC004.YIN.CHENG.CAI_TOU_GEN_QING` | `root` | `registered` |
+| 食带煞而无财 | `BC004.SHI.CHENG.SHI_DAI_SHA_WU_CAI` | `presence` | `registered` |
+| 身强七煞逢制 | `BC004.SHA.CHENG.SHEN_QIANG_SHA_YOU_ZHI` | `strength` | `registered` |
+| 伤官佩印而伤官旺，印有根 | `BC004.SG.CHENG.PEI_YIN_SHANG_WANG_YIN_YOU_GEN` | `root` | `registered` |
+| 伤官旺、身主弱而透煞印 | `BC004.SG.CHENG.SHANG_WANG_SHEN_RUO_TOU_SHA_YIN` | `strength` | `registered` |
+| 伤官带煞而无财 | `BC004.SG.CHENG.SHANG_DAI_SHA_WU_CAI` | `presence` | `registered` |
+| 露财印，不见伤官 | `BC004.REN.CHENG.BU_JIAN_SHANG_GUAN` | `presence` | `registered` |
+| 透煞而遇制伏 | `BC004.JIANLU.CHENG.SHA_YU_ZHI_FU` | `control` | `registered` |
+
+外加 BC003 一条：`BC003.SG.JI.GUANSHA.NOT_JIN_SHUI`（`element/exclude_both`，`active`）。
+七族谓词全部有登记项；但**只有 `element/exclude_both` 有求值实现**，其余六族求值返回 `None`。
+所以「schema 13 条」不等于「条件 13 条都做了」——这是本批最容易被误读的边界。

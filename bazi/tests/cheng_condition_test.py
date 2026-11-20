@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""成条件层的「附加条件」普查：源L136 八格成句里带的条件，引擎只认一个「身强弱」（八字科；614 批立）。
+"""成条件层的「附加条件」普查：源L136 八格成句里带的条件，引擎只认一个「身强弱」（八字科；614 批立／782 补）。
 
 **为什么查这一层**
 
@@ -21,7 +21,7 @@
 
 而 `judge_pattern_cheng_bai` 的成条件判定只有一行：`cheng_hit = [c for c in rule["cheng"] if c in roles]`
 ——`roles` 是**透干十神的类别集合**。它不看刑冲破害、不看位置、不看根之轻重、
-不看「有没有财」、不看「见不见伤官」、不看制伏。**全书唯一的条件量是 `strength`**（且只取「偏弱」一支）。
+不看「有没有财」、不看「见不见伤官」、不看制伏。**成层唯一的条件量是 `strength`**（且只取「偏弱」一支）。
 
 **本批实证两盘（现场跑，不改数据）**
 
@@ -29,13 +29,24 @@
     ② 月刃格·官杀财印伤官齐透 → 引擎「成格」，且 basis 里明写「忌神透:食伤/财」
        ——忌神写着写着，结论仍是成格，因为成条件先判（cheng-first）
 
-**为什么不本批修**：这七类条件要落地，得给规则表加「条件项」结构（613 批已登记同一问题），
+**614 为什么不本批修、782 做了什么**
+
+614 时七类条件要落地，得给规则表加「条件项」结构（613 批已登记同一问题），
 并要求引擎在判成败时读 `pillar_relations`／藏干根气／位置——都是新增判据；而对齐分已 100.0
 饱和、且两集 340 例的 expected **不评 pattern**，读数持平不构成「修对了」的证据（AGENTS §四.7）。
 本批只普查、只实证、只写成反向断言（修好即红）。
 
-对应文档：`bazi/references/bazi_cheng_condition_source.md`（614 批）。
-零行为变更：本批只读底本、规则表与判定函数源码，不改任何数据、判据、表值与读数。
+**782 批（BC003/004 条件位 schema）**：条件另立 `bazi_factors/pattern_conditions.py`，
+把上面 12 处成条件全部登记为 `status="registered"`（求值 None，不消费），另加 BC003
+「伤官非金水」一条 `active`（只在**忌**层过滤官杀）。所以本文件的断言仍然成立：
+- 成条件判定**仍然**只读 `roles`＋`strength`；12 处成条件一条都没实现；
+- 规则表仍是三键裸十神，条件不进三键；
+- 有冲仍判成格、月刃齐透仍判成格。
+
+若哪天成层条件被实现，本文件的 ②③④ 必须同批改写，不能只改代码。
+
+对应文档：`bazi/references/bazi_cheng_condition_source.md`（614 立、782 补 schema）。
+零行为变更：本批只读底本、规则表与判定函数源码，不改成层任何判据、表值与读数。
 """
 from __future__ import annotations
 
@@ -54,6 +65,7 @@ for _p in (str(BAZI / "scripts"), str(BAZI / "core")):
 
 from bazi_factors import _common as CM  # noqa: E402
 from bazi_factors import congrge as CG  # noqa: E402
+from bazi_factors import pattern_conditions as PC  # noqa: E402
 
 ZP = BAZI / "data" / "sources" / "ziping_zhenquan_pingzhu_dz.dz.txt"
 L_CHENG = 136
@@ -122,8 +134,9 @@ def _concl(pillars: dict) -> dict:
 
 
 OK_MSG = ("√ 成条件层普查：源L136 八格成句逐字在位，12 处附加条件分 6 类（刑冲破害／身强弱／根气轻重／"
-          "位置／有无／制伏）；引擎成条件判定只读「透干十神类别」，全书唯一条件量是 strength；"
-          "两盘真跑取证——财印双透＋卯酉冲仍判成格（书要求无刑冲破害）、月刃齐透且 basis 写明「忌神透:食伤/财」仍判成格（书要求不见伤官）")
+          "位置／有无／制伏）；成条件判定仍只读「透干十神类别」＋strength，12 条成条件在 schema 里全部 registered；"
+          "只有忌层「伤官非金水」一条 active；两盘真跑取证——财印双透＋卯酉冲仍判成格（书要求无刑冲破害）、"
+          "月刃齐透且 basis 写明「忌神透:食伤/财」仍判成格（书要求不见伤官）")
 
 
 def _report(errs: list[str]) -> int:
@@ -161,7 +174,20 @@ def check_engine_levers(errs: list[str]) -> None:
         if word in src:
             errs.append(f"判定函数里出现「{word}」——引擎已能读条件项，614 登记须撤销")
     if src.count("strength") < 1:
-        errs.append("判定函数里没有 strength ——「唯一条件量」的登记须重核")
+        errs.append("判定函数里没有 strength ——「唯一成条件量」的登记须重核")
+    # 782：条件位只挂在忌层；成层 12 条必须全部 registered、求值 None
+    if "filter_ji_hit" not in src:
+        errs.append("判定函数里没有 filter_ji_hit —— 782 的忌层条件位没有接线，登记须重核")
+    cheng_recs = [r for r in PC.CONDITIONS if r["layer"] == "cheng"]
+    if len(cheng_recs) != 12:
+        errs.append(f"成层条件记录 {len(cheng_recs)} 条——614 登记为 12 处")
+    for r in cheng_recs:
+        if r["status"] != "registered":
+            errs.append(f"成层条件 {r['id']} 状态＝{r['status']!r}——782 不该实现成层条件")
+        if PC.evaluate(r, {})["ok"] is not None:
+            errs.append(f"成层条件 {r['id']} 求值不是 None——registered 被静默当成通过/不通过")
+    if any(r["layer"] == "cheng" for r in PC.CONDITIONS if r["status"] == "active"):
+        errs.append("成层出现 active 条件——本文件的 ③④ 实证须同批改写")
     # roles 的来源是透干十神类别：任何藏干/支位/关系都不参与
     src_god = inspect.getsource(CM._god_detail)
     for word in ("canggan", "hidden", "branch", "relations"):
@@ -288,7 +314,7 @@ def main() -> int:
     errs: list[str] = []
     checks = (
         ("① 八句逐字与条件清单", check_cheng_clauses),
-        ("② 引擎只有 roles＋strength", check_engine_levers),
+        ("② 成层仍只有 roles＋strength", check_engine_levers),
         ("③ 实证①有冲仍成格", check_chong_probe),
         ("④ 实证②忌神写着仍成格", check_ren_probe),
         ("⑤ 规则表无条件项位置", check_rule_shape),

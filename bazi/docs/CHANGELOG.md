@@ -1,3 +1,60 @@
+## 2026-11-20 · 第七百八十二批（BC003/004 条件位 schema：13 条登记，只激活「伤官非金水」）
+
+承接 613／614 同一缺口：书里成／忌句几乎都带条件，而 `PATTERN_CB_RULES` 每格只有
+`cheng`／`ji`／`jiu` 三键、值一律裸十神类名，**没有写条件的位置**。本批不改三键形状，
+另立并列表，把条件位先立起来；**只激活一条**，其余只登记。
+
+**一、schema**
+
+- 新增 `bazi/scripts/bazi_factors/pattern_conditions.py`：`CONDITIONS` 13 条记录，
+  每条＝「格／层／十神项／谓词族／书证／状态」；七族谓词
+  `relation／strength／position／root／presence／control／element`。
+- `evaluate()`：`registered` 返回 `ok=None`（**不得**当作条件成立或不成立）；
+  `active` 才求值。`filter_ji_hit()` 只过滤 `layer="ji"` 的 active 条件，
+  条件为 False 的项不算忌神，basis 写「条件豁免:…」。
+- 登记构成：BC004 的 12 处成条件全部 `registered`；BC003「伤官非金水而见官」1 条
+  `active`（`BC003.SG.JI.GUANSHA.NOT_JIN_SHUI`，`element/exclude_both`，值 `金／水`）。
+
+**二、唯一激活的条件**
+
+- 语义：伤官格见官杀时，若**日干五行与月支五行同属金水**，官杀不算忌神
+  （源L140「伤官非金水而见官」的反面；渊海源L179「金水伤官要见官」、通会源L1744 同诀）。
+- 实证：丁酉／壬子／庚申／丙子 → **成格**，basis「条件豁免:官杀（…日金·月水）」；
+  壬申／癸丑／丙戌／癸巳 → 仍**破格**，basis「忌神透:官杀」。
+- `SHANGGUAN_CHENG_WITH_GUANSHA` 仍未读取；第②③条（生财带煞／佩印伤轻）仍无谓词。
+
+**三、逐例读数与金标**
+
+- 359 例逐例比对：**标签翻转 0 例、pattern 0 例**；basis 变 3 例——
+  `ZP011`／`ZP017`（金水伤官佩印）与 `MT548`（金水伤官，比劫干合救应）
+  的「忌神透:官杀」改为「条件豁免:官杀」，结论档位不变。
+- 金标双指纹**未漂移**：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`
+  （40 例内无金水伤官见官盘，capture 未触发）。
+- 评分集八维全数不动：holdout n=298／100.0%、tune 61／100.0%、pattern 53/53、
+  pillars 232/232、ten_gods 213/213、hidden_stems 213/213、tiaohou 51/51、
+  cong_ge 19/20、shensha 5/5。**读数不动属预期**（评分集不评 pattern，§四.7）。
+
+**四、测试与门**
+
+- `shangguan_ji_source_test.py` 重写为八组：三条败因逐字／schema 13 条与七族齐备／
+  金水成格＋非金水破格／书内互证／死常量零消费／第②③条仍不可达／案例覆盖／
+  五类变异（改底本、改条件值、撤 active、塞 ji、抽第三句）。
+- `cheng_condition_test.py` 补 782 断言：成层 12 条全部 `registered`、求值 None、
+  `filter_ji_hit` 已接线；原有「只读 roles＋strength」「有冲仍成格」「月刃齐透仍成格」
+  继续守。
+- `check.py --full` 162/162；`basis_audit_test.py` 仍 53 键／26 字面量（条件求值字段
+  用 `detail`，不污染 basis 字典计数）。
+
+**五、文档**
+
+- `bazi_shangguan_ji_source.md`：§一／§二／§三／§四／§五／§七／§八／§九 改 782 状态，
+  §十一新增 schema 与激活细节；`bazi_cheng_condition_source.md`：§四／§七／§八 改，
+  §九新增 12 条 id 对照表；`bazi_pattern_ji_layer.md`、`bazi_ji_table_source.md` 补 782。
+- `bazi_open_conflicts_for_decision.md`：BC003 改「已立 schema＋第①条」、BC004 改
+  「已立 schema，12 条 registered」；「改判据≠改分数」段改成「未必动读数，逐例比对」。
+- `bazi/README.md` 两行同步；本条目入窗，767 滚入历史索引。
+
+
 ## 2026-11-20 · 第七百八十一批（BC005 救应路径解结：忌神透先判救应，通用路径三格→九格）
 
 承接 615 批登记的「`jiu ⊆ cheng` 且成条件先判 ⇒ 七格通用救应分支恒不可执行」。本批只解
@@ -641,28 +698,3 @@ pillars 225→227、holdout 291→293）后逐条跑全量，实测 **24 个红*
 
 全测 **161/161 全绿**（并发 16，约 60–100s）；`check.py --full` EXIT=0；默认门仍 EXIT=0。
 零案例增删（本批只是把 765 的账补齐）、零期望改动、零引擎改动；tune 61 100.0%、holdout 293 100.0%。
-
-## 2026-11-19 · 第七百六十七批（BC015 裁定①：成格≠命贫，立层次边界门 [45]）
-
-**一、裁定（用户选 ①）**
-
-《神峰通考》两造（源L816 癸亥三连＋戊午「贫管货药」→引擎月刃格·成格；源L1819 辛未／辛丑／
-庚戌／庚辰「功名无成，终自鳏独」→引擎正印格·成格）**不作破格、不入评分集、引擎不改**：
-成败只判「格局结构能否成立」，富贵贫贱属层次维且无客观标的，EVAL-PLAN §2.2 早已排除计分。
-把「贫」塞进 `pattern_cheng_bai` 等于用无金标准的口径改结构判据，会破 CONTRACT 的分层界。
-
-**二、落地物**
-
-- 新文档 `references/bazi_cheng_bai_level_boundary.md`：两造逐字书证＋引擎档位、可分离的三条理由、
-  将来若做层次维的三条前置（可判标的／独立 gold 集／与成败分开计分）。
-- 新门 `[45]`（`dev_tools/check_level_boundary.py`），守三条：
-  ① 任何案例 `expected` 不得出现层次类键（level／fate_level／wealth／status／grade／class／
-  富贵／层次／贫富／贵贱）；② 神峰两造不得按 `pillars` 进入 `bazi_classical_cases.json`；
-  ③ 评分集破格期望 ≥2（现 7 例），防「破格」档退化。
-- 负例自证 3 条（§四.8）：塞 `expected.level`／把 SP1 盘塞进评分集／清空破格期望，全部被抓。
-- BC015 行改「已裁（767 批，裁定①）」，方案② 记「不再走」及理由。
-
-**三、影响面**
-
-零案例、零期望、零引擎改动、零分数改动：tune 61 100.0%、holdout **293** 100.0%，
-破格期望仍 7 例（入册 765 前 5 例＋ZC028／ZC029）。全门 EXIT=0（17 门，新增 [45]）。

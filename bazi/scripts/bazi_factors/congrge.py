@@ -26,6 +26,7 @@ from ._common import (
     wuhe_hua_element,
     _HUA,
 )
+from .pattern_conditions import filter_ji_hit
 
 
 def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
@@ -544,7 +545,10 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     weak = strength == "偏弱"
 
     cheng_hit = [c for c in rule["cheng"] if c in roles]
-    ji_hit = [c for c in rule["ji"] if c in roles]
+    # 782 批（BC003/004 条件位 schema）：忌神项先过「条件位」。当前只有
+    # 伤官格·官杀 的「非金水」条件 active；其余条件 registered，求值返回 None，
+    # 不改变任何判据。条件求值为 False 的项不算忌神，并在 basis 写明豁免理由。
+    ji_hit, condition_notes = filter_ji_hit(pattern, rule["ji"], roles, chart_json)
     jiu_hit = [c for c in rule["jiu"] if c in roles]
 
     basis_parts = [f"月令本气十神定格={pattern}"]
@@ -554,6 +558,8 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
         basis_parts.append(f"成条件透:{'/'.join(cheng_hit)}")
     if ji_hit:
         basis_parts.append(f"忌神透:{'/'.join(ji_hit)}")
+    if condition_notes:
+        basis_parts.extend(condition_notes)
     if jiu_hit:
         basis_parts.append(f"救应透:{'/'.join(jiu_hit)}")
     if weak:
