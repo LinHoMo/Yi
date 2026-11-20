@@ -9,7 +9,8 @@
   跨片泄漏 = 同组里存在分片归属不同的成员
 
 只读：不写任何案例文件、不改分片、不参与评分。去重后的估算读数走 `--scores`
-（在内存里重算，同样零写入）。
+（在内存里重算，同样零写入）。914 批补三套政策并排（`min`／`ws_copy`／`dz_primary`）：
+同组留哪一例本身会改变分母，不能拿一套政策的读数替另一套背书。
 
 用法:
   python dev_tools/report_duplicate_cases.py            # 重复组 + 泄漏画像
@@ -130,6 +131,51 @@ def report(cases, splits, with_scores=False):
     if with_scores:
         _print_scores(cases, exact, differ, splits)
 
+def _policy_drop_ids(exact, differ, policy):
+    """返回某套去重政策要剔除的 id 集合（只读，不碰案例文件）。
+
+    897 的 `--scores` 只实现了「同组 id 最小者留」；OC008 的建议是
+    「保留 dz 主源、WS 降为对拍副本」。两者不是一回事：id 最小往往留下 WS，
+    反而把 dz 主源剔掉。这里并列三套，避免拿一套政策的读数替另一套背书。
+    """
+    groups = [g for _, g, _ in exact] + [g for _, g, _ in differ]
+    dropped = set()
+    for g in groups:
+        ids = [c["id"] for c in g]
+        if policy == "min":
+            keep = min(ids)
+            dropped |= set(ids) - {keep}
+        elif policy == "ws_copy":
+            # 只把 WS/WSD 当对拍副本：组内只要有非 WS 同案，就剔 WS/WSD；
+            # 组内全是 WS 的（理论上不该有）保留 id 最小者。
+            non_ws = [i for i in ids if not i.startswith(("WS", "WSD"))]
+            if non_ws:
+                dropped |= {i for i in ids if i.startswith(("WS", "WSD"))}
+            else:
+                dropped |= set(ids) - {min(ids)}
+        elif policy == "dz_primary":
+            # 每组一例：dz 散文 > dz 表 > 卜筮正宗 > 卜筮全书 > 易隐 > WS > 其它。
+            def rank(cid):
+                if cid.startswith("ZDP"):
+                    return 0
+                if cid.startswith("ZD"):
+                    return 1
+                if cid.startswith("BZ"):
+                    return 2
+                if cid.startswith("BQS"):
+                    return 3
+                if cid.startswith("YI"):
+                    return 4
+                if cid.startswith(("WS", "WSD")):
+                    return 5
+                return 6
+            keep = sorted(ids, key=lambda i: (rank(i), i))[0]
+            dropped |= set(ids) - {keep}
+        else:
+            raise ValueError(policy)
+    return dropped
+
+
 def _print_scores(cases, exact, differ, splits):
     """去重前后两套读数：**整体**与**逐分片**（内存重算，零写入）。
 
@@ -193,8 +239,39 @@ def _print_scores(cases, exact, differ, splits):
         if not sel:
             continue
         print("  %-28s %-42s %-42s" % (name, fmt(*total(sel), len(sel)), fmt(*total(ded), len(ded))))
-    print("\n⚠ 两列**不可比**：去重列剔除了同案副本，分母因此变小；差值只作「副本稀释」的量度，"
-          "既不是提升也不是回归（口径见 liuyao/docs/CHANGELOG.md 第八百九十八批／第九百一十一批）。")
+
+    print("\n三套去重政策对比（同样只读；换政策只换「同组留哪一例」，不是换引擎）：")
+    print("  %-22s %-42s %s" % ("政策", "总读数", "剔除例数"))
+    for policy, label in (("min", "id 最小（897 现行）"),
+                          ("ws_copy", "dz 主源，只剔 WS 副本"),
+                          ("dz_primary", "dz 优先，每组一例")):
+        d = _policy_drop_ids(exact, differ, policy)
+        rows = [r for r in scored if r[0]["id"] not in d]
+        print("  %-22s %-42s %d" % (label, fmt(*total(rows), len(rows)), len(d)))
+
+    print("\n「dz 主源，只剔 WS 副本」逐分片（重点看 WS 分片是否被抽空）：")
+    d_ws = _policy_drop_ids(exact, differ, "ws_copy")
+    for name, ids in splits.items():
+        if not isinstance(ids, list) or not ids:
+            continue
+        sel = [r for r in scored if r[0]["id"] in ids]
+        ded = [r for r in sel if r[0]["id"] not in d_ws]
+        if not sel:
+            continue
+        print("  %-28s %-42s %-42s" % (name, fmt(*total(sel), len(sel)), fmt(*total(ded), len(ded))))
+    print("\n⚠ 三套政策的分母不同，**不可互比**；本表只用于让 owner 看见「去重后还剩哪些分片有样本」，"
+          "不构成提升/回归，也不替 owner 做去重决定。")
+    print("\n「dz 优先，每组一例」逐分片（看 dz 主源保留后各片还剩多少）：")
+    d_dz = _policy_drop_ids(exact, differ, "dz_primary")
+    for name, ids in splits.items():
+        if not isinstance(ids, list) or not ids:
+            continue
+        sel = [r for r in scored if r[0]["id"] in ids]
+        ded = [r for r in sel if r[0]["id"] not in d_dz]
+        if not sel:
+            continue
+        print("  %-28s %-42s %-42s" % (name, fmt(*total(sel), len(sel)), fmt(*total(ded), len(ded))))
+    print("\n⚠ 以上三张逐分片表都只是「分母会变成多少」的影子，不改任何案例、分片或 expected。")
 
 
 def selftest():
@@ -220,6 +297,20 @@ def selftest():
         got = (len(ex) + len(df)) == 1
         print("  [%s] 期望同案组=1 实得=%d %s" % (tag, len(ex) + len(df), "OK" if got == expect_dup else "FAIL"))
         ok = ok and (got == expect_dup)
+
+    # 914：政策必须真的「留 dz、剔 WS」；id 最小相反，正是本批要防的错。
+    pair = [case("WS001", "同人", "解", [1, 2, 3, 5, 6], "戌月己卯日", "占病"),
+            case("ZDP001", "同人", "解", [1, 2, 3, 5, 6], "戌月己卯日", "占病")]
+    ex, df = classify(group_cases(pair))
+    d_min = _policy_drop_ids(ex, df, "min")
+    d_ws = _policy_drop_ids(ex, df, "ws_copy")
+    d_dz = _policy_drop_ids(ex, df, "dz_primary")
+    checks = (("min 留 WS 删 ZDP", "ZDP001" in d_min and "WS001" not in d_min),
+              ("ws_copy 剔 WS 留 ZDP", "WS001" in d_ws and "ZDP001" not in d_ws),
+              ("dz_primary 剔 WS 留 ZDP", "WS001" in d_dz and "ZDP001" not in d_dz))
+    for label, good in checks:
+        print("  [政策%s] %s" % (label, "OK" if good else "FAIL"))
+        ok = ok and good
 
     print("--selftest %s" % ("通过" if ok else "失败"))
     return 0 if ok else 1
