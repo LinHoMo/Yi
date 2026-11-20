@@ -21,7 +21,8 @@
   · 只有**日主一方**的净力标量：`strength` ∈ {偏旺, 偏弱, 中和} ＋ `strength_score`。
   · 没有「用神自身有力／无力」、没有「制用神之神有力／无力」、没有三方联合判据（书说的「三者皆备」「三者皆均」）。
   · `factors` 只记每柱藏干与十神名，**不带任何力度**。
-  · 成败仍只有 `pattern_cheng_bai` ∈ {成格, 破格}——「极等之贵」与「格之低而无用」共用同一条线。
+  · 成败仍只有**成／败两档**；`pattern_cheng_bai` 的 `救应成格` 是成子类（BC012 二分类，781 批 BC005
+    后该标签在更多格可达）。「极等之贵」与「格之低而无用」仍共用同一条线。
 四、实证：书标为「极等之贵」的两例，引擎只报「中和」
   · 辛酉／丁酉／乙卯／己卯（乙生酉月，辛透、丁刚、秋木盛）：中和、score −1.2。
   · 癸亥／戊子／丙寅／庚午（丙生子月，癸透、庚露、坐寅午）：中和、score −0.45。
@@ -133,8 +134,9 @@ def check_case(errs: list[str]) -> None:
         got = st.get("strength")
         if got != want:
             errs.append(f"{name}：strength={got}，与登记的 {want} 不同——实证锚变了")
-        if st.get("pattern_cheng_bai") not in ("成格", "破格"):
-            errs.append(f"{name}：pattern_cheng_bai={st.get('pattern_cheng_bai')!r} 越出二元")
+        if st.get("pattern_cheng_bai") not in ("成格", "破格", "救应成格"):
+            errs.append(f"{name}：pattern_cheng_bai={st.get('pattern_cheng_bai')!r} 越出成/败两档"
+                        f"（救应成格是成子类，781 批 BC005 后可出现）")
 
 
 # ============================================================ ④ 变异自证

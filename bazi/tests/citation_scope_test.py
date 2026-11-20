@@ -40,11 +40,11 @@ DZ = ROOT / "bazi" / "data" / "sources" / "ziping_zhenquan_pingzhu_dz.dz.txt"
 DOC = ROOT / "bazi" / "references" / "bazi_citation_scope.md"
 
 CITE = re.compile(r"源L(\d+)「([^」]+)」")
-# 类分布登记（741 类改动要同批改这里＋文档）
-EXPECT_A, EXPECT_B, EXPECT_C = 0, 2, 7
+# 类分布登记（741 类改动要同批改这里＋文档；781 批 BC005 复算 B2→4、引注 9→11）
+EXPECT_A, EXPECT_B, EXPECT_C = 0, 4, 7
 B_CASE, B_CITE_LINE, B_PROOF_LINE = "ZP027", 146, 602
-C_IDS = ("ZP030", "ZP032", "ZP035", "ZP036")
-NOTE_MARKS = ("原文", "书源")
+C_IDS = ("ZC028", "ZC029", "ZP030", "ZP032", "ZP035", "ZP036", "SF005")
+NOTE_MARKS = ("原文", "书源", "dz")
 
 
 def pillars_of(cs: dict):
@@ -152,7 +152,7 @@ def main() -> int:
     if fails:
         return 1
     print(f"√ 引注范围：{len(m['cites'])} 条指回底本；A（同句指此盘）{m['A']}／"
-          f"B（通则＋此盘在别章）{m['B']}／C（通则无此盘例）{m['C']}——真同源 0，引注可回验 5")
+          f"B（通则＋此盘在别章）{m['B']}／C（通则无此盘例）{m['C']}——真同源 0，引注可回验 {len(m['cites'])}")
     return 0
 
 

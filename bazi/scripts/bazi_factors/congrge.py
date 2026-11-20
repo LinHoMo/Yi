@@ -528,9 +528,9 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     """格局成败救应（《子平真诠》主干）：{pattern_cheng_bai, basis}。
 
     判定顺序（书源「何谓成→何谓败→何谓救应」三层）：
-      1. 成条件满足 → 成格
-      2. 否则忌神透干：救应透 → 救应成格；无救 → 破格
-      3. 忌神未透 → 成格
+      1. 成条件满足且无忌神 → 成格
+      2. 忌神透干：救应透 → 救应成格；无救 → 破格
+      3. 忌神未透且成条件未中 → 成格（忌神未犯）
     """
     # 第三百二十批：从格「试探档」不再吞正格成败——《子平真诠》格局法以月令定格
     # 论成败，身弱疑似从（tentative）时书仍按正格论成败救应（ZP004/005/020/029/
@@ -596,14 +596,20 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
         if zheng_guan and weak and not yin_tou:
             return _cb("破格", _CB["cai_po_shenruo_guan"])
         if zheng_guan or shi_shang:
-            return _cb("成格", _CB["cai_cheng_guan_shi"])
+            # BC005（781 批）：忌神已透时，本盘处于「败」的候选态；此时成条件神即使
+            # 与救应神同字，也不能先判成格——留给下面的救应支（财逢劫透食／财带煞
+            # 制煞合煞）按书意判「救应成格」。无忌时仍按成条件判。
+            if not (ji_hit and jiu_hit):
+                return _cb("成格", _CB["cai_cheng_guan_shi"])
         if qi_sha:
-            if shi_shang or he_sha:
+            if shi_shang or he_sha or zheng_guan:
                 return _cb("救应成格", _CB["cai_jiu_sha"])
             return _cb("破格", _CB["cai_po_sha"])
         if bi_jie:
             if shi_shang:
                 return _cb("救应成格", _CB["cai_jiu_shi_hua"])
+            if zheng_guan:
+                return _cb("救应成格", _CB["jiu_cheng"])
             return _cb("破格", _CB["cai_po_bi"])
         return _cb("成格", _CB["cheng_wu_ji"])
 
@@ -627,6 +633,14 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
             if he_shang:
                 return _cb("救应成格", _CB["jianlu_jiu_he_shang"])
 
+    # BC005（781 批）：解 `jiu ⊆ cheng` 的路径死结。
+    # 书序为「成→败→救应」，但成段的「财印／食伤／官杀」是**裸十神命中**，没有
+    # 「无冲刑破害」等附加条件（BC004）；忌神一透，本盘已落入败段候选，救应神即使与
+    # 成条件神同字，书意也是「败中有成，全凭救应」，不能先判成格。
+    # 上面三条书明言的特判（煞刃破格、伤官带煞透印成格、伤官比劫合煞）先判。
+    if ji_hit and jiu_hit:
+        return _cb("救应成格", _CB["jiu_cheng"])
+
     # 七杀格食伤制煞：身弱时不算成条件
     if pattern == "偏官格" and "食伤" in roles and weak:
         cheng_hit = [c for c in cheng_hit if c != "食伤"]
@@ -634,8 +648,6 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     if cheng_hit:
         return _cb("成格", _CB["cheng_structure"])
     if ji_hit:
-        if jiu_hit:
-            return _cb("救应成格", _CB["jiu_cheng"])
         return _cb("破格", _CB["po_no_jiu"])
     return _cb("成格", _CB["cheng_wu_ji"])
 

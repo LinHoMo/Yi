@@ -8,11 +8,17 @@
 
 `bazi/data/golden/digest.json`：40 例样例的**全字段快照**，两枚指纹分列：
 
-- **机械层**（`6a8d036580f046c9`，780 批）：`conclusion` 的全部字段（经规范化后整份哈希），另含 `conclusion_sha`。
+- **机械层**（`e675a905c585dc0e`，781 批）：`conclusion` 的全部字段（经规范化后整份哈希），另含 `conclusion_sha`。
   凡与推演、因子、结构有关的字段变动，都在这一层显形；
-- **措辞层**（`9db7fbd4bf577c1b`，776 批）：`narrate` 段生成的正文。
+- **措辞层**（`9f66938f8d610790`，781 批）：`narrate` 段生成的正文。
 
-> 780 批漂移归因：仲裁层按 BC006 改名实——`tiaohou_pattern_conflict` → `tiaohou_fuyi_conflict`、
+> 781 批漂移归因：BC005 救应路径解结——忌神透且救应透时先判「救应成格」，
+> 39 例由「成格」改「救应成格」，7 例在金标 40 例内（`strong_jianlu`、`corpus_MP064/066/098/214`、`corpus_ZC003`）。
+> 评分二分类不变（`pattern` 53/53、holdout 298/100.0%、tune 61/100.0% 逐位未动）；
+> 机械层由 `6a8d036580f046c9` 变 `e675a905c585dc0e`，措辞层由 `9db7fbd4bf577c1b` 变 `9f66938f8d610790`
+> （叙述里的成败标签随 conclusion 变）。属口径修正，不是能力提升。
+>
+> 780 批漂移归因（历史）：仲裁层按 BC006 改名实——`tiaohou_pattern_conflict` → `tiaohou_fuyi_conflict`、
 > `pattern_perspective` → `fuyi_perspective`，并补佐神参比。只改字段名与文案，分数未动；
 > 机械层由 `c5368f8a1acfceae` 变 `6a8d036580f046c9`，措辞层 `9db7fbd4bf577c1b` 未变。
 >

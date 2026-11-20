@@ -27,12 +27,17 @@
      源L140 另有「阳刃无官煞，刃格败也」 ⇒ 书判**败**。救应成立的条件（前提格、护得住）
      在引擎里没有位置。
 
-**本批不修**：与 613／614 同一个结构缺口（条件项），且「会合解冲」要读 `pillar_relations` 的
-合与冲、还要判「合能不能解」，属新增判据；读数已 100.0 饱和、两集 340 例 expected 不评 pattern，
-持平不构成「修对了」的证据（AGENTS §四.7）。本批只普查、只实证、只写成反向断言（修好即红）。
+**781 批已解路径死结**：判定改为「忌神透且救应透 → 先判救应成格」，
+不再让裸十神成条件抢先命中；书明言的两条特判（煞刃破格、伤官带煞透印成格）
+与 770 批伤官比劫合煞仍先判。规则表的 `jiu ⊆ cheng` 重叠仍在（表未动），
+但通用救应路径已从三格扩到九格；伤官格是书明言成格的例外。
 
-对应文档：`bazi/references/bazi_jiu_condition_source.md`（615 批）。
-零行为变更：只读底本、规则表与判定函数源码，不改任何数据、判据、表值与读数。
+**仍未做**：三种手段里只做透神＋三处写死的合特判，**会合解冲仍 0 路径**；
+救应成立的条件（前提格、护得住）仍无位置——那是 613／614 的条件项缺口，
+留给 BC003/BC004 的 schema。781 批只解「路径可达」，不改条件判据。
+
+对应文档：`bazi/references/bazi_jiu_condition_source.md`（615 批立，781 批补解结节）。
+零行为变更仅指 615 批；781 批为有意行为变更（39 例 成格→救应成格，评分二分类不变）。
 """
 from __future__ import annotations
 
@@ -76,20 +81,42 @@ MEANS = {
     "会合解冲": ("会合以解之",),
 }
 
-# 通用救应路径不可达的七格（jiu ⊆ cheng）
-UNREACHABLE = ("正官格", "偏官格", "食神格", "伤官格", "正财格", "偏财格", "建禄格")
+# 规则表层面 jiu ⊆ cheng 的七格（表未动；781 批以「忌神透先判救应」解路径死结）
+TABLE_OVERLAP = ("正官格", "偏官格", "食神格", "伤官格", "正财格", "偏财格", "建禄格")
 # 靠写死特判拿到救应的三处（不进 jiu 表的通用路径）
 SPECIAL_CASES = ("cai_jiu_sha", "cai_jiu_shi_hua", "yin_jiu_he_cai", "jianlu_jiu_he_shang")
-# 真能走到 jiu_cheng 那一行的格
-REACHABLE = ("正印格", "偏印格", "月刃格")
+# 781 批后通用救应路径实际可达的九格（模拟判定；财格两格走特判但仍是救应档）
+DIRECT_REACHABLE = ("正官格", "偏官格", "食神格", "正财格", "偏财格",
+                    "建禄格", "正印格", "偏印格", "月刃格")
+# 书明言成格的例外：伤官带煞透印，特判先判，不属通用救应
+SPECIAL_CHENG = ("伤官格",)
+
+# 模拟判定用的十神代表（role 由 CM._role 映射）
+ROLE_GOD = {
+    "官杀": "正官", "印": "正印", "食伤": "食神",
+    "财": "正财", "比劫": "劫财",
+}
+# 每格构造「忌神透 + 救应透」的最小角色组合；避开会抢先返回的合/煞特判
+RESCUE_PROBE = {
+    "正官格": ("食伤", "印"),
+    "偏官格": ("财", "印"),
+    "食神格": ("印", "财"),
+    "伤官格": ("官杀", "印"),
+    "正财格": ("比劫", "食伤"),
+    "偏财格": ("比劫", "食伤"),
+    "建禄格": ("印", "财"),
+    "正印格": ("财", "比劫"),
+    "偏印格": ("财", "比劫"),
+    "月刃格": ("食伤", "印"),
+}
 
 # 实证盘：丙子／甲午／丙寅／己丑（丙日·午月＝月刃；透己食伤＝忌、甲印＝救；无官杀无财）
 P_REN = {"year": "丙子", "month": "甲午", "day": "丙寅", "hour": "己丑"}
 
 OK_MSG = ("√ 救应层普查：源L146 三种救应手段（透神／合去／会合解冲）引擎只做透神＋三处写死特判，"
-          "会合解冲在 congrge.py 0 命中；jiu ⊆ cheng 使通用救应路径对七格恒不可达，"
-          "只有印格两格与月刃格能走到；走到了也只看「救应神在不在」——月刃盘真跑判救应成格，"
-          "而书要求「用官煞」前提且无官煞即败")
+          "会合解冲在 congrge.py 0 命中；781 批解 `jiu ⊆ cheng` 路径死结——忌神透且救应透先判"
+          "「救应成格」，通用路径从三格扩到九格，伤官格因书明言「带煞透印成格」保留例外；"
+          "走到了仍只看「救应神在不在」——月刃实证盘判救应成格，而书要求「用官煞」前提且无官煞即败")
 
 
 def _line(n: int) -> str:
@@ -153,18 +180,57 @@ def check_engine_means(errs: list[str]) -> None:
             errs.append(f"写死的救应特判 {key} 不见了——三处特判的登记须重核")
     if "pillar_relations" in src:
         errs.append("判定函数读了 pillar_relations——「解得住不住」若已被判定，登记须撤销")
+    # 781 批：路径顺序——忌+救先判，裸成条件后判（读模块文本，便于变异自证）
+    mod = _read_text(_MOD)
+    i_pre = mod.find("if ji_hit and jiu_hit:")
+    i_cheng = mod.find('if cheng_hit:\n        return _cb("成格", _CB["cheng_structure"])')
+    if i_pre < 0:
+        errs.append("判定函数里没有「忌神透且救应透」的预判支——781 批解结被回退")
+    elif i_cheng >= 0 and i_pre > i_cheng:
+        errs.append("救应预判支在成格 return 之后——路径死结复发")
 
 
 # ============================================================ ③ 七格不可达 / 三格可达
+def _rescue_label(pattern: str, roles: tuple[str, str]) -> str:
+    """用 mock 十神盘调真实判定函数，返回 pattern_cheng_bai 标签。"""
+    gods = [{"god": ROLE_GOD[r], "stem": "甲"} for r in roles]
+    saved_gd = CG._god_detail
+    saved_yr = CG._has_yang_ren
+    try:
+        CG._god_detail = lambda chart_json: gods  # noqa: ARG005
+        CG._has_yang_ren = lambda chart_json: False  # noqa: ARG005
+        res = CG.judge_pattern_cheng_bai(
+            pattern, {"pillars": {"day": {"stem": "甲"}}}, strength="")
+    finally:
+        CG._god_detail = saved_gd
+        CG._has_yang_ren = saved_yr
+    return str(res.get("pattern_cheng_bai") or "")
+
+
 def check_reachability(errs: list[str]) -> None:
-    unreachable, reachable = [], []
+    overlap = []
     for name, rule in CM.PATTERN_CB_RULES.items():
-        jiu = set(rule["jiu"])
-        (unreachable if jiu <= set(rule["cheng"]) else reachable).append(name)
-    if sorted(unreachable) != sorted(UNREACHABLE):
-        errs.append(f"通用救应不可达的格＝{sorted(unreachable)}，登记的是 {sorted(UNREACHABLE)}")
-    if sorted(reachable) != sorted(REACHABLE):
-        errs.append(f"通用救应可达的格＝{sorted(reachable)}，登记的是 {sorted(REACHABLE)}")
+        if set(rule["jiu"]) <= set(rule["cheng"]):
+            overlap.append(name)
+    if sorted(overlap) != sorted(TABLE_OVERLAP):
+        errs.append(f"jiu ⊆ cheng 的表层重叠＝{sorted(overlap)}，登记的是 {sorted(TABLE_OVERLAP)}")
+    reachable = []
+    for name in DIRECT_REACHABLE:
+        if name not in RESCUE_PROBE:
+            errs.append(f"{name} 缺模拟组合——781 登记须补齐")
+            continue
+        label = _rescue_label(name, RESCUE_PROBE[name])
+        if label == "救应成格":
+            reachable.append(name)
+    if sorted(reachable) != sorted(DIRECT_REACHABLE):
+        errs.append(f"通用救应实际可达＝{sorted(reachable)}，登记的是 {sorted(DIRECT_REACHABLE)}")
+    for name in SPECIAL_CHENG:
+        if name not in RESCUE_PROBE:
+            errs.append(f"{name} 缺模拟组合——书明言成格例外须钉住")
+            continue
+        label = _rescue_label(name, RESCUE_PROBE[name])
+        if label != "成格":
+            errs.append(f"{name} 的「带煞透印成格」例外不再成立——实际判 {label!r}，615／781 登记须重核")
 
 
 # ============================================================ ④ 实证：走到了，也没看条件
@@ -215,17 +281,17 @@ def check_mutations(errs: list[str]) -> None:
     if not e:
         errs.append("变异①未被识别：抽掉「刑冲而会合以解之」仍判通过")
 
-    # ② 让规则表变成「全可达」（正官格 cheng 去掉印）
+    # ② 把正官格的救应集清空 ⇒ 模拟判定不再有救应
     e = []
     saved_rule = dict(CM.PATTERN_CB_RULES)
     try:
-        CM.PATTERN_CB_RULES["正官格"] = {"cheng": ("财",), "ji": ("食伤",), "jiu": ("印",)}
+        CM.PATTERN_CB_RULES["正官格"] = {"cheng": ("财", "印"), "ji": ("食伤",), "jiu": ()}
         check_reachability(e)
     finally:
         CM.PATTERN_CB_RULES.clear()
         CM.PATTERN_CB_RULES.update(saved_rule)
     if not e:
-        errs.append("变异②未被识别：把正官格改成可达仍判通过")
+        errs.append("变异②未被识别：清空正官格救应集仍判可达")
 
     # ③ 实证盘换成非帝旺月（辰月）⇒ 不再是月刃格
     e = []
@@ -249,6 +315,17 @@ def check_mutations(errs: list[str]) -> None:
         _CACHE[str(_MOD)] = saved_mod
     if not e:
         errs.append("变异④未被识别：源码里出现「会合」仍判通过")
+
+    # ⑤ 把「忌+救」预判支关掉（只改源码的内存副本）⇒ 顺序检查须判红
+    e = []
+    saved_mod = _read_text(_MOD)
+    try:
+        _CACHE[str(_MOD)] = saved_mod.replace("if ji_hit and jiu_hit:", "if False:", 1)
+        check_engine_means(e)
+    finally:
+        _CACHE[str(_MOD)] = saved_mod
+    if not e:
+        errs.append("变异⑤未被识别：关掉救应预判支仍判通过")
 
 
 def main() -> int:

@@ -233,9 +233,10 @@ def check_unused(errs: list[str]) -> None:
         for p in (BAZI / sub).rglob("*.py"):
             try:
                 blob += p.read_text(encoding="utf-8", errors="replace")
-            except FileNotFoundError:
-                # 并发全测面下，别的测试的临时探针可能在 rglob 与 read_text 之间被 unlink；
-                # 这种瞬时文件不是本门要看的源码，跳过即可（768 批全测面并发 16 的竞态）。
+            except (FileNotFoundError, PermissionError):
+                # 并发全测面下，别的测试的临时探针可能在 rglob 与 read_text 之间被 unlink，
+                # 或 Windows 杀软/编辑器瞬时锁文件（781 批 --full 偶发 PermissionError）。
+                # 这种瞬时不可读不是本门要看的源码，跳过即可（768 批并发 16 的竞态）。
                 continue
     for g in GROUPS:
         for k in UNUSED:

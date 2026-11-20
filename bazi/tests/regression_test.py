@@ -62,9 +62,11 @@ from analyze import analyze  # noqa: E402
 # 780 批：仲裁层改名实（tiaohou_pattern_conflict → tiaohou_fuyi_conflict、
 # pattern_perspective → fuyi_perspective），并补佐神参比。**只改键名与文案**，
 # 四柱、pattern、strength、useful_gods、dayun 一律未动；三例 conclusion 指纹按实测更新。
+# 781 批：BC005 救应路径解结（忌神透且救应透先判「救应成格」），第二例建禄格
+# 由「成格」改「救应成格」——评分二分类不变（成子类），四柱/pattern/strength 未动。
 CASES = [
     ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "f4432e88364e7d17"),
-    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "39f8e19ad7836826"),
+    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "342aed9d1b3aa7e9"),
     ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "37efda096500117a"),
 ]
 
