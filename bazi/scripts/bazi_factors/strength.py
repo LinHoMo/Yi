@@ -426,7 +426,8 @@ def strength_and_pattern(chart_json: dict) -> dict:
 
     cb = judge_pattern_cheng_bai(pattern, chart_json,
                                  tentative_from=bool(tentative_from),
-                                 strength=strength)
+                                 strength=strength,
+                                 from_type=from_type or "")
 
     return {
         "strength": strength,

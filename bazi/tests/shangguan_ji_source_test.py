@@ -130,9 +130,12 @@ def check_fault_clauses(errs: list[str]) -> None:
 
 # ============================================================ ② 条件位 schema
 def check_condition_schema(errs: list[str]) -> None:
-    records = PC.CONDITIONS
+    # 本门只守 782 立起的 BC003/BC004 子集；783 新增的 BC001/BC002 记录
+    # 由 yangren_ji_source_test.py 与 sha_ren_test.py 各自钉住，不混算总数。
+    records = [r for r in PC.CONDITIONS
+               if str(r.get("id", "")).startswith(("BC003.", "BC004."))]
     if len(records) != 13:
-        errs.append(f"条件记录 {len(records)} 条——782 登记为 13 条（BC004 12＋BC003 1）")
+        errs.append(f"BC003/BC004 条件记录 {len(records)} 条——782 登记为 13 条（BC004 12＋BC003 1）")
     active = [r for r in records if r.get("status") == "active"]
     if len(active) != 1:
         errs.append(f"active 条件 {len(active)} 条——782 只激活「非金水」一条")

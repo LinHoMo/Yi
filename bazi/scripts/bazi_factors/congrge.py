@@ -26,7 +26,7 @@ from ._common import (
     wuhe_hua_element,
     _HUA,
 )
-from .pattern_conditions import filter_ji_hit
+from .pattern_conditions import fail_pattern_records, filter_ji_hit
 
 
 def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
@@ -525,7 +525,8 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
 
 def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
                             tentative_from: bool = False,
-                            strength: str = "") -> dict:
+                            strength: str = "",
+                            from_type: str | None = None) -> dict:
     """格局成败救应（《子平真诠》主干）：{pattern_cheng_bai, basis}。
 
     判定顺序（书源「何谓成→何谓败→何谓救应」三层）：
@@ -569,9 +570,21 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
         return {"pattern_cheng_bai": label,
                 "basis": "；".join(basis_parts) + f"——{quote}"}
 
-    # 偏官格+阳刃在支 = 煞刃格
-    if pattern == "偏官格" and _has_yang_ren(chart_json) and "印" in roles:
-        return _cb("破格", _CB["sha_ren_yin_po"])
+    # 783 批（BC001/BC002）：败条件从写死分支搬进条件表。
+    # 月刃「无官煞」是缺失型（连藏干一起看，真从盘跳过）；煞刃「印透化煞」是
+    # 在册案例例外（ZP031，底本不可逐字回验）。两条都只在判官拿到上下文时启用。
+    fail_recs = fail_pattern_records(pattern, chart_json,
+                                     {"from_type": from_type,
+                                      "has_yang_ren": _has_yang_ren(chart_json)})
+    if fail_recs:
+        rec = fail_recs[0]
+        quote = (_CB.get(rec["basis_key"]) if rec.get("basis_key")
+                 else rec.get("basis") or "")
+        if rec["id"] == "BC001.YR.CHENG.GUANSHA_REQUIRED":
+            basis_parts.append(f"败条件:{rec['quote']}")
+        return _cb("破格", quote)
+
+    # 偏官格+阳刃在支 = 煞刃格；本例已由上面的 BC002 条件记录消费，不再写死。
 
     # 伤官格特例
     if pattern == "伤官格" and ("官杀" in roles) and ("印" in roles):

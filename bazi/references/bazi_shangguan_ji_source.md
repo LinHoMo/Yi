@@ -65,7 +65,9 @@
 - `active` 条件求值为 `False` ⇒ 该项不算忌神，basis 写「条件豁免:…」；
 - `registered` 条件求值为 `None` ⇒ **不改变任何判据**（不得静默当作通过）。
 
-当前 13 条：BC004 的 12 处成条件全部 `registered`，BC003 的「非金水」1 条 `active`。
+782 立的 BC003/BC004 子集当前 13 条：BC004 的 12 处成条件全部 `registered`，BC003 的「非金水」1 条 `active`。
+783 另在总表新增 BC001（缺失败＋2 条条件忌）与 BC002（煞刃印透）共 4 条，不属本门子集；
+总表 17 条。
 所以后果（a）仍成立——**成层与第②③条仍没有可实现的条件**；后果（b）也仍成立。
 
 ## 四、「非金水」被抹平：两盘实证
@@ -152,7 +154,7 @@ SHANGGUAN_CHENG_WITH_GUANSHA = True
 `bazi/tests/shangguan_ji_source_test.py`：
 
 1. 三条败因逐字在位＋按「；」拆出的伤官分句唯一＋成条件那句也带条件；
-2. 条件位 schema：13 条（BC004 12 条 `registered`＋BC003「非金水」1 条 `active`），
+2. 条件位 schema：BC003/BC004 子集 13 条（BC004 12 条 `registered`＋BC003「非金水」1 条 `active`），
    七族谓词齐备，每条 `quote` 能回源L136／L140；规则表仍是三键、`ji` 仍是官杀；
 3. 金水盘判**成格**且 basis 写「条件豁免:官杀」，非金水盘仍**破格**且写「忌神透:官杀」；
 4. 书内互证：L140 非金水 ↔ 渊海 L179 五句 ↔ 通会 L1744 同诀 ↔ 子平 L144；
@@ -187,7 +189,8 @@ SHANGGUAN_CHENG_WITH_GUANSHA = True
 
 ## 十一、782 批：条件位 schema 与「非金水」首条激活
 
-- **新增** `bazi/scripts/bazi_factors/pattern_conditions.py`：13 条条件记录，七族谓词；
+- **新增** `bazi/scripts/bazi_factors/pattern_conditions.py`：782 立 13 条（BC003/BC004），
+  783 增 4 条（BC001／BC002），总表 17 条；七族谓词；
   `records_for`／`evaluate`／`filter_ji_hit` 三个入口。`registered` 求值 `None`，
   `active` 才参与判定；`element/exclude_both` 读 `element_of(日干)` 与 `element_of(月支)`。
 - **改点**：`congrge.py::judge_pattern_cheng_bai` 的 `ji_hit` 改为

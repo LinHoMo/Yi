@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""月刃格忌神出处收口 ＋ 缺失型败条件缺口实证 ＋ 伤官格引注层位更正（八字科；611 批立）。
+"""月刃格忌神出处收口 ＋ 缺失型败条件（783 已接）＋ 伤官格引注层位（611 批立）。
 
-**承接 609／610 批**
+**承接 609／610／611 批**
 
 609 批把引擎十格的 `ji` 逐条对到《子平真诠评注》源L140「何谓败？」——
 **九格 ⊆ 该格败因，只有月刃格对不上**：书说刃格败于「阳刃无官煞」，
@@ -22,14 +22,19 @@
          源L570「官煞制刃带伤食而贵者」（可带伤食，靠印护或裁损）
          源L578「伤食亦不为忌」（煞太重时）
        ⇒ 出处债收口；「引擎把条件性忌抹成常忌」属**口径登记**，本批不改判据。
-    ② 源L140「阳刃无官煞，刃格败也」是**缺失型败条件**（败在「没有」，不是「犯了」），
-       而引擎判定树只认「忌神透」（存在型）——无官杀且无忌神时走到 `cheng_wu_ji` 判「成格」，
-       与书**相反**。本批**只实证、不改**：改它会动读数，而 tune／holdout 对齐分已
-       100.0 饱和（无可映案例），须另立批并先补覆盖。
+    ② 源L140「阳刃无官煞，刃格败也」是**缺失型败条件**（败在「没有」，不是「犯了」）。
+       611 批只实证、不改；**783 批已接**：`BC001.YR.CHENG.GUANSHA_REQUIRED` 为
+       `active`，判官在「正格月刃」上求值（官杀连藏干一起看）；真从／从强盘跳过，
+       因为从格不按正格成败论（779 已把 ZC006／ZC007／QL004 判真从）。
+       正格实证盘 丙午／甲午／丙寅／庚寅：783 前「救应成格」，783 后「破格」；
+       真从盘 丙午／甲午／丙寅／甲午 仍「成格」（本条不适用）。
+       两条条件性忌（食伤、财）只登记 `registered`：书里的「煞轻重」「合官」「财根深」
+       尚无谓词族可算，未实现不得静默当通过。
 
-对应文档：`bazi/references/bazi_yangren_ji_source.md`（611 批）、
+对应文档：`bazi/references/bazi_yangren_ji_source.md`（611 批立／783 改）、
 `bazi/references/bazi_pattern_ji_layer.md` §四②／§十、`bazi/references/bazi_pattern_jiu_layer.md` §四③。
-零行为变更：本批只读底本与引擎表，不改任何数据、判据、表值与读数。
+783 行为变更：正格月刃无官杀（含藏干）→破格；真从／从强盘跳过。359 例标签 0 翻转、
+金标双指纹未漂移（三例无官杀者皆真从，读数不动属预期）。
 """
 from __future__ import annotations
 
@@ -45,6 +50,7 @@ for _p in (str(BAZI / "scripts"), str(BAZI / "core")):
         sys.path.insert(0, _p)
 
 from bazi_factors import _common as CM  # noqa: E402
+from bazi_factors import pattern_conditions as PC  # noqa: E402
 
 SRC = BAZI / "data" / "sources"
 ZP = SRC / "ziping_zhenquan_pingzhu_dz.dz.txt"     # 《子平真诠评注》dz
@@ -85,6 +91,8 @@ SM_JIU_QUOTE = "伤官用印宜去财用财宜去印"
 
 # 月刃格实证盘：丙日午月（午＝丙之帝旺），透干只 比劫／印，无官杀、无食伤、无财
 PROBE = {"year": "丙午", "month": "甲午", "day": "丙寅", "hour": "甲午"}
+# 正格月刃、无官杀（透＋藏都无）：丙日午月，时透庚（偏财），甲印在月；非从格
+ZHENG_PROBE = {"year": "丙午", "month": "甲午", "day": "丙寅", "hour": "庚寅"}
 
 _LINES: dict[str, list[str]] = {}
 
@@ -102,8 +110,8 @@ def line_at(path: Path, n: int) -> str:
 
 OK_MSG = ("√ 月刃格忌神出处收口：论阳刃章四句逐字在位（财＝L574「格所不喜」、"
           "食伤＝L564「忌制伏」／L576「不喜伤食合官」），两句条件性反证（L570／L578）在场；"
-          "源L140 刃格分句仍无这两神；缺失型败条件缺口已实证（无官杀 → 引擎「成格」vs 书「败」）；"
-          "779 后其实证盘同判真从·从旺、用神按顺其势给印／比劫（旧「用神列官杀」断言撤销）；"
+          "源L140 刃格分句仍无这两神；缺失型败条件 783 已接（正格无官煞含藏干→破格，"
+          "真从／从强跳过；正格实证盘 庚寅时破格、真从盘仍成格）；两条条件性忌只登记未消费；"
           "伤官格引注归位——该键零消费、诗诀五句两书同现、属 ji 层分五行细则而非救应证据")
 
 
@@ -150,49 +158,73 @@ def check_ji_matches_source(errs: list[str]) -> None:
             errs.append(f"源L{L_PEI} 刃格分句里出现了「{word}」——611 的「出处不在本段」判断须改写")
 
 
-# ============================================================ ③ 条件被抹平（登记不改）
+# ============================================================ ③ 条件被抹平（783 登记未消费）
 def check_conditional_gap(errs: list[str]) -> None:
     for n, q in YR_CONDITIONAL:
         if q not in line_at(ZP, n):
             errs.append(f"源L{n}「{q}」不在——条件性的证据断了")
-    # 书：财「格所不喜」但有转法（源L574 同句下半）；引擎：财一律列忌
+    # 书：财「格所不喜」但有转法（源L574 同句下半）；引擎：财仍列忌，条件只登记
     if "然财根深而用伤食，以转刃生财" not in line_at(ZP, L_YR_CAI):
         errs.append(f"源L{L_YR_CAI} 缺「然财根深而用伤食，以转刃生财」——财的例外半句不在")
     rule = CM.PATTERN_CB_RULES.get("月刃格") or {}
-    if not set(rule.get("ji") or ()):
-        errs.append("月刃格 ji 为空——「引擎写成常忌」的前提没了")
-    # 引擎判定树里确实没有「条件项」字段（食伤／财不带任何限定）
-    for god in rule.get("ji") or ():
-        if not isinstance(god, str):
-            errs.append(f"月刃格 ji 出现非字符串项 {god!r}——判据结构变了，登记须重核")
+    if set(rule.get("ji") or ()) != {"食伤", "财"}:
+        errs.append("月刃格 ji 已变——「引擎仍列常忌」的前提没了")
+    for item in ("食伤", "财"):
+        recs = PC.records_for("月刃格", "ji", item)
+        if not recs:
+            errs.append(f"月刃格 ji「{item}」没有条件记录——783 的登记断了")
+        if any(r.get("status") == "active" for r in recs):
+            errs.append(f"月刃格 ji「{item}」已有 active 条件——未实现前不得消费")
+        if not any("源L" in str(r.get("source") or "") for r in recs):
+            errs.append(f"月刃格 ji「{item}」的条件记录缺源L——书证未入册")
 
 
-# ============================================================ ④ 缺失型败条件缺口实证
+# ============================================================ ④ 缺失型败条件（783 已接）
 def check_absence_gap(errs: list[str]) -> None:
-    """源L140「阳刃无官煞，刃格败也」是缺失型败条件；引擎只认「忌神透」（存在型）。"""
+    """源L140「阳刃无官煞，刃格败也」：正格月刃→破格；真从跳过。"""
     from chart import chart_from_pillars
     from analyze import analyze
 
+    # 4.1 真从盘：不按正格论败，仍成格（779 从旺用神前提同时守住）
     out = analyze(chart_from_pillars(dict(PROBE)))
     concl = out["conclusion"]
     st = out["strength"]
     if concl.get("pattern") != "月刃格":
-        errs.append(f"实证盘定格＝{concl.get('pattern')!r}，不是月刃格——实证前提断了")
-    roles = {CM._role(g["god"]) for g in CM._god_detail(chart_from_pillars(dict(PROBE)))}
-    hits = {r for r in roles if r in ("官杀", "食伤", "财")}
-    if hits:
-        errs.append(f"实证盘透干里出现了 {sorted(hits)}——选盘不满足「无官杀、无食伤、无财」")
-    if concl.get("pattern_cheng_bai") != "成格":
-        errs.append("缺口已被补上（引擎不再判成格）——**请同步改写 611 的登记与本断言**")
-    # 缺口成立时，报告里给的字样必须是「忌神未犯，格成」那条概述改写
-    if "忌神未犯，格成" not in str(concl.get("pattern_cheng_bai_basis") or ""):
-        errs.append("成格不是走 `cheng_wu_ji` 分支——缺口定位须重核")
-    # 779 批（BC007）后，该盘同时被判「真从·从旺」，用神按「顺其势」给印／比劫；
-    # 620 批登记的「用神仍列官杀」层间冲突已解，旧断言撤销。BC001 余留的是缺失型败条件。
+        errs.append(f"真从实证盘定格＝{concl.get('pattern')!r}，不是月刃格——前提断了")
     if not (st.get("from_type") == "真从" and st.get("from_kind") == "从旺"):
-        errs.append("实证盘的从格层不再是「真从·从旺」——779 后的用神对齐前提断了")
-    if st.get("useful_gods") != ["印", "比劫"]:
-        errs.append(f"实证盘用神＝{st.get('useful_gods')}，未按从旺「顺其势」给印／比劫")
+        errs.append("真从实证盘的从格层不再是「真从·从旺」——779 的用神对齐前提断了")
+    if concl.get("pattern_cheng_bai") != "成格":
+        errs.append("真从盘被判破格——783 的「真从跳过缺失败」失效")
+    if "忌神未犯，格成" not in str(concl.get("pattern_cheng_bai_basis") or ""):
+        errs.append("真从盘成格不是走 `cheng_wu_ji` 分支——豁免路径须重核")
+
+    # 4.2 正格盘：无官杀（透＋藏）⇒ 破格，basis 指回源L140
+    out2 = analyze(chart_from_pillars(dict(ZHENG_PROBE)))
+    c2 = out2["conclusion"]
+    s2 = out2["strength"]
+    roles = {CM._role(g["god"]) for g in CM._god_detail(chart_from_pillars(dict(ZHENG_PROBE)))}
+    if c2.get("pattern") != "月刃格":
+        errs.append(f"正格实证盘定格＝{c2.get('pattern')!r}，不是月刃格——实证前提断了")
+    if s2.get("from_type") in ("真从", "假从"):
+        errs.append(f"正格实证盘从格层＝{s2.get('from_type')!r}——应取非从盘")
+    if "官杀" in roles:
+        errs.append("正格实证盘透干有官杀——选盘不满足「无官杀透干」")
+    if c2.get("pattern_cheng_bai") != "破格":
+        errs.append("正格无官杀月刃未判破格——783 的缺失型败条件未接上")
+    basis = str(c2.get("pattern_cheng_bai_basis") or "")
+    if PEI_YANGREN not in basis:
+        errs.append("破格 basis 未逐字引「阳刃无官煞，刃格败也」——书证未落到报告")
+    if "败条件:" not in basis:
+        errs.append("破格 basis 没写「败条件:」——判官未走条件表")
+
+    # 4.3 藏干也算官杀：SF005 透干无官杀、丑藏辛（七杀），不得被判缺失型败
+    sf = analyze(chart_from_pillars({"year": "甲午", "month": "丙寅",
+                                     "day": "乙丑", "hour": "癸未"}))
+    if sf["conclusion"].get("pattern") != "月刃格":
+        errs.append("SF005 不再是月刃格——藏干官杀的实证前提断了")
+    if sf["conclusion"].get("pattern_cheng_bai") != "救应成格":
+        errs.append(f"SF005 判 {sf['conclusion'].get('pattern_cheng_bai')!r}——"
+                    "丑藏辛（七杀）未计入官杀，缺失型条件误触发")
 
 
 # ============================================================ ⑤ 伤官格引注层位
@@ -256,16 +288,16 @@ def check_mutations(errs: list[str]) -> None:
         errs.append("变异②未被识别：抽掉月刃格忌里的「食伤」仍判通过")
 
     e = []
-    saved_probe = dict(PROBE)
+    saved_probe = dict(ZHENG_PROBE)
     try:
-        # 时柱改 壬午（壬＝七杀透）⇒ 成条件满足，缺口不再成立
-        PROBE["hour"] = "壬午"
+        # 时柱改 壬午（壬＝七杀透）⇒ 缺失型败条件不再成立
+        ZHENG_PROBE["hour"] = "壬午"
         check_absence_gap(e)
     finally:
-        PROBE.clear()
-        PROBE.update(saved_probe)
+        ZHENG_PROBE.clear()
+        ZHENG_PROBE.update(saved_probe)
     if not e:
-        errs.append("变异③未被识别：给实证盘补上官杀仍报「缺口存在」")
+        errs.append("变异③未被识别：给正格实证盘补上官杀仍报「缺失即败」")
 
     e = []
     saved_v = dict(CM._MING_VERDICTS["格局成败引文"])
@@ -285,8 +317,8 @@ def main() -> int:
     checks = (
         ("① 论阳刃章逐字", check_yangren_quotes),
         ("② 引擎 ji 与出处同源", check_ji_matches_source),
-        ("③ 条件被抹平", check_conditional_gap),
-        ("④ 缺失型败条件缺口", check_absence_gap),
+        ("③ 条件性忌只登记", check_conditional_gap),
+        ("④ 缺失型败条件（783 已接）", check_absence_gap),
         ("⑤ 伤官格引注层位", check_shangguan_layer),
         ("⑥ 变异自证", check_mutations),
     )

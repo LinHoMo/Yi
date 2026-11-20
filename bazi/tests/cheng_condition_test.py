@@ -134,8 +134,9 @@ def _concl(pillars: dict) -> dict:
 
 
 OK_MSG = ("√ 成条件层普查：源L136 八格成句逐字在位，12 处附加条件分 6 类（刑冲破害／身强弱／根气轻重／"
-          "位置／有无／制伏）；成条件判定仍只读「透干十神类别」＋strength，12 条成条件在 schema 里全部 registered；"
-          "只有忌层「伤官非金水」一条 active；两盘真跑取证——财印双透＋卯酉冲仍判成格（书要求无刑冲破害）、"
+          "位置／有无／制伏）；成条件判定仍只读「透干十神类别」＋strength，BC004 的 12 条成条件仍全部 registered；"
+          "783 新增的 BC001／BC002 是「败条件」而非「成条件附加项」，由 fail_pattern_records 独立消费；"
+          "两盘真跑取证——财印双透＋卯酉冲仍判成格（书要求无刑冲破害）、"
           "月刃齐透且 basis 写明「忌神透:食伤/财」仍判成格（书要求不见伤官）")
 
 
@@ -178,16 +179,24 @@ def check_engine_levers(errs: list[str]) -> None:
     # 782：条件位只挂在忌层；成层 12 条必须全部 registered、求值 None
     if "filter_ji_hit" not in src:
         errs.append("判定函数里没有 filter_ji_hit —— 782 的忌层条件位没有接线，登记须重核")
-    cheng_recs = [r for r in PC.CONDITIONS if r["layer"] == "cheng"]
+    if "fail_pattern_records" not in src:
+        errs.append("判定函数里没有 fail_pattern_records —— 783 的败条件没有接线")
+    cheng_recs = [r for r in PC.CONDITIONS
+                  if r["layer"] == "cheng" and str(r.get("id", "")).startswith("BC004.")]
     if len(cheng_recs) != 12:
-        errs.append(f"成层条件记录 {len(cheng_recs)} 条——614 登记为 12 处")
+        errs.append(f"BC004 成层条件记录 {len(cheng_recs)} 条——614 登记为 12 处")
     for r in cheng_recs:
         if r["status"] != "registered":
-            errs.append(f"成层条件 {r['id']} 状态＝{r['status']!r}——782 不该实现成层条件")
+            errs.append(f"BC004 成条件 {r['id']} 状态＝{r['status']!r}——782 不该实现成层条件")
         if PC.evaluate(r, {})["ok"] is not None:
-            errs.append(f"成层条件 {r['id']} 求值不是 None——registered 被静默当成通过/不通过")
-    if any(r["layer"] == "cheng" for r in PC.CONDITIONS if r["status"] == "active"):
-        errs.append("成层出现 active 条件——本文件的 ③④ 实证须同批改写")
+            errs.append(f"BC004 成条件 {r['id']} 求值不是 None——registered 被静默当成通过/不通过")
+    # 783：成层的 active 记录只能是「败条件」，不得冒充成条件附加项
+    for r in PC.CONDITIONS:
+        if r["layer"] == "cheng" and r["status"] == "active":
+            if r.get("effect") != "fail_pattern":
+                errs.append(f"成层 active 条件 {r['id']} 未声明 fail_pattern——会污染成条件")
+            if not str(r.get("id", "")).startswith(("BC001.", "BC002.")):
+                errs.append(f"成层 active 条件 {r['id']} 不在 783 登记范围——须同批改写")
     # roles 的来源是透干十神类别：任何藏干/支位/关系都不参与
     src_god = inspect.getsource(CM._god_detail)
     for word in ("canggan", "hidden", "branch", "relations"):

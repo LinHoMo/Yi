@@ -1,3 +1,78 @@
+## 2026-11-20 · 第七百八十三批（BC001/002：月刃缺失型败条件接上，煞刃印透条补「有食伤则护」）
+
+承接 611（月刃缺失败）与 618（煞刃印透方向冲突），把两条从「登记待裁」落到条件表。
+本轮不推广为十格通例：只接月刃一条缺失败，并把煞刃条的条件边界说准。
+
+**一、BC001：正格月刃「无官煞」→破格**
+
+- `pattern_conditions.py` 新增 `BC001.YR.CHENG.GUANSHA_REQUIRED`：
+  `layer=cheng`、`kind=presence`、`mode=required`、`status=active`、
+  `effect=fail_pattern`、`fail_when=false`、`include_hidden=True`、
+  `only_zheng_ge=True`、`skip_from=("真从",)`。
+- 官杀**连四支藏干一起看**：透干无官杀但藏干有（如 SF005 丑藏辛七杀）不算「无官煞」。
+- 真从／从强盘跳过：ZC006／ZC007／QL004 三例无官杀但已判真从，不按正格成败论。
+- 正格实证盘 丙午／甲午／丙寅／庚寅：783 前「救应成格」，783 后「破格」，
+  basis「…败条件:阳刃无官煞，刃格败也——《子平真诠评注》源L140…」。
+  真从盘丙午／甲午／丙寅／甲午仍「成格」（`cheng_wu_ji`），不被缺失败误伤。
+
+**二、BC001 两条条件性忌：只登记未消费**
+
+- `BC001.YR.JI.SHISHANG.WITH_QISHA_OR_HE_GUAN`：书说「官煞制刃带伤食而贵者」，
+  又说「不喜伤食合官」；需「煞轻重」「合官」谓词，当前 `registered`。
+- `BC001.YR.JI.CAI.GEN_SHEN_ZHUAN`：书说「阳刃用财，格所不喜」，但同句下半
+  「财根深而用伤食，以转刃生财…亦可就富」；需「财根深」谓词，当前 `registered`。
+- 月刃 `ji` 仍是（食伤、财）两常忌；`filter_ji_hit` 不求值 registered 条件，不改变判据。
+
+**三、BC002：煞刃「印透化煞」条从写死搬进条件表，并补边界**
+
+- 583 行旧写死分支撤除：`if pattern == "偏官格" and _has_yang_ren(...) and "印" in roles: 破格`。
+- 新记录 `BC002.SHA_REN.YIN_HUA_SHA`：`active`、`fail_pattern`、`fail_when=true`、
+  `require_yang_ren=True`、`absent_targets=("食伤",)`、`basis_key="sha_ren_yin_po"`。
+- 语义：偏官格＋阳刃＋印透，且**无食伤以护** → 破格（ZP031 仍破格）；
+  有食伤 → 按源L146「阳刃用官煞带伤食，而重印以护之」不判此败，走救应
+  （对照盘壬子／戊申／甲子／丁卯：783 前破格、783 后救应成格）。
+- ZP031 仍是「在册案例例外」：引文底本不可逐字回验、最长连续 6 字、豁免册在册；
+  不冒充《子平真诠》通例。旧写死分支撤除后，359 例只有 ZP031 命中，仍破格。
+
+**四、判官接线**
+
+- `judge_pattern_cheng_bai` 增 `from_type: str | None = None`；`strength.py` 传
+  `from_type or ""`。`from_type is None` 的直接调用不启用缺失败（避免测试 mock 盘误判）。
+- 新增 `fail_pattern_records()`：只消费 `layer=cheng`、`active`、`effect=fail_pattern`
+  的记录；`only_zheng_ge`／`skip_from`／`require_yang_ren` 三个上下文开关；
+  `fail_when=false`（缺失型）与 `true`（存在型）分开判。
+
+**五、逐例读数与金标**
+
+- 359 例逐例比对：**标签翻转 0、pattern 0**；basis 仍只有 782 的三例
+  （`ZP011`／`ZP017`／`MT548` 条件豁免），783 无新增 basis 漂移。
+- 金标双指纹**未漂移**：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`。
+- 评分八维不动：holdout n=298／100.0%、tune 61／100.0%、pattern 53/53、
+  pillars 232/232、ten_gods 213/213、hidden_stems 213/213、tiaohou 51/51、
+  cong_ge 19/20、shensha 5/5。**读数不动属预期**（评分集不评 pattern，§四.7）。
+
+**六、测试与门**
+
+- `yangren_ji_source_test.py` 重写第③④组：两条条件忌必须 `registered` 且有源L；
+  真从盘仍成格、正格盘破格、SF005 藏干七杀不触发；变异改为「给正格盘补官杀」。
+- `sha_ren_test.py` 重写：条件记录字段／旧写死分支不存在／ZP031 破格／
+  带食伤对照盘救应／豁免册与 6 字回指；变异「抽记录」「去 absent_targets」。
+- `cheng_condition_test.py`：BC004 的 12 条仍全部 registered；成层 active 只能是
+  `effect=fail_pattern` 的 BC001／BC002；`fail_pattern_records` 已接线。
+- `shangguan_ji_source_test.py`：总数断言改为 BC003/BC004 子集 13 条，不混算 783 的 4 条。
+- `jiu_condition_test.py`：更正旧实证盘（子藏癸正官，并非无官煞）；真从盘仍救应。
+- `bazi/check.py --full` 162/162；`liuyao/check.py` 9/9；账台 47/47 bad=0。
+
+**七、文档**
+
+`bazi_yangren_ji_source.md`（611 立／783 接：§一表、§四、§六、§七、§八）、
+`bazi_sha_ren_source.md`（618 立／783 改，全文重写）、
+`bazi_open_conflicts_for_decision.md`（BC001／BC002 状态）、
+`bazi_cheng_condition_source.md`（总表 17 条、成层 vs 败条边界）、
+`bazi_shangguan_ji_source.md`（子集 13 条不混算）、`bazi_pattern_ji_layer.md`、
+`bazi_ji_table_source.md`（783 行）、`bazi_jiu_condition_source.md`（§四更正含藏干口径）、
+`bazi/README.md` 三行同步；CHANGELOG 783 入窗、768 滚入历史索引。
+
 ## 2026-11-20 · 第七百八十二批（BC003/004 条件位 schema：13 条登记，只激活「伤官非金水」）
 
 承接 613／614 同一缺口：书里成／忌句几乎都带条件，而 `PATTERN_CB_RULES` 每格只有
@@ -656,45 +731,3 @@ references_index 补 shortlist。末态 **161/161 全绿**。
   shensha 5/5、满分例数 **297/298**（唯一未满分仍 ZC014）。
 - 本批是**扩样**，不得读作能力提升：新增 5 例均为满分例，分母与均分同时变动（§四.4）。
 - 六爻未动。代价：`FLOOR_REFS` 仍 173（实存 175，未抬，留 2 份头寸）。
-
-## 2026-11-19 · 第七百六十八批：全测面收口——161 个测试此前无人跑，24 个已静默变红
-
-**一、问题（机器可判，已复现）**
-
-`bazi/dev_tools/check.py` 只点名 `smoke_test.py`／`regression_test.py` 两个测试，
-`FLOOR_TESTS = 161` 只数文件个数、不看它们是否通过。765 批扩例（+2 案例、pattern 46→48、
-pillars 225→227、holdout 291→293）后逐条跑全量，实测 **24 个红**，而全门仍绿——
-「有 161 个测试」被当成了「161 个都过」，正是 §四.8 说的「0 结果／假绿」。
-
-**二、修复（全部为登记数漂移，无一条是引擎或期望错）**
-
-- 案例定位：ZC028／ZC029 的 `location` 由 dz 行号改为 **`语料行 465`／`621`**
-  （wikitext 行号，dz 行号会撞 `case_corpus_line_anchor_test`）。
-- 登记面：`BASELINE_N` holdout 291→**293**；`DIM_HITS` pattern 46→**48**、pillars 225→**227**、
-  cong_ge 19；`DIM_APPLICABLE` pillars 227／pattern 48／cong_ge 20；`FULL_CASES` 290→**292**；
-  `FLOOR_REFS` 172→**173**；`expected_coverage.json` 352→354、pillars 226→228、pattern 46→48；
-  `check_dayun_cases.py` 的 `YUN_NEAR_MISS` 增 ZC028。
-- 文档读数：README（pattern 48/48、锚族 38、评分表 293、新增 `bazi_bai_ge_scan` 行）、
-  `bazi_doc_index.md`（新增 `bazi_bai_ge_scan`，簇计数「门禁与账」56／「格与格局」34）、
-  `bazi_cheng_bai_basis.md`（8/31/9/48）、`bazi_cheng_bai_parity.md`（48 例＋765 批复算段）、
-  `bazi_citation_scope.md`（0/2/6（8））、`bazi_jian_ge_inventory.md`（228/53）、
-  `bazi_jian_ge_source.md`（244/55）、`bazi_pattern_name_scope.md`（全文 36→48）。
-- 测试常量：case_anchor_census 660→662／corpus_line 36→38；case_carry 660→662／476→478；
-  kaodian 476→478／pillars 239／pattern 48／holdout 293；hui_zhi 68→70；jian_ge_dingge 68/15→70/16；
-  jian_ge_source EXPECT_PILLAR 242→244／EXPECT_JIAN 54→55；citation 0,1,4→**0,2,6**；
-  tou_gan 70／(21,13,36,14)；pattern_policy_shadow (4,13,15,13)；pattern_expect_fillable 56；
-  weight_carrying 227/48；yin_cai 名单＋ZC028、both 15。
-
-**三、新增机器门：`[46]` 全测面**
-
-- `dev_tools/run_all_tests.py`：`Path(__file__).parents[2]` 定位学科根、扫 `bazi/tests/*_test.py`，
-  少于 100 个即判扫描面异常；`ThreadPoolExecutor(max_workers=16)`、单测 120s 超时；
-  任一红退码 1。`--selftest` 在临时目录造一个 `raise SystemExit(1)` 的假测试，确认会被抓。
-- `check.py` 新增 `--full`：默认门跳过 `[46]`（本地快跑），**CI 与发版必须 `--full`**；
-  跳过时显式打印「跳过」，不假装通过。CI 的八字门已改为 `check.py --full`。
-- 治理表 `GOVERNANCE-MAP.json` 增 `run_all_tests.py`（blocking／run_by_check_py）；`WRITERS` 登记其写站为 `()`。
-
-**四、读数**
-
-全测 **161/161 全绿**（并发 16，约 60–100s）；`check.py --full` EXIT=0；默认门仍 EXIT=0。
-零案例增删（本批只是把 765 的账补齐）、零期望改动、零引擎改动；tune 61 100.0%、holdout 293 100.0%。

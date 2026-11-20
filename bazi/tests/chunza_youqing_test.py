@@ -176,8 +176,8 @@ def check_mutations(errs: list[str]) -> None:
     saved_cb = _text(BAZI / "scripts" / "bazi_factors" / "congrge.py")
     try:
         _CACHE[str(BAZI / "scripts" / "bazi_factors" / "congrge.py")] = \
-            saved_cb.replace('return _cb("破格", _CB["sha_ren_yin_po"])',
-                             'return _cb("成中有败", _CB["sha_ren_yin_po"])', 1)
+            saved_cb.replace('return _cb("成格", _CB["cheng_structure"])',
+                             'return _cb("成中有败", _CB["cheng_structure"])', 1)
         check_engine(e)
     finally:
         _CACHE[str(BAZI / "scripts" / "bazi_factors" / "congrge.py")] = saved_cb

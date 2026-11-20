@@ -56,27 +56,29 @@
 | 240 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
 | 244 | 透干、会支 | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
 | 284 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
-| 440 | 透干 | `strength_and_pattern` | 行尾注释 |
-| 442 | 会支 | `strength_and_pattern` | 行尾注释 |
-| 444 | 兼格 | `strength_and_pattern` | 行尾注释 |
+| 441 | 透干 | `strength_and_pattern` | 行尾注释 |
+| 443 | 会支 | `strength_and_pattern` | 行尾注释 |
+| 445 | 兼格 | `strength_and_pattern` | 行尾注释 |
 
-合计 **33 行／45 次出现**（去重后 42 个「行·token」锚点）。743 批在这几行的登记文案里补了裁定指针，本表随之重生成——行号未变，锚点由 38 增至 42。
+合计 **33 行／45 次出现**（去重后 42 个「行·token」锚点）。743 批在这几行的登记文案里补了裁定指针，本表随之重生成——锚点由 38 增至 42；783 批在 `strength_and_pattern` 调用处新增 `from_type` 传参一行，第 439 行之后的锚点整体下移一行，锚点数不变。
 
 ## 三、结构证据：登记型 = 不覆盖 `pattern`
 
-`strength_and_pattern()` 的返回体（428–435 行）给出**顺序与键位**两重证据：
+`strength_and_pattern()` 的返回体（439–448 行）给出**顺序与键位**两重证据：
 
 ```
-428        "pattern": pattern,
-430        # 642 批：月令透干核查（登记型，不覆盖 pattern；…）
-431        "pattern_tou_gan": _tou_gan_check(chart_json, month_main_god, pattern),
-432        # 643 批：会支改格核查（登记型，不覆盖 pattern；…）
-433        "pattern_hui_zhi": _hui_zhi_check(chart_json, month_main_god, pattern),
-434        # 644 批：兼格核查（登记型，不覆盖 pattern；…）
-435        "pattern_jian_ge": _jian_ge_check(chart_json, month_main_god, pattern),
+439        "pattern": pattern,
+441        # 642 批：月令透干核查（登记型，不覆盖 pattern；…）
+442        "pattern_tou_gan": _tou_gan_check(chart_json, month_main_god, pattern),
+443        # 643 批：会支改格核查（登记型，不覆盖 pattern；…）
+444        "pattern_hui_zhi": _hui_zhi_check(chart_json, month_main_god, pattern),
+445        # 644 批：兼格核查（登记型，不覆盖 pattern；…）
+446        "pattern_jian_ge": _jian_ge_check(chart_json, month_main_god, pattern),
+447        # 649 批：印逢财退位核查（登记型，不覆盖 pattern；…）
+448        "pattern_yin_cai": _yin_cai_tui_wei_check(chart_json, month_main_god, pattern),
 ```
 
-- `pattern` 是**独立键**、在四个核查之前赋值（第 428 行 < 431/433/435/437 行）；
+- `pattern` 是**独立键**、在四个核查之前赋值（第 439 行 < 442/444/446/448 行）；
 - 四个核查各自写**另一个键**（`pattern_tou_gan`／`pattern_hui_zhi`／`pattern_jian_ge`／`pattern_yin_cai`），
   只能读 `pattern` 做入参，没有任何一个回写 `pattern`。
 

@@ -29,16 +29,20 @@ from __future__ import annotations
 
 from yishu_core.relations import element_of
 
+from ._common import _element_of_stem, _god_detail, _role, _role_of_elem
+
 # 七族谓词（用于测试计数与文档对账）
 KINDS = ("relation", "strength", "position", "root", "presence", "control", "element")
 
 
 def _r(cid: str, pattern: str, layer: str, targets: tuple[str, ...], kind: str,
        mode: str, quote: str, source: str, status: str = "registered",
-       value: tuple[str, ...] = ()) -> dict:
-    return {"id": cid, "pattern": pattern, "layer": layer, "targets": targets,
-            "kind": kind, "mode": mode, "value": value, "quote": quote,
-            "source": source, "status": status}
+       value: tuple[str, ...] = (), **extra) -> dict:
+    rec = {"id": cid, "pattern": pattern, "layer": layer, "targets": targets,
+           "kind": kind, "mode": mode, "value": value, "quote": quote,
+           "source": source, "status": status}
+    rec.update(extra)
+    return rec
 
 
 # 614 的 12 处附加条件（全部 registered）＋ 613 的「非金水」（唯一 active）
@@ -85,6 +89,40 @@ CONDITIONS = (
        "element", "exclude_both",
        "伤官非金水而见官", "《子平真诠评注》源L140",
        status="active", value=("金", "水")),
+    # —— BC001（783 批）：月刃格缺失型败条件 + 两条条件性忌（登记未实现）——
+    # 书说「阳刃无官煞，刃格败也」——缺席型；必须把藏干也算进来，且只作用于
+    # 正格月刃。真从／从强盘（ZC006／ZC007／QL004 等）不按正格论成败，跳过本条；
+    # `from_type is None` 的直接调用也不启用（由调用方显式给 "" 表示正格）。
+    _r("BC001.YR.CHENG.GUANSHA_REQUIRED", "月刃格", "cheng", ("官杀",),
+       "presence", "required",
+       "阳刃无官煞，刃格败也", "《子平真诠评注》源L140",
+       status="active", effect="fail_pattern", fail_when="false",
+       include_hidden=True, only_zheng_ge=True, skip_from=("真从",),
+       basis="《子平真诠评注》源L140「阳刃无官煞，刃格败也」"),
+    # 食伤：书说「官煞制刃带伤食而贵者」（印护／煞太重裁损），又说「不喜伤食合官」；
+    # 引擎目前只有裸十神，没有「煞轻重」「合官」谓词，故只登记不消费。
+    _r("BC001.YR.JI.SHISHANG.WITH_QISHA_OR_HE_GUAN", "月刃格", "ji", ("食伤",),
+       "presence", "conditional",
+       "官煞制刃带伤食而贵者；但不喜伤食合官耳",
+       "《子平真诠评注》源L570／源L576"),
+    # 财：书说「阳刃用财，格所不喜」，但同句下半「财根深而用伤食，以转刃生财…亦可就富」；
+    # 「财根深」需根气轻重谓词，故只登记。
+    _r("BC001.YR.JI.CAI.GEN_SHEN_ZHUAN", "月刃格", "ji", ("财",),
+       "root", "cai_gen_shen_zhuan",
+       "更若阳刃用财，格所不喜；然财根深而用伤食，以转刃生财…亦可就富",
+       "《子平真诠评注》源L574"),
+    # —— BC002（783 批）：煞刃格「印透化煞」破格 ——
+    # 来源是 ZP031 的案例引文「是干透庚，偏印化煞……则偏印为破格」；底本不能逐字回验，
+    # 属在册案例例外（不是《子平真诠》L140/L187 的通例，L187 只说「煞刃逢食」）。
+    # 本条只是把原写死特判搬进条件表，行为不变；`require_yang_ren` 由判官上下文给出。
+    _r("BC002.SHA_REN.YIN_HUA_SHA", "偏官格", "cheng", ("印",),
+       "presence", "present",
+       "是干透庚，偏印化煞……则偏印为破格",
+       "ZP031 案例引文（底本不可逐字回验；豁免册在册）",
+       status="active", effect="fail_pattern", fail_when="true",
+       require_yang_ren=True, absent_targets=("食伤",),
+       basis_key="sha_ren_yin_po",
+       note="印透化煞且无食伤以护才破；有食伤时按源L146「重印以护之」不判此败"),
 )
 
 
@@ -103,7 +141,25 @@ def records_for(pattern: str, layer: str | None = None,
     return out
 
 
-def evaluate(record: dict, chart_json: dict) -> dict:
+def _dry_roles(chart_json: dict) -> set[str]:
+    return {_role(g["god"]) for g in _god_detail(chart_json)}
+
+
+def _all_roles(chart_json: dict) -> set[str]:
+    """透干十神类 ＋ 四支藏干十神类；缺失型「无官煞」必须连藏干一起看。"""
+    roles = _dry_roles(chart_json)
+    pillars = chart_json.get("pillars") or {}
+    day_stem = ((pillars.get("day") or {}).get("stem") or "")
+    day_el = _element_of_stem(day_stem)
+    for pname in ("year", "month", "day", "hour"):
+        for hidden in ((chart_json.get("factors") or {}).get(pname) or {}).get("hidden_stems") or []:
+            role = _role_of_elem(day_el, _element_of_stem(hidden))
+            if role:
+                roles.add(role)
+    return roles
+
+
+def evaluate(record: dict, chart_json: dict, context: dict | None = None) -> dict:
     """求一条条件记录：`ok=True/False` 或 `ok=None`（未实现，不得当作通过）。"""
     if record.get("status") != "active":
         return {"ok": None, "reason": "registered（未实现，只登记不消费）",
@@ -117,7 +173,54 @@ def evaluate(record: dict, chart_json: dict) -> dict:
         excluded = day_el in record["value"] and month_el in record["value"]
         return {"ok": not excluded, "day_element": day_el, "month_element": month_el,
                 "detail": f"日{day_el or '—'}·月{month_el or '—'}"}
+    if record["kind"] == "presence":
+        roles = _all_roles(chart_json) if record.get("include_hidden") else _dry_roles(chart_json)
+        target = record["targets"][0] if record.get("targets") else ""
+        if record["mode"] == "required":
+            return {"ok": target in roles, "hit": target in roles,
+                    "detail": f"{target}{'在' if target in roles else '不在'}"
+                              f"（{'含藏干' if record.get('include_hidden') else '仅透干'}）"}
+        if record["mode"] == "present":
+            absent = [t for t in (record.get("absent_targets") or ()) if t in roles]
+            if absent:
+                return {"ok": False, "hit": False,
+                        "detail": f"{target}透，但{'/'.join(absent)}亦透（不触发本败条）"}
+            return {"ok": target in roles, "hit": target in roles,
+                    "detail": f"{target}透干" if target in roles else f"{target}不透"}
+        return {"ok": None, "reason": f"presence 模式 {record['mode']} 未实现",
+                "detail": "条件未实现"}
     return {"ok": None, "reason": f"谓词族 {record['kind']} 未实现", "detail": "条件未实现"}
+
+
+def fail_pattern_records(pattern: str, chart_json: dict,
+                         context: dict | None = None) -> list[dict]:
+    """取当前盘命中的「败条件」记录（只在判官显式给上下文时启用）。
+
+    记录字段：
+    - `fail_when="false"`：条件求值为 False 即败（缺失型，如月刃无官煞）；
+    - `fail_when="true"`：条件求值为 True 即败（存在型，如煞刃透印）；
+    - `only_zheng_ge`：`context["from_type"]` 为 None（调用方未声明）时跳过；
+    - `skip_from`：从格层已判某类真从时跳过（正格成败不与从格混判）。
+    """
+    ctx = context or {}
+    out: list[dict] = []
+    for rec in records_for(pattern, "cheng"):
+        if rec.get("status") != "active" or rec.get("effect") != "fail_pattern":
+            continue
+        if rec.get("only_zheng_ge") and ctx.get("from_type") is None:
+            continue
+        if ctx.get("from_type") in (rec.get("skip_from") or ()):
+            continue
+        if rec.get("require_yang_ren") and not ctx.get("has_yang_ren"):
+            continue
+        res = evaluate(rec, chart_json, ctx)
+        if res.get("ok") is None:
+            continue
+        fail_when = rec.get("fail_when", "false")
+        hit = (res["ok"] is True) if fail_when == "true" else (res["ok"] is False)
+        if hit:
+            out.append({**rec, "eval": res})
+    return out
 
 
 def filter_ji_hit(pattern: str, ji_items: tuple[str, ...], roles: set[str],

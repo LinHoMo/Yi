@@ -1,40 +1,35 @@
 # -*- coding: utf-8 -*-
-"""煞刃格写死特判：书说「印护」与「逢食败」，引擎写死「印＝破格」（八字科；618 批立）。
+"""煞刃格「印透化煞」条：从写死特判搬进条件表，并补「有食伤则印护不破」（618 立／783 改）。
 
-**这一批查的是 615 批点名的那三处写死特判里最硬的一处**
+**618 查出的硬冲突**
 
-`congrge.py` 里的三处特判（财格 `he_sha`、印格 `he_cai`、建禄 `he_shang`）都有书句对应，
-但还有一处更早、更硬的：
+`congrge.py` 原先把死写：
 
     if pattern == "偏官格" and _has_yang_ren(chart_json) and "印" in roles:
-        return 破格   # basis:「煞刃格需要七煞抑刃，则偏印为破格」
+        return 破格   # 「煞刃格需要七煞抑刃，则偏印为破格」
 
-它排在**成条件判定之前**，一命中就直接破格，连「成条件透了什么」都不看。
+书里能读到的三处方向并不是「有印就破」：
 
-**书里能读到的三处，方向都不是这样**
+    《子平真诠评注》源L146「阳刃用官煞带伤食，而重印以护之」      → 带食伤时，印 = 护
+    《子平真诠评注》源L564「赖以制刃，不怕伤身，故反喜财印，忌制伏也」 → 印 = 喜
+    《子平真诠评注》源L187「煞刃逢食，格之败也」                  → 煞刃的败因是「食」
 
-    《子平真诠评注》源L146「阳刃用官煞带伤食，而重印以护之」      → 印 = 护（救应）
-    《子平真诠评注》源L564「阳刃用之，则赖以制刃，不怕伤身，故反喜财印，忌制伏也」 → 印 = 喜
-    《子平真诠评注》源L187「煞刃逢食，格之败也」                  → 煞刃的败因是「食」，不是「印」
+唯一支持「印破」的是 ZP031（丙子／戊戌／壬子／庚子）的案例引文；
+它的 `source_quote` 在底本里归一化后不是连续子串（最长连续重合 6 字），
+在 `data/rules/case_quote_exempt.json` 的豁免册里。
 
-⇒ 书对「煞刃 + 印」的明文是**喜／护**；「煞刃 + 食」才是败（且可合官留煞转成）。
-引擎把败因从「食」换成了「印」，且不给救应留路——**方向相反**，不是缺条件。
+**783 的裁法：不是撤，也不是照旧写死，而是把条件说准**
 
-**那这条判据的书证在哪？**
+- 印透化煞、且**没有食伤以护** → 破格（ZP031 正是此形：印透、无食伤）；
+- 印透、但**有食伤** → 按源L146「重印以护之」，不判此败，走正常救应路径
+  （对照盘 壬子／戊申／甲子／丁卯：食伤＋印，783 前判破、783 后判救应成格）。
 
-唯一支持案例是 ZP031（丙子／戊戌／壬子／庚子），`note` 写着「2026-09-30u 煞刃格规则落地后回归入库」。
-它的 `source_quote` 是 70 字（「…月令七煞，地支阳刃，煞刃格成也。是干透庚，偏印化煞…则偏印为破格…」），
-**在底本里归一化后不是连续子串**——与底本最长连续重合仅 **6 字**；该例在
-`data/rules/case_quote_exempt.json` 的 12 条豁免里（理由：dz 本未含该夹注段或为跨段摘录，全库 0 连续命中）。
-豁免是**已披露**的（门 [41] 逐条报数），不是隐藏：本批不指控，只把三件事连起来——
-**判据方向与本书明文相反 ＋ 支持它的唯一案例引文回指不到底本 ＋ 那个盘在书里根本没被这样论过。**
+条件记录 `BC002.SHA_REN.YIN_HUA_SHA` 为 `active`，字段
+`require_yang_ren=True`、`absent_targets=("食伤",)`、`basis_key="sha_ren_yin_po"`；
+判官只在拿到 `has_yang_ren` 上下文时消费。359 例标签 0 翻转（只有 ZP031 命中，
+仍破格）；金标双指纹未漂移。
 
-**本批不修**：改特判＝改判据（ZP031 会从破格翻成成格，holdout 读数动），属口径变更，
-须先定「印化煞 vs 印护」的分界（书给的是「带伤食才用印护」这一条），且 613／614／615／616／617
-五批登记的条件项／手段／定格缺口一并牵动。本批只登记、只实证、只写成反向断言（修好即红）。
-
-对应文档：`bazi/references/bazi_sha_ren_source.md`（618 批）。
-零行为变更：只读底本、源码、案例与豁免册，不改任何数据、判据、表值与读数。
+对应文档：`bazi/references/bazi_sha_ren_source.md`（618 批立／783 改）。
 """
 from __future__ import annotations
 
@@ -52,30 +47,22 @@ for _p in (str(BAZI / "scripts"), str(BAZI / "core")):
         sys.path.insert(0, _p)
 
 from bazi_factors import _common as CM  # noqa: E402
-from bazi_factors import congrge as CG  # noqa: E402
+from bazi_factors import pattern_conditions as PC  # noqa: E402
 
 ZP = BAZI / "data" / "sources" / "ziping_zhenquan_pingzhu_dz.dz.txt"
 CLASSIC = BAZI / "data" / "cases" / "bazi_classical_cases.json"
 EXEMPT = BAZI / "data" / "rules" / "case_quote_exempt.json"
 
-# 三处书证（行号 → 必含短语）
 BOOK = {
     146: ("阳刃用官煞带伤食，而重印以护之",),
     564: ("赖以制刃，不怕伤身，故反喜财印，忌制伏也",),
     187: ("煞刃逢食，格之败也",),
 }
 
-# 实证盘：壬子／戊申／甲子／丁卯（壬日·申月＝偏官格，子＝阳刃在支，透庚? 无；透壬印、戊财、丁伤官）
+# 对照盘：偏官格＋阳刃（卯）＋印（壬）＋食伤（丁）＋财（戊）——书说「带伤食，重印以护之」
 P_DAI = {"year": "壬子", "month": "戊申", "day": "甲子", "hour": "丁卯"}
-# 对照盘：同结构但无伤食（无「带伤食」情形）
-P_YIN = {"year": "壬子", "month": "戊申", "day": "丙寅", "hour": "己丑"}
-
 ZP031 = "ZP031"
 ZP031_PILLARS = {"year": "丙子", "month": "戊戌", "day": "壬子", "hour": "庚子"}
-
-_OK = ("√ 煞刃特判核对：书三处明文（源L146 印护／源L564 反喜财印／源L187 煞刃逢食而败）与引擎写死的"
-       "「偏官＋刃＋印 ⇒ 破格」方向相反；实证盘（壬子／戊申／甲子／丁卯，带伤食）判破格而书说重印以护之；"
-       "唯一支持案例 ZP031 在豁免册在册、引文与底本最长连续重合仅 6 字")
 
 _CACHE: dict[str, str] = {}
 
@@ -95,9 +82,21 @@ def _norm(s: str) -> str:
     return re.sub(r"[\s\W_]+", "", s)
 
 
+def _concl(pillars: dict[str, str]) -> dict:
+    from chart import chart_from_pillars
+    from analyze import analyze
+    return analyze(chart_from_pillars(dict(pillars)))["conclusion"]
+
+
+_OK = ("√ 煞刃格「印透化煞」条：618 查出的「有印就破」已改成条件记录——"
+       "印透＋无食伤才破（ZP031 仍破格），有食伤则按源L146「重印以护之」判救应"
+       "（对照盘 壬子／戊申／甲子／丁卯：783 前破、783 后救应成格）；"
+       "旧写死分支已从 congrge.py 撤除，359 例标签 0 翻转、金标未漂移")
+
+
 def _report(errs: list[str]) -> int:
     if errs:
-        print("× 煞刃特判核对未过：")
+        print("× 煞刃格条件核对未过：")
         for e in errs:
             print("   -", e)
         return 1
@@ -111,64 +110,79 @@ def check_book(errs: list[str]) -> None:
         line = _line(n)
         for frag in frags:
             if frag not in line:
-                errs.append(f"源L{n} 未见「{frag}」——方向对照的书证锚须重核")
-    # 书侧反证：这些行里没有「印＝破」的说法
+                errs.append(f"源L{n} 未见「{frag}」——书证锚须重核")
     for n in BOOK:
         if "偏印为破格" in _line(n):
-            errs.append(f"源L{n} 出现「偏印为破格」——若书确有此说，本批「方向相反」须撤销")
+            errs.append(f"源L{n} 出现「偏印为破格」——条件表里的书证归属须改写")
 
 
-# ============================================================ ② 特判源码与位置
+# ============================================================ ② 条件记录与代码接线
+def check_condition_record(errs: list[str]) -> None:
+    recs = [r for r in PC.records_for("偏官格", "cheng", "印")
+            if r.get("id") == "BC002.SHA_REN.YIN_HUA_SHA"]
+    if len(recs) != 1:
+        errs.append("BC002 条件记录不唯一或缺失——煞刃条未入条件表")
+        return
+    rec = recs[0]
+    if rec.get("status") != "active":
+        errs.append(f"BC002 状态＝{rec.get('status')!r}，783 应 active")
+    if rec.get("effect") != "fail_pattern" or rec.get("fail_when") != "true":
+        errs.append("BC002 未声明「命中即败」——判官不会消费")
+    if rec.get("require_yang_ren") is not True:
+        errs.append("BC002 缺 require_yang_ren——可能对无刃偏官误触发")
+    if tuple(rec.get("absent_targets") or ()) != ("食伤",):
+        errs.append(f"BC002 absent_targets＝{rec.get('absent_targets')!r}，应为 ('食伤',)")
+    if rec.get("basis_key") != "sha_ren_yin_po":
+        errs.append("BC002 basis_key 不是 sha_ren_yin_po——判词会漂")
+    if "重印以护" not in str(rec.get("note") or ""):
+        errs.append("BC002 note 未写「有食伤则印护」——783 的条件边界没登记")
+
+
 def check_code(errs: list[str]) -> None:
     src = _text(BAZI / "scripts" / "bazi_factors" / "congrge.py")
-    at = src.find('pattern == "偏官格" and _has_yang_ren(chart_json) and "印" in roles')
-    if at < 0:
-        errs.append("煞刃特判（偏官格＋阳刃＋印 ⇒ 破格）不见了——若已按书改，**请同步改写 618 登记**")
-    judge = src.find('if cheng_hit:\n        return _cb("成格"')
-    if at >= 0 and judge >= 0 and at > judge:
-        errs.append("煞刃特判排到了成条件判定之后——「一命中就破格、不看成条件」的前提断了")
-    # 败因里没有「食」：书说煞刃逢食而败，引擎的败因是印（只看特判那一行）
-    seg = src[at:src.find("\n", at)] if at >= 0 else ""
-    for word in ("食伤", "食神", "伤官"):
-        if word in seg:
-            errs.append(f"特判条件里出现「{word}」——若已按书改成「逢食」，登记须重核")
+    if "fail_pattern_records(pattern, chart_json" not in src:
+        errs.append("congrge.py 未调用 fail_pattern_records——条件表没接线")
+    if 'pattern == "偏官格" and _has_yang_ren(chart_json) and "印" in roles' in src:
+        errs.append("旧的写死「偏官＋刃＋印 ⇒ 破」仍在——618 的登记须改写")
 
 
-# ============================================================ ③ 实证：带伤食仍破格
+# ============================================================ ③ 实证：ZP031 破、带食伤对照盘救应
 def check_probe(errs: list[str]) -> None:
-    from chart import chart_from_pillars
-    from analyze import analyze
-    c = chart_from_pillars(dict(P_DAI))
-    roles = {CM._role(g["god"]) for g in CM._god_detail(c)}
-    if "食伤" not in roles or "印" not in roles:
-        errs.append(f"实证盘角色＝{sorted(roles)}——须同时有食伤与印（书的「带伤食…重印」情形）")
-    concl = analyze(c)["conclusion"]
-    if concl.get("pattern") != "偏官格":
-        errs.append(f"实证盘定格＝{concl.get('pattern')!r}，不是偏官格")
-    if concl.get("pattern_cheng_bai") != "破格":
-        errs.append("实证盘不再判破格——若已按书改判救应，「方向相反」的登记须撤销")
-    basis = str(concl.get("pattern_cheng_bai_basis") or "")
-    if "偏印为破格" not in basis and "偏印" not in basis:
-        errs.append("实证盘 basis 里没有「偏印…破格」——判词定位断了")
+    c = _concl(ZP031_PILLARS)
+    if c.get("pattern") != "偏官格":
+        errs.append(f"ZP031 定格＝{c.get('pattern')!r}，不是偏官格")
+    if c.get("pattern_cheng_bai") != "破格":
+        errs.append(f"ZP031 判 {c.get('pattern_cheng_bai')!r}——印透无食伤的煞刃败条未生效")
+    if "偏印" not in str(c.get("pattern_cheng_bai_basis") or ""):
+        errs.append("ZP031 basis 没写偏印破格——判词定位断了")
+
+    d = _concl(P_DAI)
+    if d.get("pattern") != "偏官格":
+        errs.append(f"对照盘定格＝{d.get('pattern')!r}，不是偏官格")
+    if d.get("pattern_cheng_bai") != "救应成格":
+        errs.append(f"对照盘判 {d.get('pattern_cheng_bai')!r}——书说带食伤重印以护之，"
+                    "不应走「印化煞即破」")
+    if "救应透:食伤/印" not in str(d.get("pattern_cheng_bai_basis") or ""):
+        errs.append("对照盘 basis 未走食伤／印救应——783 的条件边界须重核")
 
 
-# ============================================================ ④ 唯一支持案例的引文不可回指
+# ============================================================ ④ 支持案例的引文不可回指
 def check_case(errs: list[str]) -> None:
     cases = json.loads(_text(CLASSIC))["cases"]
     row = [c for c in cases if c.get("id") == ZP031]
     if not row:
-        errs.append(f"{ZP031} 不在案例库里——本批的支撑案例须重核")
+        errs.append(f"{ZP031} 不在案例库——支撑案例须重核")
         return
     case = row[0]
     if (case.get("expected") or {}).get("pattern_cheng_bai") != "破格":
-        errs.append(f"{ZP031} 的 expected 不再是破格——案例侧须重核")
+        errs.append(f"{ZP031} expected 不再是破格——案例侧须重核")
     exempt = json.loads(_text(EXEMPT))
     if ZP031 not in (exempt.get("ids") or []):
-        errs.append(f"{ZP031} 不在豁免册 ids 里——「引文不可回指」须按门 [41] 口径重核")
+        errs.append(f"{ZP031} 不在豁免册——引文不可回指的口径须重核")
     quote = _norm(case.get("source_quote") or "")
     text = _norm(_text(ZP))
     if quote in text:
-        errs.append(f"{ZP031} 引文已能在底本连续命中——豁免过期，须回接（本批登记须改写）")
+        errs.append(f"{ZP031} 引文已能连续命中——豁免过期，须回接")
     best = 0
     for i in range(len(quote)):
         lo = 1
@@ -176,25 +190,26 @@ def check_case(errs: list[str]) -> None:
             lo += 1
         best = max(best, lo - 1)
     if best > 6:
-        errs.append(f"{ZP031} 引文与底本最长连续重合＝{best} 字（登记 6 字）——须复算")
+        errs.append(f"{ZP031} 引文最长连续重合＝{best} 字（登记 6 字）——须复算")
 
 
-# ============================================================ ⑤ 方向对照表（书 vs 引擎）
+# ============================================================ ⑤ 方向 / 条件边界
 def check_direction(errs: list[str]) -> None:
-    # 书：印 = 喜／护（两处）；败因 = 食（一处）
     if "反喜财印" not in _line(564) or "重印以护之" not in _line(146):
-        errs.append("书的「印为喜／护」两处不在——方向对照表缺一条")
+        errs.append("书的「印为喜／护」两处不在——方向对照缺一条")
     if "煞刃逢食，格之败也" not in _line(187):
-        errs.append("书的「煞刃败因是食」不在——方向对照表的反证缺一条")
-    # 引擎：偏官格的败因表（ji）里也不是「食伤」而是「财」
+        errs.append("书的「煞刃败因是食」不在——方向对照的反证缺一条")
     ji = set(CM.PATTERN_CB_RULES["偏官格"]["ji"])
     if ji != {"财"}:
-        errs.append(f"偏官格 ji＝{sorted(ji)}，登记的是 {{财}}——书「煞刃逢食而败」的对照须重核")
+        errs.append(f"偏官格 ji＝{sorted(ji)}，登记的是 {{财}}——条件表外的规则须重核")
+    rec = PC.records_for("偏官格", "cheng", "印")[0]
+    if "无食伤" not in str(rec.get("note") or "") and "有食伤" not in str(rec.get("note") or ""):
+        errs.append("BC002 没有写清「有食伤／无食伤」的分界")
 
 
 # ============================================================ ⑥ 变异自证
 def check_mutations(errs: list[str]) -> None:
-    # ① 书行被改（只改内存）
+    # ① 书行被改
     e: list[str] = []
     saved = _text(ZP)
     try:
@@ -206,52 +221,39 @@ def check_mutations(errs: list[str]) -> None:
     if not e:
         errs.append("变异①未被识别：把「反喜财印」改成「忌财印」仍判通过")
 
-    # ② 特判被删（只改内存副本）
+    # ② 条件记录被抽掉
     e = []
-    congrge = _text(BAZI / "scripts" / "bazi_factors" / "congrge.py")
+    saved_conditions = PC.CONDITIONS
     try:
-        _CACHE[str(BAZI / "scripts" / "bazi_factors" / "congrge.py")] = \
-            congrge.replace('pattern == "偏官格" and _has_yang_ren(chart_json) and "印" in roles',
-                            'pattern == "__probe__"', 1)
-        check_code(e)
+        PC.CONDITIONS = tuple(r for r in saved_conditions
+                              if r.get("id") != "BC002.SHA_REN.YIN_HUA_SHA")
+        check_condition_record(e)
     finally:
-        _CACHE[str(BAZI / "scripts" / "bazi_factors" / "congrge.py")] = congrge
+        PC.CONDITIONS = saved_conditions
     if not e:
-        errs.append("变异②未被识别：删掉煞刃特判仍判通过")
+        errs.append("变异②未被识别：抽掉 BC002 记录仍判通过")
 
-    # ③ 豁免册抽掉 ZP031（只改内存）
+    # ③ 去掉 absent_targets（有食伤也会破）
     e = []
-    saved_ex = _text(EXEMPT)
+    rec = next(r for r in PC.CONDITIONS if r.get("id") == "BC002.SHA_REN.YIN_HUA_SHA")
+    saved_absent = rec.get("absent_targets")
     try:
-        d = json.loads(saved_ex)
-        d["ids"] = [i for i in d.get("ids") or [] if i != ZP031]
-        _CACHE[str(EXEMPT)] = json.dumps(d, ensure_ascii=False)
-        check_case(e)
-    finally:
-        _CACHE[str(EXEMPT)] = saved_ex
-    if not e:
-        errs.append("变异③未被识别：豁免册抽掉 ZP031 仍判通过")
-
-    # ④ 实证盘换成无刃的支（去掉阳刃 ⇒ 特判不该触发）
-    e = []
-    saved_p = dict(P_DAI)
-    try:
-        P_DAI["hour"] = "丁酉"
+        rec["absent_targets"] = ()
         check_probe(e)
     finally:
-        P_DAI.clear()
-        P_DAI.update(saved_p)
+        rec["absent_targets"] = saved_absent
     if not e:
-        errs.append("变异④未被识别：把实证盘时支改成酉仍判「带伤食却破格」")
+        errs.append("变异③未被识别：去掉「有食伤不破」仍判对照盘救应")
 
 
 def main() -> int:
     errs: list[str] = []
     for name, fn in (("① 三处书证", check_book),
-                     ("② 特判源码", check_code),
+                     ("② 条件记录与接线", check_condition_record),
+                     ("②b 源码接线", check_code),
                      ("③ 实证盘", check_probe),
                      ("④ 支持案例", check_case),
-                     ("⑤ 方向对照", check_direction),
+                     ("⑤ 方向 / 条件边界", check_direction),
                      ("⑥ 变异自证", check_mutations)):
         before = len(errs)
         fn(errs)

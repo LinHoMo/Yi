@@ -116,7 +116,8 @@ P_REN = {"year": "丙子", "month": "甲午", "day": "丙寅", "hour": "己丑"}
 OK_MSG = ("√ 救应层普查：源L146 三种救应手段（透神／合去／会合解冲）引擎只做透神＋三处写死特判，"
           "会合解冲在 congrge.py 0 命中；781 批解 `jiu ⊆ cheng` 路径死结——忌神透且救应透先判"
           "「救应成格」，通用路径从三格扩到九格，伤官格因书明言「带煞透印成格」保留例外；"
-          "走到了仍只看「救应神在不在」——月刃实证盘判救应成格，而书要求「用官煞」前提且无官煞即败")
+          "走到了仍只看「救应神在不在」——月刃真从实证盘判救应成格；783 只对正格月刃"
+          "「无官煞（含藏干）」判败，真从／从强盘跳过")
 
 
 def _line(n: int) -> str:
@@ -245,12 +246,14 @@ def check_probe(errs: list[str]) -> None:
     if concl.get("pattern") != "月刃格":
         errs.append(f"实证盘定格＝{concl.get('pattern')!r}，不是月刃格")
     if concl.get("pattern_cheng_bai") != "救应成格":
-        errs.append("实证盘不再判救应成格——若引擎已读救应条件，**请同步改写 615 登记**")
+        errs.append("真从实证盘不再判救应成格——783 的「真从跳过缺失型败」被破坏")
     basis = str(concl.get("pattern_cheng_bai_basis") or "")
     for part in ("忌神透:食伤", "救应透:印"):
         if part not in basis:
             errs.append(f"实证盘 basis 里没有「{part}」——救应路径的取证前提断了")
-    # 书侧反证：这一条救法要求「用官煞」，且源L140 明写「阳刃无官煞，刃格败也」
+    # 书侧反证：救法要求「用官煞」；源L140 另有「阳刃无官煞，刃格败也」。
+    # 本盘年支子藏癸（正官），按 783 的含藏干口径并非「无官煞」，故仍判救应成格；
+    # 真正的正格无官煞反例由 yangren_ji_source_test.py 的 庚寅时盘钉住。
     if "阳刃用官煞带伤食，而重印以护之" not in _line(L_JIU):
         errs.append("源L146 的阳刃救法短语不见了")
     if "阳刃无官煞" not in _line(L_BAI):
