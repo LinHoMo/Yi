@@ -17,10 +17,12 @@
   **不得**被当成「条件成立」或「条件不成立」）。
 - `quote`／`source`：逐字书证；源L 行号指向各底本。
 
-**782 批只激活一条**：`伤官格·ji·官杀` 的「非金水」条件（源L140）。其余 12 条
-（614 的 12 处附加条件）全部 `registered`。这不是「条件已经做完」，而是把
-**条件位**先立起来，避免继续用裸十神冒充条件；BC004 的其余条件与 BC003 的
-②③条仍待 Round 8／后续批按同一 schema 逐条实现。
+**782 批只激活一条，783 批扩到三条 active**：`伤官格·ji·官杀` 的「非金水」条件（源L140）
+仍是唯一 active 的**忌层**条件；783 批另把 `月刃格·cheng·官杀` 的「无官煞」与
+`偏官格·cheng·印` 的「印透化煞」两条**败条件**接进 `fail_pattern_records`。因此当前
+总表 17 条＝active 3＋registered 14；BC004 的 12 条**成层附加条件**仍全部 `registered`。
+这不是「条件已经做完」，而是把**条件位**先立起来，避免继续用裸十神冒充条件；
+BC004 的其余条件与 BC003 的②③条仍待后续批按同一 schema 逐条实现。
 
 **纪律**：本表不判吉凶，只登记「书要求什么」与「引擎是否已实现」；未实现的条件
 不得静默当作通过（`ok=None` 必须原样保留）。
@@ -45,7 +47,8 @@ def _r(cid: str, pattern: str, layer: str, targets: tuple[str, ...], kind: str,
     return rec
 
 
-# 614 的 12 处附加条件（全部 registered）＋ 613 的「非金水」（唯一 active）
+# 614 的 12 处附加条件（成层全部 registered）＋ 613 的「非金水」（忌层 active）
+# ＋ 783 的两条败条件（成层 active、effect=fail_pattern）
 CONDITIONS = (
     # —— BC004：成层 12 处 ——
     _r("BC004.ZG.CHENG.NO_XINGCHONG", "正官格", "cheng", ("财", "印"),

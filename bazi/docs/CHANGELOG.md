@@ -1,4 +1,23 @@
-## 2026-11-20 · 第七百八十三批（BC001/002：月刃缺失型败条件接上，煞刃印透条补「有食伤则护」）
+## 2026-11-20 · 第七百八十四批（条件位台账同步：active 3／总表 17 的文档与断言对齐，零行为变更）
+
+承接 783 批的 BC001/BC002 接线。本批不改判定、不改案例、不改 expected、不改金标；
+只清 783 后留下的「文档仍写唯一 active」与「测试未钉 active 计数」两处欠账。
+
+**一、文档与代码对齐**
+
+- `references/bazi_open_conflicts_for_decision.md` BC004 行：删「唯一 active 在 BC003 的忌层」，
+  改为「783 后 active 3 条＝BC003 忌层＋BC001 月刃无官煞＋BC002 煞刃印透；BC004 的 12 条成条件仍全 registered」。
+- `scripts/bazi_factors/pattern_conditions.py` 顶部 docstring：从「782 批只激活一条」
+  改为「782 立表、783 扩到 3 条 active；总表 17＝active 3＋registered 14」。
+- `tests/cheng_condition_test.py` 同步 782/783 的口径，并在 ② 增加两条机械断言：
+  `len(CONDITIONS)==17`、`active==3`——文档再退回「唯一 active」时测试先红。
+
+**二、读数与门**
+
+- 零行为变更：`cheng_condition_test.py`、`pattern_cb_test.py` 均绿；未跑评分、未 capture 金标。
+- CHANGELOG 滑窗 784→770，769 滚入历史索引（只留标题行）。
+
+
 
 承接 611（月刃缺失败）与 618（煞刃印透方向冲突），把两条从「登记待裁」落到条件表。
 本轮不推广为十格通例：只接月刃一条缺失败，并把煞刃条的条件边界说准。
@@ -665,69 +684,3 @@ BC011 读数改为 holdout 281→298、769 批 5 例已入册。
 - **未改引擎、未改任何 expected、未改分数**：holdout 仍 n=298、100.0%，pattern 53/53。
 - 本批只把「9 例」收窄为「4 例真候选」，属**裁定面收口**，不是能力提升（§四.4）。
 
-## 2026-11-19 · 第七百六十九批（BC011 扩面：神峰 157 例机筛，5 例入册；pattern 48→53）
-
-**一、问题**
-
-BC011 的评测面仍窄：`pattern` 只在 48 例上有书证期望。前几批是「逐本找带盘例」，本批改为
-**先机筛再入册**——把 `shenfeng_candidates.json` 的 157 例一次跑完引擎，按「书判方向 vs 引擎成败」
-分档，避免继续凭印象挑例。
-
-**二、机筛（只读，不改期望）**
-
-- 157 例经 `chart_from_pillars → analyze.conclusion.pattern_cheng_bai`：**A 44（方向一致）／
-  B 31（冲突）／C 82（无判语）**；四柱重复 0。
-- 方向由标题／引文的吉凶词表机械判定（凶：贫/夭/孤/寡/凶/败/无成/疾/死/贱/困/刑/克/损；
-  吉：富/贵/寿/吉/荣/秀），**不按引擎输出反推 expected**（§三.4）。
-- 全表与判据写进新文档 `references/bazi_bc011_shortlist.md`（总账＋入册表＋39 例储备＋31 例冲突）。
-
-**三、入册 5 例（holdout）**
-
-| 案例 | 候选 | 四柱 | 书判（逐字） | 引擎 | 语料行／dz 行 |
-|---|---|---|---|---|---|
-| SF001 | SFC001 | 甲午／丁丑／壬辰／乙巳 | 八公富命生生活巳格 | 吉·成格 | 126／66 |
-| SF002 | SFC007 | 甲辰／甲戌／癸未／壬戌 | 孤夭女土重木轻格 | 凶·破格 | 162／84 |
-| SF003 | SFC011 | 丙戌／戊戌／辛未／壬辰 | 贵命土厚埋金格 | 吉·成格 | 316／161 |
-| SF004 | SFC032 | 庚寅／甲申／戊辰／丁巳 | 夫金有余财不足之格 | 凶·破格 | 454／230 |
-| SF005 | SFC067 | 甲午／丙寅／乙丑／癸未 | 政贵命木火通明之格 | 吉·救应成格 | 814／410 |
-
-选例标准：标题含格名＋明确吉凶词＋方向与引擎一致。A 档其余 39 例只作储备，不自动入册
-（`富/贵` 是层次词，严格说只能作旁证，边界见 `bazi_cheng_bai_level_boundary.md`）。
-
-**四、登记面**
-
-- `BASELINE_N` holdout 293→**298**；`DIM_HITS` pillars 227→**232**、pattern 48→**53**；
-  `FULL_CASES` 292→**297**；`DIM_APPLICABLE` pillars 232／pattern 53；
-  `check_floors.snapshot.json` batch 769。
-- `expected_coverage.json`：case_count 354→**359**、pillars 228→**233**、pattern 48→**53**。
-- README（n=298、297/298、pattern 53/53、pillars 232/298、cong 19/20）；`EVAL-PLAN`（359/298、
-  297/298、`[22]` 483/483）；`bazi_doc_index.md` 新增 shortlist，格与格局 34→**35**。
-- `bazi_open_conflicts_for_decision.md`：BC011 更新到本批；新增 **BC016**（9 例「书判吉／引擎破格」
-  候选，点名 SFC012 去食存杀、SFC015 制杀太过、SFC102 火有余水不足），待 owner 读原文裁定。
-
-**五、文档读数复算（全部随 5 例重算，未改口径）**
-
-- `bazi_cheng_bai_basis.md`：53 条理由，书证 **9**／结构标签 **33**／非书源逐字 **11**。
-- `bazi_cheng_bai_parity.md`：53 例逐例一致，成格 **39**／救应成格 **5**／破格 **9**。
-- `bazi_citation_scope.md`：引注 **9** 条，A0／B2／C7，真指此盘仍 0。
-- `bazi_pattern_name_scope.md`：成败案例 53，引文命中 0／note 9／全书 12／格名去重 9（新增食神格）。
-- `bazi_jian_ge_inventory.md`：有柱 233、兼格 54；`bazi_jian_ge_source.md`：有柱 249、兼格 56。
-
-**六、测试**
-
-逐条跑全测，**18 个测试因登记数漂移变红**（无一条引擎或期望错），逐条把常量/文档改到实测值：
-case_anchor 662→667／corpus_line 38→43；case_carry 662→667／478→483；kaodian 478→483／
-pillars 244／pattern 53／holdout 298／神峰书名分布 2→7；hui_zhi 70→75；jian_ge_dingge 70/16→75/17；
-jian_ge_source 244/55→249/56；citation 0,2,6→0,2,7；pattern_name_scope 集合＋食神格、4→9、11→12；
-pattern_expect_fillable 56→61；pattern_policy_shadow P2 13→14／P3 15→16；tou_gan 70→75、
-(21,13,36,14)→(24,13,38,15)；weight_carrying 227/48→232/53；dim_applicable 缓存重生成；
-references_index 补 shortlist。末态 **161/161 全绿**。
-另修一处门内竞态：`_Tee` 的运行头原先要等第一次输出才 flush，`[46]` 并发跑 `run_log_identity_test`
-时偶发读到「已截断、头在缓冲区」的空日志（本批实撞一次）；改为 `__init__` 写完即 flush。
-
-**七、读数与边界**
-
-- holdout **n=298、100.0%**；pillars **232/232**、pattern **53/53**、cong_ge 19/20、tiaohou 51/51、
-  shensha 5/5、满分例数 **297/298**（唯一未满分仍 ZC014）。
-- 本批是**扩样**，不得读作能力提升：新增 5 例均为满分例，分母与均分同时变动（§四.4）。
-- 六爻未动。代价：`FLOOR_REFS` 仍 173（实存 175，未抬，留 2 份头寸）。

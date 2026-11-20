@@ -38,10 +38,13 @@
 
 **782 批（BC003/004 条件位 schema）**：条件另立 `bazi_factors/pattern_conditions.py`，
 把上面 12 处成条件全部登记为 `status="registered"`（求值 None，不消费），另加 BC003
-「伤官非金水」一条 `active`（只在**忌**层过滤官杀）。所以本文件的断言仍然成立：
-- 成条件判定**仍然**只读 `roles`＋`strength`；12 处成条件一条都没实现；
+「伤官非金水」一条 `active`（只在**忌**层过滤官杀）。783 批再把 BC001 月刃「无官煞」、
+BC002 煞刃「印透化煞」两条**败条件**接到 `fail_pattern_records`，总表变为
+**17 条＝active 3＋registered 14**。所以本文件的核心断言仍然成立：
+- BC004 的 12 处**成条件附加项**仍然全部 registered、一条都没实现；
 - 规则表仍是三键裸十神，条件不进三键；
 - 有冲仍判成格、月刃齐透仍判成格。
+- 783 的两条 active 只允许是「败条件」（`effect=fail_pattern`），不得冒充成条件。
 
 若哪天成层条件被实现，本文件的 ②③④ 必须同批改写，不能只改代码。
 
@@ -134,7 +137,7 @@ def _concl(pillars: dict) -> dict:
 
 
 OK_MSG = ("√ 成条件层普查：源L136 八格成句逐字在位，12 处附加条件分 6 类（刑冲破害／身强弱／根气轻重／"
-          "位置／有无／制伏）；成条件判定仍只读「透干十神类别」＋strength，BC004 的 12 条成条件仍全部 registered；"
+          "位置／有无／制伏）；BC004 的 12 条成条件仍全部 registered，总表 17 条＝active 3＋registered 14；"
           "783 新增的 BC001／BC002 是「败条件」而非「成条件附加项」，由 fail_pattern_records 独立消费；"
           "两盘真跑取证——财印双透＋卯酉冲仍判成格（书要求无刑冲破害）、"
           "月刃齐透且 basis 写明「忌神透:食伤/财」仍判成格（书要求不见伤官）")
@@ -181,6 +184,12 @@ def check_engine_levers(errs: list[str]) -> None:
         errs.append("判定函数里没有 filter_ji_hit —— 782 的忌层条件位没有接线，登记须重核")
     if "fail_pattern_records" not in src:
         errs.append("判定函数里没有 fail_pattern_records —— 783 的败条件没有接线")
+    # 782/783 的总表口径：17 条＝active 3＋registered 14；文档与数据不得分家
+    if len(PC.CONDITIONS) != 17:
+        errs.append(f"条件总表 {len(PC.CONDITIONS)} 条——782/783 登记为 17 条")
+    active = [r for r in PC.CONDITIONS if r.get("status") == "active"]
+    if len(active) != 3:
+        errs.append(f"active 条件 {len(active)} 条——783 后应为 3 条（BC003＋BC001＋BC002）")
     cheng_recs = [r for r in PC.CONDITIONS
                   if r["layer"] == "cheng" and str(r.get("id", "")).startswith("BC004.")]
     if len(cheng_recs) != 12:
