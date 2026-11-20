@@ -66,6 +66,10 @@ def check_files(seal: dict, splits: dict) -> list[str]:
     for key, val in splits.items():
         if not isinstance(val, list) or key in parents:
             continue
+        # 915：`*_shadow` 是 OC008 去重审计的非评分影子键，不是「在用评分分片」；
+        # 考卷泄漏只查主评分键，影子键不得把整份 test 集误报成泄漏。
+        if key.endswith("_shadow"):
+            continue
         ids = {x if isinstance(x, str) else (x.get("id") or "") for x in val}
         for name, t in test_all.items():
             inter = ids & t

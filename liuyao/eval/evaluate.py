@@ -676,6 +676,8 @@ def main() -> int:
                                         "suigui_holdout", "bushi_zhengzong_holdout",
                                     "zengshan_dz_holdout", "yiin_holdout", "zengshan_dz_prose_holdout", "zengshan_dz_prose_direction",
                                     "yilin_buyi_holdout", "bushi_quanshu_holdout",
+                                    # 914/915 影子：OC008 去重审计专用，不是主评分分片。
+                                    "oc008_core_shadow", "oc008_corroboration_shadow",
                                     "all"],
                     default="all")
     ap.add_argument("--ids", nargs="*", help="指定案例 ID，优先于 --split")

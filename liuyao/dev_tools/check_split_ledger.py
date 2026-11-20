@@ -13,6 +13,8 @@
   · 理由含「同源」并点名某例 ⇒ 两例必须仍然同源（本卦＋变卦＋占题三件一致，即理由括注所断言者）；
     **断语与应期不参与判据**——它们不同往往正是排除的理由（ZS027 明写「断语相反，基准矛盾」）。
   · 被排除的 id 不得同时出现在任何在用分片里；
+  · 915：`*_shadow` 是 OC008 去重审计的非评分影子键，不按评分分片查考卷泄漏／同考点重复；
+    主评分键（tune／holdout／各 *_holdout）仍全查。
   · 理由宣称「0 处应期锚点」者 ⇒ 回该底本逐字重跑锚点正则，命中数必须仍为 0；
     底本文件不存在时，理由必须写明是"无结构化版本"一类，否则判红（无从复核的登记不算登记）。
 
@@ -67,7 +69,10 @@ def audit(reg: dict, by_id: dict, sources_root: pathlib.Path | None = None) -> t
     sroot = pathlib.Path(sources_root or (DISC / "data" / "sources"))
     active = {k: [i for i in v if isinstance(i, str)]
               for k, v in reg.items()
-              if isinstance(v, list) and k not in ("excluded", "too_weak")}
+              if isinstance(v, list) and k not in ("excluded", "too_weak")
+              # 915：`oc008_*_shadow` 是 OC008 去重审计的非评分影子键，不参与
+              # 「考卷即是练习册」与「同考点重复」的评分分片判据；主评分键仍全查。
+              and not k.endswith("_shadow")}
 
     exc = [e for e in (reg.get("excluded") or []) if isinstance(e, dict)]
     for e in exc:
