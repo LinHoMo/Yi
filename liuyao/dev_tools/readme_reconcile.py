@@ -6,9 +6,9 @@ CAPABILITY 的「声明↔数据」已由 G12/G13/G14/C1 的 reconcile 门守着
 bazi tune/holdout 命令注释 60/278→61/279）。本门把这些 README 关键数字与 `readout_ledger.py`
 钉死的权威真值逐一对账，闭环 README 这一层的「声明↔数据」漂移。
 
-守 528 批约定不新增 `check.py` 门号，仿 C1/G12/G13 挂 CI root-gates；不写任何文件。真值取自
-`readout_ledger.py` 的断言项（如 `liuyao.zengshan_dz(86.5/48.3)`、`八字案例分母(61/279/69)`、
-`bazi.holdout(100.0)`、`bazi.holdout 分维(...)`），ledger 自身已对数据重放，本门是其下游第二道闸。
+守 528 批约定不新增 `check.py` 门号，仿 C1/G12/G13 挂 CI root-gates；不写任何文件。真值**直接取自
+`readout_ledger.checks()` 的期望元组**（如 `liuyao.zengshan_dz(...)`、`八字案例分母(...)`、
+`bazi.holdout 分维(...)`），不再在本器里抄第二份数字；ledger 自身已对数据重放，本门是其下游第二道闸。
 
     python liuyao/dev_tools/readme_reconcile.py
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
+import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +30,15 @@ sys.path.insert(0, str(HERE))
 from kernel_path import ensure_kernel_on_path  # noqa: E402
 ensure_kernel_on_path(__file__)
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+import readout_ledger  # noqa: E402
+
+
+def _expect(prefix: str) -> tuple:
+    """从 ledger 的断言项取期望元组；找不到即报错（防止本器与账台再次分家）。"""
+    for cid, _src, _fn, expect in readout_ledger.checks():
+        if cid.startswith(prefix):
+            return expect
+    raise KeyError("readout_ledger 无此项：%s" % prefix)
 
 
 def _read(p: Path) -> str:
@@ -68,36 +78,43 @@ def _checks():
     ledger 真值 = None 表示「存在性」检查（声称值非 None 即过）。"""
     ly = _read(LIUYAO_README)
     bz = _read(BAZI_README)
+    tune = _expect("liuyao.tune(")
+    holdout = _expect("liuyao.holdout(")
+    wiki = _expect("liuyao.wikisource(")
+    zengshan = _expect("liuyao.zengshan_dz(")
+    bushi = _expect("liuyao.bushi_zhengzong(")
+    bazi_denoms = _expect("八字案例分母(")
+    bazi_holdout = _expect("bazi.holdout(")
+    bazi_dims = _expect("bazi.holdout 分维(")
+    splits = json.loads((REPO / "liuyao" / "data" / "cases" / "case_splits.json")
+                        .read_text(encoding="utf-8"))
+    n = {k: len(v) for k, v in splits.items() if isinstance(v, list)}
 
     return [
         # —— liuyao README：现在真实水平 + 外部集表（对齐分 / top-1 / n）——
-        # 真值对应 readout_ledger: liuyao.tune(97.9/64.7/1.53)、liuyao.holdout(90.2/50.0/1.6)、
-        # liuyao.wikisource(75.8/31.8/2.03)、liuyao.zengshan_dz(86.5/48.3)、liuyao.bushi_zhengzong(65.3/23.7)
-        ("liuyao 对齐分 tune",        _num(_table_field(ly, "tune（", 2), True),        97.9, 0.15),
-        ("liuyao 对齐分 holdout",     _num(_table_field(ly, "holdout（", 2), True),     90.2, 0.15),
-        ("liuyao 对齐分 wikisource",  _num(_table_field(ly, "wikisource_holdout（", 2), True), 75.8, 0.15),
-        ("liuyao 对齐分 zengshan",    _num(_table_field(ly, "zengshan_dz_holdout（", 2), True), 86.5, 0.15),
-        ("liuyao 对齐分 bushi",       _num(_table_field(ly, "bushi_zhengzong_holdout（", 2), True), 65.3, 0.15),
-        ("liuyao top-1 zengshan",     _num(_table_field(ly, "zengshan_dz_holdout（", 4), True), 48.3, 0.15),
-        ("liuyao top-1 wikisource",   _num(_table_field(ly, "wikisource_holdout（", 4), True), 31.8, 0.15),
-        ("liuyao top-1 bushi",        _num(_table_field(ly, "bushi_zhengzong_holdout（", 4), True), 23.7, 0.15),
-        ("liuyao n tune",             _num(_table_field(ly, "tune（", 3)),            20,   0.0),
-        ("liuyao n holdout",          _num(_table_field(ly, "holdout（", 3)),         12,   0.0),
-        ("liuyao n wikisource",       _num(_table_field(ly, "wikisource_holdout（", 3)), 50, 0.0),
-        ("liuyao n zengshan",         _num(_table_field(ly, "zengshan_dz_holdout（", 3)), 29, 0.0),
-        ("liuyao n bushi",            _num(_table_field(ly, "bushi_zhengzong_holdout（", 3)), 38, 0.0),
+        ("liuyao 对齐分 tune",        _num(_table_field(ly, "tune（", 2), True),        float(tune[0]), 0.15),
+        ("liuyao 对齐分 holdout",     _num(_table_field(ly, "holdout（", 2), True),     float(holdout[0]), 0.15),
+        ("liuyao 对齐分 wikisource",  _num(_table_field(ly, "wikisource_holdout（", 2), True), float(wiki[0]), 0.15),
+        ("liuyao 对齐分 zengshan",    _num(_table_field(ly, "zengshan_dz_holdout（", 2), True), float(zengshan[0]), 0.15),
+        ("liuyao 对齐分 bushi",       _num(_table_field(ly, "bushi_zhengzong_holdout（", 2), True), float(bushi[0]), 0.15),
+        ("liuyao top-1 zengshan",     _num(_table_field(ly, "zengshan_dz_holdout（", 4), True), float(zengshan[1]), 0.15),
+        ("liuyao top-1 wikisource",   _num(_table_field(ly, "wikisource_holdout（", 4), True), float(wiki[1]), 0.15),
+        ("liuyao top-1 bushi",        _num(_table_field(ly, "bushi_zhengzong_holdout（", 4), True), float(bushi[1]), 0.15),
+        ("liuyao n tune",             _num(_table_field(ly, "tune（", 3)),            float(n["tune"]),   0.0),
+        ("liuyao n holdout",          _num(_table_field(ly, "holdout（", 3)),         float(n["holdout"]),   0.0),
+        ("liuyao n wikisource",       _num(_table_field(ly, "wikisource_holdout（", 3)), float(n["wikisource_holdout"]), 0.0),
+        ("liuyao n zengshan",         _num(_table_field(ly, "zengshan_dz_holdout（", 3)), float(n["zengshan_dz_holdout"]), 0.0),
+        ("liuyao n bushi",            _num(_table_field(ly, "bushi_zhengzong_holdout（", 3)), float(n["bushi_zhengzong_holdout"]), 0.0),
 
         # —— bazi README：tune/holdout 的 n（表格 + 命令注释）＋holdout 对齐分 + 维度 ——
-        # 真值对应 readout_ledger: 八字案例分母(61/279/69)、bazi.holdout(100.0)、
-        # bazi.holdout 分维(213/213×3 51/51 36/36 17/18)
-        ("bazi n tune(表格)",         _num(_table_field(bz, "| tune |", 3)),           61,   0.0),
-        ("bazi n holdout(表格)",      _num(_table_field(bz, "| holdout |", 3)),        279,  0.0),
-        ("bazi n tune(命令注释)",     _regex_num(bz, r"split tune\s+#[^#]*?(\d+)\s*例"),  61,   0.0),
-        ("bazi n holdout(命令注释)",  _regex_num(bz, r"split holdout\s+#[^#]*?(\d+)\s*例"), 279, 0.0),
-        ("bazi holdout 对齐分",       _num(_table_field(bz, "| holdout |", 2), True),  100.0, 0.15),
-        ("bazi holdout dims tiaohou 51/51", 1.0 if re.search(r"tiaohou`\s*51/51", bz) else None, None, 0.0),
-        ("bazi holdout dims pattern 36/36",  1.0 if re.search(r"pattern`\s*36/36", bz) else None,  None, 0.0),
-        ("bazi holdout dims cong_ge 17/18",  1.0 if re.search(r"cong_ge`\s*\*\*17/18", bz) else None, None, 0.0),
+        ("bazi n tune(表格)",         _num(_table_field(bz, "| tune |", 3)),           float(bazi_denoms[0]), 0.0),
+        ("bazi n holdout(表格)",      _num(_table_field(bz, "| holdout |", 3)),        float(bazi_denoms[1]), 0.0),
+        ("bazi n tune(命令注释)",     _regex_num(bz, r"split tune\s+#[^#]*?(\d+)\s*例"),  float(bazi_denoms[0]), 0.0),
+        ("bazi n holdout(命令注释)",  _regex_num(bz, r"split holdout\s+#[^#]*?(\d+)\s*例"), float(bazi_denoms[1]), 0.0),
+        ("bazi holdout 对齐分",       _num(_table_field(bz, "| holdout |", 2), True),  float(bazi_holdout[0]), 0.15),
+        ("bazi holdout dims tiaohou " + bazi_dims[3], 1.0 if re.search(r"tiaohou`\s*" + re.escape(bazi_dims[3]), bz) else None, None, 0.0),
+        ("bazi holdout dims pattern " + bazi_dims[4],  1.0 if re.search(r"pattern`\s*" + re.escape(bazi_dims[4]), bz) else None,  None, 0.0),
+        ("bazi holdout dims cong_ge " + bazi_dims[5],  1.0 if re.search(r"cong_ge`\s*\*\*" + re.escape(bazi_dims[5]), bz) else None, None, 0.0),
     ]
 
 

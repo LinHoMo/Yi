@@ -47,10 +47,10 @@
 
 | 读数 | 值 | 出处 | 复现（自仓库根） |
 |---|---|---|---|
-| tune / holdout 对齐 | 97.9%（n=20）／90.2%（n=12） | 172 批口径 | `python liuyao/eval/evaluate.py --split tune`（同 `--split holdout`） |
-| 外部·开发集 wikisource 对齐 | **75.8%**（n=50；308 批实测，原登记 62.4）；direction 子集 76.6%（n=31） | README 表 | `python liuyao/eval/evaluate.py --split wikisource_holdout` |
-| 外部·开发集 zengshan_dz 对齐 | **86.5%**（n=29；513 批实跑。512 批已逐例回书证，26 条 verdict 均有书载结果句；513 批查明建器分块越界把 ZD102 的 expected 取自下一案（小过之丰「应在初九辰日即雨」），按本卦临之蒙实文改回亥日后 strict 87.4→86.5、legacy 96.3→96.2，此降为去污染所致而非回归；501 批按原文补全 8 例空用神与 8 例空 verdict 后 strict 由 64.3 直抬（+22.2，use_god 24/29、branch 26/29、verdict 26/26）；**61.8／74.4 两档为旧登记，在 501 之后的任何提交上均不可复现**，新旧不可比） | 同上 | `python liuyao/eval/evaluate.py --split zengshan_dz_holdout` |
-| 外部·开发集 bushi_zhengzong_dz 对齐 | **65.3%**／top-1 **23.7%**（n=38；408 批建、409/410 扩样、412 用神、413 吉凶结果句、417 用神简写；用神 11/14、支 7/10、吉凶 22/36；408–413 读数不可比） | 同上 | `python liuyao/eval/evaluate.py --split bushi_zhengzong_holdout` |
+| tune / holdout 对齐 | 97.9%（n=20）／93.6%（n=12，893 批实测；旧 90.2 为 810 前口径） | 172 批→893 批 | `python liuyao/eval/evaluate.py --split tune`（同 `--split holdout`） |
+| 外部·开发集 wikisource 对齐 | **80.3%**（n=50；915 批实测；旧 75.8 为 308 批口径）；direction 子集 80.6%（n=31） | README 表 | `python liuyao/eval/evaluate.py --split wikisource_holdout` |
+| 外部·开发集 zengshan_dz 对齐 | **88.0%**（n=29；915 批实测；旧 86.5 为 513 批口径。512 批已逐例回书证，26 条 verdict 均有书载结果句；513 批查明建器分块越界把 ZD102 的 expected 取自下一案（小过之丰「应在初九辰日即雨」），按本卦临之蒙实文改回亥日后 strict 87.4→86.5、legacy 96.3→96.2，此降为去污染所致而非回归；501 批按原文补全 8 例空用神与 8 例空 verdict 后 strict 由 64.3 直抬（+22.2，use_god 24/29、branch 26/29、verdict 26/26）；**61.8／74.4 两档为旧登记，在 501 之后的任何提交上均不可复现**，新旧不可比） | 同上 | `python liuyao/eval/evaluate.py --split zengshan_dz_holdout` |
+| 外部·开发集 bushi_zhengzong_dz 对齐 | **85.5%**／top-1 **28.9%**（n=38；915 批实测；旧 65.3／23.7 为 417 批口径。408 批建、409/410 扩样、412 用神、413 吉凶结果句、417 用神简写；用神 11/14、支 7/10、吉凶 22/36；408–413 读数不可比） | 同上 | `python liuyao/eval/evaluate.py --split bushi_zhengzong_holdout` |
 | 主应期 top-1（开发集） | **31.8%**（HEAD 实测，同 308 批口径；415 批多支基准修正曾达 41.4 但未保持；403 批扩样 37.9），CI[20.0, 46.6]／[25.5, 59.3]；k=1 随机 8.3% | 181 批→308 批→403 批→415 批 | `python liuyao/dev_tools/window_report.py` |
 | top-3 窗（开发集） | **61.4%**（HEAD 实测，同 308 批口径；415 批曾达 65.5 但未保持；403 批扩样 62.1，原登记 52.3／57.1），信息在窗不在点→193 批 `应期窗口` 键 | 181/192/193 批→308/403/415 批 | 同上（`window_report.py` 一张表含 k=1..5） |
 | 版本冲突上限 | 卦面分歧 0/47、判词分歧 1/37→判词保真天花板 ≈98.6%（等权估计式） | 185 批 | `python liuyao/dev_tools/version_collate.py` |
