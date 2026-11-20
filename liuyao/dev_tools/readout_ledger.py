@@ -316,7 +316,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(96/61, blk 38/32)",
+    add("governance(97/61, blk 38/32)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -382,8 +382,11 @@ def checks():
         "；**767 批：八字 59→60、blk 30→31** 是新增 `check_level_boundary.py`（门 [45]，blocking；"
         "同批入治理表 CURATED）；**768 批：八字 60→61、blk 31→32** 是新增 `run_all_tests.py`"
         "（`[46]` 全测面执行器，blocking；同批入治理表）；**769 批：六爻 95→96、blk 37→38**"
-        "是新增六爻 `run_all_tests.py`（`[51]` 全测面，与八字 [46] 同构，blocking）",
-        lambda t: _gov_counts(), ("96", "61", "38", "32"))
+        "是新增六爻 `run_all_tests.py`（`[51]` 全测面，与八字 [46] 同构，blocking）"
+        "；**917 批：六爻 96→97** 是新增 `audit_readout_alignment.py`（D2／D7 台账只读复算器；`--check`"
+        " 在 D2 五例不齐时非零退出，`--selftest` 4 条合成负例）——同批入治理表 CURATED，tier=ondemand、"
+        "blocking 不变",
+        lambda t: _gov_counts(), ("97", "61", "38", "32"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数

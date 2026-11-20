@@ -1,8 +1,8 @@
 {
- "count": 96,
+ "count": 97,
  "by_tier": {
   "tool": 4,
-  "ondemand": 27,
+  "ondemand": 28,
   "nightly": 12,
   "build": 15,
   "blocking": 38
@@ -60,6 +60,13 @@
    "guards": "待裁简报生成器（226 批：六册汇编一页 81 事项，纯装配零新判断、决策勾选不授权）",
    "run_by_check_py": false,
    "doc": "裁决简报生成器（第两百二十六批·值守面）——把六本观察册里等人裁的事汇编成一页。"
+  },
+  {
+   "script": "audit_readout_alignment.py",
+   "tier": "ondemand",
+   "guards": "D2／D7 台账现算器（917 批）：只读复算五例 expected.verdict、空占题与旧六字段零基准；--check 不齐即非零，--selftest 4 条合成负例",
+   "run_by_check_py": false,
+   "doc": "D2／D7 台账复算器：把「有书证、未录入」与「空占题」两笔账从案例库现算一遍。"
   },
   {
    "script": "baselines.py",

@@ -130,6 +130,7 @@ CURATED = {
         "refactor_guard": ("ondemand", "零指纹漂移验收器"),
         # 656 批：641 批新建的 288 行金标准逐行指纹导出/比器自落库起未入表，地图长期报「未分类」。
         "ab_golden": ("ondemand", "金标准 288 行逐行指纹导出/比对（641 批；--out 导快照、--diff OFF ON 逐行差；只读不写引擎）"),
+        "audit_readout_alignment": ("ondemand", "D2／D7 台账现算器（917 批）：只读复算五例 expected.verdict、空占题与旧六字段零基准；--check 不齐即非零，--selftest 4 条合成负例"),
         "check_bing_yao": ("blocking", "日辰并爻唯一性守卫（[27]）"),
         "check_case_isolation": ("blocking", "铁律二静态扫描"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
