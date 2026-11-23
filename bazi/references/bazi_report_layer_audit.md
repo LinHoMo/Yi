@@ -1,41 +1,52 @@
-# 报告层「算了不印」审计：28 键里 4 键交付路径零读取，命身宫存两份（636 批）
+# 报告层「算了不印」审计：29 键里 1 键交付路径零读取，profile 由三视图读入（636 批；790／803 批同步）
 
 > 本批是**交付路径审计**，不涉古籍引文，故不声明底本（书证门按「非书证型文档」整篇不检视）。
 > 机器断言：`bazi/tests/report_layer_audit_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，3 组）。
+> 各键读者数以 `python bazi/tests/report_layer_audit_test.py` 门内计数为准，下表为本次同步快照。
 
-## 一、28 键 × 五个消费者
+## 一、29 键 × 五个消费者
 
-按字面量计数（`narrate.py`／`render.py`／`xiang.py`／`pattern.py`／`eval/evaluate.py`）：
+按字面量计数（`narrate.py`／`render.py`／`xiang.py`／`pattern.py`／`eval/evaluate.py`），实跑：
 
-| 键 | 计数 | 谁读 |
+| 键 | 计数 | 谁读（narrate／render／xiang／pattern／eval） |
 |---|---|---|
-| `pillars` | 14 | narrate 2／render 1／xiang 1／eval 10 |
-| `dayun` | 11 | narrate 6／eval 5 |
-| `strength` | 8 | narrate 3／eval 5 |
-| `tiaohou` | 8 | narrate 1／eval 7 |
-| `shensha` | 7 | narrate 1／eval 6 |
-| `chart_summary` | 6 | narrate 5／render 1 |
-| `factors` | 4 | narrate 1／xiang 2／eval 1 |
-| `bing_yao` | 2 | narrate 1／xiang 1 |
-| 其余 16 键（`birth`／`conclusion`／`dayun_ming_yindong`／`dayun_cheng_bai`／`female_fu_zi`／`liu_yue`／`liunian_ming_yindong`／`pillar_relations`／`san_hui`／`tai_yuan`／`ten_god_combos`／`tian_ke_di_chong`／`tong_guan`／`xiang`／`xiao_yun`／`xunkong`） | 各 1 | 各 1 处（多在 narrate） |
-| **`calendar_policy`** | **0** | 无 |
-| **`discipline`** | **0** | 无 |
+| `pillars` | 16 | 2／3／1／0／10 |
+| `dayun` | 14 | 6／3／0／0／5 |
+| `strength` | 11 | 3／3／0／0／5 |
+| `tiaohou` | 10 | 1／2／0／0／7 |
+| `shensha` | 9 | 1／2／0／0／6 |
+| `chart_summary` | 9 | 6／3／0／0／0 |
+| `input_status` | 6 | 2／4／0／0／0（789 批新增三态输入警告键） |
+| `factors` | 6 | 1／2／2／0／1 |
+| `conclusion` | 5 | 1／4／0／0／0 |
+| `bing_yao` | 3 | 1／1／1／0／0 |
+| 其余 14 键（`dayun_ming_yindong`／`dayun_cheng_bai`／`female_fu_zi`／`liu_yue`／`liunian_ming_yindong`／`pillar_relations`／`san_hui`／`tai_yuan`／`ten_god_combos`／`tian_ke_di_chong`／`tong_guan`／`xiang`／`xiao_yun`／`xunkong`） | 各 2 | 多为 narrate 1／render 1 |
+| `birth` | 1 | 0／0／1／0／0 |
+| `calendar_policy` | 1 | 0／1／0／0／0（790 批审计视图读入版本信息段） |
+| `discipline` | 1 | 0／1／0／0／0（790 批审计视图读入版本信息段） |
+| `profile` | 2 | 0／2／0／0／0（803 批三视图读入：summary／audit 印 id+source，evidence 印 decisions 计数） |
 | **`question`** | **0** | 无 |
-| **`ming_shen_gong`** | **0** | 无 |
 
-**24 键有读者，4 键交付路径零读取。**
+**28 键有读者，1 键交付路径零读取。**
 
-## 二、四个零读者键分两类
+## 二、零读者键的性质
 
-### ① 元数据，不印属合理
+### ① 元数据，不印属合理（现行只剩 `question`）
 
 | 键 | 取值（实证盘） | 用途 |
 |---|---|---|
-| `calendar_policy` | `{"boundary": "day", "zi_hour": "same-day"}` | 历法口径，供层间追溯 |
-| `discipline` | `"bazi"` | 学科名 |
 | `question` | `"命局排盘"` | 输入回显 |
 
-三者只为键面完整性与冒烟测试存在，没有交付读者是设计如此——但**过去从未登记**，容易被误读成"漏印"。
+只为键面完整性与冒烟测试存在，没有交付读者是设计如此。
+
+> **790 批追记**：`calendar_policy`（`{"boundary": "day", "zi_hour": "same-day"}`，历法口径）与
+> `discipline`（`"bazi"`，学科名）原属本组零读者；790 批报告审计视图起由 `render.py` 读入版本信息段，
+> 不再是零读者。
+>
+> **803 批追记**：`profile`（`{"id", "source", "implemented", "decisions"}`，口径选择元数据块）
+> 原列本组零读者元键；803 批起 `render.py` 读入三视图——`render_summary`／`render_audit` 经
+> `_profile_brief` 印 `口径：{id}（来源：{source}）`，`render_evidence` 经
+> `_profile_decisions_count` 印 `口径决策：{n} 条分歧登记`，转为有读者键，不再列零读者元键。
 
 ### ② `ming_shen_gong` 是第二份副本（本批发现的真问题；**638 批已处置删除**）
 
@@ -71,9 +82,11 @@ ming_shen_gong["shen_gong"] = {"branch": "卯", "ganzhi": "癸卯", "nayin": "�
 
 `bazi/tests/report_layer_audit_test.py` 三组：
 
-1. **读者面**：白名单 28 键；零读者键集恰为那 4 个；`calendar_policy`／`discipline`／`question` 必须仍是零读者且仍在输出（区分"没算"与"算了不印"）；
-2. **命身宫双源**：`chart_summary.命宫/身宫` 与 `ming_shen_gong.ming_gong/shen_gong` 的 `branch`／`ganzhi`／`nayin` 逐项相同；`narrate` 读的是 `chart_summary` 那份、**不得出现 `ming_shen_gong`**；
-3. **变异自证**：往消费者文本注入一个读数（计数须非 0）、改 `ming_shen_gong` 分支（两处一致须破）、复查零读者集合仍含 `ming_shen_gong`——只改内存不落盘。
+1. **读者面**：白名单 29 键；零读者键集恰为 `{question}`；`question` 必须仍是零读者且仍在输出（区分"没算"与"算了不印"）；
+2. **profile 三视图读取（803 批）**：`profile` 必须仍被 analyze 生产；summary／audit 视图出现
+   `口径：{id}（来源：{source}）`（id+source），evidence 视图出现 `口径决策：{decisions 条数} 条分歧登记`；
+3. **命身宫双源**：`chart_summary.命宫/身宫` 与 `ming_shen_gong.ming_gong/shen_gong` 的 `branch`／`ganzhi`／`nayin` 逐项相同；`narrate` 读的是 `chart_summary` 那份、**不得出现 `ming_shen_gong`**；
+4. **变异自证**：往消费者文本注入一个读数（计数须非 0）、改 `ming_shen_gong` 分支（两处一致须破）、复查零读者集合仍含 `ming_shen_gong`——只改内存不落盘。
 
 零行为变更：不碰 `analyze.py`、不碰 `narrate.py`；金标双指纹 `b82a570e322ea235`／`0c42511432477ff4` 零漂移。
 
@@ -81,4 +94,4 @@ ming_shen_gong["shen_gong"] = {"branch": "卯", "ganzhi": "癸卯", "nayin": "�
 
 1. **`ming_shen_gong` 与 `chart_summary.命宫/身宫` 留哪个**：留后者（不动报告）、删前者；或反向；
 2. 若删顶层键，须按 §二 同步改 `layer_contract.json` 白名单与 CONTRACT.md 的键面描述；
-3. 三个元数据键要不要在 `_meta`／契约注释里写明「仅供追溯、不进交付」。
+3. `question` 这个元数据键要不要在 `_meta`／契约注释里写明「仅供追溯、不进交付」。

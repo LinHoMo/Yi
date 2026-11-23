@@ -1,0 +1,195 @@
+# -*- coding: utf-8 -*-
+"""阶段 C（第七百九十批）报告三视图测试：summary／evidence／audit。
+
+覆盖规划 §6.2 最低验收包与阶段 C 完成判据：
+  · 默认路径输出与本批固定基线指纹逐字节一致；
+  · 三视图从同一 analyze JSON 产出、rc=0、要素齐；
+  · 四类标注（书源原句／引擎映射／解释／未知）齐全；unknown 盘出现未知标注且不出强弱结论；
+  · 内存注入负例（每条打印判红证据）：结构外事实、漏标未知、成格→富贵措辞、证据来源列丢失。
+
+原生 pytest 风格（无 main()）；不进 bridge_test.py；测试自身不写盘。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BAZI = HERE.parent
+_BAZI_SCRIPTS = str(BAZI / "scripts")
+_BAZI_CORE = str(BAZI / "core")
+for _p in (_BAZI_SCRIPTS, _BAZI_CORE):
+    while _p in sys.path:
+        sys.path.remove(_p)
+sys.path[:0] = [_BAZI_CORE, _BAZI_SCRIPTS]
+for _m in ("chart", "analyze", "narrate", "render", "input_normalize", "yishu_core"):
+    sys.modules.pop(_m, None)
+for _sub in list(sys.modules):
+    if _sub.startswith("yishu_core."):
+        sys.modules.pop(_sub, None)
+
+from chart import chart, chart_from_normalized  # noqa: E402
+from analyze import analyze  # noqa: E402
+from render import render, render_view, validate_view  # noqa: E402
+from input_normalize import (  # noqa: E402
+    PRECISION_UNKNOWN,
+    NormalizedInput,
+    make_warning,
+)
+
+RENDER_PY = BAZI / "scripts" / "render.py"
+
+# 本批固定基线：1984-02-15 08:30 男，默认 render() 输出的 md5（阶段 B 完成后口径）。
+# 默认路径逐字节不变是阶段 C 硬约束；改默认正文必须同批改这个指纹并说明原因。
+_BASELINE_MD5 = "fec6db475a4395d1af4c281ae34b6f62"
+
+
+def _minute() -> dict:
+    c = chart("x", datetime_str="1984-02-15 08:30", gender="男")
+    return analyze(c)
+
+
+def _unknown() -> dict:
+    c = chart_from_normalized(NormalizedInput(
+        precision=PRECISION_UNKNOWN, birth_date="1984-02-15",
+        warnings=[make_warning("hour_unknown"), make_warning("limited_reading")],
+        limits=["hour_unknown", "limited_reading"],
+    ))
+    return analyze(c)
+
+
+# ------------------------------------------------------------ 默认路径零漂移
+def test_default_render_matches_baseline_fingerprint():
+    a = _minute()
+    text = render(a)
+    assert hashlib.md5(text.encode("utf-8")).hexdigest() == _BASELINE_MD5
+
+
+def test_default_render_differs_from_views():
+    a = _minute()
+    default = render(a)
+    for view in ("summary", "evidence", "audit"):
+        assert render_view(a, view) != default
+
+
+# ------------------------------------------------------------ 三视图要素
+def test_summary_view_elements():
+    a = _minute()
+    text = render_view(a, "summary")
+    for section in ("输入质量", "核心结构", "关键依据", "边界提醒"):
+        assert section in text, f"summary 缺段落：{section}"
+    # 先结论后依据：核心结构段在关键依据段之前
+    assert text.index("核心结构") < text.index("关键依据")
+
+
+def test_evidence_view_elements():
+    a = _minute()
+    text = render_view(a, "evidence")
+    for section in ("四柱", "藏干十神", "强弱评分", "格局与成败", "调候", "大运", "神煞"):
+        assert section in text, f"evidence 缺段落：{section}"
+    assert "来源" in text
+
+
+def test_audit_view_elements():
+    a = _minute()
+    text = render_view(a, "audit")
+    for section in ("输入假设", "警告逐条", "引文位置", "字段来源", "版本信息"):
+        assert section in text, f"audit 缺段落：{section}"
+    assert "zi_policy_explicit" in text
+
+
+def test_four_source_labels_present():
+    minute_evidence = render_view(_minute(), "evidence")
+    # 精确盘：书源原句／引擎映射／解释三类可在证据视图出现
+    assert "书源原句" in minute_evidence
+    assert "引擎映射" in minute_evidence
+    assert "解释" in minute_evidence
+    # unknown 盘：未知标注必须出现
+    unknown_evidence = render_view(_unknown(), "evidence")
+    assert "未知" in unknown_evidence or "不可用" in unknown_evidence
+
+
+def test_unknown_view_gives_no_strength_conclusion():
+    a = _unknown()
+    for view in ("summary", "evidence", "audit"):
+        text = render_view(a, view)
+        problems = validate_view(view, text, a)
+        assert problems == [], f"unknown {view} 校验未过：{problems}"
+        # 不得把强弱档写成真实结论档
+        for level in ("偏弱", "偏强", "中和", "从旺", "从强"):
+            assert f"强弱档：{level}" not in text
+
+
+# ------------------------------------------------------------ CLI rc=0
+def _run_cli(*args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    return subprocess.run(
+        [sys.executable, str(RENDER_PY), *args],
+        capture_output=True, text=True, encoding="utf-8", env=env, cwd=str(BAZI),
+    )
+
+
+def test_cli_views_and_help_rc_zero():
+    analyze_file = HERE / "_report_views_tmp.json"
+    try:
+        analyze_file.write_text(json.dumps(_minute(), ensure_ascii=False), encoding="utf-8")
+        for view in ("summary", "evidence", "audit"):
+            r = _run_cli(str(analyze_file), "--view", view)
+            assert r.returncode == 0, f"{view} rc={r.returncode}: {r.stderr}"
+            assert r.stdout.strip(), f"{view} 无产出"
+        r = _run_cli(str(analyze_file))
+        assert r.returncode == 0, f"默认 rc={r.returncode}: {r.stderr}"
+        r = _run_cli("--help")
+        assert r.returncode == 0, f"--help rc={r.returncode}: {r.stderr}"
+    finally:
+        if analyze_file.exists():
+            analyze_file.unlink()
+
+
+# ------------------------------------------------------------ 内存注入负例
+def test_injected_out_of_scope_fact_is_flagged():
+    a = _minute()
+    text = render_view(a, "evidence") + "\n某年必升职，今后必富。"
+    problems = validate_view("evidence", text, a)
+    print("判红证据（结构外事实）：", problems)
+    assert problems, "注入结构外事实后校验未判红"
+    assert any("必" in p or "升职" in p for p in problems)
+
+
+def test_missing_unknown_marker_is_flagged():
+    a = _unknown()
+    text = render_view(a, "audit").replace("未知", "").replace("不可用", "")
+    problems = validate_view("audit", text, a)
+    print("判红证据（漏标未知）：", problems)
+    assert problems, "删掉未知标注后校验未判红"
+    assert any("未知" in p for p in problems)
+
+
+def test_chengge_rewritten_as_wealth_talk_is_flagged():
+    a = _minute()
+    text = render_view(a, "evidence").replace("成格", "必富之格")
+    problems = validate_view("evidence", text, a)
+    print("判红证据（成格→富贵措辞）：", problems)
+    assert problems, "把成格改写成富贵措辞后校验未判红"
+    assert any("必富" in p for p in problems)
+
+
+def test_evidence_source_column_removed_is_flagged():
+    a = _minute()
+    text = render_view(a, "evidence").replace("| 来源 |", "|  |").replace("来源", "读数")
+    problems = validate_view("evidence", text, a)
+    print("判红证据（来源列丢失）：", problems)
+    assert problems, "删掉 evidence 来源列后校验未判红"
+    assert any("来源" in p for p in problems)
+
+
+def test_clean_outputs_have_no_problems():
+    minute = _minute()
+    unknown = _unknown()
+    for view in ("summary", "evidence", "audit"):
+        assert validate_view(view, render_view(minute, view), minute) == []
+        assert validate_view(view, render_view(unknown, view), unknown) == []

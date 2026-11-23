@@ -1,0 +1,7 @@
+{
+  "schema": "yi-layer/1",
+  "layer": "runtime",
+  "owner": "Yi 运行区（本机）",
+  "path": "workspace",
+  "note": "本机配置、输入、输出报告、日志、运行态与已装技能；产物只落本区，不回写 L1 源码仓"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "yi-warnings/1",
+  "discipline": "liuyao",
+  "note": "analyze 顶层 warnings 码表（第八百零八批）。severity 三档 info/notice/caution 是表述强度，不是吉凶断语；条目含义不得出现吉/凶/必/定一类判词。只登记引擎真实能判定的情形，不为凑数造码；未登记的码不得在 analyze 输出中出现。",
+  "severity_levels": ["info", "notice", "caution"],
+  "codes": [
+    {
+      "code": "PROFILE_REGISTERED_NOT_IMPLEMENTED",
+      "severity": "caution",
+      "meaning": "默认选用的口径注册状态为 registered（未实现）；本次按现行引擎实现运行，结论不代表该登记口径。显式选用 registered 口径仍按既有口径 rc=2 拒绝，不在本码覆盖面。",
+      "source": "CONTRACT §四-quater（profile 口径选择面）；data/rules/schools.json 的 status 字段"
+    },
+    {
+      "code": "XIANG_LAYER_SKIPPED",
+      "severity": "notice",
+      "meaning": "象层装配异常被跳过：xiang 块未产出；思维链与 conclusion 不受影响。",
+      "source": "CONTRACT §五-bis（象层分界）；scripts/analyze.py 象层装配分支"
+    },
+    {
+      "code": "TRIGRAM_INTERPRETATION_SKIPPED",
+      "severity": "notice",
+      "meaning": "卦象解读装配异常被跳过：trigram_interpretation 置空；思维链与 conclusion 不受影响。",
+      "source": "CONTRACT §四 trigram_interpretation 归属 analyze 段；scripts/analyze.py 卦象解读装配分支"
+    },
+    {
+      "code": "JUDGMENT_BLOCK_SKIPPED",
+      "severity": "notice",
+      "meaning": "判定块导入或运行失败：conclusion.judgment 不产出；现行 verdict 不受影响。",
+      "source": "CONTRACT §四 conclusion.judgment（第三百二十批）；scripts/analyze.py _judgment_block 分支"
+    },
+    {
+      "code": "ENGINE_REVISION_UNKNOWN",
+      "severity": "notice",
+      "meaning": "引擎版本（git HEAD 短哈希）取不到；lineage.engine_revision 记为 unknown:<原因>。",
+      "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py engine_revision()"
+    },
+    {
+      "code": "SOURCES_REVISION_UNKNOWN",
+      "severity": "notice",
+      "meaning": "data/sources 清单哈希取不到；lineage.sources_revision 记为 unknown:<原因>。",
+      "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py sources_revision()"
+    }
+  ]
+}

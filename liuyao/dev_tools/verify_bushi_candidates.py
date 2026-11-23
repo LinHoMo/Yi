@@ -136,10 +136,14 @@ def verify(pool: dict, lines: list[str], membership: dict[str, set[str]],
             bad.append(f"{eid}：excluded 引文非底本 L{sl} 逐字子串或缺失")
         if not e.get("reason"):
             bad.append(f"{eid}：excluded 缺承袭同案理由")
-    # 候选 ID 只准进授权 holdout；excluded ID 不准进任何分片
+    # 候选 ID 只准进授权 holdout；excluded ID 不准进任何分片。
+    # 915 批口径：`*_shadow` 是 OC008 去重审计的非评分影子键，不按评分分片查泄漏。
+    audit_shadow = {k for keys in membership.values() for k in keys if k.endswith("_shadow")}
     cand_leaked = []
     for cid in ids:
-        hit = (membership.get(cid, set()) - {enrolled_split}) if enrolled_split else membership.get(cid, set())
+        hit = membership.get(cid, set()) - audit_shadow
+        if enrolled_split:
+            hit = hit - {enrolled_split}
         if hit:
             cand_leaked.append(cid)
     if cand_leaked:

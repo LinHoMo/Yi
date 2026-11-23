@@ -6,6 +6,12 @@
 供 narrate/render 消费——本段是唯一产出 `conclusion` 的地方（CONTRACT §四）。
 
 不引入任何新断法：结论全部来自既有引擎推演。
+
+797 批起顶层含 `profile` 口径元数据块（id/source/implemented/decisions）；`--profile`
+未登记或登记未实现一律 rc=2 拒绝，不回落默认、不混用。
+第八百零八批起顶层另含 `warnings`（结构化告警数组，无告警给 `[]`）、`rule_set_version`
+（规则集内容哈希版本）、`lineage`（engine_revision／rule_set_version／sources_revision 三元组）；
+既有键名/类型/语义不变。
 """
 from __future__ import annotations
 
@@ -25,6 +31,85 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from thinking_chain import run_thinking_chain  # noqa: E402
 from bing_yao_shensha import evaluate_bing_yao, attach_shensha  # noqa: E402
+from lineage import build_lineage, make_warning  # noqa: E402
+
+_DISC = Path(__file__).resolve().parent.parent
+_SCHOOLS_PATH = _DISC / "data" / "rules" / "schools.json"
+
+
+class ProfileSelectionError(Exception):
+    """口径 profile 选择失败：未登记 id／登记未实现被显式选用／注册面不一致。
+
+    CLI 一律 rc=2：不回落默认口径、不与默认口径混用、不产出 analyze JSON。
+    """
+
+
+def _load_schools_registry() -> dict:
+    try:
+        return json.loads(_SCHOOLS_PATH.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ProfileSelectionError(
+            f"口径注册表读取失败：data/rules/schools.json：{exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ProfileSelectionError(
+            f"口径注册表解析失败：data/rules/schools.json：{exc}") from exc
+
+
+def resolve_profile(explicit_id: str | None = None) -> dict:
+    """解析口径 profile，返回 analyze 顶层 `profile` 块（与八字科同口径）。
+
+    - 未传 `explicit_id`：取注册面 `default_profile`（唯一且 implemented），`source` 记 **default**；
+    - 显式传入：id 必须在注册面内；`status=registered`（未实现）一律拒绝，rc=2，
+      不静默回落默认、不混用；
+    - 注册面缺失／默认不唯一／`default_profile` 与 `is_default` 不符：fail-loud，rc=2。
+    """
+    schools = _load_schools_registry()
+    profiles = schools.get("profiles")
+    if not isinstance(profiles, list) or not profiles:
+        raise ProfileSelectionError("口径注册表缺失 profiles 条目：data/rules/schools.json")
+    by_id: dict[str, dict] = {}
+    for prof in profiles:
+        pid = prof.get("id")
+        if isinstance(pid, str):
+            by_id[pid] = prof
+    default_field = schools.get("default_profile")
+    defaults = [p for p in profiles if p.get("is_default")]
+    if len(defaults) != 1:
+        raise ProfileSelectionError(
+            f"默认口径不唯一：is_default=true 共 {len(defaults)} 条（注册面须恰一条）")
+    default_pid = defaults[0].get("id")
+    if (not isinstance(default_field, str) or default_field not in by_id
+            or default_field != default_pid):
+        raise ProfileSelectionError(
+            "注册面不一致：default_profile 字段与 is_default 条目不符（须唯一且互相指向）")
+
+    if explicit_id is None:
+        selected = defaults[0]
+        source = "default"
+    else:
+        if explicit_id not in by_id:
+            raise ProfileSelectionError(
+                f"未登记口径：{explicit_id!r}；可选 id：" + "、".join(sorted(by_id)))
+        selected = by_id[explicit_id]
+        source = "explicit"
+
+    implemented = selected.get("status") == "implemented"
+    if source == "explicit" and not implemented:
+        ev_lines = []
+        for ev in selected.get("evidence") or []:
+            book = ev.get("book") or ""
+            ref = ev.get("ref") or ""
+            anchor = ev.get("anchor") or ""
+            ev_lines.append(f"{book} {ref}（锚点：{anchor}）")
+        raise ProfileSelectionError(
+            f"该口径尚未实现，不能选用：{explicit_id}（status=registered，未实现）。"
+            + ("书证：" + "；".join(ev_lines) if ev_lines else "")
+            + "。不得回落默认口径，亦不得与默认口径混用。")
+
+    decisions = [d.get("divergence") for d in (selected.get("decisions") or [])
+                 if isinstance(d, dict) and d.get("divergence")]
+    return {"id": selected["id"], "source": source,
+            "implemented": implemented, "decisions": decisions}
 
 
 def _conclusion_from(chain: dict, result: dict) -> dict:
@@ -118,11 +203,12 @@ def _chart_summary(result: dict, chain: dict) -> dict:
     }
 
 
-def _judgment_block(chain: dict, result: dict) -> dict:
+def _judgment_block_with_warn(chain: dict, result: dict) -> tuple[dict, str | None]:
     """判定块：九格判定的结构化产出（第三百二十批）。
 
     失败不静默：判定器导入不了或内部出错，就**不产出该键**并在日志里说明，
-    绝不塞一个看起来像结论的空块。
+    绝不塞一个看起来像结论的空块。第八百零八批起失败同时返回告警码，由 analyze
+    装配进顶层 `warnings`。返回 ``(块, 告警码或 None)``。
     """
     try:
         from judge import judge_with_overlay
@@ -131,7 +217,7 @@ def _judgment_block(chain: dict, result: dict) -> dict:
         logging.getLogger(__name__).warning(
             "judge 导入失败：判定块跳过（verdict 不受影响）。排查 sys.path 是否含 scripts/。",
             exc_info=True)
-        return {}
+        return {}, "JUDGMENT_BLOCK_SKIPPED"
     try:
         j = judge_with_overlay({
             "thinking_chain": chain,
@@ -141,7 +227,7 @@ def _judgment_block(chain: dict, result: dict) -> dict:
     except Exception as exc:  # pragma: no cover - 运行失败路径
         import logging
         logging.getLogger(__name__).warning("判定块生成失败：跳过（verdict 不受影响）。", exc_info=True)
-        return {}
+        return {}, "JUDGMENT_BLOCK_SKIPPED"
     ov = j.get("overlay") or {}
     return {
         "direction": j.get("direction"),
@@ -155,10 +241,17 @@ def _judgment_block(chain: dict, result: dict) -> dict:
         "domain": j.get("domain") or "",
         "overlay": ov.get("id") or "",
         "verdict_now": (chain.get("step5_synthesis") or {}).get("verdict") or "",
-    }
+    }, None
 
 
-def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
+def _judgment_block(chain: dict, result: dict) -> dict:
+    """旧签名兼容：只返回判定块（不带告警码）；金标准等既有调用方按此取块。"""
+    block, _warn = _judgment_block_with_warn(chain, result)
+    return block
+
+
+def analyze(chart_json: dict, judgment_enabled: bool = True,
+            profile_id: str | None = None) -> dict:
     """chart JSON → analyze JSON（含 thinking_chain + conclusion）。
 
     `judgment_enabled`（第三百二十批）：是否在 `conclusion` 里附上**判定块**
@@ -166,7 +259,17 @@ def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
     默认开＝产物里有；关＝**该键整个不出现**（不是空块），契约面随之少一维。
     接线期 `verdict` 仍由现行引擎产出——两者并列，是为了能逐例对拍，
     不是因为判定器已经取代判词（`judgment_table.json.implementation.verdict` 在册）。
+
+    `profile_id`（第七百九十七批）：显式口径 id；缺省取注册面默认口径。
+    未登记／登记未实现／注册面不一致由 `resolve_profile` 抛 `ProfileSelectionError`（CLI rc=2）。
     """
+    profile_block = resolve_profile(profile_id)
+    # 第八百零八批：版本血缘 + 结构化告警；只增键，不改既有键面。
+    lineage_block, warnings = build_lineage()
+    if not profile_block["implemented"] and profile_block["source"] == "default":
+        warnings.append(make_warning(
+            "PROFILE_REGISTERED_NOT_IMPLEMENTED",
+            evidence="profile.id=%s" % profile_block["id"]))
     result = dict(chart_json)
     chain_full = run_thinking_chain(result)
     chain = chain_full.get("thinking_chain", chain_full)
@@ -186,6 +289,8 @@ def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
             result, category=_cat)
     except Exception:
         result["trigram_interpretation"] = None
+        warnings.append(make_warning(
+            "TRIGRAM_INTERPRETATION_SKIPPED", evidence="trigram_interpretation"))
     # 362 批：象层——把卦爻辞/互体/六神象义/类象/方位收成一处带出处的块。
     # 纪律（CONTRACT §五-bis）：象层不进评分、不参与 verdict；失败即整块不产。
     try:
@@ -197,6 +302,7 @@ def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
         import logging
         logging.getLogger(__name__).warning(
             "象层装配失败：跳过（推演与 verdict 不受影响）：%s", exc, exc_info=True)
+        warnings.append(make_warning("XIANG_LAYER_SKIPPED", evidence="xiang"))
 
     step2 = chain.get("step2_use_god_identification") or {}
     step3 = chain.get("step3_strength_analysis") or {}
@@ -216,7 +322,9 @@ def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
 
     conclusion = _conclusion_from(chain, result)
     if judgment_enabled:
-        jb = _judgment_block(chain, result)
+        jb, jb_warn = _judgment_block_with_warn(chain, result)
+        if jb_warn:
+            warnings.append(make_warning(jb_warn, evidence="conclusion.judgment"))
         if jb:
             conclusion["judgment"] = jb
     return {
@@ -224,30 +332,73 @@ def analyze(chart_json: dict, judgment_enabled: bool = True) -> dict:
         "thinking_chain": chain,
         "chart_summary": _chart_summary(result, chain),
         "conclusion": conclusion,
+        "profile": profile_block,
+        "warnings": warnings,
+        "rule_set_version": lineage_block["rule_set_version"],
+        "lineage": lineage_block,
     }
+
+
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="六爻纳甲推演（analyze 段）")
     ap.add_argument("chart_json", nargs="?", help="chart 段输出的 JSON 文件（缺省跑演示）")
-    ap.add_argument("-o", "--out", type=Path, help="写出 analyze JSON（缺省打印 stdout）")
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction,
+                    help="写出 analyze JSON（缺省打印 stdout）")
     ap.add_argument("--no-judgment", action="store_true",
                     help="不产出结论里的判定块（conclusion.judgment 整个不出现）")
+    ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
+                    help="流派口径 id（注册面 data/rules/schools.json）；缺省取默认口径；"
+                         "未登记或登记未实现的口径拒绝选用（rc=2，不回落默认）")
     args = ap.parse_args()
 
     if args.chart_json:
-        chart_data = json.loads(Path(args.chart_json).read_text(encoding="utf-8"))
+        try:
+            chart_data = json.loads(Path(args.chart_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.chart_json}；请先跑 chart 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.chart_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 chart 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.chart_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from chart import chart as _chart
         chart_data = _chart("coin", "占当前所问之事", seed=42)
 
-    out = analyze(chart_data, judgment_enabled=not args.no_judgment)
+    try:
+        out = analyze(chart_data, judgment_enabled=not args.no_judgment,
+                      profile_id=args.profile)
+    except ProfileSelectionError as exc:
+        print(f"× 口径选择失败：{exc}", file=sys.stderr)
+        return 2
     text = json.dumps(out, ensure_ascii=False, indent=2, default=str)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

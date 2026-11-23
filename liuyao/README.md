@@ -15,9 +15,11 @@
 
 用例与回归：思维链 **11/12**（`[3]` 基线 ≥11）；古籍回归 **19/19**（`[4]` 基线 ≥14）。
 reg_07 已于第一百六十二批按书二分对齐（伏神子水不空，凶条不适用，书载「行人可望其归」），改 expected 为吉、**零引擎改动、金标准指纹不变**——旧「唯一不可接受项」已消除。
-金标准指纹 **288 例 `bd64dffe1092bfff`**（机械）／`d17de4054c2bf2b3`（措辞）与基线一致
-（行为漂移看门狗；现行值来自 893 批 capture，362／468／469／502／503／504–506／893 的历次变化均具名登记
-`data/golden/digest.json` 的 drift_log；第一百六十批曾为 `8d315f9a2a78e858`，旧值已作废）。
+金标准指纹 **288 例 `bd64dffe1092bfff`**（机械）／`733e2f64b48995ff`（措辞）与基线一致
+（行为漂移看门狗；机械值来自 893 批 capture，362／468／469／502／503／504–506／893 的历次变化均具名登记
+`data/golden/digest.json` 的 drift_log；第一百六十批曾为 `8d315f9a2a78e858`，旧值已作废。
+**942 批象层卦名表纠正**：措辞 digest `d17de4054c2bf2b3 → 733e2f64b48995ff`，机械指纹 `bd64dffe1092bfff`
+不变；本次为错误卦名事实性归位，措辞层新旧不可比）。
 
 外部集（**已参与调参**——181–309 批用它做 ±0.1 取舍，故不再带"泛化"意味；315 批起每集
 切出 test 半（25／11 例）封存，门 `check_test_sentinel.py` 只给红绿、不给分数，开卷须预注册）：
@@ -132,4 +134,12 @@ L2084→ZD214、L2431→ZD222）／非单点 3／不升 3／待回原文 3／新
 | `references/source_ledger.md` | 在库书源实测状态（可得性 / 哈希 / 行数） |
 | `references/liuyao_yingqi_rules.md` | **应期取舍判据表**（576 批）：《增删卜易》应期总注章 18 条逐字＋与引擎规则族对照（缺 3 条）＋远近错位机制的否证 |
 | `references/liuyao_use_god_two_present.md` | **用神两现取舍对账**（577 批）：《卜筮正宗》第十七问／《增删卜易》两现章逐字＋六例逐案表＋「世先于应」为何不接线 |
+| `references/api_spec.md` | chart / analyze / narrate / render 四段契约 API（含 analyze `--profile` 口径选择面与 rc=2 拒绝语义） |
+| `references/responsibility_boundary.md` | LLM 职责边界：铁律一禁令明细＋正面清单（七件事＋一律不做＋划线理由） |
+| `references/cli_usage.md` | 起卦四式命令、思维链与一键闭环、四段契约入口、历法口径、用神所本 |
+| `references/report_template.md` | 正文写作骨架、禁止事项、核心数据 JSON 路径表、输出模板、强制叙事要素 |
+| `references/interpretation_patterns.md` | [格局详释] 要素逐条渲染规则、示例与禁止项 |
+| `references/delivery_checklist.md` | 六项交付验收清单＋第五步质量自检逐项表 |
+| `references/case_isolation.md` | 案例库隔离协议：三种允许场景、交付前禁止项与解读内容来源 |
+| `references/practice_lessons.md` | 实践箴言六条＋注意事项六条（一卦一事／象与判／出路叙事／能讲不能讲／另起一卦／用语控制） |
 | `docs/CASE-LIBRARY-AUDIT.md` | 案例库应期抽取审计 |

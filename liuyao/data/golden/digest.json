@@ -4,7 +4,7 @@
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
   "digest": "bd64dffe1092bfff",
-  "narrate_digest": "d17de4054c2bf2b3",
+  "narrate_digest": "733e2f64b48995ff",
   "drift_log": [
     {
       "from": "819c94f31fae068d",
@@ -217,6 +217,12 @@
       "to": "d17de4054c2bf2b3",
       "date": "2026-11-14",
       "reason": "587批：应期两处接线（静旺逢值提首位、被合冲用神第二支）直接改变应期序与应期措辞，属预期漂移；判向维度全库逐例 A/B 无变化"
+    },
+    {
+      "from": "d17de4054c2bf2b3",
+      "to": "733e2f64b48995ff",
+      "date": "2026-11-22",
+      "reason": "F6 象层卦名归位：trigram_symbolism.json#hexagram_names 键序按内核(上卦/下卦)契约重排并纠风雷益前缀，复合卦/互卦名与本卦 trigram 组合对齐（中孚/小过/蒙等）；机械层零漂移，仅象段卦名措辞变化，F9 体用标签不进文案"
     }
   ]
 }

@@ -1,0 +1,124 @@
+{
+  "archive": "docs/archive/2026-11/sealed-evidence-2026-11-23/",
+  "built_at": "2026-11-23",
+  "head_at_build": "f4bf53ced16d886850507a5daa059f53335915c9",
+  "purpose": "封存证据可逆备份：官方生成器/构建器 --write 会把 open_result 开封记录整体清掉，本备份保留 --write 之前的在盘旧件，供复原演练与授权后基线化对拍。",
+  "line_count_mode": "text.splitlines() 物理行；bytes 为原始字节；sha256 为原始字节 SHA256。",
+  "sealed_files": [
+    {
+      "tag": "R8/R9",
+      "original_path": "bazi/data/cases/shenfeng_candidates.json",
+      "backup_path": "sealed/bazi/data/cases/shenfeng_candidates.json",
+      "source_identity": {
+        "bytes": 174684,
+        "sha256": "5052524692555f493d8c4e78a35739e16a5d51661afd811285a701e86d48813d",
+        "physical_lines": 4547,
+        "nonempty_lines": 4547,
+        "eol": "CRLF"
+      },
+      "backup_identity": {
+        "bytes": 174684,
+        "sha256": "5052524692555f493d8c4e78a35739e16a5d51661afd811285a701e86d48813d",
+        "physical_lines": 4547,
+        "nonempty_lines": 4547,
+        "eol": "CRLF"
+      },
+      "copy_byte_identical": true,
+      "open_result": {
+        "present": true,
+        "opened_at": "2026-11-12T18:50:53+08:00",
+        "commit_at_open": "c5a0789",
+        "open_count": 1,
+        "metric_frozen": "引擎 strength.strength（偏弱／偏旺／中和）↔ 书载强度档一致（书载档＝池内机械映射）",
+        "aggregate": null,
+        "result_sha": "9e138af337f9b5b5",
+        "open_rows": 157
+      },
+      "locator_scripts": {
+        "generator_or_builder": "bazi/dev_tools/mine_shenfeng_candidates.py",
+        "verifier_or_opener": "bazi/dev_tools/verify_shenfeng_candidates.py"
+      }
+    },
+    {
+      "tag": "R11/R12",
+      "original_path": "liuyao/data/cases/bushi_yingqi_candidates.json",
+      "backup_path": "sealed/liuyao/data/cases/bushi_yingqi_candidates.json",
+      "source_identity": {
+        "bytes": 29071,
+        "sha256": "cbeca1e5d09042c37e0503541082e85beb95df8deb2741956be38ad520938791",
+        "physical_lines": 782,
+        "nonempty_lines": 782,
+        "eol": "CRLF"
+      },
+      "backup_identity": {
+        "bytes": 29071,
+        "sha256": "cbeca1e5d09042c37e0503541082e85beb95df8deb2741956be38ad520938791",
+        "physical_lines": 782,
+        "nonempty_lines": 782,
+        "eol": "CRLF"
+      },
+      "copy_byte_identical": true,
+      "open_result": {
+        "present": true,
+        "opened_at": "2026-11-12T20:24:51+08:00",
+        "commit_at_open": "359df22",
+        "open_count": 1,
+        "metric_frozen": "顶-1 应期支一致（546 批冻结口径沿用；开卷后不得改指标）",
+        "aggregate": null,
+        "result_sha": "196bd18e835640fd",
+        "open_rows": 16
+      },
+      "locator_scripts": {
+        "generator_or_builder": "liuyao/dev_tools/build_bushi_yingqi_candidates.py",
+        "verifier_or_opener": "liuyao/dev_tools/open_bushi_yingqi_candidates.py"
+      }
+    }
+  ],
+  "reference_scripts": [
+    {
+      "tag": "R8",
+      "path": "bazi/dev_tools/mine_shenfeng_candidates.py",
+      "note": "生成器（--write 覆盖池件；open_result 置 null）",
+      "bytes": 10242,
+      "sha256": "429b60e45a37df7feb0a408a312a5bd07cc52cd6d775111cf1d28d895de3e0a6",
+      "physical_lines": 213,
+      "copied_to_backup": false
+    },
+    {
+      "tag": "R9",
+      "path": "bazi/dev_tools/verify_shenfeng_candidates.py",
+      "note": "神峰池复验器（只读；EXPECTED_N=157）",
+      "bytes": 9742,
+      "sha256": "6c1da2cc3e4d6d97226c2e7f4e5cba875ec9c9ee38c88f739c1e2788169b00c6",
+      "physical_lines": 207,
+      "copied_to_backup": false
+    },
+    {
+      "tag": "R10",
+      "path": "liuyao/dev_tools/build_bushi_yingqi_candidates.py",
+      "note": "应期池构建器（--write 覆盖池件；open_result 置 null）",
+      "bytes": 10462,
+      "sha256": "0603f61f2c7595a946fb113a3f6f45d7d30204a05c06c3ba9feb0d68f3a94b03",
+      "physical_lines": 192,
+      "copied_to_backup": false
+    },
+    {
+      "tag": "R11",
+      "path": "liuyao/dev_tools/verify_bushi_yingqi_candidates.py",
+      "note": "应期池复验器（只读；EXPECTED_N=16）",
+      "bytes": 6098,
+      "sha256": "0f8822d95d8979675cc7a50f85cc46e6b4afe68bebf83a97233c120ebedb5992",
+      "physical_lines": 143,
+      "copied_to_backup": false
+    },
+    {
+      "tag": "R12",
+      "path": "liuyao/dev_tools/open_bushi_yingqi_candidates.py",
+      "note": "应期池开卷器（--verify 只读；--open 已开卷即拒写）",
+      "bytes": 10530,
+      "sha256": "83770b8cdd283467dda3e4095a87d9e413260246911ccaaa145bd7ca29fc9d68",
+      "physical_lines": 247,
+      "copied_to_backup": false
+    }
+  ]
+}

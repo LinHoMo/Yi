@@ -23,6 +23,7 @@ _NARRATIVE_TEMPLATES = json.loads(
     (_DATA / "narrative_templates.json").read_text(encoding="utf-8"))
 _BOUNDARY_LINES = _NARRATIVE_TEMPLATES["narrate_shell"]["boundary_lines"]
 _SECTION_LABELS = _NARRATIVE_TEMPLATES["section_labels"]  # 540 批：纯静态段落标签外置
+_STATUS_TPL = _NARRATIVE_TEMPLATES["input_status"]  # 阶段 B：输入限制/警告文案外置
 _VERDICTS = json.loads((_DATA / "verdicts.json").read_text(encoding="utf-8"))
 _TIAO_HOU_QUOTES = json.loads((_DATA / "tiaohou_quotes.json").read_text(encoding="utf-8"))
 _DTS = json.loads((_DATA / "ditian_sui.json").read_text(encoding="utf-8"))
@@ -218,7 +219,46 @@ def _gong_text(gong) -> str:
     return gz or "—"
 
 
+def _status(a: dict) -> dict:
+    return a.get("input_status") or {}
+
+
+def _limits(a: dict) -> list[str]:
+    return list(_status(a).get("limits") or [])
+
+
+def _limit_lines(limits: list[str]) -> list[str]:
+    """按 limits 码装配缩限段行；措辞全部取自模板，代码不造断语。"""
+    out = ["**输入限制**："]
+    for code in limits:
+        out.append(f"- {_STATUS_TPL['limits_text'].get(code, code)}")
+    return out
+
+
+def _narrate_unknown(a: dict) -> str:
+    """时辰未知缩限正文：只排年月日，不判强弱/喜用/命身宫（规格 §2.5）。"""
+    s = a.get("chart_summary") or {}
+    pillars = s.get("四柱") or {}
+    gz = " ".join(str(pillars.get(k) or "—") for k in ("year", "month", "day"))
+    limits = [c for c in ("hour_unknown", "limited_reading") if c in _limits(a)]
+    lines = [
+        "# 命局因子说明",
+        "",
+        f"四柱（缺时柱）：{gz}。日主：{s.get('日主') or '—'}。",
+        "",
+        *_limit_lines(limits),
+        "",
+        _STATUS_TPL["unavailable"]["closing"],
+        "",
+    ]
+    lines += list(_BOUNDARY_LINES)
+    return "\n".join(lines) + "\n"
+
+
 def narrate(a: dict) -> str:
+    if "hour_unknown" in _limits(a):
+        return _narrate_unknown(a)
+
     s = a.get("chart_summary") or {}
     con = a.get("conclusion") or {}
     pillars = s.get("四柱") or {}
@@ -232,6 +272,9 @@ def narrate(a: dict) -> str:
         f"命宫：{_gong_text(s.get('命宫'))}；身宫：{_gong_text(s.get('身宫'))}。",
         "",
     ]
+    limits = _limits(a)
+    if limits:
+        lines += _limit_lines(limits) + [""]
     ds = _day_stem_block(a)
     if ds:
         lines += ds + [""]
@@ -522,27 +565,58 @@ def narrate(a: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·正文（narrate 段）")
     ap.add_argument("analyze_json", nargs="?")
-    ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
     args = ap.parse_args()
 
     if args.analyze_json:
-        a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        try:
+            a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.analyze_json}；请先跑 analyze 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.analyze_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 analyze 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.analyze_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from analyze import analyze as _analyze
         from chart import chart as _chart
 
+        # 样例常量，非当前时刻（CLI 自测兜底，不回落到 now()）。
         a = _analyze(_chart(datetime_str="1990-05-20 10:30", gender="男"))
 
     text = narrate(a)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

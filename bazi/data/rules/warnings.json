@@ -1,0 +1,32 @@
+{
+  "schema": "yi-warnings/1",
+  "discipline": "bazi",
+  "note": "analyze 顶层 warnings 码表（第八百零八批）。severity 三档 info/notice/caution 是表述强度，不是吉凶断语；条目含义不得出现吉/凶/必/定一类判词。只登记引擎真实能判定的情形，不为凑数造码；未登记的码不得在 analyze 输出中出现。",
+  "severity_levels": ["info", "notice", "caution"],
+  "codes": [
+    {
+      "code": "PROFILE_REGISTERED_NOT_IMPLEMENTED",
+      "severity": "caution",
+      "meaning": "默认选用的口径注册状态为 registered（未实现）；本次按现行引擎实现运行，结论不代表该登记口径。显式选用 registered 口径仍按既有口径 rc=2 拒绝，不在本码覆盖面。",
+      "source": "CONTRACT §四-quater（profile 口径选择面）；data/rules/schools.json 的 status 字段"
+    },
+    {
+      "code": "XIANG_LAYER_SKIPPED",
+      "severity": "notice",
+      "meaning": "象层装配异常被跳过：xiang 块未产出；强弱、格局与结论推演不受影响。",
+      "source": "CONTRACT §五-bis（象层分界）；scripts/analyze.py 象层装配分支"
+    },
+    {
+      "code": "ENGINE_REVISION_UNKNOWN",
+      "severity": "notice",
+      "meaning": "引擎版本（git HEAD 短哈希）取不到；lineage.engine_revision 记为 unknown:<原因>。",
+      "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py engine_revision()"
+    },
+    {
+      "code": "SOURCES_REVISION_UNKNOWN",
+      "severity": "notice",
+      "meaning": "data/sources 清单哈希取不到；lineage.sources_revision 记为 unknown:<原因>。",
+      "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py sources_revision()"
+    }
+  ]
+}

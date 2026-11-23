@@ -15,6 +15,8 @@
      已为 0，只剩测试把它当文件名扫——留或删属拍板事项）；
   3. 例外集合**必须恰等于**登记值（多出一个即红：又有模块悄悄变成无客户端壳）；
   4. 每个模块的**生产侧覆盖**（import 或路径串）不得为空——否则它只活在测试里，须先登记再降级；
+     登记过的 `SIBLING_HELPERS` 除外：这类辅助库的生产消费方是同层 `scripts/` 兄弟模块，
+     本门扫描跳过 `scripts/` 自身，门外不可见（不是测试专用壳）；
   5. 计数非零（模块 ≥ 5、生产 import 边 ≥ 20 条）。
 
 负例自证（--selftest，只改内存）：① 清空壳登记 → 点名零 import；② 塞不存在的模块名 → 点名不在盘；
@@ -32,7 +34,13 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 DISC = ROOT / "bazi"
 SCRIPTS = DISC / "scripts"
-NO_IMPORT_SHELLS = {"pattern"}
+# 零 import 壳：拆包 re-export 壳（pattern，客户端已为 0）＋ 808 新增壳模块 lineage。
+# lineage：仅做版本号计算（engine_revision／rule_set_version／sources_revision 与告警装配），
+# 无业务导出；其同层消费边在 scripts/ 内，本门扫描跳过 scripts/ 自身，门外看不到，故按壳登记。
+NO_IMPORT_SHELLS = {"pattern", "lineage"}
+# 789 批：scripts 内兄弟模块共用的辅助库。生产消费方是同层 scripts 模块（chart／analyze import 它），
+# 本门扫描跳过 scripts/ 自身，门外看不到这条生产边；它有测试入边，不是零 import 壳。
+SIBLING_HELPERS = {"input_normalize"}
 PACKAGE_MARKERS = {"__init__"}
 
 
@@ -98,7 +106,8 @@ def check(data: dict, on_disk: set[str]) -> tuple[list[str], dict]:
             continue
         if not (d["prod_imp"] or d["test_imp"]) and m not in NO_IMPORT_SHELLS:
             fails.append(f"scripts/{m}.py 没有任何 import 入边（被别的文件当文件名扫到 ≠ 被调用）")
-        if not (d["prod_imp"] or d["prod_ref"]) and m not in NO_IMPORT_SHELLS:
+        if not (d["prod_imp"] or d["prod_ref"]) and m not in NO_IMPORT_SHELLS \
+                and m not in SIBLING_HELPERS:
             fails.append(f"scripts/{m}.py 的生产侧覆盖为空——它只活在测试里（要降级请先登记）")
     shells = {m for m, d in data.items() if not (d["prod_imp"] or d["test_imp"])} - PACKAGE_MARKERS
     if shells != NO_IMPORT_SHELLS:
@@ -152,14 +161,16 @@ def main() -> int:
     if fails:
         return 1
     for m, d in sorted(data.items()):
-        if m in PACKAGE_MARKERS or m in NO_IMPORT_SHELLS:
+        if m in PACKAGE_MARKERS or m in NO_IMPORT_SHELLS or m in SIBLING_HELPERS:
             continue
         prod = len(d["prod_imp"] | d["prod_ref"])
         test = len(d["test_imp"] | d["test_ref"])
         print(f"  {m:<9} 生产入边 {prod:<2}｜测试入边 {test:<2}")
-    shell = sorted(NO_IMPORT_SHELLS)[0]
+    shell = sorted(NO_IMPORT_SHELLS)
+    helper = sorted(SIBLING_HELPERS)
     print(f"√ scripts 入边台账：{info['modules']} 个模块、生产 import 边 {info['prod_imp_edges']} 条；"
-          f"登记零 import 壳 {shell}.py（拆包 re-export，客户端为 0）")
+          f"登记零 import 壳 {', '.join(s + '.py' for s in shell)}；"
+          f"兄弟辅助库 {', '.join(h + '.py' for h in helper)}（生产消费方为同层 scripts 模块）")
     return 0
 
 

@@ -43,6 +43,7 @@ KNOWN_EDGES: dict[tuple[str, str], str] = {
     ("eval_unique_keys", "build_tiaohou_cases"): "调候案例：唯一键审计 → 建",
     ("diff_tiaohou_vs_head", "sync_tiaohou_engine"): "调候同步：逐格对拍 → 同步器",
     ("book_coverage", "check_case_quotes"): "书证账台 ← 引文门 helper（反向借用，已披露）",
+    ("check_expected_transcription", "expected_tx_core"): "誊抄静态门：变体 → 共用骨架（devkit 单一真源分发产物）",
 }
 
 

@@ -1,0 +1,108 @@
+{
+  "schema": "yi-school-profiles/1",
+  "discipline": "bazi",
+  "default_profile": "bazi.profile.engine_default",
+  "profiles": [
+    {
+      "id": "bazi.profile.engine_default",
+      "name": "本仓现行实现（多书合成，按 rule_registry 逐项取书）",
+      "is_default": true,
+      "status": "implemented",
+      "scope": ["调候", "格局成败", "从格/化格", "神煞", "大运", "行运引动", "强弱扶抑"],
+      "description": "调候取《穷通宝鉴》（月支×日干查表）；格局成败取《子平真诠》（论用神成败救应/相神紧要）；从格取《滴天髓》（任铁樵注，从化/从象/假从）；大运起法取《神峰通考》（机制同《渊海子平》通行口径）；神煞取《五行精纪》《三命通会》《命理探源》（《神峰通考》驳说并存登记，只安星不批吉凶）；行运引动取《神峰通考》《渊海子平》《千里命稿》《三命通会》。各维取书以 data/rules/rule_registry.json 的 source.book 为准，不笼统写「综合古籍」。",
+      "decisions": [
+        {"divergence": "bazi.changsheng.huotu_vs_shuitu", "choice": "huo_tu_tong_gong"},
+        {"divergence": "bazi.yangren.yin_stem_schools", "choice": "yin_stem_not_taken"},
+        {"divergence": "bazi.tianyi.yuezhi_qian_vs_yiyin", "choice": "yuezhi_qian_y"},
+        {"divergence": "bazi.guchen_guasu.shenfeng_yimen", "choice": "gu_chen_hai"},
+        {"divergence": "bazi.sanxing.mingnao_duidiao", "choice": "tonghui_minghao"},
+        {"divergence": "bazi.sanhui.term_four_senses", "choice": "fanghe_yiyi"},
+        {"divergence": "bazi.tianke_dichong.jixiang_opposite", "choice": "neutral_label_only"},
+        {"divergence": "bazi.tianchong_diji.term_four_senses", "choice": "not_consumed"},
+        {"divergence": "bazi.huage.zhenhua_two_editions", "choice": "ditiansui_buyu"},
+        {"divergence": "bazi.nayin.alias_policy", "choice": "alias_not_in_narrate"},
+        {"divergence": "bazi.yongshen.arbitration_tiaohou_fuyi", "choice": "arbitrate_tiaohou_fuyi_only"},
+        {"divergence": "bazi.pattern.yueren_condition_taboo", "choice": "guansha_required_active"},
+        {"divergence": "bazi.pattern.sharen_yin_huasha", "choice": "yin_hua_sha_conditional"},
+        {"divergence": "bazi.pattern.shangguan_ji_tiaojian", "choice": "feishui_guansha_active"},
+        {"divergence": "bazi.pattern.cheng_tiaojian_fuliu", "choice": "tougan_only_cheng"},
+        {"divergence": "bazi.pattern.jiuying_huishe", "choice": "jieshen_jiuying_path"},
+        {"divergence": "bazi.congge.congwang_congqiang_xiji", "choice": "congwang_congqiang_shunshi"},
+        {"divergence": "bazi.tiaohou.kongge_season_fill", "choice": "season_general_fill"},
+        {"divergence": "bazi.pattern.ming_kou_jing", "choice": "engine_pattern_name"},
+        {"divergence": "bazi.pattern.chengbai_three_tier", "choice": "binary_cheng_bai"},
+        {"divergence": "bazi.congge.congsha_threshold", "choice": "congsha_wugen_bijie"},
+        {"divergence": "bazi.source.wujia_corruption", "choice": "keep_source_wuji"},
+        {"divergence": "bazi.pattern.chengbai_level_boundary", "choice": "structure_level_only"},
+        {"divergence": "bazi.pattern.sfc_guijie_gap", "choice": "bijie_hesha_jiuying"},
+        {"divergence": "bazi.pattern.smt001_buge", "choice": "register_evidence_only"},
+        {"divergence": "bazi.shensha.boshi_rejection", "choice": "an_star_only"}
+      ],
+      "evidence": [
+        {"book": "《穷通宝鉴》", "ref": "bazi/data/rules/rule_registry.json#L11", "anchor": "《穷通宝鉴》"},
+        {"book": "《子平真诠》", "ref": "bazi/data/rules/rule_registry.json#L37", "anchor": "《子平真诠》"},
+        {"book": "《滴天髓》", "ref": "bazi/data/rules/rule_registry.json#L59", "anchor": "《滴天髓》"},
+        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L81", "anchor": "《神峰通考》"},
+        {"book": "《五行精纪》", "ref": "bazi/data/rules/rule_registry.json#L107", "anchor": "《五行精纪》"}
+      ]
+    },
+    {
+      "id": "bazi.profile.qianli_minggao",
+      "name": "《千里命稿》口径（登记未实现）",
+      "is_default": false,
+      "status": "registered",
+      "scope": ["神煞", "从格/化格"],
+      "description": "韦氏《千里命稿》一路：阴干亦取帝旺为刃；化格条件取阐微任注「遇且见辰」一侧。当前引擎均未实现，仅登记备选口径。",
+      "decisions": [
+        {"divergence": "bazi.yangren.yin_stem_schools", "choice": "yin_stem_take_duwang"},
+        {"divergence": "bazi.huage.zhenhua_two_editions", "choice": "yanwei_yichen_condition"}
+      ],
+      "evidence": [
+        {"book": "《千里命稿》", "ref": "bazi/references/bazi_shensha_ganxi.md#L43", "anchor": "千里命稿"}
+      ]
+    },
+    {
+      "id": "bazi.profile.yuanhai_ziping",
+      "name": "《渊海子平》口径（登记未实现）",
+      "is_default": false,
+      "status": "registered",
+      "scope": ["神煞"],
+      "description": "《渊海子平》禄前一位说：阴干亦有刃，取禄前一位。当前引擎阴干不取，该分支未实现。",
+      "decisions": [
+        {"divergence": "bazi.yangren.yin_stem_schools", "choice": "luo_qian_yizwei"}
+      ],
+      "evidence": [
+        {"book": "《渊海子平》", "ref": "bazi/references/bazi_shensha_ganxi.md#L42", "anchor": "渊海子平"}
+      ]
+    },
+    {
+      "id": "bazi.profile.sanming_tonghui",
+      "name": "《三命通会》断语口径（登记未实现）",
+      "is_default": false,
+      "status": "registered",
+      "scope": ["岁运吉凶"],
+      "description": "《三命通会》征太岁一路对同结构干支冲克断凶祸；引擎现行只标结构不批吉凶，吉凶断语分支未实现。",
+      "decisions": [
+        {"divergence": "bazi.tianke_dichong.jixiang_opposite", "choice": "jixiang_judged_by_book"}
+      ],
+      "evidence": [
+        {"book": "《三命通会》", "ref": "bazi/references/bazi_tianke_dichong.md#L135", "anchor": "皆主凶祸"}
+      ]
+    },
+    {
+      "id": "bazi.profile.shenfeng_tongkao",
+      "name": "《神峰通考》驳煞一路（登记未实现）",
+      "is_default": false,
+      "status": "registered",
+      "scope": ["神煞"],
+      "description": "张楠《神峰通考》驳贵人诸说与吕才合婚天医/福德，子平不取；引擎现行只安星、驳说并存登记，「驳而不用」的立场分支未实现。",
+      "decisions": [
+        {"divergence": "bazi.shensha.boshi_rejection", "choice": "boshi_reject"},
+        {"divergence": "bazi.tianyi.yuezhi_qian_vs_yiyin", "choice": "reject_hehun_tianyi"}
+      ],
+      "evidence": [
+        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L114", "anchor": "原取名之不据理出"}
+      ]
+    }
+  ]
+}

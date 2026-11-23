@@ -26,6 +26,7 @@ if _ed not in _sys.path:
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -145,10 +146,28 @@ PATTERNS = {
 
 ENC_WITNESS: list[str] = []
 
+# 817 批：步级超时查表（秒）。默认帽 60s（与八字同口径）；本表只覆盖实测需要放宽的步，
+# 帽 = standalone 三次实测 max×1.6~2.0 向上取整，依据见 scratch/batch-entry-817.md。
+# 817 安静机实测：六爻最慢步 cli_encoding max 12.85s、余量 4.67×，暂无步需要放宽。
+STEP_TIMEOUTS: dict[str, int] = {}
 
-def run(cmd: list[str]) -> tuple[int, str]:
-    """本门口径：cwd=学科根、无超时、argv 自带解释器（实现在内核 gate_kit）。"""
-    _rc, _out = _run_step(cmd, cwd=ROOT)
+
+def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
+    """本门口径：cwd=学科根、默认 60s 超时、argv 自带解释器（实现在内核 gate_kit）。
+
+    817 批：补 `timeout=60` 默认帽（此前无超时，子进程挂住会一直等）；步帽由
+    `STEP_TIMEOUTS` 查表覆盖；`TimeoutExpired` 在本包装器兜底——该步判红（rc=1）
+    并点名门名，不把整条门崩成裸 traceback。捕获只在本包装器；`gate_kit.run_step`
+    仍不捕（706 批登记触发线）。
+    """
+    _gate = next((a for a in cmd if str(a).endswith(".py")), None)
+    if _gate in STEP_TIMEOUTS and timeout == 60:
+        timeout = STEP_TIMEOUTS[_gate]
+    try:
+        _rc, _out = _run_step(cmd, cwd=ROOT, timeout=timeout)
+    except subprocess.TimeoutExpired as _exc:
+        _rc, _out = 1, (f"× 步超时（TimeoutExpired）：`{_gate or ' '.join(cmd)}` "
+                        f"超过 {timeout}s 未返回；{type(_exc).__name__}: {_exc}")
     try:
         import importlib.util as _iu
         _path = str(ROOT / "dev_tools" / "check_cli_encoding.py")
@@ -1044,7 +1063,18 @@ def main() -> int:
                # 本门只认一种形态：非空→空即判红；新增与改值只提示，逼人看见。
                ("cases_expected_stability", "[50] 取用基准不得静默变空（use_god／use_god_branch 由非空变空即红；"
                                              "新增与改值只提示；--freeze 冻结基线；693 批新增）",
-                "dev_tools/check_cases_expected_stability.py")):
+                "dev_tools/check_cases_expected_stability.py"),
+               # 805 批 G3：审计变异实验里「expected 誊抄无静态门」的缺口——把某条
+               # expected 改一位，此前无门判红。本门按 A 书证逐字／B 定义表派生／
+               # C 枚举合法三类核验 expected；待分类只披露；判据不读引擎推演结果。
+               ("expected_transcription", "[52] expected 誊抄静态门（A 逐字回验／B 书载真值＋纳甲等定义表复算／"
+                                           "C 枚举合法；未在册字段披露不判红；805 批新增）",
+                "dev_tools/check_expected_transcription.py"),
+               # 808 批：warnings 码表 + 版本血缘元数据面——码表合法、analyze 三键齐备、
+               # 版本可复现、chart 不扩面、两次运行一致；9 类内存负例自证。
+               ("warnings_lineage", "[53] warnings 码表 + 版本血缘门（code 唯一／severity 枚举／"
+                                     "元数据三键齐备／版本哈希可复现／chart 不扩面；808 批新增）",
+                "dev_tools/check_warnings_lineage.py")):
         # [36] 文档索引门于 A0-5（第三百三十一批）上提到根级门（557 批已随瘦身删除）：
         # 它守全仓 DOCS.md，不属六爻一科。编号 36 空出，**不回填**（墓碑口径见 A5-1）。
         if want(key):

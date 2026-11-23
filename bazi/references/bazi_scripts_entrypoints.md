@@ -1,7 +1,7 @@
-# scripts 模块入边台账：谁真的在用这七个模块（672 批）
+# scripts 模块入边台账：谁真的在用这八个模块（672 批；789 批同步）
 
 > 真源：`bazi/scripts/*.py`。机器断言：`bazi/tests/scripts_entrypoints_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内）。
-> 本批只记账，**不删模块、不改 import**。
+> 本批只记账，**不删模块、不改 import**。各模块入边数以 `python bazi/tests/scripts_entrypoints_test.py` 实跑输出为准，下表为本次同步快照。
 
 ## 一、为什么要按「入边」记账
 
@@ -12,19 +12,20 @@
 - **路径串入边**：生产文件里出现 `scripts/<名>.py`（在册入口、CLI 直呼）；
 - `scratch/` 的一次性探针**一律不计**（同 671 口径：否则探针会把「没人用」永远遮住）。
 
-## 二、实算（七模块）
+## 二、实算（八模块）
 
 | 模块 | 生产入边 | 测试入边 | 说明 |
 |---|---|---|---|
-| `chart` | 13 | 33 | 最大入口，dev_tools 与测试都直接 import |
-| `analyze` | 11 | 28 | 第二入口，含 `layer_contract.json` 契约联动 |
-| `narrate` | 5 | 11 | 正文段，`golden.py` 也在其中 |
-| `render` | 1 | 9 | 生产侧只有 `check.py` 的在册入口清单（路径串）；真实 import 只在 `tests/smoke_test.py` |
+| `chart` | 13 | 46 | 最大入口，dev_tools 与测试都直接 import |
+| `analyze` | 11 | 41 | 第二入口，含 `layer_contract.json` 契约联动 |
+| `narrate` | 5 | 13 | 正文段，`golden.py` 也在其中 |
+| `render` | 1 | 13 | 生产侧只有 `check.py` 的在册入口清单（路径串）；真实 import 只在 `tests/smoke_test.py` |
 | `xiang` | 2 | 3 | 只被 `check_xiang.py`／`xiang_coverage.py` 读 |
 | `pattern` | **0** | **0 import**（3 处只是被当文件名扫） | `bazi_factors` 拆包后的 re-export 壳 |
+| `input_normalize` | 同层兄弟消费 | 来自 `tests/input_contract_test.py` | 789 批新增的兄弟辅助库；生产消费方是同层 `scripts/` 的 `chart.py`／`analyze.py`，本门扫描跳过 `scripts/` 自身，门外不可见（登记为 `SIBLING_HELPERS`，不是零 import 壳） |
 | `__init__` | — | — | 包标记，豁免 |
 
-生产 import 边合计 **24 条**。
+生产 import 边合计 **24 条**（实跑值；模块 ≥ 5、生产边 ≥ 20 为门内非零判据）。
 
 ## 三、唯一真发现（只登记，不删）
 
@@ -39,12 +40,17 @@
 是**薄段**——四段契约里 render 的输出由 narrate 正文＋因子表拼成，smoke 是它的正式消费者。为防它哪天连
 路径串也掉了（那就真的只剩测试），判据 4 要求**每个模块的生产侧覆盖非空**。
 
+`input_normalize` 是第三种：**兄弟辅助库**（登记为 `SIBLING_HELPERS`）。它被同层 `scripts/` 的
+`chart.py`／`analyze.py` import，但本门扫描跳过 `scripts/` 自身，这条生产边在门外不可见；它有测试入边，
+不是零 import 壳。新增同类辅助库要同批登记进 `SIBLING_HELPERS` 并写理由。
+
 ## 四、判据五条
 
 1. 每个模块（`__init__` 除外）至少有一条 import 入边（生产或测试）；
 2. 例外只允许登记的 re-export 壳（当前 `{pattern}`）；
 3. 例外集合必须恰等于登记值（多一个即红）；
 4. 每个模块的生产侧覆盖（import 或路径串）不得为空——否则它只活在测试里，须先登记再降级；
+   登记过的 `SIBLING_HELPERS`（同层兄弟辅助库）除外；
 5. 计数非零（模块 ≥ 5、生产 import 边 ≥ 20）。
 
 ## 五、负例自证（`--selftest`，只改内存）

@@ -259,6 +259,25 @@ def narrate(a: dict) -> str:
     return _filter_metric_exposure(text)
 
 
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     # 实测缺陷：本 CLI 在 GBK/cp936 控制台下把中文写成 **GBK 字节**
     # （stdout 首两字节 `0xbe 0xcd`，UTF-8 解码直接失败），门户与任何 UTF-8 消费方拿到的就是乱码。
@@ -270,22 +289,33 @@ def main() -> int:
         pass
     ap = argparse.ArgumentParser(description="六爻纳甲解读（narrate 段）")
     ap.add_argument("analyze_json", nargs="?", help="analyze 输出的 JSON 文件（缺省跑演示）")
-    ap.add_argument("-o", "--out", type=Path, help="写出解读文本")
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction, help="写出解读文本")
     args = ap.parse_args()
 
     if args.analyze_json:
-        a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        try:
+            a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.analyze_json}；请先跑 analyze 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.analyze_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 analyze 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.analyze_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from analyze import analyze as _analyze
         from chart import chart as _chart
         a = _analyze(_chart("coin", "占当前所问之事", seed=42))
 
     text = narrate(a)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

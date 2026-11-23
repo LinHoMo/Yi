@@ -1,0 +1,98 @@
+{
+  "schema": "yi-skill-routing-matrix/1",
+  "_comment": "第八百零九批：双科 Skill 路由互斥夹具。域词表只用于确定性规则匹配（域词命中数比较、平局走 ask），不接 LLM。exclusive 词只允许出现在本科 description；whitelist_neutral 是两科共享的中性词，逐词写明理由。fixtures 每条必须带 reason；expected_skill ∈ bazi|liuyao|ask。",
+  "domain_terms": {
+    "liuyao": [
+      "六爻", "卜卦", "占卜", "起卦", "装卦", "纳甲", "世应", "动爻",
+      "应期", "摇卦", "断卦", "算卦", "周易", "易经", "铜钱",
+      "火珠林", "黄金策", "卜筮正宗", "增删易", "卦", "爻",
+      "I Ching", "Liu Yao"
+    ],
+    "bazi": [
+      "八字", "四柱", "命盘", "日主", "大运", "流年", "十神",
+      "格局", "调候", "藏干", "验盘", "出生信息"
+    ]
+  },
+  "whitelist_neutral": [
+    {
+      "term": "排盘",
+      "reason": "程序性通用词：八字排四柱盘、六爻排卦盘都叫排盘，词面不指向具体一科，故不进任一侧专属表。"
+    },
+    {
+      "term": "六亲",
+      "reason": "干支五行生克关系的共用术语家族：八字用于六亲宫位（父母/配偶/子女），六爻用于用神六亲与持世；词面共享、所指层级不同，不按专属词互斥。"
+    }
+  ],
+  "fixtures": [
+    {
+      "utterance": "帮我排一下八字，1990年3月5日早上8点，女",
+      "expected_skill": "bazi",
+      "reason": "命中八字专属词「八字」，无六爻域词。"
+    },
+    {
+      "utterance": "看看我的四柱命盘，近几年大运走势如何",
+      "expected_skill": "bazi",
+      "reason": "命中「四柱」「命盘」「大运」三个八字专属词。"
+    },
+    {
+      "utterance": "这个八字的十神、格局和调候怎么分析",
+      "expected_skill": "bazi",
+      "reason": "命中「八字」「十神」「格局」「调候」，均为八字专属词。"
+    },
+    {
+      "utterance": "我是1985年腊月出生，想看看一生的事业格局",
+      "expected_skill": "bazi",
+      "reason": "问一生结构与格局，命中「格局」；无具体一事占问词。"
+    },
+    {
+      "utterance": "根据出生年月日时看看命盘强弱和喜用神",
+      "expected_skill": "bazi",
+      "reason": "命中「命盘」，属命局结构类问法。"
+    },
+    {
+      "utterance": "验盘：这张八字盘对不对得上以前的经历",
+      "expected_skill": "bazi",
+      "reason": "命中「验盘」「八字」，是八字回验盘场景。"
+    },
+    {
+      "utterance": "帮我起卦，问这笔生意能不能成",
+      "expected_skill": "liuyao",
+      "reason": "命中「起卦」「卦」，具体一事占问归六爻。"
+    },
+    {
+      "utterance": "铜钱摇卦，测一下这次出差顺利吗",
+      "expected_skill": "liuyao",
+      "reason": "命中「铜钱」「摇卦」「卦」，六爻起卦方式词。"
+    },
+    {
+      "utterance": "纳甲装卦，看世应和动爻怎么说",
+      "expected_skill": "liuyao",
+      "reason": "命中「纳甲」「装卦」「世应」「动爻」「爻」，全是六爻专属词。"
+    },
+    {
+      "utterance": "占卜一下失物能不能找回来",
+      "expected_skill": "liuyao",
+      "reason": "命中「占卜」，失物为六爻具体一事题类。"
+    },
+    {
+      "utterance": "断卦看应期，这件事大概什么时候有消息",
+      "expected_skill": "liuyao",
+      "reason": "命中「断卦」「卦」「应期」，六爻断卦与应期词。"
+    },
+    {
+      "utterance": "六爻算卦，问感情这次复合有没有希望",
+      "expected_skill": "liuyao",
+      "reason": "命中「六爻」「算卦」「卦」「爻」，明确六爻问法。"
+    },
+    {
+      "utterance": "帮我看看这个",
+      "expected_skill": "ask",
+      "reason": "歧义句：无任何域词命中，归属不明，必须追问，不得默认绑定任一科。"
+    },
+    {
+      "utterance": "最近运势不太好，想问问接下来怎么办",
+      "expected_skill": "ask",
+      "reason": "歧义句：「运势」是泛词，未命中两科任一专属词，需先收敛成命局结构或具体一事。"
+    }
+  ]
+}

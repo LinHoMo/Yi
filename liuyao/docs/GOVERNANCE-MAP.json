@@ -1,11 +1,11 @@
 {
- "count": 97,
+ "count": 100,
  "by_tier": {
-  "tool": 4,
+  "tool": 5,
   "ondemand": 28,
   "nightly": 12,
   "build": 15,
-  "blocking": 38
+  "blocking": 40
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -244,6 +244,13 @@
    "doc": "expected 书证/机械派生字段的覆盖生存线（门禁 [38]，第三百四十四批新增；419 批扩到 dz／bushi，425 批补 yiin，"
   },
   {
+   "script": "check_expected_transcription.py",
+   "tier": "blocking",
+   "guards": "expected 誊抄静态门（[52]；805 批新增）：A 书证逐字回验／B 书载真值＋纳甲支/卦宫/三合/六神定义表复算／C 枚举合法；未在册字段披露不判红；变异实验「改一位」类事故的静态闸",
+   "run_by_check_py": true,
+   "doc": "六爻科 · expected 誊抄静态门变体（805 批 G3）。"
+  },
+  {
    "script": "check_fangwei.py",
    "tier": "blocking",
    "guards": "方位层还出书自断",
@@ -370,6 +377,13 @@
    "doc": "结构层断语外置审计（第一百六十六批 §一.1 规矩的核对版，第两百一十批上门）。"
   },
   {
+   "script": "check_warnings_lineage.py",
+   "tier": "blocking",
+   "guards": "warnings 码表 + 版本血缘门（[53]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致",
+   "run_by_check_py": true,
+   "doc": "warnings 码表 + 版本血缘门（808 批，六爻侧）。"
+  },
+  {
    "script": "check_xiang.py",
    "tier": "blocking",
    "guards": "象层门：象目带出处／类别随题类联动／象层禁倒灌评分（[39]；362 批新增）",
@@ -410,6 +424,13 @@
    "guards": "共识→入册候选草稿器（204 批：10 候选含 dup 点名/question 开口，不进册不评分）",
    "run_by_check_py": false,
    "doc": "入册候选草稿器（第两百零四批）——为 201 批 10 条双器共识生成「可签字的草稿盘」。"
+  },
+  {
+   "script": "expected_tx_core.py",
+   "tier": "tool",
+   "guards": "誊抄门共用引擎骨架（805 批；devkit 单一真源分发产物，非独立闸门；归一规则/统计/selftest 形态两科同构）",
+   "run_by_check_py": false,
+   "doc": "expected 誊抄静态门 · 共用骨架（第八百零五批 G3，跨科单一真源）。"
   },
   {
    "script": "feedback_report.py",

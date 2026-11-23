@@ -1,13 +1,30 @@
-# 质量门 CI（184 批建；557 批瘦身为纯备份仓库：只跑两科门 + pytest）。
-# - windows-latest 是 cp936 编码红线（[20]/[24]）的验证环境；Linux 侧测不到该靶。
-# - fresh checkout 即干净树：gitignored 生成物在 CI 上不存在，两科门禁须靠门内自足夹具跑通。
+# 质量门 CI（184 批建；557 批瘦身为纯备份仓库；P1-6 起分两层：快档＋完整档）。
+#
+# 分层口径（P1-6，判据不删、不放宽，只是「何时跑」分层）：
+#   · fast job（push/PR）：两科 --fast 快档门禁＋根文档门 fast＋两科 CLI 编码红线证人。
+#     Windows-latest 是 cp936 编码红线（[20]/[24]）的验证环境；Linux 测不到该靶。
+#   · full job（workflow_dispatch 手动 ＋ 每周一定时 ＋ tag/release 发布前）：两科全量门禁、
+#     读数账台、候选池复验、书源对齐、三层同步、许可/闭包/分歧注册面、三级评测对拍、根 pytest。
+#
+# 本地同一套口径：`python scripts/ci_fast.py`／`python scripts/ci_full.py`（清单与本文件
+# 一一对应；既有挂载/旗标测试仍按本文件直呼行静态解析）。
+# fresh checkout 即干净树：gitignored 生成物在 CI 上不存在，两科门禁须靠门内自足夹具跑通。
 name: checks
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * 1"   # 每周一 02:00 UTC（完整档定时跑）
+
 jobs:
-  checks:
+  fast:
+    name: 快档（push/PR）
+    if: >-
+      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) ||
+      github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -17,16 +34,47 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 六爻质量门
+      - name: 六爻快档门禁（--fast：冒烟/golden/契约/文档/编码；跳过对齐分下限）
+        run: python liuyao/dev_tools/check.py --fast
+      - name: 八字快档门禁（--fast：四段冒烟/golden/契约/文档/编码；跳过对齐分下限）
+        run: python bazi/dev_tools/check.py --fast
+      - name: 根文档活引用门 fast（仅 docs/*.md）
+        run: python devkit/check_root_docs_refs.py --fast
+      - name: 六爻 CLI 编码红线证人（cp936；负例自证）
+        run: python liuyao/dev_tools/check_cli_encoding.py --selftest
+      - name: 八字 CLI 编码红线证人（cp936；负例自证）
+        run: python bazi/dev_tools/check_cli_encoding.py --selftest
+
+  full:
+    name: 完整档（dispatch/定时/发布前）
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ── A. 两科全量门禁 ──────────────────────────────────────────────
+      - name: 六爻全量门禁（对齐分下限＋外部集＋[51] 全测面）
         run: python liuyao/dev_tools/check.py
-      - name: 八字质量门（--full 含 [46] 全测面）
+      - name: 八字全量门禁（--full 含 [46] 全测面与 [7] 对齐分下限）
         run: python bazi/dev_tools/check.py --full
-      # 174 批起本账台被 CAPABILITY 称作「重放断言」，但一直没进 CI；753/909 批把它修到
-      # bad=0（47/47）后才具备可挂状态。它跑的是「读数 ↔ 代码」对账，与两科门不同层：
-      # 门看判据，账台看**登记过的数与实跑的数有没有分家**。需要 fetch-depth: 0（已具备）。
+
+      # ── B. 读数账台全量 ──────────────────────────────────────────────
+      # 174 批起本账台被 CAPABILITY 称作「重放断言」；它跑「读数 ↔ 代码」对账，与两科门不同层：
+      # 门看判据，账台看登记过的数与实跑的数有没有分家。需要 fetch-depth: 0（已具备）。
       - name: 读数账台（两科共用·47 项）
         run: python liuyao/dev_tools/readout_ledger.py
-      - name: 候选池复验（只读；558 批 root-gates 下线后改由本工作流直呼）
+
+      # ── C. 候选池复验（只读；558 批 root-gates 下线后改由本工作流直呼）──
+      - name: 候选池复验
         run: |
           python liuyao/dev_tools/verify_yilin_candidates.py
           python liuyao/dev_tools/verify_bushi_candidates.py
@@ -45,12 +93,47 @@ jobs:
           python liuyao/dev_tools/verify_bushi_yingqi_candidates.py
           python liuyao/dev_tools/open_bushi_yingqi_candidates.py --verify
           python liuyao/dev_tools/yingqi_order_probe.py --selftest
-      - name: 八字书源对齐门（578 批·古籍挖掘第四轮）
+
+      # ── D. 八字书源对齐门（578 批·古籍挖掘第四轮）────────────────────
+      - name: 八字书源对齐门
         run: |
           python bazi/dev_tools/book_coverage.py --reconcile
           python bazi/dev_tools/book_coverage.py --selftest
           python bazi/dev_tools/check_verdict_text.py
           python bazi/dev_tools/check_verdict_text.py --selftest
+
+      # ── E. 三层同步全量 ──────────────────────────────────────────────
+      - name: 内核/门禁同源与三层边界
+        run: |
+          python kernel/sync_kernel.py --check
+          python devkit/sync_devkit.py --check
+          python devkit/check_three_layers.py --full
+          python bazi/dev_tools/sync_tiaohou_engine.py --check
+          python bazi/dev_tools/sync_nayin_engine.py --check --selftest
+
+      # ── F. 许可／闭包／分歧注册面／流派索引 ──────────────────────────
+      - name: 许可/闭包/分歧注册面
+        run: |
+          python devkit/check_source_licenses.py
+          python devkit/check_source_licenses.py --selftest
+          python devkit/check_release_closure.py --check
+          python devkit/check_release_closure.py --selftest
+          python devkit/check_release_sources.py
+          python devkit/check_release_sources.py --selftest
+          python devkit/check_divergence_registry.py
+          python devkit/check_divergence_registry.py --selftest
+          python devkit/build_school_index.py --check
+          python devkit/build_school_index.py --selftest
+
+      # ── G. 三级评测对拍（L0 否决/L1 古籍对齐/L2 措辞卫生；非现实命中率）─
+      - name: 三级评测对拍（两科 --split all）
+        run: |
+          python bazi/eval/tiered_eval.py --split all
+          python liuyao/eval/tiered_eval.py --split all
+
+      # ── H. 根文档门 full ＋ 根 pytest ────────────────────────────────
+      - name: 根文档活引用门 full（docs/*.md ＋ 根 README/NOTICE/LICENSE）
+        run: python devkit/check_root_docs_refs.py --full
       - name: pytest
         run: |
           python -m pip install -q pytest

@@ -70,6 +70,7 @@ CURATED = {
         # 578 批（八字·古籍深度挖掘第四轮）：新器自落库即入表。只读/构建器、不进 check.py、不新增门号。
         "book_coverage": ("ondemand", "书源引用覆盖度可复算台账（578 批：24 份在盘底本按文件分列指针被引行/精确引/书名引/案例归属，--write 生成台账、--reconcile 逐格对账防快照漂移；5 类内存负例，真盘零写入）"),
         "check_verdict_text": ("ondemand", "verdicts.json 的 text 字段逐字回验（578 批：465 批 [12] 门只验 quote/full_quote/cond_quote/verse_quote，格局三条 text 在盲区；本器验 locator+所本+底本在册+逐字/异文只差一字，并守 _meta 不复活『原书全文未入库』假事实与『值=书源句逐字』假口径；10 类内存负例）"),
+        "check_warnings_lineage": ("blocking", "warnings 码表 + 版本血缘门（[48]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致"),
         "check_case_isolation": ("blocking", "铁律二：解读路径不得触案例库"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_pillars": ("blocking", "命例基准自洽（expected 四柱可反算）"),
@@ -103,6 +104,8 @@ CURATED = {
         "check_level_boundary": ("blocking", "层次边界门（[45]；767 批新增）：expected 无层次类键／神峰两造不得按 pillars 入评分集／破格期望 ≥2"),
         "run_all_tests": ("blocking", "全测面执行器（[46]；768 批新增）：161 个 *_test.py 并发跑，任一红即判门红"),
         "check_case_quotes": ("blocking", "案例引文逐字性门（source_quote 回书源逐字；不可路由/夹注段逐条披露；豁免册自洽：case_names⊆ids／未披露 id 判红；430 批恢复旧 [1k]，446 批扩）"),
+        "check_expected_transcription": ("blocking", "expected 誊抄静态门（[47]；805 批新增）：A 书证逐字回验／B 书载真值＋十神/藏干/调候/大运方向定义表复算／C 枚举合法；未在册字段披露不判红；变异实验「改一位」类事故的静态闸"),
+        "expected_tx_core": ("tool", "誊抄门共用引擎骨架（805 批；devkit 单一真源分发产物，非独立闸门；归一规则/统计/selftest 形态两科同构）"),
         "xiang_coverage": ("nightly", "象层覆盖读数器（只报有没有出，不报准不准；362 批新增）"),
         "build_dts_corpus": ("build", "滴天髓语料构建"),
         "build_tiaohou": ("build", "调候语料构建"),
@@ -132,7 +135,8 @@ CURATED = {
         "ab_golden": ("ondemand", "金标准 288 行逐行指纹导出/比对（641 批；--out 导快照、--diff OFF ON 逐行差；只读不写引擎）"),
         "audit_readout_alignment": ("ondemand", "D2／D7 台账现算器（917 批）：只读复算五例 expected.verdict、空占题与旧六字段零基准；--check 不齐即非零，--selftest 4 条合成负例"),
         "check_bing_yao": ("blocking", "日辰并爻唯一性守卫（[27]）"),
-        "check_case_isolation": ("blocking", "铁律二静态扫描"),
+        "check_warnings_lineage": ("blocking", "warnings 码表 + 版本血缘门（[53]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致"),
+    "check_case_isolation": ("blocking", "铁律二静态扫描"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_selfconsistency": ("blocking", "案例日辰/应期自引书文自洽"),
         "check_cli_encoding": ("blocking", "中文 CLI 编码红线"),
@@ -155,6 +159,8 @@ CURATED = {
                                         "实测事故。693 批新增。"),
     "check_use_god_pairs": ("blocking", "取用支须在卦上门（[49]）：带支的案例，其支必须属本卦六爻或本宫"
                             "首卦同位（伏神）；孤支判红。692 批新增，首跑即抓到 11 例半基准。"),
+    "check_expected_transcription": ("blocking", "expected 誊抄静态门（[52]；805 批新增）：A 书证逐字回验／B 书载真值＋纳甲支/卦宫/三合/六神定义表复算／C 枚举合法；未在册字段披露不判红；变异实验「改一位」类事故的静态闸"),
+    "expected_tx_core": ("tool", "誊抄门共用引擎骨架（805 批；devkit 单一真源分发产物，非独立闸门；归一规则/统计/selftest 形态两科同构）"),
     "check_rule_sources": ("blocking", "压档规则书源指针门：每条 cap 规则须有 book＋`<文件>:<行号>` 且文件在库、行号在界、该行非空（形式上拦章名/越界/缺文件；语义错指针须人工回读）（[48]；685 批新增）"),
     "run_all_tests": ("blocking", "全测面执行器（[51]；769 批新增）：9 个测试（8 个 *_test.py＋thinking_chain_tests.py）并发跑，任一红即判门红"),
         # check_docs_index 于 A0-5（331 批）上提到 devkit/root/：不再是六爻 dev_tools 的脚本，

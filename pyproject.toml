@@ -8,9 +8,17 @@
 #     注意有文件名为 `*_tests.py`（复数），不匹配下面的 python_files，只能由桥接覆盖；
 #     增删一律改真源；559 批后无单独桥接门，靠 conftest 与桥接共用同一元组保证不漏项。
 [tool.pytest.ini_options]
-# 根 conftest 与根 bridge_test.py 需在 testpaths 内才被收集；"."
-# 让 pytest 扫描整仓 *_test.py，collect_ignore 已排除 main() 式文件避免 tests.* 同名冲突。
-testpaths = ["."]
+# 根级收集面只列两个根入口：bridge_test.py（main() 式子进程桥接）与
+# subject_pytest_test.py（分科子进程 runner）。不再用 "." 整仓扫描——
+# 两科 tests/ 各有 __init__.py 同名顶层包 `tests`，且内核裸包 `yishu_core`
+# （及 chart/analyze/render）两科同名，单进程内 sys.modules 先绑先赢；
+# 根级 pytest 混收两科原生测试在架构上不支持，分科测试由 runner 各起子进程隔离。
+testpaths = ["bridge_test.py", "subject_pytest_test.py"]
 python_files = ["*_test.py"]
 pythonpath = ["liuyao/scripts", "liuyao/core", "bazi/scripts", "bazi/core"]
+# 收集模式保持默认 prepend（既有语义，行为面最小）。
+# 790 批曾试 `--import-mode=importlib`：它只解开 `tests` 同名包的收集冲突，
+# 但治不了 `yishu_core` 同名裸包在同一进程内的缓存污染（先绑先赢，另一科专有子模块
+# 报 ModuleNotFoundError），根级混跑仍 4 errors，故撤回；隔离改由 testpaths 收窄 +
+# 分科子进程 runner 完成。`-o importmode=importlib` 在 pytest 9.2.0 下还是未知 ini 键。
 addopts = "-q"

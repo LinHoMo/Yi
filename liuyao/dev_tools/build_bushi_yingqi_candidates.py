@@ -171,7 +171,15 @@ def main() -> int:
         if not OUT.is_file():
             print("  × 缺候选池文件（跑 --write）")
             return 1
-        if OUT.read_text(encoding="utf-8").replace("\r\n", "\n") != text:
+        # 578 批同神峰池口径：开卷留痕（open_result／enroll_status）由开卷器后置写入，
+        # --check 只比对「生成基座」，先把在盘池归一化回未开卷态再逐字节对拍；
+        # 基座字段（引文／卦名／应期要素／人工表）有任何改动仍判红。
+        on_disk = json.loads(OUT.read_text(encoding="utf-8"))
+        on_disk["open_result"] = None
+        for case in on_disk.get("cases") or []:
+            case["enroll_status"] = "未开卷·不入册·不出分"
+        on_text = json.dumps(on_disk, ensure_ascii=False, indent=2) + "\n"
+        if on_text != text:
             print("  × 候选池与底本/人工表不一致（重跑 --write）")
             return 1
         print(f"  √ 候选池与底本逐字节一致：{len(pool['cases'])} 案")

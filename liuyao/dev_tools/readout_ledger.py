@@ -69,6 +69,21 @@ def grab(text, pat, group=1):
     return m.group(group) if m else None
 
 
+# 808 批：api_spec 反引号 token 里的 JSON 字面量（null/true/false）不是合同键——
+# 它们是取值示例，被字面量扫描误收为不可达键。排除出计数；数字/枚举本就不匹配标识符正则。
+_API_JSON_LITERALS = {"null", "true", "false"}
+
+
+def _api_spec_tokens(spec: str) -> list[str]:
+    toks = re.findall(r"`([a-z][a-z0-9_]{2,30})`", spec)
+    return sorted({x for x in toks if "." not in x and "/" not in x
+                   and x not in _API_JSON_LITERALS})
+
+
+def _api_miss(tokens: list[str], keys: set[str]) -> list[str]:
+    return [x for x in tokens if x not in keys]
+
+
 # ── 读数账目：id -> (登记出处, 取数函数, 比对) ──────────────────────────────
 def checks():
     out = []
@@ -277,8 +292,13 @@ def checks():
     # 金标准基线已随结构演进前移（193 批应期窗口键、276 批报告措辞等）；
     # `golden.py verify` 当前输出「与基线指纹一致（机械+措辞均未漂移）」，
     # 说明**盘与金标准一致**，是账台登记值过期，不是回归（308 批定性）。
-    add("liuyao.golden(d5f1/d17d)", "**673 批：机械 c1e5→d5f1**（应期日槽 6→8，两条 yingqi_branches 追加，措辞 d17d 未动；" "**665 批：机械 b4b8→c1e5**（复病归久病＋久病逢六冲为凶；蛊·占子久病 patterns 单行变，措辞 d17d 未动）；**662 批：机械 2915→b4b8**（日槽预算 5→6，仅多展示第 6 候选、名次全不变；288 行中 189 行 yingqi_branches 变长，措辞 d17d 未动）；**658 批：机械 28b9→e5b9**（近病用神旬空→值空支提为首应；涣·占病两行 yingqi/dates/concl_sha 漂移，无 verdict/score 变动，措辞 d17d 未动）；193批→308批改期望；320 批纳入 judgment 判定块；321–324 批判定器 v3–v6 内容变化再重基线（机械指纹变、措辞始终未变）；362 批象层上线：正文增【象上看】段与用神口径提示 → 措辞指纹 405b→7960（机械层未动，评分未改）；364 批用神合日月按动静分计（源L738）：机械指纹 6f70→3a19（288 例中 4 条读数变化、1 例 verdict 翻档），措辞指纹仍未动；468 批经典引文按 quote_kind 分标 → 措辞 7960→53e1f9ee326d43d0；469 批六亲持世括注改「（据《…》今译）」→ conclusion 断语文本变化，机械 3a19→e761fe9dcda5d108、措辞 53e1→7014d01b3a1fc1c7（tune 97.9／holdout 90.2 分数逐位未动，属口径措辞修正非行为漂移）；502 批六亲持世计分(原恒0)+原神得局生用判别(god_month_score>=4改+1.5)→ reason 与 narrate 断语文本漂移，机械 e761→cccd9920647a1138、措辞 7014→8168eff9e560d6c2（tune/holdout 分数未动，属有意评分精修后 capture）；503 批世爻独发动化回头克独立压凶cap（源L3625，解救只认子孙动）→ 3 例 verdict/concl_sha 翻档（同人占妻胎×2、复占行人×1），机械 cccd→8f60e077f66827a7、措辞 8168 未变（属有意 cap 精修后 capture）；**511 批按 digest#drift_log 回补 8f60→7f05→96c7**：504–506 区间 T29 救应规则（六冲变合婚姻占吉断）与 D 系列 direction caps 已 capture 并写入 drift_log，账台期望停在 503（属登记过期，非回归；`golden.py verify` 与盘逐位一致）；**893 批：机械 d5f1→bd64**（月档新增「冲化出之支之月」一条，书证 WS006「防日月冲破未土而无路矣，果卒于丑月」；288 例中 3 例 yingqi_months 变，措辞 d17d 未动）", lambda t: _golden("liuyao"),
-        ("bd64dffe1092bfff", "d17de4054c2bf2b3"))
+    add("liuyao.golden(d5f1/d17d)", "**673 批：机械 c1e5→d5f1**（应期日槽 6→8，两条 yingqi_branches 追加，措辞 d17d 未动；" "**665 批：机械 b4b8→c1e5**（复病归久病＋久病逢六冲为凶；蛊·占子久病 patterns 单行变，措辞 d17d 未动）；**662 批：机械 2915→b4b8**（日槽预算 5→6，仅多展示第 6 候选、名次全不变；288 行中 189 行 yingqi_branches 变长，措辞 d17d 未动）；**658 批：机械 28b9→e5b9**（近病用神旬空→值空支提为首应；涣·占病两行 yingqi/dates/concl_sha 漂移，无 verdict/score 变动，措辞 d17d 未动）；193批→308批改期望；320 批纳入 judgment 判定块；321–324 批判定器 v3–v6 内容变化再重基线（机械指纹变、措辞始终未变）；362 批象层上线：正文增【象上看】段与用神口径提示 → 措辞指纹 405b→7960（机械层未动，评分未改）；364 批用神合日月按动静分计（源L738）：机械指纹 6f70→3a19（288 例中 4 条读数变化、1 例 verdict 翻档），措辞指纹仍未动；468 批经典引文按 quote_kind 分标 → 措辞 7960→53e1f9ee326d43d0；469 批六亲持世括注改「（据《…》今译）」→ conclusion 断语文本变化，机械 3a19→e761fe9dcda5d108、措辞 53e1→7014d01b3a1fc1c7（tune 97.9／holdout 90.2 分数逐位未动，属口径措辞修正非行为漂移）；502 批六亲持世计分(原恒0)+原神得局生用判别(god_month_score>=4改+1.5)→ reason 与 narrate 断语文本漂移，机械 e761→cccd9920647a1138、措辞 7014→8168eff9e560d6c2（tune/holdout 分数未动，属有意评分精修后 capture）；503 批世爻独发动化回头克独立压凶cap（源L3625，解救只认子孙动）→ 3 例 verdict/concl_sha 翻档（同人占妻胎×2、复占行人×1），机械 cccd→8f60e077f66827a7、措辞 8168 未变（属有意 cap 精修后 capture）；**511 批按 digest#drift_log 回补 8f60→7f05→96c7**：504–506 区间 T29 救应规则（六冲变合婚姻占吉断）与 D 系列 direction caps 已 capture 并写入 drift_log，账台期望停在 503（属登记过期，非回归；`golden.py verify` 与盘逐位一致）；**893 批：机械 d5f1→bd64**（月档新增「冲化出之支之月」一条，书证 WS006「防日月冲破未土而无路矣，果卒于丑月」；288 例中 3 例 yingqi_months 变，措辞 d17d 未动）；"
+        "**942 批：机械 bd64dffe1092bfff 不变**（结构取值零漂移，评分与 verdict 未受影响），"
+        "**措辞 d17de4054c2bf2b3→733e2f64b48995ff**——象层卦名表 64 键按内核 (上,下) 契约重排纠偏，"
+        "6 条抽样静卦象段卦名归位（中孚／小过／蒙等复合卦＋互卦），属事实性卦名纠正而非断语风格／判词调整；"
+        "新旧措辞不可比（归因见 `data/golden/digest.json` 的 narrate_drift_log 与 CHANGELOG 第九百四十二批）",
+        lambda t: _golden("liuyao"),
+        ("bd64dffe1092bfff", "733e2f64b48995ff"))
     add("bazi.golden(e675/9f66)", "176批前→308批改期望；362 批象层上线：正文增【象上看】段（宫位/六亲/脏腑）→ 措辞指纹 3512→baa1（机械层未动，评分未改）；"
         "363 批行运成格变格分列读数：narrate 增【行运成格变格】段（只命名结构引动，不覆写本命格局成败、不进评分）→ 措辞指纹 baa1→168c→72b4（末次为裁决行去重），机械层始终未动；"
         "374 批岁运五式（合先于克）与 383／385 批化格字段 → 机械 21a4ff76a5e75662、措辞 872bde611188a5e9；"
@@ -316,7 +336,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(97/61, blk 38/32)",
+    add("governance(100/64, blk 40/34)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -385,8 +405,13 @@ def checks():
         "是新增六爻 `run_all_tests.py`（`[51]` 全测面，与八字 [46] 同构，blocking）"
         "；**917 批：六爻 96→97** 是新增 `audit_readout_alignment.py`（D2／D7 台账只读复算器；`--check`"
         " 在 D2 五例不齐时非零退出，`--selftest` 4 条合成负例）——同批入治理表 CURATED，tier=ondemand、"
-        "blocking 不变",
-        lambda t: _gov_counts(), ("97", "61", "38", "32"))
+        "blocking 不变"
+        "；**805 批：两科各新增 `check_expected_transcription`（blocking 誊抄门，bazi [47]／liuyao [52]）"
+        "＋ `expected_tx_core` 共用骨架（tool 档，非独立闸门）——同批入治理表 CURATED，属正当 +2／科："
+        "liuyao 97→99、blk 38→39；bazi 61→63、blk 32→33"
+        "；**808 批（并发在树）：两科各新增 `check_warnings_lineage`（blocking 血缘门，bazi [48]／liuyao [53]），"
+        "属正当 +1 blocking／科：liuyao 99→100、blk 39→40；bazi 63→64、blk 33→34**",
+        lambda t: _gov_counts(), ("100", "64", "40", "34"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -730,7 +755,7 @@ def checks():
         sv = [len(ml["tier_link_violations"]["referenced_not_blocking"]),
               len(mb["tier_link_violations"]["referenced_not_blocking"])]
         return tuple(map(str, hv + sv))
-    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）；**767／768 批新增的两器（check_level_boundary／run_all_tests）均登记 blocking 并被 check.py 消费，故进 blocking 而非软清单——八字的软清单仍 4 条，未膨胀**",
+    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）；**767／768 批新增的两器（check_level_boundary／run_all_tests）均登记 blocking 并被 check.py 消费，故进 blocking 而非软清单——八字的软清单仍 4 条，未膨胀**；**805 批：`check_expected_transcription` 登记 blocking 并被两科 check.py 消费，不进软清单；liuyao 软引用仍 11、bazi 仍 4，计数口径未变**",
         c_tier_consistency, ("0", "0", "11", "4"))
 
     # --- 八字侧 ---
@@ -819,11 +844,29 @@ def checks():
     # 改期望的唯一合法路径＝CHANGELOG 注明理由（姊妹条款）。
     # SKILL 合同路径审计（232 批）：点号路径声称须在真实 analyze 输出可达
     # （文档根或 step5 简写两形皆认；.py 文件引用不在此族）。合同面是任务 Agent 的取数依据。
+    # 806 批渐进披露拆分：契约路径字面量从 SKILL.md 下沉到索引表/正文登记的 references/*.md，
+    # 扫描面扩到 SKILL.md + 其登记链接的 references 文件；引擎模块.function（classical_enhancements.／
+    # yishu_core.）、注册面记录 ID（liuyao.）与文件名后缀属非输出面，不计入合同键。
     def c_skill_paths(t):
         import subprocess as sp
         sk = (DISC / "SKILL.md").read_text(encoding="utf-8")
-        claims = [x for x in sorted(set(re.findall(r"`([a-z_]+(?:\.[a-z_\[\]0-9]+){1,})`", sk)))
-                  if not x.endswith(".py") and "/" not in x]
+        ref_re = re.compile(r"`(references/[a-z_0-9]+\.md)`")
+        ref_files = sorted(set(ref_re.findall(sk)))
+        texts = [("SKILL.md", sk)]
+        for ref in ref_files:
+            rp = DISC / ref
+            if rp.is_file():
+                texts.append((ref, rp.read_text(encoding="utf-8")))
+        claim_re = re.compile(r"`([a-z_]+(?:\.[a-z_\[\]0-9]+){1,})`")
+        non_output_prefixes = ("liuyao.", "classical_enhancements.", "yishu_core.")
+        claims = set()
+        for _src, text in texts:
+            for x in sorted(set(claim_re.findall(text))):
+                if x.endswith((".py", ".md")) or "/" in x:
+                    continue
+                if x.startswith(non_output_prefixes):
+                    continue
+                claims.add(x)
         # 262 批双修：①mkdir——全新克隆无 scratch/（git 不存空目录），克隆复验 85 轮现形；
         # ②显式 cwd＋rc 硬失败——本行自 232 起在根目录 cwd 下从未真跑过 chart（相对路径
         #   落空、异常被 capture_output 吞、json.loads 吃的是旧交互残留文件＝活僵尸）。
@@ -850,9 +893,9 @@ def checks():
                     return False
                 cur = cur[seg]
             return True
-        miss = [x for x in claims if not (resolve(doc, x) or resolve(s5, x))]
+        miss = [x for x in sorted(claims) if not (resolve(doc, x) or resolve(s5, x))]
         return f"{len(claims)}/{len(claims) - len(miss)}"
-    add("SKILL 合同路径(20/20 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）", c_skill_paths, ("20/20",))
+    add("SKILL 合同路径(21/21 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）；800批：797 批 profile 块接通后 SKILL.md 新增合同路径 `profile.id`，实算 21/21 可达，登记 20→21，探针判据未改；804批：806 批 SKILL 渐进披露拆分后契约路径迁入 references，扫描面由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 references/*.md，非输出面（模块.function、注册面 liuyao.* 记录 ID、文件名后缀）不计入合同键；扩面后实算 21/21 可达，判据未改", c_skill_paths, ("21/21",))
 
     # 八字 api_spec 合同键审计（233 批）：反引号小写键须现算可达。
     # 探针教训铸死在此：chart 无 dayun（analyze 现算）、dayun 需 gender——两次空结果
@@ -900,10 +943,27 @@ def checks():
             walk(chart_doc)
             walk(doc)
             spec = (B / "references" / "api_spec.md").read_text(encoding="utf-8")
-            toks = [x for x in sorted(set(re.findall(r"`([a-z][a-z0-9_]{2,30})`", spec))) if "." not in x and "/" not in x]
-            miss = [x for x in toks if x not in keys]
+            toks = _api_spec_tokens(spec)
+            miss = _api_miss(toks, keys)
             return f"{len(toks)}/{len(toks) - len(miss)}"
-    add("八字 api 合同键(19/19 可达)", "233批（合同面两科对齐；探针形错两次已铸死于注释）", c_bazi_api_keys, ("19/19",))
+    # 789 批读数回流：探针面由 19 键扩到 28 键——第 789 批新增契约键 `input_status`，
+    # 且 api_spec 改用「反引号只用于契约键」的记号约定（取值/枚举/视图名/警告码用粗体）。
+    # 判据未改：仍是「每个反引号小写 token 必须在真实 chart/analyze 键面里可达」，匹配逻辑、
+    # miss 判据与豁免面一律未动；只是探针面随新键扩面，故旧值 19/19 与新值 28/28 新旧不可比
+    # （AGENTS §四.4：口径变了须声明新旧读数不可比）。
+    # 797 批：探针面 28→32——新增契约键 `profile` 及其内层 `id`／`source`／`implemented`／
+    # `decisions`；CLI 位置参数名与注册面字段名（default_profile／is_default）按记号约定不加反引号。
+    # 判据未改，28/28 与 32/32 新旧不可比。
+    # 808 批：扩面 32→37——新增 analyze 顶层 `warnings`／`rule_set_version`／`lineage` 三键，
+    # `lineage` 内层 `engine_revision`／`sources_revision` 一并入扫描面；同批探针排除 JSON 字面量
+    # `null`／`true`／`false`（取值示例被误收为不可达合同键，38/37 的唯一 miss 即 `` `null` ``）。
+    # 判据未改（仍是反引号标识符 token 现算可达），键集扩面，32/32 与 37/37 新旧不可比。
+    add("八字 api 合同键(37/37 可达)",
+        "233批（合同面两科对齐；探针形错两次已铸死于注释）；789批：探针面随新契约键扩面 19→28，"
+        "判据未改，19/19 与 28/28 新旧不可比；797批：扩面 28→32（profile 块四内层键），判据未改，28/28 与 32/32 新旧不可比；"
+        "808批：扩面 32→37（warnings／rule_set_version／lineage 三键＋lineage 内层 engine_revision／sources_revision），"
+        "探针排除 JSON 字面量误收；判据未改，32/32 与 37/37 新旧不可比",
+        c_bazi_api_keys, ("37/37",))
     add("prospective 口径sha(7867316a7303)", "180批生效/216批落值入册",
         c_rule_sha, ("7867316a7303",))
 
@@ -1006,7 +1066,7 @@ def _gov_counts():
     return ((l.group(1), b.group(1), l.group(2), b.group(2)) if l and b else (None,) * 4)
 
 
-QUICK_SKIP = {"liuyao.wiki top1/top3(31.8/61.4)", "liuyao.baselines 用神25.0/日辰4.5",
+QUICK_SKIP = {"liuyao.wiki top1/top3(29.5/61.4)", "liuyao.baselines 用神25.0/日辰4.5",
               "bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
               "liuyao.collate(卦面0/47 判词1/37)",
               "bazi.holdout 分维(232/232×1 213/213×2 51/51 53/53 19/20)",
@@ -1076,6 +1136,14 @@ def selftest() -> int:
     missing = sorted(QUICK_SKIP - ids)
     if missing:
         fails.append(f"QUICK_SKIP 指向不存在的项：{missing}")
+    # 808 批：api 键探针——JSON 字面量（null/true/false）不计数；输出面缺失的真键仍必须判红
+    t = _api_spec_tokens("`null` `true` `false` `pillars`")
+    if t != ["pillars"]:
+        fails.append(f"api 探针：JSON 字面量未被排除出合同键计数（实得 {t}）")
+    if _api_miss(["warnings"], {"pillars"}) != ["warnings"]:
+        fails.append("api 探针：输出面缺失的真键 `warnings` 未被判为 miss")
+    if _api_miss(["pillars"], {"pillars"}) != []:
+        fails.append("api 探针：可达键被误判 miss")
     print("√ selftest：抽取器在线（golden 双指纹可抽）；结论口径与 QUICK_SKIP 在册"
           if not fails else "× " + "；".join(fails))
     return 0 if not fails else 1

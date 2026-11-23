@@ -32,6 +32,9 @@ CACHE = DISC / "data" / "cache"
 SCAN_DIRS = ("scripts", "scripts/bazi_factors", "eval", "dev_tools", "core/yishu_core")
 CACHE_LITERAL = re.compile(r'"cache"')
 ALLOWED = re.compile(r"^eval_(tune|holdout|all|external_holdout)\.json$")
+# 809 批：三级评测产物子目录（评测产物，整目录 gitignore；清掉即由 `eval/tiered_eval.py` 现场重生）。
+# 只登记真实子目录名，不把整类子目录豁免；新增别的子目录须同批在此登记并写理由。
+ALLOWED_DIRS = {"tiered_eval"}
 
 
 def splits() -> list[str]:
@@ -60,9 +63,12 @@ def readers() -> dict[str, str]:
 
 
 def check(gitignore: str, eval_src: str, cache_names: list[str],
-          readers_src: dict[str, str], split_names: list[str]) -> tuple[list[str], dict]:
+          readers_src: dict[str, str], split_names: list[str],
+          cache_dirs: list[str] | None = None) -> tuple[list[str], dict]:
     fails = []
-    info = {"splits": split_names, "readers": len(readers_src), "files": len(cache_names)}
+    cache_dirs = cache_dirs or []
+    info = {"splits": split_names, "readers": len(readers_src),
+            "files": len(cache_names), "dirs": len(cache_dirs)}
     if "**/data/cache/" not in gitignore:
         fails.append("`.gitignore` 里没有 `**/data/cache/`——生成物会入库（20MB 级评测明细）")
     if not re.search(r'OUT_DIR\s*=\s*\w+\s*/\s*"data"\s*/\s*"cache"', eval_src):
@@ -74,6 +80,10 @@ def check(gitignore: str, eval_src: str, cache_names: list[str],
         if name not in allowed:
             fails.append(f"`data/cache/{name}` 不是评测明细的命名（只允许 "
                          f"{sorted(allowed)}）——别的产物别往这儿落")
+    for d in cache_dirs:
+        if d not in ALLOWED_DIRS:
+            fails.append(f"`data/cache/{d}/` 不是在册评测产物子目录（只允许 "
+                         f"{sorted(ALLOWED_DIRS)}）——别的产物目录别往这儿落")
     if len(readers_src) < 2:
         fails.append(f"只找到 {len(readers_src)} 个构造 cache 路径的模块——扫描失效（0 结果 ≠ 通过）")
     for rel, src in sorted(readers_src.items()):
@@ -83,17 +93,18 @@ def check(gitignore: str, eval_src: str, cache_names: list[str],
 
 
 def selftest(gitignore: str, eval_src: str, cache_names: list[str],
-             readers_src: dict[str, str], split_names: list[str]) -> int:
-    fails, info = check(gitignore, eval_src, cache_names, readers_src, split_names)
+             readers_src: dict[str, str], split_names: list[str],
+             cache_dirs: list[str] | None = None) -> int:
+    fails, info = check(gitignore, eval_src, cache_names, readers_src, split_names, cache_dirs)
     if fails:
         print("✗ 正例未过：")
         for f in fails:
             print("  ", f)
         return 1
     g1 = gitignore.replace("**/data/cache/", "")
-    f1, _ = check(g1, eval_src, cache_names, readers_src, split_names)
+    f1, _ = check(g1, eval_src, cache_names, readers_src, split_names, cache_dirs)
     ok1 = any("没有 `**/data/cache/`" in x for x in f1)
-    f2, _ = check(gitignore, eval_src, cache_names + ["__manifest.json"], readers_src, split_names)
+    f2, _ = check(gitignore, eval_src, cache_names + ["__manifest.json"], readers_src, split_names, cache_dirs)
     ok2 = any("不是评测明细的命名" in x for x in f2)
     fake = dict(readers_src)
     fake["dev_tools/" + "假" + "读取器.py"] = 'P = ROOT / "data" / "cache" / "x.json"\njson.loads(P.read_text())\n'
@@ -111,18 +122,21 @@ def selftest(gitignore: str, eval_src: str, cache_names: list[str],
 def main() -> int:
     gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
     es = EVAL.read_text(encoding="utf-8")
-    names = sorted(p.name for p in CACHE.glob("*")) if CACHE.exists() else []
+    entries = list(CACHE.glob("*")) if CACHE.exists() else []
+    names = sorted(p.name for p in entries if p.is_file())
+    dirs = sorted(p.name for p in entries if p.is_dir())
     rd = readers()
     sp = splits()
     if "--selftest" in sys.argv:
-        return selftest(gi, es, names, rd, sp)
-    fails, info = check(gi, es, names, rd, sp)
+        return selftest(gi, es, names, rd, sp, dirs)
+    fails, info = check(gi, es, names, rd, sp, dirs)
     for f in fails:
         print("×", f)
     if fails:
         return 1
     print(f"√ data/cache 口径：目录被 `**/data/cache/` 忽略；`OUT_DIR` 指向它；现存 {info['files']} 个文件"
-          f"全是 eval_<split>.json（{info['splits']}）；{info['readers']} 个读取模块都带 `.exists` 守卫")
+          f"全是 eval_<split>.json（{info['splits']}）、{info['dirs']} 个在册产物子目录；"
+          f"{info['readers']} 个读取模块都带 `.exists` 守卫")
     return 0
 
 

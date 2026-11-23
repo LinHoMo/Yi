@@ -25,6 +25,7 @@ try:
 except Exception:
     pass
 
+import argparse  # noqa: E402
 import json  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -264,13 +265,48 @@ def format_xiang_text(xiang: dict) -> str:
 # CLI 自测
 # =============================================================================
 
-if __name__ == "__main__":
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _main() -> int:
+    ap = argparse.ArgumentParser(
+        description="八字象层自测：宫位象／六亲象／脏腑象（象层只呈现素材，不进评分）",
+        epilog='位置参数兼容旧调用：python xiang.py "YYYY-MM-DD HH:MM" [男|女]',
+    )
+    ap.add_argument("datetime", nargs="?", default="1990-05-15 10:30",
+                    help='出生时刻 "YYYY-MM-DD HH:MM"（缺省内置样例常量，非当前时刻）')
+    ap.add_argument("gender_pos", nargs="?", default="男",
+                    help="性别（位置参数，缺省 男；与 --gender 二选一）")
+    ap.add_argument("--gender", dest="gender_opt", choices=["男", "女"],
+                    action=_OnceAction, help="性别（旗标形式；与位置参数二选一）")
+    args = ap.parse_args()
+    gender = args.gender_opt if args.gender_opt is not None else args.gender_pos
+
     from chart import chart as _chart
     from analyze import analyze as _analyze
-    _dt = sys.argv[1] if len(sys.argv) > 1 else "1990-05-15 10:30"
-    _g = sys.argv[2] if len(sys.argv) > 2 else "男"
-    _a = _analyze(_chart(datetime_str=_dt, gender=_g))
+    # 样例常量，非当前时刻（CLI 自测兜底，不回落到 now()）。
+    try:
+        _a = _analyze(_chart(datetime_str=args.datetime, gender=gender))
+    except (ValueError, OSError) as exc:
+        print(f"× 排盘/推演失败：{exc}；请核对出生时刻格式与性别后重试", file=sys.stderr)
+        return 2
     _x = build_xiang(_a)
     print(json.dumps(_x, ensure_ascii=False, indent=2))
     print()
     print(format_xiang_text(_x))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

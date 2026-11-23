@@ -1,0 +1,11 @@
+{
+  "schema": "yi-workspace-config/1",
+  "skills_dir": "../skills",
+  "default_profile": {
+    "bazi": "bazi.profile.engine_default",
+    "liuyao": "liuyao.profile.zengshan_yelhe"
+  },
+  "timezone": "Asia/Shanghai",
+  "out_dir": "out",
+  "logs_dir": "logs"
+}

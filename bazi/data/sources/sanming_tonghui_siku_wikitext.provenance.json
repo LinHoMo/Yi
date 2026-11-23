@@ -1,0 +1,30 @@
+{
+  "key": "sanming_tonghui_siku_wikitext",
+  "kind": "八字",
+  "title": "三命通會（四庫全書本·維基文庫轉錄）",
+  "work": "《三命通会》明·万民英撰（四库全书本）",
+  "origin": "维基文库《三命通會 (四庫全書本)》卷01–卷12 抓取的原始 wikitext（未做 SK 标记清洗）",
+  "site": "zh.wikisource.org",
+  "api": "https://zh.wikisource.org/w/api.php",
+  "retrieved": "2026-10-29",
+  "license": "原作明代，公有领域；转录本依维基文库授权条款",
+  "source_file": "data/sources/sanming_tonghui_siku.wikitext.txt",
+  "optional_raw": true,
+  "raw_note": "抓取原始件，按 .gitignore（`**/data/sources/*.wikitext.txt`）不入库、不随发布包分发；干净克隆上不在盘时 [42] 门显式跳过，不冒充通过。在库校订真源是同册 `sanming_tonghui_siku.dz.txt`（见 `sanming_tonghui_siku.provenance.json`）。",
+  "stats": {
+    "bytes": 1467204,
+    "chars": 538884,
+    "lines": 6604,
+    "ganzhi_pairs": 18341,
+    "tables": 0,
+    "headings": 0,
+    "lines_nonempty": 6604,
+    "lines_physical": 6720
+  },
+  "sha256": "2d0702387ff96afbfc8df316603b214402177f9356d7e046eb3b56c96e85f16e",
+  "sha256_convention": "对落盘字节取哈希（与在盘文件一致）",
+  "eol_on_disk": "LF",
+  "sha256_lf_text": "2d0702387ff96afbfc8df316603b214402177f9356d7e046eb3b56c96e85f16e",
+  "punctuation": "无标点（四库扫描版原文如此，卷首自注「加標點請另外建立頁面」）",
+  "relation_to_dz": "与在库 `sanming_tonghui_siku.dz.txt` 是同一四库底本的「抓取 raw → 校订 dz」两步：本件是 raw，dz 由 `dev_tools/build_siku_dz.py` 从本件重建；与 `sanming_tonghui_dz.dz.txt`（殆知阁转录）则是同一底本的两条转录渠道。"
+}

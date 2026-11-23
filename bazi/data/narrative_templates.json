@@ -32,5 +32,171 @@
     "nayin_image": "**纳音取象**（《五行精纪》纳音性质名，物性标签旁证、非吉凶断语）：",
     "tongguan": "**通关／关隔**（《滴天髓·通隔論》机械判据，不批吉凶）：",
     "bingyao": "**病药**（《神峰通考·病药说类》机械判据，不批吉凶）："
+  },
+  "input_status": {
+    "assumptions": {
+      "zi_hour_policy": {
+        "text": "子时口径：夜子时（23:00 后）换日存在两说——一说 23:00 后即换次日（夜子时换日），一说仍作当日（same-day）；本报告采用 same-day 口径：23:00 后仍作当日，不按夜子时换日。",
+        "impact": ["pillars.day", "pillars.hour"]
+      }
+    },
+    "warnings": {
+      "hour_unknown": {
+        "severity": "high",
+        "allow_continue": true,
+        "message": "出生时辰未知：时柱及依赖时柱的命宫、身宫、强弱、喜用不产出。",
+        "affected_fields": ["pillars.hour", "factors.hour", "ming_shen_gong", "conclusion.strength", "conclusion.useful_gods"]
+      },
+      "time_approximate": {
+        "severity": "medium",
+        "allow_continue": true,
+        "message": "仅知时辰：时柱按该时辰中点代表时刻推算，起运等精确时刻相关结果为近似。",
+        "affected_fields": ["pillars.hour", "dayun.start_age"]
+      },
+      "zi_policy_explicit": {
+        "severity": "low",
+        "allow_continue": true,
+        "message": "子时口径已显式采用 same-day（23:00 后仍作当日）。",
+        "affected_fields": ["pillars.day", "pillars.hour"]
+      },
+      "location_unapplied": {
+        "severity": "low",
+        "allow_continue": true,
+        "message": "已记录经度，但未做真太阳时校正；盘面按北京时间推算。",
+        "affected_fields": ["birth.longitude"]
+      },
+      "limited_reading": {
+        "severity": "high",
+        "allow_continue": true,
+        "message": "存在高等级输入限制：本次仅在年月日可读范围内缩限解读。",
+        "affected_fields": ["conclusion.strength", "conclusion.useful_gods", "ming_shen_gong", "shen_gong"]
+      },
+      "boundary_near": {
+        "severity": "medium",
+        "allow_continue": true,
+        "message": "出生时刻接近交节或日界，边界归属可能随精确时刻翻转。",
+        "affected_fields": ["pillars.month", "pillars.day"]
+      }
+    },
+    "limits_text": {
+      "hour_unknown": "时柱未知：不判强弱、不给喜用，命宫／身宫不可用。",
+      "time_approximate": "仅知时辰：起运等精确时刻相关结果按代表时刻近似，不作精确时刻结论。",
+      "location_unapplied": "经度仅记录，未做真太阳时校正。",
+      "limited_reading": "本次为缩限读法，不覆盖完整命局判断。",
+      "boundary_near": "出生时刻接近交节或日界，边界归属可能随精确时刻翻转。"
+    },
+    "severity_text": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "pending_supplement": {
+      "title": "待补参：大致时段不足以定唯一时柱",
+      "body": "该时段跨多个时辰，候选时支：{candidates}。请补充具体钟点或明确时辰后再起盘。"
+    },
+    "calendar_lunar_rejected": "农历（lunar）输入属阶段 D 独立立项，尚未实现；当前仅支持公历（solar）。",
+    "unavailable": {
+      "conclusion_note": "出生时辰未知：时柱、命宫、身宫、强弱、格局与喜用均不产出，本次仅在年月日可读范围内作缩限解读。",
+      "closing": "时辰补齐后，再作强弱、喜用与命身宫判断。"
+    }
+  },
+  "report_views": {
+    "_meta": "阶段 C（790 批）：render 三视图（summary/evidence/audit）的标题、列名、标注类别与边界文案；代码只装配，不写断语字面量。四类标注：book 书源原句／engine 引擎映射／interpretation 解释／unknown 未知。",
+    "labels": {
+      "book": "书源原句",
+      "engine": "引擎映射",
+      "interpretation": "解释",
+      "unknown": "未知"
+    },
+    "summary": {
+      "title": "摘要视图",
+      "sec_quality": "输入质量",
+      "sec_structure": "核心结构",
+      "sec_basis": "关键依据",
+      "sec_boundary": "边界提醒",
+      "precision": "时间精度：{precision}",
+      "no_limit": "本次输入无缩限限制。",
+      "limit_line": "限制：{text}",
+      "unavailable": "不可用（时辰未知）",
+      "dayun_skeleton": "大运 {first}→{last}（起运岁为近似）",
+      "basis_prefix": "依据"
+    },
+    "evidence": {
+      "title": "证据视图",
+      "col_item": "项目",
+      "col_value": "读数",
+      "col_source": "来源",
+      "sec_pillars": "四柱",
+      "sec_hidden": "藏干十神",
+      "sec_strength": "强弱评分",
+      "sec_pattern": "格局与成败",
+      "sec_tiaohou": "调候",
+      "sec_dayun": "大运",
+      "sec_liunian": "流年",
+      "sec_shensha": "神煞"
+    },
+    "tiers": {
+      "title_default": "结论摘要（默认视图）",
+      "title_full": "完整报告（机械因子明细）",
+      "title_evidence": "证据视图（古籍引文与逐条依据）",
+      "note_tier": "三档为同一份推演结果的不同视图：默认档只给首屏结论与边界；完整档追加机械因子与推导明细；证据档再追加古籍逐字引文与逐条依据。",
+      "sec_pillars": "一、四柱与出生信息",
+      "sec_daymaster": "二、日主与强弱",
+      "sec_pattern": "三、格局判定",
+      "sec_useful": "四、喜用",
+      "sec_risk": "五、结构信号与偏向",
+      "sec_quality": "六、输入质量与边界",
+      "line_pillars": "四柱：{pillars}",
+      "line_calendar": "历法：{calendar}",
+      "line_birth": "性别：{gender}；出生时刻：{datetime}（{precision}）",
+      "line_birth_unknown": "性别：{gender}；出生时刻：未知（仅据给定四柱排盘）",
+      "line_daymaster": "日主：{daymaster}；强弱：{strength}（强弱得分 {score}）",
+      "line_daymaster_branch": "日主：{daymaster}；强弱：{strength}（仅知时辰，强弱档位为近似判断，精度受限；精确得分与推导依据见完整档／证据档）",
+      "line_strength_basis": "强弱依据：{basis}",
+      "line_main_pattern": "主判：{pattern}",
+      "line_cb": "格局成败：{cheng_bai}",
+      "line_cb_basis": "成败依据：{basis}",
+      "line_backup": "备参（试探层，未改主格）：{label}（原因：{basis}）",
+      "line_backup_hua": "备参（从化层，并列登记）：{label}（原因：{reason}）",
+      "line_backup_pending": "该备参仅为条件识别，未作定论；是否成立需人工复核，不改变主格。",
+      "line_tied": "两说并列，未定：{a} 与 {b}",
+      "line_useful": "喜用：{useful}；忌神：{taboo}；取法：{method}",
+      "line_useful_empty": "喜用：—（本盘输入不足以判定）",
+      "risk_empty": "本盘在机械标签层面未标出需要提示的结构信号。",
+      "risk_prefix": "结构信号：",
+      "quality_precision": "时间精度：{precision}",
+      "quality_ganzhi_only": "起盘方式：仅给定四柱干支（无公历时刻可溯，大运起运岁为近似）",
+      "quality_warning": "提示：{message}（{severity}）",
+      "quality_limit": "限制：{text}",
+      "quality_unavailable": "因输入不确定而不可给：{item}",
+      "quality_assumption": "口径假设：{text}",
+      "quality_jie_day": "交节信息：当日为{month_of_jie}交节日（交节时刻 {month_jie_instant}）；本报告按日界口径整日归属，未按交节时刻判定出生时刻是否已过该节。",
+      "quality_jie_normal": "交节信息：定月所据之节为{month_of_jie}（交节时刻 {month_jie_instant}）；当日非交节日。",
+      "quality_instant_note": "历法口径：当前未暴露按交节时刻精算（instant）口径，本报告按日界（day）口径排盘。",
+      "quality_moment_unavailable": "交节信息：无出生时刻可溯，交节时刻不参与本盘。",
+      "boundary": "本报告为机械排盘与结构标签，不构成命运断言；涉医疗、法律、投资等重大决策，请以专业意见为准。",
+      "sec_factors": "机械因子与推导明细",
+      "sec_evidence_app": "古籍逐字引文与逐条依据",
+      "unknown_hour_note": "时辰未知，时柱与依赖时柱的产物不参与结论。",
+      "na": "—"
+    },
+    "audit": {
+      "title": "审计视图",
+      "sec_assumptions": "输入假设",
+      "sec_warnings": "警告逐条",
+      "sec_citations": "引文位置",
+      "sec_field_sources": "字段来源",
+      "sec_version": "版本信息",
+      "sec_unavailable": "因输入不确定而不可给的结论",
+      "col_code": "码",
+      "col_severity": "等级",
+      "col_fields": "受影响字段",
+      "col_message": "说明"
+    },
+    "unknown_marker": "未知",
+    "boundary": "本报告为机械排盘与结构标签，不含命运断言；医疗、法律、投资等重大决策以专业意见为准。",
+    "forbidden_phrases": [
+      "必富", "必贵", "注定", "某年必", "富贵层次", "升职", "疾病诊断", "一定发生"
+    ]
   }
 }

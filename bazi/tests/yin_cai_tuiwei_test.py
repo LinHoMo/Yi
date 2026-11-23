@@ -114,8 +114,8 @@ def main() -> int:
         errs.append("`pattern_yin_cai` 出现在 analyze 顶层——应只在 strength 内")
     if "pattern_yin_cai" not in (a.get("strength") or {}):
         errs.append("`pattern_yin_cai` 未落在 strength 内")
-    if len(a) != 27:
-        errs.append(f"analyze 顶层键 {len(a)}，锁数 27——本批不得改键面")
+    if len(a) != 32:
+        errs.append(f"analyze 顶层键 {len(a)}，锁数 32（808 批增 warnings／rule_set_version／lineage 后）——本批不得改键面")
 
     # ------------------------------------------------ ④ 全库读数锁数
     both, ids = 0, set()

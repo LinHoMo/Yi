@@ -55,7 +55,11 @@ SLOW = {
 
 
 def wrapper_timeout(check_src: str) -> float | None:
-    """取 `def run(...)` 里那次调用钉的 timeout 值。"""
+    """取 `def run(...)` 里那次调用钉的 timeout 值。
+
+    805 批：步级超时可覆盖，调用处写成 `timeout=timeout`（形参名），此时取形参默认值
+    （Constant 60）；默认步仍走默认帽，单独上调的步在调用点另传常数，不进本包装器判定。
+    """
     tree = ast.parse(check_src)
     for n in ast.walk(tree):
         if isinstance(n, ast.FunctionDef) and n.name == "run":
@@ -63,8 +67,16 @@ def wrapper_timeout(check_src: str) -> float | None:
                 if not isinstance(c, ast.Call):
                     continue
                 for k in c.keywords:
-                    if k.arg == "timeout" and isinstance(k.value, ast.Constant):
+                    if k.arg != "timeout":
+                        continue
+                    if isinstance(k.value, ast.Constant):
                         return float(k.value.value)
+                    if isinstance(k.value, ast.Name) and k.value.id == "timeout":
+                        defaults = n.args.defaults
+                        args = n.args.args
+                        for d, a in zip(reversed(defaults), reversed(args)):
+                            if a.arg == "timeout" and isinstance(d, ast.Constant):
+                                return float(d.value)
     return None
 
 

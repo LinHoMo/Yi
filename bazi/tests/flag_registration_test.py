@@ -50,7 +50,7 @@ INVOKE = {"run", "Popen", "call", "check_call", "check_output", "system",
 DYNAMIC = {
     ("liuyao/dev_tools/sweep_selftests.py", 91):
         "遍历 `declared_files()` 返回的登记表，目标不在字面量里；覆盖面由该脚本自身的 sweep 保证",
-    ("bazi/tests/selftest_face_test.py", 106):
+    ("bazi/tests/selftest_face_test.py", 127):
         "`--deep` 分支遍历本门刚扫出的 `with_st` 列表（都是自己注册了旗标的那批），目标不在字面量里",
 }
 
@@ -63,7 +63,19 @@ def registers(path: Path) -> bool:
     # 的夹具（`_selftest_*` 一键建一键删）删掉了。判据不该因此整门崩——读不到就当"没注册"，
     # 不影响结论（那一份本来就是要被删的临时件）。
     try:
-        return path.is_file() and bool(REG.search(path.read_text(encoding="utf-8", errors="replace")))
+        if not path.is_file():
+            return False
+        src = path.read_text(encoding="utf-8", errors="replace")
+        if REG.search(src):
+            return True
+        # 805 批誊抄静态门：变体文件不自己建 argparse，旗标由同层共用骨架
+        # `expected_tx_core.py` 的 `run_cli` 注册——跟进骨架文件判定，别把委托误判成未注册。
+        m = re.search(r"import\s+(\w+)\s+as\s+core", src)
+        if m:
+            sib = path.parent / (m.group(1) + ".py")
+            return sib.is_file() and bool(REG.search(
+                sib.read_text(encoding="utf-8", errors="replace")))
+        return False
     except OSError:
         return False
 

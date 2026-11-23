@@ -1,0 +1,86 @@
+{
+ "schema": "yi-school-profiles/1",
+ "discipline": "liuyao",
+ "default_profile": "liuyao.profile.zengshan_yelhe",
+ "_comment": "六爻口径 profile 注册表。implemented＝本仓现行引擎已实现的口径；registered＝仅登记、当前引擎未实现，CLI 选择须 rc=2，不得静默回落默认（契约第七百九十七批落地）。decisions 指向 divergences.json 的具体分歧与取向；书证 anchor 可回验 data/sources 对应行。",
+ "profiles": [
+  {
+   "id": "liuyao.profile.zengshan_yelhe",
+   "name": "本仓现行实现（《增删卜易》野鹤口径为主，多书合成）",
+   "is_default": true,
+   "status": "implemented",
+   "scope": ["旬空", "旺衰冲散", "三合三会", "月破", "用神选取", "应期", "吉凶计价"],
+   "description": "旬空采《增删》简化：真空/假空互斥判定，不采十一类名目（liuyao.xunkong_variants）；冲散从旺相论，用神旺相冲不破、休囚始论散（liuyao.clash_scatter_weight）；三合空破待填/待冲，不以空破即废（liuyao.sanhe_empty_break）；月破救法条件化，忌神动伤用为例外（liuyao.month_break_day_stem）；应期以用神取支为纲；行人归占化退归志层双轨实装（liuyao.huaxtui_xingren_gui）。其余未实装分支在 divergences.json 登记在册，未机械化。",
+   "decisions": [
+    {"divergence": "liuyao.xunkong_variants", "choice": "真空/假空互斥判定（增删简化）"},
+    {"divergence": "liuyao.clash_scatter_weight", "choice": "旺相冲不破、休囚始论散"},
+    {"divergence": "liuyao.sanhe_empty_break", "choice": "空破待填/待冲，不以空破即废"},
+    {"divergence": "liuyao.month_break_day_stem", "choice": "月破救法条件化（临日建/日合/日辰生扶，忌神动伤用例外）"},
+    {"divergence": "liuyao.huaxtui_xingren_gui", "choice": "行人归占化退归志层（双轨实装）"}
+   ],
+   "evidence": [
+    {"book": "《增刪卜易》", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L643", "anchor": "非比休囚之真空"},
+    {"book": "《增刪卜易》", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L692", "anchor": "旺相者冲之愈强"},
+    {"book": "《增刪卜易》", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L767", "anchor": "待填满之日月成之"},
+    {"book": "《增刪卜易》", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L708", "anchor": "临日建而不破"},
+    {"book": "《增刪卜易》", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1246", "anchor": "兄动化退，已有归志"}
+   ]
+  },
+  {
+   "id": "liuyao.profile.huozhulin",
+   "name": "《火珠林》麻衣道者传统一系（登记，未实现）",
+   "is_default": false,
+   "status": "registered",
+   "scope": ["三合", "空亡", "财官辅助"],
+   "description": "汉代京房-火珠林传统口径。本仓未实现；下列取向仅作登记与未来选择位，不代表引擎当前行为。选此口径须 rc=2 报错，不得回落默认。",
+   "decisions": [
+    {"divergence": "liuyao.sanhe_empty_break", "choice": "遇空不取：三合遇空破即不成局"}
+   ],
+   "evidence": [
+    {"book": "《火珠林》", "ref": "liuyao/data/sources/huozhulin_dz.dz.txt#L244", "anchor": "遇空不取"}
+   ]
+  },
+  {
+   "id": "liuyao.profile.huangjince",
+   "name": "《黄金策》口径（登记，未实现）",
+   "is_default": false,
+   "status": "registered",
+   "scope": ["冲散权重"],
+   "description": "《黄金策》以空亡为重、冲散为轻的取向。本仓未实现；与现行增删旺相论冲散轨不同，登记不选边。",
+   "decisions": [
+    {"divergence": "liuyao.clash_scatter_weight", "choice": "空亡为重、冲散为轻"}
+   ],
+   "evidence": [
+    {"book": "《黄金策》（《增刪卜易》转述）", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L852", "anchor": "黄金策以空亡为重"}
+   ]
+  },
+  {
+   "id": "liuyao.profile.yimao",
+   "name": "《易冒》口径（登记，未实现）",
+   "is_default": false,
+   "status": "registered",
+   "scope": ["冲散权重"],
+   "description": "《易冒》最重冲散的取向。本仓未实现；与现行增删旺相论冲散轨不同，登记不选边。",
+   "decisions": [
+    {"divergence": "liuyao.clash_scatter_weight", "choice": "最重冲散"}
+   ],
+   "evidence": [
+    {"book": "《易冒》（《增刪卜易》转述）", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L852", "anchor": "易冒最重冲散"}
+   ]
+  },
+  {
+   "id": "liuyao.profile.yiyin",
+   "name": "《易隐》曹九锡口径（登记，未实现）",
+   "is_default": false,
+   "status": "registered",
+   "scope": ["占坟取用"],
+   "description": "《易隐》占坟以官鬼为亡人的取向。本仓现行覆盖层取世爻为穴；该轨未实现，登记不选边。",
+   "decisions": [
+    {"divergence": "liuyao.oc005_grave_usegod", "choice": "占坟以官鬼为亡人"}
+   ],
+   "evidence": [
+    {"book": "《易隱》", "ref": "liuyao/data/sources/yiin_dz.dz.txt#L1513", "anchor": "鬼为亡人"}
+   ]
+  }
+ ]
+}

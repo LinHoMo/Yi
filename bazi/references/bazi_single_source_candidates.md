@@ -12,10 +12,10 @@
 
 | chart_summary | 原键 | 值 | 读者 |
 |---|---|---|---|
-| `空亡` | `xunkong` | `["辰","巳"]`（同一 list） | summary 6／xunkong 1 |
-| `强弱` | `strength.strength` | `"偏弱"` | summary 6／strength 8 |
-| `格局` | `strength.pattern` ＝ `conclusion.pattern` | `"伤官格"`（**三处同值**） | summary 6／strength 8／conclusion 1 |
-| `命宫`／`身宫` | `ming_shen_gong.{ming_gong,shen_gong}` | 三分支 dict 逐项相同 | summary 6／**ming_shen_gong 0** |
+| `空亡` | `xunkong` | `["辰","巳"]`（同一 list） | summary 9／xunkong 2 |
+| `强弱` | `strength.strength` | `"偏弱"` | summary 9／strength 11 |
+| `格局` | `strength.pattern` ＝ `conclusion.pattern` | `"伤官格"`（**三处同值**） | summary 9／strength 11／conclusion 5 |
+| `命宫`／`身宫` | `ming_shen_gong.{ming_gong,shen_gong}` | 三分支 dict 逐项相同 | summary 9／**ming_shen_gong 0** |
 
 ### 投影（异形同源，须经映射）
 
@@ -73,7 +73,7 @@
 
 1. **纯副本**：`chart_summary` 恰九子项；`空亡`＝`xunkong`、`强弱`＝`strength.strength`、`格局` 三处齐一、`命宫/身宫` 与 `ming_shen_gong` 三分支逐项相同；
 2. **投影**：`四柱`＝各柱 `ganzhi`、`日主`＝`pillars.day.stem`、`喜用` 为字符串且＝`"、".join(useful_gods)`（同时锁住"有损"这一形态）、`胎元`＝`tai_yuan.ganzhi`；
-3. **读者面**：`chart_summary` 6／`strength` 8／`xunkong` 1／`ming_shen_gong` 0／`conclusion` 1／`tai_yuan` 1／`pillars` 14——这组数决定"能不能简单删"；
+3. **读者面**（门内实跑计数，决定"能不能简单删"）：`chart_summary` 9／`strength` 11／`xunkong` 2／`ming_shen_gong` 0／`conclusion` 5／`tai_yuan` 2／`pillars` 16；
 4. **变异自证**：改 `chart_summary.空亡`（应与 `xunkong` 不等）、改 `conclusion.pattern`（三处应不齐）、注入 `ming_shen_gong` 读数（计数应非 0）——只改内存不落盘。
 
 零行为变更：不碰 `analyze.py`、不碰 `narrate.py`、不碰数据；金标双指纹 `b82a570e322ea235`／`0c42511432477ff4` 零漂移。

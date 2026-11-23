@@ -48,6 +48,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -133,7 +134,8 @@ DIM_APPLICABLE = {
 # 故把"检视面"钉成下限：份数跌破登记值即红，让缺口显形，而不是静默变绿。
 # 下限留 2 份头寸（新增只涨不跌，删减/缺件才触线）；只准前进（§四.2）。
 FLOOR_REFS = 173  # 753 批：补「已封死台账」与「待裁清单」两份（棘轮只准前进）
-FLOOR_TESTS = 162
+# 814 批：变更原因 = 804/809 新增原生测试入库；按磁盘实算 tests 171 个上调（棘轮只准前进，§四.2）。
+FLOOR_TESTS = 171
 # tiaohou 下限沿革：30／19（扁平化带入的陈旧字面量）→ 60／51（按实测上调）→ 60／**53**
 # （367 批：校正 MT042/MT046 两份写错的期望后，该维 holdout 满分数 51→53，下限随实测同升，
 # 依 §四.2「只准前进」）→ 60／**51**（368 批：清例删掉 MT529／MT540 两份重复考点，
@@ -176,10 +178,35 @@ MIN_LEAF_LEN = 4
 
 ENC_WITNESS: list[str] = []
 
+# 817 批：步级超时查表（秒）。默认帽仍是 `run()` 形参 `timeout=60`（AST 测试在读，
+# 不得改成变量或别的数）；本表只覆盖实测需要放宽的步，帽 = standalone 三次实测
+# max×1.6~2.0 向上取整，依据见 scratch/batch-entry-817.md 步帽表。调用点显式传入的
+# timeout 优先于本表。
+STEP_TIMEOUTS: dict[str, int] = {
+    # 805 批上调；817 安静机三次实测 max 23.28s（历史争用时曾 70~95.6s），维持 120s。
+    "dev_tools/check_cli_encoding.py": 120,
+    # --full 全测面 run_all_tests.py（直接调 run_step，帽在调用点；本表镜像登记备查）；
+    # 817 standalone 实测 97.46s，维持 300s。
+    "dev_tools/run_all_tests.py": 300,
+}
 
-def run(cmd: list[str]) -> tuple[int, str]:
-    """本门口径：cwd=学科根、60s 超时、argv 前补解释器（实现在内核 gate_kit）。"""
-    _rc, _out = run_step(cmd, cwd=DISC, timeout=60, python=True)
+
+def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
+    """本门口径：cwd=学科根、默认 60s 超时、argv 前补解释器（实现在内核 gate_kit）。
+
+    805 批：[24] 编码红线逐个冷起子进程跑 `--help`，该步单独上调到 120s，其余步 60s。
+    817 批：步帽改由 `STEP_TIMEOUTS` 查表覆盖；`TimeoutExpired` 在本包装器兜底——
+    该步判红（rc=1）并在输出里点名门名，不把整条门崩成裸 traceback。捕获只在本包装器；
+    `gate_kit.run_step` 仍不捕（706 批登记触发线，见 tests/timeout_margin_test.py）。
+    """
+    _gate = next((a for a in cmd if str(a).endswith(".py")), None)
+    if _gate in STEP_TIMEOUTS and timeout == 60:
+        timeout = STEP_TIMEOUTS[_gate]
+    try:
+        _rc, _out = run_step(cmd, cwd=DISC, timeout=timeout, python=True)
+    except subprocess.TimeoutExpired as _exc:
+        _rc, _out = 1, (f"× 步超时（TimeoutExpired）：`{_gate or ' '.join(cmd)}` "
+                        f"超过 {timeout}s 未返回；{type(_exc).__name__}: {_exc}")
     witness = None
     try:
         import importlib.util as _iu
@@ -541,7 +568,7 @@ def main() -> int:
                     help="跳过 [7] 案例评测——**跳过即分数下限不生效**，"
                          "输出里会显式写明「未生效」，不假装通过")
     ap.add_argument("--full", action="store_true",
-                    help="含 [46] 全测面（162 个 *_test.py 并发跑）；CI 与发版必开")
+                    help=f"含 [46] 全测面（tests 下限 {FLOOR_TESTS} 个 *_test.py 并发跑）；CI 与发版必开")
     args = ap.parse_args()
     fails: list[str] = []
     measured: dict[str, float] = {}
@@ -871,7 +898,7 @@ def main() -> int:
 
     # [24] CLI 编码红线：以 cp936 起子进程跑各 argparse 中文入口的 --help，
     # 产物字节必须可按 UTF-8 读出中文——守卫写了但位置不对（早于 import sys）也照样被抓。
-    code, out = run(["dev_tools/check_cli_encoding.py", "--selftest"])
+    code, out = run(["dev_tools/check_cli_encoding.py", "--selftest"], timeout=120)
     for line in out.splitlines():
         if line.strip():
             print("  " + line.strip())
@@ -1007,6 +1034,31 @@ def main() -> int:
     else:
         print("[41] 案例引文逐字性 √")
 
+    # [47] expected 誊抄静态门（805 批 G3）：expected 字段三分类——A 类书证逐字回验、
+    # B 类书载真值＋core 定义表复算、C 类枚举合法；未在册字段只披露不判红；
+    # 判据不读引擎推演结果（AGENTS §三.4）。
+    print("\n[47] expected 誊抄静态门（A 逐字／B 定义表派生／C 枚举；待分类披露；805 批新增）")
+    code, out = run(["dev_tools/check_expected_transcription.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("expected 誊抄静态门未过（誊抄改字／派生不符／枚举越界，或负例失效／0 例检视）")
+    else:
+        print("[47] expected 誊抄静态门 √")
+
+    # [48] warnings/lineage 元数据面门（808 批）：码表合法（code 唯一／severity 枚举／
+    # 含义非断语词）、analyze 三键齐备且版本可复现、chart 不扩面、两次运行一致。
+    print("\n[48] warnings 码表 + 版本血缘（808 批新增）")
+    code, out = run(["dev_tools/check_warnings_lineage.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("warnings/lineage 门未过（码表非法／元数据面缺键／版本不可复现／chart 偷挂）")
+    else:
+        print("[48] warnings/lineage √")
+
     # [42] 底本完整性（第四百三十三批）：所有逐字回验的根是 data/sources/*.txt；
     # provenance 的 sha256/stats 与在盘底本逐项核对，根上漂移会让上面所有门失去意义。
     print("\n[42] 底本完整性（provenance 基础统计＋扩展统计＋元数据＋双口径行数须与在盘底本逐项相等；台账表同源；433 批新增，442–445 批扩）")
@@ -1085,12 +1137,13 @@ def main() -> int:
     # [46] 全测面（第七百六十八批）：此前 161 个测试里只有 smoke/regression 两个被点名，
     # 其余全靠人手跑——765 批扩例后实测 24 个静默变红而全门仍绿。本门并发跑全部测试，
     # 任一红即判门红；负例（临时假测试退码 1）写在 run_all_tests.py --selftest。
-    print("\n[46] 全测面（162 个 *_test.py 全量跑）")
+    print(f"\n[46] 全测面（tests 下限 {FLOOR_TESTS} 个 *_test.py 全量跑）")
     if "--full" not in sys.argv:
         print("  · 跳过（默认门跑 --full 才跑全测；CI 与发版须 --full）")
     else:
         code, out = run_step(["dev_tools/run_all_tests.py", "--selftest"],
-                             cwd=DISC, timeout=300, python=True)
+                             cwd=DISC, timeout=STEP_TIMEOUTS["dev_tools/run_all_tests.py"],
+                             python=True)
         for line in out.splitlines():
             if line.strip():
                 print("  " + line.strip())

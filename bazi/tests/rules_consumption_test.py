@@ -30,7 +30,9 @@ ROOT = Path(__file__).resolve().parents[2]
 RULES = ROOT / "bazi" / "data" / "rules"
 PATHPAT = re.compile(r"data/rules/([A-Za-z0-9_\-.]+\.json)")
 # 只被测试读、生产路径不读的规则表（契约夹具）。新增一件即红：要么接线，要么在此登记并说明。
-TEST_ONLY_RULES = {"pattern_book_cases.json", "summary_projections.json"}
+# 794 批：divergences.json 是异说注册面台账，生产 analyze 段只读 schools.json（profile 决策），
+# divergences.json 由 tests/ 与 devkit 注册面门回验，本科生产路径零消费，登记为测试夹具。
+TEST_ONLY_RULES = {"pattern_book_cases.json", "summary_projections.json", "divergences.json"}
 NON_PROD_ROOTS = ("scratch/", "tests/", "core/", "data/", "references/", "docs/")
 
 

@@ -1,10 +1,10 @@
 {
- "count": 61,
+ "count": 64,
  "by_tier": {
-  "tool": 2,
+  "tool": 3,
   "ondemand": 18,
   "build": 8,
-  "blocking": 32,
+  "blocking": 34,
   "nightly": 1
  },
  "unclassified": [],
@@ -202,6 +202,13 @@
    "doc": "八字科 expected 书证/机械派生字段的覆盖生存线（门禁 [40]，第四百二十批新增）。"
   },
   {
+   "script": "check_expected_transcription.py",
+   "tier": "blocking",
+   "guards": "expected 誊抄静态门（[47]；805 批新增）：A 书证逐字回验／B 书载真值＋十神/藏干/调候/大运方向定义表复算／C 枚举合法；未在册字段披露不判红；变异实验「改一位」类事故的静态闸",
+   "run_by_check_py": true,
+   "doc": "八字科 · expected 誊抄静态门变体（805 批 G3）。"
+  },
+  {
    "script": "check_feedback.py",
    "tier": "blocking",
    "guards": "现实反馈通道 schema/孪生一致",
@@ -279,6 +286,13 @@
    "doc": "八字 `verdicts.json` 的 `text` 字段逐字回验门（第五百七十八批）。"
   },
   {
+   "script": "check_warnings_lineage.py",
+   "tier": "blocking",
+   "guards": "warnings 码表 + 版本血缘门（[48]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致",
+   "run_by_check_py": true,
+   "doc": "warnings 码表 + 版本血缘门（808 批，八字侧）。"
+  },
+  {
    "script": "check_xiang.py",
    "tier": "blocking",
    "guards": "象层门：宫位/六亲/脏腑三象齐备且带出处、六亲按性别分野、象层禁倒灌评分（[39]；362 批新增）",
@@ -333,6 +347,13 @@
    "guards": "考点折叠量尺（207 批更正：从未挂闸，194 批误标 blocking——一致性断言自抓）",
    "run_by_check_py": false,
    "doc": "按考点折叠的加权读数（#39 配套量尺）：同一考点只算一次，看分数会不会变。"
+  },
+  {
+   "script": "expected_tx_core.py",
+   "tier": "tool",
+   "guards": "誊抄门共用引擎骨架（805 批；devkit 单一真源分发产物，非独立闸门；归一规则/统计/selftest 形态两科同构）",
+   "run_by_check_py": false,
+   "doc": "expected 誊抄静态门 · 共用骨架（第八百零五批 G3，跨科单一真源）。"
   },
   {
    "script": "feedback_store.py",

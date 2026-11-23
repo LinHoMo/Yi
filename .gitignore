@@ -13,6 +13,11 @@ scratch/
 *.jsonl
 *.log
 
+# 三层物理边界：L2 发布面 dist/ 与 L3 运行区 workspace/（锚定仓根，不用通配，
+# 避免误伤 bazi/ liuyao/ docs/ 下的同名件；两者均为可从 L1 重建的生成物）
+/dist/
+/workspace/
+
 # 评测生成物（脚本重跑生成，不入库）
 **/data/cases/eval_*.json
 # 337 批 A3-2：生成物统一落 data/cache/（不含案例源与古籍底本，清掉即现场重生）
@@ -50,6 +55,10 @@ check_baseline.json
 
 # 并发 Agent 的交接报告（不入库；落 devkit/handoff/）
 devkit/handoff/
+
+# 一次性迁移拷贝核对快照：L2/L3 迁移逐文件比对机读件，结论已被现行发布包面取代、
+# 无独立复跑脚本可重生；不入库，SHA256/字节/行数登记见 docs/archive/README.md
+docs/evidence/_migrate_report.json
 
 # 会话级工作记忆（agent 本地日志，不入库）
 .workbuddy/memory/

@@ -1,0 +1,475 @@
+{
+  "schema": "yi-divergences/1",
+  "discipline": "bazi",
+  "canonical_prefix": "bazi.",
+  "kinds": {
+    "school_dispute": "确有独立起法/取法/判据/吉凶方向差异",
+    "version_variance": "不同底本/刻本/注本内容不同，但非流派差异",
+    "source_corruption": "底本讹字/脱文/异体，非规则分歧",
+    "wording_variance": "同一规则的不同表述/异名/名相，非实质分歧",
+    "unclassified": "真不确定：暂不归入上述四类（仅当 status=open 且 needs_review=true）"
+  },
+  "statuses": {
+    "settled_by_source": "书证可定，引擎按书证实现",
+    "settled_by_engine": "引擎已定且测试钉死，书证一侧作异说登记",
+    "frozen_by_user": "已由 owner 明确冻结",
+    "open": "未决/待裁，不选边",
+    "registered_not_implemented": "已登记、当前引擎未实现"
+  },
+  "count": 26,
+  "entries": [
+    {
+      "id": "bazi.changsheng.huotu_vs_shuitu",
+      "aliases": ["huo_tu_tong_gong", "shui_tu_tong_gong", "火土同宫派", "水土同宫派"],
+      "topic": "十二长生：火土同宫 vs 水土同宫（土行十二位归属）",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.qianli_minggao"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "huo_tu_tong_gong", "implemented": true},
+      "choices": ["huo_tu_tong_gong", "shuitu_tong_gong"],
+      "affected_fields": ["strength", "pillars"],
+      "evidence": [
+        {"book": "《命理探原》", "ref": "bazi/references/bazi_changsheng_liangpai.md#L17", "anchor": "丙火、戊土长生俱在寅", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_changsheng_liangpai.md"]
+    },
+    {
+      "id": "bazi.yangren.yin_stem_schools",
+      "aliases": ["yangren_yin_stem", "羊刃阴干三派", "阳刃阴干"],
+      "topic": "羊刃阴干取法三派：禄前一位 / 阴干同取帝旺 / 阴干不取",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.qianli_minggao", "bazi.profile.yuanhai_ziping", "bazi.profile.sanming_tonghui"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "yin_stem_not_taken", "implemented": true},
+      "choices": ["yin_stem_not_taken", "luo_qian_yizwei", "yin_stem_take_duwang"],
+      "affected_fields": ["shensha"],
+      "evidence": [
+        {"book": "《命理探原》引《乾元秘旨》按语", "ref": "bazi/references/bazi_shensha_ganxi.md#L44", "anchor": "泥于禄前一位为刃之说", "verbatim": true},
+        {"book": "《命理探原》", "ref": "bazi/references/bazi_shensha_ganxi.md#L36", "anchor": "甲日羊刃在卯", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_shensha_ganxi.md"]
+    },
+    {
+      "id": "bazi.tianyi.yuezhi_qian_vs_yiyin",
+      "aliases": ["tianyi_shensha", "天医起法", "天医异系统"],
+      "topic": "天医起法：月支前一位（子平）vs 月支＋3（《易隐》卜筮/星命系统），兼《神峰通考》斥吕才合婚",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.shenfeng_tongkao"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "yuezhi_qian_y", "implemented": true},
+      "choices": ["yuezhi_qian_y", "yiyin_yuezhi_jia_3", "reject_hehun_tianyi"],
+      "affected_fields": ["shensha"],
+      "evidence": [
+        {"book": "《易隐》", "ref": "bazi/references/bazi_shensha_luopan.md#L68", "anchor": "天医 卯辰巳午未申", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_shensha_luopan.md"]
+    },
+    {
+      "id": "bazi.guchen_guasu.shenfeng_yimen",
+      "aliases": ["guchen_guasu", "孤辰寡宿异文", "申酉戌孤"],
+      "topic": "孤辰寡宿：申酉戌孤取亥（通会/精纪）vs 《神峰通考》口诀「丑」异文",
+      "kind": "version_variance",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "gu_chen_hai", "implemented": true},
+      "choices": ["gu_chen_hai", "gu_chen_chou_yimen"],
+      "affected_fields": ["shensha"],
+      "evidence": [
+        {"book": "《神峰通考》", "ref": "bazi/references/bazi_shensha_fangju.md#L52", "anchor": "申酉戌人嫌丑未", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_shensha_fangju.md"]
+    },
+    {
+      "id": "bazi.sanxing.mingnao_duidiao",
+      "aliases": ["sanxing_minghao", "三刑名号对调", "无恩恃势"],
+      "topic": "三刑名号：无恩=寅巳申/恃势=丑戌未（《三命通会》）vs 两号对调（《命理探原》）；刑对本身相同",
+      "kind": "wording_variance",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.sanming_tonghui"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "tonghui_minghao", "implemented": true},
+      "choices": ["tonghui_minghao", "tanyuan_minghao_duidiao"],
+      "affected_fields": ["pillar_relations"],
+      "evidence": [
+        {"book": "《命理探原》", "ref": "bazi/references/bazi_sanxing.md#L66", "anchor": "为恃势之刑", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_sanxing.md"]
+    },
+    {
+      "id": "bazi.sanhui.term_four_senses",
+      "aliases": ["sanhui_siyi", "三会四义", "方合名义"],
+      "topic": "「三会」一词四义：方合（一季三支连珠）/ 三合（生旺墓隔三）/ 禄三会 / 六爻「三会而刑」；名实与书证错位待专项",
+      "kind": "wording_variance",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "fanghe_yiyi", "implemented": true},
+      "choices": ["fanghe_yiyi", "sanhe_yiyi", "lu_sanhui", "liuyao_sanhui"],
+      "affected_fields": ["san_hui"],
+      "evidence": [
+        {"book": "《子平真诠评注》", "ref": "bazi/references/bazi_sanhui.md#L147", "anchor": "会者，三会也，申子辰之类", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_sanhui.md"],
+      "needs_review": true,
+      "note": "表值与三支全见判据已定且书证在《千里命稿》源L2459；未决的是「三会」名实错位与 basis 误引，须措辞层专项同步处理，本批不改名不改书证。"
+    },
+    {
+      "id": "bazi.tianke_dichong.jixiang_opposite",
+      "aliases": ["tianke_jixiang", "天克地冲吉凶", "最凶贵格相反"],
+      "topic": "天克地冲吉凶方向相反：《滴天髓阐微》断最凶 vs 《三命指迷赋》断贵格（差别在纳音与救应）",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.sanming_tonghui"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "neutral_label_only", "implemented": true},
+      "choices": ["neutral_label_only", "jixiang_judged_by_book"],
+      "affected_fields": ["tian_ke_di_chong"],
+      "evidence": [
+        {"book": "《滴天髓阐微》", "ref": "bazi/references/bazi_tianke_dichong.md#L51", "anchor": "最凶者天克地冲", "verbatim": true},
+        {"book": "《三命指迷赋》", "ref": "bazi/references/bazi_tianke_dichong.md#L185", "anchor": "却为贵格", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_tianke_dichong.md"]
+    },
+    {
+      "id": "bazi.tianchong_diji.term_four_senses",
+      "aliases": ["tianchong_diji", "天冲地击四义", "天罗地网"],
+      "topic": "「天冲地击」四义：干支结构 / 辰戌天罡地魁 / 天罗地网 / 方位；与「天克地冲」不等义，引擎不消费该词",
+      "kind": "wording_variance",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "not_consumed", "implemented": false},
+      "choices": ["not_consumed", "jiegou_yiyi", "gangdi_kui", "tianluo_diwang", "fangwei_yiyi"],
+      "affected_fields": ["tian_ke_di_chong"],
+      "evidence": [
+        {"book": "《三命通会》", "ref": "bazi/references/bazi_tianke_dichong.md#L189", "anchor": "天干地支大运与元命相冲击", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_tianke_dichong.md"],
+      "needs_review": true,
+      "note": "《渊海子平》两处赋体列举未明指何义，按宁缺勿造不代填；乙丙丁三义皆无天干参与，不可当天克地冲同义词。"
+    },
+    {
+      "id": "bazi.huage.zhenhua_two_editions",
+      "aliases": ["huage_zhenhua", "化格真化条件", "不遇壬癸甲乙庚"],
+      "topic": "化格真化条件：《滴天髓》「不遇壬癸甲乙庚」vs 阐微任注「遇且见辰」两条判据，注层分叉",
+      "kind": "version_variance",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.qianli_minggao"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "ditiansui_buyu", "implemented": true},
+      "choices": ["ditiansui_buyu", "yanwei_yichen_condition"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "《滴天髓》", "ref": "bazi/references/bazi_congge_huage.md#L178", "anchor": "不遇壬癸甲乙庚", "verbatim": true},
+        {"book": "《滴天髓阐微》", "ref": "bazi/references/bazi_congge_huage.md#L180", "anchor": "而有一辰字", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_congge_huage.md"]
+    },
+    {
+      "id": "bazi.nayin.alias_policy",
+      "aliases": ["nayin_biecheng", "纳音别名", "神龙之火"],
+      "topic": "纳音别称：系词归一、漏抽补录；别称字段叙述层不消费（是否进报告待裁）",
+      "kind": "wording_variance",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "alias_not_in_narrate", "implemented": true},
+      "choices": ["alias_not_in_narrate", "alias_in_narrate"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "《五行精纪》", "ref": "bazi/references/bazi_nayin_alias_policy.md#L28", "anchor": "又曰神龙之火", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_nayin_alias_policy.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC009"
+    },
+    {
+      "id": "bazi.yongshen.arbitration_tiaohou_fuyi",
+      "aliases": ["yongshen_zhongcai", "调候扶抑仲裁", "用神三套口径"],
+      "topic": "用神仲裁：只比调候 vs 扶抑，格局不进场；三方优先级书未给排序",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "arbitrate_tiaohou_fuyi_only", "implemented": true},
+      "choices": ["arbitrate_tiaohou_fuyi_only", "three_party_arbitration"],
+      "affected_fields": ["conclusion", "tiaohou", "strength"],
+      "evidence": [
+        {"book": "《子平真诠评注》", "ref": "bazi/references/bazi_yongshen_arbitration.md#L13", "anchor": "八字用神，专求月令", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_yongshen_arbitration.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC006"
+    },
+    {
+      "id": "bazi.pattern.yueren_condition_taboo",
+      "aliases": ["yueren_jishen", "月刃格忌神", "无官煞破格"],
+      "topic": "月刃格：财/食伤条件性忌 vs 引擎常忌；阳刃无官煞的缺失型败条件",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "guansha_required_active", "implemented": true},
+      "choices": ["guansha_required_active", "conditional_taboo_predicates"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC001", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L14", "anchor": "月刃格忌神", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC001",
+      "needs_review": true,
+      "note": "缺失型败条件已 active；条件性忌所依赖的「煞轻重/合官/财根深」谓词未实现，登记 registered 未消费。"
+    },
+    {
+      "id": "bazi.pattern.sharen_yin_huasha",
+      "aliases": ["sharen_yin", "煞刃格印", "重印护之"],
+      "topic": "煞刃格：写死「偏官＋阳刃＋印 ⇒ 破格」vs 书三处以印为喜/护；条件边界已改",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "yin_hua_sha_conditional", "implemented": true},
+      "choices": ["yin_hua_sha_conditional", "yin_as_protection"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC002", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L15", "anchor": "煞刃格", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC002"
+    },
+    {
+      "id": "bazi.pattern.shangguan_ji_tiaojian",
+      "aliases": ["shangguan_tiaojian", "金水伤官见官", "伤官败因"],
+      "topic": "伤官格：三条败因第①条「非金水而见官」自带条件；②③条在 cheng-first 顺序下不可达",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "feishui_guansha_active", "implemented": true},
+      "choices": ["feishui_guansha_active", "shangguan_other_conditions"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC003", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L16", "anchor": "伤官格", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC003",
+      "needs_review": true,
+      "note": "第①条非金水判据 active；②③条只登记 registered，须新增组合/状态谓词并改 cheng-first 顺序，未做。"
+    },
+    {
+      "id": "bazi.pattern.cheng_tiaojian_fuliu",
+      "aliases": ["cheng_tiaojian", "成条件十二处", "刑冲破害位置根气"],
+      "topic": "格局成条件：书八格成句十二处附加条件（刑冲破害/位置/根气/有无/制伏），引擎只查十神透没透",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "tougan_only_cheng", "implemented": true},
+      "choices": ["tougan_only_cheng", "twelve_appendix_conditions"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC004", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L17", "anchor": "格局成条件", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC004",
+      "needs_review": true,
+      "note": "12 条成条件全部 registered、求值 None 不消费；补条件须同时补救应，否则成格数虚增。"
+    },
+    {
+      "id": "bazi.pattern.jiuying_huishe",
+      "aliases": ["jiuying_huishe", "会合解冲", "救应路径"],
+      "topic": "救应：书给透神/合去/会合解冲三路，引擎会合整条路未命中",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "jieshen_jiuying_path", "implemented": true},
+      "choices": ["jieshen_jiuying_path", "hequ_huishe_jiuying"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC005", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L18", "anchor": "救应", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC005",
+      "needs_review": true,
+      "note": "通用透神救应路径已解；合去/会合条件项未做，留给 BC003/BC004 同根因处理。"
+    },
+    {
+      "id": "bazi.congge.congwang_congqiang_xiji",
+      "aliases": ["congwang_xiji", "从旺从强顺势", "专旺喜忌"],
+      "topic": "从旺/从强：真从盘用神应顺其势（喜印比、忌官食财），原引擎给相反喜忌",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "congwang_congqiang_shunshi", "implemented": true},
+      "choices": ["congwang_congqiang_shunshi", "kexie_xiji"],
+      "affected_fields": ["conclusion", "strength"],
+      "evidence": [
+        {"book": "待裁清单 BC007", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L20", "anchor": "从旺／从强", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC007"
+    },
+    {
+      "id": "bazi.tiaohou.kongge_season_fill",
+      "aliases": ["tiaohou_kongge", "调候空格", "季段总论补入"],
+      "topic": "调候空格：逐月句缺文的格子按季段总论补入并标 season；120 格清零",
+      "kind": "version_variance",
+      "status": "settled_by_source",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "season_general_fill", "implemented": true},
+      "choices": ["season_general_fill", "leave_blank"],
+      "affected_fields": ["tiaohou"],
+      "evidence": [
+        {"book": "待裁清单 BC008", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L21", "anchor": "调候空格", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC008"
+    },
+    {
+      "id": "bazi.pattern.ming_kou_jing",
+      "aliases": ["geming_koujing", "格名口径", "以书改格名"],
+      "topic": "格名口径：书明说格名的盘引擎同名率低；维持现状，不以书改格名（已判负归档）",
+      "kind": "wording_variance",
+      "status": "frozen_by_user",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "engine_pattern_name", "implemented": true},
+      "choices": ["engine_pattern_name", "book_pattern_name"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC010", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L23", "anchor": "格名口径", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC010"
+    },
+    {
+      "id": "bazi.pattern.chengbai_three_tier",
+      "aliases": ["chengbai_sandang", "成败三档", "救应成格归类"],
+      "topic": "成败三档口径：评分二分类（成/败），救应成格是成的子类；三级判写案例规则已落地",
+      "kind": "wording_variance",
+      "status": "frozen_by_user",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "binary_cheng_bai", "implemented": true},
+      "choices": ["binary_cheng_bai", "three_tier_label"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC012", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L25", "anchor": "成败三档口径", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC012"
+    },
+    {
+      "id": "bazi.congge.congsha_threshold",
+      "aliases": ["congsha_threshold", "从煞识别", "比劫无根"],
+      "topic": "从煞：比劫透干但个个无根仍属自顾不暇，不排除从煞；任一比劫通根则照旧排除",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "congsha_wugen_bijie", "implemented": true},
+      "choices": ["congsha_wugen_bijie", "exclude_by_bijie_count"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC013", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L26", "anchor": "从煞", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC013"
+    },
+    {
+      "id": "bazi.source.wujia_corruption",
+      "aliases": ["wujia_ezzi", "戊甲讹字", "底本讫字"],
+      "topic": "底本「戊甲」非合法日柱，通行本均作「戊申」；按书载值为基准不覆写底本，暂不入册",
+      "kind": "source_corruption",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "keep_source_wuji", "implemented": false},
+      "choices": ["keep_source_wuji", "emend_to_wushen"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC014", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L27", "anchor": "戊甲", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC014",
+      "needs_review": true,
+      "note": "入册须先解决「引文作戊甲、四柱用戊申」的版本校勘字段，属 schema 变更另批再议。"
+    },
+    {
+      "id": "bazi.pattern.chengbai_level_boundary",
+      "aliases": ["chengbai_cengci", "格成命贫分离", "层次分界"],
+      "topic": "格成与命贫可分离：成败只判结构成立，富贵层次属另一维且无客观标的，不入对齐分",
+      "kind": "school_dispute",
+      "status": "frozen_by_user",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "structure_level_only", "implemented": true},
+      "choices": ["structure_level_only", "rank_level_in_score"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC015", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L28", "anchor": "书判贫／无成", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC015"
+    },
+    {
+      "id": "bazi.pattern.sfc_guijie_gap",
+      "aliases": ["sfc_guijie", "神峰贵命破格", "制杀太过"],
+      "topic": "书判贵命、引擎判破格：比劫合杀救应已落地；条件忌（B）与只登记不改（C）待 owner 裁",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "bijie_hesha_jiuying", "implemented": true},
+      "choices": ["bijie_hesha_jiuying", "condition_taboo_b_c"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC016", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L29", "anchor": "书判贵命", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC016",
+      "needs_review": true,
+      "note": "A（伤官格官杀透、比劫合杀→救应成格）已落地；B 条件忌、C 只登记不改未裁，未裁前不再改引擎。"
+    },
+    {
+      "id": "bazi.pattern.smt001_buge",
+      "aliases": ["smt001", "壬骑龙背变体", "不成格登记"],
+      "topic": "三命通会带盘「不成格」例 SMT001：只登记证据、不入评分、不改引擎；先补壬骑龙背识别为将来项",
+      "kind": "school_dispute",
+      "status": "open",
+      "schools": ["bazi.profile.engine_default"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "register_evidence_only", "implemented": false},
+      "choices": ["register_evidence_only", "renqilongbei_recognition"],
+      "affected_fields": ["conclusion"],
+      "evidence": [
+        {"book": "待裁清单 BC017", "ref": "bazi/references/bazi_open_conflicts_for_decision.md#L30", "anchor": "不成格", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/references/bazi_open_conflicts_for_decision.md"],
+      "external_ref": "bazi/references/bazi_open_conflicts_for_decision.md#BC017",
+      "needs_review": true,
+      "note": "B（补新格名与书证规则后再入册）保留为将来项；C 放弃。SMT001 禁入评分例由门 [45] 守。"
+    },
+    {
+      "id": "bazi.shensha.boshi_rejection",
+      "aliases": ["shensha_boshi", "神煞驳说", "张楠斥贵人"],
+      "topic": "神煞立说与驳说并存：《神峰通考》张楠斥贵人诸说虚诞；引擎只安星不批吉凶，驳说如实登记不抹平",
+      "kind": "school_dispute",
+      "status": "settled_by_engine",
+      "schools": ["bazi.profile.engine_default", "bazi.profile.shenfeng_tongkao"],
+      "engine_choice": {"profile": "bazi.profile.engine_default", "choice": "an_star_only", "implemented": true},
+      "choices": ["an_star_only", "boshi_reject"],
+      "affected_fields": ["shensha"],
+      "evidence": [
+        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L114", "anchor": "原取名之不据理出", "verbatim": true}
+      ],
+      "evidence_status": "verbatim",
+      "references": ["bazi/data/rules/rule_registry.json"]
+    }
+  ]
+}

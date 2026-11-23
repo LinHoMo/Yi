@@ -1,0 +1,114 @@
+# 发布面与三层边界说明（第七百九十二批）
+
+## 三层映射（冻结规格 §2）
+
+| 层 | 路径 | 内容 | 禁止 |
+|---|---|---|---|
+| L1 源码 | `Yi/`（本仓） | 源码、规则、书证、案例、测试、门禁、构建脚本、`runtime_template/` | 个人输入、真实记录、报告、日志、缓存、scratch、可变运行态 |
+| L2 发布面 | `dist/`（仓内子目录，由 `devkit/build_release.py` 生成） | 两科技能包 zip + 解压目录、`manifest.json`、`VERSION`、`SHA256SUMS`、`LAYER.json`、发布说明 | 案例库、真实反馈、缓存、开发门、历史台账、用户数据、第二份手改源码 |
+| L3 运行区 | `workspace/`（仓内子目录，由 `runtime_template/` 复制生成） | 本机配置、输入、输出报告、日志、运行态、已安装技能 | 工程源码、案例/expected、把产物写回 L1 |
+
+层标记：每层根放 `LAYER.json`（`schema: yi-layer/1`，`layer: source|dist|runtime`）。
+L1 的 `LAYER.json` 入库；L2/L3 的标记文件只在各自目录，不回流入 L1。
+
+## 产物定位
+
+发布包由 `devkit/build_release.py` 从 L1 真源生成，**是产物，不是第二事实源**：
+
+- 包内 `core/yishu_core/` 必须与 `kernel/sync_kernel.py --check` 的内核真源逐字节一致；
+  门禁产物必须与 `devkit/sync_devkit.py --check` 一致。前置同步门不绿，构建直接拒绝。
+- 源码、内核表、规则与断语的唯一真源始终在 L1 仓内；发布包只承载运行所需闭包。
+- 包内附 `.yi-package.json`（`schema: yi-skill-package/1`）：科目、revision、来源层、排除面。
+
+## 发布面判断：同一仓库的 Release/Tag 产物，不建第二仓库
+
+技能包作为**同一仓库**的 Release/Tag 产物分发，不另建独立仓库：
+
+- 另建第二仓库会形成第三份可手改的源码/规则副本，与"单一真源"口径冲突，
+  两份副本一旦分叉，包内 `core` 与 L1 内核就无法逐字节对账；
+- L2 目录本身也是生成物（本批落仓内子目录 `dist/`），可由构建器随时从 L1 重建，
+  不承担真源职责；对外分发时以仓库 Release 附件（同 tag 的 zip + manifest + SHA256SUMS）为准。
+
+## 如何构建
+
+在 L1 仓根目录执行：
+
+```bash
+python devkit/build_release.py --subject both
+# 产物默认落到仓内子目录 dist/；--out <目录> 可覆盖
+python devkit/build_release.py --selftest
+```
+
+参数：
+
+- `--subject bazi|liuyao|both`：打包学科，默认 `both`；
+- `--out <目录>`：产物目录，默认 `dist/`（`ROOT / "dist"`，不硬编码绝对路径）；
+  默认要求解析后落在仓库根内，越界即报错；确需输出仓外时显式加 `--allow-outside`，
+  构建输出会打印最终绝对路径留痕；
+- `--allow-outside`：显式允许 `--out` 落在仓库根之外（默认拒绝仓外路径）；
+- `--revision <git 修订>`：来源 revision，默认 `git rev-parse HEAD`；
+- `--source-date <ISO8601 UTC>`：固定构建时间；不指定时取该 revision 提交时间，
+  同 revision 重复构建字节级相同（条目排序、固定时间戳、权限归一 0644）；
+- `--selftest`：内存负例自证 + 一次真实可复现构建。
+
+L2 产物：`<科>-skill.zip`、解压目录 `<科>-skill/`、`manifest.json`、`VERSION`、
+`SHA256SUMS`、`LAYER.json`、`README.md`；根目录法律件 `LICENSE`（MIT）与 `NOTICE.md`
+（第三方概念借鉴声明 + 书证来源性质）随两个包各带一份，落在包内 `<科>-skill/` 顶层，
+并同步登记进 `manifest.json` 的 `files[]`；`_legacy-791/` 为上一轮旧包对照件，已过期。
+
+解压/安装走**应用层路径校验**：逐条检查 zip 条目名——拒绝绝对路径（前导 `/`、`\`）、
+Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落点必须 `is_relative_to`
+解压根目录；发现越界条目即拒绝解压并列出条目名，不依赖 stdlib 的隐式归一化行为。
+
+## 如何校验
+
+1. 前置同步门：`python kernel/sync_kernel.py --check`、`python devkit/sync_devkit.py --check`，
+   构建时已自动跑；结果记在 manifest 的 `kernel_sync_check`／`devkit_sync_check`。
+2. 清单核对：`manifest.json` 的 `files[]` 逐条给出 `{path, arc, sha256, bytes}`，
+   可与 zip 内实际文件逐项对拍；`SHA256SUMS` 给两 zip 与 manifest 的校验和。
+3. 最小自检：构建器把 zip 解压到系统临时目录，跑
+   `scripts/chart.py → scripts/analyze.py → scripts/render.py` 三段链，
+   rc=0 且关键 JSON 键齐全才算通过；结果记在 manifest 的 `minimal_selfcheck`。
+4. 负例自证：`--selftest` 验证篡改 revision、排除面穿透（含 `data/cases/` 与 `expected*`）、
+   时间戳/顺序漂移、个人信息命中、zip 路径穿越（`../`、深层 `..`、盘符）、相对 `..`
+   越界 `--out`、仓外绝对 `--out`、受保护书源文件名／原文哈希／正文片段、工程目录段
+   与本机路径十一类负例都能判红，并证明两次构建 sha256 相同、
+   包内 `LICENSE` / `NOTICE.md` 与根目录逐字节相符。
+5. 书证许可登记：`docs/SOURCE-LICENSES.md` 的机读 JSON 块由
+   `devkit/check_source_licenses.py` 与两科 `data/sources/*.provenance.json` 对拍，
+   一源一行；`declared` 必填许可证与条款 URL，`unknown` 必填判定缺什么材料。
+6. 受保护书源/卫生扫描：`python devkit/check_release_sources.py` 扫发布面，在册 40 份
+   转录本（unknown 29／declared 11）原文不得以文件名／哈希／片段任一信号混入；包内
+   不得有工程型目录段，文本不得含本机家目录、AppData、盘符绝对路径；`--selftest` 四条
+   内存负例判红并点名。
+
+## 升级关系
+
+新 tag → 构建新包 → 用新包覆盖安装 L3 的 `skills/<科>/`；
+`config/local.json`（本机偏好）、`out/`、`logs/`、`state/` 保持不动，不随包覆盖。
+回退即把旧包重新复制回 `skills/<科>/`。
+
+## 排除面（默认不进包，理由见 manifest.excluded）
+
+- `data/cases/`：古籍案例库，评测/验盘专用，与预测过程物理隔离；
+- `data/cache/`：可重生的评测/构建生成物；
+- `data/feedback/`：真实应期反馈，永不参与调参；
+- `data/sources/`：古籍底本原始件，体积大、供书证回验，运行链不直接读取；
+- `scratch/`、`logs/`、`tests/`、`dev_tools/`、`eval/`、`docs/`：
+  工作目录、日志、测试夹具、质量门、评测层、治理台账；
+- `expected*`：expected 基准/生存线夹具；`.git*`、`__pycache__/`、`*.pyc`：版本元数据与缓存；
+- `references/case_library.md`：案例库索引（六爻）。
+
+## 永不公开清单
+
+L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含本机偏好与个人输入/产物，
+永不公开；包内不得出现手机号、身份证号、邮箱（构建时已正则扫描）。
+
+## 能力边界
+
+- 当前**不支持农历输入，也不做真太阳时校正**：农历与闰月转换、时区换算与经度真太阳时
+  折算属后续独立立项，须先冻结支持年份、历史时区与夏令时口径、置闰规则、经度（地方平时＋
+  均时差）与交节边界及误差边界，并在内核真源实现、过历法锚点与金标后再宣布；本批不实现、
+  不预留接口，也不在包内文档中宣称已有该能力。
+- 包内所有读数仍是机械结构因子；古籍案例对齐分不等于现实预测命中率，
+  医疗、法律、投资与重大决策以专业意见为准。

@@ -1,0 +1,7 @@
+{
+  "schema": "yi-layer/1",
+  "layer": "source",
+  "owner": "Yi 工程真源",
+  "path": ".",
+  "note": "只放源码/规则/书证/案例/测试/门禁/构建脚本；运行产物落仓内 workspace/"
+}

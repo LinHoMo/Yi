@@ -146,6 +146,12 @@ def audit(prov_dir: Path, base: Path) -> tuple[list[str], dict]:
             continue
         src = base / sf
         if not src.is_file():
+            # `optional_raw: true` 登记的是按 .gitignore 不入库的抓取件：干净克隆上
+            # 可能不在盘，显式跳过、不冒充通过（口径同 [43] raw 缺失跳过）；未登记该
+            # 旗标的 source_file 缺失仍判红。
+            if d.get("optional_raw") is True:
+                stats.setdefault("skipped_optional", []).append(pv.name)
+                continue
             problems.append(f"{pv.name}：source_file 不存在 → {sf}")
             continue
         stats["checked"] += 1
@@ -218,15 +224,18 @@ def coverage_problems(stats: dict) -> list[str]:
     `eol_on_disk`／`sha256_lf_text` 自 545 批起在 audit 里逐份强制（不再靠覆盖量兜底）；
     其余可选字段仍不强制每份登记，只要求覆盖量不低于底本份数（部分旧册本就没有）。
     双口径 `dual` 在六爻为 0 属合法历史形态，不在此列。
+    `optional_raw` 跳过的抓取件不计入覆盖分母（不在盘、无从核起，口径同 [43]）。
     """
     files = stats.get("files", 0)
+    skipped = len(stats.get("skipped_optional", []))
+    denom = files - skipped
     if files <= 0:
         return ["覆盖判据扫到 0 份底本——0 结果 ≠ 通过"]
     out = []
     for key, label in (("ext", "扩展统计"), ("meta", "登记元数据")):
         got = stats.get(key, 0)
-        if got < files:
-            out.append(f"{label}只核到 {got} 项 / {files} 份底本——登记面整族退化")
+        if got < denom:
+            out.append(f"{label}只核到 {got} 项 / {denom} 份底本——登记面整族退化")
     return out
 
 
@@ -406,6 +415,8 @@ def selftest() -> int:
         ("负例：底本被追加一字节", "sha256 失配", tamper),
         ("负例：source_file 不存在", "source_file 不存在",
          lambda r: _fixture(r, source_file="nope.txt")),
+        ("正例：optional_raw 抓取件不在盘 → 显式跳过不判红", None,
+         lambda r: _fixture(r, source_file="nope.txt", top={"optional_raw": True})),
         ("负例：缺 sha256", "缺 sha256", lambda r: _fixture(r, drop_sha=True)),
         ("负例：lines 用含空行口径", "stats.lines", lambda r: _fixture(r, lines=3)),
         ("负例：0 份 provenance", "0 份", empty),
@@ -540,11 +551,13 @@ def main() -> int:
     ledger_desc = f"台账 {ledger_rows} 行" if LEDGER.is_file() else "台账 —（无此表）"
     if LEDGER.is_file():
         ledger_desc += f"（干支对/标题 {ledger_cells} 格）"
+    skipped = stats.get("skipped_optional") or []
+    skip_desc = f"；optional_raw 跳过 {len(skipped)} 份（抓取件不在盘）" if skipped else ""
     ext_desc = f"、扩展 {stats['ext']} 项" if stats["ext"] else ""
     meta_desc = f"、元数据 {stats['meta']} 项" if stats["meta"] else ""
     dual_desc = f"、双口径 {stats['dual']} 项" if stats["dual"] else ""
     print(f"[42] 底本完整性：{stats['files']} 份 provenance（核到 {stats['checked']} 份底本、"
-          f"{stats['fields']} 项基础统计{ext_desc}{meta_desc}{dual_desc}）；{ledger_desc}")
+          f"{stats['fields']} 项基础统计{ext_desc}{meta_desc}{dual_desc}）；{ledger_desc}{skip_desc}")
     st_fail = selftest() if args.selftest else 0
     if problems:
         print(f"\n失败 {len(problems)} 项：")

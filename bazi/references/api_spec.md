@@ -5,30 +5,156 @@
 > 与 `data/rules/layer_contract.json`；改层界＝同批改三处（CONTRACT.md ＋ JSON ＋ CHANGELOG）。
 > 输出只有机械因子与推演标签，**无命运断言**。
 
+> **记号约定**：反引号只用于契约键／字段名、命令与旗标；取值、枚举、视图名、警告码、
+> 类型名一律用粗体或普通文字（例如 **solar**、**hour_unknown**、**summary**），不写反引号。
+
+> **附底本**：`data/sources/ditian_sui_chanwei_dz.dz.txt`（《滴天髓闡微》——本文「从格分级」
+> 口径的出处）。本文是接口速查，不载逐字引文与行号锚；该底本仅作口径来源标注，不构成引文回验承诺。
+
 ## chart
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
-| `--datetime` | str | 出生公历 `YYYY-MM-DD HH:MM` |
-| `--gender` | str | 男/女（大运顺逆） |
-| `--longitude` | float | 可选经度 |
-| `-o` | path | chart JSON |
+| `--datetime` | 字符串 | 出生公历 `YYYY-MM-DD HH:MM`（精确时刻；与 `--date` 互斥） |
+| `--date` | 字符串 | 出生日期公历 `YYYY-MM-DD`（时辰未知时只给日期；与 `--datetime` 互斥） |
+| `--hour-branch` | 字符串 | 时辰（十二支之一：子／丑／…／亥），须与 `--date` 同给 |
+| `--period` | 字符串 | 大致时段：凌晨／上午／下午／晚上；跨多个时辰，**待补参**，不产唯一盘 |
+| `--calendar` | 字符串 | **solar**（默认）／**lunar**；**lunar** 属阶段 D 独立立项，本阶段显式拒绝（rc=2） |
+| `--gender` | 字符串 | 男/女（大运顺逆） |
+| `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**，盘面按北京时间推算 |
+| `-o` | 路径 | chart JSON |
 
-输出：`pillars`（四柱干支/纳音/天干十神）、`factors`（藏干十神）、`shensha`、`ming_shen_gong`、`xunkong`。
+互斥与拒绝口径：`--datetime` 与 `--date`／`--hour-branch`／`--period` 不得同给（rc=2）；
+`--date` + `--period` 返回结构化「待补参」JSON（`requires_confirmation` 为 **true**，列候选时支），
+退出码 2，不产唯一盘；`--calendar` 给 **lunar** 退出码 2，说明「阶段 D 独立立项、尚未实现」。
+既不传 `--datetime` 也不传 `--date` 时 rc=2 并给出入参提示，不回落到当前时刻，也不静默走未知路径。
+
+输出：`pillars`（四柱干支/纳音/天干十神）、`factors`（藏干十神）、`shensha`、
+`ming_shen_gong`、`xunkong`，以及顶层 `input_status`（见下）。时辰未知时 `pillars`／`factors`
+只含年月日，`ming_shen_gong={}`，`birth.datetime` 只到日期，**不填 12:00／当前时刻／占位时柱**。
+
+## `input_status` 结构（chart 装配，analyze 透传）
+
+| 字段 | 取值 | 说明 |
+|------|------|------|
+| `date_calendar` | **solar** | 历法；农历待阶段 D 登记 |
+| `time_precision` | **minute**／**branch**／**unknown** | 精确时刻／时辰／日期（时辰未知） |
+| `hour_branch` | 支名或 **null** | 已知时辰时的时支；**unknown** 为 **null** |
+| `representative_time` | `"HH:MM"` 或 **null** | branch 路径为冻结代表时刻中点；**unknown** 为 **null** |
+| `birth_date` | `"YYYY-MM-DD"` | 出生日期；无公历可溯时为空串 |
+| `requires_confirmation` | 布尔 | 待补参（时段跨时辰）时为 **true** |
+| `candidates` | 支名列表 | 待补参候选时支；其余路径为空表 |
+| `warnings[]` | `{code, severity, message, affected_fields, allow_continue}` | 结构化警告（码表见下） |
+| `assumptions[]` | `{key, text, impact}` | 已采用的口径假设（如子时 same-day） |
+| `limits[]` | 警告码集合 | 触发缩限段的限制码；精确无警告路径为空表 |
+| `unavailable_outputs[]` | 键名列表 | 仅 analyze 追加：**unknown** 路径列出被缩限的产物；精确／时辰路径为空表 |
+
+### 十二支代表时刻（branch 路径冻结表）
+
+| 时支 | 代表时刻 | 时支 | 代表时刻 |
+|------|----------|------|----------|
+| 子 | 00:00 | 午 | 12:00 |
+| 丑 | 02:00 | 未 | 14:00 |
+| 寅 | 04:00 | 申 | 16:00 |
+| 卯 | 06:00 | 酉 | 18:00 |
+| 辰 | 08:00 | 戌 | 20:00 |
+| 巳 | 10:00 | 亥 | 22:00 |
+
+各取该时辰两小时窗口的中点。子时取 **00:00** 而非 23:xx：本仓日界为 day、子时口径为
+same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取窗口中点 00:00，避免把跨日
+交界的 23:xx 误当出生时刻。
+
+### 警告码表（本阶段有真实产出路径的码）
+
+| 码 | 等级 | 触发路径 | 含义 |
+|----|------|----------|------|
+| **hour_unknown** | high | `--date` 单独给 | 时辰未知：时柱及依赖时柱的命宫、身宫、强弱、喜用不产出 |
+| **time_approximate** | medium | `--hour-branch`／`--period` | 仅知时辰：按代表时刻中点推算，起运等精确时刻相关结果为近似 |
+| **zi_policy_explicit** | low | 全部产出路径 | 子时口径显式采用 same-day（23:00 后仍作当日） |
+| **location_unapplied** | low | 给了 `--longitude` | 经度仅记录，未做真太阳时校正 |
+| **limited_reading** | high | **unknown** | 存在高等级输入限制，仅在年月日可读范围内缩限解读 |
+| **boundary_near** | medium | 内核报 **near_midnight** 时 | 时刻接近交节／日界，边界归属可能随精确时刻翻转 |
+
+> **calendar_conflict**（农历／公历混用冲突）**待阶段 D 农历立项后登记**；本阶段不产出该码，
+> 也不在上表声称其已有实现。
+
+### 四态能力矩阵
+
+| 能力 | minute（精确时刻） | branch（时辰） | unknown（日期） | 待补参（时段） |
+|------|---|---|---|---|
+| 时柱 | 产出 | 按代表时刻产出（近似） | 不产出 | 不产出 |
+| 命宫／身宫 | 产出 | 产出（近似口径） | 不可用 | 不产出 |
+| 强弱／格局／喜用 | 产出 | 产出（近似口径） | 不产出，`strength` 记为不可用（**available** 为 **false**，**reason** 为 **hour_unknown**） | 不产出 |
+| 大运／流年 | 产出 | 产出（起运岁近似） | 不产出 | 不产出 |
+| 状态 | `limits=[]` | `limits=[**time_approximate**]` | `limits=[**hour_unknown**, **limited_reading**]` | `requires_confirmation` 为 **true**，rc=2 |
 
 ## analyze
 
-输入 chart JSON → `chart_summary` + `conclusion`：
+输入 chart JSON → `chart_summary` + `conclusion`，另带口径元数据块 `profile`：
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| chart_json | 路径 | chart 段输出 JSON（位置参数；缺省跑内置样例兜底） |
+| `-o` | 路径 | analyze JSON（缺省打印 stdout） |
+| `--profile` | 字符串 | 流派口径 id，取值须在注册面 `data/rules/schools.json` 内；缺省取 default_profile |
+
+`profile` 块字段：
+
+| 字段 | 取值 | 说明 |
+|------|------|------|
+| `id` | 注册面 profile id | 本次选用口径的 canonical id |
+| `source` | **default**／**explicit** | **default**：未传 `--profile`，取注册面默认口径；**explicit**：显式 `--profile` 选用 |
+| `implemented` | 布尔 | 该口径注册状态是否为 implemented |
+| `decisions` | divergence id 列表 | 该 profile 在 `schools.json` 的 `decisions` 关联的分歧 id |
+
+拒绝口径（rc=2，stderr 可读，不回落默认、不混用、不产出 analyze JSON）：`--profile` 给未登记 id；
+已登记但未实现（**registered**）的口径被显式选用——提示「该口径尚未实现，不能选用」，列出其
+registered 状态与书证 ref；注册面缺失、默认口径不唯一或 default_profile 与 is_default 不一致。
+
+### 元数据面：`warnings`／`rule_set_version`／`lineage`（808 批）
+
+analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面、不构成推演结论）：
+
+| 键 | 类型 | 说明 |
+|------|------|------|
+| `warnings` | 数组 | 结构化告警；无告警给 `[]`，不用 `null` 冒充"无"。元素四字段：**code**（稳定码，取自本科 `data/rules/warnings.json` 注册表，未登记的码不得出现）、**severity**（**info**／**notice**／**caution** 三档，是表述强度、非吉凶断语）、**message**（一句话说明，缺省取注册表含义）、**evidence**（指向受影响块／键，无定位依据给 `null`） |
+| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：`data/rules/` 下全部 `.json` 排序后逐文件 sha256 再哈希前 12 位，可复现；同一输入两次运行逐字节相同 |
+| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；取不到记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
 
 - `strength` / `strength_score` / `pattern` / `useful_gods` / `taboo_gods`
 - `dayun`：8 步（干支、起止岁、**运干十神**、`approximate`）
 - `liunian`：流年干支×十神对照（不批吉凶）
 - `verdicts[]`：机械标签，各带 `basis`
 - `方向` 恒为空；`应期` 恒为空
+- 透传 chart 的 `input_status`，追加 `unavailable_outputs`；unknown 路径不跑强弱／格局／大运推演
 
 ## narrate / render
 
 因子正文与报告；结尾保留「非宿命论、重大决策以专业意见为准」。
+
+### 报告三视图（阶段 C，790 批已实现）
+
+`render.py` 新增 `--view`，取值 **summary**／**evidence**／**audit**；**不传 `--view` 时输出与既有默认报告字节级一致**。
+三视图只读同一份 analyze JSON，不调 analyze、不二次计算、不新增吉凶断语。
+
+| 视图 | 要素 | 面向 |
+|---|---|---|
+| **summary** | 输入质量（精度／警告／限制）→ 核心结构（强弱档／格局／喜用／大运骨架）→ 关键依据（每条带来源标注）→ 边界提醒；先结论后依据 | 普通读者 |
+| **evidence** | 四柱、藏干十神、强弱评分、格局与成败、调候、大运、流年、神煞、书源依据，逐项标「来源」 | 希望理解依据的读者 |
+| **audit** | 输入假设、warnings 逐条（码／等级／受影响字段／说明）、引文位置、字段来源归类、版本信息（schema／契约 batch）、因输入不确定而不可给的结论 | 复核与开发 |
+
+**四类来源标注口径**：`书源原句`（带《书名》与行号／原文引文）、`引擎映射`（内核／规则表机械推算）、
+`解释`（概述改写、结构标签、口径旁证）、`未知`（缺失／不可用）。标注由既有 basis 文案确定性归类，
+不另造读数；unknown 盘对应项标「未知／不可用」，不出强弱结论。
+
+命令示例：
+
+| 视图 | 命令 |
+|---|---|
+| 默认报告（不变） | `python bazi/scripts/render.py /tmp/analyze.json` |
+| 摘要视图 | `python bazi/scripts/render.py /tmp/analyze.json --view summary` |
+| 证据视图 | `python bazi/scripts/render.py /tmp/analyze.json --view evidence` |
+| 审计视图 | `python bazi/scripts/render.py /tmp/analyze.json --view audit` |
 
 ## 边界
 
@@ -39,10 +165,14 @@
 
 | 段 | 命令 |
 |---|---|
-| chart | `python bazi/scripts/chart.py --datetime "1990-05-20 12:00" --gender 男 -o /tmp/chart.json` |
+| chart（精确） | `python bazi/scripts/chart.py --datetime "1990-05-20 12:00" --gender 男 -o /tmp/chart.json` |
+| chart（时辰） | `python bazi/scripts/chart.py --date "1990-05-20" --hour-branch 午 --gender 男 -o /tmp/chart.json` |
+| chart（未知时辰） | `python bazi/scripts/chart.py --date "1990-05-20" --gender 男 -o /tmp/chart.json` |
 | analyze | `python bazi/scripts/analyze.py /tmp/chart.json -o /tmp/analyze.json` |
+| analyze（显式口径） | `python bazi/scripts/analyze.py /tmp/chart.json --profile bazi.profile.engine_default -o /tmp/analyze.json` |
 | narrate | `python bazi/scripts/narrate.py /tmp/analyze.json` |
-| render | `python bazi/scripts/render.py /tmp/analyze.json` |
+| render（默认） | `python bazi/scripts/render.py /tmp/analyze.json` |
+| render（视图） | `python bazi/scripts/render.py /tmp/analyze.json --view summary|evidence|audit` |
 
 不带 `-o` 时各段把结果打到 stdout。回归指纹复现：`python bazi/dev_tools/golden.py verify`。
 
@@ -63,6 +193,21 @@
 - 十神取象／作用：`bazi/data/liushen_image.json`、`bazi/data/shi_shen_actions.json`
 - 纳音性质名：`bazi/data/nayin_quxiang.json`；象层映射与出处：`bazi/data/xiang_layer.json`
 - 交付边界声明：`bazi/data/narrative_templates.json`（539 批从 `narrate.py` 原样外置，措辞未改、输出不变）
+
+## 隐私与最少必要原则
+
+- 排盘只采集最少必要信息：出生日期（＋可选时刻／时辰）、性别、可选经度；
+  不采集姓名、身份证、联系方式等身份信息。
+- 经度仅作为可选记录字段，本阶段不做真太阳时校正，也不据此反推地理位置。
+- `input_status` 只承载排盘口径与输入限制，不写入任何身份标识。
+
+## 报告视图与后续阶段（如实表述）
+
+- 阶段 B（789 批）交付 **JSON 输入状态 + narrate/render 缩限段**；阶段 C（790 批）已交付
+  同一 analyze JSON 的 **summary**／**evidence**／**audit** 三视图（见上节）。
+- 门户页、交互式编排、按警告分级的可视化展示仍属后续立项，本批**未实现**，文档与输出
+  不宣称其已完成。
+- 农历（**lunar**）输入、真太阳时校正属阶段 D／后续立项，当前入口显式拒绝并说明未实现。
 
 ## 口径
 

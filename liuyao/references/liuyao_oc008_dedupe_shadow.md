@@ -80,7 +80,8 @@
 ## 五、复现
 
 ```powershell
-cd C:\Users\31103\Desktop\Yi\liuyao
+# 从仓根出发（仓内相对路径；不写本机绝对路径）
+cd liuyao
 python dev_tools/report_duplicate_cases.py --scores
 python eval/evaluate.py --split oc008_core_shadow
 python eval/evaluate.py --split oc008_corroboration_shadow

@@ -35,7 +35,7 @@
 
 > **第三百五十六／三百五十九批**：两科评测实现均已物理迁出 `scripts/`——六爻进
 > `liuyao/eval/`（case_runner / evaluate / build_portal_assets），八字进
-> `bazi/eval/`（evaluate）；`scripts/` 下同名文件只剩纯 re-export 兼容 shim。
+> `bazi/eval/`（evaluate）；`scripts/` 下同名兼容 shim 已于 521 批删除，入口统一走 `eval/`。
 > `check_case_isolation.py` 按该科有无 `eval/` 选档：两科现均走**物理隔离档**
 > （`eval/` 实现必须存在（正面断言）＋ `scripts/` 零白名单，出现案例库字面路径/
 > expected 取数即红）；白名单档仅作为未来新科的过渡判据保留，当前无科在用。
@@ -70,21 +70,28 @@ Yi/
 ├── liuyao/              # 六爻（独立）
 │   ├── core/yishu_core/ # **产物**：由 kernel/sync_kernel.py 生成，勿手改
 │   ├── engine/          # 推演引擎（第五〇八批升格）：_core.py 装卦入口、pipeline/ step1~5、classical/ 古籍增强族
-│   ├── eval/            # 评测层（356 批起）：案例装载/评分/门户；scripts/ 同名文件为兼容 shim
+│   ├── eval/            # 评测层（356 批起）：案例装载/评分/门户；入口统一走 eval/，scripts/ 无兼容 shim
 │   ├── scripts/ data/ references/ dev_tools/ docs/ tests/
 │   └── README.md  SKILL.md
-├── bazi/                # 八字（独立）
+├── bazi/                # 八字（独立；无 engine/ 目录，推演逻辑在 scripts/）
 │   ├── core/yishu_core/ # **产物**：同上（316 批起不再携带卦辞/纳甲/历法核对三个六爻专用模块）
-│   ├── eval/            # 评测层（359 批起）：评测器实现；scripts/ 同名文件为兼容 shim
+│   ├── eval/            # 评测层（359 批起）：评测器实现；入口统一走 eval/，scripts/ 无兼容 shim
 │   ├── scripts/ data/ references/ dev_tools/ docs/ tests/   # tests/ 335 批补建（smoke+regression）
 │   └── README.md  SKILL.md
 ```
 
-依赖方向单向：`<科>/engine → <科>/scripts(扁平模块) + <科>/rules + <科>/core`；
-`<科>/scripts → <科>/engine + <科>/core`；`<科>/eval → <科>/scripts + <科>/engine + <科>/core`
+依赖方向单向（**`engine/` 仅六爻有；八字推演逻辑在 `bazi/scripts/`，无 `engine/` 目录**）：
+六爻 `engine/** → scripts(扁平模块) + rules + core`、`scripts → engine + core`；
+八字 `scripts → core`；`<科>/eval → <科>/scripts + <科>/core`（六爻另经 `engine`）。
 （评测层可读 `data/cases`；交付路径不得反向 import `eval/`；门禁侧 `<科>/dev_tools → devkit/shared` 同理）。
-**引擎族只走 `engine/_bootstrap.setup(__file__)` 定位；数据路径走各科路径真源**
+**引擎族只走 `engine/_bootstrap.setup(__file__)` 定位（六爻）；数据路径走各科路径真源**
 （六爻 `kernel_path.data_path()`）——禁止按 `parents[N]` 硬算层级（507 批曾因此静默读到空表且门全绿）。
+
+**根 pytest 隔离**：两科 `tests/` 同名包、同名内核裸包不能在同一进程混跑（`sys.modules`
+先绑先赢，互相污染）。根 `conftest.py` 的 `collect_ignore` 从 `bridge_test.py` 的
+`MAIN_STYLE_TESTS` 派生 main() 式清单，由 `bridge_test.py` 以**独立子进程** `python <file>`
+桥接；`subject_pytest_test.py` 再各起一个独立子进程分别跑 `pytest bazi` 与 `pytest liuyao`，
+两条隔离路径互不重叠。
 **两科之间禁止任何相互 import**，也不存在合参层（`synthesis` 已移除且不得复活）。
 两科 `core/` 与 `dev_tools/` 里的共享件都是**生成产物**（316／334 批起）——手改即被
 `[35]`／`[37]` 字节比对判红；改内核改 `kernel/`，改共享门改 `devkit/shared/`，再跑

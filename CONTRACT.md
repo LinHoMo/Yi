@@ -65,6 +65,9 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 > `scripts/engine/`＋`scripts/classical/` 升到 `<学科根>/engine/`，与 `scripts/` 平级；
 > 本表按**目录**记段归属，不再按模块名前缀。模块名与 import 名未变（仍是
 > `from engine import …` / `step3` / `classical_enhancements*`），故别名改动为零。
+>
+> **`engine/**` 各行仅适用六爻**：八字**无 `engine/` 目录**，其 analyze 段实现全部在
+> `bazi/scripts/`（见 §二-bis 八字行），不为对称补建引擎目录。
 
 | 允许 | 说明 |
 |---|---|
@@ -97,10 +100,78 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
-| 六爻 | 7 | 15 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键 |
-| 八字 | 9 | 27 | `conclusion` 27 键／`xiang` 4 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
+| 六爻 | 7 | 19 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键 |
+| 八字 | 10 | 32 | `conclusion` 27 键／`xiang` 4 键／`lineage` 3 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
+
+### §四-ter `input_status` 归属 chart／analyze 两段（789 批·阶段 B）
+
+`input_status` 是**输入规范化状态**，不是推演结论，也不是叙述文案：
+
+- **chart 段装配**：入参归一成 minute／branch／unknown 三态后，在此产出
+  `time_precision`／`hour_branch`／`representative_time`／`birth_date`／
+  `requires_confirmation`／`candidates`／`warnings`／`assumptions`／`limits`。
+  它描述「盘面是凭什么输入排出来的、哪些内容因此不可用」，随盘面一起落盘，
+  故归 chart 段（与 `birth`／`calendar_policy` 同属输入回显类元数据）。
+- **analyze 段透传**：原样携带 chart 的 `input_status`，仅追加 `unavailable_outputs`
+  （unknown 路径列出被缩限的产物；精确／时辰路径为空表）。analyze 不重判输入质量，
+  故不新增 nested 键、不改 required。
+- **不归 narrate／render**：两段只读 `limits`／`warnings` 装配缩限段措辞，
+  状态本体不进叙述层；警告码与候选时支的真值源在 chart／analyze 的 JSON 内。
+
+### §四-quater `profile` 口径选择面（797 批）
+
+`profile` 是 analyze 段产出的**口径元数据块**，不是推演结论、不是叙述文案：它记录本次推演
+选用了注册面（各科 `data/rules/schools.json`）的哪一条流派口径，随 analyze JSON 落盘，
+narrate／render 只读、不重算、不据它反推结论。
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `id` | 注册面 profile id | 选用口径的 canonical id（如 `bazi.profile.engine_default`／`liuyao.profile.zengshan_yelhe`） |
+| `source` | **default**／**explicit** | **default**：CLI 未传 `--profile`，取注册面 `default_profile`（唯一且 implemented）；**explicit**：显式 `--profile <id>` 选用 |
+| `implemented` | 布尔 | 该口径在注册面的 `status` 是否为 implemented；**explicit** 选用未实现口径一律拒绝（见下） |
+| `decisions` | divergence id 列表 | 该 profile 在 `schools.json` 的 `decisions` 字段关联的分歧 id 列表（只登记取向归属，不复制 choice 正文） |
+
+**拒绝语义（rc=2，fail-loud，不回落默认、不混用、不产出 analyze JSON）**：
+
+1. `--profile` 给了**未登记**的 id：注册面查无此 id，报错并列出可选 id；
+2. 已登记但 `implemented=false`（`status=registered`）的口径被**显式**选用：提示「该口径尚未实现，
+   不能选用」，列出其 registered 状态与书证 ref；不得静默回落默认口径，也不得与默认口径混用；
+3. **注册面本身缺失／默认不唯一**（`is_default` 非恰一条）／`default_profile` 字段与
+   `is_default` 条目不一致：读到不一致即报错，不挑一条默认继续跑。
+
+`--profile` 只影响 analyze 段；`chart`／`narrate`／`render`／`xiang` 的既有调用方式、旗标与
+rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。新增本块与其它 analyze 键一样，
+按本节末「新增一个键 = 改契约」同批改 JSON、本表与 CHANGELOG。
+
+### §四-quinqu `warnings`／`rule_set_version`／`lineage` 元数据面（808 批）
+
+这三键是 analyze 段产出的**工程元数据**，不是推演结论、不是叙述文案，也不进评分面；
+`chart` 段**不加**这三键：版本血缘只标识 analyze 所消费的规则集与引擎修订，盘面段不挂规则
+版本，避免 chart 面无谓扩张。
+
+- **`warnings`**：结构化告警**数组**；无告警给 `[]`（不用 `null` 冒充"无"）。每元素
+  `{code, severity, message, evidence}`：
+  - `code`：稳定码，取本科 `data/rules/warnings.json` 注册表条目；**未登记的码不得出现**；
+  - `severity`：`info`／`notice`／`caution` 三档，是**表述强度**，不是吉凶断语——条目含义
+    与 message 禁出「吉／凶／必／定」一类判词；
+  - `message`：一句话人类可读说明（缺省取注册表 `meaning`）；`evidence`：指向受影响的
+    块／键（如 `xiang`、`conclusion.judgment`），无定位依据时给 `null`。
+- **`rule_set_version`**：字符串 `<科>.rules@<hash12>`；hash 为该科 `data/rules/` 下全部
+  `*.json` 排序后逐文件 sha256、再对逐行清单哈希取前 12 位；由 `scripts/lineage.py` 单一
+  真源计算，可复现——同一输入两次运行该值逐字节相同。
+- **`lineage`**：三键块，键面固定：
+  - `engine_revision`：git HEAD 短哈希；取不到时记 `unknown:<原因>`，并同步发
+    `ENGINE_REVISION_UNKNOWN` 告警；
+  - `rule_set_version`：与顶层 `rule_set_version` 同值；
+  - `sources_revision`：`data/sources` 清单逐文件哈希，格式 `<科>.sources@<hash12>`；
+    取不到时记 `unknown:<原因>`，并同步发 `SOURCES_REVISION_UNKNOWN` 告警。
+
+**只增不改约束**：本批只新增这三键与告警条目，既有键名／类型／语义不动；空值给空数组／空串，
+不用 `null` 冒充"无"；新增告警码必须先登记本科注册表（两科各一份，禁跨科共用单表）。
+**降级分流**：原本"静默降级"的装配分支改为同时发一条对应告警；原本"直接拒绝 rc=2"的路径
+（显式选 registered 口径、农历日历未支持等）保持拒绝不动，不进 `warnings` 面。
 
 ### §四-bis 摘要键只许投影，不许二次计算（639 批）
 

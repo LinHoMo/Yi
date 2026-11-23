@@ -27,7 +27,7 @@
 |---|---|
 | 同进程崩一次（`scratch/_probe714b.py`） | `scratch/_check_crash.txt` 首行 `# crash pid=24704`；`<临时目录>/bazi_last_crash.txt` 首行同 pid |
 | 删掉 `scratch/` 那份 | 盘上 `False`；临时副本仍完整（身份行 ＋ 末小节 ＋ traceback） |
-| stderr | `崩栈副本：C:\Users\…\Temp\bazi_last_crash.txt` |
+| stderr | `崩栈副本：<临时目录>\bazi_last_crash.txt` |
 
 `write_sites_test` 复跑仍是 42 个写方、写操作行数 89 → **90**（新增的就是这行临时镜像写）；
 留存区四个写方未变——说明"仓库外落点"没有被算成留存区写。

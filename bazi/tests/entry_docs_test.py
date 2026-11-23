@@ -51,40 +51,87 @@ def required_list() -> list[str]:
     return re.findall(r'"([^"]+)"', m.group(1)) if m else []
 
 
-def run_eval(split: str) -> tuple[int, str]:
-    """跑一次 `eval/evaluate.py --split <split>`，返回 (rc, 合并后的输出)。"""
-    import subprocess
-
-    p = DISC / "eval" / "evaluate.py"
-    if not p.exists():
-        return 127, "eval/evaluate.py 不在盘"
-    try:
-        r = subprocess.run([sys.executable, str(p), "--split", split], cwd=str(DISC),
-                           capture_output=True, timeout=900)
-    except Exception as e:  # noqa: BLE001
-        return 1, f"起子进程失败：{e}"
-    return r.returncode, (r.stdout or b"").decode("utf-8", "replace") + (r.stderr or b"").decode("utf-8", "replace")
+def _bootstrap_eval_paths() -> None:
+    for sub in ("scripts", "core", "eval"):
+        p = str(DISC / sub)
+        if p not in sys.path:
+            sys.path.insert(0, p)
 
 
-def eval_ok(split: str, expect_score: float, expect_n: int) -> tuple[bool, str]:
-    """真跑一次 README 声称的评测命令，要求 rc=0 且打印的均分与样本量同值。
+def _import_evaluate():
+    """进程内装载 evaluator（与 CLI 入口 `evaluate.py` 同一组函数，不起 mock）。"""
+    _bootstrap_eval_paths()
+    import evaluate as E  # noqa: E402
+    return E
 
-    `evaluate.py` 的严格模式会打印一行 `=== tune [strict] 平均分 = 100.0%  (n=61，…）===`，
-    本函数就认这一行——它是「文档说的命令」与「机器真算出来的数」之间唯一的接口。
+
+def _report_text(E, res: dict, external: bool) -> str:
+    """复刻 `evaluate.py` main 的报告接线并捕获文本；评分口径不变，只截 stdout。"""
+    import contextlib
+    import io
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        if external:
+            E.print_dim_detail(res)
+        else:
+            E.report(res)
+            E.print_dim_detail(res)
+    return buf.getvalue()
+
+
+def run_live_batch() -> dict:
+    """一次装载案例、每例真跑一次引擎，产出 tune／holdout／all／external 四视图。
+
+    旧版为每个 split 各起一个 `evaluate.py` 子进程：`all` 把 tune∪holdout 的
+    359 例整批重跑一遍，外加 4 次解释器冷启动与 JSON 全量重装载。本批改为进程内
+    直调 evaluator 的同一组函数——`run_ids` 真起 chart→analyze，`run_eval` 真打分，
+    引擎与评分口径与 CLI 入口完全一致；不起 mock、不读缓存造绿。
     """
-    import subprocess
+    E = _import_evaluate()
+    store = E.load_store()
+    cases = {c["id"]: c for c in store.get("cases", [])}
+    splits = store.get("splits") or {}
+    tune_ids = list(splits.get("tune") or [])
+    hold_ids = list(splits.get("holdout") or [])
+    all_ids = [c["id"] for c in store.get("cases", [])]
 
-    p = DISC / "eval" / "evaluate.py"
-    if not p.exists():
-        return False, "eval/evaluate.py 不在盘"
-    try:
-        r = subprocess.run([sys.executable, str(p), "--split", split], cwd=str(DISC),
-                           capture_output=True, timeout=600)
-    except Exception as e:  # noqa: BLE001
-        return False, f"起子进程失败：{e}"
-    out = (r.stdout or b"").decode("utf-8", "replace") + (r.stderr or b"").decode("utf-8", "replace")
-    if r.returncode != 0:
-        return False, f"rc={r.returncode}：{out.strip().splitlines()[-1][:80] if out.strip() else '无输出'}"
+    eng_all = E.run_ids(all_ids, cases_by_id=cases)
+    res: dict[str, dict] = {}
+    texts: dict[str, str] = {}
+    for label, ids in (("tune", tune_ids), ("holdout", hold_ids), ("all", all_ids)):
+        r = E.run_eval(eng_all, cases, ids, E.WEIGHTS, E.score_case, E.MODEL, label)
+        res[label] = r
+        texts[label] = _report_text(E, r, external=False)
+
+    ext = E.load_external_store()
+    ecases = {c["id"]: c for c in ext.get("cases", [])}
+    eids = list((ext.get("splits") or {}).get("external_holdout") or [])
+    eng_ext = E.run_ids(eids, cases_by_id=ecases)
+    res["external_holdout"] = E.run_eval(
+        eng_ext, ecases, eids, E.WEIGHTS, E.score_case, E.MODEL, "external_holdout")
+    texts["external_holdout"] = _report_text(E, res["external_holdout"], external=True)
+
+    errors = [e["id"] for e in eng_all.get("errors", [])] + \
+             [e["id"] for e in eng_ext.get("errors", [])]
+    return {"res": res, "text": texts, "errors": errors,
+            "ids": {"tune": tune_ids, "holdout": hold_ids, "all": all_ids,
+                    "external_holdout": eids}}
+
+
+def eval_ok(batch: dict, split: str, expect_score: float, expect_n: int) -> tuple[bool, str]:
+    """真跑结果对账：均分与样本量必须同值（结果来自 `run_live_batch` 的同一批引擎输出）。
+
+    认的仍是 `evaluate.py` 严格模式那一行
+    `=== tune [strict] 平均分 = 100.0%  (n=61，…）===`——
+    它是「文档说的命令」与「机器真算出来的数」之间唯一的接口。
+    """
+    res = batch["res"].get(split)
+    out = batch["text"].get(split, "")
+    if res is None:
+        return False, f"`--split {split}` 未产出结果"
+    if batch["errors"]:
+        return False, f"引擎报错：{', '.join(batch['errors'][:5])}"
     line = next((l for l in out.splitlines() if "平均分" in l), "")
     if not line:
         return False, "输出里没有「平均分」行——格式变了或评测没跑完"
@@ -221,31 +268,34 @@ def check(readme: str, skill: str, baseline: dict, ns: dict,
     # README 声称的两条评测命令：真跑一次，均分与样本量必须同值（live=False 时只由 --selftest 跳过）
     info["live"] = live
     if live:
+        batch = run_live_batch()
+        if batch["errors"]:
+            fails.append(f"评测引擎报错：{', '.join(batch['errors'][:5])}")
         for split, expect in ns.items():
-            ok, why = eval_ok(split, baseline[split], expect)
+            ok, why = eval_ok(batch, split, baseline[split], expect)
             if not ok:
                 fails.append(f"README 声称的 `--split {split}` 真跑不合：{why}")
             else:
                 info.setdefault("eval_lines", {})[split] = why
         # 集合结构：all ＝ tune ∪ holdout 且不相交；外部集只报数不设门槛
-        rc, out = run_eval("all")
-        if rc != 0:
-            fails.append(f"`--split all` 跑失败 rc={rc}")
+        ids = batch["ids"]
+        overlap = set(ids["tune"]) & set(ids["holdout"])
+        if overlap:
+            fails.append(f"tune 与 holdout 有重叠案例 {sorted(overlap)[:5]}（两集合必须不相交）")
+        elif set(ids["tune"]) | set(ids["holdout"]) != set(ids["all"]):
+            fails.append("tune ∪ holdout ≠ all（有漏例或孤例，与 splits 登记不一致）")
         else:
-            ok, why = all_set_ok(out, ns["tune"], ns["holdout"], baseline["tune"], baseline["holdout"])
+            ok, why = all_set_ok(batch["text"]["all"], ns["tune"], ns["holdout"],
+                                  baseline["tune"], baseline["holdout"])
             if not ok:
                 fails.append(why)
             else:
                 info["all_line"] = why
-        rc2, out2 = run_eval("external_holdout")
-        if rc2 != 0:
-            fails.append(f"`--split external_holdout` 跑失败 rc={rc2}")
+        ok2, why2 = external_ok(batch["text"]["external_holdout"])
+        if not ok2:
+            fails.append(why2)
         else:
-            ok2, why2 = external_ok(out2)
-            if not ok2:
-                fails.append(why2)
-            else:
-                info["ext_line"] = why2
+            info["ext_line"] = why2
     if len(re.findall(r"^\|\s*(?:tune|holdout)\s*\|", readme, re.M)) < 2:
         fails.append("README 评分表不足两行——表格解析失效或已被改写")
     # DIM_HITS 的每个维度都要在对应 split 的评分行里出现，且「满分例数」与 DIM_HITS 同值
@@ -345,10 +395,12 @@ def selftest(readme: str, skill: str, baseline: dict, ns: dict, dims: dict) -> i
     print(f"  负例②（塞未登记的 --split）判红={bool(f2)}，点名 split={ok2}")
     print(f"  负例③（塞不存在的入口路径）判红={bool(f3)}，点名路径={ok3}")
     print(f"  负例④（抹掉／改小 README 的 `shensha` 那格）判红={bool(f4)}，点名该维={ok4}")
-    r5 = readme.replace("**17/18 94.4%**", "**17/18 96.0%**", 1)
+    # ⑤ 靶子字面量随 README 现行格同步：cong_ge 现为 19/20 95.0%（旧 17/18 94.4%
+    # 扩样后已不在盘，旧 replace 是空操作，负例静默失效——本次随现行读数对齐）。
+    r5 = readme.replace("**19/20 95.0%**", "**19/20 96.0%**", 1)
     f5, _ = check(r5, skill, baseline, ns, dims, live=False)
     ok5 = any("算出的" in x and "cong_ge" in x for x in f5)
-    print(f"  负例⑤（把 `cong_ge` 的 94.4% 改成 96.0%）判红={bool(f5)}，点名百分比={ok5}")
+    print(f"  负例⑤（把 `cong_ge` 的 95.0% 改成 96.0%）判红={bool(f5)}，点名百分比={ok5}")
     f6, _ = check(readme, skill + "\n- 本引擎 tune 的 62 例全部满分。\n", baseline, ns, dims, live=False)
     ok6 = any("62 例" in x for x in f6)
     # 孤立的正向说法（前后 8 行内没有否定词）必须判红
@@ -364,7 +416,8 @@ def selftest(readme: str, skill: str, baseline: dict, ns: dict, dims: dict) -> i
     print(f"  负例⑧（塞 `scripts/pattern.py` 当能力）判红={bool(f8)}，点名不在册={ok8}")
     print(f"  负例⑨（拿 `data/verdicts.json` 当入口）跑不起来={not ok9}，原因={why9}")
     # ⑩ 活的评测判据本身能不能判红：故意把样本量要成 62（真值 61）
-    ok10, why10 = eval_ok(sorted(ns)[0], baseline[sorted(ns)[0]], ns[sorted(ns)[0]] + 1)
+    batch10 = run_live_batch()
+    ok10, why10 = eval_ok(batch10, sorted(ns)[0], baseline[sorted(ns)[0]], ns[sorted(ns)[0]] + 1)
     print(f"  负例⑩（把 `{sorted(ns)[0]}` 的样本量要成 {ns[sorted(ns)[0]] + 1}）判红={not ok10}，原因={why10[:60]}")
     ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8 and (not ok9) and (not ok10)
     # ⑪ / ⑫ 两条纯内存负例：集合结构与外部集口径（不跑评测，直接喂假输出）

@@ -1,9 +1,16 @@
 # -*- coding: utf-8 -*-
-"""命·报告（render 段）—— 薄层：因子表 + narrate 正文。"""
+"""命·报告（render 段）—— 薄层：因子表 + narrate 正文。
+
+阶段 C（790 批）：在默认报告（`render()`，输出与既有口径逐字节一致）之外，
+新增同一 analyze JSON 的三视图 `summary`／`evidence`／`audit`。三视图只读既有
+结构事实，不调 analyze、不二次计算、不新增吉凶断语；四类标注（书源原句／引擎映射／
+解释／未知）由 `_classify_source` 按既有文案确定性归类，不另造事实。
+"""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,14 +18,94 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
+_DATA = Path(__file__).resolve().parent.parent / "data"
+_TEMPLATES = json.loads((_DATA / "narrative_templates.json").read_text(encoding="utf-8"))
+_STATUS_TPL = _TEMPLATES["input_status"]
+_LIMITS_TEXT = _STATUS_TPL["limits_text"]
+_SEVERITY_TEXT = _STATUS_TPL.get("severity_text", {})
+_VIEWS_TPL = _TEMPLATES["report_views"]
+_LABELS = _VIEWS_TPL["labels"]
+
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 from narrate import narrate
 
+PRECISION_UNKNOWN = "unknown"
+PRECISION_BRANCH = "branch"
+_PRECISION_LABEL = {
+    "minute": "minute（精确时刻）",
+    "branch": "branch（仅知时辰，近似）",
+    "unknown": "unknown（仅日期，时辰未知）",
+}
 
+_BOOK_RE = re.compile(r"《[^》]+》")
+_BOOK_LOC_RE = re.compile(r"源L\d+|逐字")
+_ENGINE_RE = re.compile(
+    r"core\.[a-z_]+|STEM_WUHE|symbols\.|relations\.|月令本气十神|core\.ming_tables|十神="
+)
+_INTERP_RE = re.compile(r"概述改写|结构标签|旁证|口径|解释性")
+
+# 顶层字段 → 审计视图的来源归类（机械映射自内核/规则表；解释层来自 analyze 口径装配）
+_FIELD_SOURCE = {
+    "pillars": "engine", "factors": "engine", "shensha": "engine",
+    "xunkong": "engine", "tiaohou": "engine", "dayun": "engine",
+    "liu_yue": "engine", "xiao_yun": "engine", "tian_ke_di_chong": "engine",
+    "san_hui": "engine", "pillar_relations": "engine", "tai_yuan": "engine",
+    "ten_god_combos": "engine", "tong_guan": "engine", "bing_yao": "engine",
+    "dayun_ming_yindong": "engine", "liunian_ming_yindong": "engine",
+    "dayun_cheng_bai": "engine", "female_fu_zi": "engine", "strength": "engine",
+    "chart_summary": "interpretation", "conclusion": "interpretation",
+    "xiang": "interpretation", "input_status": "engine",
+}
+
+
+def _limits(analyze_out: dict) -> list[str]:
+    return list((analyze_out.get("input_status") or {}).get("limits") or [])
+
+
+def _classify_source(text: object) -> str:
+    """把既有 basis／说明文案确定性归入四类标注；不生成新读数。"""
+    if text is None:
+        return "unknown"
+    t = str(text).strip()
+    if not t or "未知" in t or "不可用" in t:
+        return "unknown"
+    if _BOOK_RE.search(t) and _BOOK_LOC_RE.search(t):
+        return "book"
+    if _INTERP_RE.search(t):
+        return "interpretation"
+    if _ENGINE_RE.search(t):
+        return "engine"
+    return "interpretation"
+
+
+def _label(tag: str) -> str:
+    return _LABELS.get(tag, tag)
+
+
+def _profile_brief(analyze_out: dict) -> str:
+    """人类视图口径行：profile.id 与 source（default/explicit）；旧 JSON 无 profile 时如实标注。"""
+    prof = analyze_out.get("profile") or {}
+    pid = prof.get("id") or "未携带"
+    source = prof.get("source") or "未知"
+    return f"口径：{pid}（来源：{source}）"
+
+
+def _profile_decisions_count(analyze_out: dict) -> int:
+    prof = analyze_out.get("profile") or {}
+    return len(prof.get("decisions") or [])
+
+
+# ---------------------------------------------------------------- 默认报告（既有口径，逐字节不变）
 def render(analyze_out: dict) -> str:
     s = analyze_out.get("chart_summary") or {}
-    lines = [narrate(analyze_out), "", "## 机械因子", "", "| 项 | 值 |", "|---|---|"]
+    limits = _limits(analyze_out)
+    lines = [narrate(analyze_out)]
+    if limits:
+        lines += ["", "## 输入限制", ""]
+        for code in limits:
+            lines.append(f"- {_STATUS_TPL['limits_text'].get(code, code)}")
+    lines += ["", "## 机械因子", "", "| 项 | 值 |", "|---|---|"]
     for k, v in s.items():
         lines.append(f"| {k} | {v if v is not None else '—'} |")
     pillars = analyze_out.get("pillars") or {}
@@ -31,27 +118,768 @@ def render(analyze_out: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---------------------------------------------------------------- 视图装配
+def _view_status(analyze_out: dict) -> dict:
+    return analyze_out.get("input_status") or {}
+
+
+def render_summary(analyze_out: dict) -> str:
+    """摘要视图：输入质量 → 核心结构 → 关键依据 → 边界提醒（先结论后依据）。"""
+    v = _VIEWS_TPL["summary"]
+    status = _view_status(analyze_out)
+    s = analyze_out.get("chart_summary") or {}
+    con = analyze_out.get("conclusion") or {}
+    unknown = status.get("time_precision") == PRECISION_UNKNOWN
+    unavailable = v["unavailable"]
+
+    lines = [f"# {v['title']}", ""]
+
+    # 输入质量
+    lines += [f"## {v['sec_quality']}", ""]
+    lines.append("- " + v["precision"].format(
+        precision=_PRECISION_LABEL.get(status.get("time_precision"), status.get("time_precision") or "—")))
+    for w in status.get("warnings") or []:
+        sev = _SEVERITY_TEXT.get(w.get("severity"), w.get("severity") or "—")
+        msg = w.get("message") or _LIMITS_TEXT.get(w.get("code"), w.get("code")) or "—"
+        lines.append(f"- 警告：{msg}（{sev}）")
+    limits = status.get("limits") or []
+    if limits:
+        for code in limits:
+            lines.append("- " + v["limit_line"].format(
+                text=_LIMITS_TEXT.get(code, code)))
+    else:
+        lines.append("- " + v["no_limit"])
+    lines.append(f"- {_profile_brief(analyze_out)}")
+
+    # 核心结构
+    dayun = analyze_out.get("dayun") or []
+    if unknown or not dayun:
+        dayun_line = f"大运：{unavailable}"
+    else:
+        dayun_line = v["dayun_skeleton"].format(
+            first=dayun[0].get("ganzhi") or "—", last=dayun[-1].get("ganzhi") or "—")
+    lines += ["", f"## {v['sec_structure']}", "",
+              f"- 强弱档：{unavailable if unknown else s.get('强弱')}",
+              f"- 格局：{unavailable if unknown else s.get('格局')}",
+              f"- 喜用：{unavailable if unknown else s.get('喜用')}",
+              f"- {dayun_line}"]
+
+    # 关键依据
+    lines += ["", f"## {v['sec_basis']}", ""]
+    if unknown:
+        lines.append(f"- {unavailable}：时辰未知，未作强弱／格局／喜用／命身宫推演。")
+    else:
+        for verdict in con.get("verdicts") or []:
+            label = verdict.get("label") or ""
+            basis = verdict.get("basis") or ""
+            tag = _label(_classify_source(basis or label))
+            lines.append(f"- {label} —— {basis}〔{tag}〕")
+
+    # 边界提醒
+    lines += ["", f"## {v['sec_boundary']}", "", _VIEWS_TPL["boundary"]]
+    return "\n".join(lines) + "\n"
+
+
+def _evidence_table(columns: list[str]) -> list[str]:
+    head = "| " + " | ".join(columns) + " |"
+    sep = "|" + "|".join("---" for _ in columns) + "|"
+    return [head, sep]
+
+
+def render_evidence(analyze_out: dict) -> str:
+    """证据视图：四柱／藏干十神／强弱格局／调候／大运流年／神煞，逐项标来源。"""
+    v = _VIEWS_TPL["evidence"]
+    status = _view_status(analyze_out)
+    unknown = status.get("time_precision") == PRECISION_UNKNOWN
+    pillars = analyze_out.get("pillars") or {}
+    factors = analyze_out.get("factors") or {}
+
+    lines = [f"# {v['title']}", ""]
+    lines.append(f"- 口径决策：{_profile_decisions_count(analyze_out)} 条分歧登记")
+    lines.append("")
+
+    # 四柱
+    lines += [f"## {v['sec_pillars']}", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    for k in ("year", "month", "day", "hour"):
+        p = pillars.get(k) or {}
+        if not p:
+            continue
+        val = (f"{p.get('ganzhi') or '—'}（纳音 {p.get('nayin') or '—'}，"
+               f"天干十神 {p.get('ten_god') or '—'}）")
+        lines.append(f"| {k} | {val} | {_label('engine')} |")
+
+    # 藏干十神
+    lines += ["", f"## {v['sec_hidden']}", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    for k, f in factors.items():
+        cells = [f"{g.get('stem')}={g.get('ten_god')}（{g.get('layer')}）"
+                 for g in f.get("ten_gods") or []]
+        lines.append(f"| {k} | {'、'.join(cells) or '—'} | {_label('engine')} |")
+
+    # 强弱评分
+    sp = analyze_out.get("strength") or {}
+    lines += ["", f"## {v['sec_strength']}", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    if unknown:
+        lines.append(f"| 强弱评分 | {_VIEWS_TPL['summary']['unavailable']} | {_label('unknown')} |")
+    else:
+        for item, key in (("强弱档", "strength"), ("评分", "strength_score"),
+                          ("生扶", "sheng_fu"), ("克泄耗", "ke_xie_hao"),
+                          ("得令加权", "decree_bonus")):
+            lines.append(f"| {item} | {sp.get(key) if sp.get(key) is not None else '—'} | {_label('engine')} |")
+
+    # 格局与成败
+    con = analyze_out.get("conclusion") or {}
+    lines += ["", f"## {v['sec_pattern']}", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    if unknown:
+        lines.append(f"| 格局与成败 | {_VIEWS_TPL['summary']['unavailable']} | {_label('unknown')} |")
+    else:
+        basis = con.get("pattern_cheng_bai_basis") or ""
+        tag = _label(_classify_source(basis or con.get("pattern")))
+        lines.append(f"| 格局 | {con.get('pattern') or '—'} | {tag} |")
+        lines.append(f"| 成败 | {con.get('pattern_cheng_bai') or '—'} | {tag} |")
+        lines.append(f"| 所本 | {basis or '—'} | {tag} |")
+
+    # 调候
+    th = analyze_out.get("tiaohou") or {}
+    lines += ["", f"## {v['sec_tiaohou']}", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    lines.append(f"| 调候主神 | {th.get('main') or '—'} | {_label('engine')} |")
+    lines.append(f"| 调候佐神 | {th.get('assist') or '—'} | {_label('engine')} |")
+
+    # 大运
+    dayun = analyze_out.get("dayun") or []
+    lines += ["", f"## {v['sec_dayun']}", ""]
+    lines += _evidence_table(["步", "干支", "起止岁", "十神", "来源"])
+    if unknown or not dayun:
+        lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — | — | {_label('unknown')} |")
+    else:
+        for d in dayun:
+            approx = "（近似）" if d.get("approximate") else ""
+            lines.append(f"| {d.get('index')} | {d.get('ganzhi')} | "
+                         f"{d.get('start_age')}–{d.get('end_age')} | {d.get('ten_god') or '—'}{approx} | "
+                         f"{_label('engine')} |")
+
+    # 流年（取前 6 步）
+    liunian = con.get("liunian") or []
+    lines += ["", f"## {v['sec_liunian']}", ""]
+    lines += _evidence_table(["年", "干支", "十神", "来源"])
+    if unknown or not liunian:
+        lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — | {_label('unknown')} |")
+    else:
+        for ln in liunian[:6]:
+            lines.append(f"| {ln.get('year')} | {ln.get('ganzhi')} | {ln.get('ten_god') or '—'} | "
+                         f"{_label('engine')} |")
+
+    # 神煞
+    shensha = analyze_out.get("shensha") or []
+    lines += ["", f"## {v['sec_shensha']}", ""]
+    lines += _evidence_table(["神煞", "位置", "来源"])
+    if not shensha:
+        lines.append(f"| — | 无 | {_label('unknown')} |")
+    for sh in shensha:
+        tag = _label(_classify_source(sh.get("basis")))
+        lines.append(f"| {sh.get('name')} | {'、'.join(sh.get('at') or []) or '—'} | {tag} |")
+
+    # 书源依据：带书名与行号的书源原句类逐条列出
+    cited = [vd for vd in con.get("verdicts") or []
+             if _classify_source(vd.get("basis") or vd.get("label")) == "book"]
+    lines += ["", "## 书源依据", ""]
+    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
+    if not cited:
+        lines.append(f"| — | 未识别到书源原句依据 | {_label('unknown')} |")
+    for vd in cited:
+        lines.append(f"| {vd.get('label')} | {vd.get('basis')} | {_label('book')} |")
+
+    return "\n".join(lines) + "\n"
+
+
+def _contract_batch() -> str:
+    try:
+        contract = json.loads((_DATA / "rules" / "layer_contract.json").read_text(encoding="utf-8"))
+        return str(contract.get("batch") or "—")
+    except Exception:
+        return "—"
+
+
+def render_audit(analyze_out: dict) -> str:
+    """审计视图：输入假设／warnings／引文位置／字段来源／版本信息／不可给结论。"""
+    v = _VIEWS_TPL["audit"]
+    status = _view_status(analyze_out)
+    con = analyze_out.get("conclusion") or {}
+    lines = [f"# {v['title']}", ""]
+
+    # 输入假设
+    lines += [f"## {v['sec_assumptions']}", ""]
+    assumptions = status.get("assumptions") or []
+    if not assumptions:
+        lines.append("- 无额外默认假设。")
+    for a in assumptions:
+        lines.append(f"- {a.get('key')}：{a.get('text')}（影响：{'、'.join(a.get('impact') or [])}）")
+
+    # warnings 逐条
+    lines += ["", f"## {v['sec_warnings']}", ""]
+    warns = status.get("warnings") or []
+    if not warns:
+        lines.append("- 无警告。")
+    else:
+        lines += _evidence_table([v["col_code"], v["col_severity"], v["col_fields"], v["col_message"]])
+        for w in warns:
+            fields = "、".join(w.get("affected_fields") or [])
+            lines.append(f"| {w.get('code')} | {w.get('severity')} | {fields} | {w.get('message')} |")
+
+    # 引文位置（书源原句类依据）
+    lines += ["", f"## {v['sec_citations']}", ""]
+    cited = [vd for vd in con.get("verdicts") or []
+             if _classify_source(vd.get("basis") or vd.get("label")) == "book"]
+    if not cited:
+        lines.append("- 本盘依据中未识别到带书名与行号的书源原句。")
+    for vd in cited:
+        lines.append(f"- {vd.get('label')} —— {vd.get('basis')}")
+
+    # 字段来源
+    lines += ["", f"## {v['sec_field_sources']}", ""]
+    lines += _evidence_table(["字段", "来源归类"])
+    for key in analyze_out.keys():
+        tag = _label(_FIELD_SOURCE.get(key, "interpretation"))
+        lines.append(f"| {key} | {tag} |")
+
+    # 版本信息
+    policy = analyze_out.get("calendar_policy") or {}
+    lines += ["", f"## {v['sec_version']}", ""]
+    lines.append(f"- 学科：{analyze_out.get('discipline') or 'bazi'}")
+    lines.append(f"- 契约 schema：1；契约 batch：{_contract_batch()}")
+    lines.append(f"- 历法：{status.get('date_calendar') or 'solar'}")
+    lines.append(f"- 日界／子时口径：boundary={policy.get('boundary')}，zi_hour={policy.get('zi_hour')}")
+    moment = policy.get("moment")
+    if moment:
+        lines.append(
+            f"- 交节信息：{moment.get('month_of_jie') or '—'}"
+            f"（交节时刻 {moment.get('month_jie_instant') or '—'}）；"
+            f"当日交节日={'是' if moment.get('day_of_jie') else '否'}；"
+            f"near_midnight={bool(moment.get('near_midnight'))}")
+        if policy.get("instant_caliber") == "not_exposed":
+            lines.append("- 历法口径：当前未暴露按交节时刻精算（instant）口径，按日界（day）口径排盘。")
+    else:
+        lines.append("- 交节信息：无出生时刻可溯，交节时刻不参与本盘。")
+    lines.append(f"- {_profile_brief(analyze_out)}")
+
+    # 不可给结论
+    unavailable = status.get("unavailable_outputs") or []
+    lines += ["", f"## {v['sec_unavailable']}", ""]
+    if not unavailable:
+        lines.append("- 无因输入不确定而扣减的产物。")
+    for item in unavailable:
+        lines.append(f"- {item}")
+
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- 三档分层视图（P0-3）
+def _tier(key: str) -> str:
+    return _VIEWS_TPL["tiers"].get(key, key)
+
+
+#: 条件短语被摘残后可能悬空的连接词／否定词（末段以这些字收尾即视为残句）
+_DANGLING_TAIL = ("非", "而", "但", "则", "且", "或", "未", "不", "无", "亦")
+
+
+def _drop_dangling_tail(head: str) -> str:
+    """截去末尾悬空的残段：末段以连接词／否定词收尾、其后无谓语，判为摘残。"""
+    parts = re.split(r"[，,；;]", head)
+    while len(parts) > 1 and parts[-1].strip().endswith(_DANGLING_TAIL):
+        parts.pop()
+    out = "，".join(p.strip() for p in parts if p.strip())
+    return out.strip("；; ，,。 ")
+
+
+def _short_reason(basis: object) -> str:
+    """备参原因的首屏短摘：去掉书名行号与 ``——`` 后的书证，保留内联条件短语；不二次计算。
+
+    此前把 head 内联 ``「…」`` 一并摘除，条件短语（如「并旺」）丢失后留下
+    ``杀势成党非，`` 这类悬空残句；现保留内联 ``「」``，只剥书证定位串，并对
+    摘残的悬空连接词段做兜底截除。
+    """
+    t = str(basis or "").strip()
+    if not t:
+        return _tier("line_backup_pending")
+    head = re.split(r"——", t)[0]
+    head = re.sub(r"《[^》]+》源L\d+", "", head)
+    head = re.sub(r"源L\d+", "", head)
+    head = _drop_dangling_tail(head)
+    return head or _tier("line_backup_pending")
+
+
+def _useful_method(sp: dict) -> str:
+    """用神取法标签：只从既有 ``useful_basis`` 文案派生，不二次计算、不另造口径。"""
+    b = str(sp.get("useful_basis") or "")
+    if "从旺" in b or "从强" in b:
+        return "顺势（从旺/从强）"
+    if "流通" in b:
+        return "中和流通"
+    if "扶抑" in b:
+        return "扶抑"
+    return _VIEWS_TPL["tiers"]["na"]
+
+
+def _pattern_layers(analyze_out: dict) -> dict:
+    """格局分层：主判＝``conclusion.pattern``（月令本气定格）；备参＝从格／从化试探层。
+
+    只读 analyze JSON 既有字段，不二次计算；引擎未给并列标记时不伪造唯一结论。
+    """
+    con = analyze_out.get("conclusion") or {}
+    sp = analyze_out.get("strength") or {}
+    main = con.get("pattern") or ""
+    backup: list[dict] = []
+    fk = sp.get("from_kind") or ""
+    ft = sp.get("from_type") or ""
+    label = sp.get("tentative_special") or ""
+    if fk:
+        if not label:
+            label = fk + (f"·{ft}" if ft else "")
+        backup.append({"kind": "cong", "label": label, "reason": sp.get("from_basis") or ""})
+    hk = sp.get("hua_kind") or ""
+    ht = sp.get("hua_type") or ""
+    if hk:
+        backup.append({"kind": "hua", "label": f"{hk}·{ht}" if ht else hk,
+                       "reason": sp.get("hua_reason") or ""})
+    pending = False
+    for vd in con.get("verdicts") or []:
+        if vd.get("code") == "special_pattern":
+            b = str(vd.get("basis") or "")
+            if "未作定论" in b or "需人工复核" in b:
+                pending = True
+    return {"main": main, "backup": backup, "pending": pending}
+
+
+def _risk_signals(analyze_out: dict) -> list[str]:
+    """机械结构信号（病药／冲克／关隔／调候冲突）；只列标签，不批吉凶。"""
+    signals: list[str] = []
+    bing = analyze_out.get("bing_yao") or {}
+    bing_b = bing.get("bing") or {}
+    if bing_b.get("病"):
+        signals.append(f"病药：{bing_b['病']}（药 {bing_b.get('药') or '未取'}）")
+    tkd = analyze_out.get("tian_ke_di_chong") or []
+    if isinstance(tkd, dict):
+        for side in ("天克", "地冲"):
+            for item in tkd.get(side) or []:
+                signals.append(f"{side}：{item.get('pair') or item.get('text') or '—'}")
+    elif isinstance(tkd, list):
+        for item in tkd:
+            if isinstance(item, dict) and item.get("text"):
+                signals.append(f"天克地冲：{item['text']}")
+    for rel in analyze_out.get("pillar_relations") or []:
+        if rel.get("text"):
+            signals.append(f"干支关系：{rel['text']}")
+    for tg in analyze_out.get("tong_guan") or []:
+        if tg.get("label"):
+            signals.append(f"通关/关隔：{tg['label']}")
+    for vd in (analyze_out.get("conclusion") or {}).get("verdicts") or []:
+        if vd.get("code") == "tiaohou_fuyi_conflict" and vd.get("label"):
+            signals.append(vd["label"])
+    return signals
+
+
+def _quality_lines(analyze_out: dict) -> list[str]:
+    status = analyze_out.get("input_status") or {}
+    birth = analyze_out.get("birth") or {}
+    policy = analyze_out.get("calendar_policy") or {}
+    lines: list[str] = []
+    prec = status.get("time_precision")
+    if birth.get("datetime"):
+        if prec:
+            lines.append(_tier("quality_precision").format(
+                precision=_PRECISION_LABEL.get(prec, prec)))
+    else:
+        lines.append(_tier("quality_ganzhi_only"))
+    for w in status.get("warnings") or []:
+        sev = _SEVERITY_TEXT.get(w.get("severity"), w.get("severity") or "—")
+        msg = w.get("message") or _LIMITS_TEXT.get(w.get("code"), w.get("code")) or "—"
+        lines.append(_tier("quality_warning").format(message=msg, severity=sev))
+    for al in status.get("assumptions") or []:
+        if al.get("text"):
+            lines.append(_tier("quality_assumption").format(text=al["text"]))
+    # 交节信息（F4）：moment 为内核字段透传；无时刻可溯时如实标注，不补造交节信息。
+    moment = policy.get("moment")
+    if moment:
+        if moment.get("day_of_jie"):
+            lines.append(_tier("quality_jie_day").format(
+                month_of_jie=moment.get("month_of_jie") or "—",
+                month_jie_instant=moment.get("month_jie_instant") or "—"))
+        else:
+            lines.append(_tier("quality_jie_normal").format(
+                month_of_jie=moment.get("month_of_jie") or "—",
+                month_jie_instant=moment.get("month_jie_instant") or "—"))
+        if policy.get("instant_caliber") == "not_exposed":
+            lines.append(_tier("quality_instant_note"))
+    else:
+        lines.append(_tier("quality_moment_unavailable"))
+    for lim in status.get("limits") or []:
+        code = lim if isinstance(lim, str) else (lim.get("code") or "")
+        text = _LIMITS_TEXT.get(
+            code, lim if isinstance(lim, str) else (lim.get("text") or code or "—"))
+        lines.append(_tier("quality_limit").format(text=text))
+    for item in status.get("unavailable_outputs") or []:
+        text = item if isinstance(item, str) else (item.get("code") or item.get("name") or "—")
+        lines.append(_tier("quality_unavailable").format(item=text))
+    return lines
+
+
+def render_tier_default(analyze_out: dict, *, show_score: bool = True) -> str:
+    """默认档：结论在前、证据在后。首屏只给四柱／日主强弱／格局主判／喜用／
+    结构信号／输入质量与边界；古籍长引文与机械因子明细退到 full／evidence 档。
+
+    ``show_score=False`` 供默认档在 branch（仅时辰）精度下隐藏小数强弱得分与推导依据；
+    full／evidence 档以 ``show_score=True`` 调用，分值仍完整保留（F5）。
+    """
+    t = _VIEWS_TPL["tiers"]
+    status = _view_status(analyze_out)
+    unknown = status.get("time_precision") == PRECISION_UNKNOWN
+    branch = status.get("time_precision") == PRECISION_BRANCH
+    hide_score = branch and not show_score
+    s = analyze_out.get("chart_summary") or {}
+    con = analyze_out.get("conclusion") or {}
+    sp = analyze_out.get("strength") or {}
+    birth = analyze_out.get("birth") or {}
+    summary_pillars = s.get("四柱") or {}
+    pillars = analyze_out.get("pillars") or {}
+
+    lines = [f"# {t['title_default']}", "", t["note_tier"], ""]
+
+    # ① 四柱与出生信息
+    lines += [f"## {t['sec_pillars']}", ""]
+    gz = [summary_pillars.get(k) or (pillars.get(k) or {}).get("ganzhi")
+          for k in ("year", "month", "day", "hour")]
+    gz = [x for x in gz if x]
+    lines.append(t["line_pillars"].format(pillars="　".join(gz) if gz else t["na"]))
+    policy = analyze_out.get("calendar_policy") or {}
+    cal = policy.get("calendar") or status.get("date_calendar")
+    if cal:
+        lines.append(t["line_calendar"].format(calendar=cal))
+    gender = birth.get("gender") or "—"
+    dt = birth.get("datetime") or ""
+    if dt:
+        lines.append(t["line_birth"].format(
+            gender=gender, datetime=dt,
+            precision=_PRECISION_LABEL.get(
+                status.get("time_precision"), status.get("time_precision") or "—")))
+    else:
+        lines.append(t["line_birth_unknown"].format(gender=gender))
+
+    # ② 日主与强弱
+    lines += ["", f"## {t['sec_daymaster']}", ""]
+    dm = s.get("日主") or (pillars.get("day") or {}).get("stem") or t["na"]
+    strength = con.get("strength") or sp.get("strength")
+    score = con.get("strength_score")
+    if score is None:
+        score = sp.get("strength_score")
+    if unknown or not strength:
+        lines.append(f"日主：{dm}；强弱：{_VIEWS_TPL['unknown_marker']}（{t['unknown_hour_note']}）")
+    elif hide_score:
+        # branch 精度：只给定性档位 + 精度受限说明；小数得分与推导依据退到 full／evidence。
+        lines.append(t["line_daymaster_branch"].format(daymaster=dm, strength=strength))
+    else:
+        lines.append(t["line_daymaster"].format(
+            daymaster=dm, strength=strength,
+            score=score if score is not None else t["na"]))
+        sbasis = next((vd.get("basis") for vd in con.get("verdicts") or []
+                       if vd.get("code") == "strength"), None)
+        if sbasis:
+            lines.append(t["line_strength_basis"].format(basis=sbasis))
+
+    # ③ 格局主判（主判／备参分层；不伪造唯一结论）
+    lines += ["", f"## {t['sec_pattern']}", ""]
+    layers = _pattern_layers(analyze_out)
+    if unknown or not layers["main"]:
+        lines.append(f"格局：{_VIEWS_TPL['unknown_marker']}（{t['unknown_hour_note']}）")
+    else:
+        lines.append(t["line_main_pattern"].format(pattern=layers["main"]))
+        cb = con.get("pattern_cheng_bai")
+        if cb:
+            lines.append(t["line_cb"].format(cheng_bai=cb))
+        pbasis = sp.get("pattern_basis")
+        if pbasis:
+            lines.append(t["line_cb_basis"].format(basis=pbasis))
+    for b in layers["backup"]:
+        if b["kind"] == "cong":
+            lines.append(t["line_backup"].format(
+                label=b["label"], basis=_short_reason(b["reason"])))
+        else:
+            lines.append(t["line_backup_hua"].format(
+                label=b["label"], reason=b.get("reason") or t["na"]))
+    if layers["pending"]:
+        lines.append(t["line_backup_pending"])
+    if not layers["main"] and len(layers["backup"]) >= 2:
+        lines.append(t["line_tied"].format(
+            a=layers["backup"][0]["label"], b=layers["backup"][1]["label"]))
+
+    # ④ 喜用
+    lines += ["", f"## {t['sec_useful']}", ""]
+    ug = con.get("useful_gods") or sp.get("useful_gods") or []
+    tg = con.get("taboo_gods") or sp.get("taboo_gods") or []
+    if unknown or not ug:
+        lines.append(t["line_useful_empty"])
+    else:
+        lines.append(t["line_useful"].format(
+            useful="、".join(ug), taboo="、".join(tg) or t["na"],
+            method=_useful_method(sp)))
+
+    # ⑤ 结构信号与偏向
+    lines += ["", f"## {t['sec_risk']}", ""]
+    signals = _risk_signals(analyze_out)
+    if signals:
+        lines.append(t["risk_prefix"] + "；".join(signals) + "。")
+    else:
+        lines.append(t["risk_empty"])
+
+    # ⑥ 输入质量与边界
+    lines += ["", f"## {t['sec_quality']}", ""]
+    for ln in _quality_lines(analyze_out):
+        lines.append(ln)
+    lines.append(f"- {_profile_brief(analyze_out)}")
+    lines.append(t["boundary"])
+    return "\n".join(lines) + "\n"
+
+
+def _factor_lines(analyze_out: dict) -> list[str]:
+    """完整档追加的机械因子与推导明细；只列结构标签与读数，不贴古籍长引文。"""
+    t = _VIEWS_TPL["tiers"]
+    status = _view_status(analyze_out)
+    unknown = status.get("time_precision") == PRECISION_UNKNOWN
+    sp = analyze_out.get("strength") or {}
+    pillars = analyze_out.get("pillars") or {}
+    factors = analyze_out.get("factors") or {}
+    con = analyze_out.get("conclusion") or {}
+    lines = ["", f"## {t['sec_factors']}", ""]
+
+    # 四柱与藏干十神
+    lines += ["### 四柱与藏干十神", ""]
+    lines += _evidence_table(["柱", "干支", "纳音", "天干十神", "藏干十神"])
+    for k in ("year", "month", "day", "hour"):
+        p = pillars.get(k) or {}
+        f = factors.get(k) or {}
+        hidden = "、".join(
+            f"{g.get('stem')}={g.get('ten_god')}（{g.get('layer')}）"
+            for g in f.get("ten_gods") or []) or "—"
+        lines.append(f"| {k} | {p.get('ganzhi') or '—'} | {p.get('nayin') or '—'} | "
+                     f"{p.get('ten_god') or '—'} | {hidden} |")
+
+    # 强弱分项
+    lines += ["", "### 强弱分项", ""]
+    lines += _evidence_table(["项", "值"])
+    for item, key in (("强弱档", "strength"), ("强弱得分", "strength_score"),
+                      ("生扶", "sheng_fu"), ("克泄耗", "ke_xie_hao"),
+                      ("得令加权", "decree_bonus"), ("局聚", "ju_bonus")):
+        val = sp.get(key)
+        if isinstance(val, dict):
+            val = f"合计 {val.get('total')}" if "total" in val else "—"
+        lines.append(f"| {item} | {val if val is not None else '—'} |")
+
+    # 调候
+    th = analyze_out.get("tiaohou") or {}
+    lines += ["", "### 调候", ""]
+    lines.append(f"- 调候主神：{th.get('main') or '—'}；佐神：{th.get('assist') or '—'}")
+
+    # 大运
+    dayun = analyze_out.get("dayun") or []
+    lines += ["", "### 大运", ""]
+    lines += _evidence_table(["步", "干支", "起止岁", "十神"])
+    if unknown or not dayun:
+        lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — | — |")
+    else:
+        for d in dayun:
+            approx = "（近似）" if d.get("approximate") else ""
+            lines.append(f"| {d.get('index')} | {d.get('ganzhi')} | "
+                         f"{d.get('start_age')}–{d.get('end_age')} | "
+                         f"{d.get('ten_god') or '—'}{approx} |")
+
+    # 流年（前六）
+    liunian = con.get("liunian") or []
+    lines += ["", "### 流年（前六）", ""]
+    lines += _evidence_table(["年", "干支", "十神"])
+    if unknown or not liunian:
+        lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — |")
+    else:
+        for ln in liunian[:6]:
+            lines.append(f"| {ln.get('year')} | {ln.get('ganzhi')} | {ln.get('ten_god') or '—'} |")
+
+    # 神煞
+    shensha = analyze_out.get("shensha") or []
+    lines += ["", "### 神煞", ""]
+    if not shensha:
+        lines.append("- 无")
+    for sh in shensha:
+        lines.append(f"- {sh.get('name')}（{'、'.join(sh.get('at') or []) or '—'}）")
+
+    # 其他结构因子
+    lines += ["", "### 其他结构因子", ""]
+    xk = analyze_out.get("xunkong") or []
+    if xk:
+        lines.append(f"- 空亡：{'、'.join(xk)}")
+    ty = analyze_out.get("tai_yuan") or {}
+    if ty.get("ganzhi"):
+        lines.append(f"- 胎元：{ty['ganzhi']}")
+    for side, label in (("san_hui", "三会"), ("ten_god_combos", "十神组合"),
+                         ("tian_ke_di_chong", "天克地冲")):
+        items = analyze_out.get(side) or []
+        if items:
+            lines.append(f"- {label}：{len(items)} 项（明细见证据档）")
+    for tg in analyze_out.get("tong_guan") or []:
+        if tg.get("label"):
+            lines.append(f"- 通关/关隔：{tg['label']}")
+    bing = analyze_out.get("bing_yao") or {}
+    bb = bing.get("bing") or {}
+    if bb.get("病"):
+        lines.append(f"- 病药：{bb['病']}（药 {bb.get('药') or '未取'}；"
+                     f"药在局中：{'是' if bb.get('药在局中') else '否'}）")
+    ffz = analyze_out.get("female_fu_zi") or con.get("female_fu_zi")
+    if ffz:
+        lines.append(f"- 女命夫子星：{json.dumps(ffz, ensure_ascii=False)}")
+    ly = analyze_out.get("liu_yue") or []
+    if ly:
+        lines.append(f"- 流月：{len(ly)} 步（首月 {ly[0].get('ganzhi') or '—'}）")
+    xy = analyze_out.get("xiao_yun") or []
+    if xy:
+        lines.append(f"- 小运：{len(xy)} 步（首运 {xy[0].get('ganzhi') or '—'}）")
+    ydb = analyze_out.get("dayun_cheng_bai") or []
+    if ydb:
+        lines.append(f"- 行运成格变格：{len(ydb)} 步有裁决（明细见证据档）")
+    nm = con.get("nayin_xiangge")
+    if isinstance(nm, dict):
+        lines.append(f"- 纳音性质名：{nm.get('label') or nm.get('性质名') or '—'}")
+    elif nm:
+        lines.append(f"- 纳音性质名：{nm}")
+    xiang = analyze_out.get("xiang") or {}
+    if xiang:
+        lines.append(f"- 象层素材：{'、'.join(k for k in xiang.keys() if k != 'basis')}"
+                     "（象意提示，非医学诊断）")
+    return lines
+
+
+def render_tier_full(analyze_out: dict) -> str:
+    """完整档：默认档 + 机械因子与推导明细；同一 analyze JSON，不二次计算。
+
+    分值与推导依据在完整档／证据档完整保留（F5：仅默认 branch 档隐藏小数得分）。
+    """
+    t = _VIEWS_TPL["tiers"]
+    base_lines = render_tier_default(analyze_out, show_score=True).rstrip("\n").splitlines()
+    base_lines[0] = f"# {t['title_full']}"
+    lines = base_lines + [""]
+    lines += _factor_lines(analyze_out)
+    return "\n".join(lines) + "\n"
+
+
+def render_tier_evidence(analyze_out: dict) -> str:
+    """证据档：完整档 + 古籍逐字引文与逐条依据；复用经典证据视图的来源标注表。"""
+    t = _VIEWS_TPL["tiers"]
+    base_lines = render_tier_full(analyze_out).rstrip("\n").splitlines()
+    base_lines[0] = f"# {t['title_evidence']}"
+    classic = render_evidence(analyze_out).rstrip("\n").splitlines()
+    body = [ln for ln in classic if not ln.startswith("# ")]
+    lines = base_lines + ["", f"## {t['sec_evidence_app']}", ""]
+    lines += body
+    return "\n".join(lines) + "\n"
+
+
+_VIEW_BUILDERS = {
+    "summary": render_summary,
+    "evidence": render_tier_evidence,
+    "audit": render_audit,
+    # 默认档在 branch 精度下隐藏小数得分；full／evidence 经各自构建器以 show_score=True 保留分值。
+    "default": lambda a: render_tier_default(a, show_score=False),
+    "full": render_tier_full,
+}
+
+
+def render_view(analyze_out: dict, view: str) -> str:
+    if view not in _VIEW_BUILDERS:
+        raise ValueError(f"未知视图：{view}")
+    return _VIEW_BUILDERS[view](analyze_out)
+
+
+# ---------------------------------------------------------------- 校验（内存负例自证用）
+def validate_view(view: str, text: str, analyze_out: dict) -> list[str]:
+    """结构化校验：返回判红问题清单；空表即通过。只读文本与既有状态，不二次计算。"""
+    problems: list[str] = []
+    status = _view_status(analyze_out)
+    unknown = status.get("time_precision") == PRECISION_UNKNOWN
+
+    for phrase in _VIEWS_TPL["forbidden_phrases"]:
+        if phrase in text:
+            problems.append(f"出现结构外／禁忌措辞：{phrase!r}")
+
+    if view == "evidence":
+        if _VIEWS_TPL["evidence"]["col_source"] not in text:
+            problems.append("evidence 视图缺『来源』列（所本／来源整列丢失）")
+    if view == "audit":
+        if _VIEWS_TPL["audit"]["sec_warnings"] not in text:
+            problems.append("audit 视图缺警告逐条段")
+
+    if unknown:
+        if _VIEWS_TPL["unknown_marker"] not in text:
+            problems.append("unknown 盘视图缺『未知』标注")
+        for level in ("偏弱", "偏强", "中和", "从旺", "从强", "从气", "从势"):
+            if f"强弱档：{level}" in text:
+                problems.append(f"unknown 盘出现强弱结论档：{level}")
+    return problems
+
+
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·报告（render 段）")
     ap.add_argument("analyze_json", nargs="?")
-    ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("--view", choices=("summary", "audit", "default", "full", "evidence"), default=None, action=_OnceAction,
+                    help="报告视图；不传则输出既有默认报告（逐字节口径不变）。default/full/evidence 为三档分层视图（结论→机械因子→证据）")
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
     args = ap.parse_args()
 
     if args.analyze_json:
-        a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        try:
+            a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.analyze_json}；请先跑 analyze 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.analyze_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 analyze 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.analyze_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from analyze import analyze as _analyze
         from chart import chart as _chart
 
+        # 样例常量，非当前时刻（CLI 自测兜底，不回落到 now()）。
         a = _analyze(_chart(datetime_str="1990-05-20 10:30"))
 
-    text = render(a)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    text = render_view(a, args.view) if args.view else render(a)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

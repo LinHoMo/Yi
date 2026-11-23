@@ -50,3 +50,21 @@
 - 本门只判"名单 ↔ 盘上跟踪状态"，**不判**这些测试本身是否通过（那是 `[47]`／`--deep` 与
   `pytest -q` 的事）；
 - `KNOWN_UNTRACKED` 仍是登记值，本门只核对它——下调它属于"有人提交了"的那种批，归 owner。
+
+## 七、804 批：`PENDING_UNTRACKED` 待入库登记
+
+`MAIN_STYLE_TESTS` 只收 `main()` 式测试；原生 pytest 风格的未入库测试不进该名单，
+改在测试文件内的 `PENDING_UNTRACKED` 字典逐条登记（值＝"待随提交入库"）。集合对拍口径
+扩为：`名单内未入库 ∪ PENDING_UNTRACKED ＝ 盘上未跟踪 tests`。字典条数与盘上未跟踪
+条数一律以门实跑汇总行为准，不在本文抄快照；这些测试随提交入库后从字典移除并复跑本门。
+
+## 八、2026-11-23 checkpoint：12 条回挂已登记面
+
+12 条原生 pytest 测试（八字 9 ＋六爻 3）已随本 checkpoint 入库。条目**不删**，从待入库面
+移入测试文件内的 `SHIPPED_AT_CHECKPOINT` 已登记面（值＝"已随 2026-11-23 checkpoint 入库
+（登记回挂）"）。已登记面仍受三条断言约束：① 在盘上；② 已被 index 跟踪（盘上仍未跟踪即判
+"登记说已入库、盘上却仍未跟踪"）；③ 状态值非空，且不与待入库面重复。这是登记回挂，不是把
+期望值改小；待入库面 `PENDING_UNTRACKED` 现为空，留给今后新增的未入库原生 pytest 测试。
+
+> 读面说明：本门 `T` 取 `git ls-files`（index 面），`U` 取 `git status` 未跟踪面；
+> 与 `bridge_track_test.py`／`ci_surface_test.py` 取 `git ls-tree HEAD` 的读面不同。

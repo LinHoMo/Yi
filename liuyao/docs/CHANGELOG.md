@@ -1,523 +1,289 @@
-## 2026-11-20 第九百二十批（919 测试补原生 pytest 入口：桥接清单实抓「收集到 0 个用例」）
-
-919 的 `d2_verdict_test.py` 只有 `main()`，pytest 会 import 却收集 0 个用例；
-八字 `bridge_inventory_test.py` 立刻判红（「既没登记 bridge、也不是原生 pytest」）。
-这不是新缺陷，是 919 自己的测试形态没进任何收集器——本轮按桥接清单的既有判据修复。
-
-- 把两段断言拆成顶层 `test_d2_five_verdicts()`／`test_d2_negative_drop()`，
-  `main()` 仍可单跑；pytest 原生收集 2 个用例，桥接清单不再判红。
-- `python liuyao/tests/d2_verdict_test.py` 与 `python bazi/tests/bridge_inventory_test.py`
-  均绿；桥接清单实测：登记 168 项全在盘、原生 pytest 4 个、辅助模块 0。
-- 同批补 UTF-8 守卫：`check_cli_encoding.py` 静态红线抓到本测试是「中文 CLI 115 个里
-  缺守卫的 1 个」，在入口加 `sys.stdout.reconfigure(encoding="utf-8")` 后 [20] 转绿。
-- 零案例、零 expected、零引擎、零评分改动。
-
-## 2026-11-20 第九百一十九批（D2 五例 verdict 常驻测试：5/5 钉死，抽 1 例即 4/5）
-
-917 批把 D2 从「待授权」改判「已消解」，但只靠文档与一次性审计；案例库再被构建器
-重生成时，字段若被清空，文档不会自己变红。本批补一条常驻测试，把结论钉住。
-
-**一、新增 `tests/d2_verdict_test.py`**
-
-- 读评分面 441 例，断言 D2 五例 `expected.verdict` ∈ {吉,凶}、`provenance.verdict_quote`
-  非空、且五例都在 `load_ids("all")` 内；`audit.d2_ok` 必须为 5。
-- 内存负例：抽掉 ZDP003 的 `expected.verdict`，同一 `audit()` 必须掉到 4/5，
-  证明不是空跑绿灯（AGS §四.8 的负例自证）。
-- 不写案例、不改 expected；`run_all_tests.py` 由 9 个测试变 10 个，全过。
-
-## 2026-11-20 第九百一十八批（917 审计器入治理表：脚本总数 96→97，地图与账台同源）
-
-承接 917 批新增的 `audit_readout_alignment.py`。本批不新增脚本、不改引擎、不改案例、
-不改评分；只把「新增的器没人认领」这条治理欠账补齐。
-
-**一、治理表**
-
-- `dev_tools/governance_map.py` 的 `CURATED["liuyao"]` 增
-  `audit_readout_alignment: ("ondemand", "D2／D7 台账现算器")`；`--strict` 不再报未分类。
-- `dev_tools/GOVERNANCE-MAP.json` 随生成物同步。
-
-**二、账台**
-
-- `readout_ledger.py` 的 `governance` 期望由 96→97（blocking 仍 38），并具名登记
-  「917 批新增 D2／D7 复算器」；`readout_ledger.py` 实测 47/47、bad=0。
-- 该器是 ondemand 只读器，不进 `check.py` 门号，不改变全门语义。
-
-## 2026-11-20 第九百一十七批（读数校准清单复算：D2 已消解、D7 计数回流，新增只读审计器）
-
-承接 916 批的对外读数收口。本批不改案例、不改 expected、不改引擎、不改评分口径；
-只把 `liuyao_readout_alignment.md` 里两笔已经过期的快照账重新算清。
-
-**一、D2 已消解，不是待授权**
-
-- 770 快照写「ZDP003/005/016/023/025 有书证、`expected.verdict` 没填」。917 现盘复算：
-  五例 `expected.verdict` 均已填（凶／吉／吉／凶／凶），且都在 441 例评分面内。
-- 顶层 `verdict` 仍为 null，但评分读的是 `b.get("expected")`，顶层字段不是评分面，
-  不需要为它补字；逐字书证在 `provenance.verdict_quote`。
-- 五例 917 实测 strict 60.0%（3/5 verdict 命中），不是零基准行。
-
-**二、D7 计数按现盘重算**
-
-- 评分面 441 例中空占题 26 例，其中带 `expected` 的 12 例；770／784 的「38／25」
-  已随案例库扩样失效。
-- 处置原则不变（与可评估性分档同批裁，不单独动）；旧计数不再作为现值引用。
-
-**三、新增 `dev_tools/audit_readout_alignment.py`**
-
-- 只读复算 D2 五例字段、D7 空占题、旧六字段零基准数；`--check` 在 D2 不齐时非零退出，
-  `--selftest` 用合成案例做 4 条负例自证。
-- 文档头改为指向该器的现算入口，§一—§三 的 770 数字明确标为决策快照。
-
-
-## 2026-11-20 第九百一十六批（六爻收口：外部读数回流、README/账台同源、OC008 默认不切）
-
-承接 913–915 的 OC008 收口与 770 批读数校准清单。本批不改案例、不改 expected、不改引擎、
-不改评分口径；只把对外文档与机器真值重新对齐，并给 G1 补上地板。
-
-**一、OC008：默认主评分保持 `all`**
-
-- `oc008_core_shadow` 342／`oc008_corroboration_shadow` 99 只作审计与对拍，不进门禁、
-  不替换 README 头牌读数；WS／ZD 副本不删。
-- 主切是评分口径变更（AGENTS §四.4），仍须 owner 单独授权；本批不越过这条线。
-- 916 后三组并列报数：`all` 441 例 strict 80.1（可评 n=386）／legacy 85.6；
-  core shadow 80.0（n=288）／83.6；corroboration 80.3（n=98）。三组样本不同，禁止互比高低。
-
-**二、README／CAPABILITY 外部读数回流**
-
-- `liuyao/README.md` 顶部 tune／holdout 与外部集表按 915 实跑重写：holdout 90.2→93.6；
-  wikisource 75.8→80.3（top-1 29.5、名次 2.24）；zengshan_dz 86.5→88.0（top-1 48.3、1.96）；
-  bushi_zhengzong 65.3／23.7→85.5／28.9（2.21）；direction 80.6；yingqi 90.5；suigui 80.0；
-  并补 `bushi_quanshu`／`yiin`／`yilin_buyi`／prose 两片共 5 行。
-- 金标准指纹行从 160 批旧值改为 893 批 `bd64dffe1092bfff`／`d17de4054c2bf2b3`，
-  历次变化指向 `data/golden/digest.json` 的 drift_log。
-- `CAPABILITY.md` T2 四行同步：holdout 93.6、wiki 80.3／direction 80.6、zengshan 88.0、
-  bushi 85.5／28.9；旧值保留为历史注记，不冒充现值。
-
-**三、README 对账器改为从账台取真值**
-
-- `liuyao/dev_tools/readme_reconcile.py` 不再抄第二份数字：期望值改为
-  `readout_ledger.checks()` 的期望元组，n 改为 `case_splits.json` 实数；
-  找不到 ledger 项即 `KeyError`，防再次分家。
-- 对账项 21 条：liuyao 对齐分／top-1／n 13 条＋bazi n／对齐分／三维 8 条。
-- 本次即由 README 旧值 90.2／75.8／65.3 触发判红，改回机器真值后 21/21。
-
-**四、G1 基线抬高**
-
-- `liuyao/dev_tools/check.py` 的 `BASELINE`：tune 93.9→97.9、holdout 85.7→93.6、
-  tune_top1 58.8→64.7；holdout_top1 50.0 已是实跑值，不动；名次上限 2.0／1.7 不动。
-- 只抬地板、不改评分器；`check.py` [5] 的 97.9／93.6／64.7／50.0 全部踩线通过，读数零变化。
-
-**五、读数校准清单状态**
-
-- D1（`applicable=0` 不进分母）810 已实施；C1 同源已实施；G1 本批 916 实施。
-- D2（5 例 verdict 照录）仍待单独授权；D7（38 例空 question／25 例带 expected）仍待与 D1 同批裁；
-  D3／D5 已结案；OC001–OC007 结论不变（815／787／713／812）。
-
-**六、门**
-
-- `liuyao/dev_tools/check.py` 全绿（[5] 踩新基线；[6] 12 个外部集逐片报数；[51] 9/9）。
-- `readme_reconcile.py` 21/21；`readout_ledger.py` 47/47 bad=0；
-  `report_duplicate_cases.py --selftest` 6/6（未改）。
-- 本批零引擎、零案例、零 expected、零评分口径改动；分数与 915 逐位相同。
-
-## 2026-11-20 第九百一十五批（OC008 影子落地：核心 342＋对拍 99 非破坏拆分，旧读数不动）
-
-承接 914 三政策影子。本批把「dz 优先每组一例」落成**非破坏影子键**：旧 splits、旧读数、
-案例、expected、引擎全部不动；只让核心 342 与对拍 99 可被单独评测。
-
-**一、影子键**
-
-- `data/cases/case_splits.json` 增：
-  - `oc008_core_shadow`：**342** 例（dz 优先每组一例，独立占例）；
-  - `oc008_corroboration_shadow`：**99** 例（同案副本，只作对拍，不评分）；
-  - `note_oc008_shadow`：说明只用于 OC008 审计，不是主评分分片。
-- 已断言：两集合无交集、并集恰为 441；旧 `tune`／`holdout`／各 `*_holdout` 成员未改。
-- `eval/evaluate.py --split` 增两个影子选项；`--split all` 仍是 441，不变。
-
-**二、官方读数（`evaluate.py`，与 914 报告估算口径分开）**
-
-| 分片 | 例数 | strict 平均 | strict 可评 n | legacy 平均 |
-|---|---:|---:|---:|---:|
-| `all`（现状） | 441 | 80.1% | 386 | 85.6% |
-| `oc008_core_shadow` | 342 | 80.0% | 288 | 83.6% |
-| `oc008_corroboration_shadow` | 99 | 80.3% | 98 | — |
-
-- 真独立核心 strict **80.0 vs 现状 80.1**：几乎持平（−0.1），不是「去重大涨」；
-- legacy 85.6→83.6（−2.0），主要是副本减少后空白基准/应期保底的满分区缩小；
-- **可评案例 386→288，少 98 例**，这是去重的真实代价。
-- 914 的 83.03／83.30 是 `report_duplicate_cases.py --scores` 的**加权估算**，
-  与上表官方均值不可混用；`liuyao_oc008_dedupe_shadow.md` 已并列标注。
-
-**三、没做的**
-
-- 未把主评分切到 `oc008_core_shadow`。主切要改 `tune`／`holdout`／各 `*_holdout` 成员，
-  并同批声明全部历史读数作废（§四.4）；须 owner 明确授权，本批只备好影子键。
-- 未删任何 WS/ZD 副本；`oc008_corroboration_shadow` 只是让它们不参与核心均值，
-  文件仍在库。
-
-**四、门**
-
-- `liuyao/dev_tools/check.py` 9/9；`readout_ledger.py` 47/47；
-  `report_duplicate_cases.py --selftest` 6/6；评估器两个新 split 均可解析非空。
-- `[19]` 分片台账与 `check_test_sentinel` 增「`*_shadow` 非评分键跳过」：影子键不是
-  在用评分分片，不得把 test 集误报成「考卷即练习册」；主评分键判据不变。
-
-## 2026-11-20 第九百一十四批（OC008 去重影子：三套政策并排，真独立分母 342 的代价）
-
-承接 913 批待裁清单收口。OC008 自 897 起只有「97 组同案、独立占例 ≈342」的量化，
-没有回答「按建议保留 dz 主源后各片还剩多少样本」。本批给 `report_duplicate_cases.py --scores`
-增三套政策并排，并写决策档 `references/liuyao_oc008_dedupe_shadow.md`；**只读，不改案例、
-不改分片、不改 expected**。
-
-**一、三套政策（441 例同一批引擎输出）**
-
-| 政策 | 保留 | strict | legacy | 剔除 | 关键后果 |
-|---|---:|---:|---:|---:|---|
-| 不去重（现状） | 441 | 83.30% | 85.60% | 0 | 同一案在多个「独立」片重复计 |
-| `id 最小`（897 现行） | 342 | 84.95% | 88.51% | 99 | **反向**：留下 WS、删 ZDP；prose 69→13 |
-| dz 主源，只剔 WS 副本 | 372 | 83.75% | 84.51% | 69 | dz 两片保留；WS 两片 50→6、31→6 |
-| dz 优先，每组一例 | 342 | 83.03% | 83.63% | 99 | 真 342；WS 7/6、dz 表 29→8、BZ 38→36、YI 56→53、prose 69→68 |
-
-**二、关键发现**
-
-- 897 的 `--scores` 默认 `id 最小` 不是「dz 主源」：它按字典序留下 WS（WS007 等），
-  把 ZDP 主源删掉，导致 `zengshan_dz_prose_holdout` 从 69 塌到 13。**此后不得用它
-  作为去重决策证据**；914 已把三套政策并排，默认表保留历史口径但明确标注。
-- 「只剔 WS 副本」是半去重：dz 片完整（prose 69／dz 表 29），但 ZD 与 ZDP 仍有
-  21 组同案，WS 两片只剩 6 例。
-- 「dz 优先每组一例」才是真独立 342；代价是 `wikisource_holdout` 7、
-  `wikisource_direction` 6、`zengshan_dz_holdout` 8，三片失去独立 holdout 的统计意义。
-- 441 的 83.30% 与 342 的 83.03% **不可比**：前者含副本稀释，后者是独立占例；
-  任何「去重后跌/涨」都必须带 §四.4 新旧不可比声明。
-
-**三、建议（未执行）**
-
-两层拆分：**评分核心 342（dz 优先每组一例）＋ 对拍层 99（WS/ZD 副本，不评分）**。
-落地前先生成两层 id 影子文件，确认核心与对拍无交集、并集 441；再改
-`case_splits.json`，并同批声明全部历史读数作废。本批不替 owner 改 splits。
-
-**四、门与零写入**
-
-- 只改只读报表工具与文档；案例、分片、expected、引擎、金标全未动。
-- `liuyao/dev_tools/check.py` 9/9；`readout_ledger.py` 47/47；`report_duplicate_cases.py`
-  `--selftest` 6/6（新增三条政策负例：`min` 必留 WS 删 ZDP、`ws_copy`／`dz_primary` 必剔 WS 留 ZDP）。
-
-**五、余项**
-
-OC008 仍待 owner 拍板；本批只把「选错政策会反向删 dz」和「真 342 的代价」摊开。
-
-## 2026-11-20 第九百一十三批（待裁清单登记收口：OC007 结案、716 两条撤销，零读数变动）
-
-承接 912 批全测面收口。本批只改登记，不改数据、引擎、评分与金标；处理的是
-`liuyao_open_conflicts_for_decision.md` 与负结果台账脱节的两处：OC007 早就写「可结案」
-但表里仍是待办；716 的 WSD027 早在 812 批回书证伪，清单仍写「未核」。
-
-**一、OC007：表状态改为「已结案（787）」**
-
-- 787 已回书：WS022 `detail` 逐字「午火鬼化亥水子也」——书确实以**官鬼（午火）**为用神，
-  因该卦「神报目下而死女」、不报财，书按**卦象**取，不按「占财」二字取。
-- 723 又复算六亲：咸卦属兑宫（金），午属火，火克金 ⇒ **官鬼**，基准类别无错；
-  引擎按词典取妻财是规则正常行为。性质是「书以象取 vs 引擎以词取」，不是待裁口径。
-- 表状态由「787 已核，可结案」改为「已结案（787）」，与正文标题一致。
-
-**二、716 两条：812 已全部撤销，清单同步**
-
-- **WS014**：788 回书，书证是**世爻@午**（占升遷看世爻即自身），不是官鬼@辰；提案方向与书相反。
-- **WSD027**：812 回书，`zengshan_buyi.wikitext.txt` L3972「如申月壬子日占子病得遁卦」，
-  卦为「父母戌土／兄弟申金應／官鬼午火／兄弟申金／官鬼午火世／父母辰土」——
-  **卦中根本没有子孙爻**；断曰「令郎今日卽愈……官鬼持世﹐憂也﹐今日子日沖去憂心……
-  果於本日愈」。取**官鬼（世）**为忧疑之象，应期本日（子日）；现状 `use_god=官鬼` 对，
-  提案「子孙@午」两条都错（无子孙可取；午只是官鬼爻支）。
-- 清单标题由「应撤销」改为「已全部撤销（812）」；优先级第 5 条、代价表 716 行、
-  「能涨分的只有 716」一句同步改写，不再把已撤提案当可选涨分项。
-
-**三、联动登记**
-
-- `liuyao_readout_alignment.md` §五由「OC001–OC007 裁断、716 两条基准修正仍悬」改为
-  「OC001–007 均已有结论」并逐条列出结案批号。
-- `liuyao_closed_levers.md` 812 行原已记全，无需改；本批只负责把待裁清单对齐过去。
-
-**四、读数与门**
-
-- 零写入：案例集、expected、引擎、金标全未动；全库读数不变。
-- `liuyao/dev_tools/check.py` 9/9；`readout_ledger.py` 47/47；本批无新增门。
-
-**五、余项**
-
-OC008 去重（897 已量化，须 owner 拍板后重切分片）、Form C 开卷授权、A/B/C 三选仍未动；
-本批不替 owner 裁这些项。
-
-## 2026-11-19 第九百一十二批（全测面：9 个测试此前只有 2 个进门，新增 [51]）
-
-**一、问题**
-
-六爻 `check.py` 只点名 `tests/smoke_test.py` 与 `tests/classical_tables_test.py`；
-其余 6 个 `*_test.py`（chlog_window／regression／six_god_wang_shuai／six_spirit_start／
-use_god_dedup／yingqi_switch）与 `thinking_chain_tests.py` **从不进任何门**。
-768 批在八字侧实测过这条缝：161 个测试里 24 个静默变红、全门仍绿。六爻不能等下一次事故。
-
-**二、落地**
-
-- 新增 `dev_tools/run_all_tests.py`：扫描 `liuyao/tests/*_test.py` 加 `thinking_chain_tests.py`，
-  少于 6 个即判扫描面异常；8 路并发、单测 120s 超时、任一红退码 1；
-  `--selftest` 在临时目录造 `raise SystemExit(1)` 的假测试，已自证会被抓。
-- 新增门 **[51] 全测面**：`check.py` 调用上述执行器 `--selftest`，红则门红。
-- 治理表增 `liuyao/dev_tools/run_all_tests.py`（blocking），六爻 95→96 脚本、blocking 37→38；
-  账台 `governance` 期望同批重挂 `96/61, blk 38/32`。
-
-**三、读数**
-
-9/9 测试全绿（8 个 `*_test.py` ＋ `thinking_chain_tests.py`，并发 8）；`liuyao check.py` EXIT=0；
-`readout_ledger` bad=0（47/47）。零案例、零期望、零引擎、零分数改动。
-
-## 2026-11-18 第九百一十一批（T11 影子读数出「逐分片双列」＋ T12 脚本清点 ＋ T14 空目录）
-
-**一、T11：`--scores` 由「只出整体」改成「整体＋逐分片」**
-
-`dev_tools/report_duplicate_cases.py --scores` 原来只打印两行（含重复／去重后的整体读数），
-分片层面看不到副本稀释。本批改成：每例只跑一次引擎，再按「案例所属分片」累计成两列
-（含重复列按条次计，去重列只留每组 id 最小的一份），**仍然零写入**。
-
-本批实跑（内存重算，不是现实预测命中率）：
-
-| 口径 | n | strict | legacy |
-|---|---|---|---|
-| 含重复 | 441 | 83.30%（15912/19102） | 85.60%（37750/44100） |
-| 去重后 | 342 | 84.95%（13531/15928） | 88.51%（30269/34200） |
-
-逐分片里最刺眼的一格：**`zengshan_dz_prose_holdout` 69 例，去重后只剩 13 例**——
-56 例是同一批占例的转写副本；strict 73.38%（n=69）→ 74.28%（n=13）。
-也就是说这一片对外说的「69 例」有八成是副本，任何拿 n=69 讲的稳定性都被副本抬高了。
-其余分片去重后 n 变化：tune 20→18、wikisource_holdout 50→49、yiin 56→53、
-zengshan_dz_prose_direction 59→44；holdout／yingqi／suigui／bushi_zhengzong／zengshan_dz／
-yilin_buyi／bushi_quanshu／wikisource_direction 八片不变。
-
-**口径（两列不可比）**：去重列剔除了同案副本，分母因此变小；差值只作「副本稀释」的量度，
-既不是提升也不是回归。另外本批 84.95 与 898 批登记的 84.71 **不同源**（引擎在 899–909 批
-之间又动过），只能与本批自己的「含重复 83.30」配成一组看，不与 898 的数字对比。
-
-**二、T12 脚本清点：零孤儿**
-
-方法：以文件名在仓库内（排除 `scratch/`、`data/`）做全文引用扫描，分三桶
-（被代码/CI/测试引用、只在文档被提及、零引用）：
-
-- 六爻 95 个 `dev_tools` 脚本：**82 件被代码/CI/测试引用｜13 件只在文档提及｜0 件零引用**；
-- 13 件「只在文档提及」的是**手动工具**，不是漏挂门：`abstain_report`（弃权分型）、
-  `adjudication_brief`（裁决简报）、`book_coverage_report`（被引覆盖）、`draft_candidates`（入册草稿）、
-  `graduate_verifications`（自注毕业）、`harvest_verifications`（自验收割）、`ontology_subgraph`（概念子图）、
-  `recheck_restorable`（可复原复核）、`refactor_guard`（零指纹漂移）、`report_duplicate_cases`（本批改的这件）、
-  `report_quote_scope`（引文归属）、`stable_write`（观察册幂等写）、`triage_partials`（partial 预分诊）。
-
-结论：**T12 没有要删的脚本**；要补的是「这一桶由人按需跑」的说明书——本条即是。
-
-**三、T14：删掉空目录 `liuyao/outputs`**（0 文件、`outputs/` 已 gitignore，需用时再生）。
-
-**四、T16 裁定：治理测试不抽共享层**（与八字 754 批同条结论）
-
-两科测试验各自口径；同一机制允许「抄模板不共享代码」（本批 910 的滑窗门就是照八字模板抄的，
-差异只有 `KNOWN_GAPS={896}` 与 `KNOWN_DUPLICATE_BATCHES={820}`）。共享的是 `devkit/shared`（门禁内核）
-与 `kernel/`（内核真源），不是测试。
-
-## 2026-11-18 第九百一十批（CHANGELOG 改滑窗制式：15 条窗口＋317 条一行式索引，配滑窗门）
-
-**为什么改**：`liuyao/docs/CHANGELOG.md` 已到 332 条、5604 行、728 KB。查「最近改了什么」的人
-要从 700 KB 里找最后 15 条；而查「某一批做过什么」只需要日期、批号、标题三样。八字侧
-（第六百六十九批）早就改成「十五批滑窗＋一行式索引」，六爻一直是全量堆叠——两科制式不对称，
-不是内容差异，是维护成本差异。
-
-**改了什么**：
-- `CHANGELOG.md` 只留最近 **15 条**完整条目（本批起为 910…895）；
-- 其余 **317 条**（893…561）滚进新建 `CHANGELOG-HISTORY-INDEX.md`，一条一行
-  （`- 日期 第N批（标题）`）。**正文没有删**：全文在 git 历史里，索引头部写了取回命令；
-- 新增 `tests/chlog_window_test.py` 并挂进根 `bridge_test.py` 的 `MAIN_STYLE_TESTS`：
-  判窗口条数／严格递减／两文件不相交／紧邻差 1／索引一行式／重复集合，三个负例自证。
-
-**三条既成事实（核过，不做修饰）**：
-1. 本文件最早的条目是**第五百六十一批**，再早的批次不在本文件里（不是本批滚丢的）；
-2. **第八百九十六批**在任何版本的 CHANGELOG 与任何提交信息里都不存在（`git log -S` 无结果）——
-   编号跳号，门里登记为 `KNOWN_GAPS={896}`；
-3. **第八百二十批**在索引里有两行（同一批登记两次、内容不同），门里登记为
-   `KNOWN_DUPLICATE_BATCHES={820}`。
-
-**口径**：索引行用 `- ` 项目符号而非 `## ` 标题，是刻意的——账台的「登记×提交」按 `^## 日期 第N批`
-取条目，索引一旦用 `## ` 会一次性新增 317 个"从没被提交信息提过"的假孤儿；索引不是条目，
-就不该长成条目的样子。八字的索引用了 `## … · 第N批`（带「·」）同样不进该正则，两科效果一致、
-写法不同，此处说明以免被读成绕过门。
-
-**连带改动（同批收口，全部实测）**：
-- 账台「登记×提交在册」实得 46 → **39**（结案 39＋未结 0）：317 条滚出后账台 `^##` 视野缩小，
-  差额 7 条随滚出离表，新窗口 15 条全部能在提交信息里匹配。**不是补了提交、也不是新登记**；
-  期望值按实值重挂 39，标签同步。未结案孤儿仍是 0。
-- `bazi/tests/selftest_two_disc_test.py`：六爻 tests 自证份数 0 → 1（本批新增门自带 `--selftest`），
-  `EXACT_TESTS["liuyao"]` 改 1、`ZERO_OK` 清空（四个面都非零），三处负例随之调整（负例②改用 2 作错值、
-  负例③改为"人为把某面清零"），五个负例仍逐条判红。
-- `bazi/references/bazi_bridge_verdicts.md`：逐件账加一行（现 167 件＝167 行），行号按名单顺序重排。
-
-**复跑**：根 `pytest` 209 全绿；两科门 RC=0；账台 47/47。
-
-## 2026-11-18 第九百零九批（收口：归档入库、命名违规件改名、git 解析兜底，零读数变动）
-owner 授权「按新工程标准执行」。本批只动工程面：不碰判据、不碰案例、不碰分数——`strict 79.9`／`all 79.9` 维持 908 批结论。
-
-**一、八字侧 669 件本地产物入库**（按「测试／文档／代码门」分三批 commit）
-158 件测试、159 篇判据文档、51 处代码与门改动此前只在工作区，`HEAD` 的桥测名单只有 7 条。
-入库后 `KNOWN_UNTRACKED` 158 → 0、`KNOWN_UNTRACKED_CI` 2 → 0：克隆态下 `pytest` 与 `check.py` 的覆盖面差异消失（两侧都 166 条）。
-
-**二、两件命名违规件改名（入库后才被门看见）**
-`bazi_scratch_handoff.md` 与 `scratch_handoff_test.py` 含 `VER_RE` 里的 `HANDOFF`；`§三 house` 门只扫 tracked，此前未入库故看不见。按「改名不放宽门」处置：改为 `bazi_scratch_dependency.md`／`bazi_scratch_dependency_test.py`，同批更新 SKILL、README、doc_index、bridge_verdicts、runtime_path_ast 五处指向与 `bridge_test.py` 名单。件数不变。
-
-**三、共享门不再依赖 PATH 里的 git**
-`check_house_conventions` 与 `diff_tiaohou_vs_head` 裸调 `git`：PATH 缺失时前者崩栈、后者让 `[20] CLI 编码` 判假红（`FileNotFoundError` 被当异常回显）。改走「`which` → Windows 默认安装位置 → 报『本门没有跑过』并返回非 0」，与仓内早已使用 `GIT_FALLBACK` 的 5 处测试同口径。改的是 `devkit/shared/` 真源，产物由 `sync_devkit.py --write` 重生成（[37] 逐字节）。
-
-**四、删掉一条重复的 883 批条目**
-883 批在文件顶部与正文各存一份（同一批被 prepend 两次），顶份还少了末行。删顶份，保留正文中「884 批之后」的完整那份。条数由 332 → 332（删一加一）。
-
-**五、账台由「跑不起来」恢复为「能跑、且读数可读」**
-`readout_ledger.py` 首跑 bad=8，其中 3 项是 `取数异常 [WinError 2]`——它也在裸调 `git`。四处改走 `GIT`（which → Windows 默认位置）；另有一项 `头牌值在位` 读根 `GOVERNANCE.md`，该文件已随扁平化删除，故长期报 `Errno 2` 而不是判据，改为只读真实存在的三份（两科 README ＋ CAPABILITY）。修后 **bad=8 → 5**，且不再出现「取数异常」。
-
-**六、余下 5 项逐条结案：账台首次 47/47 全绿（bad=0）**
-本批把 5 项全部查到底，结论是「没有一项是引擎回归」——3 项登记过期、1 项探针 bug、1 项归档批带进来的历史索引：
-
-1. `bazi.golden`：盘上真值 `bazi/data/golden/digest.json` = 机械 `b82a570e322ea235`／措辞 `0c42511432477ff4`（2026-11-14 落盘），且 `golden.py verify` 40 例现跑逐位复现、异常 0 条。619／622 批登记的 `45f8c0f7…`／`c645fc45…` **在盘上从未存在**——当时只按口头登记改期望，没回盘核对，正是本项注释早就写下的那句警告。改回盘上真值并在登记串写明取证过程；标题里的旧指纹一并改口（标题会漂移，同样要跟）。
-2. `capability.golden`：根 `CAPABILITY.md` 的 T1 声明仍写 466 批的 `b7674…`／`fd1a…`，与 digest 不符。按 603 批实测改为 `b82a…`／`0c42…`，并把 466 批前值降级为历史注记。第 217／477／531／543 行的指纹是「某批当时的漂移记录」，属历史事实，不动（§六.6：这类句子不是现在时声明）。
-3. `八字 api 合同键 19/18`：**判定为探针 bug，不是文档过期**。`c_bazi_api_keys` 只 walk `analyze.json`，而 638 批已把 `ming_shen_gong` 从分析段移除（chart 层唯一真源，分析段只经 `chart_summary.命宫/身宫` 提供，`chart.py` 仍输出该键）。合同本是「chart＋analyze 两段合起来可达」，故探针改为两段都 walk；期望仍 `19/19`，**合同没有违约**。这条也解释了 638 批为何没被发现：账台当时跑不起来。
-4. `登记×提交在册 39→46` 与 `未结案 6`：归档提交 `131ecf9` 把一份**从未入版本库的八字历史索引**首次带入 HEAD，其中 578／583／584／585／586／596 六条的原始提交都没带「第N批」，机械永远匹配不到。逐条写进 `SETTLED_ORPHANS`（理由统一指向 `131ecf9`），期望按实测改挂 46。**不是新出现的虚构面，是归档把旧账照出来了。**
-
-修后实跑：`bad=0，已跑 47/47，跳过 0`。
-
-## 2026-11-16 第九百零八批（判负：父母持世占病成凶——被同书反例证伪）
-
-### 一、动机与书证
-
-906 画像里最大失分族是「占病案判吉过度」（ZDP118／WS006 同案：乾之夬占病，书「果卒于丑月」，引擎大吉）。
-追到《增删卜易》源L1198 逐字「断曰：久病逢冲莫治，又是父爻持世，妙药难医，虽化退神，非病退也……
-果卒于丑月」，另有《卜筮全书》源L3436 逐字「父母持世及身宫，旺相文书喜信逢；田宅禾苗皆遂意，占胎问病却成凶」。
-
-两条都指向「父母持世占病为凶」，且书把「父爻持世」与「久病逢冲」并列作**两个独立的凶因**，
-看上去可作通用规则：占病且世爻六亲为父母 → 压凶。
-
-### 二、实测（升 0 降 1，净 −0.2）
-
-在 `step4.py` 的占病分支尾部加一条（开关 `YI_FU_CHISHI_BING`）：
-
-```python
-if 世爻六亲 == "父母":
-    result["pattern"] = "父母持世占病成凶"; score_adjustment = -4.0
-```
-
-逐例对拍（391 例）：**升 0 降 1**。
-
-- `YQ007`（占病·子孙为用神，世爻父母）：**50→15**，平吉→大凶。该书案书断吉／平吉，
-  引擎压成大凶属于**误压**。
-
-`all` strict 80.1 → **79.9**。
-
-### 三、判负根因
-
-书 L1198 的三个凶因是**叠加**的（久病逢冲＋父爻持世＋化退神），单取「父爻持世」一条即过宽；
-同书 YQ007 正是「父爻持世而占病得吉」的反例 —— **书证被同书另一案直接证伪**，
-按 §四.3 不得为单例写私有规则（也不得靠加门控把它救回来，门控本身无书证依据）。
-
-### 四、处置
-
-`git checkout -- engine/pipeline/step4.py` 回退，读数回 `all` 80.1／legacy 85.6；未提交任何引擎改动。
-另记：ZDP118／WS006 的「裸病」题面（question 仅「占病」，无「愈／死／久」字样）本身不触发占病分支
-（`is_illness_div` 需「病」＋「愈／吉凶／死」），书能断死是因为作者**在断语里点明久病**——
-这一层信息题面不含，属基准侧局限，不是引擎缺口（同 581 批裸病纳入判负的结论）。
-
-## 2026-11-16 第九百零七批（真改进：化空须分是谁化空——忌神化空不套「近病逢空即愈」）
-
-### 一、书证
-
-《增删卜易》源L1190 逐字「断曰：兄动化进，神灵莫拘，其妻死于辰日，此乃兄动临月建而化旬空，亦可谓之不进耶？」
-
-占妻病服药可愈否（临之泰，丑月癸卯日）：三爻兄弟丑动化进、化出辰土**旬空**（旬空辰巳）。书明知化空，仍断「其妻死于辰日」——
-因为化空的是**克用神之支**（辰土克妻财亥水），忌神化空不等于病气退。而「近病逢空即愈」的书证（源L17/L19/L21/L23）讲的是
-**用神（世／父／兄／子）自身值旬空或动而化空**，两回事。
-
-### 二、缺口（书上有、代码无）
-
-`engine/pipeline/step4.py` 的 `_detect_classical_illness_pattern()` 原先只判「有没有化空」（`transform_to_void`），
-不问化空的是谁：ZDP117 的动爻化辰（土）克用神亥（水），却照样命中「近病逢空即愈」+5.0 → 判吉，与书断相反。
-
-### 三、实现
-
-在「近病逢空即愈」分支加一层区分：
-
-```python
-_void_ke = bool(_ve) and bool(_ue) and KE_CYCLE.get(_ve) == _ue   # 化空支五行克用神五行
-if use_void or (transform_to_void and not _void_ke):  # 用神自身空照旧判愈
-```
-
-- 化空支与用神的五行均取 `yishu_core.symbols`（`BRANCH_ELEMENTS` / `KE_CYCLE`，单一真值源，未另建表）；
-- 开关 `YI_VOID_KE`（默认 1，置 0 回到旧行为）；
-- 只改「占病分支」内的这一条，不动六冲／逢合／旺衰判定。
-
-踩坑一次：首版漏 `BRANCH_ELEMENTS` 的 import，`run_case` 抛 `NameError` → 该例被逐例对拍脚本跳过（383 例），
-读数看似「升 0 降 0」实为假象；补 import 后 391 例全覆盖，真读数出现。
-
-### 四、实测（升 1 降 0）
-
-逐例对拍（391 例）：**升 1 降 0** —— `ZDP117` 11→46（verdict 吉→大凶，书证「其妻死于辰日」）。
-
-| 分片 | 改前 | 改后 |
+## 2026-11-22 第九百四十二批（批次 820：象层卦名表 64 键重排＋体用标签翻译）
+
+> 编排批次 820（与八字批次 820 同轮；八字条目见 `bazi/docs/CHANGELOG.md` 第八百一十三批）。
+
+- **改了什么**：
+  - **卦名表键序重排**：`liuyao/data/trigram_symbolism.json#hexagram_names` 64 键按内核
+    `hexagram_texts.HEXAGRAMS` 的 (上,下) 契约重排——修复前 48/64 行键序反置、1 行前缀错
+    （`巽/震` 误作「雷风益」，归位「风雷益」）；修复后 64 卦不重不漏、0 错配；同文件
+    `trigram_directions`／`trigram_symbolism` 两节逐字节未动。
+  - **体用标签翻译**：`liuyao/scripts/trigram_symbolism.py` 新增 `TI_YONG_RELATION` 映射与
+    `ti_yong_relation_label()`；`liuyao/scripts/xiang.py#build_ti_yong` 出块前经翻译函数
+    把用卦视角码翻成体/用方向标签（生→用生体／被生→体生用／克→用克体／被克→体克用／
+    比和→比和）；未知码原样返回，不臆造；`trigram_interpretation` 块原码保留（其渲染句已
+    限定视角，自成口径）。
+  - **实测对照**：before 本卦显示「泽风大过」（应为风泽中孚），`element_relation`「被克」与
+    `body_use`「体克用」打脸；after 卦名归位、标签为「体克用」；64/64 组合体用标签与独立
+    复算期望零不一致。
+- **判据／读数**（2026-11-22 本机实跑）：
+  - `python liuyao/dev_tools/check.py --fast` rc=0；`check.py`（不带旗标）rc=0，tune 97.9
+    （n=20）／holdout 93.6（n=12）基线不跌，回归 19/19。
+  - `python -m pytest tests/divergence_registry_test.py -q` rc=0，11 项全过；
+    `python liuyao/dev_tools/golden.py verify` rc=0。
+  - 指纹对照：机械 digest `bd64dffe1092bfff` **不变**（结构取值零漂移）；措辞 narrate digest
+    `d17de4054c2bf2b3 → 733e2f64b48995ff`，6 条抽样静卦象段卦名归位（中孚／小过／蒙，
+    各复合卦＋互卦），已 capture 归因入 `narrate_drift_log`。
+- **判据／可比性**：**措辞层新旧不可比**——本次措辞变化是错误卦名被纠正（事实性归位），不是
+  断语风格／判词调整；机械层零漂移，评分与 verdict 未受影响。未改 expected／案例库／评分
+  口径／判据；未读 `data/cases/`；未改内核 `kernel/` 与两科 `core/` 生成物。
+- **已知遗留**：F9 判定为呈现标签视角问题，五行生克内核、体用尊卑约定（下卦为体、上卦为用）
+  均未改；新文件未入库。
+
+## 2026-11-22 第九百四十一批（批次 818：open_conflict 五条裁决登记对齐）
+
+> 编排批次 818。八字同批见 `bazi/docs/CHANGELOG.md` 第八百一十一批。
+
+- **改了什么**：
+  - 把 `data/rules/open_conflict.json` 中 OC001／OC004／OC005／OC006／OC007 的 `decision`
+    文案对齐到 `data/rules/divergences.json` 对应条目 `status`：OC001／OC005／OC006 为
+    `frozen_by_user`（已冻结·维持现状，815 批用户裁定结案），OC004／OC007 为
+    `settled_by_engine`（已裁·维持引擎现状，OC007 保留官鬼@午）。原有不确定性说明保留；
+    `id`／`category`／引文／`affected_fields` 未动。
+  - OC003 保持 `部分实施（待确认）` 原样：指代二义（等确认 712 半项实施／等完整分轨拍板）
+    登记层无法二选一，按口径诚实纪律 Keep open。
+- **判据／读数**（2026-11-22 本机实跑）：
+  - `python devkit/check_divergence_registry.py` rc=0；`--selftest` rc=0（十条内存负例全红）；
+    `python devkit/build_school_index.py --check` rc=0；
+    `python liuyao/tests/profile_selection_test.py` rc=0；
+    `pytest liuyao/tests/divergence_registry_test.py` 11 passed、rc=0。
+  - 对冲：`divergences.json` open=21／count=35／SHA256 `38A7BCD9…36E952D` 不变；
+    `open_conflict.json` count=7 不变，SHA256 由 `B4210A98…7542AF` 变为
+    `3C7A68D8…55BAAE`（仅五条 decision 文案改写，条目数与其余字段未动，属预期）。
+- **判据／可比性**：本次仅登记层文案对齐，未动引擎行为、装卦取用、评分与 expected；
+  读数口径未变，既有案例对齐分新旧可比。
+- **已知遗留**：OC003 仍 open；21 条 divergences open 未决沿用在册状态。
+
+## 2026-11-22 第九百四十批（批次 817：步帽实测与超时分级）
+
+> 编排批次 817。八字同批见 `bazi/docs/CHANGELOG.md` 第八百一十批。
+
+- **改了什么**：
+  - `liuyao/dev_tools/check.py`：`run(cmd)` 补 `timeout: float = 60` 默认形参（此前无超时，
+    子进程挂住会一直等）；新增模块级 `STEP_TIMEOUTS: dict[str, int] = {}`（817 实测全部步
+    余量 ≥4.67×，暂无步放宽，表位保留）；包装器同款 `TimeoutExpired` 兜底判红点名，
+    `gate_kit` 未动。
+  - 串行 standalone 实测 62 步（AST 直接 Call 57 ＋动态展开 5）：无步需要新上调帽；最慢
+    `check_cli_encoding.py` max 12.85s（余量 4.67×）。
+  - 人为超时负例：包装器级探针 rc=1、墙钟 2.03s 截断；端到端 `--only feedback` rc=1、
+    墙钟 2.28s，真实反馈链命令仍通过，仅探针步判红点名；探针与注入段已清理还原
+    （`Compare-Object` 0 行差异）。
+- **判据／读数**：
+  - 817 回执登记：`--fast` 前后 rc=0（73.25s→71.13s）；本批复跑 `--fast` rc=0（61.1s）。
+  - 不带 `--fast` 实测 rc=0（62.58s）：tune 97.9（n=20）／holdout 93.6（n=12）；
+    [51] 13 个测试全过。
+- **判据／可比性**：未改任何门判据、阈值、基线、expected、案例书载真值与引文逐字串；
+  未跳过／降级／合入任何门；两科之间无新增 import 或跨科写。读数口径未变，新旧可比。
+- **已知遗留**：`STEP_TIMEOUTS` 空表待后续实测超帽再登记；夹具 analyze 测量 rc=2 为独立
+  临时目录伪影，门内联跑两模式均绿，非缺陷。
+
+## 2026-11-22 第九百三十九批（批次 814：测试与契约同源——键面零差异＋四条修绿）
+
+> 编排批次 814（本条按入库顺序编号，实施时间早于 816）。八字同批见 `bazi/docs/CHANGELOG.md`
+> 第八百零九批。
+
+- **改了什么**：
+  - **契约键面对拍**：六爻 chart 7 键／analyze 19 键，对 `data/rules/layer_contract.json`
+    `stages.<seg>.allowed` 逐键相符，extra／missing／required 全空；审计文档键数改两段式口径
+    （analyze 19/19，当时 16/16，797–803 批口径）。
+  - 四条修绿中 F1／F2／F5 落八字侧（见 809 批）；六爻侧本批核对键面与契约相符，未改 allowed 清单。
+- **判据／读数**（2026-11-22 归档复核）：
+  - 六爻 `python liuyao/dev_tools/check.py --fast` rc=0。
+  - 三级评测对拍：六爻 n=441、L1 strict 80.1%、不一致 0（指纹 `877A2A41…A7D8B90`，814 登记值）；
+    八字 n=359、L1 100.0%、不一致 0（指纹 `0A3FB033…DE1AEF9`）。
+  - 根 pytest 168 passed／2 failed，残留两红唯一根因＝三份规则 JSON 未入库（同 809 批）。
+- **判据／可比性**：未改 expected／案例／评分／契约 allowed 清单；读数口径未变，新旧可比。
+- **已知遗留**：三份规则 JSON 入库留提交环节；根文档门误报已由主控本日修复（同 809 批注）。
+
+## 2026-11-21 第九百三十八批（批次 816 收口：chart 入参矛盾显式拒绝）
+
+> 编排批次 816。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零八批。
+
+- **改了什么**：
+  - **G7 两条残留修复**（`liuyao/scripts/chart.py`）：① `--mode manual` 缺 `--yao`：HEAD 裸抛
+    `AttributeError`（rc=1 栈回溯），现入口一致性校验显式 `ValueError`，落到 `main` 既有 `_fail`
+    路径 rc=2、纯中文报错「--mode manual 需要 --yao "v1,...,v6"（初爻至上爻）」；② coin/time/number
+    模式给 `--yao`：HEAD 静默忽略 rc=0，现显式拒绝 rc=2「--yao 只在 --mode manual 下生效；
+    coin/time/number 模式请去掉 --yao」。选 rc=2 而非 warning：矛盾入参被静默吞掉会让调用方误以为
+    手动爻值被采用；warning 不阻断，矛盾仍流向下游出盘。
+  - **G5 同构核对**：六爻侧无写点登记门与写点参考文档（第九百二十九批裁定），本批不新设；八字侧
+    写点逐行比对门见第八百零八批。证据脚本落点、语料变体登记、`[42]` `optional_raw` 缺失跳过均为
+    共享／八字侧件，详见 808 批。
+- **判据／读数**（2026-11-21 本机实跑，前后对照）：
+
+| 调用方式 | HEAD 旧行为 | 现行为 |
 |---|---|---|
-| `all` strict | 79.9% | **80.1%**（+0.2） |
-| `all` legacy | 85.5% | **85.6%** |
-| `zengshan_dz_prose_holdout` | 69.3%（69） | **70.4%**（+1.1） |
-| `zengshan_dz_prose_direction` | 70.5% | 70.5%（不动） |
-| `wikisource_holdout` | 80.3% | 80.3%（不动） |
-| `yiin_holdout` | 85.6% | 85.6%（不动） |
-| `bushi_zhengzong_holdout` | 85.5% | 85.5%（不动） |
-| `zengshan_dz_holdout` | 88.0% | 88.0%（不动） |
-| `tune` / `holdout` | 97.9／93.6 | 97.9／93.6（不动） |
+| `--mode coin`（无 yao，合法） | rc=0 摇卦 | rc=0 摇卦，未受影响 |
+| `--mode time --datetime …`（合法） | rc=0 | rc=0，未受影响 |
+| `--mode manual --yao 7,8,9,7,6,8`（合法） | rc=0 | rc=0，未受影响 |
+| `--mode manual`（缺 `--yao`） | **rc=1**，AttributeError 裸栈回溯 | **rc=2**，纯中文报错，无栈回溯 |
+| `--mode coin --yao 7,8,9,7,6,8`（矛盾） | **rc=0，静默忽略** `--yao` | **rc=2**，显式拒绝 |
+| `--mode time --datetime … --yao …`（矛盾） | rc=0 静默忽略 | **rc=2**，显式拒绝 |
+| `--mode manual --yao 7,8`（坏爻值，既有路径） | rc=2 中文报错 | rc=2，既有路径未动 |
+| `--help` | rc=0 | rc=0 |
 
-八片只动两处（all 与 prose_holdout），其余逐位未动；`check.py` 全绿。账台 `liuyao.prose` 期望同步 69.3→70.4。
+- **判据／可比性**：只加入参一致性拒绝，未动起卦算法、装卦、评分与 expected；既有合法组合
+  （coin 默认摇卦、time 时间起卦、number 三数、manual 六爻值）行为不变。G12 无参兜底口径变更声明
+  （HEAD 无参 rc=0 静默回落当前时刻 → 现 rc=2 显式拒绝；旧依赖兜底的调用方式不可比）在八字 808 批
+  登记；六爻无参仍默认 coin 起卦，本批未改该兜底。
+- **已知遗留**：新文件未入库。
 
-### 五、为什么这次不是「压凶」
+## 2026-11-21 第九百三十七批（发布包 references 闭包门＋三层门第 6 判据）
 
-891 批的「全局压凶」判负，是因为它给**所有**凶信号加权、连带把 91 例吉案压反；本批只收窄一条**误判通道**
-（忌神化空被当成病退），命中的唯一案例本来就是书断凶，属「关掉一条错误规则」而非「加权重」。
+> 编排批次 810。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零七批。
 
-## 2026-11-16 第九百零六批（三片逐维失分画像：yingqi 缺口与 verdict 方向结构量化，全部落在已封族）
+- **改了什么**：与八字侧共用 devkit 件——`devkit/check_release_closure.py` 闭包门、
+  `devkit/check_three_layers.py` 第 6 判据（L3↔L2 字节一致）、`docs/archive/2026-11/RELEASE-CLOSURE.md`
+  产物；两科零耦合，各自读本科发布面。
+- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_release_closure.py --check` rc=0——
+  六爻 in_package 43／excluded_by_design 55／**missing 0**（prose 披露 21）；`--selftest`
+  rc=0，六条负例全红。`python devkit/check_three_layers.py` rc=0（判据 1–6），六爻
+  mismatch 0／missing 0／extra 0；`--selftest` rc=0，十一条负例全红。
+- **判据／可比性**：判据未改（只验闭包与字节一致）；闭合计数随构建物变化，跨构建不可比；
+  本批无案例对齐分产出。
+- **已知遗留**：闭包表随 dist 重建刷新；新文件未入库。
 
-### 一、三片逐维（strict，按 evaluate 口径复算）
+## 2026-11-21 第九百三十六批（Skill 路由互斥夹具＋三级评测骨架）
 
-| 分片 | 例数 | verdict | yingqi | use_god_branch | use_god_category | patterns |
-|---|---|---|---|---|---|---|
-| `bushi_zhengzong_holdout` | 38 | 175/1260（13%） | **169/418（40%）** | 24/248（9%） | 12/384（3%） | 12/408（2%） |
-| `zengshan_dz_holdout` | 29 | 35/910（3%） | **97/319（30%）** | 16/232（6%） | 24/348（6%） | — |
-| `wikisource_holdout` | 50 | 105/945（11%） | **194/539（35%）** | 48/280（17%） | 72/588（12%） | 12/60（20%） |
+> 编排批次 809。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零六批。
 
-三片首位失分都是 yingqi——与 899 的全库画像（63.8%）一致。
+- **改了什么**：共享夹具 `devkit/fixtures/skill_routing_matrix.json`＋`skill_routing.py`
+  （矩阵测试落八字侧，跨科只读本 SKILL.md）；`liuyao/eval/tiered_eval.py` 薄入口——投影键面按
+  `case_runner.run_case` 返回形状登记，不套 analyze 契约；`profile` 块不在投影形状内，L0 只记
+  `profile_absent` 观察、不否决。
+- **判据／读数**（2026-11-21 本机实跑）：`python liuyao/eval/tiered_eval.py --help` rc=0；
+  矩阵夹具 21 passed 见八字侧同批条目。
+- **判据／可比性**：判据未改——L1 复用既有 `eval/evaluate.py` 对齐分，expected／split／权重
+  不动；L0／L2 为新增闸门。L1 读数是**古籍案例对齐分**，非现实预测命中率。
+- **已知遗留**：tiered 全量 split 报告本批未跑；新文件未入库。
 
-### 二、yingqi 拆到底：27 真缺支 + 5 名次>4
+## 2026-11-21 第九百三十五批（根 docs 活引用门＋api_spec 记号收口）
 
-口径复刻 `evaluate.py` L370-373（`_expected_unit` → `_gold_branches` → `_offered_branches(_unit_pool(...))` 取首次命中的名次）。
-第一次跑用「池元素带单位后缀」直接比较，全判成缺支（117 条）——那是探针错，不是数据错，已改正。
+> 编排批次 807。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零五批。
 
-- **27 例真缺支（0 分）**：BZ035/0402/0431/0462/0482/0501/0531/0541/0791/1051、
-  ZD016/023/065/102/222/139、WS007/012/016/029/031/034/036/037/039/041（+ WSD 同族）。
-  这些池里各槽都满（月 4、年 3、日 8），缺的是**该族的支根本不在候选生成规则里**
-  ——与 899「28 条硬缺口（忌神方 11／六害 7／原神方 8／无关系 6／值 3／冲 2／墓 1）」同一族；899 已按底本逐条封死
-  （六害全书无应期断语、月档 19 条规则已实现且 4 槽已满）。
-- **5 例名次>4**：BZ0831 亥 rank5、BZ0982 酉 rank5、ZD022 辰 rank6、WS022 亥 rank5、WS045 申 rank7
-  ——支已在池里，只是排第 5 位以后（评分只 rank≤4 给 0.55），属 604「名次重排改不动」。
-  903 的「元神经」实测降 63 例即此族，已证追加一条必挤掉一条。
+- **改了什么**：根 docs 门 `devkit/check_root_docs_refs.py`（devkit 共享）；
+  `liuyao/references/api_spec.md` 枚举记号收口——chart `--mode`／夜子时取值、render `-f`
+  取值由反引号改为加粗裸记号，服从「反引号只用于契约键/旗标名」约定；台账回填与 evidence
+  留存同八字侧。
+- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_root_docs_refs.py --full` rc=0；
+  `python liuyao/dev_tools/check_doc_refs.py` rc=0（检视 1407 条路径引用，0 死链，176 条按
+  病历/负例口径未判）。
+- **判据／可比性**：判据未改；记号收口只改文档排版，不动键面与评分口径；无新旧不可比项。
+- **已知遗留**：六爻 xiang 演示语义待裁；新文件未入库。
 
-### 三、verdict：51 例失分、37 例方向相反
+## 2026-11-21 第九百三十四批（G16：SKILL.md 渐进披露拆分）
 
-混淆矩阵（391 可评例）：吉→吉 71、吉→平吉 59、吉→大吉 37、凶→凶 37、凶→大凶 16、
-**吉→凶 14、凶→吉 13、凶→平吉 11、凶→大吉 9、吉→大凶 3**、平吉→平吉 2 等。
+> 编排批次 806。八字侧零改动；明细回执 `scratch/batch-entry-806.md`
+> （原件 `liuyao/scratch/batch-entry-806.md`）。
 
-方向相反的 37 例里，最大族是**占病案判吉过度**：
+- **改了什么**：`liuyao/SKILL.md` 459→150 行（15,256→7,074 字符）；七份段落逐字下沉新
+  references：`responsibility_boundary.md`／`cli_usage.md`／`report_template.md`／
+  `interpretation_patterns.md`／`delivery_checklist.md`／`case_isolation.md`／
+  `practice_lessons.md`；README 与 SKILL 索引表同步登记；frontmatter description 与触发词
+  逐字保留。
+- **判据／读数**：`verify_zero_loss.py` 对 **351** 个切片行号非空行逐字命中目标文件；三段抽查
+  VERBATIM OK（明细见回执第七节）；本轮复核 SKILL 150 行在盘。
+- **判据／可比性**：未改引擎／数据／契约／devkit／scripts；无可比性口径变更。
+- **已知遗留**：拆分前备份 `liuyao/scratch/batch-806/SKILL.md.orig` 可回滚；新 references
+  未入库。
 
-- `ZDP117` 占妻病服药可愈否（临之泰，丑月癸卯日）：书证逐字「其妻死于辰日」→ 凶，引擎判吉（命中「近病逢空即愈」格局）；
-- `ZDP118`／`WS006` 同案（乾之夬，戌月癸未日，占病）：书证逐字「果卒于丑月」→ 凶，引擎判大吉（化退神＋六冲＋父母持世）；
-- `ZDP056`/`ZDP121`/`ZDP063`/`ZDP158`/`ZDP003`/`ZDP009` 同类（detail 或空、或只写验期，verdict 由 `provenance.verdict_quote` 逐字确定）。
+## 2026-11-21 第九百三十三批（账台合同路径扫描面扩 references＋象层 CLI argparse）
 
-该族正是 891「压凶不足 33 例」实测判负的同一族（全局加压 → 91 例协同变差），故本批只量化、不重试。
+> 编排批次 804。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零三批。
 
-### 四、读数
+- **改了什么**：`liuyao/scripts/xiang.py` CLI 改 argparse（位置参数兼容旧调用，UTF-8 守卫在位，
+  象层仍只呈现素材、不做吉凶判定）；`liuyao/dev_tools/readout_ledger.py` SKILL 合同路径扫描面
+  由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 `references/*.md`（非输出面不计入合同键）。
+- **判据／读数**（2026-11-21 本机实跑）：`python liuyao/scripts/xiang.py --help` rc=0；
+  账台全量 `python liuyao/dev_tools/readout_ledger.py` rc=0，**bad=0，47/47**，SKILL 合同路径
+  21/21 可达，八字 api 合同键 37/37。
+- **判据／可比性**：判据未改；扫描面扩面后合同键计数口径不变（21/21）；无对齐分产出，既有
+  登记分未回退。
+- **已知遗留**：新文件未入库。
 
-零写入：`all` strict **79.9%**、`prose_holdout` 69.3%（69）、`prose_direction` 70.5%（59）、`wikisource` 80.3（50）、
-`yiin` 85.6（56）、`bushi_zhengzong` 85.5（38）、`zengshan_dz` 88.0（29）、`tune` 97.9、`holdout` 93.6。`check.py` 全绿。
+## 2026-11-21 第九百三十二批（analyze 工程元数据三键：warnings／rule_set_version／lineage）
 
+> 编排批次 808。六爻自有序号续 931；八字同批见 `bazi/docs/CHANGELOG.md` 第八百零二批。
+
+- **改了什么**：analyze 顶层新增三个工程元数据键——`warnings`（结构化告警数组，无告警时空给 `[]`，
+  不用 null）、`rule_set_version`（规则集内容哈希版本）、`lineage`（`engine_revision`／`rule_set_version`／
+  `sources_revision` 三元组）；**chart 段不扩面**。告警注册表 `data/rules/warnings.json`（六爻 6 码：
+  4 码与八字共有＋`TRIGRAM_INTERPRETATION_SKIPPED`／`JUDGMENT_BLOCK_SKIPPED`；severity 仅
+  info／notice／caution 三档表述强度，meaning 禁出吉／凶／必／一定／注定等断语词）；
+  版本血缘单源模块 `scripts/lineage.py`（与八字同构副本）。
+- **键数对照（实测）**：liuyao chart 7→7、analyze 16→19；bazi chart 10→10、analyze 29→32。
+  本条起 analyze 键数 19（六爻）/32（八字），与 803 批 16/29 **键集不可直接比对**；
+  评分／权重／expected 口径未动，**评分读数新旧可比**。
+- **判据与读数**：同输入两次运行，三键逐字节一致。本批实测 lineage：engine_revision `f4bf53c`；
+  `liuyao.rules@e909c935b633`／`liuyao.sources@88a754780a04`。
+  新门 `dev_tools/check_warnings_lineage.py`（六爻 [53]／八字 [48]），selftest 9 类内存负例全部判红；
+  契约四方（`CONTRACT.md`、两份 `layer_contract.json`、两份 `api_spec.md`）同批改。
+- **账台**：api 合同键探针排除 JSON 字面量 `null`／`true`／`false` 误收（取值示例被当成不可达合同键）；
+  八字 api 探针面 32→37，实算 37/37 可达；判据未改，32/32 与 37/37 新旧不可比。
+- **已知遗留**：`data/rules/warnings.json` 等新文件未入库，commit 前跟踪类门保持红；
+  本批分数仍是古籍案例对齐分，不代表现实世界预测命中率。
+
+## 2026-11-21 第九百三十一批（expected 誊抄静态门 G3）
+
+> 编排批次 805。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零一批（八字标题号由 805 改回滑窗连续号 801，
+> 批次归属仍以编排批次 805 为准）。
+
+- **改了什么**：新增誊抄静态门 `dev_tools/check_expected_transcription.py`（[52]）＋共用骨架
+  `expected_tx_core.py`（devkit 单一真源分发产物）。expected 字段三分类：A 书证逐字回验／
+  B 书载真值＋纳甲支/卦宫/三合/六神/旺衰定义表复算／C 枚举合法；未在册字段只披露不判红。
+  判据不读引擎推演结果（§三.4）。
+- **判据／读数**（452 例 standalone）：A 594 叶（命中 198／不符 0／弱窗口 318／无依据 78）；
+  B 1153（可派生 1153／依据缺失 0）；C 1349（合法 1348／越界 0／遗留 1：ZS015 `下跌`
+  在册 legacy 披露不判红）；待分类 14 种。`--selftest` 五类负例全部判红，正例与标点差异放行。
+  变异实验 YI001 `detail` 改一字 rc=1（A 类非底本逐字子串）。
+- **同源/账台**：`devkit/sync_devkit.py --check` rc=0（gate_ids liuyao=52）；治理表回挂门=blocking、
+  骨架=tool；`check.py --fast` 套件 rc=0，[52] 通过；账台 governance/tier 软清单同步回挂（逐条归因见回执）。
+- **遗留**：无 `source_file` 案例的 `detail`/`key_points` 落 weak/no_basis 披露；`same_as_day_branch`
+  定义未定型留待分类；新文件未入库。分数仍为古籍案例对齐分，不代表现实预测命中率。
+
+## 2026-11-21 第九百三十批（CLI 健壮性与文档卫生）
+
+> 编排批次 803。六爻自有序号续 930。
+
+- **改了什么**：重复单值旗标 rc=2；输入缺失／坏参／写出失败 rc=2 纯中文报错无栈回溯；`profile`
+  口径只进人类视图文本，JSON 键面不扩面；打包面本机路径清理；`workspace/README.md` 模板重生成。
+- **判据／读数**：重复参数 rc=2 无栈回溯——`analyze.py --profile p1 --profile p2`、
+  `render.py -f md -f html`；`analyze.py` 传不存在文件 rc=2；`chart.py --yao 99` rc=2。
+  **JSON 键数变化 0**：liuyao analyze 顶层 **16** 键；`profile` 内层 4 键
+  `id／source／implemented／decisions` 不变。打包面本机用户名／仓根路径 0 命中；
+  `workspace/README.md` 与模板均 2776 B。
+- **账台复核**：`readout_ledger` rc=0，**无变动（实测 47/47，bad=0，跳过 0）**；SKILL 合同路径
+  21/21、八字 api 合同键 32/32 未变，无新旧不可比项。
+- **G16 未落地**：六爻 `SKILL.md` 459 行／15,256 字符，拆分草案待 owner 裁，本批未拆。
+- **已知遗留**：农历输入 rc=2 未实现；新文件未入库；分数仍为古籍案例对齐分，不代表现实预测命中率。
+- **键数口径限定**：本条所记 analyze 顶层 16 键为编排批次 803 当时实值；808 批扩面至 19，
+  见第九百三十二批条目。本条正文不改写。
+
+## 2026-11-21 第九百二十九批（测试有效性加固）
+
+> 编排批次 802。六爻自有序号续 929。
+
+- **改了什么**：新增 `liuyao/tests/canonical_tables_test.py` 8 例（与八字对称，只断言不改表）；
+  `divergence_registry_test.py` HEAD 快照比对改 `_git_exe()` 回退。六爻无 `--view` 旗标，G4 视图
+  默认锁定测试不在六爻补对称；六爻侧无同类写点登记文档与门，本批不新设，避免为绿造门。
+- **判据／读数**：`canonical_tables_test.py` 8 passed rc=0；分科子进程收集面 liuyao 原生
+  **61→69**（+8），全量 `pytest liuyao` **69 passed** rc=0。`_git_exe()` 回退
+  （PATH → `C:\Program Files\Git\cmd\git.exe` → None skip），屏蔽两路后正确 skip，不再裸调 `git`。
+- **G3 未落地**：expected 誊抄静态门仅出字段三分类草案（A 书证逐字／B 定义式派生／C 解读结论禁
+  静态誊抄），误报风险未化解，不写门、不接线。
+- **已知遗留**：`dev_tools/` 4 处裸调 git 待复用 `_git_exe()` 范式；新文件未入库。
+
+## 2026-11-21 第九百二十八批（打包许可与解压安全）
+
+> 编排批次 801。六爻自有序号续 928；滑窗号与编排批次号错位，理由同八字 798 批。
+
+- **改了什么**：与八字 798 批同批落地——根 `LICENSE`／`NOTICE.md` 入 liuyao 包；应用层解压路径
+  校验；`--out` 仓内约束＋`--allow-outside`；许可登记表与门禁两科共用。
+- **判据／读数**：两包合计 manifest **365** 文件（liuyao **133**），排除面 **29**；两次构建
+  liuyao 包 sha256 `8a81fd2dc28f4e0f…316fef06`、manifest `37d4834ff7de10e…f92f407`，字节一致。
+  许可登记 39 行一源一行：liuyao declared **4**／unknown **12**；`check_source_licenses.py`
+  rc=0，`--selftest` 九条负例全红。unknown 为上游无许可文本，未伪造成合规，转录本不随包分发。
+  zip-slip 四类（`../`、深层 `..`、盘符、POSIX 绝对路径）探针 rc=1 全拒；`--out` 越界默认 rc=1、
+  显式 `--allow-outside` rc=0。
+- **口径声明**：本批未改案例／expected／split／评分口径；分数仍为古籍案例对齐分，不代表现实预测
+  命中率。
+- **已知遗留**：12 份 unknown 待上游授权；新文件未入库，commit 前相关门保持红。

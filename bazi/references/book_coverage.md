@@ -30,32 +30,32 @@
 
 | 底本文件 | 书名 | 非空行 | 指针被引行 | 精确/书名引 | 覆盖 | 案例归属 | 主要引用方 |
 |---|---|---:|---:|---:|---:|---:|---|
-| `sanming_tonghui_siku.wikitext.txt` | (无 provenance) | 6604 | 0 | 0/0 | 0.00% | 0 | — |
 | `sanming_zhimi_fu_dz.dz.txt` | 三命指迷赋 | 42 | 2 | 0/2 | 4.76% | 0 | — |
 | `sanming_tonghui_dz.dz.txt` | 三命通会 | 6561 | 65 | 25/62 | 0.99% | 0 | references/bazi_tonghui_gebiao.md(12), references/bazi_tonghui_guanhua.md(12) |
 | `sanming_tonghui_siku.dz.txt` | 三命通会（四库全书本） | 6715 | 1 | 0/1 | 0.01% | 0 | — |
+| `sanming_tonghui_siku.wikitext.txt` | 三命通會（四庫全書本·維基文庫轉錄） | 6604 | 0 | 0/0 | 0.00% | 0 | — |
 | `wuxing_dayi_dz.dz.txt` | 五行大义 | 135 | 4 | 3/4 | 2.96% | 0 | tests/wuxing_dayi_test.py(3) |
 | `wuxing_jingji_dz.dz.txt` | 五行精纪 | 4294 | 73 | 65/17 | 1.70% | 0 | core/yishu_core/ming_tables.py(67), data/nayin_quxiang.json(66) |
 | `lantai_miaoxuan_dz.dz.txt` | 兰台妙选 | 444 | 2 | 1/2 | 0.45% | 0 | tests/lantai_guan_test.py(4) |
 | `qianli_minggao_dz.dz.txt` | 千里命稿 | 3970 | 68 | 53/31 | 1.71% | 26 | data/liushen_image.json(40), references/bazi_weici.md(34) |
 | `mingli_tanyuan_dz.dz.txt` | 命理探源 | 713 | 122 | 103/19 | 17.11% | 0 | references/bazi_nayin_shiyi.md(72), references/bazi_yue_shi_ge.md(43) |
-| `ziping_zhenquan_pingzhu_dz.dz.txt` | 子平真诠评注 | 411 | 81 | 73/36 | 19.71% | 36 | references/bazi_ziping_zhenquan.md(79), references/bazi_pattern_ji_layer.md(43) |
+| `ziping_zhenquan_pingzhu_dz.dz.txt` | 子平真诠评注 | 411 | 81 | 73/37 | 19.71% | 48 | references/bazi_ziping_zhenquan.md(79), references/bazi_pattern_ji_layer.md(43) |
 | `yimao_dz.dz.txt` | 易冒 | 1627 | 3 | 0/3 | 0.18% | 0 | — |
 | `yiin_dz.dz.txt` | 易隐 | 2245 | 4 | 0/4 | 0.18% | 0 | — |
 | `lixuzhong_mingshu_dz.dz.txt` | 李虚中命书 | 385 | 1 | 0/1 | 0.26% | 0 | — |
-| `yuan-hai-zi-ping.wikitext.txt` | 淵海子平 | 2489 | 16 | 0/16 | 0.64% | 3 | — |
+| `yuan-hai-zi-ping.wikitext.txt` | 淵海子平 | 2489 | 16 | 0/16 | 0.64% | 5 | — |
 | `yuanhai_ziping_dz.dz.txt` | 渊海子平 | 2467 | 16 | 1/16 | 0.65% | 0 | tests/canggan_song_test.py(2) |
 | `di-tian-sui.wikitext.txt` | 滴天髓 | 592 | 25 | 21/4 | 4.22% | 0 | scripts/bazi_factors/dayun.py(22), data/ditian_sui.json(9) |
 | `di-tian-sui-chan-wei.wikitext.txt` | 滴天髓闡微 | 5751 | 70 | 22/49 | 1.22% | 88 | data/cases/bingyao_cross_source.json(17), scripts/analyze.py(11) |
 | `ditian_sui_chanwei_dz.dz.txt` | 滴天髓闡微 | 5815 | 79 | 42/49 | 1.36% | 0 | data/cases/bazi_cong_er_cases.json(20), references/bazi_tiangan_texi.md(16) |
 | `yuzhao_dingzhen_dz.dz.txt` | 玉照定真经 | 9 | 1 | 0/1 | 11.11% | 0 | — |
 | `huangji_jingshi_shu_dz.dz.txt` | 皇极经世书 | 5358 | 1 | 0/1 | 0.02% | 0 | — |
-| `shen-feng-tong-kao.wikitext.txt` | 神峰通考 | 3026 | 38 | 8/30 | 1.26% | 11 | references/bazi_case_shenfeng_ge.md(10) |
-| `shenfeng_tongkao_dz.dz.txt` | 神峰通考 | 3024 | 32 | 10/30 | 1.06% | 0 | references/bazi_bingyao_sibing.md(24) |
-| `qiong-tong-bao-jian.wikitext.txt` | 穷通宝鉴 | 1296 | 20 | 0/20 | 1.54% | 293 | — |
-| `qiong_tong_bao_jian_dz.dz.txt` | 穷通宝鉴 | 1143 | 21 | 9/20 | 1.84% | 0 | references/bazi_tiaohou_gaps.md(8), eval/evaluate.py(1) |
+| `shen-feng-tong-kao.wikitext.txt` | 神峰通考 | 3026 | 43 | 11/33 | 1.42% | 16 | references/bazi_case_shenfeng_ge.md(10), references/bazi_bc011_shortlist.md(3) |
+| `shenfeng_tongkao_dz.dz.txt` | 神峰通考 | 3024 | 35 | 12/33 | 1.16% | 0 | references/bazi_bingyao_sibing.md(24), references/bazi_cheng_bai_level_boundary.md(4) |
+| `qiong-tong-bao-jian.wikitext.txt` | 穷通宝鉴 | 1296 | 25 | 5/20 | 1.93% | 293 | dev_tools/build_tiaohou.py(5) |
+| `qiong_tong_bao_jian_dz.dz.txt` | 穷通宝鉴 | 1143 | 29 | 17/20 | 2.54% | 0 | references/bazi_tiaohou_gaps.md(37), eval/evaluate.py(1) |
 
-**现场小结（本工具生成，勿手改）**：扫描 466 份源码/数据文件、底本 24 份；零引 1 份：sanming_tonghui_siku.wikitext.txt。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 188 处（神峰通考·损益生长四药说类、滴天髓·從化論、滴天髓·從化論－真、滴天髓·從化論－假）；未路由案例书 7 例。
+**现场小结（本工具生成，勿手改）**：扫描 496 份源码/数据文件、底本 24 份；零引 1 份：sanming_tonghui_siku.wikitext.txt。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 188 处（神峰通考·损益生长四药说类、滴天髓·從化論、滴天髓·從化論－真、滴天髓·從化論－假）；未路由案例书 7 例。
 
 <!-- COVERAGE-TABLE-END -->
 

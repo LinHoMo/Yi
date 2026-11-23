@@ -11,9 +11,18 @@
 - 盘上**未跟踪**（`git status --porcelain` 的 `??`）且落在 `*/tests/*.py` 的集合 U；
 - 已跟踪（`git ls-files`）的 tests 文件集合 T。
 
-判据：① 名单里未入库的那部分 ＝ 盘上未入库的那部分——**逐条**，不是只比个数；
+判据：① 名单里未入库的那部分 ∪ 本门待入库登记 ＝ 盘上未入库的那部分——**逐条**，不是只比个数；
 ② 名单里每个文件都在盘（不许挂幽灵）；③ 名单里未入库的条数与 `KNOWN_UNTRACKED` 相等；
 ④ `L` 无重复。
+
+804 批补记：`MAIN_STYLE_TESTS` 只收 main() 式测试；原生 pytest 风格的未入库测试不进该名单，
+改在本文件 `PENDING_UNTRACKED` 字典逐条登记（每条注明"待随提交入库"），与名单侧未入库条目
+并集后再和盘上 `git status` 的未跟踪集合对拍。
+
+2026-11-23 checkpoint：12 条原生 pytest 测试已随 checkpoint 入库，条目**不删**，从待入库面
+移入 `SHIPPED_AT_CHECKPOINT` 已登记面（措辞"已随 checkpoint 入库"）。已登记面仍受断言约束：
+每条必须在盘上、必须已被 index 跟踪；若盘上仍未跟踪，判"登记说已入库、盘上却仍未跟踪"。
+这是登记回挂，不是把期望值改小。
 
 git 不可用时不假装通过：`shutil.which` 与 `C:\\Program Files\\Git\\cmd\\git.exe` 两路都失败，
 就报"无从核对"并返回 2（**不是 0**），把"没核"和"核过通过"分开。
@@ -39,6 +48,28 @@ ROOT = Path(__file__).resolve().parents[2]
 BRIDGE = ROOT / "bridge_test.py"
 TRACK = ROOT / "bazi" / "tests" / "bridge_track_test.py"
 GIT_FALLBACK = Path("C:/Program Files/Git/cmd/git.exe")
+
+# 804 批：原生 pytest 风格、不在 `MAIN_STYLE_TESTS` 名单内的**待入库**测试。
+# 键＝相对仓库根的测试路径；值＝登记状态（每条注明"待随提交入库"）。
+# 这些文件由 pytest 直接收集，不进 bridge_test.py 名单；入库后移入已登记面并复跑本门。
+PENDING_UNTRACKED: dict[str, str] = {}
+
+# 2026-11-23 checkpoint 已登记面：以下 12 条已随 checkpoint 入库，条目保留不删。
+# 断言：每条必须在盘上、且已被 index 跟踪；状态值不得为空。
+SHIPPED_AT_CHECKPOINT: dict[str, str] = {
+    "bazi/tests/canonical_tables_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/divergence_registry_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/input_contract_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/profile_selection_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/release_package_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/report_views_default_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/report_views_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/skill_routing_matrix_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "bazi/tests/skill_routing_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "liuyao/tests/canonical_tables_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "liuyao/tests/divergence_registry_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    "liuyao/tests/profile_selection_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+}
 
 
 def git_bin() -> str | None:
@@ -69,23 +100,46 @@ def git_state(git: str) -> tuple[set[str], set[str]]:
     return T, U
 
 
-def judge(L: list[str], T: set[str], U: set[str], known: int, disk: bool = True) -> list[str]:
+def judge(L: list[str], T: set[str], U: set[str], known: int, disk: bool = True,
+          pending: dict[str, str] | None = None,
+          shipped: dict[str, str] | None = None) -> list[str]:
     fails = []
+    pending = pending or {}
+    shipped = shipped or {}
     dup = sorted({p for p in L if L.count(p) > 1})
     if dup:
         fails.append(f"名单里有重复：{'、'.join(dup)}")
     ghosts = [p for p in L if disk and not (ROOT / p).is_file()]
     if ghosts:
         fails.append(f"名单挂了盘上没有的文件：{'、'.join(ghosts)}")
+    pending_ghosts = [p for p in pending if disk and not (ROOT / p).is_file()]
+    if pending_ghosts:
+        fails.append(f"待入库登记挂了盘上没有的文件：{'、'.join(pending_ghosts)}")
+    shipped_ghosts = [p for p in shipped if disk and not (ROOT / p).is_file()]
+    if shipped_ghosts:
+        fails.append(f"已登记面挂了盘上没有的文件：{'、'.join(shipped_ghosts)}")
+    no_reason = [p for p, why in pending.items() if not str(why).strip()]
+    if no_reason:
+        fails.append(f"待入库登记条目没写状态：{'、'.join(no_reason)}")
+    shipped_no_reason = [p for p, why in shipped.items() if not str(why).strip()]
+    if shipped_no_reason:
+        fails.append(f"已登记面条目没写状态：{'、'.join(shipped_no_reason)}")
+    cross_dup = sorted(set(pending) & set(shipped))
+    if cross_dup:
+        fails.append(f"同一条目同时落在待入库与已登记两面：{'、'.join(cross_dup)}")
+    shipped_not_tracked = [p for p in shipped if p not in T]
+    if shipped_not_tracked:
+        fails.append("登记说已随 checkpoint 入库、盘上却仍未跟踪：" + "、".join(shipped_not_tracked))
     got = {p for p in L if p not in T}
-    if got != U:
-        only_L = sorted(got - U)
-        only_U = sorted(U - got)
+    registered = got | set(pending)
+    if registered != U:
+        only_L = sorted(registered - U)
+        only_U = sorted(U - registered)
         detail = []
         if only_L:
-            detail.append("名单说未入库、盘上却已跟踪：" + "、".join(only_L))
+            detail.append("登记说未入库、盘上却已跟踪：" + "、".join(only_L))
         if only_U:
-            detail.append("盘上未入库、名单漏了：" + "、".join(only_U))
+            detail.append("盘上未入库、登记漏了：" + "、".join(only_U))
         fails.append("未入库集合对不上（" + "；".join(detail) + "）")
     if len(got) != known:
         fails.append(f"未入库 {len(got)} 条 ≠ `KNOWN_UNTRACKED = {known}`")
@@ -131,14 +185,17 @@ def main() -> int:
               "——本门**没有跑过**，不是通过。")
         return 2
     T, U = git_state(git)
-    fails = judge(L, T, U, known)
+    fails = judge(L, T, U, known, pending=PENDING_UNTRACKED, shipped=SHIPPED_AT_CHECKPOINT)
     for f in fails:
         print("×", f)
     if fails:
         return 1
     in_list_tracked = [p for p in L if p in T]
-    print(f"√ 未入库名单逐条对得上：名单 {len(L)} 条｜名单内已入库 {len(in_list_tracked)} 条｜未入库 "
-          f"{len(L) - len(in_list_tracked)} 条＝`KNOWN_UNTRACKED`｜无幽灵、无重复、无漏登记")
+    listed_untracked = len(L) - len(in_list_tracked)
+    print(f"√ 未入库名单逐条对得上：名单 {len(L)} 条｜名单内已入库 {len(in_list_tracked)} 条｜"
+          f"名单侧未入库 {listed_untracked} 条＝`KNOWN_UNTRACKED`｜待入库登记 {len(PENDING_UNTRACKED)} 条｜"
+          f"已登记面（随 checkpoint 入库）{len(SHIPPED_AT_CHECKPOINT)} 条｜"
+          f"盘上未入库合计 {len(U)} 条｜无幽灵、无重复、无漏登记")
     return 0
 
 

@@ -7,7 +7,10 @@
                 strength, pattern, useful_gods, dayun},
    chart_summary}
   638 批：`ming_shen_gong` 不再出现在本段输出（它是 chart 层字段，本段只在建 chart_summary 的
-  命宫/身宫时读它两次）；顶层键面 27 键。
+  命宫/身宫时读它两次）；797 批起顶层含 `profile` 口径元数据块（id/source/implemented/decisions），
+  第八百零八批起顶层另含 `warnings`（结构化告警数组，无告警给 `[]`）、`rule_set_version`
+  （规则集内容哈希版本）、`lineage`（engine_revision／rule_set_version／sources_revision 三元组），
+  顶层键面 32 键；既有键名/类型/语义不变。
 """
 from __future__ import annotations
 
@@ -20,6 +23,87 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 for _p in (str(CORE), str(Path(__file__).resolve().parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+_DATA = Path(__file__).resolve().parent.parent / "data"
+_SCHOOLS_PATH = _DATA / "rules" / "schools.json"
+_STATUS_TPL = json.loads(
+    (_DATA / "narrative_templates.json").read_text(encoding="utf-8")
+)["input_status"]
+
+
+class ProfileSelectionError(Exception):
+    """口径 profile 选择失败：未登记 id／登记未实现被显式选用／注册面不一致。
+
+    CLI 一律 rc=2：不回落默认口径、不与默认口径混用、不产出 analyze JSON。
+    """
+
+
+def _load_schools_registry() -> dict:
+    try:
+        return json.loads(_SCHOOLS_PATH.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ProfileSelectionError(
+            f"口径注册表读取失败：data/rules/schools.json：{exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ProfileSelectionError(
+            f"口径注册表解析失败：data/rules/schools.json：{exc}") from exc
+
+
+def resolve_profile(explicit_id: str | None = None) -> dict:
+    """解析口径 profile，返回 analyze 顶层 `profile` 块。
+
+    - 未传 `explicit_id`：取注册面 `default_profile`（唯一且 implemented），`source` 记 **default**；
+    - 显式传入：id 必须在注册面内；`status=registered`（未实现）一律拒绝，rc=2，
+      不静默回落默认、不混用；
+    - 注册面缺失／默认不唯一／`default_profile` 与 `is_default` 不符：fail-loud，rc=2。
+    """
+    schools = _load_schools_registry()
+    profiles = schools.get("profiles")
+    if not isinstance(profiles, list) or not profiles:
+        raise ProfileSelectionError("口径注册表缺失 profiles 条目：data/rules/schools.json")
+    by_id: dict[str, dict] = {}
+    for prof in profiles:
+        pid = prof.get("id")
+        if isinstance(pid, str):
+            by_id[pid] = prof
+    default_field = schools.get("default_profile")
+    defaults = [p for p in profiles if p.get("is_default")]
+    if len(defaults) != 1:
+        raise ProfileSelectionError(
+            f"默认口径不唯一：is_default=true 共 {len(defaults)} 条（注册面须恰一条）")
+    default_pid = defaults[0].get("id")
+    if (not isinstance(default_field, str) or default_field not in by_id
+            or default_field != default_pid):
+        raise ProfileSelectionError(
+            "注册面不一致：default_profile 字段与 is_default 条目不符（须唯一且互相指向）")
+
+    if explicit_id is None:
+        selected = defaults[0]
+        source = "default"
+    else:
+        if explicit_id not in by_id:
+            raise ProfileSelectionError(
+                f"未登记口径：{explicit_id!r}；可选 id：" + "、".join(sorted(by_id)))
+        selected = by_id[explicit_id]
+        source = "explicit"
+
+    implemented = selected.get("status") == "implemented"
+    if source == "explicit" and not implemented:
+        ev_lines = []
+        for ev in selected.get("evidence") or []:
+            book = ev.get("book") or ""
+            ref = ev.get("ref") or ""
+            anchor = ev.get("anchor") or ""
+            ev_lines.append(f"{book} {ref}（锚点：{anchor}）")
+        raise ProfileSelectionError(
+            f"该口径尚未实现，不能选用：{explicit_id}（status=registered，未实现）。"
+            + ("书证：" + "；".join(ev_lines) if ev_lines else "")
+            + "。不得回落默认口径，亦不得与默认口径混用。")
+
+    decisions = [d.get("divergence") for d in (selected.get("decisions") or [])
+                 if isinstance(d, dict) and d.get("divergence")]
+    return {"id": selected["id"], "source": source,
+            "implemented": implemented, "decisions": decisions}
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.relations import LIUQIN_TO_SHISHEN  # noqa: E402  单源：官鬼=夫星、子孙=子星
@@ -43,6 +127,85 @@ from bazi_factors import (  # noqa: E402
     tong_guan,
     bing_yao,
 )
+from input_normalize import (  # noqa: E402
+    PRECISION_UNKNOWN,
+    default_status,
+)
+from lineage import build_lineage, make_warning  # noqa: E402
+
+
+def _analyze_unknown(chart_json: dict, status: dict, profile_block: dict,
+                     lineage_block: dict, warnings: list[dict]) -> dict:
+    """时辰未知缩限路径：不跑强弱/格局/大运，依赖时柱的产物一律显式不可用。
+
+    结构口径冻结（规格 §2.5）：``conclusion.strength = {"available": false,
+    "reason": "hour_unknown"}``；summary 时柱/命宫/身宫/强弱/格局/喜用为 null 或
+    “未知”；不得补造强弱、喜用、命身宫、大运。
+    """
+    result = dict(chart_json)
+    result.pop("ming_shen_gong", None)
+    pillars = result.get("pillars") or {}
+    day = pillars.get("day") or {}
+
+    # 投影源（只读投影锁）：强弱/格局在 unknown 路径一律不可用，结论仍由本地 sp 投影，
+    # 不做独立赋值；conclusion.strength 保持规格冻结的 available/reason 两键口径。
+    sp = {"available": False, "reason": "hour_unknown", "strength": None}
+    sp["pattern"] = None
+    summary = {
+        "四柱": {k: (v or {}).get("ganzhi") for k, v in pillars.items()},
+        "日主": day.get("stem"),
+        "命宫": None,
+        "身宫": None,
+        "强弱": sp.get("strength"),
+        "格局": sp.get("pattern"),
+        "喜用": "未知",
+        "空亡": result.get("xunkong") or [],
+        "胎元": None,
+    }
+    conclusion = {
+        "方向": "",
+        "verdicts": [],
+        "说明": _STATUS_TPL["unavailable"]["conclusion_note"],
+        "所本": "时辰未知，未作强弱/格局/喜用/命身宫推演（阶段 B 缩限路径）",
+        "应期": [],
+        "timing": [],
+        "strength": {"available": False, "reason": "hour_unknown"},
+        "strength_score": None,
+        "pattern_cheng_bai": "",
+        "pattern_cheng_bai_basis": "",
+        "useful_gods": [],
+        "taboo_gods": [],
+        "dayun": [],
+        "liunian": [],
+        "dayun_liunian": [],
+        "san_hui": [],
+        "pillar_relations": [],
+        "tai_yuan": None,
+        "ten_god_combos": [],
+        "tian_ke_di_chong": [],
+        "tong_guan": [],
+        "bing_yao": "",
+        "bing_yao_has_medicine": False,
+        "female_fu_zi": None,
+        "tiaohou_fuyi_conflict": None,
+        "nayin_xiangge": None,
+    }
+    # 只读投影（同 minute 路径口径）：pattern 取本地 sp，不独立赋值。
+    conclusion["pattern"] = sp.get("pattern")
+    status["unavailable_outputs"] = [
+        "hour_pillar", "strength", "pattern", "useful_gods", "taboo_gods",
+        "ming_shen_gong", "shen_gong", "dayun", "liunian", "tai_yuan",
+    ]
+    return {
+        **result,
+        "chart_summary": summary,
+        "conclusion": conclusion,
+        "input_status": status,
+        "profile": profile_block,
+        "warnings": warnings,
+        "rule_set_version": lineage_block["rule_set_version"],
+        "lineage": lineage_block,
+    }
 
 
 def female_fu_zi(chart_json: dict) -> dict | None:
@@ -94,8 +257,23 @@ def female_fu_zi(chart_json: dict) -> dict | None:
     }
 
 
-def analyze(chart_json: dict) -> dict:
-    """chart JSON → analyze JSON。产出机械标签，不产出命运吉凶。"""
+def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
+    """chart JSON → analyze JSON。产出机械标签，不产出命运吉凶。
+
+    `profile_id`（第七百九十七批）：显式口径 id；缺省取注册面默认口径。
+    未登记／登记未实现／注册面不一致由 `resolve_profile` 抛 `ProfileSelectionError`（CLI rc=2）。
+    """
+    profile_block = resolve_profile(profile_id)
+    # 第八百零八批：版本血缘 + 结构化告警；只增键，不改既有键面。
+    lineage_block, warnings = build_lineage()
+    if not profile_block["implemented"] and profile_block["source"] == "default":
+        warnings.append(make_warning(
+            "PROFILE_REGISTERED_NOT_IMPLEMENTED",
+            evidence="profile.id=%s" % profile_block["id"]))
+    status = dict(chart_json.get("input_status") or default_status())
+    if status.get("time_precision") == PRECISION_UNKNOWN:
+        return _analyze_unknown(chart_json, status, profile_block, lineage_block, warnings)
+
     result = dict(chart_json)
     pillars = result.get("pillars") or {}
     sp = strength_and_pattern(result)
@@ -262,10 +440,15 @@ def analyze(chart_json: dict) -> dict:
         import logging
         logging.getLogger(__name__).warning(
             "八字象层装配失败：跳过（推演与结论不受影响）：%s", exc, exc_info=True)
+        warnings.append(make_warning("XIANG_LAYER_SKIPPED", evidence="xiang"))
 
     out = {
         **result,
         "chart_summary": summary,
+        "profile": profile_block,
+        "warnings": warnings,
+        "rule_set_version": lineage_block["rule_set_version"],
+        "lineage": lineage_block,
         "strength": sp,
         "dayun": dayun,
         "san_hui": san_hui,
@@ -334,30 +517,71 @@ def analyze(chart_json: dict) -> dict:
     # chart 层仍产出该键（chart 白名单 9 键不变），本函数只在 `chart_summary` 里取它两次（上 139/140 行）；
     # 删副本不改任何读数：金标双指纹与两集分数均未动。
     out.pop("ming_shen_gong", None)
+    # 阶段 B：透传同名 input_status；精确/时辰路径无不可用产物（unavailable_outputs 为空）。
+    status.setdefault("unavailable_outputs", [])
+    out["input_status"] = status
     return out
+
+
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
 
 
 def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·因子推演（analyze 段）")
     ap.add_argument("chart_json", nargs="?", help="chart 段输出")
-    ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
+    ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
+                    help="流派口径 id（注册面 data/rules/schools.json）；缺省取默认口径；"
+                         "未登记或登记未实现的口径拒绝选用（rc=2，不回落默认）")
     args = ap.parse_args()
 
     if args.chart_json:
-        data = json.loads(Path(args.chart_json).read_text(encoding="utf-8"))
+        try:
+            data = json.loads(Path(args.chart_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.chart_json}；请先跑 chart 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.chart_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 chart 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.chart_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from chart import chart as _chart
 
+        # 样例常量，非当前时刻（CLI 自测兜底，不回落到 now()）。
         data = _chart(datetime_str="1990-05-20 10:30", gender="男")
 
-    out = analyze(data)
+    try:
+        out = analyze(data, profile_id=args.profile)
+    except ProfileSelectionError as exc:
+        print(f"× 口径选择失败：{exc}", file=sys.stderr)
+        return 2
     text = json.dumps(out, ensure_ascii=False, indent=2, default=str)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

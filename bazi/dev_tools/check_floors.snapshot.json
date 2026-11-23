@@ -35,7 +35,7 @@
   },
   "AGENTS_TUNE_FLOOR": 95.0,
   "FLOOR_REFS": 173,
-  "FLOOR_TESTS": 162,
+  "FLOOR_TESTS": 171,
   "DIM_APPLICABLE": {
    "tune": {
     "tiaohou": 60,

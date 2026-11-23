@@ -42,6 +42,12 @@ def _grade_note() -> str:
     return shell.get("conclusion_grade_note") or ""
 
 
+def _profile_brief(a: dict) -> tuple[str, str]:
+    """人类视图口径：profile.id 与 source（default/explicit）；旧 JSON 无 profile 时如实标注。"""
+    prof = a.get("profile") or {}
+    return prof.get("id") or "未携带", prof.get("source") or "未知"
+
+
 def _summary_block(a: dict) -> list[str]:
     con = a.get("conclusion") or {}
     s = a.get("divination_time") or {}
@@ -49,6 +55,8 @@ def _summary_block(a: dict) -> list[str]:
     lines = []
     if a.get("question"):
         lines.append(f"- **问**：{a['question']}")
+    pid, psrc = _profile_brief(a)
+    lines.append(f"- **口径**：{pid}（来源：{psrc}）")
     if s.get("datetime"):
         lines.append(f"- **起卦时刻**：{s['datetime']}")
     if oh.get("name"):
@@ -125,6 +133,9 @@ def render_html(a: dict) -> str:
         if v:
             info_rows.append(f'<div class="info-row"><span class="info-label">{label}</span>'
                              f'<span class="info-value">{escape(v)}</span></div>')
+    pid, psrc = _profile_brief(a)
+    info_rows.append(f'<div class="info-row"><span class="info-label">口径</span>'
+                     f'<span class="info-value">{escape(pid)}（来源：{escape(psrc)}）</span></div>')
     yingqi = con.get("应期") or []
     timing_html = ""
     if yingqi:
@@ -216,27 +227,57 @@ def render_html(a: dict) -> str:
     )
 
 
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="六爻纳甲报告渲染（render 段单一出口）")
     ap.add_argument("analyze_json", nargs="?", help="analyze 输出的 JSON 文件（缺省跑演示）")
-    ap.add_argument("-f", "--fmt", choices=["md", "html"], default="md",
+    ap.add_argument("-f", "--fmt", choices=["md", "html"], default="md", action=_OnceAction,
                     help="输出格式（缺省 md）")
-    ap.add_argument("-o", "--out", type=Path, help="写出报告文件")
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction, help="写出报告文件")
     args = ap.parse_args()
 
     if args.analyze_json:
-        a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        try:
+            a = json.loads(Path(args.analyze_json).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return _fail(f"输入文件不存在或读不到：{args.analyze_json}；请先跑 analyze 段产出该文件，或核对路径")
+        except json.JSONDecodeError as exc:
+            return _fail(f"输入 JSON 解析失败：{args.analyze_json}（{exc.msg}，行 {exc.lineno}）；"
+                         "该文件可能不是 analyze 段产物")
+        except OSError as exc:
+            return _fail(f"读取输入失败：{args.analyze_json}：{exc.strerror or exc}；请核对文件权限与路径")
     else:
         from analyze import analyze as _analyze
         from chart import chart as _chart
         a = _analyze(_chart("coin", "占当前所问之事", seed=42))
 
     text = render(a, fmt=args.fmt)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 

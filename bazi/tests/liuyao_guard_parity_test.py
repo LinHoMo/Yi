@@ -38,8 +38,11 @@ ROOT = Path(__file__).resolve().parents[2]
 BAZI = ROOT / "bazi" / "dev_tools" / "check.py"
 LIUYAO = ROOT / "liuyao" / "dev_tools" / "check.py"
 
-# 729 实测：六爻门无崩栈兜底全套（行数登记 1143，容许 ±20 行内的小改）
-LIUYAO_LINES = 1143
+# 729 实测：六爻门无崩栈兜底全套（行数登记 1171，容许 ±20 行内的小改）。
+# 805 批：行数变化原因＝新增 [52] expected_transcription 门注册（check.py 门表 +7/-1，净 +6 行）；
+# 808 批并发在树：再增 [53] warnings_lineage 门注册（+5 行）。非崩栈兜底补齐；
+# 729 登记的现状差异（无 _Tee/_crash_dump/_last_section/裸 __main__）未变。
+LIUYAO_LINES = 1171
 LINE_TOL = 20
 # 八字侧必须四件齐（"八字有"不是口号，要被核）
 BAZI_REQUIRED = ("class _Tee", "def _crash_dump", "def _last_section",

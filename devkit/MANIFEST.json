@@ -16,7 +16,9 @@
       "baselines.py",
       "feedback_store.py",
       "check_source_readings.py",
-      "check_source_provenance.py"
+      "check_source_provenance.py",
+      "expected_tx_core.py",
+      "check_expected_transcription.py"
     ],
     "root": []
   },
@@ -36,13 +38,18 @@
     "feedback_store.py": [
       "liuyao",
       "bazi"
+    ],
+    "check_expected_transcription.py": [
+      "bazi",
+      "liuyao"
     ]
   },
   "variant_reasons": {
     "check_source_readings.py": "两科书证体例不同：六爻扫 scripts/core/references/docs/data/tests 的源L+引文，八字扫 references 文档的底本行号；判定层不同（六爻有 WRONG_BOOK/裸指针硬判），照 kernel 变体范式保留两份实现",
     "golden.py": "指纹覆盖对象不同：六爻是 64 卦×三时刻×三爻型的排盘/思维链快照，八字是 40 例 conclusion 全字段哈希；没有可共用的样例表",
     "baselines.py": "基线对象不同：六爻是应期支层（用神支/世爻支/日辰/月建/频率），八字是判断维（pattern/cong_ge/tiaohou）；公式同式但案例接口不同",
-    "feedback_store.py": "存储 schema 与 CLI 不同：六爻是 FeedbackStore 库（被 feedback_report import），八字是 reading_events.jsonl 命令行通道；API 面不重合"
+    "feedback_store.py": "存储 schema 与 CLI 不同：六爻是 FeedbackStore 库（被 feedback_report import），八字是 reading_events.jsonl 命令行通道；API 面不重合",
+    "check_expected_transcription.py": "分类表/B 类复算钩子随科分叉：八字走干支历、十神、藏干、调候、大运方向定义表；六爻走纳甲支、卦宫、三合、六神/旺衰在册集合；A/B/C 骨架、归一规则、统计与 selftest 形态在 expected_tx_core 共享"
   },
   "gate_ids": {
     "check_case_isolation.py": {
@@ -80,6 +87,10 @@
     "check_source_provenance.py": {
       "liuyao": 42,
       "bazi": 42
+    },
+    "check_expected_transcription.py": {
+      "liuyao": 52,
+      "bazi": 47
     }
   },
   "targets": {

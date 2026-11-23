@@ -1,0 +1,1451 @@
+{
+ "schema": "yi-divergences/1",
+ "discipline": "liuyao",
+ "canonical_prefix": "liuyao.",
+ "kinds": {
+  "school_dispute": "确有独立起法/取法/判据/吉凶方向差异",
+  "version_variance": "不同底本/刻本内容不同，但非流派差异",
+  "source_corruption": "底本讹字/脱文/异体，非规则分歧",
+  "wording_variance": "同一规则的不同表述/异名，非实质分歧",
+  "unclassified": "真不确定；仅当 status=open 且 needs_review=true"
+ },
+ "statuses": {
+  "settled_by_source": "书证可定，引擎按书证实现",
+  "settled_by_engine": "引擎已定且测试钉死，书证一侧作异说登记",
+  "frozen_by_user": "已由 owner 明确冻结/结案维持现状",
+  "open": "未决/待裁，不选边",
+  "registered_not_implemented": "已登记、当前引擎未实现"
+ },
+ "count": 35,
+ "entries": [
+  {
+   "id": "liuyao.xunkong_variants",
+   "aliases": [],
+   "topic": "旬空判法：诸书列十一类空（真空/假空/动空/冲空…）vs 野鹤一句「旺不为空」的从简",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "真空/假空互斥判定（采《增删》简化，不采十一类名目）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "empty_branches",
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L893",
+     "anchor": "旬空之法诸书论太",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L643",
+     "anchor": "非比休囚之真空到",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.xunkong_variants"
+  },
+  {
+   "id": "liuyao.clash_scatter_weight",
+   "aliases": [],
+   "topic": "冲散权重：《黄金策》空亡重而冲散轻 vs 《易冒》最重冲散 vs 野鹤「旺相冲之愈强，散百中一二」",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe",
+    "liuyao.profile.huangjince",
+    "liuyao.profile.yimao"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "用神旺相冲不破、休囚始论散（从《增删》）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L852",
+     "anchor": "黄金策以空亡为重",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L852",
+     "anchor": "易冒最重冲散",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L692",
+     "anchor": "旺相者冲之愈强",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.clash_scatter_weight"
+  },
+  {
+   "id": "liuyao.sanhe_empty_break",
+   "aliases": [],
+   "topic": "三合局内一空一破是否破局：「破则不成局」派 vs 《增删》「待填满之日月成之」派",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe",
+    "liuyao.profile.huozhulin"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "空破待填/待冲，不以空破即废",
+    "implemented": true
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L767",
+     "anchor": "三合局中若有一空",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.sanhe_empty_break"
+  },
+  {
+   "id": "liuyao.month_break_day_stem",
+   "aliases": [],
+   "topic": "月破是否永破：「破而不破（临日建/有生扶）」vs 一律论破；例外＝忌神发动伤用（寡不敌众，破亦为破）",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "月破救法条件化（临日建/日合/日辰生扶；忌神动伤用例外）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L708",
+     "anchor": "亥为月破临日建而",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L692",
+     "anchor": "逢月破而不破",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L991",
+     "anchor": "惟而不动又无日辰",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1911",
+     "anchor": "卯木子孙临月破又",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.month_break_day_stem"
+  },
+  {
+   "id": "liuyao.tianshi_frost_claims",
+   "aliases": [],
+   "topic": "占天时：旧注「冬天以子孙为霜雪」vs 野鹤「占天时不论旺衰，亦未有以子孙为霜雪」",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "占天时只看发动六亲，不论旺衰、不设季节变体",
+    "implemented": true
+   },
+   "affected_fields": [
+    "question",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1963",
+     "anchor": "旧注有云冬天以子",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1971",
+     "anchor": "所以占天时不论旺",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.tianshi_frost_claims"
+  },
+  {
+   "id": "liuyao.moving_line_yingqi_priority",
+   "aliases": [],
+   "topic": "应期取支主位：「神兆机于动，先重动爻」总注法 vs 现行应期以用神取支为纲",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "应期阶梯以用神取支为纲（动爻主位说未采）",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L550",
+     "anchor": "神兆机于动余从来",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.moving_line_yingqi_priority"
+  },
+  {
+   "id": "liuyao.usegod_two_present",
+   "aliases": [],
+   "topic": "用神两现取舍：古法序（旺/动/不破/不空）vs 书内自记例外（应验偏在空破之爻）vs《易冒》有伤无伤键",
+   "kind": "school_dispute",
+   "status": "frozen_by_user",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "古法序第一键（旺/动/不破/不空），例外条款在册不实现",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1396",
+     "anchor": "舍其休囚用其旺相",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1396",
+     "anchor": "得其验者应乎旬空",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.usegod_two_present"
+  },
+  {
+   "id": "liuyao.xiangfa_duan_guiqi",
+   "aliases": [],
+   "topic": "占父何日归：用神旺衰论断凶（古法：父母持世破而化空无生助→不能归）vs 象法断应期（野鹤自认「余不以此论之」，改断朱雀临父动持世→卯日有信、未日出空归）。书内两断法并存，野鹤明言弃古法从象",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "忠于用神旺衰框架；象法断归期未机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1014",
+     "anchor": "以古法断者作用神",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1014",
+     "anchor": "余不以此论之竟断",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1014",
+     "anchor": "应未日归者父化未",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.xiangfa_duan_guiqi"
+  },
+  {
+   "id": "liuyao.bianyao_usegod",
+   "aliases": [],
+   "topic": "求财用神候选：古法变爻不作用神（伏藏妻财午飞克伏判凶）vs 野鹤灵机（兄临世爻日破月破不克变出之财＋日月俱作财来冲世→明日冲实必得）。且书内同案自认久远/目下双断（久远无财、目下必得）",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "变爻不作用神；伏藏评估优先，灵机应变未入候选规则",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3043",
+     "anchor": "兄临世爻日破月破",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3043",
+     "anchor": "若逢久远之财有否",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.bianyao_usegod"
+  },
+  {
+   "id": "liuyao.six_break_evidence",
+   "aliases": [],
+   "topic": "六破（相破对：子酉/午卯/巳申/寅亥/辰丑/戌未）计价的书证缺口：《增删卜易》三底本全文零提及「六破/相破」，《卜筮正宗》dz 整理本仅目录行出现词名（L120）、正文无论——现计价（世/用被破−0.3、他爻−0.15）无逐字书证支撑",
+   "kind": "unclassified",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "保留六破计价（外部读数实证方向正确），书证缺口如实登记",
+    "implemented": false
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《焦氏易传》",
+     "ref": "liuyao/data/sources/jingshi_yizhuan_dz.dz.txt#L43",
+     "anchor": "休王相破资益可定",
+     "verbatim": true
+    },
+    {
+     "book": "《卜筮正宗》",
+     "ref": "liuyao/data/sources/bushi_zhengzong_dz.dz.txt#L120",
+     "anchor": "合局六冲六破六穿",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.six_break_evidence",
+   "needs_review": true,
+   "kind_note": "书证缺口登记，非两派规则分歧：六破计价的逐字书证未找到；若后批得正文书证再按书证重估。"
+  },
+  {
+   "id": "liuyao.bing_use_god_dual",
+   "aliases": [],
+   "topic": "自占病取用双轨：问吉凶生死以世爻为用（通则句＋实案世爻亥水）vs 问愈期用药以子孙为用（用针而愈实案围绕子孙展开）——《增删》总纲两句并提，实占两例取向相反",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "默认世爻为用；问愈期重子孙医药的变体未机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L17",
+     "anchor": "占病者如自占病若",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L436",
+     "anchor": "自占吉凶者以世爻",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L561",
+     "anchor": "自占病世爻亥水为",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1182",
+     "anchor": "果于次日用针而愈",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.bing_use_god_dual"
+  },
+  {
+   "id": "liuyao.tiantim_heri_track",
+   "aliases": [],
+   "topic": "占天时问「何日雨/晴」的取用轨分歧：通用六亲轨（占雨用父爻、占晴用子孙财爻）vs 何日反断轨（旺极晴神入墓之日应雨——用神收藏日为变天应期）。通用轨可机械化且引擎已实现；反断轨仅单一实案，不可作通用判据",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "通用六亲轨（占雨父爻、占晴子孙财爻）；反断轨未实现",
+    "implemented": false
+   },
+   "affected_fields": [
+    "question",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1953",
+     "anchor": "觉子曰占雨用父爻",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L1744",
+     "anchor": "卦中申金父爻暗動",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L1281",
+     "anchor": "午火子孫臨日月旺",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L1699",
+     "anchor": "申金兄爻爲云化卯",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.tiantim_heri_track"
+  },
+  {
+   "id": "liuyao.tiantim_state_track",
+   "aliases": [],
+   "topic": "占天时的判读域分歧：引擎 verdict 是吉凶计价分数轨，书内天时题输出的是雨/晴/云/阴四态状态判读（非吉凶定性）——状态判读需要独立通道，属判读架构扩展而非计价修正",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "verdict 吉凶计价分数轨；雨/晴/云/阴状态判读通道未实装",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "xiang"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1953",
+     "anchor": "觉子曰占雨用父爻",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2029",
+     "anchor": "占雨倘父爻不动而",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2030",
+     "anchor": "惟父动化退神势必",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2040",
+     "anchor": "占雨以父爻为主若",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2069",
+     "anchor": "占晴占雨若非冲空",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1971",
+     "anchor": "两爻火鬼暗动今日",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.tiantim_state_track"
+  },
+  {
+   "id": "liuyao.jibing_liujin_track",
+   "aliases": [],
+   "topic": "疾病占六冲卦的双轨：同是卦逢六冲+用神逢空/被冲，近病断愈（不药而愈），久病断死（灵丹莫救）——方向由病龄决定，题面通常不可得（WS006 题面纯「占病」，书按久病诀断）",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "通用计价；近病/久病双轨方向依赖病龄，题面不可知，不机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L31",
+     "anchor": "占疾病近病逢冲逢",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3413",
+     "anchor": "久病逢冲逢空随鬼",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L539",
+     "anchor": "近病逢冲即愈此卦",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L539",
+     "anchor": "须待丑日冲去未土",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L943",
+     "anchor": "辰土财爻为用神近",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1198",
+     "anchor": "久病逢冲莫治又是",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.jibing_liujin_track"
+  },
+  {
+   "id": "liuyao.yuanshen_rootless",
+   "aliases": [],
+   "topic": "用神无根（月破+日克双伤）时元神接续相生是否仍然有效：书证通则「用神无根，元神有力亦难生」（如树无根，寒谷不回春），元神动而生用接续相生的结构不救无根之用",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "接续相生链计价；用神无根折扣未量化，暂不硬编码系数",
+    "implemented": false
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L561",
+     "anchor": "此谓之用神无根元",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L561",
+     "anchor": "其如亥水月冲日克",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L561",
+     "anchor": "果卒于癸卯日应卯",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.yuanshen_rootless"
+  },
+  {
+   "id": "liuyao.xiong_yingqi_chong_track",
+   "aliases": [],
+   "topic": "凶占应期：冲破用神之月（凶应期联动框架）",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "凶应期=冲破用神之月的联动轨未实装（跨层重构，待架构轮）",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "增删卜易（dz）",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1198",
+     "anchor": "防日月冲破未土而",
+     "verbatim": true
+    },
+    {
+     "book": "增删卜易（dz）",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3198",
+     "anchor": "应巳月者亥水逢月",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.xiong_yingqi_chong_track"
+  },
+  {
+   "id": "liuyao.shibang_block_track",
+   "aliases": [],
+   "topic": "世（用）动而逢合的吉凶方向：忌神动逢合=合绊不克为吉（第二八四批已计价），但世用自身动逢合=「合住必有事绊，不能动身」——出行/动身类占题合绊即阻（事不成），与忌神侧轨向相反",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "忌神合绊轨已计价；世用自身被绊减分轨未实装",
+    "implemented": false
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L747",
+     "anchor": "世动破余曰合住必",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L747",
+     "anchor": "后因病重此人未去",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L747",
+     "anchor": "此乃爻之遇合卦逢",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.shibang_block_track"
+  },
+  {
+   "id": "liuyao.shikao_usegod_dual",
+   "aliases": [],
+   "topic": "试考类取用双轨：总纲以官鬼为用（求名章），实占亦有以父母（文书/榜）为主应者。两轨各有逐字书证与实案，单案不足以改词典通用轨",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "试考族词典取父母；官星持世轨未改词典",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L456",
+     "anchor": "占功名者以官鬼爻",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L454",
+     "anchor": "斷曰酉金官星持世",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L645",
+     "anchor": "未父化進神巳火官",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L852",
+     "anchor": "世爻極旺旣臨日建",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.shikao_usegod_dual"
+  },
+  {
+   "id": "liuyao.huaxtui_xingren_gui",
+   "aliases": [],
+   "topic": "化退在行人归占的反用：通用轨以化退为衰象计凶侧，行人归占实案明言化退主归志（动破而变日月，岂可谓之退不及）——verdict 侧反用轨单实案未机械化，应期侧同书证家族的冲去忌神支已实装（第二八五批）",
+   "kind": "school_dispute",
+   "status": "settled_by_source",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "双轨实装：应期冲去忌神支 + verdict 行人归占化退归志层",
+    "implemented": true
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L551",
+     "anchor": "元神休囚动化退神",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1182",
+     "anchor": "占近事岂可曰退若",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1246",
+     "anchor": "断曰兄动化退已有",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.huaxtui_xingren_gui"
+  },
+  {
+   "id": "liuyao.liunian_shiguan_dual",
+   "aliases": [],
+   "topic": "流年取用双轨：总纲以世爻为的（官鬼持世=灾非凶象），题面与实占意图分离时（因功名故占流年）书取官星持世轨并明确否决流年作鬼断——占遠應近框架的流年支",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "流年类→世爻轨；题面意图分离的官星轨待框架批",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L12",
+     "anchor": "若遇官鬼持世得日",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1855",
+     "anchor": "有为婚姻故占月令",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1862",
+     "anchor": "占功名以官为官最",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.liunian_shiguan_dual"
+  },
+  {
+   "id": "liuyao.shijian_tiying_verdict_dual",
+   "aliases": [],
+   "topic": "时间题（何时来/何日到）的 verdict 口径双轨：书以应验为吉（果至/果到即记吉），且问「来否」时书明言不按平安断；引擎 verdict 走用神旺衰吉凶轨（用神受制记凶）——两轨对同一卦给反向结论",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "verdict 走用神旺衰吉凶轨；应验即吉/归期克世反吉轨未机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L656",
+     "anchor": "父母必不來兄弟必",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3306",
+     "anchor": "此卦若问父母平安",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L3330",
+     "anchor": "断曰今日乃是午日",
+     "verbatim": true
+    },
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L1014",
+     "anchor": "竟断朱雀临父动而",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L1611",
+     "anchor": "此卦不現母病而現",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.shijian_tiying_verdict_dual"
+  },
+  {
+   "id": "liuyao.direction_usegod_dual",
+   "aliases": [],
+   "topic": "出行/方向题取用双轨：总纲自占吉凶以世爻为用；南行实案以应爻官星动而生世为断主体（官贵相生论吉凶）——方向题的断对象是「行程吉凶」还是「生我之源」",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "出行/南行→世爻轨；应爻官星生世轨未机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L436",
+     "anchor": "自占吉凶者以世爻",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L1393",
+     "anchor": "予以應爻爲官星動",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.direction_usegod_dual"
+  },
+  {
+   "id": "liuyao.douqin_zisun_track",
+   "aliases": [],
+   "topic": "斗类娱乐题取用双轨：斗殴打架以兄弟（对手）为用，斗禽斗蟋蟀书以子孙持世为我方禽畜、父爻动为敌禽（父母克子孙=彼伤我）——同「斗」字两轨",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "无斗禽轨；斗殴兄弟轨与斗禽子孙轨语义相反，未合并",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L3616",
+     "anchor": "子孫持世以臨日辰",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.douqin_zisun_track"
+  },
+  {
+   "id": "liuyao.youshen_guan_track",
+   "aliases": [],
+   "topic": "忧神轨：占六亲病书以官鬼持世为「忧」（忧去即愈，官鬼非病之用神而是心忧之象）——与常轨「官鬼为疾病类用神/忌神」语义相反，且觉子自划边界（占自身兄弟妻儿此法是也，父母妻夫不宜）",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "占病走用神旺衰轨；官鬼持世忧神轨未机械化",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L3981",
+     "anchor": "官鬼持世憂也今日",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi.wikitext.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi.wikitext.txt#L3981",
+     "anchor": "如占自身及兄弟妻",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.youshen_guan_track"
+  },
+  {
+   "id": "liuyao.liuchong_bianhe_track",
+   "aliases": [],
+   "topic": "六冲变合轨：六冲主散（常轨），但六冲卦变六合书内明示通则级例外——不看用神竟以吉断（散而复聚）",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "六冲主散按旺衰门计价；六冲变六合散而复聚例外轨未入判据",
+    "implemented": false
+   },
+   "affected_fields": [
+    "advanced_analysis",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L756",
+     "anchor": "诸合皆以用神旺者",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L844",
+     "anchor": "予屡试之旺相者冲",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.liuchong_bianhe_track"
+  },
+  {
+   "id": "liuyao.sanxing_yingqi_track",
+   "aliases": [],
+   "topic": "三刑应期轨：占子痘症书以三刑（寅刑巳）断死于寅日寅时——但觉子自注三刑得验极罕（数十年一卦），通用候选轨若收三刑将引入书内自认的高噪声",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "应期候选无三刑轨（书内自认低频，不抬到与值日同列）",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion",
+    "thinking_chain"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L831",
+     "anchor": "后悟月建在寅日建",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L823",
+     "anchor": "夫三刑者余屡试之",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L935",
+     "anchor": "巳爻虽长生於寅倘",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.sanxing_yingqi_track"
+  },
+  {
+   "id": "liuyao.xiaofu_track_liunian",
+   "aliases": [],
+   "topic": "流年孝服轨：占在任/流年问自身，书以世爻财断自身平安之外，另以父母受克断孝服（丁艰）——流年吉凶定性取诸亲受克叠加，非单看世爻",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "流年按世爻旺衰断自身；诸亲受克叠加孝服定性未入判据",
+    "implemented": false
+   },
+   "affected_fields": [
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2900",
+     "anchor": "财休囚得午火生之",
+     "verbatim": true
+    },
+    {
+     "book": "zengshan_buyi_dz.dz.txt",
+     "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L2900",
+     "anchor": "午日冲动子水父母",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/data/rules/domain/adjudications.json"
+   ],
+   "external_ref": "liuyao/data/rules/domain/adjudications.json#liuyao.xiaofu_track_liunian"
+  },
+  {
+   "id": "liuyao.oc001_bing_usegod",
+   "aliases": [],
+   "topic": "占病取用双轨：问吉凶取世爻，问愈期／医药取子孙",
+   "kind": "school_dispute",
+   "status": "frozen_by_user",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L35",
+     "anchor": "问吉凶取世爻",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC001",
+   "decision_note": "815 结案·维持现状：书分问吉凶/问愈期两义，案例集两义都有实例；分轨须愈期词族，678 批补喂问句已判负。"
+  },
+  {
+   "id": "liuyao.oc002_label_granularity",
+   "aliases": [],
+   "topic": "use_god_category 标签粒度：引擎给位置名（世爻/应爻），书给六亲",
+   "kind": "wording_variance",
+   "status": "settled_by_engine",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L43",
+     "anchor": "标签粒度",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC002",
+   "decision_note": "698 批评分侧等价解析已实施（_six_relation/_positional_relation，救回 8 例）；引擎侧统一输出六亲的根治未做，属待根治而非未决。"
+  },
+  {
+   "id": "liuyao.oc003_home_usegod",
+   "aliases": [],
+   "topic": "家宅取用双轨：宅舍本体取父母，宅中祸害取官鬼",
+   "kind": "school_dispute",
+   "status": "open",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": false
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L53",
+     "anchor": "宅以鬼为祸害",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC003",
+   "decision_note": "712 部分实施：「家宅」整词→官鬼已落；完整分轨（宅舍本体/火灾→父母、宅中人口吉凶→官鬼）未实施，书证不足以从问句词面分开，815 批不再扩。"
+  },
+  {
+   "id": "liuyao.oc004_litigation_usegod",
+   "aliases": [],
+   "topic": "占讼取用双轨：官鬼为主 vs 世爻为主",
+   "kind": "school_dispute",
+   "status": "settled_by_engine",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L61",
+     "anchor": "以官爻为主",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC004",
+   "decision_note": "713 实测判负（升 3 降 3，全库 78.0→77.9），维持现状；同书 6 例 3:3 分裂，按书分轨无解，不宜再试。"
+  },
+  {
+   "id": "liuyao.oc005_grave_usegod",
+   "aliases": [],
+   "topic": "占坟取用双轨：世爻为穴 vs 官鬼为亡人",
+   "kind": "school_dispute",
+   "status": "frozen_by_user",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L70",
+     "anchor": "鬼为亡人",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC005",
+   "decision_note": "815 结案·维持现状：687 已实测判负；与 296 批「坟茔丧葬→世爻」词面直接命中，属结构性冲突，改不了阈值只能改结构。"
+  },
+  {
+   "id": "liuyao.oc006_weather_usegod",
+   "aliases": [],
+   "topic": "占晴取用三轨：子孙 vs 妻财 vs 兄弟",
+   "kind": "school_dispute",
+   "status": "frozen_by_user",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L77",
+     "anchor": "占晴用子孙爻",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC006",
+   "decision_note": "815 结案·维持现状：714 实测升 1 降 3 判负；同出《增删卜易》，原文「占晴用子孙爻、财爻」自己两支并列，三口径分裂按书分轨无解。"
+  },
+  {
+   "id": "liuyao.oc007_wealth_wording",
+   "aliases": [],
+   "topic": "WS022 占财：断语「用爻」＝妻财 vs 基准六亲实际（官鬼@午）",
+   "kind": "wording_variance",
+   "status": "settled_by_engine",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "chart_summary",
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L88",
+     "anchor": "午火鬼化亥水子也",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/data/rules/open_conflict.json#OC007",
+   "decision_note": "723 复算卦理：咸卦兑宫金，午火克金为官鬼，基准类别无错；787 回书核实书以官鬼为用神，保留官鬼结案。属断语读法之争，非基准算错。"
+  },
+  {
+   "id": "liuyao.oc008_cross_dup_shadow",
+   "aliases": [],
+   "topic": "同案跨底本重复：同一占例在 WS 与 ZDP 各建一条，分属不同独立分片（评分口径影子键）",
+   "kind": "version_variance",
+   "status": "frozen_by_user",
+   "schools": [
+    "liuyao.profile.zengshan_yelhe"
+   ],
+   "engine_choice": {
+    "profile": "liuyao.profile.zengshan_yelhe",
+    "choice": "维持引擎现状（详见 decision_note）",
+    "implemented": true
+   },
+   "affected_fields": [
+    "conclusion"
+   ],
+   "evidence": [
+    {
+     "book": "《增刪卜易》等（见 open_conflict 与散文篇书证）",
+     "ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L23",
+     "anchor": "oc008_core_shadow",
+     "verbatim": true
+    }
+   ],
+   "evidence_status": "verbatim",
+   "references": [
+    "liuyao/references/liuyao_open_conflicts_for_decision.md"
+   ],
+   "external_ref": "liuyao/references/liuyao_open_conflicts_for_decision.md#L23",
+   "decision_note": "跨底本重复登记；915 影子键 oc008_core_shadow／oc008_corroboration_shadow 只作审计对拍，默认主评分仍为 all；主切须 owner 单独授权并声明 915 前全部 all 读数作废。本项是评分口径影子键，不是断法流派。"
+  }
+ ]
+}

@@ -64,6 +64,7 @@
 | `references/bazi_doc_audit.md` | 文档收口（751 批）：18 dz／24 在盘口径分清，131 处位置指针改指名单，9 处错记已改 |
 | `references/bazi_closed_levers.md` | 已封死的改进面（753 批）：试过、判过、不再重复试的 9 条；重开须有新书证／新案例／新字段 |
 | `references/bazi_open_conflicts_for_decision.md` | 待裁清单（753 批）：书说 A 引擎做 B 的分叉与批次裁定（BC001–BC016），拍板前不动格名／用神｜ |
+| `references/bazi_school_profiles.md` | 流派／异说注册面（794 批）：`divergences.json`／`schools.json` 的人读说明——四类 kind 判据、默认口径取书、26 条逐条归类理由与未决项；备选流派口径登记未实现 |
 | `references/bazi_bc011_shortlist.md` | BC011 扩面候选清单（769 批）：《神峰通考》157 例机筛三档（44 方向一致／31 冲突／82 无判语）、入册 5 例、39 例储备、BC016 九例冲突候选｜ |
 | `references/bazi_bc016_evidence.md` | BC016 取证（770 批）：9 例「书判贵命／引擎破格」逐条回原文，收窄为 4 核心（条件性忌神／救应缺口）＋2 交叉（BC010 格名）＋3 边界（BC015 层次）；A/B/C 方案待裁｜ |
 | `references/bazi_doc_index.md` | 主题索引（752 批）：170 份 references 按 10 簇归档、每簇标权威件；先读权威再从属 |

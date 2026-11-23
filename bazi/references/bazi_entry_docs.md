@@ -75,7 +75,13 @@ SKILL 的「## 能力」表列着 5 个入口（四段脚本 ＋ `dev_tools/chec
 
 ## 三-sexies、README 的两条评测命令真跑一遍（681 批）
 
-此前只核了「路径在盘 ＋ split 名在册」，没核**这两条命令真跑是否能跑出承诺的数**。681 起本门真起子进程跑 `eval/evaluate.py --split tune|holdout`（实测两条各约 0.5 秒，共 1.4 秒，不拖慢门禁），认它打印的那一行：
+此前只核了「路径在盘 ＋ split 名在册」，没核**这两条命令真跑是否能跑出承诺的数**。681 起本门真跑 `eval/evaluate.py --split tune|holdout`，认它打印的那一行：
+
+> **819 批实现变更**：原实现为每个 split 各起一个 `evaluate.py` 子进程（`all` 还把
+> tune∪holdout 的 359 例整批重跑一遍），16 路并发下撞 120s 帽。819 改为进程内一批直调
+> evaluator 同源函数（`run_ids` 真起 chart→analyze、`run_eval` 真打分），每例引擎只跑一次，
+> 产出 tune／holdout／all／external 四视图；仍为真跑，未 mock、未读缓存造绿。入口命令与
+> 报告接线口径不变，认的仍是下面那一行。
 
 ```
 === tune [strict] 平均分 = 100.0%  (n=61，最低 100.0，最高 100.0) ===

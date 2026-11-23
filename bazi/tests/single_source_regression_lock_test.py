@@ -71,7 +71,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 单源化回归总锁：638（analyze 27 键·无 ming_shen_gong·白名单同步·CONTRACT 9|27）"
+    print("√ 单源化回归总锁：638（analyze 32 键·无 ming_shen_gong·白名单同步·CONTRACT 10|32）"
           "／639（摘要九项与声明一一对应·kind 5/2/2·copy 等值·喜用为字符串·结论格同值）"
           "／640（天干論 五键无 stems·day_stem 十干齐·章节摊平＝十干摊平）三处全部在位，"
           "三个单点测试仍在 bridge 注册表；每条不变量均配内存变异自证")
@@ -83,21 +83,21 @@ def check_638(errs: list[str], out: dict | None = None) -> None:
     o = out or _analyze()
     if "ming_shen_gong" in o:
         errs.append("[638] analyze 顶层又出现 ming_shen_gong——删掉的副本回归了")
-    if len(o) != 27:
-        errs.append(f"[638] analyze 顶层 {len(o)} 键 ≠ 27")
+    if len(o) != 32:
+        errs.append(f"[638] analyze 顶层 {len(o)} 键 ≠ 32")
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     allowed = set(d["stages"]["analyze"]["allowed"])
-    if len(allowed) != 27:
-        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 27")
+    if len(allowed) != 32:
+        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 32")
     if "ming_shen_gong" in allowed:
         errs.append("[638] 白名单仍含 ming_shen_gong")
     if not allowed <= set(o) or not set(o) <= allowed:
         errs.append(f"[638] 白名单与实跑输出不一致：多 {sorted(allowed - set(o))}／"
                     f"少 {sorted(set(o) - allowed)}")
-    if len(d["stages"]["chart"]["allowed"]) != 9 or "ming_shen_gong" not in d["stages"]["chart"]["allowed"]:
-        errs.append("[638] chart 侧白名单被牵连（应仍是 9 键且含 ming_shen_gong）")
-    if re.search(r"\|\s*八字\s*\|\s*9\s*\|\s*27\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
-        errs.append("[638] CONTRACT.md §四 表缺「八字 | 9 | 27」")
+    if len(d["stages"]["chart"]["allowed"]) != 10 or "ming_shen_gong" not in d["stages"]["chart"]["allowed"]:
+        errs.append("[638] chart 侧白名单被牵连（应仍是 10 键且含 ming_shen_gong）")
+    if re.search(r"\|\s*八字\s*\|\s*10\s*\|\s*32\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
+        errs.append("[638] CONTRACT.md §四 表缺「八字 | 10 | 32」")
 
 
 # ============================================================ 639 摘要投影

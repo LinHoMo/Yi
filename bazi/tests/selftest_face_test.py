@@ -19,6 +19,10 @@
      否则"自证"只是个打印；
   ④ 扫描面非零。
 
+`CALLERS_ONLY`：字面量出现但**自己不注册** `--selftest` 的文件——只是 subprocess 调用别的脚本
+的自证（口径同 `selftest_two_disc_test.py` 的 `CALLERS_ONLY`），自身是原生 pytest、无 main() 退出路径；
+登记后既不计入带自证份数，也不要求非零退出路径。
+
 `--deep` 模式：把每份的 `--selftest` **实跑一遍**并断言 rc=0（约 25 秒，故不进默认门）。
 
 负例自证（`--selftest`，只改内存）：① 带自证的份数 +1；② 不带自证的份数 +1；
@@ -36,26 +40,38 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "bazi" / "tests"
-WITH_SELFTEST_N = 80      # 700 批实测 35 ＋ 本门；770 批新增 bc016_evidence_test
-NO_SELFTEST_N = 82        # 700 批实测：117 份里 82 份没有 --selftest（棘轮：只许减）
+WITH_SELFTEST_N = 80      # 700 批实测 35 ＋ 本门；770 批新增 bc016_evidence_test；803 批按磁盘实测核为 80（判据逻辑未改）
+NO_SELFTEST_N = 90        # 700 批实测 117 份里 82 份没有 --selftest；791 批新增 3 份原生 pytest；794/797 批再增 2 份原生 pytest（divergence_registry／profile_selection）；803 批因新增原生测试按磁盘实测上调至 89；804 批按磁盘实测核为 90（skill_routing_matrix 原生 pytest 入盘；棘轮：只许把"不带"往外搬；判据逻辑未改）
 FAIL_EXIT = re.compile(r"return 1|SystemExit\(1\)|exit\(1\)")
 
+# 791 批：只调用别的脚本 --selftest、自身不收旗标的文件（见上 CALLERS_ONLY 口径）。
+CALLERS_ONLY = {
+    "bazi/tests/release_package_test.py":
+        "只 subprocess 调 devkit/build_release.py 的 --selftest；自身是原生 pytest，无 main()／无非零退出路径",
+}
 
-def survey() -> tuple[dict[str, str], dict[str, str]]:
-    with_st, no_st = {}, {}
+
+def survey() -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    with_st, no_st, callers = {}, {}, {}
     for p in sorted(TESTS.glob("*.py")):
         if p.name == "__init__.py":
             continue
         src = p.read_text(encoding="utf-8", errors="replace")
         rel = p.relative_to(ROOT).as_posix()
-        (with_st if "--selftest" in src else no_st)[rel] = src
-    return with_st, no_st
+        if rel in CALLERS_ONLY:
+            callers[rel] = src
+        elif "--selftest" in src:
+            with_st[rel] = src
+        else:
+            no_st[rel] = src
+    return with_st, no_st, callers
 
 
 def check(with_st: dict[str, str], no_st: dict[str, str], n_with: int,
-          n_no: int) -> tuple[list[str], dict]:
+          n_no: int, callers: dict[str, str] | None = None) -> tuple[list[str], dict]:
     fails: list[str] = []
-    info = {"with": len(with_st), "without": len(no_st)}
+    callers = callers or {}
+    info = {"with": len(with_st), "without": len(no_st), "callers": len(callers)}
     if not with_st or not no_st:
         fails.append(f"扫描面为空（带自证 {len(with_st)}／不带 {len(no_st)}）——0 结果 ≠ 通过")
     if len(with_st) != n_with:
@@ -67,29 +83,34 @@ def check(with_st: dict[str, str], no_st: dict[str, str], n_with: int,
     for rel, src in sorted(with_st.items()):
         if not FAIL_EXIT.search(src):
             fails.append(f"`{rel}` 有 `--selftest` 却没有非零退出路径——自证只剩打印")
+    for rel, why in sorted(CALLERS_ONLY.items()):
+        if rel not in callers:
+            fails.append(f"登记为「只调用不收旗标」的 `{rel}` 不在盘上——删了就把这条登记一并删掉")
+        if not why.strip():
+            fails.append(f"只调用登记条目 `{rel}` 没写理由")
     return fails, info
 
 
 def main() -> int:
-    with_st, no_st = survey()
+    with_st, no_st, callers = survey()
     if "--selftest" in sys.argv:
-        fails, info = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N)
+        fails, info = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N, callers)
         if fails:
             print("✗ 正例未过：")
             for f in fails:
                 print("  ", f)
             return 1
-        print(f"  正例：带自证 {info['with']} 份／不带 {info['without']} 份；逐份都有非零退出路径")
-        f1, _ = check(with_st, no_st, WITH_SELFTEST_N + 1, NO_SELFTEST_N)
+        print(f"  正例：带自证 {info['with']} 份／不带 {info['without']} 份／只调用 {info['callers']} 份；逐份都有非零退出路径")
+        f1, _ = check(with_st, no_st, WITH_SELFTEST_N + 1, NO_SELFTEST_N, callers)
         ok1 = any("带 `--selftest` 的份数" in x for x in f1)
-        f2, _ = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N + 1)
+        f2, _ = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N + 1, callers)
         ok2 = any("不带 `--selftest` 的份数" in x for x in f2)
         victim = next(iter(sorted(with_st)))
         fake = dict(with_st)
         fake[victim] = FAIL_EXIT.sub("return 0", fake[victim])
-        f3, _ = check(fake, no_st, WITH_SELFTEST_N, NO_SELFTEST_N)
+        f3, _ = check(fake, no_st, WITH_SELFTEST_N, NO_SELFTEST_N, callers)
         ok3 = any("非零退出路径" in x for x in f3)
-        f4, _ = check({}, {}, WITH_SELFTEST_N, NO_SELFTEST_N)
+        f4, _ = check({}, {}, WITH_SELFTEST_N, NO_SELFTEST_N, callers)
         ok4 = any("扫描面为空" in x for x in f4)
         print(f"  负例①（带自证份数变多）判红={bool(f1)}，点名={ok1}")
         print(f"  负例②（不带自证份数变多）判红={bool(f2)}，点名={ok2}")
@@ -115,12 +136,13 @@ def main() -> int:
         print(f"√ {len(with_st)} 份自证全部 rc=0")
         return 0
 
-    fails, info = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N)
+    fails, info = check(with_st, no_st, WITH_SELFTEST_N, NO_SELFTEST_N, callers)
     for f in fails:
         print("×", f)
     if fails:
         return 1
-    print(f"√ 负例自证面：带 `--selftest` {info['with']} 份／不带 {info['without']} 份，"
+    print(f"√ 负例自证面：带 `--selftest` {info['with']} 份／不带 {info['without']} 份／"
+          f"只调用 {info['callers']} 份，"
           f"两份清单都是棘轮（只许把'不带'往外搬）；`--deep` 可实跑")
     return 0
 

@@ -24,7 +24,8 @@
    ],
    "engine_position": "采《增删》简化：真空/假空互斥判定（宁缺勿滥），不采十一类名目",
    "engine_anchor": "rule_registry: liuyao.xunkong_zhenjia → engine/pipeline/step3.py:750",
-   "status": "settled_by_source"
+   "status": "settled_by_source",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.clash_scatter_weight",
@@ -51,7 +52,8 @@
    ],
    "engine_position": "从《增删》：用神旺相冲不破、休囚始论散；六合/六冲只出结构标签不覆写旺衰",
    "engine_anchor": "rule_registry: liuyao.liuhe_liuchong → scripts/effects.py:analyze_clash_harmony",
-   "status": "settled_by_source"
+   "status": "settled_by_source",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.sanhe_empty_break",
@@ -66,7 +68,8 @@
    ],
    "engine_position": "三合/三会成立不以空破即废（待填/待冲结构标签在册；三会成立不再按三合破局论——第一百六十九批 registry 注）",
    "engine_anchor": "rule_registry: liuyao.sanhe → engine/classical/classical_enhancements.py:analyze_triple_combo；liuyao.sanhui impl 注",
-   "status": "settled_by_source"
+   "status": "settled_by_source",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.month_break_day_stem",
@@ -99,7 +102,8 @@
    ],
    "engine_position": "月破层存在且救法集条件化（第两百八十批）：临日建1.0/日合0.5/日辰生扶0.5，例外＝卦中忌神类动爻克伤用神时救法不给（L692 寡不敌众；L1911 临日辰仍凶）；第一百五十九批唤醒 is_month_break 死键后外部 top-1 22.7→27.3 为该立场的读数侧写",
    "engine_anchor": "rule_registry: liuyao.yuepo → engine/classical/classical_enhancements.py:analyze_monthly_break；step3.compute_month_break_modifier（280 批条件化）",
-   "status": "settled_by_source"
+   "status": "settled_by_source",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.tianshi_frost_claims",
@@ -120,7 +124,8 @@
    ],
    "engine_position": "占天候台架从《增删》：只看发动六亲（子孙/财=晴、父母=雨），不论旺衰、不设季节变体",
    "engine_anchor": "dev_tools/tianhou.py 裁决表（第一百八十批）；未入引擎用神层（入层须另批带书证两集出分）",
-   "status": "settled_by_source"
+   "status": "settled_by_source",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.moving_line_yingqi_priority",
@@ -136,7 +141,8 @@
    "engine_position": "应期阶梯以用神为主（七条规则），克神/变爻/元神取支仅部分入池——与本书自证存在已登记分歧",
    "engine_anchor": "step5.calculate_yingqi 七条阶梯；#33 档案（失败形态 B 类 30%＝对支在池不在首）",
    "status": "open_conflict",
-   "note": "本项是引擎与所据书的已知偏差，不是裁决完成；#33 结案判据（是否改双主位）留用户裁，不许由实现侧代劳（§四.3）。"
+   "note": "本项是引擎与所据书的已知偏差，不是裁决完成；#33 结案判据（是否改双主位）留用户裁，不许由实现侧代劳（§四.3）。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.usegod_two_present",
@@ -157,7 +163,8 @@
    ],
    "engine_position": "A 古法序为第一键并冻结（第一百七十二批：B 易冒键书注样本 4/7 反书注、C 与 A 同分无增益）；例外条款在册不实现——n=6 不足以普适（该批自注），强判反违书",
    "engine_anchor": "step2._use_god_rules；门 [26]/取舍序冻结登记见 CHANGELOG 第一百七十二批",
-   "status": "frozen_by_user"
+   "status": "frozen_by_user",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.xiangfa_duan_guiqi",
@@ -184,7 +191,8 @@
    ],
    "engine_position": "引擎忠于用神旺衰框架（判凶与古法结论一致，wikisource WS001 verdict 维度按古法立场计分）；象法断（六神临身象＋出空应期归）属灵机应变，未机械化为通用判据（单一实案＋六神象不可量化），登记不修（第两百八十八批）",
    "engine_anchor": "engine/pipeline/step3.py（用神旺衰框架）；案例 liuyao/data/cases/wikisource_cases.json WS001",
-   "status": "open_conflict"
+   "status": "open_conflict",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.bianyao_usegod",
@@ -205,7 +213,8 @@
    ],
    "engine_position": "引擎取用神伏藏评估（妻财午伏于亥水下飞克伏，WS040 判凶）；「变出之爻作用神」「日月冲世作财来」属灵机应变，未入用神候选规则（变爻不作用神是引擎既有通则，翻转须多实案＋总论书证，现仅单例），登记不修（第两百八十八批）",
    "engine_anchor": "engine/pipeline/step3.py resolve_fu_cang_result（伏藏评估）；案例 liuyao/data/cases/wikisource_cases.json WS040",
-   "status": "open_conflict"
+   "status": "open_conflict",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.six_break_evidence",
@@ -227,7 +236,9 @@
    "engine_position": "保留六破计价（effects.analyze_six_breaks，step5 5.5e 消费）：外部读数实证其方向正确（第两百八十九批 A/B：撤除计价 tune strict 97.9→96.0、wikisource_holdout 70.5→69.0、holdout/direction/zengshan 持平——净退化）；书证缺口如实登记——若后批找到《卜筮正宗》正文或他源六破逐字书证，按书证重估幅度与条件（如旺衰门/久远占适用性）；在此之前不作书证洁癖式撤除，也不虚构出处",
    "engine_anchor": "scripts/effects.py:analyze_six_breaks；engine/pipeline/step5.py:621-640（5.5e 六破损伤消费）",
    "status": "open_conflict",
-   "note": "《增删卜易》三底本全文检索记录与 A/B 实验数据原文见两科 CHANGELOG 第两百八十九批（检索类记录无逐字行号，不入 parties 回验面）。"
+   "note": "《增删卜易》三底本全文检索记录与 A/B 实验数据原文见两科 CHANGELOG 第两百八十九批（检索类记录无逐字行号，不入 parties 回验面）。",
+   "kind": "unclassified",
+   "kind_note": "书证缺口登记，非两派规则分歧：六破计价的逐字书证未找到；若后批得正文书证再按书证重估。"
   },
   {
    "id": "liuyao.bing_use_god_dual",
@@ -261,7 +272,8 @@
    "engine_position": "引擎按通则句默认世爻为用（第两百九十四批自占病层：无六亲主体的纯占病→世爻，置于疾病→官鬼词典之前）；问愈期重子孙医药的变体未机械化（单一实案不可作通用判据）；E 类应期基准 WS005 na→hit 随本口径更新（check_yingqi_scoring.E_CLASS_EXPECTED，本批登记）",
    "engine_anchor": "engine/pipeline/step2.py 自占病覆盖层；dev_tools/check_yingqi_scoring.py E_CLASS_EXPECTED；案例 wikisource WS005/WS008/WS020",
    "status": "open_conflict",
-   "note": "wikitext 底本对应句（行号见两科 CHANGELOG 第两百九十四批）：「自占者，宜世爻旺相……占他人以應爻爲用」「自占看世爻，旺相者非眞，代占看用神」「自占病亥水克世」（繁体原文，出处背景）。dz 底本行号：宜世爻旺相句=L1468、入墓自占看世爻句=L1330、自占病亥水克世句=L1100。"
+   "note": "wikitext 底本对应句（行号见两科 CHANGELOG 第两百九十四批）：「自占者，宜世爻旺相……占他人以應爻爲用」「自占看世爻，旺相者非眞，代占看用神」「自占病亥水克世」（繁体原文，出处背景）。dz 底本行号：宜世爻旺相句=L1468、入墓自占看世爻句=L1330、自占病亥水克世句=L1100。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.tiantim_heri_track",
@@ -295,7 +307,8 @@
    "engine_position": "引擎实现通用轨（第两百八十七批占雨用父母/占晴用子孙财，verdict_texts 收总纲句）；反断轨未实现（单一实案不可机械化，登记不修）。wikisource 评测 WS019/WS025/WS027/WS028 四例 category 失分系书内两轨显形的诚实代价：基准按断辞落（WS019 子孙=反断轨、其余通用轨），引擎恒走通用轨",
    "engine_anchor": "engine/pipeline/step2.py 占天时通用轨（第八十七批背景天气剥离）；verdict_texts.json 占雨占晴总纲句；案例 wikisource WS019/WS025/WS027/WS028",
    "status": "open_conflict",
-   "note": "wikitext 对应行：总纲句=L1686、WS025 实案=L1744、WS019 实案=L1281（繁体原文，出处背景）。另 WS028 占何日晴书取妻财（占晴通用轨内「子孙、财爻」两用并许，L1750），引擎取子孙——同轨内两用，亦不判引擎错。"
+   "note": "wikitext 对应行：总纲句=L1686、WS025 实案=L1744、WS019 实案=L1281（繁体原文，出处背景）。另 WS028 占何日晴书取妻财（占晴通用轨内「子孙、财爻」两用并许，L1750），引擎取子孙——同轨内两用，亦不判引擎错。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.tiantim_state_track",
@@ -341,7 +354,8 @@
    "engine_position": "引擎无天时状态判读通道（verdict 架构为吉凶计价分数，状态域雨/晴/云/阴需要第二判读输出）。天时题当前走通用六亲轨判类（step2 天气剥离）；动空冲空/填实应期轨已由通用应期轨覆盖（L2069 与通用轨同）。第两百八十批占天时框架待办以本条目正式化：实装=第二判读通道（状态输出），非计价修正，框架级另批",
    "engine_anchor": "engine/pipeline/step2.py question_classes 天气剥离（第八十七批背景）；verdict 架构 step5",
    "status": "open_conflict",
-   "note": "第两百一十三批登记。黄金策「四时五行论雨大小」（L1963 父临金水雨大、临火土雨小）被觉子批驳删（「古法之错，何以不删」）——天时实装时不得引入季节五行权重；冬天以子孙为霜雪（L1963/L1971）同为被删旧注。"
+   "note": "第两百一十三批登记。黄金策「四时五行论雨大小」（L1963 父临金水雨大、临火土雨小）被觉子批驳删（「古法之错，何以不删」）——天时实装时不得引入季节五行权重；冬天以子孙为霜雪（L1963/L1971）同为被删旧注。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.jibing_liujin_track",
@@ -387,7 +401,8 @@
    "engine_position": "引擎占病 verdict 走通用计价（六冲卦性计价有 287/298 批用神旺衰门）；题面带「久/新」字时 qclass 已分 疾病·久病/近病 两类（timing 空亡层已按此分轨）。WS006 题面纯「占病」无病龄信号，书按久病诀断——评测侧不可知的语境信息，双轨方向依赖病龄，不机械化。WS006 verdict（凶/吉）与 yingqi（丑月）双 miss 归因落此条目",
    "engine_anchor": "engine/pipeline/step2.py question_classes 疾病分轨；scripts/timing.py 疾病空亡双轨；案例 wikisource WS006",
    "status": "open_conflict",
-   "note": "第两百一十四批登记。近病应期轨（L539「冲去未土而午火无合」=冲去绊神/合住生用之爻）与已实装的冲去忌神（第二八五/二八六批）同构但对象不同（绊神），框架批候选。久病应期（L1198 冲破化出退神=无路）依赖 verdict 凶侧，随本条目框架批。"
+   "note": "第两百一十四批登记。近病应期轨（L539「冲去未土而午火无合」=冲去绊神/合住生用之爻）与已实装的冲去忌神（第二八五/二八六批）同构但对象不同（绊神），框架批候选。久病应期（L1198 冲破化出退神=无路）依赖 verdict 凶侧，随本条目框架批。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.yuanshen_rootless",
@@ -415,7 +430,8 @@
    "engine_position": "第二八六批忌神生元神接续相生链（未→酉→亥）计价无「用神无根」折扣；本条目登记后，实装需书证给出幅度（「难生」未量化），暂不硬编码系数。应期侧「冲去元神=凶应」与已实装冲去忌神/绊神（吉应）轨向相反，凶应期联动框架批候选",
    "engine_anchor": "engine/pipeline/step4.py 原神计价；engine/pipeline/step5.py 5.5 段",
    "status": "open_conflict",
-   "note": "第两百一十六批登记。L561 实案未入任何评测 split（zengshan 21 例外），实装无外部验证点，按 §四.3/§四.7 登记待书证扩充。"
+   "note": "第两百一十六批登记。L561 实案未入任何评测 split（zengshan 21 例外），实装无外部验证点，按 §四.3/§四.7 登记待书证扩充。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.xiong_yingqi_chong_track",
@@ -437,7 +453,8 @@
     }
    ],
    "engine_position": "未实装。第两百四十九批探针定案：两实案 miss 链均起于用神选取层——WS006 引擎自占病层取世爻@戌（书取父爻化出未土，jibing_liujin_track 双轨）、WS043 引擎财族排序取旺相之卯（书取月破受克之亥）——凶向联动是跨层重构（step2 用神两现的凶向预判「受伤者优先」→step5 verdict 凶→timing 冲破用神候选高排），单轮流水线（先定用神后判凶）无法在 timing 单点闭环；书证结构：L3099「月破者填实之」与冲破两读并存、L561 用神无根族——待架构轮立项，不做逐案补丁。两实案登记于本条目备查。",
-   "note": "两实案均系凶占（卒/破婚）；月破填实（亥月）与冲破（巳月）两读并存（L3099「月破者填实之」vs 本条两案冲破向），单案不足立则。"
+   "note": "两实案均系凶占（卒/破婚）；月破填实（亥月）与冲破（巳月）两读并存（L3099「月破者填实之」vs 本条两案冲破向），单案不足立则。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.shibang_block_track",
@@ -465,7 +482,8 @@
    "engine_position": "第二八四批忌神合绊轨（动忌被合=绊而不克，+0.3）与本题世用被合（自身被绊=阻）主体互补但引擎无世用合绊减分轨；「有事绊」未量化幅度，暂不硬编码——出行/动身题类域限与通则句的边界待书证扩充",
    "engine_anchor": "engine/pipeline/step4.py 合绊计价；engine/pipeline/step5.py 5.5 段",
    "status": "open_conflict",
-   "note": "第两百三十八批登记。ZD022 verdict 凶/引擎吉 即本轨显形（合绊在出行题=阻）。应期侧合绊族两向通用化均证伪（第两百四十七批：合支值日 wiki −0.7/zengshan −1.9 回退；冲去解绊 319 批 −0.1 回退）——两实案应期（WS039/041 辰日）系「次日辰合住动爻」近应语境，不通用。"
+   "note": "第两百三十八批登记。ZD022 verdict 凶/引擎吉 即本轨显形（合绊在出行题=阻）。应期侧合绊族两向通用化均证伪（第两百四十七批：合支值日 wiki −0.7/zengshan −1.9 回退；冲去解绊 319 批 −0.1 回退）——两实案应期（WS039/041 辰日）系「次日辰合住动爻」近应语境，不通用。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.shikao_usegod_dual",
@@ -499,7 +517,8 @@
    "engine_position": "引擎词典试考族→父母（第两百九十五批 WS012 书证落库）；WSD001/018 两例书取官星持世，基准按断辞落、引擎按词典走父母轨——category 失分为书内两轨显形的诚实代价（第两百九十九批归因登记）。不机械改词典：改之则伤 WS012 同族书证",
    "engine_anchor": "data/rules/question_use_gods.json 试考族；案例 wikisource WS012/WSD001/WSD018",
    "status": "open_conflict",
-   "note": "wikitext 对应行：WSD001 断辞=L454、WS012 断辞=L645。dz L456 总纲同时覆盖「占鬼崇、妖蘖、乱臣、贼盗都以官鬼爻为用神」。"
+   "note": "wikitext 对应行：WSD001 断辞=L454、WS012 断辞=L645。dz L456 总纲同时覆盖「占鬼崇、妖蘖、乱臣、贼盗都以官鬼爻为用神」。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.huaxtui_xingren_gui",
@@ -527,7 +546,8 @@
    "engine_position": "双轨均已实装：应期侧=第二八五批应期第3法③支（动忌化退克用+用神静→冲去忌神本支，书证即 parties 反用轨同源）；verdict 侧=第三百批行人归占化退归志层（+1.0 抵回用神化退衰价，检测 step4 details[].change_type，书证即 parties 归期歌诀）。zengshan 50.5→53.4 全额回补（ZD050 凶→吉复位）",
    "engine_anchor": "liuyao/engine/pipeline/step5.py 行人区 1a 支（travel_huatui_guizhi）；timing.py 应期第3法③支；案例 zengshan ZD050",
    "status": "settled_by_source",
-   "note": "dz L1246 全句：「断曰：兄动化退，已有归志，但因戌逢月破，在外诸事未遂，六月可望，后至戌月方回，乃应实破之月也，此乃动破而变日月，岂可谓之退不及也？」wikitext 对应=L612。"
+   "note": "dz L1246 全句：「断曰：兄动化退，已有归志，但因戌逢月破，在外诸事未遂，六月可望，后至戌月方回，乃应实破之月也，此乃动破而变日月，岂可谓之退不及也？」wikitext 对应=L612。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.liunian_shiguan_dual",
@@ -555,7 +575,8 @@
    "engine_position": "引擎判类「流年」→世爻轨（通用轨正确）；WS021 expected 按断辞落官鬼@寅（书以官星持世断援例成败），category 失分为书内双轨显形的诚实代价。dz L1855 占遠應近章是题面分离的总纲（婚姻故占月令/功名故占流年/现任官府故占在任），与第二八一批 WS022 登记同框架——题面意图分离的组合条件待框架批，不为本案开私有分支",
    "engine_anchor": "data/rules/question_classes.json 流年类；step2 用神选取世爻轨；案例 wikisource WS021",
    "status": "open_conflict",
-   "note": "dz L1862 全句尾：「若以流年作鬼断者，如天远矣。」wikitext 对应=L1554、L1545。"
+   "note": "dz L1862 全句尾：「若以流年作鬼断者，如天远矣。」wikitext 对应=L1554、L1545。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.shijian_tiying_verdict_dual",
@@ -595,7 +616,8 @@
    "engine_position": "引擎 verdict 按用神旺衰+吉凶化轨（第两百六十四批体系）；「应验即吉」「问来否不按平安断」「归期用神克世反吉」三支时间题口径未机械化（条件组合属框架批：须先识别时间题类+书内应验句式，单一实案族不足以定通用判据）。wikisource WSD003 verdict 失分=口径双轨显形的诚实代价；WSD024/025 引擎读数与书答同向（基准吉、引擎吉侧）不受影响；WSD008 题面母病轨吉（六冲即愈）与现卦子灾轨凶并现，verdict 反向为一卦两事双轨显形",
    "engine_anchor": "engine/pipeline/step5.py verdict 化轨；案例 wikisource WSD003/WSD024/WSD025",
    "status": "open_conflict",
-   "note": "WS001 案（dz L1014）已有专条 xiangfa_duan_guiqi 登记，本条引其反例面：并非所有归期题都记应验吉，书自认不能归者仍以凶断——双轨边界在书内自述。"
+   "note": "WS001 案（dz L1014）已有专条 xiangfa_duan_guiqi 登记，本条引其反例面：并非所有归期题都记应验吉，书自认不能归者仍以凶断——双轨边界在书内自述。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.direction_usegod_dual",
@@ -617,7 +639,8 @@
    "engine_position": "引擎判类「出行/南行」→世爻轨（总纲正确）；WSD006 expected 按断辞落官鬼@巳（书以应爻官星为断主体），category/branch 失分为书内双轨显形的诚实代价。不机械化：改词典则伤 WSD019（住京都占地方）等世爻轨同 split 书证",
    "engine_anchor": "data/rules/question_use_gods.json 出行族；step2 用神选取世爻轨；案例 wikisource WSD006/WSD019",
    "status": "open_conflict",
-   "note": "wikitext L1393 全句续：「但嫌巳火墓於戌月而又化墓﹐生我之官爻卽又入墓耶﹐兼且又是六沖﹐疑爲不吉。」——官星入墓+六冲论行程疑虑，断对象全程是官星非世爻。"
+   "note": "wikitext L1393 全句续：「但嫌巳火墓於戌月而又化墓﹐生我之官爻卽又入墓耶﹐兼且又是六沖﹐疑爲不吉。」——官星入墓+六冲论行程疑虑，断对象全程是官星非世爻。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.douqin_zisun_track",
@@ -633,7 +656,8 @@
    "engine_position": "引擎判类无斗禽轨（「斗」未入用神词典），占鵪鶉落泛问轨→category 失分；不机械化：斗禽娱乐题库内仅此一实案，且斗殴族书证（兄弟为对手）与斗禽轨（子孙为我方）语义相反，误并则两伤",
    "engine_anchor": "data/rules/question_use_gods.json；案例 wikisource WSD023",
    "status": "open_conflict",
-   "note": "书内应期轨亦特殊：父爻得令之时（巳午时）不可斗——应期取忌神当令时段，非寻常用神受制应凶轨。"
+   "note": "书内应期轨亦特殊：父爻得令之时（巳午时）不可斗——应期取忌神当令时段，非寻常用神受制应凶轨。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.youshen_guan_track",
@@ -655,7 +679,8 @@
    "engine_position": "引擎占病走用神旺衰轨（占子孙病取子孙），官鬼持世记忌神持世凶侧→WSD027 verdict 反向；不机械化：忧神轨须先识别「忧象断」与「病象断」的题面分歧，库内单实案不足定通用判据；觉子边界注（占父母/妻夫不宜）本身即书内自认的适用域限制",
    "engine_anchor": "engine/pipeline/step5.py verdict 化轨；案例 wikisource WSD027",
    "status": "open_conflict",
-   "note": "应期轨同例：子日冲去忧心=冲去持世官鬼应愈（冲忌神应吉，与第二八五批应期③支同源但断对象是忧非病）。"
+   "note": "应期轨同例：子日冲去忧心=冲去持世官鬼应愈（冲忌神应吉，与第二八五批应期③支同源但断对象是忧非病）。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.liuchong_bianhe_track",
@@ -677,7 +702,8 @@
    "engine_position": "引擎六冲主散按用神旺衰门计价（第二八七/二九八批），变六合化散为聚的例外轨未入判据（卦变六合形态识别缺载）——ZD023 verdict 引擎侧无从命中；不机械化：例外轨书证为通则自注+单实案，须先补「六冲变合」卦形识别与散聚语义层框架批",
    "engine_anchor": "engine/pipeline/step4.py _detect_hexagram_harmony_clash_pattern（六冲主散）；engine/pipeline/step5.py hex_adjustment（六冲卦性门）",
    "status": "open_conflict",
-   "note": "ZD023（占婚悔而复成）use_god 基准因此留空——书断不取用神（dz L756），引擎 use_god 维度对该例不评属预期。"
+   "note": "ZD023（占婚悔而复成）use_god 基准因此留空——书断不取用神（dz L756），引擎 use_god 维度对该例不评属预期。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.sanxing_yingqi_track",
@@ -705,7 +731,8 @@
    "engine_position": "引擎应期候选无三刑轨（timing.py 候选阶梯：值日/冲值/合/墓/空/破/伏/合绊等）——ZD029（书答寅日）strict 判 0；不机械化：书内自认「独犯三刑得验者少」+库内单实案，收作通用候选会把书内标低频的轨抬到与值日同列；「论刑不论生」（L935）属长生章边界注已由长生轨消费",
    "engine_anchor": "scripts/timing.py 年月日候选阶梯（值日轨 use_value_year 等）；案例 zengshan ZD029",
    "status": "open_conflict",
-   "note": "与 six_break_evidence 同族：书内自认低频/无逐字计价处的轨，登记不实装；若后批得三刑应期通用章书证再评估。"
+   "note": "与 six_break_evidence 同族：书内自认低频/无逐字计价处的轨，登记不实装；若后批得三刑应期通用章书证再评估。",
+   "kind": "school_dispute"
   },
   {
    "id": "liuyao.xiaofu_track_liunian",
@@ -727,7 +754,8 @@
    "engine_position": "引擎流年轨按世爻旺衰断自身（平吉），父母受克辅断孝服并升格整体凶定性未入判据——ZD151 verdict 平吉/书凶方向相反；不机械化：孝服轨需「流年定性=世爻自身+诸亲受克事件加权」的框架批，库内单实案",
    "engine_anchor": "engine/pipeline/step5.py verdict 化轨（流年世体）；案例 zengshan ZD151",
    "status": "open_conflict",
-   "note": "与 youshen_guan_track 同族：流年/忧问的凶定性常不在世爻自身而在六亲事件（孝服/忧去），verdict 维度对这类案例的 miss 属框架显形。"
+   "note": "与 youshen_guan_track 同族：流年/忧问的凶定性常不在世爻自身而在六亲事件（孝服/忧去），verdict 维度对这类案例的 miss 属框架显形。",
+   "kind": "school_dispute"
   }
  ]
 }

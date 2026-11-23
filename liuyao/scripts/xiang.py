@@ -18,6 +18,7 @@ from pathlib import Path  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from kernel_path import ensure_kernel_on_path, load_data_json  # noqa: E402
+import argparse  # noqa: E402
 import json  # noqa: E402
 
 ensure_kernel_on_path(__file__)
@@ -28,6 +29,7 @@ from trigram_symbolism import (  # noqa: E402
     TRIGRAM_DIRECTIONS,
     TRIGRAM_SYMBOLISM,
     interpret_trigram_combination,
+    ti_yong_relation_label,
 )
 
 _VALID_CATEGORIES = ("general", "career", "health", "relationship", "travel", "loss")
@@ -222,7 +224,8 @@ def build_ti_yong(result: dict, interp: dict) -> dict:
         "yong": upper,                     # 用卦
         "ti_element": (TRIGRAM_SYMBOLISM.get(lower) or {}).get("element", ""),
         "yong_element": (TRIGRAM_SYMBOLISM.get(upper) or {}).get("element", ""),
-        "element_relation": (interp or {}).get("element_relation", ""),
+        "element_relation": ti_yong_relation_label(
+            (interp or {}).get("element_relation", "")),
         "body_use": (interp or {}).get("body_use", ""),
         "basis": _BASIS.get("trigram", ""),
     }
@@ -398,14 +401,31 @@ def format_xiang_text(xiang: dict) -> str:
 
 
 # =============================================================================
-# 自测演示，非 CLI 入口（无 argparse；engine.py 为正式入口）
+# 八、CLI 自测（argparse；engine.py 为正式四段入口，本入口仅出象层演示）
 # =============================================================================
 
-if __name__ == "__main__":
+def _main() -> int:
+    ap = argparse.ArgumentParser(
+        description="六爻象层自测：category/ti_yong/guaci/yaoci/hu_gua/spirit/"
+                     "fangwei/class_image（象层只呈现素材，不做吉凶判定）",
+        epilog='位置参数兼容旧调用：python xiang.py "占问事业能否升迁"',
+    )
+    ap.add_argument("question", nargs="?", default="占问事业能否升迁",
+                    help="占问事项（位置参数，缺省内置演示问句；旧调用位置传参仍兼容）")
+    args = ap.parse_args()
+
     from chart import chart as _chart
-    _q = sys.argv[1] if len(sys.argv) > 1 else "占问事业能否升迁"
-    _c = _chart("coin", _q, seed=42)
-    _x = build_xiang(_c, {}, resolve_xiang_category("", _q))
+    try:
+        _c = _chart("coin", args.question, seed=42)
+    except (ValueError, OSError) as exc:
+        print(f"× 起卦/排盘失败：{exc}；请核对占问事项后重试", file=sys.stderr)
+        return 2
+    _x = build_xiang(_c, {}, resolve_xiang_category("", args.question))
     print(json.dumps(_x, ensure_ascii=False, indent=2))
     print()
     print(format_xiang_text(_x))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

@@ -8,8 +8,9 @@
 "未跟踪"身份躺在工作树里——重一点的崩栈留档（100 KB 级）会直接变成待提交的脏文件，
 而门禁只看"文件在不在"，不会喊。
 
-实测（724，`git check-ignore -v`）：8 条运行期路径全部被忽略，规则分别是
-`.gitignore:9:logs/`、`.gitignore:10:scratch/`、`.gitignore:19:**/data/cache/`。
+实测（724，`git check-ignore -v`；792 批三层子目录化后行号重核）：运行期路径全部被忽略，规则分别是
+`.gitignore:9:logs/`、`.gitignore:10:scratch/`、`.gitignore:24:**/data/cache/`；
+另锚定 L2/L3 生成物目录 `.gitignore:18:/dist/`、`.gitignore:19:/workspace/`（根锚定，非通配）。
 
 本门**不依赖 git 二进制**（门禁要在无 PATH 的机器上也跑得动）：直接按 `.gitignore` 的行读规则，
 用与 git 同口径的"无锚定目录名 = 任意层同名目录"匹配，再核对登记的规则行号。
@@ -29,11 +30,13 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 GI = ROOT / ".gitignore"
 
-# 登记：规则行号 → 规则原文（724 实测）
+# 登记：规则行号 → 规则原文（724 实测；792 批三层子目录化后行号漂移重核）
 KNOWN_RULES = {
     9: "logs/",
     10: "scratch/",
-    19: "**/data/cache/",
+    18: "/dist/",
+    19: "/workspace/",
+    24: "**/data/cache/",
 }
 # 登记：运行期路径 → 覆盖它的规则原文
 # 清单用**学科内相对写法**（721 批的口径）：带 `bazi/` 前缀会被死链门当真路径校验，
@@ -135,7 +138,8 @@ def main() -> int:
         print("×", f)
     if fails:
         return 1
-    print(f"√ 运行期文件全被忽略：{len(KNOWN_PATHS)} 条路径｜规则行 9／10／19 在位｜"
+    rule_lines = "／".join(map(str, sorted(KNOWN_RULES)))
+    print(f"√ 运行期文件全被忽略：{len(KNOWN_PATHS)} 条路径｜规则行 {rule_lines} 在位｜"
           f"`bazi/logs/` 无未登记成员")
     return 0
 

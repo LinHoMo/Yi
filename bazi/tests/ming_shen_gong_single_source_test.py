@@ -63,7 +63,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 命身宫单源化：analyze 顶层已无 ming_shen_gong（27 键，白名单 27 键，CONTRACT §四 表 27）；"
+    print("√ 命身宫单源化：analyze 顶层已无 ming_shen_gong（32 键，白名单 32 键，CONTRACT §四 表 32）；"
           "chart 层仍产该键且 chart_summary.命宫/身宫 三项与之一致；"
           "narrate 正文仍印命宫 己酉／身宫 癸卯——删的是重复副本，不是计算，也不是交付")
     return 0
@@ -74,12 +74,12 @@ def check_keyface(errs: list[str]) -> None:
     out = _analyze()
     if KEY in out:
         errs.append(f"analyze 输出仍含 {KEY}——pop 未生效")
-    if len(out) != 27:
-        errs.append(f"analyze 顶层键 {len(out)} ≠ 27")
+    if len(out) != 32:
+        errs.append(f"analyze 顶层键 {len(out)} ≠ 32")
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     allowed = d["stages"]["analyze"]["allowed"]
-    if len(allowed) != 27:
-        errs.append(f"layer_contract analyze.allowed {len(allowed)} ≠ 27")
+    if len(allowed) != 32:
+        errs.append(f"layer_contract analyze.allowed {len(allowed)} ≠ 32")
     if KEY in allowed:
         errs.append(f"layer_contract analyze.allowed 仍含 {KEY}")
     if set(allowed) != set(out):
@@ -87,12 +87,12 @@ def check_keyface(errs: list[str]) -> None:
                     f"少 {sorted(set(out) - set(allowed))}")
     # chart 侧不得被牵连
     chart_allowed = d["stages"]["chart"]["allowed"]
-    if len(chart_allowed) != 9 or KEY not in chart_allowed:
+    if len(chart_allowed) != 10 or KEY not in chart_allowed:
         errs.append(f"chart 白名单被牵连改动：{len(chart_allowed)} 键／含 {KEY}={KEY in chart_allowed}")
     # CONTRACT.md §四 摘要表（按表格行形态定位，不按行首「| 八字 |」——§二-bis 也有同名行首）
     md = CONTRACT_MD.read_text(encoding="utf-8")
-    if re.search(r"\|\s*八字\s*\|\s*9\s*\|\s*27\s*\|", md) is None:
-        errs.append("CONTRACT.md §四 表缺「八字 | 9 | 27」行")
+    if re.search(r"\|\s*八字\s*\|\s*10\s*\|\s*32\s*\|", md) is None:
+        errs.append("CONTRACT.md §四 表缺「八字 | 10 | 32」行")
     # §二-bis 不得再钉快照（§六.6：现在时数字改写取数来源）
     bis = [l for l in md.splitlines() if l.startswith("| 八字 | 单体")]
     if bis and re.search(r"等\s*\d+\s*键", bis[0]):
@@ -154,8 +154,8 @@ def check_mutations(errs: list[str]) -> None:
     # ① 把副本塞回输出，键面检查必须能判红
     out = _analyze()
     out[KEY] = {"ming_gong": {}}
-    if KEY not in out or len(out) == 27:
-        errs.append("变异①未被识别：塞回副本后「必须缺席／27 键」仍成立")
+    if KEY not in out or len(out) == 32:
+        errs.append("变异①未被识别：塞回副本后「必须缺席／32 键」仍成立")
     # ② 抽掉 chart_summary.命宫，交付检查必须能判红
     out2 = _analyze()
     (out2.get("chart_summary") or {}).pop("命宫", None)
@@ -164,8 +164,8 @@ def check_mutations(errs: list[str]) -> None:
     # ③ 白名单文本注入，解析检查必须能判红
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     d["stages"]["analyze"]["allowed"].append(KEY)
-    if KEY not in d["stages"]["analyze"]["allowed"] or len(d["stages"]["analyze"]["allowed"]) != 28:
-        errs.append("变异③未被识别：白名单注入后未变成 28 键")
+    if KEY not in d["stages"]["analyze"]["allowed"] or len(d["stages"]["analyze"]["allowed"]) != 33:
+        errs.append("变异③未被识别：白名单注入后未变成 33 键")
 
 
 def main() -> int:

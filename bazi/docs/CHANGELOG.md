@@ -1,568 +1,376 @@
-## 2026-11-20 · 第七百八十七批（入口文档现盘数回流：entry_docs 的 279／340 改为 298／359）
-
-`bazi_entry_docs.md` 的 §三-sexies／§三-septies／§六 仍写着 681／682 批真跑时的
-`n=279` 与 `340 ＝ 61 ＋ 279`，而 772 批起 `BASELINE_N` 已是 holdout 298、all 359。
-同一文件第 21 行早就写了 298，前后自相打脸（AGENTS §六.3）。本批只改文档与 README
-描述，不改常量、不改评分。
-
-- `references/bazi_entry_docs.md`：holdout 样本行 279→298；`all` 加法 340→359
-  （61＋298）；§六 零行为变更段 279→298。
-- `README.md` 的 `bazi_entry_docs` 条目：把「现 61／291」改为「676 批登记时 61／291；
-  现行 `BASELINE_N` 为 61／298，以常量与 `evaluate.py --split holdout` 实跑为准」。
-- `entry_docs_test.py` 真跑：tune n=61、holdout n=298、all n=359，全对；零行为变更。
-
-## 2026-11-20 · 第七百八十六批（CHANGELOG 滑窗补洞：784 误覆盖 783 标题，恢复后 15 条连续）
-
-784 批插入新条目时把 783 的标题行一起替换掉了，正文未丢但批号断链；`chlog_window_test.py`
-报「第784批 后是第782批」。本批只补标题与窗口，不动代码、案例、评分。
-
-- 在 784 条目尾部重新插入 783 标题行（正文原样保留），滑窗恢复 784→770 共 15 条连续。
-- 同批把 785 的读数声明回流补登进 CHANGELOG（785 提交时漏登），并把 770 滚入历史索引。
-- `chlog_window_test.py` 复跑：滑窗 15 条、索引 419 条、无相交、紧邻差 1。
-
-## 2026-11-20 · 第七百八十五批（八字读数声明回流：CAPABILITY/门注释 279→298、36/36→53/53）
-
-- `CAPABILITY.md` T2 八字段按 769 批扩样后的现盘更新：holdout 279→298、
-  pattern 36/36→53/53、cong_ge 17/18→19/20；旧 McNemar 显著性只保留为 187 批历史样本，
-  不再搬到 53 例新分母；满分例数 278/279→297/298。
-- `bazi/dev_tools/check.py` 顶部注释同步同一组数；`DIM_HITS`／`FULL_CASES`／`BASELINE_N`
-  常量值未动（只改注释，零门槛变化）。
-- 不改案例、不改 expected、不改引擎、不改评分器；复现读数见 `evaluate.py --split holdout`。
-
-## 2026-11-20 · 第七百八十四批（条件位台账同步：active 3／总表 17 的文档与断言对齐，零行为变更）
-
-承接 783 批的 BC001/BC002 接线。本批不改判定、不改案例、不改 expected、不改金标；
-只清 783 后留下的「文档仍写唯一 active」与「测试未钉 active 计数」两处欠账。
-
-**一、文档与代码对齐**
-
-- `references/bazi_open_conflicts_for_decision.md` BC004 行：删「唯一 active 在 BC003 的忌层」，
-  改为「783 后 active 3 条＝BC003 忌层＋BC001 月刃无官煞＋BC002 煞刃印透；BC004 的 12 条成条件仍全 registered」。
-- `scripts/bazi_factors/pattern_conditions.py` 顶部 docstring：从「782 批只激活一条」
-  改为「782 立表、783 扩到 3 条 active；总表 17＝active 3＋registered 14」。
-- `tests/cheng_condition_test.py` 同步 782/783 的口径，并在 ② 增加两条机械断言：
-  `len(CONDITIONS)==17`、`active==3`——文档再退回「唯一 active」时测试先红。
-
-**二、读数与门**
-
-- 零行为变更：`cheng_condition_test.py`、`pattern_cb_test.py` 均绿；未跑评分、未 capture 金标。
-- CHANGELOG 滑窗 784→770，769 滚入历史索引（只留标题行）。
-
-
-## 2026-11-20 · 第七百八十三批（BC001/002：月刃缺失型败条件接上，煞刃印透条补「有食伤则护」）
-
-承接 611（月刃缺失败）与 618（煞刃印透方向冲突），把两条从「登记待裁」落到条件表。
-本轮不推广为十格通例：只接月刃一条缺失败，并把煞刃条的条件边界说准。
-
-**一、BC001：正格月刃「无官煞」→破格**
-
-- `pattern_conditions.py` 新增 `BC001.YR.CHENG.GUANSHA_REQUIRED`：
-  `layer=cheng`、`kind=presence`、`mode=required`、`status=active`、
-  `effect=fail_pattern`、`fail_when=false`、`include_hidden=True`、
-  `only_zheng_ge=True`、`skip_from=("真从",)`。
-- 官杀**连四支藏干一起看**：透干无官杀但藏干有（如 SF005 丑藏辛七杀）不算「无官煞」。
-- 真从／从强盘跳过：ZC006／ZC007／QL004 三例无官杀但已判真从，不按正格成败论。
-- 正格实证盘 丙午／甲午／丙寅／庚寅：783 前「救应成格」，783 后「破格」，
-  basis「…败条件:阳刃无官煞，刃格败也——《子平真诠评注》源L140…」。
-  真从盘丙午／甲午／丙寅／甲午仍「成格」（`cheng_wu_ji`），不被缺失败误伤。
-
-**二、BC001 两条条件性忌：只登记未消费**
-
-- `BC001.YR.JI.SHISHANG.WITH_QISHA_OR_HE_GUAN`：书说「官煞制刃带伤食而贵者」，
-  又说「不喜伤食合官」；需「煞轻重」「合官」谓词，当前 `registered`。
-- `BC001.YR.JI.CAI.GEN_SHEN_ZHUAN`：书说「阳刃用财，格所不喜」，但同句下半
-  「财根深而用伤食，以转刃生财…亦可就富」；需「财根深」谓词，当前 `registered`。
-- 月刃 `ji` 仍是（食伤、财）两常忌；`filter_ji_hit` 不求值 registered 条件，不改变判据。
-
-**三、BC002：煞刃「印透化煞」条从写死搬进条件表，并补边界**
-
-- 583 行旧写死分支撤除：`if pattern == "偏官格" and _has_yang_ren(...) and "印" in roles: 破格`。
-- 新记录 `BC002.SHA_REN.YIN_HUA_SHA`：`active`、`fail_pattern`、`fail_when=true`、
-  `require_yang_ren=True`、`absent_targets=("食伤",)`、`basis_key="sha_ren_yin_po"`。
-- 语义：偏官格＋阳刃＋印透，且**无食伤以护** → 破格（ZP031 仍破格）；
-  有食伤 → 按源L146「阳刃用官煞带伤食，而重印以护之」不判此败，走救应
-  （对照盘壬子／戊申／甲子／丁卯：783 前破格、783 后救应成格）。
-- ZP031 仍是「在册案例例外」：引文底本不可逐字回验、最长连续 6 字、豁免册在册；
-  不冒充《子平真诠》通例。旧写死分支撤除后，359 例只有 ZP031 命中，仍破格。
-
-**四、判官接线**
-
-- `judge_pattern_cheng_bai` 增 `from_type: str | None = None`；`strength.py` 传
-  `from_type or ""`。`from_type is None` 的直接调用不启用缺失败（避免测试 mock 盘误判）。
-- 新增 `fail_pattern_records()`：只消费 `layer=cheng`、`active`、`effect=fail_pattern`
-  的记录；`only_zheng_ge`／`skip_from`／`require_yang_ren` 三个上下文开关；
-  `fail_when=false`（缺失型）与 `true`（存在型）分开判。
-
-**五、逐例读数与金标**
-
-- 359 例逐例比对：**标签翻转 0、pattern 0**；basis 仍只有 782 的三例
-  （`ZP011`／`ZP017`／`MT548` 条件豁免），783 无新增 basis 漂移。
-- 金标双指纹**未漂移**：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`。
-- 评分八维不动：holdout n=298／100.0%、tune 61／100.0%、pattern 53/53、
-  pillars 232/232、ten_gods 213/213、hidden_stems 213/213、tiaohou 51/51、
-  cong_ge 19/20、shensha 5/5。**读数不动属预期**（评分集不评 pattern，§四.7）。
-
-**六、测试与门**
-
-- `yangren_ji_source_test.py` 重写第③④组：两条条件忌必须 `registered` 且有源L；
-  真从盘仍成格、正格盘破格、SF005 藏干七杀不触发；变异改为「给正格盘补官杀」。
-- `sha_ren_test.py` 重写：条件记录字段／旧写死分支不存在／ZP031 破格／
-  带食伤对照盘救应／豁免册与 6 字回指；变异「抽记录」「去 absent_targets」。
-- `cheng_condition_test.py`：BC004 的 12 条仍全部 registered；成层 active 只能是
-  `effect=fail_pattern` 的 BC001／BC002；`fail_pattern_records` 已接线。
-- `shangguan_ji_source_test.py`：总数断言改为 BC003/BC004 子集 13 条，不混算 783 的 4 条。
-- `jiu_condition_test.py`：更正旧实证盘（子藏癸正官，并非无官煞）；真从盘仍救应。
-- `bazi/check.py --full` 162/162；`liuyao/check.py` 9/9；账台 47/47 bad=0。
-
-**七、文档**
-
-`bazi_yangren_ji_source.md`（611 立／783 接：§一表、§四、§六、§七、§八）、
-`bazi_sha_ren_source.md`（618 立／783 改，全文重写）、
-`bazi_open_conflicts_for_decision.md`（BC001／BC002 状态）、
-`bazi_cheng_condition_source.md`（总表 17 条、成层 vs 败条边界）、
-`bazi_shangguan_ji_source.md`（子集 13 条不混算）、`bazi_pattern_ji_layer.md`、
-`bazi_ji_table_source.md`（783 行）、`bazi_jiu_condition_source.md`（§四更正含藏干口径）、
-`bazi/README.md` 三行同步；CHANGELOG 783 入窗、768 滚入历史索引。
-
-## 2026-11-20 · 第七百八十二批（BC003/004 条件位 schema：13 条登记，只激活「伤官非金水」）
-
-承接 613／614 同一缺口：书里成／忌句几乎都带条件，而 `PATTERN_CB_RULES` 每格只有
-`cheng`／`ji`／`jiu` 三键、值一律裸十神类名，**没有写条件的位置**。本批不改三键形状，
-另立并列表，把条件位先立起来；**只激活一条**，其余只登记。
-
-**一、schema**
-
-- 新增 `bazi/scripts/bazi_factors/pattern_conditions.py`：`CONDITIONS` 13 条记录，
-  每条＝「格／层／十神项／谓词族／书证／状态」；七族谓词
-  `relation／strength／position／root／presence／control／element`。
-- `evaluate()`：`registered` 返回 `ok=None`（**不得**当作条件成立或不成立）；
-  `active` 才求值。`filter_ji_hit()` 只过滤 `layer="ji"` 的 active 条件，
-  条件为 False 的项不算忌神，basis 写「条件豁免:…」。
-- 登记构成：BC004 的 12 处成条件全部 `registered`；BC003「伤官非金水而见官」1 条
-  `active`（`BC003.SG.JI.GUANSHA.NOT_JIN_SHUI`，`element/exclude_both`，值 `金／水`）。
-
-**二、唯一激活的条件**
-
-- 语义：伤官格见官杀时，若**日干五行与月支五行同属金水**，官杀不算忌神
-  （源L140「伤官非金水而见官」的反面；渊海源L179「金水伤官要见官」、通会源L1744 同诀）。
-- 实证：丁酉／壬子／庚申／丙子 → **成格**，basis「条件豁免:官杀（…日金·月水）」；
-  壬申／癸丑／丙戌／癸巳 → 仍**破格**，basis「忌神透:官杀」。
-- `SHANGGUAN_CHENG_WITH_GUANSHA` 仍未读取；第②③条（生财带煞／佩印伤轻）仍无谓词。
-
-**三、逐例读数与金标**
-
-- 359 例逐例比对：**标签翻转 0 例、pattern 0 例**；basis 变 3 例——
-  `ZP011`／`ZP017`（金水伤官佩印）与 `MT548`（金水伤官，比劫干合救应）
-  的「忌神透:官杀」改为「条件豁免:官杀」，结论档位不变。
-- 金标双指纹**未漂移**：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`
-  （40 例内无金水伤官见官盘，capture 未触发）。
-- 评分集八维全数不动：holdout n=298／100.0%、tune 61／100.0%、pattern 53/53、
-  pillars 232/232、ten_gods 213/213、hidden_stems 213/213、tiaohou 51/51、
-  cong_ge 19/20、shensha 5/5。**读数不动属预期**（评分集不评 pattern，§四.7）。
-
-**四、测试与门**
-
-- `shangguan_ji_source_test.py` 重写为八组：三条败因逐字／schema 13 条与七族齐备／
-  金水成格＋非金水破格／书内互证／死常量零消费／第②③条仍不可达／案例覆盖／
-  五类变异（改底本、改条件值、撤 active、塞 ji、抽第三句）。
-- `cheng_condition_test.py` 补 782 断言：成层 12 条全部 `registered`、求值 None、
-  `filter_ji_hit` 已接线；原有「只读 roles＋strength」「有冲仍成格」「月刃齐透仍成格」
-  继续守。
-- `check.py --full` 162/162；`basis_audit_test.py` 仍 53 键／26 字面量（条件求值字段
-  用 `detail`，不污染 basis 字典计数）。
-
-**五、文档**
-
-- `bazi_shangguan_ji_source.md`：§一／§二／§三／§四／§五／§七／§八／§九 改 782 状态，
-  §十一新增 schema 与激活细节；`bazi_cheng_condition_source.md`：§四／§七／§八 改，
-  §九新增 12 条 id 对照表；`bazi_pattern_ji_layer.md`、`bazi_ji_table_source.md` 补 782。
-- `bazi_open_conflicts_for_decision.md`：BC003 改「已立 schema＋第①条」、BC004 改
-  「已立 schema，12 条 registered」；「改判据≠改分数」段改成「未必动读数，逐例比对」。
-- `bazi/README.md` 两行同步；本条目入窗，767 滚入历史索引。
-
-
-## 2026-11-20 · 第七百八十一批（BC005 救应路径解结：忌神透先判救应，通用路径三格→九格）
-
-承接 615 批登记的「`jiu ⊆ cheng` 且成条件先判 ⇒ 七格通用救应分支恒不可执行」。本批只解
-**路径死结**：不动 `jiu` 表值、不补条件项、不补「合去／会合」，也不读 `pillar_relations`。
-**评分二分类零变更，标签 39 例「成格→救应成格」。**
-
-**一、判定顺序**
-
-- 在三条书明言特判（煞刃破格、伤官带煞透印成格、770 伤官比劫合煞）之后、裸成条件之前，
-  加「`ji_hit and jiu_hit` → 救应成格」预判：忌神一透，本盘已落入败段候选；救应神即使与
-  成条件神同字，书意也是「败中有成，全凭救应」，不能先判成格。
-- 财格两格把「有正官或食伤 → 成格」加前提：忌神与救应同时透时不先判成，留给
-  `cai_jiu_sha`／`cai_jiu_shi_hua` 按书意判救应；`qi_sha`／`bi_jie` 支补「正官」救应口。
-- 伤官格保留书明言「带煞透印成格」例外（源L136「伤官带煞而透印，格之成也」），
-  不并入通用救应；通用 `if ji_hit:` 尾支的旧 `jiu_hit` 回退删除（预判支已覆盖）。
-
-**二、可达性**
-
-- 表层 `jiu ⊆ cheng` 七格仍在（规则表未动）；用 mock 十神盘调真实判定函数：
-  **九格返回「救应成格」**（正官／偏官／食神／财格两格／建禄／印格两格／月刃），
-  伤官格在「官杀＋印」组合下仍返回「成格」（书明言例外）。
-- `jiu_condition_test.py` 的可达性从「表集合 ⊆」改为「模拟判定」：顺序一退即红；
-  新增第 5 条变异（关掉预判支）判红。
-
-**三、读数与金标**
-
-- 359 例逐例比对：**39 例「成格→救应成格」，0 例「破格」翻转**；评分二分类不变——
-  `pattern` 53/53、holdout n=298／100.0%、tune 61／100.0%、其余七维逐位未动。
-- `golden.py capture`：机械层 `6a8d036580f046c9` → `e675a905c585dc0e`；
-  措辞层 `9db7fbd4bf577c1b` → `9f66938f8d610790`。金标 40 例内 7 例漂移
-  （`strong_jianlu`、`corpus_MP064/066/098/214`、`corpus_ZC003`），全部是成败标签与叙述随动，
-  四柱／pattern／strength／useful_gods／dayun 未动。
-- `tests/regression_test.py` 第二例（1996-11-11 建禄格）哈希按实测更新；
-  `check.py --full` 162/162。全测面并发偶发 `PermissionError`（Windows 瞬时锁
-  `_common.py`），`congge_huage_test.py` 的源码扫描从只捕 `FileNotFoundError` 扩为
-  兼捕 `PermissionError`，不改变该门判据。
-
-**四、文档与口径**
-
-- `bazi_jiu_condition_source.md`：§三 改为「615 时七格死代码／781 解结」，
-  §六 原第③问落地，§七 断言与变异同步；`bazi_pattern_jiu_layer.md`、`bazi_ji_table_source.md` 补 781。
-- `bazi_cheng_bai_basis.md`：39 例改档使 2 例理由由结构标签改指 `jiu_cheng`（源L142），
-  出身 9／33／11 → **11／31／11**；`bazi_citation_scope.md`：B2→4、引注 9→11，
-  C 类 7 例（ZC028／ZC029 与 SF005 一并纳入自报检查）。
-- `bazi_geju_gaodi_test.py`／`bazi_geju_gaodi.md`：把「成败二元」改写为「成/败两档，
-  救应成格是成子类」，两例实证仍在中和档内。
-- `bazi_open_conflicts_for_decision.md` BC005 改「已解路径（781）」；
-  `bazi_cheng_bai_mapping.md` 注明 BC005 路径已解、条件仍未做；README／CAPABILITY／账台同步。
-
-**五、余留**
-
-- 救应的**条件项**（前提格、护得住）与**手段**（合去／会合解冲）仍未做，属 BC003/BC004 的
-  条件位 schema；本批不碰「会合」，`congrge.py` 仍 0 命中、仍不读 `pillar_relations`。
-- BC001–BC004、BC016 B/C、OC008 主切、B8 隐私授权不在本批。
-
-
-## 2026-11-20 · 第七百八十批（BC006 用神仲裁改名实：调候 vs 扶抑；佐神对称参比）
-
-承接 621 批登记的「名为调候 vs 格局、实比调候 vs 扶抑」。本批按 BC006 的建议走
-**改名实**，不升三方仲裁；同时补上分歧分支的佐神参比。**分数零变更。**
-
-**一、改名实**
-
-- 内核真源 `kernel/yishu_core/common/conflict_resolution.py`：
-  `resolve_tiaohou_vs_pattern` → `resolve_tiaohou_vs_fuyi`（旧名只留 import 别名）。
-- 结果字段：`pattern_perspective` → `fuyi_perspective`；新增 `scope="tiaohou_vs_fuyi"`。
-- `conclusion` 键：`tiaohou_pattern_conflict` → `tiaohou_fuyi_conflict`；
-  `verdicts[].code` 同步；文案「调候格局关系」→「调候扶抑关系」。
-- 格局 `ji` 仍不进场：本层只比调候与扶抑；格局与扶抑的直接冲突（建禄忌印／扶抑喜印）
-  作为已知边界登记，不冒充已裁决。
-
-**二、佐神对称参比（621 的第二个缺口）**
-
-「主神落扶抑忌」分支原只看主神。现补：
-- 佐神也落忌 → `主神与佐神皆分歧`；
-- 佐神落喜 → `主神分歧·佐神一致`；
-- 佐神未匹配 → `主神分歧·佐神未匹配`；
-- 无佐神 → `调候与扶抑分歧`。
-
-实证盘 壬午／戊寅／甲申／庚午（建禄格·偏弱 −2.3）：主丙（食伤）落扶抑忌、
-佐癸（印）落扶抑喜 → `主神分歧·佐神一致`；格局 `ji` 的那个「印」仍在格局层，未并入仲裁。
-
-**三、门与契约**
-
-- `yongshen_arbitration_test.py`：断言函数名／scope／`fuyi_perspective`、两分支佐神对称、
-  三种标签齐全；变异自证新增第 4 条（把三分支标签压回一个）。
-- `bazi/data/rules/layer_contract.json` 的 `conclusion` 白名单键同步改名（仍 27 键）。
-- `devkit/shared/variants/golden.bazi.py` 的逐字段行同步，`sync_devkit.py --write` 已落。
-- 账台 `liuyao/dev_tools/readout_ledger.py` 的「集合互斥泄漏」项同步跳过 915 批新增的
-  `*_shadow`（与 `check_split_ledger.py` 的 active 口径同源），账台恢复 47/47。
-
-**四、读数与金标**
-
-- 评分不变：holdout n=298／100.0%，tune 61／100.0%；八维逐位不动。
-- `golden.py capture`：机械层 `c5368f8a1acfceae` → `6a8d036580f046c9`；
-  措辞层 `9db7fbd4bf577c1b` **未变**（只改 conclusion 形状与字段名，叙述未动）。
-- `tests/regression_test.py` 三例 conclusion 指纹按实测更新（四柱／pattern／strength／
-  useful_gods／dayun 未动）；`check.py --full` 162/162。
-
-**五、余留**
-
-BC006 ③「扶抑是否从 `conclusion.useful_gods` 降格为取运参考」未裁；升三方仲裁未做。
-BC001–BC005、BC016 B/C、OC008 主切、B8 隐私授权不在本批。
-
-
-## 2026-11-20 · 第七百七十九批（BC007 从旺／从强用神对齐：喜印／比劫，忌克泄耗）
-
-承接 620 批登记的层间冲突（从格层判「真从·从旺」、用神层却给克泄）。本批按「顺其势」
-落地 BC007，只改 `useful_gods`／`taboo_gods`／`useful_basis`，不改强弱分、不改格局成败、
-不改三档固定表。**分数零变更。**
-
-**一、规则**
-
-- 条件：`from_type == "真从"` 且 `from_kind in ("从旺", "从强")`。
-- 喜：`["印", "比劫"]`（同气）；忌：`["官杀", "食伤", "财"]`（克泄耗）。
-- basis 改为「从旺／从强格顺其势：同气（印/比劫）为喜，克泄耗（官杀/食伤/财）为忌——
-  《滴天髓·从象》任注『从其旺神』」。
-- 不看 `pattern`：月刃／建禄盘若同时被判真从·从旺，同样顺其势（书证 ZC007「四柱皆刃……可顺而不可逆」）。
-- 不覆盖专旺五格（曲直／炎上／稼穑／从革／润下）与假从盘；留作后续另证。
-
-**二、实测翻转六例**
-
-`ZC006`／`ZC007`／`QL004`／`ZE002`／`ZE010`／`SFC137`——六例均从「喜官杀／食伤／财、
-忌印／比劫」翻为「喜印／比劫、忌官杀／食伤／财」。评分集八维不带 `useful_gods` 期望，
-holdout 仍 n=298／100.0%、tune 61／100.0%；**不得读作能力提升**。
-
-**三、门与登记**
-
-- `useful_gods_test.py` 从「断言冲突仍在」改为「断言已对齐」：两盘喜忌必须为印／比劫，
-  basis 必须标「顺其势」；新增第 4 条变异（把喜忌打回旧组）+ 从旺盘换非从盘。
-- `yangren_ji_source_test.py`：月刃实证盘同判从旺，620 批登记的「用神仍列官杀」层间冲突
-  随本批解除，旧断言撤销；BC001 的缺失型败条件缺口仍保留。
-- `bazi_strength_citation_audit.md` 的行锚随 `strength.py` 插入行同步（430→440、432→442、434→444）。
-
-**四、读数与金标**
-
-- `golden.py verify`：40 例机械 `c5368f8a1acfceae`／措辞 `9db7fbd4bf577c1b` **未漂移**——
-  六例不在 40 例金标语料内；若将来纳入须重新 capture。
-- `check.py --full` 162/162；`useful_gods_test`、`yangren_ji_source_test`、
-  `strength_citation_anchor_test` 均绿。
-
-**五、余留**
-
-专旺五格是否也顺其势、假从盘是否另有取用、L1615 两条限缩、中和档存废仍未动；
-BC001–BC006、BC016 B/C、OC008 主切、B8 隐私授权不在本批。
-
-
-## 2026-11-20 · 第七百七十八批（BC012 档位映射规则落地：写案例三级判＋既有门扩权）
-
-承接 763 批「评分二分类（成／败）」裁定。本批只落**写案例的映射规则**与机械门，
-不改引擎输出、不回改 758 批登记的旧档、不动任何读数。**数据、引擎、评分、金标零变更。**
-
-**一、规则（`bazi/references/bazi_cheng_bai_mapping.md`）**
-
-- 评分口径不动：`成格`／`救应成格` → 成，`破格` → 败；「救应成格」是成的子类，
-  不是独立第三档。
-- 写案例按顺序判：书明言破 → `破格`；书有救应语且最终成 → `救应成格`；其余书明言成格
-  → `成格`；书未明言成破 → 不写该键，不得由引擎回填（§三.4）。
-- 救应语词表：`成中有败`、`败中有成`、`救应`、`佩印`、`印护`、`取清`、
-  `合…去`／`合…存`、`去煞存财`。词表是下限；新同义语先补词表与门，再标案例（§四.3）。
-
-**二、旧档例外（grandfather）**
-
-- 成格带救应语 14 例：`ZP003`／`ZP004`／`ZP005`／`ZP006`／`ZP007`／`ZP010`／
-  `ZP018`／`ZP024`／`ZP025`／`ZP028`／`ZC020`／`ZC021`／`ZC025`／`ZC027`；
-  救应成格无救应语 1 例：`SF005`。
-- 763 批已裁定不为统一标签回改旧档，本批据实登记豁免；豁免名单只许缩不许加，
-  要加须先在待裁清单立条并补书证。
-
-**三、机械门（既有门扩权，不新增测试文件）**
-
-- `bazi/tests/cheng_bai_basis_label_test.py` 增两条断言：
-  ① `成格` 且 `source_quote` 命中救应语、不在豁免名单 → 判红；
-  ② `救应成格` 而 `source_quote` 无救应语、不在豁免名单 → 判红。
-- `--selftest` 由 4 条负例扩到 5 条（新增「新例成格带救应语」），5/5 判红；
-  正例 53 条理由仍全部自报出身、9 条引注逐字命中。
-- 现行 53 例标签分布：成格 39／破格 9／救应成格 5。
-
-**四、读数与门**
-
-- 评分集仍 **359 例**；holdout n=298、100.0%，tune 61 100.0%，各维逐位不变；
-  金标双指纹 `c5368f8a1acfceae`／`9db7fbd4bf577c1b` 不动属预期。
-- `cheng_bai_basis_label_test.py` 正例与 `--selftest` 均绿；`check.py --full`、
-  六爻 `check.py`、账台见提交前实跑。本批只改规则文档、登记与测试，无数据写入。
-
-**五、待裁清单余项**
-
-BC001–BC007、BC011（进行中）、BC016 B/C，以及六爻 OC008 主切、B8 隐私授权仍未动；
-BC012 的评分口径已结，余留的只是旧档标签（本批登记为不再回改）。
-
-
-## 2026-11-20 · 第七百七十七批（待裁清单收口：BC009／BC010 归档，BC017 按 A 结案并立 SMT001 禁入门）
-
-承接 776 批 BC008 结案。本批不是改判据，而是按 §六.2「改实现必须回头改登记」清理三条
-状态与代码脱节的待裁项；另把 BC017 的裁定落成机器门，防止将来用错误格名假命中。
-**数据、引擎、评分、金标均零变更。**
-
-**一、BC009：数据项早已修完（659），状态停在待裁**
-
-- 659 批已修三项：`己丑` 别名「为天将之火」去系词为「天将之火」；`戊子`／`己丑` 两格
-  补入同句「又曰神龙之火」；`nayin_alias_policy_test.py` 已逐条守「别名三件套」。
-- 本批裁定剩余部分：`别称` **仍不进叙述层**。它只作旁证，进报告会改 276／340 盘文字、
-  动措辞指纹；无新证据不为此重开（§六.5）。状态改「已修（659）／已判负（777）」，
-  不再计待裁。
-
-**二、BC010：648 批已判负「维持现状」，状态停在待裁**
-
-- 648 批影子对照已证：按书改格名全库要动 10 例**无书证**推断，最保守口径也要动 10 例；
-  648 批已写入 `bazi_closed_levers.md`。
-- 本批把待裁行同步为「已判负（648／777 归档）」，与负结果台账一致；不再计待裁。
-
-**三、BC017：按推荐 A 结案，只登记不入分**
-
-- SMT001（己丑／戊辰／壬辰／庚子）书判「骑龙走冲，不成格」，是**壬骑龙背特殊格的变体**；
-  引擎现判「偏官格·破格」。若只填 `pattern_cheng_bai=破格`，会因错误格名假命中（§三.4）。
-- 裁定 A：**不补壬骑龙背格名、不改引擎、不填 expected、不入评分集**；证据保留在
-  `bazi_bai_ge_scan.md` §四／§4.5。
-- 门 [45]（`dev_tools/check_level_boundary.py`）新增 `SMT001_CHART` 禁入断言：
-  该盘一旦以任何案例身份进入评分集，直接判红并点名「壬骑龙背变体、不得以错误格名入分」。
-  第 4 条负例（把 SMT001 以「偏官格·破格」塞进评分集）已在 `--selftest` 自证。
-- B（先补格名再入册）保留为将来项：须先补新格名与书证规则，再同批撤销禁入断言并重跑两集；
-  不得只改 expected。
-
-**四、读数与门**
-
-- 评分集仍 **359 例**；holdout n=298、100.0%，tune 61 100.0%，各维逐位不变；金标双指纹
-  `c5368f8a1acfceae`／`9db7fbd4bf577c1b` 不动属预期。
-- `check_level_boundary.py --selftest`：4 个负例全部被抓（层次键／神峰盘入册／破格档清空／
-  SMT001 入册）。
-- `check.py --full` 与六爻 `check.py`、账台见提交前实跑；本批只改门与登记，无数据写入。
-
-**五、待裁清单余项**
-
-BC001–BC007、BC011（进行中）、BC012 余留档位映射、BC016 B/C，以及六爻 WS014／WS022／
-WSD027、OC008 去重、B8 隐私授权仍未动；本批不替 owner 裁这些项。
-
-## 2026-11-19 · 第七百七十六批（BC008 方案 A 落地：调候乙类 6 格补入，114→120/120）
-
-承接 773 批乙类影子核算与 775 批换书结案。本批按建议 A 落地乙类 6 格，全部标 `season`；
-同时修「十一二月」月词误判与两条季段句式，**不改任何 expected**（§三.4）。
-
-**一、补了哪 6 格**
-
-| 格 | 主／佐 | 书句（wikitext） | 源行 | `via` |
-|---|---|---|---|---|
-| 巳·己 | 癸／丙 | 「三夏己土……取癸为要，次用丙火」 | L1192 | `取X为要次Y(season)` |
-| 午·己 | 癸／丙 | 同上 | L1192 | `取X为要次Y(season)` |
-| 未·己 | 癸／丙 | 同上 | L1192 | `取X为要次Y(season)` |
-| 子·戊 | 丙／甲 | 「十一二月严寒冰冻，丙火为专，甲木为佐」 | L1105 | `X为专Y为佐(season)` |
-| 丑·戊 | 丙／甲 | 同上 | L1105 | `X为专Y为佐(season)` |
-| 子·丁 | 庚／甲 | 「三冬丁火微寒，耑用庚甲」 | L836 | `耑用XY(season)` |
-
-- 子丁同段 L867 另有「三冬丁火，甲木为尊，庚金佐之」。本批**不取**甲／庚：10丁／12丁
-  两格与评分案例 MT537 的既有期望都是庚／甲；只改子丁会让同季三格自相矛盾，且 MT537
-  立刻从 100% 掉到 0。L867 作并存异说登记，不另立主从；若将来要改，须三格＋MT537 同批改。
-
-**二、抽取规则（两条句式＋一处正则修复，均为通用规则，无案例私有分支）**
-
-- 新增 `取X为要，次用Y`：书证 L1192「取癸为要，次用丙火」；原「先取…次…」句式不匹配，
-  单干模式只能取到癸、丢掉丙。
-- 新增 `X为专，Y为佐`：书证 L1105「丙火为专，甲木为佐」；「为专」不是「为用」或「为尊」。
-- 修 `MONTH_TOKEN_RE` 由 `(?<!十)` 为 `(?<![十一])`：原式只挡「十二月」里的「二月」，
-  挡不住「十一二月」里的「二月」，导致 L1105 被误判含月词、整句被季段兜底跳过。
-- 季段兜底条件由「该格无精确月头」放宽为「该格抽不出主神」：月头正文若是从格特例
-  （十一月丁火「弃命从杀」）或解析不出，允许季段总论兜底并强制标 season；月度专属规则
-  已解析出主神时绝不被季论覆盖。
-
-**三、读数与影响**
-
-- `data/tiaohou_quotes.json` 与内核 `TIAO_HOU`：**120/120**，季节兜底 **17 格**；
-  `tiaohou_gap_test.py` 口径改为 **120 实有／0 空／17 season**，变异测试改「删一格再补回 +1」。
-- holdout **n=298、100.0%**，`tiaohou` **51/51**；tune 61 仍 100.0%；pillars 232/232、
-  pattern 53/53、cong_ge 19/20 不变。
-- 评分集 **7 例**（MP208／MP210／MP212／MP224／MP226／MP228／MP230，均 datetime 起盘）
-  落在新补 6 格，`expected.tiaohou` **全为空** ⇒ 该维仍 N/A，未回填分数。773 批说的
-  「评分集 0 例」只指四柱字典样本，按 datetime 起盘另有这 7 例，本批按实更正。
-- 金标 **2 例**漂移：MP230（巳·己）、MP212（子·戊）由「无明文」变季段总论；已
-  `golden.py capture` 并写明归因。机械层 `6524ef20f499531a`→`c5368f8a1acfceae`，
-  措辞层 `8ea9e1f74011c87c`→`9db7fbd4bf577c1b`。
-- 这是**覆盖扩张**，不是能力提升；114/120 与 120/120 的覆盖水位不可直接比较
-  （§四.4／§四.7）。
-
-**四、没做的**
-
-- 未回填任何 `expected.tiaohou`；未改 10丁／12丁／MT537；B 方案「维持 114/120」随 A 落地失效。
-- BC017、BC016 B/C、BC001–BC007、BC009、BC010、BC012 档位映射、六爻待裁项均未动。
-
-**五、门与收口**
-
-- `check.py --full` 全绿（162/162）。全测面首跑曾因并发竞态红 `congge_huage_test.py`：
-  `check_unused` 用 `rglob` 扫 `scripts/`／`core/` 时撞上别的测试 `unlink` 临时探针
-  （`_probe627`／`_probe629`／`_probe630`），`read_text` 抛 `FileNotFoundError`；
-  该处已补 `FileNotFoundError` 跳过瞬时文件，`lazy_read_inventory_test` 的对应
-  「未兜底裸读」登记随之撤销（否则成幽灵登记）。此后连续复跑全绿。
-- 六爻 `check.py` 9/9；账台 `readout_ledger.py` **47/47 全一致**——`bazi.golden`
-  期望与 `CAPABILITY.md` T1 声明均已同步到 776 新指纹（旧值只留作历史归因）。
-- `kernel/sync_kernel.py --check` 同源；`sync_tiaohou_engine.py --check` 120 格／17 season；
-  `build_tiaohou.py --check` 可复现。
-
-## 2026-11-19 · 第七百七十五批（换书找带盘败例：滴天髓 0／三命通会 1；SMT001 只登记）
-
-承接 764 批 `bazi_bai_ge_scan.md` §二.2「要补败格例只能换书」，本批扫《滴天髓阐微》
-与《三命通会》，**只登记证据，不改数据、不加案例**。
-
-**一、滴天髓：513 个带盘块，0 个明判破格**
-
-- 按竖排命造块解析（四柱 4 行＋大运 6–8 行＋判语行），带盘块 **513**；
-- 判语含 `破格｜不成格｜格破｜败格` 的 **0**；
-- 含 `成格｜格成` 的 **12**，其中 **7** 例同时带凶终／败终判语（格成炎上／从革／顺局／假从财）；
-- 含负向词的 **313** 条，但多为「先败后发」「单运不利」「晚运凶」，不是 313 个纯败例。
-
-7 例「格成凶终」已列成表（源 L1418／1632／1652／6328／9423／10131／10177），
-归 **BC015 边界**：只能作「成格≠命贵」的锚，不能填 `pattern_cheng_bai=破格`。
-
-**二、三命通会：853 处四柱串，1 个带盘「不成格」**
-
-- `破格｜不成格｜格破｜败格` 判语 16 处（10 破格＋6 不成格）；
-- 逐条读后，带完整四柱且判败的只有 **1** 例：`SMT001`＝己丑／戊辰／壬辰／庚子，
-  源 L1818「此為騎龍走衝不成格也一命己丑戊辰壬辰庚子甲子舉人戊辰年乙卯月死
-  正是巳官煞太旺尅壬為㐫」；其余 15 处是规则句／条件句或贵例（L1820 樊继祖尚书、
-  L1824 高拱阁老）。
-- SMT001 是壬骑龙背变体，不是普通十格。引擎探针现判「偏官格·破格」；若只填
-  `pattern_cheng_bai=破格`，会以错误格名假命中。**不入册**，只登记为 BC017 待裁：
-  A 只登记不入分（推荐）／B 先补壬骑龙背格识别再入册／C 放弃。
-
-**三、三本书总账**
-
-《子平真诠》0／《滴天髓阐微》0／《三命通会》1（特殊格）——**没有「普通十格＋带盘＋
-明判破格」的现成命例**。继续补败格只有两条路：接受「条件句→无法评」，或为特殊格补格名。
-本批建议前者＋SMT001 只登记；不为凑一个败例改引擎（§四.3）。
-
-**四、门**
-
-纯文档批：`check.py --full` 全绿（162/162）；六爻 9/9、账台 47/47 未动。
-
-## 2026-11-19 · 第七百七十四批（活文档旧读数收口：entry_docs／kaodian／from_type／BC011）
-
-773 批扫到四处「活文档写着旧分母」，逐条核后只改读数、不改判据：
-
-- `bazi_entry_docs.md`：`BASELINE_N` holdout 279→**298**；`DIM_HITS` 表补 tune `pillars 1`，
-  holdout 改为 **232／51／53／19／213／213／5**（772 实值）；shensha 例子 `n/a=274`→**293**（298−5）。
-- `bazi_kaodian_impl_map.md`：计分语料 340→**359**（tune 61＋holdout 298）；把逐维对照表明确标为
-  「754 批时快照」，现行读数以 `evaluate` 现场打印为准。
-- `bazi_from_type_label.md`：652 批的「holdout 279」改写成「652 批时 279，现 298，ZC014 仍是唯一非满分」，
-  保留历史语境，不把旧分母当现值。
-- `bazi_open_conflicts_for_decision.md` BC011 行：`classical 340` 标为「754 批时」，补「769 后 359」。
-
-本批纯文档：`check.py --full` 全绿（162/162）；六爻 9/9、账台 47/47 未动。
-
-## 2026-11-19 · 第七百七十三批（梳理报告现状读数同步；BC008 乙类 6 格影子核算，只读不改数据）
-
-**一、报告现状同步**
-
-`梳理报告-2026-11-18.md` 的「一句话结论」与 §二 读数表停在 768 批（holdout 293／161 测试），
-与 772 批实盘分家。本批只改文档，不动代码：
-
-- holdout **298 100.0%**；pattern **53/53**、pillars **232/232**、tune 61 100.0%；
-- 全测面 **162** 个测试；
-- 工作区 **1308** ＝ 已跟踪 **894** ＋ 被忽略 **414**，未跟踪 0；
-- 「两个读数陷阱」的 holdout 例子改为 298 例（297 满分＋ZC014 98.1%）。
-
-**二、人工清单去重**
-
-`§四附` 原把 **B4（OC005 占坟分轨）** 列为「需逐例读问句」；六爻 `OC005` 已在 815 批
-按「两说实例并存」结案（687／714 实测判负），不再需要人工核问句。本批把 B4 标为已结案，
-并把 BC008 甲类已补（772）、BC012 已裁（763）、BC016 A 已落地（771）写回清单；
-BC011 读数改为 holdout 281→298、769 批 5 例已入册。
-
-**三、BC008 乙类 6 格影子核算（只读）**
-
-`bazi_tiaohou_gaps.md` 增 §八，给出「如果补」的拟主佐／书句／源行／season 标注：
-
-- 巳己／午己／未己 → 癸佐丙（三夏己土，L1192）；
-- 子戊／丑戊 → 丙佐甲（十一二月严寒，L1105）；
-- 子丁 → 甲佐庚（三冬丁火，L867）。
-
-影子影响：**评分集 0 例**落在乙类 6 格（`tiaohou_gap_test` 的 `empty_hit` 为空，772 锁）；
-**金标 2 例**（MP230 巳己／MP212 子戊）会由无明文变季段总论，须 capture 2 条。
-即补乙类**不改分数**、只动金标与覆盖水位；建议 A「补并全部标 season」，但需 owner 明确
-「按 A 补」后才动数据。**本批未改 data／kernel／core。**
-
-**四、门**
-
-纯文档批：`check.py --full` 全绿（162/162）；六爻 9/9、账台 47/47 未动。
-
+## 2026-11-22 · 第八百一十五批（批次 822：CI 快档／完整档分档＋文档身份归档与 P2 冻结）
+
+> 编排批次 822。
+
+- **改了什么（CI 分档）**：
+  - 新增 `scripts/ci_fast.py`／`ci_full.py`／`ci_common.py`；`.github/workflows/ci.yml`
+    单文件双 job。快档 `fast`：push（分支）／PR，windows-latest，20 min；5 步＝两科
+    `check.py --fast`＋根文档门 fast＋两科 CLI 编码红线证人。完整档 `full`：
+    `workflow_dispatch`＋每周一 02:00 UTC 定时＋tag `v*` 发布前，windows-latest，90 min；
+    41 步＝两科全量门禁／读数账台／候选池 17／书源对齐 4／三层同步 5／注册面 8／三级评测 2／
+    根面 2。
+  - **实测耗时**：快档 5/5 rc=0，总 189.8s；完整档 41 步全跑完，总 443.9s，31 绿 10 红。
+    10 红归两类：① 未入库新件前置（2 步，同一根因：两科 `eval/tiered_eval.py` 未跟踪）；
+    ② 在制脏树候选池／台账与现场底本/规则不一致（8 步）。均非本次分层引入。
+  - **未删任何门**：旧 CI 6 组命令逐条平移进完整档，判据／基线／旗标未改；`--fast` 跳过面按
+    各科既有实现实测，完整档门项不缺。
+- **文档身份改写与历史归档（纯文档，无判据变更）**：
+  - 根 `README.md` 重写（离线／可装为技能／双科独立／可复核；使用者走 `workspace/bin/yi.py`、
+    产物落 `workspace/out`）；`bazi/SKILL.md` 四态时间改当前事实，农历仍声明未实现；
+    `AGENTS.md`／`CONTRACT.md`／`CAPABILITY.md` 纠偏（八字无 `bazi/engine/`、根 pytest
+    桥接＋子进程隔离）。
+  - 7 件历史文档可逆归档 `docs/archive/2026-11/`（含 `CAPABILITY-BATCH-LOG.md`），根目录
+    17→14。
+- **P2 冻结**：本批未新增门、未扩 profile、未追 30 条 open。
+- **判据／可比性**：CI 只做触发时机分层，未删门、未改判据／阈值／基线／expected／案例书载
+  真值；对齐分读数口径未变，既有登记分新旧可比。完整档红项为在制脏树前置，按 §三.4 纪律本批
+  不回填 expected／池内容，留待各器 `--write`／正式对账流程重算后复核。
+- **已知遗留**：两科 `eval/tiered_eval.py` 及 devkit 注册面各门当前为未跟踪新件，完整档
+  F／G 组在干净检出的可复现性以这些文件同批入库为前提；8 步候选池／台账红项不在本批 CI
+  分层范围内处置。
+
+## 2026-11-22 · 第八百一十四批（批次 821：发布包瘦身与许可边界＋LAYER 路径逻辑化＋旧残留清除）
+
+> 编排批次 821。
+
+- **改了什么**：
+  - **发布包 references 白名单**：`devkit/build_release.py` 新增 `REFERENCES_ALLOWLIST`——
+    bazi references 178→21 份入包、liuyao 24→14 份；L1 仓内文件未做任何物理移动，白名单只控
+    打包清单。
+  - **瘦身前后对比**：dist 登记文件 376→210 件；总字节 4,793,435→3,595,917 B；两次构建
+    （仓内 `dist/` 与仓外临时目录 `--allow-outside`）逐字节一致。
+  - **包内引用可解析**：包内作用域引用 189 条 0 死链；216 条指向被裁剪 references 件的链接
+    降级为文本标记（`UNAVAILABLE_MARK`「本文档不在发布包内」）；裁剪只在打包副本内存生效，
+    源树 `references/`／`README.md`／`SKILL.md` 零回写（grep 0 命中）。
+  - **LAYER 路径逻辑化**：根／`runtime_template`／`dist` 三份 `LAYER.json` 的 `path` 改仓内
+    逻辑相对路径（source `.`、runtime `workspace`、dist `dist`）；`devkit/check_three_layers.py`
+    `validate_layer_marker` 拒绝盘符／用户目录绝对路径，判红点名。
+  - **许可边界**：`docs/SOURCE-LICENSES.md` 新增第四节「发布排除规则」——29 份 unknown 与
+    11 份 declared 转录本均不附原文进包；代码 MIT 许可与书证转录本许可分列、互不替代；
+    不得为凑分改填 declared，不伪造合规。
+  - **旧残留清除**：`dist/_legacy-791/` 目录已清除。
+- **判据／读数**（2026-11-22 本机实跑）：
+  - `python devkit/check_release_closure.py --check` rc=0：bazi in_package 46／excluded 47／
+    missing 0；liuyao 30／27／missing 0。
+  - `python devkit/check_three_layers.py --full` rc=0：两科 L3↔L2 mismatch／missing／extra
+    全 0；`--selftest` 11 条内存负例全红。
+  - `python devkit/check_source_licenses.py` rc=0：40 份 provenance（declared 11／
+    unknown 29）一源一行。
+  - 包内路径扫描：本机用户目录 0、盘符绝对路径 0、工程型目录 0 命中。
+- **判据／可比性**：判据未改——闭包／三层／许可门只验引用闭包、字节一致与登记边界，不评吉凶、
+  不动评分口径；闭合计数随构建物变化，跨构建不可直接比大小；本批无案例对齐分产出。
+- **已知遗留**：被排除 references 件在包内不可回链（已知裁剪残留；SKILL 直引 bazi 21/21、
+  liuyao 13/14 可解析）；新文件未入库。
+
+## 2026-11-22 · 第八百一十三批（批次 820：报告三档视图＋呈现缺陷修复 F1–F7/F10）
+
+> 编排批次 820。六爻同轮象层纠正见 `liuyao/docs/CHANGELOG.md` 第九百四十二批。
+
+- **改了什么**：
+  - **三档同源装配**：`bazi/scripts/render.py` 新增 default／full／evidence 三档同一 analyze
+    JSON 装配；legacy `render(a)` 与 summary／evidence／audit 三视图逐字节保留；分层文案外置
+    `data/narrative_templates.json#report_views.tiers`，代码只装配、不写断语字面量。格局分层＝
+    主判 `conclusion.pattern` ＋备参 `strength.from_kind／from_type／tentative_special`
+    （备参标注「备参（试探层，未改主格）」）。实测双格局命例：主判伤官格（破格）、备参从官杀·
+    真从；首屏 37 行／573 字，full 109 行／1,422 字，evidence 202 行／3,315 字。
+  - **呈现缺陷修复（验收走查 F1–F7）**：
+    - F1 入口白名单：`runtime_template/bin/yi.py` 的 `--view` choices 补 default／full，
+      入口五档（summary／evidence／audit／default／full）实跑 rc 均 0。
+    - F2 限制码／severity 中文映射：非 audit 视图警告行 severity 过 `severity_text` 映射
+      （low→低／medium→中／high→高），限制码过 `limits_text` 映射；audit 视图保留码列原样。
+    - F3 备参短摘不再截断成残句：短摘只剥 `——` 后书证与定位串，保留内联 `「…」` 条件短语，
+      另加悬空连接词兜底；原因文案仍取自引擎既有 `from_basis`，不二次计算。
+    - F4 交节信息透传：`bazi/scripts/chart.py` 新增 `_moment_info()`，把内核
+      `GanzhiMoment` 的 `month_of_jie`／`month_jie_instant`／`li_chun_instant`／
+      `day_of_jie`／`near_midnight`／`boundary` 只读透传进 `calendar_policy.moment`；
+      23:00 场景写「夜子时换日两说＋本报告采用口径」；instant（天文交节时刻精算）口径如实标注
+      未暴露；unknown（仅日期）与四柱直给路径 `moment=null`，不补造交节信息。
+    - F5 branch（仅时辰）档隐藏小数强弱得分：默认档 `show_score=False`，改定性档位＋精度受限
+      说明；分值与推导依据在 full／evidence 档完整保留；minute 精度不受影响。
+    - F7 首屏喜用行加「取法」标签：标签只从既有 `strength.useful_basis` 派生（从旺/从强→
+      顺势；流通→中和流通；扶抑→扶抑；不命中→—），不另造口径。
+  - **F10 三命通会胎元锚点逐字回验**：锚点登记底本 `sanming_tonghui_dz.dz.txt` L342
+    逐码点比对为逐字命中，**保留原文不降级**；走查当时误判，源于回查了四库渠道
+    （`sanming_tonghui_siku.dz.txt`／wikitext 繁体异文、行号不同）；未改 `dayun.py` 该行文案。
+- **判据／读数**（2026-11-22 本机实跑）：
+  - `python bazi/dev_tools/check.py --fast` rc=0；`--full` rc=1——[46] 全测面 171 个测试
+    170 通过／1 红，唯一红为 `ci_surface_test.py`（两科 `eval/tiered_eval.py` 未入库前置），
+    属既有脏树状态，非本批改动引入。
+  - `report_views_test.py`＋`report_views_default_test.py` 共 17 项 passed；legacy
+    `render()` md5 `fec6db475a4395d1af4c281ae34b6f62` 未漂移；audit 仍含 `zi_policy_explicit` 码列。
+  - `python bazi/dev_tools/golden.py` rc=0，40 例；机械指纹 `e675a905c585dc0e`、措辞
+    `9f66938f8d610790` 均未漂移，异常 0 条。
+  - 根 pytest 168 passed／2 failed：两红均为既有状态（`ci_surface_test` 同一前置；六爻子进程
+    金标指纹漂移，另一代理在改六爻）。
+- **判据／可比性**：未改 expected／案例库／评分权重／规则注册表；analyze／narrate 计算路径与
+  键面未改（analyze 顶层仍 32 键）；呈现层只动标签装配、文案映射与既有字段透传，未新增吉凶
+  断语。读数口径未变，既有案例对齐分新旧可比。本批所有分数仍是古籍案例对齐分（回归审计用），
+  不代表现实世界预测命中率。
+- **已知遗留**：`bazi/references/api_spec.md` render `--view` 枚举滞后未含 default／full
+  （先前批次遗留，是否补登记主控定夺）；新文件未入库，commit 前跟踪类门保持红。
+
+## 2026-11-22 · 第八百一十二批（批次 819：entry_docs 并发超时修复 · lineage 进程级缓存）
+
+> 编排批次 819。本批修 `bazi/tests/entry_docs_test.py` 在 16 路并发下撞 120s 单测帽
+> （rc=124）的红；另对账两条并发 WIP 漂移（见下"范围外对账"）。
+
+- **改了什么**：
+  - `bazi/scripts/lineage.py`：`rule_set_version()`／`sources_revision()`／`engine_revision()`
+    三个纯函数加进程生命周期缓存。版本号是静态树的内容哈希／git HEAD，同进程内树不变；
+    旧版每例 `analyze()` 都重跑一遍（再起一次 git 子进程、全量重哈希规则/底本文件），
+    剖面占单例 analyze 约 138ms/142ms。缓存只在本进程存活期有效，跨进程确定性对拍不受影响。
+  - `bazi/tests/entry_docs_test.py`：4 路 `evaluate.py` 子进程评测合并为进程内一批真跑——
+    `run_ids` 真起 chart→analyze、`run_eval` 真打分，函数与 CLI 入口同源；消除 359 例次
+    重复 `all` 重跑与 3 次多余解释器冷启动／JSON 重装载；集合结构改为 id 级 `tune∩holdout=∅`、
+    `tune∪holdout=all` 校验；`all_set_ok`／`external_ok` 纯谓词原样保留。负例⑤靶子字面量
+    随 README 现行格同步（`cong_ge` 19/20 95.0%，旧 17/18 94.4% 已不在盘，旧 replace 空转）。
+- **判据／读数**（2026-11-22 本机实跑）：
+  - standalone 3 次 min/median/max＝**1.69／1.69／1.71s**（修复前整测 125.87s、并发 rc=124）；
+    并发余量 120s/1.71s≈70×。
+  - `run_all_tests.py` 16 路并发 **171/171 rc=0**（70.17s）；`check.py --fast` rc=0（67.38s）；
+    `check.py --full` rc=0（145.11s，[46] 171/171）；根 pytest 连跑 2 遍均 **170 passed/0 failed**
+    （140.99s／143.56s）；`entry_docs_test.py --selftest` 12 负例全红 rc=0。
+  - Golden 指纹零漂移：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`；评测下限
+    tune 100.0% n=61／holdout 100.0% n=298 未变。
+- **范围外对账**（并发 WIP 中间态与登记脱节，非本批改动引入；只同步登记/文档常数，未改判据）：
+  - `tests/single_source_candidates_test.py` 读者数按 5 文件静态扫描实测回补
+    （`chart_summary 10 / strength 18 / xunkong 3 / conclusion 9 / tai_yuan 3 / pillars 18`，
+    `ming_shen_gong 0` 不变）；归并结论未改。
+  - 根 `README.md` 补回六爻源码直跑 `cd liuyao` 命令块（`scripts/chart.py`，在盘实测 rc=0），
+    满足 `skill_routing_test.py` 路由可达性判据。
+- **判据／可比性**：未抬任何超时帽、未跳过/降级/缩面；未改 expected、评分权重、案例书载真值
+  与引文逐字串；评测为进程内真跑（非 mock、非缓存造绿）。读数口径未变，既有案例对齐分新旧可比。
+  本批所有分数仍是古籍案例对齐分（回归审计用），不代表现实预测命中率。
+- **已知遗留**：六爻 `scripts/lineage.py` 为零耦合独立副本，未同步本缓存优化；工作树仍有
+  130+ 项未提交 WIP，上述读数只对本次实跑状态负责。
+
+## 2026-11-22 · 第八百一十一批（批次 818：open_conflict 五条裁决登记对齐 · 八字侧零改动）
+
+> 编排批次 818。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百四十一批。本批改动全在六爻侧，
+> 八字侧零改动，此处按滑窗连续口径登记一笔。
+
+- **改了什么**：六爻 `data/rules/open_conflict.json` 中 OC001／OC004／OC005／OC006／OC007 的
+  `decision` 文案对齐到六爻 `data/rules/divergences.json` 对应条目 `status`（`frozen_by_user` 三条、
+  `settled_by_engine` 两条）；原有不确定性说明保留，`id`／`category`／引文／`affected_fields` 未动。
+  OC003 保持 `部分实施（待确认）` 原样（指代二义无法在登记层二选一，Keep open）。
+- **判据／读数**（2026-11-22 本机实跑，六爻侧门）：`check_divergence_registry.py` rc=0、
+  `--selftest` rc=0（十条内存负例全红）；`build_school_index.py --check` rc=0；
+  `profile_selection_test.py` rc=0；`divergence_registry_test.py` 11 passed、rc=0。
+  对冲：`divergences.json` open=21／count=35／SHA256 不变；`open_conflict.json` count=7 不变，
+  SHA256 由 `B4210A98…7542AF` 变为 `3C7A68D8…55BAAE`（仅五条 decision 文案改写所致，属预期）。
+- **判据／可比性**：本次仅登记层文案对齐，未动引擎行为、起局排盘、评分与 expected；
+  读数口径未变，既有案例对齐分新旧可比。
+- **已知遗留**：OC003 仍 open；21 条 divergences open 未决沿用在册状态。
+
+## 2026-11-22 · 第八百一十批（批次 817：步帽实测与超时分级）
+
+> 编排批次 817。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百四十批。
+
+- **改了什么**：
+  - `bazi/dev_tools/check.py`：`run()` 默认 60s 帽不变；新增模块级 `STEP_TIMEOUTS` 查表
+    （`check_cli_encoding.py` 120s、`run_all_tests.py` 300s，均为既有帽数值原样保留）；
+    包装器新增 `except subprocess.TimeoutExpired` 兜底判红点名；捕获只在包装器，
+    **未进** `gate_kit.run_step`（触发线保持）。
+  - 串行 standalone 实测 41 步（每步 3 次，--full 步 1 次）：无步需要新上调帽；最慢
+    `corpus_reports.py` max 38.17s（余量 1.57×），未超 60s 帽。
+  - 人为超时负例：包装器级探针 rc=1、墙钟 2.03s 在帽附近截断、报错含「超时／TimeoutExpired」
+    并可定位门名；探针与注入点已清理（证据留 `scratch/`）。
+- **判据／读数**：
+  - 817 回执登记：`--fast` 前后 rc=0（133.40s→129.81s，同机抖动区间内）；
+    `tests/timeout_margin_test.py` rc=0（--selftest 八类负例全红）；
+    `tests/liuyao_guard_parity_test.py` rc=0。本批复跑 `--fast` rc=0（115.8s）。
+  - `--full` 实测 rc=1：评测下限绿（tune 100.0% n=61／holdout 100.0% n=298）；
+    [46] 全测面 2/171 红（`data_tracking_test`、`rules_readonly_test`），根因是本机未跟踪的
+    生成数据文件（provenance／rules JSON 未入库），属既有脏树状态，非超时、非本批改动引入。
+- **判据／可比性**：未改任何门判据、阈值、基线、expected、案例书载真值与引文逐字串；
+  未跳过／降级／合入任何门；未改 `gate_kit`／`kernel/`／`devkit/`／两科 `core/` 产物。
+  读数口径未变，新旧可比。
+- **已知遗留**：`corpus_reports.py` 余量 1.57× 为全仓最薄 fast 门，历史有分钟级尖峰记录，
+  列观察项；若在争用环境复现 >60s，再按 max×1.6~2.0 登记帽值；`run_all_tests` standalone
+  rc=1 为脏树未跟踪文件所致，干净克隆上须重跑确认。
+
+## 2026-11-22 · 第八百零九批（批次 814：测试与契约同源——键面零差异＋四条修绿）
+
+> 编排批次 814（本条按入库顺序编号，实施时间早于 816）。六爻同批见 `liuyao/docs/CHANGELOG.md`
+> 第九百三十九批。
+
+- **改了什么**：
+  - **契约键面对拍**：八字 chart 10 键／analyze 32 键，对 `data/rules/layer_contract.json`
+    `stages.<seg>.allowed` 逐键相符，extra／missing／required 全空；审计文档键数改两段式口径
+    （analyze 32/32，当时 29/29，797–803 批口径），旧快照与现口径并列。
+  - **四条修绿**：F1 `lineage` 壳模块入 `tests/scripts_entrypoints_test.py` 的 `NO_IMPORT_SHELLS`；
+    F2 `data/cache/tiered_eval/` 入 `tests/cache_artifacts_test.py` 的 `ALLOWED_DIRS`；
+    F5 `FLOOR_TESTS` 162→171 并同步 `dev_tools/check_floors.snapshot.json`；
+    [10] `references/api_spec.md` 补底本声明 `data/sources/ditian_sui_chanwei_dz.dz.txt`。
+- **判据／读数**（2026-11-22 归档复核）：
+  - 八字 `python bazi/dev_tools/check.py --fast` rc=0；六爻 `--fast` 同步 rc=0。
+  - 三级评测对拍：八字 n=359、L1 100.0%、不一致 0（指纹 `0A3FB033…DE1AEF9`，814 登记值）；
+    六爻 n=441、L1 strict 80.1%、不一致 0（指纹 `877A2A41…A7D8B90`，814 登记值）。
+  - 根 pytest 收敛 168 passed／2 failed；残留两红（`rules_readonly_test`、`data_tracking_test`）
+    唯一根因＝三份规则 JSON 在盘未入库也未忽略，属入库流程事项，非引擎／判据缺陷。
+- **判据／可比性**：未改 expected／案例／评分／契约 allowed 清单；键面对拍只核对现状与清单相符，
+  未为变绿放宽任何检查。读数口径未变，新旧可比。
+- **已知遗留**：三份规则 JSON 内容本批未动，入库留提交环节；根文档门 45 条误报系 816 证据脚本落点
+  与门豁免顺序缺陷，已由主控 2026-11-22 修复（脚本落 `scratch/`、科内前缀豁免优先于 TOP_DIRS、
+  补回归负例、仓根 `data/` 已删），full／fast／selftest 全 rc=0。
+
+## 2026-11-21 · 第八百零八批（批次 816 收口：写点逐行比对＋书证变体登记＋兜底口径不可比）
+
+> 编排批次 816。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十八批。
+
+- **改了什么**：
+  - **G5 写点登记门加强（逐行比对）**：`bazi/tests/write_sites_test.py` 在原有写方／桶集合
+    判据外，新增 `WRITE_LINES` 行指纹多重集注册表（指纹 = `sha1(去空白行文本)[:12]`，重复行保留
+    次数）；已登记文件盘上多出一行写操作 → 红，注册表有、盘上消失一行 → 红（防漏登／删行未回写）。
+    写操作识别口径收窄：`str.replace`／`datetime.replace`／`errors="replace"` 编码参数、
+    临时夹具与陈旧结果的 `unlink`／`rmtree` 清理不计入落盘写点（删除动作由隔离门另守）。
+    `bazi/references/bazi_write_sites.md` 同步改为逐行比对口径。
+  - **语料变体登记**：`data/sources/sanming_tonghui_siku.wikitext.txt`（四库本抓取 raw）补
+    provenance `sanming_tonghui_siku_wikitext.provenance.json`（sha256／bytes／chars／lines／
+    干支对／表／标题行／双口径行数／eol／LF 折行哈希逐项实测登记），并在 `docs/SOURCE-LICENSES.md`
+    补一源一行许可登记（同一维基文库渠道，CC BY-SA 4.0）。`[42]` 门新增 `optional_raw` 登记位：
+    按 .gitignore 不入库的抓取件不在盘时显式跳过、不冒充通过（口径同 `[43]`），未登记该旗标的
+    source_file 缺失仍判红。
+  - **证据脚本落点**：`docs/evidence/provenance_license.py` 结果由脚本旁改写到仓根
+    `data/cache/provenance_license.json`（gitignore 生成物区），docstring 与 evidence README
+    同步注明；重跑确认不再往 `docs/evidence/` 跟踪目录旁写 JSON。
+  - **G7（六爻侧）**：八字 `chart.py` 无 `--yao` 入参，本批八字侧无对应改动；六爻两条残留
+    修复见第九百三十八批。
+- **判据／读数**（2026-11-21 本机实跑）：
+  - `python bazi/tests/write_sites_test.py` rc=0（**43 写方、94 行写操作**，与 `WRITERS`／
+    `WRITE_LINES` 逐项相符）；`--selftest` rc=0，六个内存负例全红（未登记新写方／幽灵登记行／
+    已登记文件偷写留存区／幽灵豁免／注入新写行／删掉一行写操作）。
+  - `python bazi/dev_tools/check_source_provenance.py` rc=0（24 份 provenance 全核到）；
+    `python devkit/check_source_licenses.py` rc=0（**40 份一源一行：declared 11／unknown 29**）；
+    六爻 `check_source_provenance.py` rc=0（16 份）。
+  - `python docs/evidence/provenance_license.py` rc=0，产物在 `data/cache/`，`docs/evidence/`
+    旁无新写 JSON。
+- **判据／可比性（G12 不可比声明）**：**无参兜底口径变更（rc=0 → rc=2）**——`bazi/scripts/chart.py`
+  无参调用在 HEAD 基线静默回落 `datetime.now()`、按当前时刻出默认盘 rc=0（2026-11-21 本机抽测 HEAD
+  实跑：无参输出当前时刻盘、rc=0）；现显式拒绝、rc=2 纯中文报错「需要 --datetime／--date」。
+  **旧脚本／调用方依赖「无参兜底出当前时刻默认盘」的调用方式与新口径不可比**。评分／权重／
+  expected／split 口径一律未动，既有案例对齐分新旧可比；本声明只针对无参兜底入参路径，**不回改
+  第八百批（编排 803）历史条目正文**。
+- **已知遗留**：`optional_raw` 抓取件在干净克隆上不在盘，`[42]` 对该份显式跳过；六爻侧无对称
+  写点登记文档与门（第九百二十九批裁定不新设，避免为绿造门）；新文件未入库。
+
+## 2026-11-21 · 第八百零七批（发布包 references 闭包门＋三层门第 6 判据）
+
+> 编排批次 810。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十七批。
+
+- **改了什么**：新增 `devkit/check_release_closure.py`（L2 发布面闭包门：包内 SKILL.md／
+  references 引用三分类 in_package／excluded_by_design／missing，missing 必须 0；清单与 zip
+  实际件逐条对拍 arc 集合、sha256/bytes、文件数）；`devkit/check_three_layers.py` 第 6 判据
+  L3 技能目录 ↔ L2 zip 内容件字节一致；`docs/archive/2026-11/RELEASE-CLOSURE.md` 为闭包门刷新的产物，勿手改。
+- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_release_closure.py --check` rc=0——
+  八字 in_package 87／excluded_by_design 293／**missing 0**（prose 披露 63）；`--selftest`
+  rc=0，六条内存负例（漏登排除／无理由排除／悬空引用／哈希篡改／文件数不一致／登记而包内缺失）
+  全红。`python devkit/check_three_layers.py` rc=0（判据 1–6），八字 L3↔L2 mismatch 0／
+  missing 0／extra 0；`--selftest` rc=0，十一条负例全红。
+- **判据／可比性**：判据未改（只验引用闭包与字节一致，不评吉凶、不动评分口径）；闭合计数随发布
+  构建物变化，跨构建不可直接比大小；本批无案例对齐分产出。
+- **已知遗留**：闭包表随 dist 重建刷新，禁止手改；新文件未入库。
+
+## 2026-11-21 · 第八百零六批（Skill 路由互斥夹具＋三级评测骨架）
+
+> 编排批次 809。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十六批。
+
+- **改了什么**：新增 `devkit/fixtures/skill_routing_matrix.json`（14 条夹具：bazi 6／liuyao 6／
+  ask 2；两科专属域词表＋2 条白名单中性词带理由）与共享匹配模块 `devkit/fixtures/skill_routing.py`
+  （域词命中数比较、平局走 ask，不接 LLM）；新增 `bazi/tests/skill_routing_matrix_test.py`
+  （pytest，跨科只读六爻 SKILL.md）。三级评测：`devkit/tiered_eval.py` 共享骨架
+  （L0 结构否决／L1 机械对齐／L2 措辞卫生）＋ `bazi/eval/tiered_eval.py` 薄入口。
+- **判据／读数**（2026-11-21 本机实跑）：`python -m pytest bazi/tests/skill_routing_matrix_test.py -q`
+  rc=0，**21 passed**；`python bazi/eval/tiered_eval.py --help` rc=0
+  （`--split {tune,holdout,all,external_holdout}`）。
+- **判据／可比性**：判据未改——L1 复用既有 `eval/evaluate.py` 对齐分，维度权重／N/A 口径／
+  应期名次制／expected／split 一律不动；L0／L2 为新增闸门，不产出吉凶分。L1 读数是**古籍案例
+  对齐分**，衡量不了现实世界命中率。
+- **已知遗留**：tiered_eval 全量 split 报告本批未跑（仅 `--help`）；六爻侧无对称矩阵测试文件，
+  是否补对称待 owner 裁定；新文件未入库。
+
+## 2026-11-21 · 第八百零五批（根 docs 活引用门＋文档面 A3 收口）
+
+> 编排批次 807。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十五批。
+
+- **改了什么**：新增 `devkit/check_root_docs_refs.py`（扫描 `docs/*.md` 与根 README/NOTICE/LICENSE；
+  判据 8 禁本机家目录绝对路径与登记用户名片段，`__` 假路径／占位符／运行时面豁免）；
+  `docs/ARCHITECTURE-THREE-LAYERS.md`、`docs/archive/2026-11/QUALITY-AUDIT-2026-11-20.md`、
+  `docs/archive/2026-11/GITHUB-BENCHMARK-2026-11-20.md` 台账回填（G10/G13/G14/G15 已修＋落地批次＋证据指针，
+  G11 登记待裁）；`docs/evidence/` 10 件探针留存；八字 api_spec 无残留枚举反引号，未改。
+- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_root_docs_refs.py --full` rc=0
+  （10 份文档，0 条活引用问题）；`python bazi/dev_tools/check_doc_refs.py` rc=0
+  （检视 2842 条路径引用，0 死链，367 条按病历/负例口径未判）。
+- **判据／可比性**：判据未改；台账回填只更新状态、批次与证据指针，未动评分口径、expected 与门
+  判据；无新旧不可比项。
+- **已知遗留**：八字重型门 60s 步帽争用超时属环境性能条件，未上调步帽；G13 unknown 29 份转录本
+  保持 unknown 不伪造；新文件未入库。
+
+## 2026-11-21 · 第八百零四批（六爻 SKILL 渐进披露拆分 · 八字侧零改动）
+
+> 编排批次 806。本批改动全部在六爻侧；八字无文件改动。六爻详见
+> `liuyao/docs/CHANGELOG.md` 第九百三十四批。
+
+- **改了什么**：八字侧零改动（引擎／数据／契约 JSON／references／测试均未触碰）。
+- **判据／读数**：本批八字侧无新读数；账台全量复核见第八百零二批条目（`readout_ledger`
+  bad=0、47/47）。
+- **判据／可比性**：判据未改；无可比性口径变更。
+- **已知遗留**：无八字侧遗留。
+
+## 2026-11-21 · 第八百零三批（报告层读者审计加固＋台账桥接）
+
+> 编排批次 804。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十三批。
+
+- **改了什么**：`bazi/tests/report_layer_audit_test.py` 报告层「算了不印」审计（32 键读者归属，
+  零读者只剩 `question`，新增 `check_profile_render()` 视图锁；`warnings／rule_set_version／
+  lineage` 归工程元数据桶）；`bazi/references/bazi_report_layer_audit.md` 审计视图说明；
+  `bazi/tests/selftest_face_test.py` 负例自证棘轮（80／90／1）；
+  `bazi/tests/bridge_untracked_ledger_test.py` 未入库台账桥接（待入库登记 12 条）。
+- **判据／读数**（2026-11-21 本机实跑）：`python bazi/tests/report_layer_audit_test.py` rc=0
+  （32 键 28 读者，零读取 `question`）；`python bazi/tests/selftest_face_test.py` rc=0
+  （80／90／1）；`python bazi/tests/bridge_untracked_ledger_test.py` rc=0
+  （名单 168，待入库 12，无幽灵/重复/漏登记）。
+- **判据／可比性**：判据未改；未改 expected／split；本批无案例对齐分产出，既有登记分未回退。
+- **已知遗留**：审计文档标题仍写「29 键」，与测试 32 键滞后，留后续文档批次同步；新文件未入库。
+
+## 2026-11-21 · 第八百零二批（analyze 工程元数据三键：warnings／rule_set_version／lineage）
+
+> 编排批次 808。滑窗号续 801；六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十二批。
+
+- **改了什么**：两科 analyze 顶层新增三个工程元数据键——`warnings`（结构化告警数组，无告警时空给 `[]`，
+  不用 null）、`rule_set_version`（规则集内容哈希版本）、`lineage`（`engine_revision`／`rule_set_version`／
+  `sources_revision` 三元组）；**chart 段不扩面**。告警注册表 `data/rules/warnings.json`（八字 4 码／六爻 6 码；
+  severity 仅 info／notice／caution 三档表述强度，meaning 禁出吉／凶／必／一定／注定等断语词）；
+  版本血缘单源模块 `scripts/lineage.py`（两科同构副本，不在多模块各算一份）。
+- **键数对照（实测）**：bazi chart 10→10、analyze 29→32；liuyao chart 7→7、analyze 16→19。
+  本条起 analyze 键数 32（八字）/19（六爻），与 803 批 29/16 **键集不可直接比对**；
+  评分／权重／expected 口径未动，**评分读数新旧可比**。
+- **判据与读数**：同输入两次运行，三键逐字节一致。本批实测 lineage：engine_revision `f4bf53c`；
+  八字 `bazi.rules@0d8b5cd3231d`／`bazi.sources@aad21922c0d7`。
+  新门 `dev_tools/check_warnings_lineage.py`（八字 [48]／六爻 [53]），selftest 9 类内存负例全部判红；
+  契约四方（`CONTRACT.md`、两份 `layer_contract.json`、两份 `api_spec.md`）同批改。
+- **账台**：api 合同键探针排除 JSON 字面量 `null`／`true`／`false` 误收（取值示例被当成不可达合同键）；
+  八字 api 探针面 32→37，实算 37/37 可达；判据未改，32/32 与 37/37 新旧不可比。
+- **已知遗留**：`data/rules/warnings.json` 等新文件未入库，commit 前跟踪类门保持红；
+  本批分数仍是古籍案例对齐分，不代表现实世界预测命中率。
+
+## 2026-11-21 · 第八百零一批（expected 誊抄静态门 G3）
+
+> 编排批次 805。本条目标题号由第八百零五批改回滑窗连续号 801（标题号误用编排批次号导致断号，
+> 批次归属仍以本行编排批次 805 为准）。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十一批。
+
+- **改了什么**：新增誊抄静态门 `dev_tools/check_expected_transcription.py`（[47]）＋共用骨架
+  `expected_tx_core.py`（devkit 单一真源 `devkit/shared/` 分发，产物勿手改）。expected 字段三分类：
+  A 书证逐字回验／B 书载真值＋十神/藏干/调候/大运方向定义表复算／C 枚举合法；未在册字段只披露不判红。
+  判据不读引擎推演结果（§三.4）；变体只登记分类表/枚举/B 钩子/书文路由。
+- **判据／读数**（483 例 standalone）：A 25 叶（命中 22／不符 0／弱窗口 3）；B 4081（可派生 4021／
+  依据缺失 60）；C 240（合法 240／越界 0）；待分类 3 种。`--selftest` 五类负例（A 改字／B 改柱／
+  C 越界／标点归一／跨字段矛盾）全部判红，正例与标点差异放行。变异实验 MP052 `pillars.year`
+  丙午→甲子 rc=1（四柱不符＋十神跨字段矛盾）。
+- **同源/账台**：`devkit/sync_devkit.py --check` rc=0（14 共享件字节一致，gate_ids bazi=47）；
+  治理表回挂 `check_expected_transcription`=blocking、`expected_tx_core`=tool；账台 governance
+  计数与 tier 软清单同步回挂（805 +2/科；808 并发在树 +1 blocking/科，逐条归因见 `scratch/batch-entry-805.md`）。
+- **环境性遗留**：`corpus_reports.py` standalone 实测 255.5s、`check_dayun_cases.py --selftest` 44.3s，
+  并发争用下 60s 步帽临界；本批未上调这两门步帽、未改判据，全绿需在无争用机器复跑完整套件。
+  八字 A 类断语多为 attached 弱窗口；B 依据缺失 60 叶为书载真值不全披露。
+- **已知遗留**：新文件未入库，commit 前相关门保持红；分数仍为古籍案例对齐分，不代表现实预测命中率。

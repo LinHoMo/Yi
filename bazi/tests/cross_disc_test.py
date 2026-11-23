@@ -39,6 +39,8 @@ ENFORCE = "bazi"   # 只对本科强制「跨科只读」标注；另一侧缺�
 FIXTURES = {
     "bazi/dev_tools/check_house_conventions.py":
         "负例夹具：把 `liuyao/scratch/…`、`liuyao/data/…` 等假路径喂给命名规约检查（本门 `--selftest` 的靶子），不读不写",
+    "bazi/tests/divergence_registry_test.py":
+        "负例探针：只在字符串里判 `liuyao/` 子串以拦截跨科书证（794 批注册面回验），不构造、不读取、不执行 liuyao 路径",
 }
 
 

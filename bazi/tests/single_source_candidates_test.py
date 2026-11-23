@@ -147,8 +147,11 @@ def check_readers(errs: list[str]) -> None:
     texts = [(BAZI / p).read_text(encoding="utf-8")
              for p in ("scripts/narrate.py", "scripts/render.py", "scripts/xiang.py",
                        "scripts/pattern.py", "eval/evaluate.py")]
-    expect = {"chart_summary": 6, "strength": 8, "xunkong": 1, "ming_shen_gong": 0,
-              "conclusion": 1, "tai_yuan": 1, "pillars": 14}
+    # 790 批：render 三视图（evidence／audit）新增对这些顶层键的字面量引用，读者数按实测重核
+    # 818 批补测：render 三视图扩面后读者数再按 5 文件静态扫描实测回补（只同步登记常数，
+    # 判据仍是「引用数与在盘实测一致」，未改归并结论／未碰 expected 与评分）。
+    expect = {"chart_summary": 10, "strength": 18, "xunkong": 3, "ming_shen_gong": 0,
+              "conclusion": 9, "tai_yuan": 3, "pillars": 18}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)

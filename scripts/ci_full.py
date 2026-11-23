@@ -1,0 +1,169 @@
+# -*- coding: utf-8 -*-
+"""完整档 CI 入口（workflow_dispatch 手动 ＋ 定时每周 ＋ 发布前 tag/release）。
+
+## 覆盖口径（P1-6 完整档清单；是快档的超集，不删任何门）
+
+- 两科 `--full`／全量门禁：案例对齐分下限（tune/holdout）、全测面 [46]/[51]、
+  古籍回归与外部集、账台全量对拍。
+- 读数账台：`readout_ledger.py` 全量（登记值 vs HEAD 重放值）。
+- 候选池复验：两科候选池挖掘/复验/开放池只读复验（沿用现有 CI 17 条命令）。
+- 八字书源对齐：覆盖台账 reconcile/selftest、verdict 文本逐字回验。
+- 三层同步全量：kernel/devkit 同源 --check、三层物理边界 --full、调候/纳音表同步。
+- 许可/闭包/分歧注册面全量：许可登记、发布包闭包、流派分歧注册面、流派索引。
+- 三级评测对拍：两科 `eval/tiered_eval.py --split all`（L0 否决/L1 古籍对齐/L2 措辞卫生）。
+- 根文档门 full（docs/*.md ＋ 根 README/NOTICE/LICENSE）；根 pytest 全量。
+
+## 用法
+
+    python scripts/ci_full.py                  # 跑全部完整档步
+    python scripts/ci_full.py --list
+    python scripts/ci_full.py --only bz_full,ledger
+    python scripts/ci_full.py --stop-on-error
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_common import Step, parse_only, run_steps  # noqa: E402
+
+FULL_STEPS: list[Step] = [
+    # ── A. 两科全量门禁 ────────────────────────────────────────────────
+    Step(
+        id="ly_full",
+        label="六爻全量门禁（不带 --fast：tune/holdout 对齐分下限＋外部集＋[51] 全测面）",
+        argv=["-python-", "liuyao/dev_tools/check.py"],
+        group="A 两科全量门禁",
+        timeout=600,
+    ),
+    Step(
+        id="bz_full",
+        label="八字全量门禁（--full：[46] 全测面 171 个 *_test.py ＋ [7] 对齐分下限）",
+        argv=["-python-", "bazi/dev_tools/check.py", "--full"],
+        group="A 两科全量门禁",
+        timeout=900,
+    ),
+
+    # ── B. 读数账台全量 ────────────────────────────────────────────────
+    Step(
+        id="ledger",
+        label="读数账台全量（登记值 vs HEAD 重放值；含两科评测与外部集）",
+        argv=["-python-", "liuyao/dev_tools/readout_ledger.py"],
+        group="B 读数账台",
+        timeout=900,
+    ),
+
+    # ── C. 候选池复验（沿用现有 CI 命令与旗标，只读/--check/--verify）─────
+    Step("cand_yilin", "易林候选池复验",
+         ["-python-", "liuyao/dev_tools/verify_yilin_candidates.py"], "C 候选池复验", 300),
+    Step("cand_bushi", "卜筮正宗候选池复验",
+         ["-python-", "liuyao/dev_tools/verify_bushi_candidates.py"], "C 候选池复验", 300),
+    Step("cand_bushi_paiyan", "卜筮排演候选池复验",
+         ["-python-", "liuyao/dev_tools/verify_bushi_paiyan_candidates.py"], "C 候选池复验", 300),
+    Step("cand_open_yilin", "易林开放池复验",
+         ["-python-", "liuyao/dev_tools/open_yilin_candidates.py", "--verify"], "C 候选池复验", 300),
+    Step("cand_open_bushi", "卜筮开放池复验",
+         ["-python-", "liuyao/dev_tools/open_bushi_candidates.py", "--verify"], "C 候选池复验", 300),
+    Step("cand_mine_dts", "滴天髓候选挖掘 --check",
+         ["-python-", "bazi/dev_tools/mine_dts_candidates.py", "--check"], "C 候选池复验", 300),
+    Step("cand_verify_dts", "滴天髓候选复验",
+         ["-python-", "bazi/dev_tools/verify_dts_candidates.py"], "C 候选池复验", 300),
+    Step("cand_mine_shenfeng", "神峰候选挖掘 --check",
+         ["-python-", "bazi/dev_tools/mine_shenfeng_candidates.py", "--check"], "C 候选池复验", 300),
+    Step("cand_verify_shenfeng", "神峰候选复验",
+         ["-python-", "bazi/dev_tools/verify_shenfeng_candidates.py"], "C 候选池复验", 300),
+    Step("cand_open_bazi", "八字开放候选池复验",
+         ["-python-", "bazi/dev_tools/open_candidate_pools.py", "--verify"], "C 候选池复验", 300),
+    Step("cand_build_dts_manual", "滴天髓人工候选构建 --check",
+         ["-python-", "bazi/dev_tools/build_dts_manual_candidates.py", "--check"], "C 候选池复验", 300),
+    Step("cand_verify_dts_manual", "滴天髓人工候选复验",
+         ["-python-", "bazi/dev_tools/verify_dts_manual_candidates.py"], "C 候选池复验", 300),
+    Step("cand_strength_probe", "八字书强度探针自检",
+         ["-python-", "bazi/dev_tools/book_strength_probe.py", "--selftest"], "C 候选池复验", 300),
+    Step("cand_build_yingqi", "卜筮正宗应期候选构建 --check",
+         ["-python-", "liuyao/dev_tools/build_bushi_yingqi_candidates.py", "--check"], "C 候选池复验", 300),
+    Step("cand_verify_yingqi", "卜筮正宗应期候选复验",
+         ["-python-", "liuyao/dev_tools/verify_bushi_yingqi_candidates.py"], "C 候选池复验", 300),
+    Step("cand_open_yingqi", "应期开放池复验",
+         ["-python-", "liuyao/dev_tools/open_bushi_yingqi_candidates.py", "--verify"], "C 候选池复验", 300),
+    Step("cand_yingqi_order", "应期次序探针自检",
+         ["-python-", "liuyao/dev_tools/yingqi_order_probe.py", "--selftest"], "C 候选池复验", 300),
+
+    # ── D. 八字书源对齐门 ──────────────────────────────────────────────
+    Step("book_coverage_reconcile", "八字书源覆盖台账对账",
+         ["-python-", "bazi/dev_tools/book_coverage.py", "--reconcile"], "D 书源对齐", 300),
+    Step("book_coverage_selftest", "八字书源覆盖台账负例自证",
+         ["-python-", "bazi/dev_tools/book_coverage.py", "--selftest"], "D 书源对齐", 300),
+    Step("verdict_text", "八字 verdicts 文本逐字回验",
+         ["-python-", "bazi/dev_tools/check_verdict_text.py"], "D 书源对齐", 300),
+    Step("verdict_text_selftest", "八字 verdict 文本门负例自证",
+         ["-python-", "bazi/dev_tools/check_verdict_text.py", "--selftest"], "D 书源对齐", 300),
+
+    # ── E. 三层同步全量 ────────────────────────────────────────────────
+    Step("kernel_sync", "内核同源 --check（kernel/ 唯一真源；两科 core 是产物）",
+         ["-python-", "kernel/sync_kernel.py", "--check"], "E 三层同步", 300),
+    Step("devkit_sync", "门禁同源 --check（devkit/ 唯一真源；两科共享门是产物）",
+         ["-python-", "devkit/sync_devkit.py", "--check"], "E 三层同步", 300),
+    Step("three_layers", "三层物理边界门 --full（L1 源码/L2 发布面/L3 运行区）",
+         ["-python-", "devkit/check_three_layers.py", "--full"], "E 三层同步", 300),
+    Step("sync_tiaohou", "调候表 data↔引擎同步 --check",
+         ["-python-", "bazi/dev_tools/sync_tiaohou_engine.py", "--check"], "E 三层同步", 300),
+    Step("sync_nayin", "纳音取象表 data↔内核同步 --check --selftest",
+         ["-python-", "bazi/dev_tools/sync_nayin_engine.py", "--check", "--selftest"], "E 三层同步", 300),
+
+    # ── F. 许可／闭包／分歧注册面／流派索引 ────────────────────────────
+    Step("licenses", "书证转录本许可登记面全量对拍",
+         ["-python-", "devkit/check_source_licenses.py"], "F 注册面", 300),
+    Step("licenses_selftest", "许可门负例自证",
+         ["-python-", "devkit/check_source_licenses.py", "--selftest"], "F 注册面", 300),
+    Step("closure", "发布包 references 闭包门 --check",
+         ["-python-", "devkit/check_release_closure.py", "--check"], "F 注册面", 300),
+    Step("closure_selftest", "闭包门负例自证",
+         ["-python-", "devkit/check_release_closure.py", "--selftest"], "F 注册面", 300),
+    Step("release_sources", "发布包受保护书源/本机路径扫描（unknown/declared 原文 0 混入）",
+         ["-python-", "devkit/check_release_sources.py"], "F 注册面", 300),
+    Step("release_sources_selftest", "发布包书源/卫生扫描门负例自证",
+         ["-python-", "devkit/check_release_sources.py", "--selftest"], "F 注册面", 300),
+    Step("divergence", "流派/异说注册面跨科对拍",
+         ["-python-", "devkit/check_divergence_registry.py"], "F 注册面", 300),
+    Step("divergence_selftest", "分歧注册面负例自证",
+         ["-python-", "devkit/check_divergence_registry.py", "--selftest"], "F 注册面", 300),
+    Step("school_index", "流派索引 --check（索引与真源逐字节一致）",
+         ["-python-", "devkit/build_school_index.py", "--check"], "F 注册面", 300),
+    Step("school_index_selftest", "流派索引负例自证",
+         ["-python-", "devkit/build_school_index.py", "--selftest"], "F 注册面", 300),
+
+    # ── G. 三级评测对拍（L0/L1/L2；非现实命中率）────────────────────────
+    Step("tiered_bazi", "八字三级评测 --split all（L0 否决/L1 古籍对齐/L2 措辞卫生）",
+         ["-python-", "bazi/eval/tiered_eval.py", "--split", "all"], "G 三级评测", 600),
+    Step("tiered_ly", "六爻三级评测 --split all（L0 否决/L1 古籍对齐/L2 措辞卫生）",
+         ["-python-", "liuyao/eval/tiered_eval.py", "--split", "all"], "G 三级评测", 600),
+
+    # ── H. 根文档门 full ＋ 根 pytest ───────────────────────────────────
+    Step("root_docs_full", "根文档活引用门 full（docs/*.md ＋ 根 README/NOTICE/LICENSE）",
+         ["-python-", "devkit/check_root_docs_refs.py", "--full"], "H 根面", 120),
+    Step("root_pytest", "根 pytest 全量（bridge 主式桥接＋分科子进程 runner）",
+         ["-python-", "-m", "pytest", "-q"], "H 根面", 900),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="完整档 CI 入口（dispatch/定时/发布前）")
+    ap.add_argument("--only", help="只跑指定步 id（逗号/空格分隔；对不上即退出 2）")
+    ap.add_argument("--list", action="store_true", help="列出完整档步清单后退出")
+    ap.add_argument("--stop-on-error", action="store_true", help="一步失败即停止")
+    args = ap.parse_args()
+
+    if args.list:
+        for s in FULL_STEPS:
+            print(f"{s.id:<24} {s.group:<14} {s.label}")
+        return 0
+
+    only = parse_only(["--only", args.only] if args.only else [])
+    return run_steps(FULL_STEPS, only=only, stop_on_error=args.stop_on_error)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

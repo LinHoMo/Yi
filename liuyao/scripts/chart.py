@@ -93,6 +93,14 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     # 等于默认启用换日派，与 engine_calendar 文档「不默认生效」直接矛盾，已纠）。
     zi_type = zi_hour_type
 
+    # 入参一致性（批次 816）：--yao 只在 manual 模式生效；非 manual 给出 --yao 属
+    # 入参矛盾，必须显式拒绝 rc=2，不许静默忽略；manual 缺 --yao 必须给中文报错，
+    # 不许裸抛 AttributeError（ValueError 落到 main → _fail rc=2）。
+    if mode != "manual" and yao is not None:
+        raise ValueError("--yao 只在 --mode manual 下生效；coin/time/number 模式请去掉 --yao")
+    if mode == "manual" and yao is None:
+        raise ValueError('--mode manual 需要 --yao "v1,...,v6"（初爻至上爻）')
+
     # 时间模式：显式年月日时优先，否则解析 datetime_str
     if mode == "time" and year is not None and month is not None and day is not None:
         yy, mm, dd, hh = year, month, day, hour if hour is not None else 12
@@ -152,37 +160,69 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     return result
 
 
+class _OnceAction(argparse.Action):
+    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_once_seen", None)
+        if seen is None:
+            seen = set()
+            parser._once_seen = seen
+        if self.dest in seen:
+            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+def _fail(msg: str) -> int:
+    print(f"× {msg}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="六爻纳甲起卦（chart 段）")
     ap.add_argument("--mode", choices=["coin", "time", "number", "manual"],
-                    default="coin", help="起卦方式（缺省 coin）")
-    ap.add_argument("--question", default="", help="求测问题")
-    ap.add_argument("--datetime", help='时间起卦的指定时间，格式: "YYYY-MM-DD HH:MM"')
-    ap.add_argument("--numbers", help='数字起卦的三个数字，格式: "a,b,c"')
-    ap.add_argument("--yao", help='手动指定的6个爻值，格式: "v1,...,v6"')
-    ap.add_argument("--seed", type=int, default=None, help="随机种子，用于可复现的铜钱摇卦")
-    ap.add_argument("--longitude", type=float, default=None, help="东经，用于真太阳时校正")
-    ap.add_argument("--hour", type=int, default=None, help="手动指定小时(0-23)，覆盖 --datetime")
+                    default="coin", action=_OnceAction, help="起卦方式（缺省 coin）")
+    ap.add_argument("--question", default="", action=_OnceAction, help="求测问题")
+    ap.add_argument("--datetime", action=_OnceAction,
+                    help='时间起卦的指定时间，格式: "YYYY-MM-DD HH:MM"')
+    ap.add_argument("--numbers", action=_OnceAction,
+                    help='数字起卦的三个数字，格式: "a,b,c"')
+    ap.add_argument("--yao", action=_OnceAction,
+                    help='手动指定的6个爻值，格式: "v1,...,v6"')
+    ap.add_argument("--seed", type=int, default=None, action=_OnceAction,
+                    help="随机种子，用于可复现的铜钱摇卦")
+    ap.add_argument("--longitude", type=float, default=None, action=_OnceAction,
+                    help="记录经度参数；当前不做真太阳时换算，盘面按北京时间推算")
+    ap.add_argument("--hour", type=int, default=None, action=_OnceAction,
+                    help="手动指定小时(0-23)，覆盖 --datetime")
     ap.add_argument("--distinguish-zi-hour", action="store_true",
                     help="记录夜子/晨子信息（日柱口径仍为默认：当日换日，不换日）")
-    ap.add_argument("--zi-hour-type", choices=["early", "late"], default=None,
+    ap.add_argument("--zi-hour-type", choices=["early", "late"], default=None, action=_OnceAction,
                     help="子时换日口径：late=23:00 换日（夜子时日柱取翌日）；"
                          "early=00:00 换日（与默认口径日柱相同）。不指定则不启用流派切换")
-    ap.add_argument("-o", "--out", type=Path, help="写出 chart JSON（缺省打印 stdout）")
+    ap.add_argument("-o", "--out", type=Path, action=_OnceAction,
+                    help="写出 chart JSON（缺省打印 stdout）")
     args = ap.parse_args()
 
-    result = chart(
-        args.mode, args.question,
-        datetime_str=args.datetime, numbers=args.numbers, yao=args.yao,
-        seed=args.seed, longitude=args.longitude, hour=args.hour,
-        distinguish_zi_hour=args.distinguish_zi_hour, zi_hour_type=args.zi_hour_type,
-    )
+    try:
+        result = chart(
+            args.mode, args.question,
+            datetime_str=args.datetime, numbers=args.numbers, yao=args.yao,
+            seed=args.seed, longitude=args.longitude, hour=args.hour,
+            distinguish_zi_hour=args.distinguish_zi_hour, zi_hour_type=args.zi_hour_type,
+        )
+    except ValueError as exc:
+        return _fail(f"入参不合法：{exc}；请核对起卦方式、爻值/数字格式与时辰参数")
     text = json.dumps(result, ensure_ascii=False, indent=2, default=str)
-    if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    try:
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text)
+    except OSError as exc:
+        return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
 
 
