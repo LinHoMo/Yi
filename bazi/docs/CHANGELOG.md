@@ -1,3 +1,34 @@
+## 2026-11-23 · checkpoint（时间输入功能集成：门挂载对账＋发布纳新＋能力边界落档）
+
+> 配合本地 checkpoint；本轮无编排批次号。本批只做 816 批时间输入功能的集成收口，不改
+> expected／案例／评分／既有门基线；六爻侧条目见 `liuyao/docs/CHANGELOG.md` 同日段。
+
+- **改了什么**：
+  - **门挂载定档**：`dev_tools/check_time_input.py` 实测 2.07s（冷启动 3.77s），归**快档**，
+    随 `check.py --fast`／默认完整跑同批执行，不进完整档专属区；本科 `check.py` [49] 已注册，
+    `ci_fast.py`／`ci_full.py` 沿用调 `check.py` 既有接线（门内接线先例），未在 CI 直呼副本。
+  - **账台对账（逐行归因，不抬期望凑分）**：`liuyao/dev_tools/governance_map.py` CURATED 补登
+    `check_time_input`＝blocking——该门 816 批已被本科 `check.py` 引用，此前漏登记落入被引用
+    非 blocking 软清单；重生成 `GOVERNANCE-MAP.json` 后本科脚本／blocking 计数据实回挂。
+  - **api 合同键对账**：三层比对（chart／analyze 实出键 ↔ 根 `CONTRACT.md` §四表 ↔
+    `data/rules/layer_contract.json`）确认 chart 11 键／analyze 33 键全部在册，代码无越界键、
+    契约无漏登记；多出的记号命中为 `time`（视图名）与三个真太阳时警告码
+    （`true_sun_day_crossed`／`true_sun_no_time`／`true_sun_meridian_mismatch`，已在
+    `data/rules/warnings.json` 注册）。按记号约定这两类应写粗体而非反引号，属**文档记号越界**：
+    仅改 `references/api_spec.md` 记号，未改契约白名单、未改 expected。
+  - **发布纳新**：`devkit/build_release.py` INCLUDED_DIRS 增 `data/lunar`；bazi
+    REFERENCES_ALLOWLIST 增 `bazi_time_input.md`；`NOTICE.md` §1 逐条声明内嵌 cnlunar MIT
+    农历表（包内位置／取用范围）。两次构建逐字节对拍一致。
+  - **能力边界文档**：根 `README.md`／`CAPABILITY.md` 写清公历／农历、真太阳时适用条件
+    （显式经度＋时区偏移）、支持年份（农历 1901–2099，超范围 rc=2）、拒绝情形（闰月歧义／
+    缺参／非法经度）、精度（NOAA 截断式 EoT，锚点最大偏差 0.81 分钟）、不解析历史 DST、
+    节气边界保留原行为；上一轮「下一阶段独立立项」表述改为「已实现部分＋仍不做部分」逐条对齐。
+- **判据／可比性**：契约层门 `check_layer_contract.py --selftest` rc=0；未改 expected／案例／
+  评分／门基线；两个新门 `--selftest` 负例自证全过。
+- **实测**：L3 重装后七场景实跑（普通公历／农历闰月显式成功／农历缺闰月标志 rc=2 不落盘／
+  真太阳时缺偏移／缺经度 rc=2／真太阳时跨时辰／近子时 warning 在位／农历→民用→真太阳时组合），
+  读数见回执 `scratch/batch-integration-2026-11-23.md`。
+
 ## 2026-11-23 · checkpoint（干净克隆可复现性：gitignore 派生物引用豁免面对齐）
 
 > 配合本地 checkpoint 提交；本轮无编排批次号。

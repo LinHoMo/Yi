@@ -64,6 +64,7 @@ INCLUDED_DIRS = (
     "data/rules",
     "data/golden",
     "data/ontology",
+    "data/lunar",
 )
 INCLUDED_TOP_FILES = ("SKILL.md", "README.md")
 
@@ -114,6 +115,7 @@ REFERENCES_ALLOWLIST: dict[str, frozenset[str]] = {
         "bazi_shensha_qili.md",
         "bazi_shishen_terminology.md",
         "bazi_tiaohou.md",
+        "bazi_time_input.md",
         "bazi_yongshen_arbitration.md",
         "bazi_yue_shi_ge.md",
         "bazi_ziping_zhenquan.md",

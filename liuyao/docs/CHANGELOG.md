@@ -1,3 +1,26 @@
+## 2026-11-23 · checkpoint（措辞门集成接线＋时间口径边界落档）
+
+> 配合本地 checkpoint；本轮无编排批次号。本批只做 Phase D 措辞门的集成收口与时间口径边界
+> 声明，不改 expected／案例／评分／既有门基线；八字侧条目见 `bazi/docs/CHANGELOG.md` 同日段。
+
+- **改了什么**：
+  - **门挂载定档**：`dev_tools/check_certainty_language.py` 实跑 0.007s（check.py 内 0.018s，
+    冷启动 0.28s），归**快档**；接进本科 `check.py` [54] 门表，随 `--fast`／默认完整跑同批
+    执行，不进完整档专属区；`ci_fast.py`／`ci_full.py` 沿用调 `check.py` 既有接线，未在 CI
+    直呼副本。
+  - **账台对账**：`dev_tools/governance_map.py` 中该门由 ondemand 改登记为 blocking 并更新
+    guard 文案；重生成 `GOVERNANCE-MAP.json` 后 blocking／软清单计数据实回挂，逐行归因见
+    `dev_tools/readout_ledger.py` 注释与回执；未抬期望凑分。
+  - **时间口径判定（不复用八字农历／真太阳时）**：六爻起卦只吃公历 `--datetime`／`--hour`，
+    `--longitude` 仅记录；梅花易数用公历年月日时数起卦，不排四柱、不依赖节气月柱。在两科
+    零耦合禁令下复用须把农历年表＋真太阳时＋时间口径块＋`time` 视图＋时间门整套复制进
+    `liuyao/`，价值低（时辰争议已有 `--hour`／`--zi-hour-type` 显式覆盖），判定**不复用**。
+    边界写入 `SKILL.md` 起卦时间行与边界条目、`references/api_spec.md` 边界节：六爻只按公历
+    起卦时间，不做农历／真太阳时换算。
+- **判据／可比性**：未改 expected／案例库／评分口径／split；新门 `--selftest` 负例自证全过；
+  机械 digest 与上一批 Phase D 记录一致，未再改生成叙述。
+- **已知遗留**：六爻本轮不挂 `--view time`；门计数与账台读数以 `readout_ledger.py` 实跑为准。
+
 ## 2026-11-23 · Phase D（L2「必」绝对化措辞治理＋生成叙述绝对化措辞门）
 
 > 配合本地 checkpoint；本轮无编排批次号。八字条目见 `bazi/docs/CHANGELOG.md` 同日段。

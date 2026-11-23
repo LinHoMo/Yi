@@ -1074,7 +1074,12 @@ def main() -> int:
                # 版本可复现、chart 不扩面、两次运行一致；9 类内存负例自证。
                ("warnings_lineage", "[53] warnings 码表 + 版本血缘门（code 唯一／severity 枚举／"
                                      "元数据三键齐备／版本哈希可复现／chart 不扩面；808 批新增）",
-                "dev_tools/check_warnings_lineage.py")):
+                "dev_tools/check_warnings_lineage.py"),
+               # Phase D 集成批：生成叙述绝对化措辞门。实测 real run 0.007s，归快档；
+               # 只扫生成叙述字段，引文／在册 B 词条白名单豁免；六类内存负例自证。
+               ("certainty_language", "[54] 生成叙述绝对化措辞门（只扫断语/模板 JSON 生成叙述字段；"
+                                      "引文字段名白名单跳过，在册 B 词条登记豁免；Phase D 集成批接快档）",
+                "dev_tools/check_certainty_language.py")):
         # [36] 文档索引门于 A0-5（第三百三十一批）上提到根级门（557 批已随瘦身删除）：
         # 它守全仓 DOCS.md，不属六爻一科。编号 36 空出，**不回填**（墓碑口径见 A5-1）。
         if want(key):

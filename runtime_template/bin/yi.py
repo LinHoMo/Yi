@@ -193,6 +193,7 @@ def main() -> int:
     ]
     steps = [("chart", chart_argv), ("analyze", analyze_argv), ("render", render_argv)]
     ok = True
+    fail_rc = 1
     for label, argv in steps:
         log_lines.append(f"\n[{label}] rc-pending argv={' '.join(argv)}")
         r = run_step(argv, skill)
@@ -203,6 +204,7 @@ def main() -> int:
             log_lines.append("[stderr] " + r.stderr.strip()[-500:])
         if r.returncode != 0:
             ok = False
+            fail_rc = r.returncode
             print(f"× [{label}] 失败 rc={r.returncode}", file=sys.stderr)
             print((r.stderr or r.stdout).strip()[-500:], file=sys.stderr)
             break
@@ -212,7 +214,8 @@ def main() -> int:
     if ok:
         print(f"√ {subject} 完成：{report_out}")
         return 0
-    return 1
+    # 透传失败步的退出码（入参拒绝 rc=2 不被压成 1）；包装层自身缺配置/缺包仍为 2。
+    return fail_rc
 
 
 if __name__ == "__main__":

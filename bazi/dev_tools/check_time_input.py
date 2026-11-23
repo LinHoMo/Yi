@@ -16,7 +16,8 @@
 - 均时差：NOAA Solar Position Calculator 截断公式，锚点取 J2000 星历公开值
   （维基「均时差」表），允许误差 ±1.5 分钟。
 
-本门按收口约定**未挂** `devkit/` 与 CI，待集成步骤统一挂载。
+本门接进 `bazi/dev_tools/check.py` [49]，随 `--fast`／`--full` 两档同跑（实测约 2.1s，归快档）；
+本科专属门，不进 `devkit/` 共享件。
 `--selftest` 做负例自证：应拒未拒／应绿未绿两类变异都必须被点名。
 """
 from __future__ import annotations

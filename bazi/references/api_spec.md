@@ -81,8 +81,8 @@ same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取
 | **boundary_near** | medium | 内核报 **near_midnight** 时 | 时刻接近交节／日界，边界归属可能随精确时刻翻转 |
 
 > 农历／公历混用冲突由 `--calendar` 互斥口径在入参层拒绝；`time_input.warnings` 登记
-> `true_sun_day_crossed`（真太阳时跨民用日）、`true_sun_no_time`（时辰未知无可校正时刻）与
-> `true_sun_meridian_mismatch`（经度与标准经线偏离 >120 分钟）。
+> **true_sun_day_crossed**（真太阳时跨民用日）、**true_sun_no_time**（时辰未知无可校正时刻）与
+> **true_sun_meridian_mismatch**（经度与标准经线偏离 >120 分钟）。
 
 ### 四态能力矩阵
 
@@ -138,7 +138,7 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 因子正文与报告；结尾保留「非宿命论、重大决策以专业意见为准」。
 
-### 报告四视图（790 批三视图；816 批增 `time` 视图）
+### 报告四视图（790 批三视图；816 批增 **time** 视图）
 
 `render.py` 新增 `--view`，取值 **summary**／**evidence**／**audit**／**time**；**不传 `--view` 时输出与既有默认报告字节级一致**。
 各视图只读同一份 analyze JSON，不调 analyze、不二次计算、不新增吉凶断语。

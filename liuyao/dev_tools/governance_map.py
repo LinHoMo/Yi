@@ -71,6 +71,7 @@ CURATED = {
         "book_coverage": ("ondemand", "书源引用覆盖度可复算台账（578 批：24 份在盘底本按文件分列指针被引行/精确引/书名引/案例归属，--write 生成台账、--reconcile 逐格对账防快照漂移；5 类内存负例，真盘零写入）"),
         "check_verdict_text": ("ondemand", "verdicts.json 的 text 字段逐字回验（578 批：465 批 [12] 门只验 quote/full_quote/cond_quote/verse_quote，格局三条 text 在盲区；本器验 locator+所本+底本在册+逐字/异文只差一字，并守 _meta 不复活『原书全文未入库』假事实与『值=书源句逐字』假口径；10 类内存负例）"),
         "check_warnings_lineage": ("blocking", "warnings 码表 + 版本血缘门（[48]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致"),
+        "check_time_input": ("blocking", "时间输入门（[49]；816 批新增）：农历转换锚点／闰月歧义拒绝／真太阳时缺参与越界／跨日标注／未知时辰不伪造时柱；默认公历路径不带 time_input 块"),
         "check_case_isolation": ("blocking", "铁律二：解读路径不得触案例库"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_pillars": ("blocking", "命例基准自洽（expected 四柱可反算）"),
@@ -136,9 +137,9 @@ CURATED = {
         "audit_readout_alignment": ("ondemand", "D2／D7 台账现算器（917 批）：只读复算五例 expected.verdict、空占题与旧六字段零基准；--check 不齐即非零，--selftest 4 条合成负例"),
         "check_bing_yao": ("blocking", "日辰并爻唯一性守卫（[27]）"),
         "check_warnings_lineage": ("blocking", "warnings 码表 + 版本血缘门（[53]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致"),
-        # Phase D（2026-11-23）：生成叙述绝对化措辞门。按任务约定暂不接 check.py／ci.yml，
-        # tier=ondemand 待后续集成步骤统一定档（快档/完整档以实测秒数为准）；--selftest 六类负例自证。
-        "check_certainty_language": ("ondemand", "生成叙述绝对化措辞门（Phase D；暂未挂 check.py/ci.yml，待集成定档）：只扫断语/模板 JSON 生成叙述字段，引文字段名白名单跳过，在册 B 词条登记豁免；绝对化措辞判红，--selftest 六类负例"),
+        # Phase D（2026-11-23）：生成叙述绝对化措辞门。集成批实测 0.007s（real run），
+        # 归快档、接进 check.py [54]，tier=blocking；--selftest 六类负例自证。
+        "check_certainty_language": ("blocking", "生成叙述绝对化措辞门（[54]；Phase D 集成批接快档）：只扫断语/模板 JSON 生成叙述字段，引文字段名白名单跳过，在册 B 词条登记豁免；绝对化措辞判红，--selftest 六类负例"),
     "check_case_isolation": ("blocking", "铁律二静态扫描"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_selfconsistency": ("blocking", "案例日辰/应期自引书文自洽"),

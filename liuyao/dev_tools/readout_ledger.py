@@ -342,7 +342,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(101/64, blk 40/34)",
+    add("governance(101/65, blk 41/35)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -418,8 +418,13 @@ def checks():
         "；**808 批（并发在树）：两科各新增 `check_warnings_lineage`（blocking 血缘门，bazi [48]／liuyao [53]），"
         "属正当 +1 blocking／科：liuyao 99→100、blk 39→40；bazi 63→64、blk 33→34**；"
         "**Phase D（2026-11-23）：liuyao 100→101** 新增 `check_certainty_language`（生成叙述绝对化措辞门，"
-        "tier=ondemand 暂不接 check.py/ci.yml，待集成定档；blocking 仍 40）",
-        lambda t: _gov_counts(), ("101", "64", "40", "34"))
+        "tier=ondemand 暂不接 check.py/ci.yml，待集成定档；blocking 仍 40）；"
+        "**集成批（2026-11-23）：两新门定档接线**——`check_certainty_language` 实测 real run 0.007s 归快档，"
+        "接进 liuyao check.py [54]、tier ondemand→blocking，liuyao blk 40→41（脚本数 101 不变）；"
+        "`check_time_input.py`（bazi [49]，816 批新建）此前只挂 check.py、未入 CURATED 表（地图报未分类，"
+        "并落进被引用非 blocking 软清单 +1），本批按实登记 blocking 补入 CURATED，bazi 64→65、blk 34→35。"
+        "两科新增行均可在各自 dev_tools 目录逐文件指认；非新造门、未放宽既有门",
+        lambda t: _gov_counts(), ("101", "65", "41", "35"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -782,7 +787,7 @@ def checks():
         sv = [len(ml["tier_link_violations"]["referenced_not_blocking"]),
               len(mb["tier_link_violations"]["referenced_not_blocking"])]
         return tuple(map(str, hv + sv))
-    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）；**767／768 批新增的两器（check_level_boundary／run_all_tests）均登记 blocking 并被 check.py 消费，故进 blocking 而非软清单——八字的软清单仍 4 条，未膨胀**；**805 批：`check_expected_transcription` 登记 blocking 并被两科 check.py 消费，不进软清单；liuyao 软引用仍 11、bazi 仍 4，计数口径未变**",
+    add("tier一致性(硬0/0软11/4)", "207批（软 bazi=diff_tiaohou_vs_head 的 required 存在性引用，合法在账；冒出未见条目即红）；439 批 build_siku_dz 由 [43] 以 --check 消费，软引用 1→2；463 批 build_tiaohou 由 [9] 以 --check 消费，软引用 2→3；464 批 build_dts_corpus 由八字 [9]、build_question_use_gods／build_use_god_rules 由六爻 [12] 消费（bazi 3→4、liuyao 0→2，同属合法存在性引用）；472 批 build_adjudications 由六爻 [12] 以 --verify 消费（liuyao 2→3）；**519 批 [46] 构建器同步门接入，六爻新增 6 条 --check 存在性引用**：build_zengshan_dz_cases／build_bushi_zhengzong_cases／build_yiin_cases／build_yingqi_set／build_usegod_position／build_extra_dimensions（liuyao 3→9，逐条见 519 批 check.py 的 build_sync 表；**519 批接线后 `GOVERNANCE-MAP.json` 产物未同步，6 个脚本的 run_by_check_py 仍为 false，522 批重生成产物使图与代码一致**，并同步回改本账期望、逐条归因）。硬引用两科仍 0／0、八字软引用仍 4，计数口径未变，纯属合法条目增加，非引擎回归；**548 批 [46] 构建器同步门再接入 2 条 --check 存在性引用**：build_yilin_buyi_cases／build_bushi_quanshu_cases（六爻软引用 9→11，与治理表 80→82 同源、同属合法条目增加，非引擎回归）；**685 批新增 check_rule_sources 属 blocking 门（[48]），不计入软引用**（六爻软引用仍 11，同批治理表 90→91、blk 34→35）；**767／768 批新增的两器（check_level_boundary／run_all_tests）均登记 blocking 并被 check.py 消费，故进 blocking 而非软清单——八字的软清单仍 4 条，未膨胀**；**805 批：`check_expected_transcription` 登记 blocking 并被两科 check.py 消费，不进软清单；liuyao 软引用仍 11、bazi 仍 4，计数口径未变**；**集成批（2026-11-23）：`check_time_input`（bazi [49]）与 `check_certainty_language`（liuyao [54]）均登记 blocking 并被 check.py 消费，不进软清单；两科软引用计数不变（liuyao 11、bazi 4）**",
         c_tier_consistency, ("0", "0", "11", "4"))
 
     # --- 八字侧 ---
@@ -989,7 +994,11 @@ def checks():
         "233批（合同面两科对齐；探针形错两次已铸死于注释）；789批：探针面随新契约键扩面 19→28，"
         "判据未改，19/19 与 28/28 新旧不可比；797批：扩面 28→32（profile 块四内层键），判据未改，28/28 与 32/32 新旧不可比；"
         "808批：扩面 32→37（warnings／rule_set_version／lineage 三键＋lineage 内层 engine_revision／sources_revision），"
-        "探针排除 JSON 字面量误收；判据未改，32/32 与 37/37 新旧不可比",
+        "探针排除 JSON 字面量误收；判据未改，32/32 与 37/37 新旧不可比；"
+        "集成批（2026-11-23）对账：实测 41 token／37 可达，4 条 miss 为 `time` 视图名与 **true_sun_day_crossed**／"
+        "**true_sun_no_time**／**true_sun_meridian_mismatch** 三个警告码——按本科记号约定视图名／枚举值／警告码"
+        "应写粗体，本属反引号越界（非代码缺键、非契约漏登记：三码已在 warnings.json 注册、时间输入块键面已入 "
+        "CONTRACT §四 与 layer_contract.json）；本批把这 4 处反引号改粗体，键面未扩未删，仍 37/37",
         c_bazi_api_keys, ("37/37",))
     add("prospective 口径sha(7867316a7303)", "180批生效/216批落值入册",
         c_rule_sha, ("7867316a7303",))
