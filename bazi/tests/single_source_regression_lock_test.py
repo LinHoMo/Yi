@@ -43,6 +43,8 @@ CONTRACT_MD = ROOT / "CONTRACT.md"
 DECL = BAZI / "data" / "rules" / "summary_projections.json"
 DTS = BAZI / "data" / "ditian_sui.json"
 BRIDGE = ROOT / "bridge_test.py"
+# 816 批：time_input 条件透传块，默认夹具盘不出现。
+OPTIONAL_KEYS = {"time_input"}
 
 LOCKS = ["bazi/tests/ming_shen_gong_single_source_test.py",
          "bazi/tests/summary_projection_test.py",
@@ -71,7 +73,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 单源化回归总锁：638（analyze 32 键·无 ming_shen_gong·白名单同步·CONTRACT 10|32）"
+    print("√ 单源化回归总锁：638（analyze 实跑 32 键·无 ming_shen_gong·白名单 33 含 time_input·CONTRACT 11|33）"
           "／639（摘要九项与声明一一对应·kind 5/2/2·copy 等值·喜用为字符串·结论格同值）"
           "／640（天干論 五键无 stems·day_stem 十干齐·章节摊平＝十干摊平）三处全部在位，"
           "三个单点测试仍在 bridge 注册表；每条不变量均配内存变异自证")
@@ -87,17 +89,18 @@ def check_638(errs: list[str], out: dict | None = None) -> None:
         errs.append(f"[638] analyze 顶层 {len(o)} 键 ≠ 32")
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     allowed = set(d["stages"]["analyze"]["allowed"])
-    if len(allowed) != 32:
-        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 32")
+    if len(allowed) != 33:
+        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 33")
     if "ming_shen_gong" in allowed:
         errs.append("[638] 白名单仍含 ming_shen_gong")
-    if not allowed <= set(o) or not set(o) <= allowed:
-        errs.append(f"[638] 白名单与实跑输出不一致：多 {sorted(allowed - set(o))}／"
-                    f"少 {sorted(set(o) - allowed)}")
-    if len(d["stages"]["chart"]["allowed"]) != 10 or "ming_shen_gong" not in d["stages"]["chart"]["allowed"]:
-        errs.append("[638] chart 侧白名单被牵连（应仍是 10 键且含 ming_shen_gong）")
-    if re.search(r"\|\s*八字\s*\|\s*10\s*\|\s*32\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
-        errs.append("[638] CONTRACT.md §四 表缺「八字 | 10 | 32」")
+    if set(o) - allowed:
+        errs.append(f"[638] 实跑输出有而白名单没有：{sorted(set(o) - allowed)}")
+    if allowed - set(o) - OPTIONAL_KEYS:
+        errs.append(f"[638] 白名单多了非条件键：{sorted(allowed - set(o) - OPTIONAL_KEYS)}")
+    if len(d["stages"]["chart"]["allowed"]) != 11 or "ming_shen_gong" not in d["stages"]["chart"]["allowed"]:
+        errs.append("[638] chart 侧白名单被牵连（应仍是 11 键且含 ming_shen_gong）")
+    if re.search(r"\|\s*八字\s*\|\s*11\s*\|\s*33\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
+        errs.append("[638] CONTRACT.md §四 表缺「八字 | 11 | 33」")
 
 
 # ============================================================ 639 摘要投影

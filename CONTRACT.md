@@ -101,7 +101,7 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
 | 六爻 | 7 | 19 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键 |
-| 八字 | 10 | 32 | `conclusion` 27 键／`xiang` 4 键／`lineage` 3 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
+| 八字 | 11 | 33 | `conclusion` 27 键／`xiang` 4 键／`lineage` 3 键／`time_input` 5 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
 
@@ -171,7 +171,25 @@ rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。
 **只增不改约束**：本批只新增这三键与告警条目，既有键名／类型／语义不动；空值给空数组／空串，
 不用 `null` 冒充"无"；新增告警码必须先登记本科注册表（两科各一份，禁跨科共用单表）。
 **降级分流**：原本"静默降级"的装配分支改为同时发一条对应告警；原本"直接拒绝 rc=2"的路径
-（显式选 registered 口径、农历日历未支持等）保持拒绝不动，不进 `warnings` 面。
+（显式选 registered 口径等）保持拒绝不动，不进 `warnings` 面。
+
+### §四-sexies `time_input` 历法与时间基准面（816 批）
+
+`time_input` 是 **chart 段装配、analyze 段原样透传**的输入回显元数据块，不是推演结论、
+不是叙述文案；默认公历、未开校正的盘面**整块不出现**（既有 golden 产物零漂移），仅在
+农历输入或显式真太阳时校正时产出。键面固定 5 键：
+
+| 键 | 取值 | 说明 |
+|---|---|---|
+| `basis` | `civil`／`apparent_solar` | 定干支所用时间基准；默认 `civil`，仅 `--true-sun` 显式启用后才 `apparent_solar`，不得静默切换 |
+| `calendar` | `solar`／`lunar` | 输入历法；农历先换算成民用公历日期，再做时区／经度修正 |
+| `lunar` | `null` 或块 | 原始农历日期、闰月标志、转换后公历、表版本、支持范围、警告；未知时辰不因农历转换伪造时柱 |
+| `true_sun` | `null` 或块 | 标准经线／经度差分钟／均时差／地方平时／真太阳时／是否跨日／算法版本与来源；缺经度或缺偏移一律 rc=2 |
+| `warnings` | 数组 | 时间口径警告（跨民用日、未知时辰无可校正时刻等），只登记不翻盘面 |
+
+管线顺序：农历→民用公历日期 → 民用时刻归一（四态）→ （仅显式开关）真太阳时校正 → 内核排盘。
+日界（夜子时 same-day）与节气边界规则保持原口径；真太阳时跨日只给警告，不擅自改流派。
+render 的 `time` 视图只读本块，不二次计算。
 
 ### §四-bis 摘要键只许投影，不许二次计算（639 批）
 

@@ -171,10 +171,24 @@ def test_library_chart_requires_datetime_str():
         chart("x", datetime_str=None)
 
 
-def test_lunar_calendar_rejected():
+def test_lunar_mode_requires_lunar_date():
+    # 农历模式必须显式给 --lunar；缺参 rc=2，不产盘、不落半成品。
     r = _run_chart("--date", "1984-02-15", "--calendar", "lunar")
     assert r.returncode == 2
-    assert "阶段 D" in (r.stdout + r.stderr) or "尚未实现" in (r.stdout + r.stderr)
+    assert "--lunar" in (r.stdout + r.stderr)
+    assert "pillars" not in r.stdout
+
+
+def test_lunar_conversion_carries_time_input():
+    # 正例：农历 → 民用公历日期，time_input 回显原始农历与转换结果；日期归属 lunar。
+    r = _run_chart("--calendar", "lunar", "--lunar", "2024-1-1", "--hour-branch", "午")
+    assert r.returncode == 0, r.stdout + r.stderr
+    payload = json.loads(r.stdout)
+    assert payload["input_status"]["date_calendar"] == "lunar"
+    ti = payload["time_input"]
+    assert ti["calendar"] == "lunar"
+    assert ti["lunar"]["converted_solar"] == "2024-02-10"
+    assert ti["lunar"]["is_leap"] is False
 
 
 def test_period_is_pending_supplement_no_unique_chart():

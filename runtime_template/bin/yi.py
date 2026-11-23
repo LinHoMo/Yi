@@ -36,7 +36,8 @@ EXAMPLE_CONFIG = CONFIG_DIR / "local.example.json"
 # 各科 chart 段透传旗标；analyze 段只接 --profile（第七百九十七批契约）。
 CHART_FLAGS: dict[str, tuple[str, ...]] = {
     "bazi": ("--datetime", "--date", "--hour-branch", "--gender",
-             "--question", "--period", "--longitude"),
+             "--question", "--period", "--longitude", "--calendar", "--lunar",
+             "--leap", "--utc-offset", "--true-sun"),
     "liuyao": ("--mode", "--yao", "--question", "--datetime",
                "--numbers", "--seed", "--longitude", "--hour"),
 }
@@ -77,11 +78,6 @@ def resolve_skill(subject: str, config: dict, config_path: Path) -> tuple[Path |
     return skill, None
 
 
-def add_flag(argv: list[str], name: str, value: object) -> None:
-    if value is not None:
-        argv += [name, str(value)]
-
-
 def run_step(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
@@ -102,7 +98,15 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--question", default=None, help="求测问题（一卦一事）")
     ap.add_argument("--period", default=None, help="八字时段候选")
     ap.add_argument("--longitude", type=float, default=None,
-                    help="记录经度参数；当前不做真太阳时换算")
+                    help="记录经度；未开 --true-sun 时只记录、不参与排盘")
+    ap.add_argument("--calendar", choices=("solar", "lunar"), default="solar",
+                    help="输入历法；默认公历 solar，农历 lunar 须配 --lunar")
+    ap.add_argument("--lunar", default=None, help="农历日期 YYYY-M-D（仅 --calendar lunar）")
+    ap.add_argument("--leap", action="store_true", help="标记 --lunar 为闰月（仅农历模式）")
+    ap.add_argument("--utc-offset", type=float, default=None,
+                    help="民用标准时偏移（小时，东经为正）；仅 --true-sun 使用")
+    ap.add_argument("--true-sun", action="store_true",
+                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset")
     # 六爻 chart 旗标
     ap.add_argument("--mode", choices=("coin", "time", "number", "manual"),
                     help="起卦方式（六爻）")
@@ -112,9 +116,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--hour", type=int, default=None, help="手动小时 0-23（六爻）")
     # 通用旗标
     ap.add_argument("--profile", default=None, help="口径 profile（显式传入才透传）")
-    ap.add_argument("--view", choices=("summary", "evidence", "audit", "default", "full"),
+    ap.add_argument("--view", choices=("summary", "evidence", "audit", "default", "full", "time"),
                     default=None,
-                    help="报告视图（八字 render）；default/full/evidence 为三档分层视图，summary/audit 为兼容旧称")
+                    help="报告视图（八字 render）；default/full/evidence 为三档分层视图，summary/audit 为兼容旧称，time 为时间基准视图")
     ap.add_argument("--print-paths", action="store_true",
                     help="打印解析后的技能目录/产物/日志路径后照常运行")
     return ap.parse_args()
@@ -160,7 +164,13 @@ def main() -> int:
     # chart 段：透传本科旗标，-o 落运行区 out/。
     chart_argv = [sys.executable, "scripts/chart.py"]
     for flag in CHART_FLAGS[subject]:
-        add_flag(chart_argv, flag, getattr(args, flag.lstrip("-").replace("-", "_"), None))
+        attr = flag.lstrip("-").replace("-", "_")
+        val = getattr(args, attr, None)
+        if isinstance(val, bool):
+            if val:
+                chart_argv.append(flag)
+        elif val is not None:
+            chart_argv += [flag, str(val)]
     chart_argv += ["-o", str(chart_out)]
 
     analyze_argv = [sys.executable, "scripts/analyze.py", str(chart_out),

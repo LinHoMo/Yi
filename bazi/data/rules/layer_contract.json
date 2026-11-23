@@ -50,6 +50,7 @@
         "pillars",
         "question",
         "shensha",
+        "time_input",
         "xunkong"
       ],
       "required": [
@@ -63,7 +64,11 @@
         "shensha",
         "xunkong"
       ],
-      "nested": {}
+      "nested": {
+        "time_input": {
+          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings"]
+        }
+      }
     },
     "analyze": {
       "role": "结构推演 + 定性结论：允许机械标签与 verdicts，不允许成段正文",
@@ -96,6 +101,7 @@
         "ten_god_combos",
         "tian_ke_di_chong",
         "tiaohou",
+        "time_input",
         "tong_guan",
         "warnings",
         "xiang",
@@ -168,6 +174,9 @@
             "rule_set_version",
             "sources_revision"
           ]
+        },
+        "time_input": {
+          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings"]
         }
       }
     }

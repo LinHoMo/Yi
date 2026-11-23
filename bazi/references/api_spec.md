@@ -19,14 +19,19 @@
 | `--date` | 字符串 | 出生日期公历 `YYYY-MM-DD`（时辰未知时只给日期；与 `--datetime` 互斥） |
 | `--hour-branch` | 字符串 | 时辰（十二支之一：子／丑／…／亥），须与 `--date` 同给 |
 | `--period` | 字符串 | 大致时段：凌晨／上午／下午／晚上；跨多个时辰，**待补参**，不产唯一盘 |
-| `--calendar` | 字符串 | **solar**（默认）／**lunar**；**lunar** 属阶段 D 独立立项，本阶段显式拒绝（rc=2） |
+| `--calendar` | 字符串 | **solar**（默认）／**lunar**；**lunar** 须配 `--lunar`，闰月另给 `--leap` |
+| `--lunar` | 字符串 | 农历日期 `YYYY-M-D`（仅 `--calendar lunar`）；先换算成民用公历日期再归一 |
+| `--leap` | 布尔 | 标记 `--lunar` 所指为闰月；该年该月有闰月而未给标志 → rc=2（歧义不猜） |
+| `--true-sun` | 布尔 | 显式启用真太阳时校正；须同时给 `--longitude` 与 `--utc-offset`；缺省仍用民用时间 |
+| `--utc-offset` | 数值 | 出生当时民用标准时偏移（小时，东经为正）；仅 `--true-sun` 时使用 |
 | `--gender` | 字符串 | 男/女（大运顺逆） |
-| `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**，盘面按北京时间推算 |
+| `--longitude` | 数值 | 可选经度；仅 `--true-sun` 路径参与真太阳时校正；缺开关时仅记录、不校正 |
 | `-o` | 路径 | chart JSON |
 
 互斥与拒绝口径：`--datetime` 与 `--date`／`--hour-branch`／`--period` 不得同给（rc=2）；
 `--date` + `--period` 返回结构化「待补参」JSON（`requires_confirmation` 为 **true**，列候选时支），
-退出码 2，不产唯一盘；`--calendar` 给 **lunar** 退出码 2，说明「阶段 D 独立立项、尚未实现」。
+退出码 2，不产唯一盘；农历模式再给 `--datetime`、`--lunar`／`--leap` 脱离农历模式、
+`--utc-offset` 脱离 `--true-sun`、真太阳时缺经度或偏移、经度／偏移越界，一律 rc=2 且不落盘。
 既不传 `--datetime` 也不传 `--date` 时 rc=2 并给出入参提示，不回落到当前时刻，也不静默走未知路径。
 
 输出：`pillars`（四柱干支/纳音/天干十神）、`factors`（藏干十神）、`shensha`、
@@ -37,7 +42,7 @@
 
 | 字段 | 取值 | 说明 |
 |------|------|------|
-| `date_calendar` | **solar** | 历法；农历待阶段 D 登记 |
+| `date_calendar` | **solar**／**lunar** | 输入历法；默认 **solar** |
 | `time_precision` | **minute**／**branch**／**unknown** | 精确时刻／时辰／日期（时辰未知） |
 | `hour_branch` | 支名或 **null** | 已知时辰时的时支；**unknown** 为 **null** |
 | `representative_time` | `"HH:MM"` 或 **null** | branch 路径为冻结代表时刻中点；**unknown** 为 **null** |
@@ -71,12 +76,13 @@ same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取
 | **hour_unknown** | high | `--date` 单独给 | 时辰未知：时柱及依赖时柱的命宫、身宫、强弱、喜用不产出 |
 | **time_approximate** | medium | `--hour-branch`／`--period` | 仅知时辰：按代表时刻中点推算，起运等精确时刻相关结果为近似 |
 | **zi_policy_explicit** | low | 全部产出路径 | 子时口径显式采用 same-day（23:00 后仍作当日） |
-| **location_unapplied** | low | 给了 `--longitude` | 经度仅记录，未做真太阳时校正 |
+| **location_unapplied** | low | 给了 `--longitude` 且未开 `--true-sun` | 经度仅记录，未做真太阳时校正 |
 | **limited_reading** | high | **unknown** | 存在高等级输入限制，仅在年月日可读范围内缩限解读 |
 | **boundary_near** | medium | 内核报 **near_midnight** 时 | 时刻接近交节／日界，边界归属可能随精确时刻翻转 |
 
-> **calendar_conflict**（农历／公历混用冲突）**待阶段 D 农历立项后登记**；本阶段不产出该码，
-> 也不在上表声称其已有实现。
+> 农历／公历混用冲突由 `--calendar` 互斥口径在入参层拒绝；`time_input.warnings` 登记
+> `true_sun_day_crossed`（真太阳时跨民用日）、`true_sun_no_time`（时辰未知无可校正时刻）与
+> `true_sun_meridian_mismatch`（经度与标准经线偏离 >120 分钟）。
 
 ### 四态能力矩阵
 
@@ -132,16 +138,17 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 因子正文与报告；结尾保留「非宿命论、重大决策以专业意见为准」。
 
-### 报告三视图（阶段 C，790 批已实现）
+### 报告四视图（790 批三视图；816 批增 `time` 视图）
 
-`render.py` 新增 `--view`，取值 **summary**／**evidence**／**audit**；**不传 `--view` 时输出与既有默认报告字节级一致**。
-三视图只读同一份 analyze JSON，不调 analyze、不二次计算、不新增吉凶断语。
+`render.py` 新增 `--view`，取值 **summary**／**evidence**／**audit**／**time**；**不传 `--view` 时输出与既有默认报告字节级一致**。
+各视图只读同一份 analyze JSON，不调 analyze、不二次计算、不新增吉凶断语。
 
 | 视图 | 要素 | 面向 |
 |---|---|---|
 | **summary** | 输入质量（精度／警告／限制）→ 核心结构（强弱档／格局／喜用／大运骨架）→ 关键依据（每条带来源标注）→ 边界提醒；先结论后依据 | 普通读者 |
 | **evidence** | 四柱、藏干十神、强弱评分、格局与成败、调候、大运、流年、神煞、书源依据，逐项标「来源」 | 希望理解依据的读者 |
 | **audit** | 输入假设、warnings 逐条（码／等级／受影响字段／说明）、引文位置、字段来源归类、版本信息（schema／契约 batch）、因输入不确定而不可给的结论 | 复核与开发 |
+| **time** | 输入历法／闰月、农历转换结果、时间基准（民用／真太阳时）、时区／标准经线／经度差／均时差／真太阳时、跨日警告、支持范围与来源 | 复核时间口径 |
 
 **四类来源标注口径**：`书源原句`（带《书名》与行号／原文引文）、`引擎映射`（内核／规则表机械推算）、
 `解释`（概述改写、结构标签、口径旁证）、`未知`（缺失／不可用）。标注由既有 basis 文案确定性归类，
@@ -155,6 +162,7 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | 摘要视图 | `python bazi/scripts/render.py /tmp/analyze.json --view summary` |
 | 证据视图 | `python bazi/scripts/render.py /tmp/analyze.json --view evidence` |
 | 审计视图 | `python bazi/scripts/render.py /tmp/analyze.json --view audit` |
+| 时间口径视图 | `python bazi/scripts/render.py /tmp/analyze.json --view time` |
 
 ## 边界
 
@@ -172,7 +180,7 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | analyze（显式口径） | `python bazi/scripts/analyze.py /tmp/chart.json --profile bazi.profile.engine_default -o /tmp/analyze.json` |
 | narrate | `python bazi/scripts/narrate.py /tmp/analyze.json` |
 | render（默认） | `python bazi/scripts/render.py /tmp/analyze.json` |
-| render（视图） | `python bazi/scripts/render.py /tmp/analyze.json --view summary|evidence|audit` |
+| render（视图） | `python bazi/scripts/render.py /tmp/analyze.json --view summary|evidence|audit|time` |
 
 不带 `-o` 时各段把结果打到 stdout。回归指纹复现：`python bazi/dev_tools/golden.py verify`。
 
@@ -198,16 +206,16 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 - 排盘只采集最少必要信息：出生日期（＋可选时刻／时辰）、性别、可选经度；
   不采集姓名、身份证、联系方式等身份信息。
-- 经度仅作为可选记录字段，本阶段不做真太阳时校正，也不据此反推地理位置。
+- 经度仅在显式 `--true-sun` 路径参与真太阳时校正；缺开关时仅作记录字段，不据此反推地理位置。
 - `input_status` 只承载排盘口径与输入限制，不写入任何身份标识。
 
 ## 报告视图与后续阶段（如实表述）
 
 - 阶段 B（789 批）交付 **JSON 输入状态 + narrate/render 缩限段**；阶段 C（790 批）已交付
   同一 analyze JSON 的 **summary**／**evidence**／**audit** 三视图（见上节）。
-- 门户页、交互式编排、按警告分级的可视化展示仍属后续立项，本批**未实现**，文档与输出
-  不宣称其已完成。
-- 农历（**lunar**）输入、真太阳时校正属阶段 D／后续立项，当前入口显式拒绝并说明未实现。
+- 农历（**lunar**）输入与真太阳时校正已于 816 批交付（显式开关、离线年表、NOAA 截断公式）；
+  不解析 IANA 历史夏令时，`--utc-offset` 须给出生当时适用的固定偏移。门户页、交互式编排、
+  按警告分级的可视化展示仍属后续立项，本批**未实现**，文档与输出不宣称其已完成。
 
 ## 口径
 

@@ -1059,6 +1059,18 @@ def main() -> int:
     else:
         print("[48] warnings/lineage √")
 
+    # [49] 时间输入门（816 批）：农历转换锚点／闰月歧义拒绝／真太阳时缺参与越界／
+    # 跨日标注／未知时辰不伪造时柱；默认公历路径不带 time_input 块。
+    print("\n[49] 时间输入门（农历转换＋真太阳时校正＋未知时辰不伪造时柱；816 批新增）")
+    code, out = run(["dev_tools/check_time_input.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("时间输入门未过（农历/真太阳时锚点失配／应拒未拒／伪造时柱／默认路径漂移）")
+    else:
+        print("[49] 时间输入 √")
+
     # [42] 底本完整性（第四百三十三批）：所有逐字回验的根是 data/sources/*.txt；
     # provenance 的 sha256/stats 与在盘底本逐项核对，根上漂移会让上面所有门失去意义。
     print("\n[42] 底本完整性（provenance 基础统计＋扩展统计＋元数据＋双口径行数须与在盘底本逐项相等；台账表同源；433 批新增，442–445 批扩）")

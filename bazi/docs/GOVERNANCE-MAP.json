@@ -1,10 +1,11 @@
 {
- "count": 64,
+ "count": 66,
  "by_tier": {
   "tool": 3,
   "ondemand": 18,
   "build": 8,
-  "blocking": 34,
+  "blocking": 35,
+  "UNCLASSIFIED": 0,
   "nightly": 1
  },
  "unclassified": [],
@@ -277,6 +278,13 @@
    "guards": "书证引文逐字回验（源L行号）",
    "run_by_check_py": true,
    "doc": "八字参考文档「源L<行号> + 引文」的逐字回验器。"
+  },
+  {
+   "script": "check_time_input.py",
+   "tier": "blocking",
+   "guards": "时间输入门（[49]；816 批新增）：农历转换独立锚点／闰月歧义拒绝／真太阳时缺参与越界／跨日标注／未知时辰不伪造时柱／默认公历路径不带 time_input",
+   "run_by_check_py": true,
+   "doc": "时间输入门（八字侧）：农历转换／真太阳时校正／未知时辰不伪造时柱。"
   },
   {
    "script": "check_verdict_text.py",

@@ -43,6 +43,9 @@ FIXTURE = {"year": "壬子", "month": "壬辰", "day": "丁酉", "hour": "甲辰
 CONTRACT = BAZI / "data" / "rules" / "layer_contract.json"
 CONTRACT_MD = ROOT / "CONTRACT.md"
 KEY = "ming_shen_gong"
+# 816 批：time_input 为条件透传块（仅农历／真太阳时路径产出），默认夹具盘不出现，
+# 白名单含它不算「多键」。
+OPTIONAL_KEYS = {"time_input"}
 
 
 def _chart() -> dict:
@@ -63,7 +66,8 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 命身宫单源化：analyze 顶层已无 ming_shen_gong（32 键，白名单 32 键，CONTRACT §四 表 32）；"
+    print("√ 命身宫单源化：analyze 顶层已无 ming_shen_gong（实跑 32 键，白名单 33 键含条件透传 time_input，"
+          "CONTRACT §四 表 11|33）；"
           "chart 层仍产该键且 chart_summary.命宫/身宫 三项与之一致；"
           "narrate 正文仍印命宫 己酉／身宫 癸卯——删的是重复副本，不是计算，也不是交付")
     return 0
@@ -78,21 +82,22 @@ def check_keyface(errs: list[str]) -> None:
         errs.append(f"analyze 顶层键 {len(out)} ≠ 32")
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     allowed = d["stages"]["analyze"]["allowed"]
-    if len(allowed) != 32:
-        errs.append(f"layer_contract analyze.allowed {len(allowed)} ≠ 32")
+    if len(allowed) != 33:
+        errs.append(f"layer_contract analyze.allowed {len(allowed)} ≠ 33")
     if KEY in allowed:
         errs.append(f"layer_contract analyze.allowed 仍含 {KEY}")
-    if set(allowed) != set(out):
-        errs.append(f"白名单与实跑输出的差集：多 {sorted(set(allowed) - set(out))}／"
-                    f"少 {sorted(set(out) - set(allowed))}")
+    if set(out) - set(allowed):
+        errs.append(f"实跑输出有而白名单没有：{sorted(set(out) - set(allowed))}")
+    if set(allowed) - set(out) - OPTIONAL_KEYS:
+        errs.append(f"白名单多了非条件键：{sorted(set(allowed) - set(out) - OPTIONAL_KEYS)}")
     # chart 侧不得被牵连
     chart_allowed = d["stages"]["chart"]["allowed"]
-    if len(chart_allowed) != 10 or KEY not in chart_allowed:
+    if len(chart_allowed) != 11 or KEY not in chart_allowed:
         errs.append(f"chart 白名单被牵连改动：{len(chart_allowed)} 键／含 {KEY}={KEY in chart_allowed}")
     # CONTRACT.md §四 摘要表（按表格行形态定位，不按行首「| 八字 |」——§二-bis 也有同名行首）
     md = CONTRACT_MD.read_text(encoding="utf-8")
-    if re.search(r"\|\s*八字\s*\|\s*10\s*\|\s*32\s*\|", md) is None:
-        errs.append("CONTRACT.md §四 表缺「八字 | 10 | 32」行")
+    if re.search(r"\|\s*八字\s*\|\s*11\s*\|\s*33\s*\|", md) is None:
+        errs.append("CONTRACT.md §四 表缺「八字 | 11 | 33」行")
     # §二-bis 不得再钉快照（§六.6：现在时数字改写取数来源）
     bis = [l for l in md.splitlines() if l.startswith("| 八字 | 单体")]
     if bis and re.search(r"等\s*\d+\s*键", bis[0]):
@@ -164,8 +169,8 @@ def check_mutations(errs: list[str]) -> None:
     # ③ 白名单文本注入，解析检查必须能判红
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     d["stages"]["analyze"]["allowed"].append(KEY)
-    if KEY not in d["stages"]["analyze"]["allowed"] or len(d["stages"]["analyze"]["allowed"]) != 33:
-        errs.append("变异③未被识别：白名单注入后未变成 33 键")
+    if KEY not in d["stages"]["analyze"]["allowed"] or len(d["stages"]["analyze"]["allowed"]) != 34:
+        errs.append("变异③未被识别：白名单注入后未变成 34 键")
 
 
 def main() -> int:

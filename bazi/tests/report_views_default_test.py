@@ -42,7 +42,7 @@ from analyze import analyze  # noqa: E402
 from render import render, render_view  # noqa: E402
 
 RENDER_PY = BAZI / "scripts" / "render.py"
-VIEW_CHOICES = ("summary", "audit", "default", "full", "evidence")
+VIEW_CHOICES = ("summary", "audit", "default", "full", "evidence", "time")
 _TMP_JSON = HERE / "_report_views_default_tmp.json"
 
 

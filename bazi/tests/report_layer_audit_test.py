@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""报告层「算了不印」审计：32 个 analyze 键各被谁读，1 键交付路径零读取（636 批立；803 批 profile 转有读者；808 批新增 3 个工程元数据键）。
+"""报告层「算了不印」审计：33 个 analyze 键各被谁读，1 键交付路径零读取（636 批立；803 批 profile 转有读者；808 批新增 3 个工程元数据键；816 批增 time_input）。
 
-一、32 键 × 读者（`narrate`／`render`／`xiang`／`pattern`／`eval` 五个消费者，按字面量计数）
+一、33 键 × 读者（`narrate`／`render`／`xiang`／`pattern`／`eval` 五个消费者，按字面量计数）
   · 808 批新增的 `warnings`／`rule_set_version`／`lineage` 属工程元数据，不进交付读者面——
     其中 `warnings` 字面量会与 `input_status.warnings` 的嵌套读取相撞（字面量扫描无法区分层级），
     故这三键只断言「被生产」，不计入读者计数与零读者集合。
@@ -51,7 +51,7 @@ if str(BAZI / "scripts") not in sys.path:
 CONTRACT = BAZI / "data" / "rules" / "layer_contract.json"
 CONSUMERS = ["scripts/narrate.py", "scripts/render.py", "scripts/xiang.py",
              "scripts/pattern.py", "eval/evaluate.py"]
-N_KEYS = 32
+N_KEYS = 33
 # 790 批：render 审计视图读取 calendar_policy（边界／子时口径）与 discipline（学科名）填版本信息段，
 # 二者不再是零读者；803 批：profile 由 render 三视图读取（summary/audit 印 id+source，
 # evidence 印 decisions 计数），也不再是零读者。零读者元键只剩 question（输入回显）。
@@ -99,7 +99,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 报告层「算了不印」审计（638 后·808 批）：analyze 32 键中 28 键有交付读者；"
+    print("√ 报告层「算了不印」审计（638 后·808 批；816 批增 time_input）：analyze 33 键中 29 键有交付读者；"
           "1 键零读取——question 属元数据（不印合理）；3 键工程元数据（warnings／rule_set_version／lineage）不进读者面；"
           "calendar_policy／discipline 由 790 批审计视图读入版本信息段；"
           "profile 由 803 批三视图读入（summary/audit 印 id+source，evidence 印 decisions 计数）；"

@@ -27,6 +27,24 @@
       "severity": "notice",
       "meaning": "data/sources 清单哈希取不到；lineage.sources_revision 记为 unknown:<原因>。",
       "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py sources_revision()"
+    },
+    {
+      "code": "true_sun_day_crossed",
+      "severity": "caution",
+      "meaning": "真太阳时推算结果跨民用日；日界与夜子时口径保持原规则，未按真太阳时改流派归属。",
+      "source": "CONTRACT §四-sexies（time_input 历法与时间基准面）；scripts/true_solar.py compute_apparent"
+    },
+    {
+      "code": "true_sun_no_time",
+      "severity": "notice",
+      "meaning": "时辰未知，真太阳时无可校正时刻；未产出时柱，盘面仍按受限读法。",
+      "source": "CONTRACT §四-sexies；scripts/chart.py _finalize_context"
+    },
+    {
+      "code": "true_sun_meridian_mismatch",
+      "severity": "notice",
+      "meaning": "经度与标准经线偏离超过 120 分钟，标准时与地方平时偏差明显；请核对经度与时区偏移是否匹配。",
+      "source": "CONTRACT §四-sexies；scripts/chart.py _finalize_context"
     }
   ]
 }

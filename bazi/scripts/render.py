@@ -55,7 +55,7 @@ _FIELD_SOURCE = {
     "dayun_ming_yindong": "engine", "liunian_ming_yindong": "engine",
     "dayun_cheng_bai": "engine", "female_fu_zi": "engine", "strength": "engine",
     "chart_summary": "interpretation", "conclusion": "interpretation",
-    "xiang": "interpretation", "input_status": "engine",
+    "xiang": "interpretation", "input_status": "engine", "time_input": "engine",
 }
 
 
@@ -783,6 +783,85 @@ def render_tier_evidence(analyze_out: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _kv_table(rows: list[tuple[str, object]]) -> list[str]:
+    lines = ["| 项 | 值 |", "|---|---|"]
+    for k, v in rows:
+        lines.append(f"| {k} | {v if v is not None else '—'} |")
+    return lines
+
+
+def render_time(analyze_out: dict) -> str:
+    """时间基准视图：历法／闰月、转换结果、时间基准、时区／经度／均时差／真太阳时、跨日警告。
+
+    只读 analyze 透传的 ``time_input`` 块，不二次计算；旧盘无该块时如实标注默认民用公历。
+    """
+    t = _VIEWS_TPL["time"]
+    ti = analyze_out.get("time_input")
+    status = _view_status(analyze_out)
+    lines = [f"# {t['title']}", ""]
+
+    if status.get("time_precision"):
+        lines.append(f"时间精度：{_PRECISION_LABEL.get(status['time_precision'], status['time_precision'])}")
+        lines.append("")
+
+    if not ti:
+        lines.append(t["no_block"])
+        lines.append("")
+        return "\n".join(lines)
+
+    basis = t["basis_apparent"] if ti.get("basis") == "apparent_solar" else t["basis_civil"]
+    cal = t["cal_lunar"] if ti.get("calendar") == "lunar" else t["cal_solar"]
+    lines += [f"## {t['sec_basis']}", ""]
+    lines += _kv_table([
+        ("时间基准", basis),
+        ("输入历法", cal),
+    ])
+    lines.append("")
+
+    lunar = ti.get("lunar")
+    if lunar:
+        lines += [f"## {t['sec_lunar']}", ""]
+        lines += _kv_table([
+            (t["row_raw"], lunar.get("raw")),
+            (t["row_leap"], t["leap_yes"] if lunar.get("is_leap") else t["leap_no"]),
+            (t["row_converted"], lunar.get("converted_solar")),
+            (t["row_version"], lunar.get("table_version")),
+            (t["row_range"], lunar.get("support_range")),
+        ])
+        lines.append("")
+
+    sun = ti.get("true_sun")
+    if sun and sun.get("enabled"):
+        crossed = t["crossed_yes"] if sun.get("day_crossed") else t["crossed_no"]
+        rows = [
+            (t["row_offset"], sun.get("utc_offset")),
+            (t["row_meridian"], sun.get("standard_meridian_deg")),
+            (t["row_longitude"], sun.get("longitude")),
+            (t["row_diff"], sun.get("longitude_diff_min")),
+            (t["row_eot"], sun.get("equation_of_time_min")),
+            (t["row_mean"], sun.get("local_mean_time")),
+            (t["row_apparent"], sun.get("apparent_solar_time")),
+            (t["row_crossed"], crossed),
+            (t["row_algorithm"], sun.get("algorithm")),
+            (t["row_source"], sun.get("source")),
+        ]
+        note = sun.get("note")
+        if note:
+            rows.append(("备注", note))
+        lines += [f"## {t['sec_sun']}", ""]
+        lines += _kv_table(rows)
+        lines.append("")
+
+    warnings = ti.get("warnings") or []
+    if warnings:
+        lines += [f"## {t['sec_warnings']}", ""]
+        for w in warnings:
+            lines.append(f"- {w.get('message') or w.get('code')}")
+        lines.append("")
+
+    return "\n".join(lines) + "\n"
+
+
 _VIEW_BUILDERS = {
     "summary": render_summary,
     "evidence": render_tier_evidence,
@@ -790,6 +869,7 @@ _VIEW_BUILDERS = {
     # 默认档在 branch 精度下隐藏小数得分；full／evidence 经各自构建器以 show_score=True 保留分值。
     "default": lambda a: render_tier_default(a, show_score=False),
     "full": render_tier_full,
+    "time": render_time,
 }
 
 
@@ -849,8 +929,8 @@ def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·报告（render 段）")
     ap.add_argument("analyze_json", nargs="?")
-    ap.add_argument("--view", choices=("summary", "audit", "default", "full", "evidence"), default=None, action=_OnceAction,
-                    help="报告视图；不传则输出既有默认报告（逐字节口径不变）。default/full/evidence 为三档分层视图（结论→机械因子→证据）")
+    ap.add_argument("--view", choices=("summary", "audit", "default", "full", "evidence", "time"), default=None, action=_OnceAction,
+                    help="报告视图；不传则输出既有默认报告（逐字节口径不变）。default/full/evidence 为三档分层视图（结论→机械因子→证据）；time 为时间基准视图")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
     args = ap.parse_args()
 

@@ -64,9 +64,9 @@
 
 ## 体例与接口
 
-**权威**：`api_spec`　｜　从属 2 份
+**权威**：`api_spec`　｜　从属 3 份
 
-`api_spec`，`bazi_entry_docs`，`bazi_refs_firstscreen`
+`api_spec`，`bazi_entry_docs`，`bazi_refs_firstscreen`，`bazi_time_input`
 
 
 ### 为什么本批不删件（缩减的天花板，实测）

@@ -15,6 +15,36 @@
   已提交底本、expected／案例书载真值／评分基线一律未动；三门 `--selftest` 负例自证全过。
 - **实测**：主仓两科 `check.py --fast` rc=0；根 `pytest -q` rc=0（170 全过）。
 
+## 2026-11-23 · 第八百一十六批（八字时间输入：农历转换＋真太阳时校正＋`time` 视图）
+
+> 编排批次：本批只动八字侧；六爻、`devkit/`、CI 未改。
+
+- **改了什么**：
+  - **农历输入**：新增 `--calendar lunar`／`--lunar YYYY-M-D`／`--leap`。先把农历换算成
+    民用公历日期，再走既有四态时间归一；内嵌年表 `data/lunar/lunar_table.json`（1901–2099），
+    表取自 MIT 许可的 cnlunar 0.2.5 在册编码，底层对照香港天文台公历农历表，归属与许可证见
+    `data/lunar/ATTRIBUTION.md`／`LICENSE-cnlunar-MIT`。闰月必须由用户显式给出：该年该月有
+    闰月而未给 `--leap` → rc=2 拒绝（不猜平／闰）；非法日期／超范围／月长不足 → rc=2 且不落盘。
+  - **真太阳时**：新增显式开关 `--true-sun`，须同时给合法 `--longitude`（东经为正）与
+    `--utc-offset`（出生当时标准时偏移，小时）；缺一或越界 → rc=2。NOAA 截断公式：标准经线＝
+    偏移×15°，经度差＝4×(经度−标准经线) 分钟，均时差 EoT＝9.87·sin2B−7.53·cosB−1.5·sinB。
+    默认仍用民用时间，只有开关打开才以真太阳时定干支；跨民用日给 `true_sun_day_crossed` 警告，
+    经度与标准经线偏离 >120 分钟给 `true_sun_meridian_mismatch` 提示核对；日界／夜子时口径不动。
+  - **`time` 视图**：render 新增 `--view time`，展示历法／闰月、转换结果、时间基准、时区／经度／
+    均时差／真太阳时、跨日警告、支持范围与来源；旧 `summary/audit/default/full/evidence` 五档
+    输出逐字节不回退。
+  - **契约同步**：chart／analyze 各增透传块 `time_input`（5 键：basis／calendar／lunar／
+    true_sun／warnings）；同批改根 `CONTRACT.md` §四-sexies 与本目录 `layer_contract.json`。
+  - 新门 `dev_tools/check_time_input.py`（含 `--selftest` 负例自证）；已挂本科 `check.py` [49]，
+    按收口约定**未挂** `devkit/` 与 CI，待集成步骤统一挂。
+- **判据／边界**：默认公历、不带新开关的盘面与既有 golden 机械指纹逐字节一致（`time_input` 整块
+  不出现）；未知时辰不因农历转换或真太阳时伪造时柱；EoT 截断公式对公开锚点偏差 ≤1.5 分钟；
+  不解析 IANA 历史夏令时（用户须给出生当时适用的固定偏移）；节气边界仍按北京时区瞬时比较，
+  临界张力保留原行为，未调节气表。
+- **支持范围**：农历 1901-01-01 … 2099-12-31；2100 农历年表内月长数据缺，不收。
+- **已知遗留**：真太阳时与节气表在大经度偏差下的临界归属存在张力，已如实标注为边界；
+  分数仍是古籍案例对齐分，不代表现实预测命中率。
+
 ## 2026-11-22 · 第八百一十五批（批次 822：CI 快档／完整档分档＋文档身份归档与 P2 冻结）
 
 > 编排批次 822。
@@ -370,24 +400,3 @@
   八字 api 探针面 32→37，实算 37/37 可达；判据未改，32/32 与 37/37 新旧不可比。
 - **已知遗留**：`data/rules/warnings.json` 等新文件未入库，commit 前跟踪类门保持红；
   本批分数仍是古籍案例对齐分，不代表现实世界预测命中率。
-
-## 2026-11-21 · 第八百零一批（expected 誊抄静态门 G3）
-
-> 编排批次 805。本条目标题号由第八百零五批改回滑窗连续号 801（标题号误用编排批次号导致断号，
-> 批次归属仍以本行编排批次 805 为准）。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十一批。
-
-- **改了什么**：新增誊抄静态门 `dev_tools/check_expected_transcription.py`（[47]）＋共用骨架
-  `expected_tx_core.py`（devkit 单一真源 `devkit/shared/` 分发，产物勿手改）。expected 字段三分类：
-  A 书证逐字回验／B 书载真值＋十神/藏干/调候/大运方向定义表复算／C 枚举合法；未在册字段只披露不判红。
-  判据不读引擎推演结果（§三.4）；变体只登记分类表/枚举/B 钩子/书文路由。
-- **判据／读数**（483 例 standalone）：A 25 叶（命中 22／不符 0／弱窗口 3）；B 4081（可派生 4021／
-  依据缺失 60）；C 240（合法 240／越界 0）；待分类 3 种。`--selftest` 五类负例（A 改字／B 改柱／
-  C 越界／标点归一／跨字段矛盾）全部判红，正例与标点差异放行。变异实验 MP052 `pillars.year`
-  丙午→甲子 rc=1（四柱不符＋十神跨字段矛盾）。
-- **同源/账台**：`devkit/sync_devkit.py --check` rc=0（14 共享件字节一致，gate_ids bazi=47）；
-  治理表回挂 `check_expected_transcription`=blocking、`expected_tx_core`=tool；账台 governance
-  计数与 tier 软清单同步回挂（805 +2/科；808 并发在树 +1 blocking/科，逐条归因见 `scratch/batch-entry-805.md`）。
-- **环境性遗留**：`corpus_reports.py` standalone 实测 255.5s、`check_dayun_cases.py --selftest` 44.3s，
-  并发争用下 60s 步帽临界；本批未上调这两门步帽、未改判据，全绿需在无争用机器复跑完整套件。
-  八字 A 类断语多为 attached 弱窗口；B 依据缺失 60 叶为书载真值不全披露。
-- **已知遗留**：新文件未入库，commit 前相关门保持红；分数仍为古籍案例对齐分，不代表现实预测命中率。

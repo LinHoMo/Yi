@@ -102,12 +102,13 @@ class NormalizedInput:
     longitude: float | None = None
     gender: str | None = None
     question: str = "命局排盘"
+    date_calendar: str = "solar"
 
 
 def build_input_status(norm: NormalizedInput) -> dict:
     """装配 chart/analyze 同名 ``input_status`` 键（规格 §2.2 结构，键名冻结）。"""
     return {
-        "date_calendar": "solar",
+        "date_calendar": norm.date_calendar,
         "time_precision": norm.precision,
         "hour_branch": norm.hour_branch,
         "representative_time": norm.representative_time,
@@ -137,9 +138,10 @@ def default_status() -> dict:
     }
 
 
-def _base_warnings(longitude: float | None) -> list[dict]:
+def _base_warnings(longitude: float | None, *, applied: bool = False) -> list[dict]:
     warnings = [make_warning("zi_policy_explicit")]
-    if longitude is not None:
+    # 真太阳时路径经度已参与校正，不再标「经度未应用」；缺开关时经度仅记录。
+    if longitude is not None and not applied:
         warnings.append(make_warning("location_unapplied"))
     return warnings
 
@@ -148,9 +150,8 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
     """把 CLI 命名空间归一成 :class:`NormalizedInput`；不可归一时抛 :class:`InputRejected`。"""
     assumptions = [make_assumption("zi_hour_policy")]
 
-    # --calendar：农历（lunar）属阶段 D 独立立项，本阶段显式拒绝（rc=2，不产盘）。
-    if getattr(args, "calendar", "solar") == "lunar":
-        raise InputRejected(_STATUS_TPL["calendar_lunar_rejected"])
+    # --calendar=lunar 的历法换算与合法性裁决在 chart 段 ``_resolve_time_input`` 完成；
+    # 这里只按归一后的日期/时辰装配四态状态，不再 blanket 拒绝农历。
 
     # 互斥兜底（CLI 互斥组已拦一次，这里防直接调函数绕过）。
     if args.datetime and (args.date or args.hour_branch or args.period):
@@ -167,7 +168,8 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
             dt=dt,
             hour_branch=None,
             representative_time=dt.strftime("%H:%M"),
-            warnings=_base_warnings(args.longitude),
+            warnings=_base_warnings(args.longitude,
+                                    applied=getattr(args, "true_sun", False)),
             assumptions=assumptions,
             longitude=args.longitude,
             gender=args.gender,
@@ -235,9 +237,13 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
             dt=dt,
             hour_branch=args.hour_branch,
             representative_time=rep,
-            warnings=_base_warnings(args.longitude) + [make_warning("time_approximate")],
+            warnings=_base_warnings(args.longitude,
+                                     applied=getattr(args, "true_sun", False))
+            + [make_warning("time_approximate")],
             assumptions=assumptions,
-            limits=["time_approximate"] + (["location_unapplied"] if args.longitude is not None else []),
+            limits=["time_approximate"]
+            + ([] if getattr(args, "true_sun", False)
+               else (["location_unapplied"] if args.longitude is not None else [])),
             longitude=args.longitude,
             gender=args.gender,
             question=question,
@@ -247,11 +253,13 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
     return NormalizedInput(
         precision=PRECISION_UNKNOWN,
         birth_date=d.isoformat(),
-        warnings=_base_warnings(args.longitude)
+        warnings=_base_warnings(args.longitude,
+                                 applied=getattr(args, "true_sun", False))
         + [make_warning("hour_unknown"), make_warning("limited_reading")],
         assumptions=assumptions,
         limits=["hour_unknown", "limited_reading"]
-        + (["location_unapplied"] if args.longitude is not None else []),
+        + ([] if getattr(args, "true_sun", False)
+           else (["location_unapplied"] if args.longitude is not None else [])),
         longitude=args.longitude,
         gender=args.gender,
         question=question,

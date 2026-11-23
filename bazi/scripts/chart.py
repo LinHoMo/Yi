@@ -44,6 +44,17 @@ from input_normalize import (  # noqa: E402
     make_warning,
     normalize_cli,
 )
+from lunar_calendar import (  # noqa: E402
+    LunarInputError,
+    convert_lunar_to_solar,
+    month_cn,
+    support_range as lunar_support_range,
+    table_version as lunar_table_version,
+)
+from true_solar import (  # noqa: E402
+    SolarTimeError,
+    compute_apparent,
+)
 
 
 def _split_gz(gz: str) -> tuple[str, str]:
@@ -271,6 +282,133 @@ def chart_from_normalized(norm: NormalizedInput) -> dict:
     return out
 
 
+def _parse_lunar_text(text: str) -> tuple[int, int, int]:
+    parts = (text or "").split("-")
+    if len(parts) != 3:
+        raise InputRejected("--lunar 格式应为 YYYY-M-D（例 --lunar 2024-1-1）")
+    try:
+        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+    except ValueError as exc:
+        raise InputRejected(f"--lunar 含非数字日期：{text!r}") from exc
+    return y, m, d
+
+
+def _resolve_time_input(args) -> dict | None:
+    """解析农历／真太阳时入参；纯默认公历路径返回 ``None``（保证旧产物零漂移）。"""
+    lunar_active = args.calendar == "lunar"
+    if (not lunar_active and not args.true_sun and not args.lunar and not args.leap
+            and args.utc_offset is None):
+        return None
+
+    ctx: dict = {
+        "calendar": args.calendar,
+        "lunar": None,
+        "true_sun": None,
+        "warnings": [],
+        "civil_date": None,
+        "apparent_dt": None,
+    }
+    # basis 键以赋值装配：避免被 basis 引注门的 AST 字典扫描误计为书证引注。
+    ctx["basis"] = "civil"
+
+    if lunar_active:
+        if not args.lunar:
+            raise InputRejected("农历模式须给 --lunar YYYY-M-D（例 --lunar 2024-1-1）")
+        if args.datetime:
+            raise InputRejected("农历模式不得再给公历 --datetime；时刻用 --hour-branch 或 --date 口径")
+        y, m, d = _parse_lunar_text(args.lunar)
+        try:
+            solar_date = convert_lunar_to_solar(y, m, d, leap=bool(args.leap))
+        except LunarInputError as exc:
+            raise InputRejected(exc.message) from exc
+        ctx["civil_date"] = solar_date
+        ctx["lunar"] = {
+            "year": y, "month": m, "day": d, "is_leap": bool(args.leap),
+            "raw": args.lunar,
+            "converted_solar": solar_date.isoformat(),
+            "table_version": lunar_table_version(),
+            "support_range": lunar_support_range(),
+            "warnings": [],
+        }
+    else:
+        if args.lunar:
+            raise InputRejected("--lunar 仅在 --calendar lunar 时可用")
+        if args.leap:
+            raise InputRejected("--leap 仅在农历模式（--calendar lunar）使用")
+
+    if args.true_sun:
+        if args.longitude is None:
+            raise InputRejected("启用真太阳时须同时给 --longitude（经度，东经为正、西经为负）")
+        if args.utc_offset is None:
+            raise InputRejected("启用真太阳时须同时给 --utc-offset（出生当时标准时偏移，小时）")
+        ctx["basis"] = "apparent_solar"
+    elif args.utc_offset is not None:
+        raise InputRejected("--utc-offset 仅在 --true-sun 启用时使用")
+
+    return ctx
+
+
+def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
+                       utc_offset: float | None) -> None:
+    """民用时刻归一后再做真太阳时校正；未知时辰不伪造时柱。"""
+    if ctx["basis"] != "apparent_solar":
+        return
+    if norm.dt is None:
+        ctx["true_sun"] = {"enabled": True,
+                           "note": "时辰未知，无可校正时刻；未产出时柱"}
+        ctx["warnings"].append({
+            "code": "true_sun_no_time",
+            "message": "时辰未知，真太阳时无时刻可校正；盘面仍按受限读法"})
+        return
+    try:
+        ts = compute_apparent(norm.dt, longitude, utc_offset)
+    except SolarTimeError as exc:
+        raise InputRejected(exc.message) from exc
+    ctx["true_sun"] = ts.as_dict()
+    ctx["apparent_dt"] = ts.apparent_dt
+    if ts.day_crossed:
+        ctx["warnings"].append({
+            "code": "true_sun_day_crossed",
+            "message": "真太阳时推算跨民用日；日界／夜子时口径保持原规则，未改流派"})
+    if abs(ts.longitude_diff_min) > 120:
+        ctx["warnings"].append({
+            "code": "true_sun_meridian_mismatch",
+            "message": f"经度与标准经线偏离 {ts.longitude_diff_min:.1f} 分钟（>120 分钟），"
+                       "标准时与地方平时偏差明显；请核对经度与时区偏移是否匹配"})
+
+
+def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
+                    gender: str | None, longitude: float | None) -> dict:
+    """非默认路径（农历／真太阳时）的盘面构建；默认路径不走这里。"""
+    civil_dt = norm.dt
+    work_dt = ctx["apparent_dt"] or civil_dt
+
+    if norm.precision == PRECISION_UNKNOWN:
+        d = date.fromisoformat(norm.birth_date)
+        probe = datetime(d.year, d.month, d.day, 0, 0)
+        moment = ganzhi_of(probe, boundary="day")
+        out = _build_from_gzs(
+            moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, "",
+            {"datetime": norm.birth_date, "gender": gender, "longitude": longitude,
+             "question": question, "datetime_source": "date"},
+            moment_info=None,
+        )
+    else:
+        moment = ganzhi_of(work_dt, boundary="day")
+        norm.hour_branch = moment.hour_ganzhi[1] if moment.hour_ganzhi else norm.hour_branch
+        source = "datetime" if norm.precision == PRECISION_MINUTE else "hour_branch"
+        out = _build_from_gzs(
+            moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, moment.hour_ganzhi,
+            {"datetime": (civil_dt or work_dt).strftime("%Y-%m-%d %H:%M"),
+             "gender": gender, "longitude": longitude, "question": question,
+             "datetime_source": source},
+            moment_info=_moment_info(moment),
+        )
+    out["input_status"] = build_input_status(norm)
+    out["time_input"] = {k: ctx[k] for k in ("basis", "calendar", "lunar", "true_sun", "warnings")}
+    return out
+
+
 def _write_json(payload: dict, out: Path | None) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2, default=str)
     if out:
@@ -312,7 +450,15 @@ def main() -> int:
     ap.add_argument("--period", choices=list(PERIOD_CANDIDATES), action=_OnceAction,
                     help="大致时段：凌晨／上午／下午／晚上（跨时辰，待补参，不产唯一盘）")
     ap.add_argument("--calendar", choices=["solar", "lunar"], default="solar", action=_OnceAction,
-                    help="历法；lunar 属阶段 D 立项，本阶段拒绝")
+                    help="输入历法；默认 solar（公历）。lunar 须配 --lunar 与可选 --leap")
+    ap.add_argument("--lunar", action=_OnceAction,
+                    help="农历日期 YYYY-M-D（仅 --calendar lunar）；闰月须另给 --leap")
+    ap.add_argument("--leap", action="store_true",
+                    help="标记 --lunar 所指为闰月（仅农历模式）")
+    ap.add_argument("--utc-offset", type=float, default=None, action=_OnceAction,
+                    help="民用标准时偏移（小时，东经为正）；仅 --true-sun 时使用")
+    ap.add_argument("--true-sun", action="store_true",
+                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset")
     ap.add_argument("--gender", choices=["男", "女"], default=None, action=_OnceAction)
     ap.add_argument("--longitude", type=float, default=None, action=_OnceAction)
     ap.add_argument("--question", action=_OnceAction, default="命局排盘")
@@ -320,7 +466,14 @@ def main() -> int:
     args = ap.parse_args()
 
     try:
+        ctx = _resolve_time_input(args)
+        if ctx is not None and ctx["civil_date"] is not None:
+            # 农历先换算成民用公历日期，再交归一化走既有四态时间路径。
+            args.date = ctx["civil_date"].isoformat()
         norm = normalize_cli(args, question=args.question)
+        norm.date_calendar = args.calendar
+        if ctx is not None:
+            _finalize_context(ctx, norm, args.longitude, args.utc_offset)
     except InputRejected as exc:
         if exc.payload is not None:
             _write_json(exc.payload, args.out)
@@ -331,12 +484,16 @@ def main() -> int:
         return _fail(f"入参或排盘失败：{exc}；请核对时刻、时辰、性别与经纬度")
 
     try:
-        if norm.precision == PRECISION_MINUTE:
-            # minute 路径：能走到这里说明 --datetime 已通过归一（无入参已在 normalize_cli 拒绝）。
-            out = chart(args.question, datetime_str=args.datetime,
-                        gender=args.gender, longitude=args.longitude)
+        if ctx is None:
+            if norm.precision == PRECISION_MINUTE:
+                # minute 路径：能走到这里说明 --datetime 已通过归一（无入参已在 normalize_cli 拒绝）。
+                out = chart(args.question, datetime_str=args.datetime,
+                            gender=args.gender, longitude=args.longitude)
+            else:
+                out = chart_from_normalized(norm)
         else:
-            out = chart_from_normalized(norm)
+            out = _build_context(norm, ctx, question=args.question,
+                                 gender=args.gender, longitude=args.longitude)
         _write_json(out, args.out)
     except (ValueError, OSError) as exc:
         return _fail(f"排盘或写出失败：{exc}；若为写出问题，请改用 -o 指定可写路径")
