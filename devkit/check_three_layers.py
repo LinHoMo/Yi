@@ -109,6 +109,7 @@ SOURCE_WRITE_WHITELIST: dict[str, list[tuple[str, str]]] = {
     "devkit/shared/check_doc_refs.py": [
         ("outputs/", "死链门运行期目录豁免登记表（RUNTIME_DIRS），声明文档引用豁免面，非写方"),
         ("logs/", "死链门运行期目录豁免登记表（RUNTIME_DIRS），声明文档引用豁免面，非写方"),
+        ("workspace/", "死链门运行期目录豁免登记表（RUNTIME_DIRS），声明文档引用豁免面，非写方"),
     ],
     "devkit/check_release_closure.py": [
         ("logs", "闭包面前缀/排除面登记表单（SUBJ_PREFIXES/ROOT_PREFIXES/ROOT_DESIGN_EXCLUDED），"
