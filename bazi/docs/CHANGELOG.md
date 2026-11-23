@@ -1,3 +1,34 @@
+## 2026-11-24 · checkpoint（终验收登记滞后收口：六爻行数 parity 对账＋书源覆盖台账小结重写）
+
+> 配合本地 checkpoint；本轮无编排批次号。终验收发现两条 D 类登记滞后，均由前轮新增门／新脚本
+> 带来；只更新登记值与官方台账小结，未改 expected／案例／评分／门基线／判据，未跨科写
+> 六爻源码。六爻侧同日条目见 `liuyao/docs/CHANGELOG.md`。
+
+- **改了什么**：
+  - **D5 六爻门行数 parity**：`tests/liuyao_guard_parity_test.py` 登记常量
+    `LIUYAO_LINES` 1171→1205（容许 ±20 不变）。1205 行逐块可指（现行
+    `liuyao/dev_tools/check.py` 行号），门脚本串在门表内各出现一次、无重复成对登记：
+    - A. 817 步级超时兜底：L29 `import subprocess`；L149–152 `STEP_TIMEOUTS` 表＋三行注释；
+      L155–170 `run()` 签名／文档串／查表／`TimeoutExpired` 兜底改写；
+    - B. [52] `check_expected_transcription.py` 挂载 L1077–1082；
+    - C. [53] `check_warnings_lineage.py` 挂载 L1083–1087；
+    - D. [54] `check_certainty_language.py` 挂载 L1088–1092；
+    - E. 5cc4aa8 铜钱起卦门负例自证改写 L328–343：`try/except` 包造盘＋dict 级人造坏盘自证。
+    `sync_najia_reference.py` 为 ondemand 同步器，经 `liuyao/tests/najia_reference_test.py`
+    进门，不在 check.py 门表内，不贡献行数。另修本测试注释里一处跨科指针省略前缀
+    （`tests/…` → `liuyao/tests/najia_reference_test.py`），使 doc_refs 门可解析。
+  - **D6 书源覆盖台账**：走官方 `dev_tools/book_coverage.py --write` 重写
+    `references/book_coverage.md` 标记区间；未手改数字、未触 `data/sources` 书源真值。
+    逐格对拍：新增底本行 0、变空格 0、改值格 0；24 份底本逐格不变，唯一变化是自动小结
+    扫描基数 496→502（前轮新入仓的时间输入参考文档／农历年表等被扫入）；零引 1 份、
+    低引 9 份名单、未归属指针 188 处、未路由案例书 7 例均未变。
+- **判据／可比性**：未改任何门判据、阈值、基线、expected、案例书载真值与引文逐字串；
+  parity 登记值随现状实值更新并在注释内逐块归因（非抬阈值凑绿）；台账小结由工具按现场
+  实算重写。
+- **实测**：回执 `scratch/batch-registration-lag-2026-11-24.md`（D5 逐行归因、D6 三数、
+  门 rc 表）。
+
+
 ## 2026-11-23 · checkpoint（时间输入功能集成：门挂载对账＋发布纳新＋能力边界落档）
 
 > 配合本地 checkpoint；本轮无编排批次号。本批只做 816 批时间输入功能的集成收口，不改

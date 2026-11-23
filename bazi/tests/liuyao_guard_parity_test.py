@@ -38,11 +38,21 @@ ROOT = Path(__file__).resolve().parents[2]
 BAZI = ROOT / "bazi" / "dev_tools" / "check.py"
 LIUYAO = ROOT / "liuyao" / "dev_tools" / "check.py"
 
-# 729 实测：六爻门无崩栈兜底全套（行数登记 1171，容许 ±20 行内的小改）。
+# 729 实测：六爻门无崩栈兜底全套（行数登记初值 1171，容许 ±20 行内的小改）。
 # 805 批：行数变化原因＝新增 [52] expected_transcription 门注册（check.py 门表 +7/-1，净 +6 行）；
 # 808 批并发在树：再增 [53] warnings_lineage 门注册（+5 行）。非崩栈兜底补齐；
 # 729 登记的现状差异（无 _Tee/_crash_dump/_last_section/裸 __main__）未变。
-LIUYAO_LINES = 1171
+# 2026-11-24 登记滞后收口：实测 1205，较 1171 净 +34 行，逐块可指（现行 check.py 行号），
+# 门脚本字符串逐一比对无重复成对登记；五块归因：
+#   A. 817 步级超时兜底：L29 `import subprocess`；L149–152 `STEP_TIMEOUTS` 表＋三行注释；
+#      L155–170 `run()` 签名/文档串/查表/`TimeoutExpired` 兜底改写；
+#   B. [52] `check_expected_transcription.py` 挂载 L1077–1082（3 行注释＋3 行元组）；
+#   C. [53] `check_warnings_lineage.py` 挂载 L1083–1087（2 行注释＋3 行元组）；
+#   D. [54] `check_certainty_language.py` 挂载 L1088–1092（2 行注释＋3 行元组）；
+#   E. 5cc4aa8 铜钱起卦门负例自证改写 L328–343：`try/except` 包造盘＋dict 级人造坏盘自证。
+# `sync_najia_reference.py` 为 ondemand 同步器，经 `liuyao/tests/najia_reference_test.py` 进门，
+# 不在本门表内，不贡献 check.py 行数。
+LIUYAO_LINES = 1205
 LINE_TOL = 20
 # 八字侧必须四件齐（"八字有"不是口号，要被核）
 BAZI_REQUIRED = ("class _Tee", "def _crash_dump", "def _last_section",
