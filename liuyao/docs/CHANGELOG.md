@@ -1,3 +1,42 @@
+## 2026-11-24 · 技术修复（审计 P1/P3/P4/P5/P6/P7/P11；流派项与底本瑕疵登记不动）
+
+> 配合本地 checkpoint；本轮无编排批次号。依据只读审计
+> `scratch/audit-liuyao-2026-11-23/report.md`、`scratch/audit-time-2026-11-23/report.md`；
+> 未改 expected／案例库／评分口径／split／书源底本。
+
+- **改了什么**：
+  - **P1 时间口径（时间审计·中）**：遗留入口 `python -m engine` 不再对经度做真太阳时
+    换算；`--longitude` 仅记入日志、不参与推算。删除 `scripts/engine_calendar.py` 中不再
+    需要的 `apply_true_solar_time`／`_hour_to_shichen` 弱实现（标准经线写死 120°、
+    `int()` 截断、跨日只模 1440 不翻日辰、无入参校验）；两科共享干支历内核未动。口径与
+    `SKILL.md`／`api_spec.md` 既有边界一致，`references/cli_usage.md` 把遗留入口标注为
+    遗留/实验入口、不做真太阳时换算。
+  - **P1 纳甲表（六爻审计·低）**：`references/najia_rules.md` 五张地支表（速查表＋四张
+    明细表）13 格文档错位，由新同步器 `dev_tools/sync_najia_reference.py` 从内核
+    `NAJIA_BRANCHES` 生成回填，并与《卜筮全书》L480-483、《卜筮正宗》L229-237 机读核对；
+    新增回归测试 `tests/najia_reference_test.py` 守文档↔内核一致，禁手抄。
+  - **P3 旺衰散文**：`najia_rules.md` 休／囚释义互换已纠——休＝生令者（母），
+    囚＝克令者；下方四季表与 `util.element_strength_in_month` 未动。
+  - **P11 六神异体字**：文档层「腾蛇」统一为内核写法「螣蛇」，首见处括注「书亦作腾蛇／
+    縢蛇」；书源底本与案例库逐字引文未改。
+  - **P4 引擎入参校验**：`build_hexagram_result` 增加爻值域最小校验（非 6 爻、0／负／
+    非整数／bool／域外值 6/7/8/9 之外拒绝并报错）；**P6** number 模式在 chart 入口与
+    `number_based_hexagram` 两层拒绝 0／负／非整数；**P7** 删除 `chart.py` 重复的
+    `elif mode == "coin"` 死分支。回归测试 `tests/input_validation_test.py`。
+  - **P5 口径补注（不改算法）**：`najia_rules.md` 六亲配置节补注——动爻变出之爻六亲仍按
+    **本宫卦五行**配属，不按变卦宫另配；主流口径，书源逐条书证待补。
+- **判据／读数**：
+  - `golden.py verify` rc=0：288 例异常 0；机械 digest `bd64dffe1092bfff` **零漂移**，
+    措辞 digest `1da56f36c9dff8f5` 未变；eval／golden／`chart.py` 主路径不经过被删的
+    真太阳时实现。`check.py --fast` rc=0；`run_all_tests.py` rc=0（15 测试）。
+  - 纳甲同步器 `--check` rc=0；书源核对通过。
+- **登记不动项**：
+  - **P2 底本瑕疵**：《卜筮全书》L480 坎外卦「申戊子」之「戊」应为「戌」，系底本 OCR／
+    字形瑕疵；内核作 申戌子 为正解，**底本按字节核对未改**，仅在此登记。
+  - **P8** 疾病／行人／婚姻用神门类映射、**P9** 土行寄旺两派，属流派／口径选择，未动；
+    内核两派分存未混用。**P10** 变卦世／应标志位未输出属产物覆盖观察，按约定先报编排方，
+    本批未自行加字段。
+
 ## 2026-11-23 · checkpoint（措辞门集成接线＋时间口径边界落档）
 
 > 配合本地 checkpoint；本轮无编排批次号。本批只做 Phase D 措辞门的集成收口与时间口径边界

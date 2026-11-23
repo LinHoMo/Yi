@@ -32,7 +32,7 @@ _log = logging.getLogger(__name__)
 
 from yishu_core.runtime import force_utf8_stdio as _force_utf8_stdio  # noqa: E402
 
-from engine_calendar import apply_true_solar_time, handle_zi_hour
+from engine_calendar import handle_zi_hour
 from engine_chart import (
     coin_toss,
     time_based_hexagram,
@@ -115,7 +115,7 @@ def parse_arguments():
         "--longitude",
         type=float,
         default=None,
-        help="出生地经度(东经)，用于真太阳时校正。例如北京116.4，喀什75.9"
+        help="出生地经度(东经)：仅记入占卜日志，不参与推算；六爻不做真太阳时校正（口径见 SKILL.md 时间输入口径）"
     )
 
     parser.add_argument(
@@ -181,41 +181,21 @@ def main():
         print(f"易 · 六爻 v{yishu_core.__version__}")
         return
 
-    # 真太阳时校正 (如果提供了 --longitude)
-    longitude_info = None
-    if args.longitude is not None:
-        if args.datetime:
-            dt = datetime.strptime(args.datetime, "%Y-%m-%d %H:%M")
-            _year, _month, _day, _hour = dt.year, dt.month, dt.day, dt.hour
-        else:
-            now = datetime.now()
-            _year, _month, _day, _hour = now.year, now.month, now.day, now.hour
-        
-        longitude_info = apply_true_solar_time(
-            _year, _month, _day, _hour,
-            longitude=args.longitude
-        )
-        print(f"[真太阳时校正] 经度={args.longitude}°E → "
-              f"校正后 {_hour}:00 → {longitude_info['corrected_hour']}:{longitude_info['corrected_minute']:02d} "
-              f"时辰={longitude_info['shichen']} "
-              f"(偏移 {longitude_info['offset_minutes']} 分钟)",
-              file=sys.stderr)
-    
-    # 确定时间
+    # 确定时间（六爻口径：只按公历时刻起卦，不做真太阳时校正；
+    # --longitude 仅记入日志，不参与推算，契约见 SKILL.md「时间输入口径」）
+    minute = 0
     if args.datetime:
         try:
             dt = datetime.strptime(args.datetime, "%Y-%m-%d %H:%M")
             year, month, day, hour = dt.year, dt.month, dt.day, dt.hour
+            minute = dt.minute
         except ValueError:
             print(f"错误：时间格式不正确，应为 YYYY-MM-DD HH:MM", file=sys.stderr)
             sys.exit(1)
     else:
         now = datetime.now()
         year, month, day, hour = now.year, now.month, now.day, now.hour
-    
-    # 应用真太阳时校正到 hour (用于时间起卦)
-    if longitude_info is not None:
-        hour = longitude_info["corrected_hour"]
+        minute = now.minute
 
     # 手动指定小时 (--hour 参数覆盖)
     if args.hour is not None:
@@ -283,8 +263,7 @@ def main():
         zi_hour_info = None
         _pillar_year, _pillar_month, _pillar_day = year, month, day
         if (args.distinguish_zi_hour or args.zi_hour_type) and hour in (0, 23):
-            _minute = longitude_info["corrected_minute"] if longitude_info else 0
-            zi_hour_info = handle_zi_hour(hour, _minute, year, month, day,
+            zi_hour_info = handle_zi_hour(hour, minute, year, month, day,
                                           zi_hour_type=args.zi_hour_type)
 
             # 用 zi_hour_info 中的 day_date 覆盖日柱参数

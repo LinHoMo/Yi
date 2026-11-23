@@ -156,6 +156,9 @@ def number_based_hexagram(a, b, c):
     
     余数对应: 1乾 2兑 3离 4震 5巽 6坎 7艮 0坤
     """
+    for _n, _name in ((a, "a"), (b, "b"), (c, "c")):
+        if isinstance(_n, bool) or not isinstance(_n, int) or _n <= 0:
+            raise ValueError(f"数字起卦 {_name}={_n!r} 须为正整数（不接受 0／负／非整数）")
     trigram_by_remainder = {
         1: "乾", 2: "兑", 3: "离", 4: "震",
         5: "巽", 6: "坎", 7: "艮", 0: "坤"
@@ -384,6 +387,14 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
         起卦时刻的分钟。只影响 divination_time.datetime 的**呈现**，
         不参与任何推演（干支以时辰为单位）。缺省 0，与旧行为一致。
     """
+    # 爻值域最小校验（P4）：只收 6/7/8/9 六个整数；0／负／非整数／域外值拒绝。
+    if isinstance(yao_values, bool) or not isinstance(yao_values, (list, tuple)):
+        raise ValueError("爻值须为 6 个整数（6/7/8/9）")
+    if len(yao_values) != 6:
+        raise ValueError(f"爻值须为 6 个，收到 {len(yao_values)} 个")
+    for _v in yao_values:
+        if isinstance(_v, bool) or not isinstance(_v, int) or _v not in (6, 7, 8, 9):
+            raise ValueError(f"非法爻值 {_v!r}：只收 6(老阴)/7(少阳)/8(少阴)/9(老阳)")
     # 1. 找出上下卦
     lower_lines, upper_lines = yao_value_to_lines(yao_values)
     lower_trigram_name = find_trigram_name(lower_lines)

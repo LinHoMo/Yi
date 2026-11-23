@@ -8,10 +8,15 @@
 
 ### 第二步：起卦
 
-使用 `python -m engine`（在学科根目录内运行；508 批升格后 `engine/` 与 `scripts/` 平级）排盘：
+> **入口口径**：`python -m engine` 是**遗留/实验入口**（508 批升格后 `engine/` 与
+> `scripts/` 平级）；四段契约的正式起卦入口是下方 `scripts/chart.py`。两个入口都
+> **只按公历时刻起卦，不做农历换算、不做真太阳时校正**；`--longitude` 仅记入日志、
+> 不参与推算（口径见 `SKILL.md`「时间输入口径」、`api_spec.md` 时间输入条目）。
+
+遗留入口排盘示例：
 
 ```bash
-# 自动铜钱摇卦（推荐）
+# 自动铜钱摇卦
 cd <skill-path> && python -m engine --mode coin --question "用户的问题"
 
 # 时间起卦

@@ -1,8 +1,8 @@
 {
- "count": 101,
+ "count": 102,
  "by_tier": {
   "tool": 5,
-  "ondemand": 28,
+  "ondemand": 29,
   "nightly": 12,
   "build": 15,
   "blocking": 41
@@ -648,6 +648,13 @@
    "guards": "器具全体检扫描器（213 批：声明面 53 器具逐真跑，注入损坏负例即体检；自身与编排器豁免；242 批增 rc×输出互验与 classify 五态）",
    "run_by_check_py": false,
    "doc": "器具全体检扫描器（第两百一十三批）——全部 --selftest 声明器具逐真跑（声明面现算，"
+  },
+  {
+   "script": "sync_najia_reference.py",
+   "tier": "ondemand",
+   "guards": "纳甲地支表参考文档同步器（2026-11-24 P1）：从内核 NAJIA_BRANCHES 生成 najia_rules.md 五张地支表，与全书 L480-483／正宗 L229-237 机读核对；--check 漂移判红、--write 回填；禁手抄",
+   "run_by_check_py": false,
+   "doc": "纳甲地支表参考文档同步器：从内核真源生成 `references/najia_rules.md` 的五张地支表，"
   },
   {
    "script": "tianhou.py",

@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""六爻引擎历法：干支历推算（年/月/日/时干支）与真太阳时校正、时辰与子时换算。聚合入口见 engine.py。"""
+"""六爻引擎历法：干支历推算（年/月/日/时干支）与时辰、子时换算。聚合入口见 engine.py。
+
+口径边界（SKILL.md「时间输入口径」）：六爻只按公历时刻起卦，**不做真太阳时校正、
+不做农历换算**；旧版本文件的 `apply_true_solar_time` 弱实现（标准经线写死 120°、
+`int()` 截断、跨日只模 1440 不翻日辰、无入参校验）已随 2026-11-24 技术修复删除，
+真太阳时是八字排四柱专用能力，两科零耦合。
+"""
 
 import os as _ks_os, sys as _ks_sys   # 内核定位规则只在 kernel_path.py 一份实现
 
@@ -12,7 +18,6 @@ from kernel_path import ensure_kernel_on_path as _ensure_kernel, kernel_dir
 
 _ensure_kernel(__file__)
 
-import math
 import os
 import sys
 from datetime import datetime, timedelta
@@ -66,77 +71,6 @@ def get_day_stem_branch(year, month, day):
 def get_hour_stem_branch(day_stem, hour):
     """时干支。五鼠遁，日干 + 时辰地支。"""
     return _GANZHI.hour_ganzhi_of(day_stem, hour)
-
-
-def apply_true_solar_time(year, month, day, hour, longitude, standard_longitude=120.0):
-    """
-    真太阳时校正
-    返回校正后的 hour 和 minute。
-    - longitude: 经度, 东经为正
-    - standard_longitude: 标准子午线经度 (中国CST = 120)
-
-    时差 = (经度 - 标准子午线) * 4 分钟
-    均时差(Equation of Time) 采用简化公式: ~±16分钟
-    """
-    # 经度差修正 (每度4分钟)
-    longitude_offset_minutes = (longitude - standard_longitude) * 4.0
-
-    # 均时差简化公式 (单位: 分钟)
-    # 基于日数n (1-365), B = (n-81)*360/365
-    day_of_year = (datetime(year, month, day) - datetime(year, 1, 1)).days + 1
-    B = math.radians((day_of_year - 81) * 360 / 365.0)
-    eot_minutes = 9.87 * math.sin(2 * B) - 7.53 * math.cos(B) - 1.5 * math.sin(B)
-
-    total_offset = longitude_offset_minutes + eot_minutes
-
-    # 应用到输入时间
-    total_minutes = hour * 60 + int(total_offset)
-
-    while total_minutes < 0:
-        total_minutes += 1440
-    while total_minutes >= 1440:
-        total_minutes -= 1440
-
-    corrected_hour = total_minutes // 60
-    corrected_minute = total_minutes % 60
-
-    # 转为时辰 (23-1点子时, 1-3点丑时, etc.)
-    shichen = _hour_to_shichen(corrected_hour, corrected_minute)
-
-    return {
-        "corrected_hour": corrected_hour,
-        "corrected_minute": corrected_minute,
-        "shichen": shichen,
-        "offset_minutes": int(total_offset),
-    }
-
-
-def _hour_to_shichen(hour, minute=0):
-    """将小时和分钟转换为十二时辰名称"""
-    total = hour * 60 + minute
-    if total >= 23 * 60 or total < 1 * 60:
-        return "子"
-    if total < 3 * 60:
-        return "丑"
-    if total < 5 * 60:
-        return "寅"
-    if total < 7 * 60:
-        return "卯"
-    if total < 9 * 60:
-        return "辰"
-    if total < 11 * 60:
-        return "巳"
-    if total < 13 * 60:
-        return "午"
-    if total < 15 * 60:
-        return "未"
-    if total < 17 * 60:
-        return "申"
-    if total < 19 * 60:
-        return "酉"
-    if total < 21 * 60:
-        return "戌"
-    return "亥"
 
 
 def handle_zi_hour(hour, minute, year, month, day, zi_hour_type=None):

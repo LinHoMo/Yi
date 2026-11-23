@@ -325,11 +325,21 @@ def coin_cast_problems() -> list[str]:
     from engine import build_hexagram_result, coin_toss
     import random as _random
     _rng = _random.Random(20261025)
-    _broken = build_hexagram_result([coin_toss(_rng) for _ in range(6)], "负例", "coin",
-                                   2026, 10, 25, 11)
-    if not _coin_cast_problems([_broken]):
+    _nested = [coin_toss(_rng) for _ in range(6)]
+    try:
+        _broken = build_hexagram_result(_nested, "负例", "coin", 2026, 10, 25, 11)
+    except ValueError:
+        # P4（2026-11-24）：引擎边界已直接拒绝嵌套/域外爻值；旧写法不再能构造出坏盘。
+        _broken = None
+    if _broken is not None and not _coin_cast_problems([_broken]):
         problems.append("铜钱起卦门负例自证失败：把 `[coin_toss() for _ in range(6)]` 这"
                         "个已知缺陷写法重现后没被抓到，门是死的")
+        return problems
+    # 检测器对 dict 级坏盘仍须可抓：人造一条爻位数据非标量的坏盘自证。
+    _synth_broken = {"original_hexagram": {"yao_lines": [
+        {"earthly_branch": [8, 7, 8]} for _ in range(6)]}}
+    if not _coin_cast_problems([_synth_broken]):
+        problems.append("铜钱起卦门负例自证失败：非标量爻位数据未被检测器抓到，门是死的")
         return problems
 
     casts = []

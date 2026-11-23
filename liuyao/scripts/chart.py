@@ -132,12 +132,11 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
         parts = [int(x.strip()) for x in numbers.split(",") if x.strip()]
         if len(parts) != 3:
             raise ValueError("--numbers 需要三个数字")
+        if any(p <= 0 for p in parts):
+            raise ValueError("--numbers 三个数字都须为正整数（不接受 0 或负数）")
         yao_values = engine.number_based_hexagram(*parts)
     elif mode == "manual":
         yao_values = _parse_yao_values(yao)
-    elif mode == "coin":
-        rng = engine.random.Random(seed) if seed is not None else None
-        yao_values = coin_toss(rng)
     else:
         raise ValueError(f"未知起卦方式：{mode}（可用 coin/time/number/manual）")
 

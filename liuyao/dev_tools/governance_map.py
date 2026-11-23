@@ -140,6 +140,8 @@ CURATED = {
         # Phase D（2026-11-23）：生成叙述绝对化措辞门。集成批实测 0.007s（real run），
         # 归快档、接进 check.py [54]，tier=blocking；--selftest 六类负例自证。
         "check_certainty_language": ("blocking", "生成叙述绝对化措辞门（[54]；Phase D 集成批接快档）：只扫断语/模板 JSON 生成叙述字段，引文字段名白名单跳过，在册 B 词条登记豁免；绝对化措辞判红，--selftest 六类负例"),
+        # 2026-11-24 技术修复：纳甲表文档同步器，--check 对账内核/书源、--write 回填 references；ondemand 不接门禁链。
+        "sync_najia_reference": ("ondemand", "纳甲地支表参考文档同步器（2026-11-24 P1）：从内核 NAJIA_BRANCHES 生成 najia_rules.md 五张地支表，与全书 L480-483／正宗 L229-237 机读核对；--check 漂移判红、--write 回填；禁手抄"),
     "check_case_isolation": ("blocking", "铁律二静态扫描"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_selfconsistency": ("blocking", "案例日辰/应期自引书文自洽"),

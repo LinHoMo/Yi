@@ -342,7 +342,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(101/65, blk 41/35)",
+    add("governance(102/65, blk 41/35)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -423,8 +423,10 @@ def checks():
         "接进 liuyao check.py [54]、tier ondemand→blocking，liuyao blk 40→41（脚本数 101 不变）；"
         "`check_time_input.py`（bazi [49]，816 批新建）此前只挂 check.py、未入 CURATED 表（地图报未分类，"
         "并落进被引用非 blocking 软清单 +1），本批按实登记 blocking 补入 CURATED，bazi 64→65、blk 34→35。"
-        "两科新增行均可在各自 dev_tools 目录逐文件指认；非新造门、未放宽既有门",
-        lambda t: _gov_counts(), ("101", "65", "41", "35"))
+        "两科新增行均可在各自 dev_tools 目录逐文件指认；非新造门、未放宽既有门；"
+        "**技术修复（2026-11-24）：liuyao 101→102** 新增 `sync_najia_reference.py`"
+        "（纳甲表文档同步器，tier=ondemand、blocking 不变；--check 对账内核与书源、--write 回填 references）",
+        lambda t: _gov_counts(), ("102", "65", "41", "35"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
