@@ -67,13 +67,22 @@ BARE = re.compile(r"(?<![\w/.-])((?:docs|scripts|data|references|dev_tools|core|
                   r"|bazi|liuyao|tools)/[A-Za-z0-9_\-./\u4e00-\u9fff]*"
                   r"\.(?:md|py|json|txt|css|html)(?![A-Za-z]))")
 SKIP_MARK = ("<", "…", "...", "http://", "https://")
-# 运行时产物目录：本就不入库，存在性不检查
-RUNTIME_DIRS = ("outputs/", "scratch/", "logs/", "assets/")
-# 评测生成物：.gitignore 已声明「**/data/cache/ 脚本重跑生成、不入库」（337 批 A3-2 起
+# 运行时产物目录：本就不入库，存在性不检查（workspace/ 是 L3 运行区，由 runtime_template
+# 初始化生成，.gitignore 锚定 /workspace/ 不入库，与 outputs/ 同口径）。
+RUNTIME_DIRS = ("outputs/", "scratch/", "logs/", "assets/", "workspace/")
+# 评测/统计生成物：.gitignore 已声明「**/data/cache/ 脚本重跑生成、不入库」（337 批 A3-2 起
 # 统一落 data/cache/；旧 `data/cases/` 口径仍认，历史文档里的写法不制造假红）。
 # 代码在运行时真读它（eval/evaluate.py --engine-file、case_runner 等）。
 # 瘦身清掉盘上生成物后，把它当死链接判红＝把 gitignore 声明的派生物误判成悬空指针。
-GENERATED_ARTIFACT = re.compile(r"(?:^|/)data/(?:cases|cache)/eval_[A-Za-z0-9_\-]*\.json$")
+GENERATED_ARTIFACT = re.compile(
+    r"(?:^|/)data/cases/eval_[A-Za-z0-9_\-]*\.json$"
+    r"|(?:^|/)data/cache/[A-Za-z0-9_\-./]*\.json$")
+# 裸文件名形态的可重生产物（无目录段，走裸名分支）：评测缓存 eval_*.json、覆盖统计
+# source_coverage.json、scratch 前后对比快照 golden_*_before.json。同属 gitignore 派生物，
+# 克隆态不在盘不判红；与上方 GENERATED_ARTIFACT 同因，不是放宽对入库源码的存在性要求。
+GENERATED_BARE = re.compile(
+    r"^(eval_[A-Za-z0-9_\-]*\.json|source_coverage\.json"
+    r"|golden_[A-Za-z0-9_\-]*_before\.json)$")
 # 校勘/对拍衍生件：.gitignore 第 23–30 行声明「**/data/collation/ 不入库」（抓取件与衍生比对件同批定调）。
 # 本器**必须**同步排除——否则脚本重跑生成、被 `git clean -fdX` 清掉之后，
 # 引用它的入库文档会被本门判成死指针（实测 330 批并行清理后即触发）。
@@ -200,6 +209,8 @@ def scan() -> tuple[list[str], int]:
                     # 不入库，fresh checkout 上必不在盘；549 批前这条豁免只写在路径分支里，
                     # 导致 `fetch_siku_sanming.py` 的裸文件名在 CI 假红、本地却绿。
                     if ref.endswith((".wikitext.txt", ".meta.json", "_diff.json", "check_baseline.json")):
+                        continue
+                    if GENERATED_BARE.match(ref):
                         continue
                     if ref not in bare_names():
                         problems.append(f"{rel_to_disc}:{n} 裸文件名在盘上不存在 → {ref}")

@@ -1,3 +1,20 @@
+## 2026-11-23 · checkpoint（干净克隆可复现性：gitignore 派生物引用豁免面对齐）
+
+> 配合本地 checkpoint 提交；本轮无编排批次号。
+
+- **改了什么**：
+  - `devkit/shared/check_doc_refs.py`（同步两科 `dev_tools/` 产物）：运行时目录豁免补
+    `workspace/`（L3 运行区，由 `runtime_template/` 初始化生成）；生成物豁免由
+    `data/(cases|cache)/eval_*.json` 扩到全部 `data/cache/**.json`，并补裸文件名形态的
+    缓存／快照件（`eval_*.json`／`source_coverage.json`／`golden_*_before.json`）。
+  - 八字 `check_source_readings.py` 变体：声明底本缺失时，抓取原始件（`.wikitext.txt`／
+    `.meta.json`／`*_diff.json`，.gitignore 不入库）记 NOTE 跳过，不当悬空声明判红。
+  - `bazi/tests/skill_routing_test.py`：README 使用者路径里的 `workspace/bin/yi.py`
+    运行区入口，按 gitignore 运行区口径豁免存在性检查（负例④幽灵入口仍判红）。
+- **判据／可比性**：只对齐 .gitignore 已声明的可重生产物／抓取原始件的引用面；入库源码、
+  已提交底本、expected／案例书载真值／评分基线一律未动；三门 `--selftest` 负例自证全过。
+- **实测**：主仓两科 `check.py --fast` rc=0；根 `pytest -q` rc=0（170 全过）。
+
 ## 2026-11-22 · 第八百一十五批（批次 822：CI 快档／完整档分档＋文档身份归档与 P2 冻结）
 
 > 编排批次 822。

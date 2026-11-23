@@ -1,3 +1,13 @@
+## 2026-11-23 · checkpoint（干净克隆可复现性：共享死链门豁免面对齐）
+
+> 配合本地 checkpoint 提交；本轮无编排批次号。八字条目见 `bazi/docs/CHANGELOG.md` 同日段。
+
+- **改了什么**：随 `devkit/shared/check_doc_refs.py` 同步本科学产物——运行时目录豁免补
+  `workspace/`；生成物豁免扩到全部 `data/cache/**.json`，并补裸文件名缓存／快照件
+  （`eval_*.json`／`source_coverage.json`／`golden_*_before.json`）。只对齐 .gitignore
+  已声明的派生物引用面，入库源码与判据阈值未动。
+- **实测**：主仓 `liuyao/dev_tools/check.py --fast` rc=0；共享门 `--selftest` rc=0。
+
 ## 2026-11-22 第九百四十二批（批次 820：象层卦名表 64 键重排＋体用标签翻译）
 
 > 编排批次 820（与八字批次 820 同轮；八字条目见 `bazi/docs/CHANGELOG.md` 第八百一十三批）。

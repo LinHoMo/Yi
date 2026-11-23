@@ -268,6 +268,11 @@ def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, in
     for name in src_names:
         p = SRC_DIR / name
         if not p.exists():
+            # 抓取原始件（.wikitext.txt／.meta.json／*_diff.json）按 .gitignore 不入库，
+            # 克隆态本就不在盘；与 check_doc_refs 同口径记 NOTE 跳过，不把派生物当悬空声明判红。
+            if name.endswith((".wikitext.txt", ".meta.json", "_diff.json")):
+                notes.append(f"{md.name}：抓取原始件 {name} 按 .gitignore 不入库，克隆态不在盘，跳过回验")
+                continue
             problems.append(f"{md.name}：声明的底本不存在 {name}")
             continue
         if name not in declared:

@@ -117,6 +117,10 @@ def check_readme_commands(readme: str) -> list[str]:
         cwd_ly = "cd liuyao" in block
         for m in CMD_RE.finditer(block):
             rel = m.group(1)
+            if rel.startswith("workspace/"):
+                # 运行区入口：workspace/ 按 .gitignore 不入库，由 runtime_template 初始化生成；
+                # 克隆态不在盘属预期，不作为 README 死指针判红（与 check_doc_refs 豁免同口径）。
+                continue
             if cwd_ly:
                 p = ROOT / rel if rel.startswith("liuyao/") else ROOT / "liuyao" / rel
                 if rel.endswith("scripts/chart.py"):
