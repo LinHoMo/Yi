@@ -1,3 +1,39 @@
+## 2026-11-23 · Phase D（L2「必」绝对化措辞治理＋生成叙述绝对化措辞门）
+
+> 配合本地 checkpoint；本轮无编排批次号。八字条目见 `bazi/docs/CHANGELOG.md` 同日段。
+
+- **改了什么**：
+  - **盘点**：从 L2 措辞卫生缓存（`data/cache/tiered_eval/liuyao.json`，141 例、488 个「必」token）
+    逐条回溯到运行时全文与源文件／行／字段，清单落 `liuyao/scratch/l2-certainty-inventory.json`
+    ／`.csv`（盘点器 `scratch/inventory_certainty.py`、分类器 `scratch/classify_certainty.py`，
+    均可重跑复核）。
+  - **A/B/C 分类**：A 书源逐字引文／案例题面 5 条；B 在册固定断语词条（机械层
+    adv_summary／conclusion 收录、带书名或条目依据）147 条；C 生成叙述／建议／断语 336 条。
+  - **仅改 C 类生成叙述**（不改判读强度语义之外的结论方向），保留表述替换共 4 个源叶子：
+    ① `narrative_templates.json#strength_phrases.极弱`「妄动必凶」→「此时妄动偏向不利」
+    （引号内古法引文逐字保留）；② `verdict_texts.json#step5_classical_notes.chong_bian_he.text`
+    「离而必合，不看用神亦以吉断」→「有复合之象；此格偏向吉，仍须参看用神」；
+    ③ `verdict_texts.json#effect_phrases.month_he_use_success`「事必成就」→「事多可成」
+    （样本外附加，不在 488 缓存内）；④ `rules/registry.json` 规则14 `detail_tmpl` 同②口径
+    改写。B 类词条实证改写会漂移机械指纹，按铁律回退原文保留。
+  - **新门** `dev_tools/check_certainty_language.py`：只扫 5 个生成叙述面 JSON；引文字段按
+    字段名白名单整串跳过（不靠文本相似度猜）；B 在册词条走 RETAINED 显式登记表；成语与
+    否定／告诫 hedge 豁免。`--selftest` 六类负例：真绝对化叙述判红并点名、逐字引文放行、
+    引文字段内「必」放行、「通常／偏向」放行、在册 B 词条放行、否定 hedge 放行。
+- **判据／读数**（2026-11-23 本机实跑）：
+  - `python liuyao/dev_tools/check.py --fast` rc=0；`golden.py verify` rc=0（288 例异常 0）；
+    新门 `--selftest` rc=0、实跑 rc=0，单次运行约 0.007s（快档量级；是否挂 check.py／ci.yml
+    留待后续集成统一定档，本批保持 ondemand、未接线）。
+  - 指纹对照：**机械 digest `bd64dffe1092bfff` 零漂移**；**措辞 narrate digest
+    `733e2f64b48995ff → 1da56f36c9dff8f5`**，仅 2 条 narrate 样本文案变长，rating／verdict／
+    采分点判定未变；已 capture 归因入 `data/golden/digest.json#narrate_drift_log`。
+- **判据／可比性**：**仅改生成叙述，引文零改动**——书源目录 81 文件 SHA256 前后逐字节一致
+  （`scratch/evidence_snapshot.py after`），改写五文件 496 个引文叶子逐字一致
+  （`scratch/evidence_quotes.py`）。**新旧措辞不可比**；机械层零漂移，评分与 verdict 未受影响。
+  未改 expected／案例库／评分口径／split；未读案例库作解读佐证。
+- **已知遗留**：新门未接进 `check.py`／`ci.yml`／devkit 门禁链；B 类保留词条的所本依据登记在
+  门内 RETAINED 表；账台 `governance` 八字计数一项由并发八字代理在其科内处理，不在本批边界。
+
 ## 2026-11-23 · checkpoint（干净克隆可复现性：共享死链门豁免面对齐）
 
 > 配合本地 checkpoint 提交；本轮无编排批次号。八字条目见 `bazi/docs/CHANGELOG.md` 同日段。

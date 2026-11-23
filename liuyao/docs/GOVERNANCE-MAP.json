@@ -1,8 +1,8 @@
 {
- "count": 100,
+ "count": 101,
  "by_tier": {
   "tool": 5,
-  "ondemand": 28,
+  "ondemand": 29,
   "nightly": 12,
   "build": 15,
   "blocking": 40
@@ -221,6 +221,13 @@
    "guards": "取用基准稳定性门（[50]）：use_god／use_god_branch由非空变空即判红，守「重建构建器静默清空人工回填值」这条 692实测事故。693 批新增。",
    "run_by_check_py": true,
    "doc": "案例取用基准稳定性门（[50]，第六百九十三批）。"
+  },
+  {
+   "script": "check_certainty_language.py",
+   "tier": "ondemand",
+   "guards": "生成叙述绝对化措辞门（Phase D；暂未挂 check.py/ci.yml，待集成定档）：只扫断语/模板 JSON 生成叙述字段，引文字段名白名单跳过，在册 B 词条登记豁免；绝对化措辞判红，--selftest 六类负例",
+   "run_by_check_py": false,
+   "doc": "生成叙述绝对化措辞门（Phase D，第六〇八批挂面前置；本批不接 devkit／ci.yml）。"
   },
   {
    "script": "check_cli_encoding.py",

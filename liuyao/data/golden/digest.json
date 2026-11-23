@@ -4,7 +4,7 @@
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
   "digest": "bd64dffe1092bfff",
-  "narrate_digest": "733e2f64b48995ff",
+  "narrate_digest": "1da56f36c9dff8f5",
   "drift_log": [
     {
       "from": "819c94f31fae068d",
@@ -223,6 +223,12 @@
       "to": "733e2f64b48995ff",
       "date": "2026-11-22",
       "reason": "F6 象层卦名归位：trigram_symbolism.json#hexagram_names 键序按内核(上卦/下卦)契约重排并纠风雷益前缀，复合卦/互卦名与本卦 trigram 组合对齐（中孚/小过/蒙等）；机械层零漂移，仅象段卦名措辞变化，F9 体用标签不进文案"
+    },
+    {
+      "from": "733e2f64b48995ff",
+      "to": "1da56f36c9dff8f5",
+      "date": "2026-11-23",
+      "reason": "Phase D 措辞治理：仅 narrate 层强度短语/格局注记/效应短语改保留表述（妄动必凶→此时妄动偏向不利；离而必合→有复合之象；事必成就→事多可成）；机械层零漂移，新旧措辞不可比，rating/verdict/采分判定未变"
     }
   ]
 }

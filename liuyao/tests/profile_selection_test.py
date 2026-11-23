@@ -185,7 +185,9 @@ def test_default_path_golden_fingerprint_unchanged():
     # bd64dffe1092bfff 不变（结构取值零漂移）。本次措辞变化是事实性卦名纠正，不是断语
     # 风格／判词调整，新旧措辞不可比，评分与 verdict 未受影响；归因见 digest.json 的
     # narrate_drift_log 与 CHANGELOG 第九百四十二批。
+    # Phase D（2026-11-23）：机械 bd64dffe1092bfff 仍不变；措辞 733e2f64b48995ff →
+    # 1da56f36c9dff8f5（仅 narrate 层保留表述改写，新旧措辞不可比，评分/verdict 未变）。
     assert digest["digest"] == "bd64dffe1092bfff"
-    assert digest["narrate_digest"] == "733e2f64b48995ff"
+    assert digest["narrate_digest"] == "1da56f36c9dff8f5"
     assert "bd64dffe1092bfff" in proc.stdout
-    assert "733e2f64b48995ff" in proc.stdout
+    assert "1da56f36c9dff8f5" in proc.stdout

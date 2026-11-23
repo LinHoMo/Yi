@@ -296,9 +296,15 @@ def checks():
         "**942 批：机械 bd64dffe1092bfff 不变**（结构取值零漂移，评分与 verdict 未受影响），"
         "**措辞 d17de4054c2bf2b3→733e2f64b48995ff**——象层卦名表 64 键按内核 (上,下) 契约重排纠偏，"
         "6 条抽样静卦象段卦名归位（中孚／小过／蒙等复合卦＋互卦），属事实性卦名纠正而非断语风格／判词调整；"
-        "新旧措辞不可比（归因见 `data/golden/digest.json` 的 narrate_drift_log 与 CHANGELOG 第九百四十二批）",
+        "新旧措辞不可比（归因见 `data/golden/digest.json` 的 narrate_drift_log 与 CHANGELOG 第九百四十二批）；"
+        # Phase D（2026-11-23）：旧措辞指纹 733e2f64b48995ff 已被 1da56f36c9dff8f5 取代，新旧措辞不可比；
+        # 机械指纹 bd64dffe1092bfff 零漂移，rating/verdict/采分判定未变。
+        "**Phase D（2026-11-23）：机械 bd64dffe1092bfff 不变**，"
+        "**措辞 733e2f64b48995ff→1da56f36c9dff8f5**——仅 narrate 层强度短语／格局注记／效应短语改保留表述"
+        "（妄动必凶→此时妄动偏向不利；离而必合→有复合之象；事必成就→事多可成）；新旧措辞不可比，"
+        "归因见 `data/golden/digest.json` 的 narrate_drift_log",
         lambda t: _golden("liuyao"),
-        ("bd64dffe1092bfff", "733e2f64b48995ff"))
+        ("bd64dffe1092bfff", "1da56f36c9dff8f5"))
     add("bazi.golden(e675/9f66)", "176批前→308批改期望；362 批象层上线：正文增【象上看】段（宫位/六亲/脏腑）→ 措辞指纹 3512→baa1（机械层未动，评分未改）；"
         "363 批行运成格变格分列读数：narrate 增【行运成格变格】段（只命名结构引动，不覆写本命格局成败、不进评分）→ 措辞指纹 baa1→168c→72b4（末次为裁决行去重），机械层始终未动；"
         "374 批岁运五式（合先于克）与 383／385 批化格字段 → 机械 21a4ff76a5e75662、措辞 872bde611188a5e9；"
@@ -336,7 +342,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(100/64, blk 40/34)",
+    add("governance(101/64, blk 40/34)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -410,8 +416,10 @@ def checks():
         "＋ `expected_tx_core` 共用骨架（tool 档，非独立闸门）——同批入治理表 CURATED，属正当 +2／科："
         "liuyao 97→99、blk 38→39；bazi 61→63、blk 32→33"
         "；**808 批（并发在树）：两科各新增 `check_warnings_lineage`（blocking 血缘门，bazi [48]／liuyao [53]），"
-        "属正当 +1 blocking／科：liuyao 99→100、blk 39→40；bazi 63→64、blk 33→34**",
-        lambda t: _gov_counts(), ("100", "64", "40", "34"))
+        "属正当 +1 blocking／科：liuyao 99→100、blk 39→40；bazi 63→64、blk 33→34**；"
+        "**Phase D（2026-11-23）：liuyao 100→101** 新增 `check_certainty_language`（生成叙述绝对化措辞门，"
+        "tier=ondemand 暂不接 check.py/ci.yml，待集成定档；blocking 仍 40）",
+        lambda t: _gov_counts(), ("101", "64", "40", "34"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
