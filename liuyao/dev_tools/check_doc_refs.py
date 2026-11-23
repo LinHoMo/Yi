@@ -76,7 +76,8 @@ RUNTIME_DIRS = ("outputs/", "scratch/", "logs/", "assets/", "workspace/")
 # 瘦身清掉盘上生成物后，把它当死链接判红＝把 gitignore 声明的派生物误判成悬空指针。
 GENERATED_ARTIFACT = re.compile(
     r"(?:^|/)data/cases/eval_[A-Za-z0-9_\-]*\.json$"
-    r"|(?:^|/)data/cache/[A-Za-z0-9_\-./]*\.json$")
+    r"|(?:^|/)data/cache/[A-Za-z0-9_\-./]*\.json$"
+    r"|(?:^|/)cache/eval_[A-Za-z0-9_\-]*\.json$")
 # 裸文件名形态的可重生产物（无目录段，走裸名分支）：评测缓存 eval_*.json、覆盖统计
 # source_coverage.json、scratch 前后对比快照 golden_*_before.json。同属 gitignore 派生物，
 # 克隆态不在盘不判红；与上方 GENERATED_ARTIFACT 同因，不是放宽对入库源码的存在性要求。
