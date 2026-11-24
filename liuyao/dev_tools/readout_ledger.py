@@ -97,8 +97,8 @@ def checks():
         return (grab(s, r"平均分 = ([0-9.]+)%.*n=20"),
                 grab(s, r"strict top-1 命中 ([0-9.]+)%"),
                 grab(s, r"平均排在第 ([0-9.]+) 位"))
-    add("liuyao.tune(97.9/64.7/1.53)", "README 表/172批", c_tune,
-        ("97.9", "64.7", "1.53"))
+    add("liuyao.tune(97.2/64.7/1.53)", "README 表/172批；2026-11-24 时间边界批 instant 口径按实测重挂（旧 day 97.9 归档，新旧不可比）", c_tune,
+        ("97.2", "64.7", "1.53"))
 
     def c_holdout(t):
         s = sh(["eval/evaluate.py", "--split", "holdout"])
@@ -117,13 +117,14 @@ def checks():
     # 315 只把 50 例切 dev/test，n 与标签都没变；真正原因是 1592923（易隐批）重生成
     # wikisource_cases.json 时清空了 292/297/298 批的 74 use_god／52 branch／32 note。
     # 344 批按 1592923^ 恢复字段后，同 HEAD 引擎逐位回到 308 读数（75.8/31.8/2.03）。
-    add("liuyao.wikisource(79.1/31.8/2.25)",
+    add("liuyao.wikisource(79.9/27.3/2.28)",
         "181批→308批；344批恢复被 1592923 清空的标签后实跑改回；**674 批按实值重挂**"
+        "；2026-11-24 时间边界批 instant 口径按实测重挂（旧 day 80.3/29.5/2.24 归档，新旧不可比）"
         "（在隔离副本里把 `scripts/timing.py` 逐提交回放，22 个改动该文件的提交全部跑了 wikisource 分片，"
         "定位分界在 e0aa4bd＝615 批「化退应期补冲支」：该批之前的版本 top3 恒 59.1，该批之后恒 56.8；"
         "平均分与平均名次的差额同理来自 615–673 的历次应期规则（659 功名长生、662 日槽 5→6、"
         "672 冲去元神、673 日槽 6→8），616 批起无人回改本账，属**登记过期**而非静默回退）",
-        c_wiki, ("80.3", "29.5", "2.24"))  # 893 批按实值重挂（月档新规则把 WS010/011 由 11 挤到 8）
+        c_wiki, ("79.9", "27.3", "2.28"))  # 893 批按实值重挂；2026-11-24 instant 口径按实测重挂
 
     def c_dz(t):
         s = sh(["eval/evaluate.py", "--split", "zengshan_dz_holdout"])
@@ -231,11 +232,11 @@ def checks():
         t1 = re.search(r"^\s+1\s+(\d+)/(\d+) =\s*([\d.]+)%", blk, re.M)
         t3 = re.search(r"^\s+3\s+(\d+)/(\d+) =\s*([\d.]+)%", blk, re.M)
         return ((t1.group(3), t3.group(3)) if t1 and t3 else (None, None))
-    add("liuyao.wiki top1/top3(29.5/61.4)",
-        "181/199批→308批；344批恢复标签后实跑改回；**674 批重挂**：615 批「化退应期补冲支」新增一支"
+    add("liuyao.wiki top1/top3(27.3/59.1)",
+        "181/199批→308批；344批恢复标签后实跑改回；**674 批重挂**；2026-11-24 instant 口径按实测重挂（旧 day 29.5/61.4 归档，新旧不可比）；615 批「化退应期补冲支」新增一支"
         "插进支序，把某一案的书支由第 3 位顶到第 4 位（该批自身在案例集上为净增，属规则副作用而非回退；"
         "定位方法同上：隔离副本逐提交回放，e0aa4bd 前 59.1、后 56.8，此后各提交恒 56.8）",
-        c_window2, ("29.5", "61.4"))  # 893 批按实值重挂（674 后 top1 29.5／top3 59.1，登记停在 31.8/56.8）
+        c_window2, ("27.3", "59.1"))  # 2026-11-24 instant 口径按实测重挂
 
     def c_baselines(t):
         s = sh(["dev_tools/baselines.py"])
@@ -326,9 +327,10 @@ def checks():
         "**776 批：补调候乙类 6 格（114→120/120）有意漂移，`golden.py capture` 后机械 c5368f8a1acfceae／措辞 9db7fbd4bf577c1b；40 例逐条比对仅 MP230（巳·己）与 MP212（子·戊）两条（无明文→季段总论、新增 tiaohou_pattern_conflict），评分集 tiaohou 51/51、holdout 100.0% 未变；属覆盖扩张不是能力提升。**；"
         "**780 批：BC006 仲裁层改名实（tiaohou_pattern_conflict→tiaohou_fuyi_conflict、pattern_perspective→fuyi_perspective）＋佐神对称参比，有意漂移，`golden.py capture` 后机械 6a8d036580f046c9／措辞 9db7fbd4bf577c1b（措辞未变）；评分 holdout 298/100.0%、tune 61/100.0% 未动；只改字段名与文案，不是能力提升。**；"
         "**781 批：BC005 救应路径解结（忌神透且救应透先判救应成格），39 例成格→救应成格，有意漂移，`golden.py capture` 后机械 e675a905c585dc0e／措辞 9f66938f8d610790；评分二分类不变（pattern 53/53、holdout 298/100.0%、tune 61/100.0% 未动）；属口径修正不是能力提升。**；"
+        "**2026-11-24 交节口径 day→instant 切换：金标按新口径重落基线，机械 9527ee48d6581176／措辞 814390d12a70534c；四柱／pattern／strength／useful_gods 判读层未变，漂移来自起运瞬间口径与 approximate 标记定义；新旧口径不可比。**；"
         "跨科只读：本账只比对 digest 值，不写八字目录。",
         lambda t: _golden("bazi"),
-        ("e675a905c585dc0e", "9f66938f8d610790"))
+        ("9527ee48d6581176", "814390d12a70534c"))
 
     def _cap_expect():
         """期望值直接取两科 digest.json 实值，不在账台再抄一份指纹清单。"""
@@ -342,7 +344,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(102/65, blk 41/35)",
+    add("governance(102/66, blk 41/35)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -425,8 +427,10 @@ def checks():
         "并落进被引用非 blocking 软清单 +1），本批按实登记 blocking 补入 CURATED，bazi 64→65、blk 34→35。"
         "两科新增行均可在各自 dev_tools 目录逐文件指认；非新造门、未放宽既有门；"
         "**技术修复（2026-11-24）：liuyao 101→102** 新增 `sync_najia_reference.py`"
-        "（纳甲表文档同步器，tier=ondemand、blocking 不变；--check 对账内核与书源、--write 回填 references）",
-        lambda t: _gov_counts(), ("102", "65", "41", "35"))
+        "（纳甲表文档同步器，tier=ondemand、blocking 不变；--check 对账内核与书源、--write 回填 references）；"
+        "**时间边界批（2026-11-24）：bazi 65→66** 新增 `time_tz.py`（IANA 时区/历史 DST 归一器，工具档），"
+        "`gen_solar_terms.py` 入 dev_tools 工具档；blocking 35 不变，非新造门、未放宽既有门",
+        lambda t: _gov_counts(), ("102", "66", "41", "35"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -457,10 +461,10 @@ def checks():
         return (str(len(cs)), str(len(rd)), str(nv),
                 str(len(sp["zengshan_dz_prose_direction"])),
                 grab(s1, r"平均分 = ([0-9.]+)%"), grab(s2, r"平均分 = ([0-9.]+)%"))
-    add("liuyao.prose(183/124/114/59, 70.4/70.5)",
+    add("liuyao.prose(183/124/114/59, 70.2/70.5)",
         "422 批（421 批 L2334 跨案引文修正＋11 例旧册非空吉凶补书证＋7 例书载明确结果入册；"
-        "direction n 12→19，新旧不可比；门 [41]）",
-        c_prose, ("183", "124", "114", "59", "70.4", "70.5"))  # 899 批按实值重挂；907 批：化空分忌神（《增删卜易》源L1190）→ ZDP117 verdict 吉→大凶，prose_holdout 69.3→70.4（升1降0）
+        "direction n 12→19，新旧不可比；门 [41]）；2026-11-24 instant 口径按实测重挂（prose_holdout 旧 day 70.4 归档，新旧不可比）",
+        c_prose, ("183", "124", "114", "59", "70.2", "70.5"))  # 899 批按实值重挂；907 批：化空分忌神；2026-11-24 instant 重挂
 
     # 案例分母（234 批）：账台钉率也钉分母——删/添一例而率恰不动时，分母行会红。
     def c_case_denoms(t):
@@ -532,14 +536,20 @@ def checks():
         # 二进制按扩展名豁免；文本仍全量解码，JSON 仍全量解析。
         BINARY_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".bmp",
                          ".woff", ".woff2", ".ttf", ".otf", ".tgz", ".zip", ".gz", ".pdf"}
+        # 随包 tzdata 的编译 tzif 是二进制（无扩展名），与图片同属豁免面；文本表
+        # （zone.tab／tzdata.zi／leapseconds 等）不在此前缀内，仍照常解码校验。
+        VENDOR_BINARY_PREFIX = ("bazi/data/runtime_tz/tzdata/zoneinfo/",)
         files = sp.run([GIT, "-C", str(ROOT), "ls-files", "-z"],
                        capture_output=True).stdout.split(b"\0")
         bd = bj = 0
         for f in filter(None, files):
-            p = ROOT / f.decode("utf-8", errors="replace")
+            rel = f.decode("utf-8", errors="replace")
+            p = ROOT / rel
             if not p.exists():
                 continue
             if p.suffix.lower() in BINARY_SUFFIX:
+                continue
+            if rel.replace("\\", "/").startswith(VENDOR_BINARY_PREFIX):
                 continue
             b = p.read_bytes()
             try:
@@ -798,7 +808,10 @@ def checks():
         return grab(s, r"平均分 = ([0-9.]+)%")
     # 308 批改期望：holdout 均分 97.6 → 99.5（pattern 由 29/36 抬到 36/36 为主因）；
     # 368 批清例后再 → 100.0（n=276，满分 275/276、仍有 1 例不满分；打印值 99.99x 四舍五入）。
-    add("bazi.holdout(100.0)", "bazi README→308批→368批改期望", c_bazi_holdout, ("100.0",))
+    # 2026-11-24 交节口径 day→instant 切换：holdout 实测 98.9（n=298），旧 day 口径 100.0 归档；
+    # 两套口径不可比，回落来自 11 例交节日锚点的口径归属重判，不是判读层能力回退。
+    add("bazi.holdout(98.9)", "bazi README→308批→368批改期望；2026-11-24 instant 口径按实测 98.9 重挂",
+        c_bazi_holdout, ("98.9",))
 
     def c_bazi_dims(t):
         s = sh(["eval/evaluate.py", "--split", "holdout"], cwd=ROOT / "bazi")
@@ -807,10 +820,13 @@ def checks():
             m = re.search(r"^\s*%s\s+(\d+)/(\d+)\s+\d+\s+[\d.]+%%" % name, s, re.M)
             out.append((m.group(1) + "/" + m.group(2)) if m else None)
         return tuple(out)
-    add("bazi.holdout 分维(232/232×1 213/213×2 51/51 53/53 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
+    add("bazi.holdout 分维(227/232 208/213×2 48/51 53/53 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
         "（368 批 ZC015 收掉：cong 13/15→14/15；395 批千里 3 造入 holdout：cong 14/15→17/18；"
-        "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20；769 批神峰 5 例：pillars 227→232、pattern 48→53）", c_bazi_dims,
-        ("232/232", "213/213", "213/213", "51/51", "53/53", "19/20"))
+        "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20；769 批神峰 5 例：pillars 227→232、pattern 48→53）；"
+        "**2026-11-24 交节口径 day→instant**：按 instant 实测重挂——pillars 227/232、ten_gods/hidden_stems 208/213、"
+        "tiaohou 48/51、pattern 53/53、cong_ge 19/20；旧 day 口径 232/232、213/213×2、51/51 归档不判分，"
+        "两套口径新旧不可比（回落来自交节日锚点归属重判，非判读层能力回退）", c_bazi_dims,
+        ("227/232", "208/213", "208/213", "48/51", "53/53", "19/20"))
 
     def c_dimlock(t):
         s = sh(["dev_tools/" + "check_dim" + "_lock.py"], cwd=ROOT / "bazi")  # 拼接防 [11] 当六爻路径声明；跨科只读调用非 import，零耦合不破
@@ -841,9 +857,12 @@ def checks():
         return vals + ((mb.group(1), mb.group(2)) if mb else (None, None))
     # 344 批：pattern 80.6 是 187 批旧值；308 批已实测 100.0（36/36，McNemar p=0.004），
     # 但账台行漏改。此处按 308 实测回填，不是新提升。
-    add("bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
-        "187批→308批实测（344 批回填漏登）；368 批清例后 tiaohou 96.2→100.0（51/51）", c_bazi_base,
-        ("100.0", "100.0", "100.0", "42", "0"))
+    add("bazi(tiaohou94.1 pattern100.0 常数从100 b39c0)",
+        "187批→308批实测（344 批回填漏登）；368 批清例后 tiaohou 96.2→100.0（51/51）；"
+        "**2026-11-24 交节口径 day→instant**：按 instant 实测重挂——tiaohou 48/51=94.1%、pattern 53/53=100.0%、"
+        "先验定答从 20/20=100.0%、配对 b=39 c=0；旧 day 口径 tiaohou 100.0（51/51）、b=42 归档不判分，"
+        "新旧不可比", c_bazi_base,
+        ("94.1", "100.0", "100.0", "39", "0"))
 
     # --- 前瞻通道在册 0 ---
     # CAPABILITY.md 的结构性计数（第两百一十四批补齐：对外文书的每个数字都要有重放断言）
@@ -896,7 +915,7 @@ def checks():
         claims = set()
         for _src, text in texts:
             for x in sorted(set(claim_re.findall(text))):
-                if x.endswith((".py", ".md")) or "/" in x:
+                if x.endswith((".py", ".md", ".json")) or "/" in x:
                     continue
                 if x.startswith(non_output_prefixes):
                     continue
@@ -929,7 +948,7 @@ def checks():
             return True
         miss = [x for x in sorted(claims) if not (resolve(doc, x) or resolve(s5, x))]
         return f"{len(claims)}/{len(claims) - len(miss)}"
-    add("SKILL 合同路径(21/21 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）；800批：797 批 profile 块接通后 SKILL.md 新增合同路径 `profile.id`，实算 21/21 可达，登记 20→21，探针判据未改；804批：806 批 SKILL 渐进披露拆分后契约路径迁入 references，扫描面由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 references/*.md，非输出面（模块.function、注册面 liuyao.* 记录 ID、文件名后缀）不计入合同键；扩面后实算 21/21 可达，判据未改", c_skill_paths, ("21/21",))
+    add("SKILL 合同路径(23/23 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）；800批：797 批 profile 块接通后 SKILL.md 新增合同路径 `profile.id`，实算 21/21 可达，登记 20→21，探针判据未改；804批：806 批 SKILL 渐进披露拆分后契约路径迁入 references，扫描面由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 references/*.md，非输出面（模块.function、注册面 liuyao.* 记录 ID、文件名后缀）不计入合同键；扩面后实算 21/21 可达，判据未改；2026-11-24 时间边界批：探针排除 `.json` 数据文件引用（与既有 py／md 后缀同族非输出面），并随 `calendar_policy.boundary_ambiguities` 新契约键扩面 21→23，判据未改，21/21 与 23/23 新旧不可比", c_skill_paths, ("23/23",))
 
     # 八字 api_spec 合同键审计（233 批）：反引号小写键须现算可达。
     # 探针教训铸死在此：chart 无 dayun（analyze 现算）、dayun 需 gender——两次空结果
@@ -976,6 +995,25 @@ def checks():
 
             walk(chart_doc)
             walk(doc)
+            # 契约白名单（layer_contract.json）声明的键面也算可达：歧义内层键只在
+            # ambiguous 样例出现，certain 探针产物里其数组为空、键面不可见，但它们
+            # 是契约登记键，不是文档漏登记或代码缺键。
+            try:
+                contract = json.loads((B / "data" / "rules" / "layer_contract.json")
+                                      .read_text(encoding="utf-8"))
+                def walk_contract(o):
+                    if isinstance(o, dict):
+                        for k, v in o.items():
+                            if k == "allowed" and isinstance(v, list):
+                                keys.update(v)
+                            else:
+                                walk_contract(v)
+                    elif isinstance(o, list):
+                        for v in o:
+                            walk_contract(v)
+                walk_contract(contract)
+            except FileNotFoundError:
+                pass
             spec = (B / "references" / "api_spec.md").read_text(encoding="utf-8")
             toks = _api_spec_tokens(spec)
             miss = _api_miss(toks, keys)
@@ -992,7 +1030,7 @@ def checks():
     # `lineage` 内层 `engine_revision`／`sources_revision` 一并入扫描面；同批探针排除 JSON 字面量
     # `null`／`true`／`false`（取值示例被误收为不可达合同键，38/37 的唯一 miss 即 `` `null` ``）。
     # 判据未改（仍是反引号标识符 token 现算可达），键集扩面，32/32 与 37/37 新旧不可比。
-    add("八字 api 合同键(37/37 可达)",
+    add("八字 api 合同键(49/49 可达)",
         "233批（合同面两科对齐；探针形错两次已铸死于注释）；789批：探针面随新契约键扩面 19→28，"
         "判据未改，19/19 与 28/28 新旧不可比；797批：扩面 28→32（profile 块四内层键），判据未改，28/28 与 32/32 新旧不可比；"
         "808批：扩面 32→37（warnings／rule_set_version／lineage 三键＋lineage 内层 engine_revision／sources_revision），"
@@ -1000,8 +1038,13 @@ def checks():
         "集成批（2026-11-23）对账：实测 41 token／37 可达，4 条 miss 为 `time` 视图名与 **true_sun_day_crossed**／"
         "**true_sun_no_time**／**true_sun_meridian_mismatch** 三个警告码——按本科记号约定视图名／枚举值／警告码"
         "应写粗体，本属反引号越界（非代码缺键、非契约漏登记：三码已在 warnings.json 注册、时间输入块键面已入 "
-        "CONTRACT §四 与 layer_contract.json）；本批把这 4 处反引号改粗体，键面未扩未删，仍 37/37",
-        c_bazi_api_keys, ("37/37",))
+        "CONTRACT §四 与 layer_contract.json）；本批把这 4 处反引号改粗体，键面未扩未删，仍 37/37；"
+        "**时间边界批（2026-11-24）：扩面 37→49**——新增 `time_base`／`boundary_certainty`／"
+        "`boundary_ambiguities`／`instant_caliber` 及歧义条目内层 `fields`／`term`／`instant`／"
+        "`precision`／`window`／`reason`／`candidates`；探针并入 layer_contract.json 白名单键面作可达面"
+        "（歧义内层键在 certain 探针产物里数组为空、键面不可见，但属契约登记键）；枚举值与警告码按约定写粗体，"
+        "判据未改，37/37 与 49/49 新旧不可比",
+        c_bazi_api_keys, ("49/49",))
     add("prospective 口径sha(7867316a7303)", "180批生效/216批落值入册",
         c_rule_sha, ("7867316a7303",))
 

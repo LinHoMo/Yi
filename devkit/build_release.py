@@ -65,6 +65,8 @@ INCLUDED_DIRS = (
     "data/golden",
     "data/ontology",
     "data/lunar",
+    "data/solar_terms",
+    "data/runtime_tz",
 )
 INCLUDED_TOP_FILES = ("SKILL.md", "README.md")
 

@@ -72,6 +72,7 @@ CURATED = {
         "check_verdict_text": ("ondemand", "verdicts.json 的 text 字段逐字回验（578 批：465 批 [12] 门只验 quote/full_quote/cond_quote/verse_quote，格局三条 text 在盲区；本器验 locator+所本+底本在册+逐字/异文只差一字，并守 _meta 不复活『原书全文未入库』假事实与『值=书源句逐字』假口径；10 类内存负例）"),
         "check_warnings_lineage": ("blocking", "warnings 码表 + 版本血缘门（[48]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致"),
         "check_time_input": ("blocking", "时间输入门（[49]；816 批新增）：农历转换锚点／闰月歧义拒绝／真太阳时缺参与越界／跨日标注／未知时辰不伪造时柱；默认公历路径不带 time_input 块"),
+        "gen_solar_terms": ("ondemand", "节气时刻表生成器（2026-11-24 时间边界批）：由 sxtwl 生成 1900–2100 北京整秒表 data/solar_terms/；--write 落表；离线、不回写系统时区"),
         "check_case_isolation": ("blocking", "铁律二：解读路径不得触案例库"),
         "check_regex_lists": ("blocking", "正则字符类 list 展平审计（209 批：§二 静默全盲规矩的核对版）"),
         "check_case_pillars": ("blocking", "命例基准自洽（expected 四柱可反算）"),

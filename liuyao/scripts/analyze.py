@@ -271,6 +271,14 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
             "PROFILE_REGISTERED_NOT_IMPLEMENTED",
             evidence="profile.id=%s" % profile_block["id"]))
     result = dict(chart_json)
+    # 交节口径告警：day 口径无古籍明文；歧义时两候选并列、不静默取一边。
+    _policy = result.get("calendar_policy") or {}
+    if _policy.get("boundary") == "day":
+        warnings.append(make_warning(
+            "boundary_day_no_source", evidence="calendar_policy.boundary=day"))
+    if _policy.get("boundary_certainty") == "ambiguous":
+        warnings.append(make_warning(
+            "JIEQI_MONTH_AMBIGUOUS", evidence="calendar_policy.boundary_ambiguities"))
     chain_full = run_thinking_chain(result)
     chain = chain_full.get("thinking_chain", chain_full)
 

@@ -38,7 +38,12 @@ from datetime import datetime
 
 
 
-from engine_calendar import get_day_stem_branch, get_hour_stem_branch, get_month_stem_branch, get_year_stem_branch
+from engine_calendar import (
+    boundary_ambiguities,
+    get_hour_stem_branch,
+    moment_info,
+    resolve_moment,
+)
 from engine_format import generate_analysis_hints
 from chart_tables import BAGUA, BRANCH_NUMBERS, DAY_STEM_SPIRIT_START, HEXAGRAMS, HEXAGRAM_LINE_TEXTS, HEXAGRAM_LOOKUP, NAJIA_STEMS, PALACE_LOOKUP, RESPONSE_POSITION, SIX_SPIRITS, TRIGRAM_LOOKUP, WORLD_POSITION
 
@@ -70,8 +75,8 @@ def time_based_hexagram(year, month, day, hour):
     年数 + 月数 + 日数 + 时数 → ÷8 余数 = 下卦
     年数 + 月数 + 日数 + 时数 → ÷6 余数 = 动爻
     """
-    # 年数用地支数
-    year_branch = get_year_stem_branch(year, month, day)[1]
+    # 年数用地支数（年柱按立春交节瞬间判定，与排盘同一口径）
+    year_branch = resolve_moment(year, month, day, hour).year_ganzhi[1]
     year_num = BRANCH_NUMBERS[year_branch]
     
     # 月数用月份
@@ -373,19 +378,21 @@ def get_yao_symbol(yao_value):
 
 
 def build_hexagram_result(yao_values, question, method, year, month, day, hour,
-                          explicit_time=None, minute=0):
+                          minute=0, boundary=None, certainty="minute"):
     """
-    基于6个爻值，构建完整的排盘结果
+    基于 6 个爻值，构建完整的排盘结果。
 
-    explicit_time : dict, optional
-        显式指定四柱（用于古典案例盲评——公历重算会丢失原始干支）。
-        可含键：year_sb / month_sb / day_sb（完整干支，如"戊戌"），
-        或 month_branch / day_branch（仅地支；天干缺失时月干用"甲"占位，
-        日干缺失时按甲日计，仅影响六神与旬空精度，不影响旺衰主路径）。
-        提供时跳过公历推算；未提供时行为与原来完全一致。
+    boundary : str, optional
+        ``instant``（默认，年柱＝立春交节瞬间、月柱＝十二月「节」交节瞬间；
+        占卦时刻 hour/minute 真实参与判定）／``day``（交节日整日切换，无古籍明文，
+        属软件惯例；由 analyze 层挂 ``boundary_day_no_source`` 告警）。
+    certainty : str, optional
+        输入精度态：``minute``（精确到分钟）／``branch``（仅时辰）／
+        ``date``／``unknown``（仅日期或完全未知）。交节瞬间落在不确定窗口内时，
+        ``calendar_policy.boundary_certainty`` 置 ``ambiguous`` 并给两候选，
+        禁止静默取一边。
     minute : int, optional
-        起卦时刻的分钟。只影响 divination_time.datetime 的**呈现**，
-        不参与任何推演（干支以时辰为单位）。缺省 0，与旧行为一致。
+        起卦时刻的分钟；instant 口径下参与年／月柱判定。缺省 0。
     """
     # 爻值域最小校验（P4）：只收 6/7/8/9 六个整数；0／负／非整数／域外值拒绝。
     if isinstance(yao_values, bool) or not isinstance(yao_values, (list, tuple)):
@@ -415,28 +422,12 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
     world_pos = WORLD_POSITION.get(generation, 1)
     response_pos = RESPONSE_POSITION.get(world_pos, 4)
     
-    # 5. 计算四柱
-    if explicit_time and isinstance(explicit_time, dict):
-        if explicit_time.get("day_sb"):
-            day_sb = explicit_time["day_sb"]
-            year_sb = explicit_time.get("year_sb") or get_year_stem_branch(year, month, day)
-            month_sb = explicit_time.get("month_sb") or get_month_stem_branch(year, month, day)
-        else:
-            mb = explicit_time.get("month_branch")
-            db = explicit_time.get("day_branch")
-            if db:
-                day_sb = "甲" + db
-                month_sb = ("甲" + mb) if mb else get_month_stem_branch(year, month, day)
-                year_sb = get_year_stem_branch(year, month, day)
-            else:
-                year_sb = get_year_stem_branch(year, month, day)
-                month_sb = get_month_stem_branch(year, month, day)
-                day_sb = get_day_stem_branch(year, month, day)
-    else:
-        year_sb = get_year_stem_branch(year, month, day)
-        month_sb = get_month_stem_branch(year, month, day)
-        day_sb = get_day_stem_branch(year, month, day)
-    hour_sb = get_hour_stem_branch(day_sb[0], hour)
+    # 5. 计算四柱（内核内核历；年／月柱按交节瞬间，日辰 JDN 取模，时柱五鼠遁）
+    moment = resolve_moment(year, month, day, hour, minute, boundary)
+    year_sb = moment.year_ganzhi
+    month_sb = moment.month_ganzhi
+    day_sb = moment.day_ganzhi
+    hour_sb = get_hour_stem_branch(day_sb[0], hour, minute)
     
     # 6. 旬空
     empty_branches = get_empty_death(day_sb)
@@ -555,9 +546,25 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
             y["changed_element"] = BRANCH_ELEMENTS.get(cb, "")
             y["changed_six_relation"] = determine_six_relations(cb, palace_element)
     
+    # 交节边界与不确定度：交节瞬间落在不确定窗口内 → 显式歧义，两候选并列，
+    # 不在候选间静默取一边（规格 §C；与八字 calendar_policy 同口径）。
+    from datetime import datetime as _datetime
+
+    probe_dt = _datetime(year, month, day, hour or 0, minute or 0)
+    ambiguities = boundary_ambiguities(probe_dt, certainty, moment.boundary, moment)
+    calendar_policy = {
+        "boundary": moment.boundary,
+        "instant_caliber": moment.boundary,
+        "anchor_uncertainty": certainty,
+        "boundary_certainty": "ambiguous" if ambiguities else "certain",
+        "boundary_ambiguities": ambiguities,
+        "moment": moment_info(moment),
+    }
+
     # 构建输出
     result = {
         "question": question,
+        "calendar_policy": calendar_policy,
         "divination_time": {
             "datetime": f"{year}-{month:02d}-{day:02d} {hour:02d}:{int(minute or 0):02d}",
             "year_stem_branch": year_sb,

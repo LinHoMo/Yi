@@ -37,9 +37,9 @@ EXAMPLE_CONFIG = CONFIG_DIR / "local.example.json"
 CHART_FLAGS: dict[str, tuple[str, ...]] = {
     "bazi": ("--datetime", "--date", "--hour-branch", "--gender",
              "--question", "--period", "--longitude", "--calendar", "--lunar",
-             "--leap", "--utc-offset", "--true-sun"),
+             "--leap", "--utc-offset", "--true-sun", "--tz", "--boundary"),
     "liuyao": ("--mode", "--yao", "--question", "--datetime",
-               "--numbers", "--seed", "--longitude", "--hour"),
+               "--numbers", "--seed", "--longitude", "--hour", "--boundary"),
 }
 ANALYZE_FLAGS = ("--profile",)
 RENDER_VIEW_FLAG = "bazi"  # 仅八字 render 接受 --view
@@ -105,8 +105,10 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--leap", action="store_true", help="标记 --lunar 为闰月（仅农历模式）")
     ap.add_argument("--utc-offset", type=float, default=None,
                     help="民用标准时偏移（小时，东经为正）；仅 --true-sun 使用")
+    ap.add_argument("--tz", default=None,
+                    help="IANA 时区名（八字）：按历史规则扣 DST 后归一标准时；不得与 --utc-offset 同给")
     ap.add_argument("--true-sun", action="store_true",
-                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset")
+                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset 或 --tz")
     # 六爻 chart 旗标
     ap.add_argument("--mode", choices=("coin", "time", "number", "manual"),
                     help="起卦方式（六爻）")
@@ -114,6 +116,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--numbers", help='数字起卦三数 "a,b,c"（六爻）')
     ap.add_argument("--seed", type=int, default=None, help="随机种子（六爻）")
     ap.add_argument("--hour", type=int, default=None, help="手动小时 0-23（六爻）")
+    ap.add_argument("--boundary", choices=("instant", "day"), default=None,
+                    help="交节分柱口径（两科）：instant 默认按交节瞬间；day 整日切换无古籍明文")
     # 通用旗标
     ap.add_argument("--profile", default=None, help="口径 profile（显式传入才透传）")
     ap.add_argument("--view", choices=("summary", "evidence", "audit", "default", "full", "time"),

@@ -3,15 +3,9 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "e675a905c585dc0e",
-  "narrate_digest": "9f66938f8d610790",
+  "digest": "9527ee48d6581176",
+  "narrate_digest": "814390d12a70534c",
   "drift_log": [
-    {
-      "from": "57dc7e890af222fa",
-      "to": "2c3eee326cec8ccd",
-      "date": "2026-10-01",
-      "reason": "指纹拆分（SYS-REVIEW#2）：机械/措辞分列；机械字段取值不变（机械digest 2c3eee32 为 57dc7e89 去 narrate_sha 后的机械字段，样例零异常）"
-    },
     {
       "from": "2c3eee326cec8ccd",
       "to": "1be8d5b579463a47",
@@ -125,15 +119,15 @@
       "to": "e675a905c585dc0e",
       "date": "2026-11-20",
       "reason": "781 批：BC005 救应路径解结——忌神透且救应透先判「救应成格」，39 例成格→救应成格；评分二分类不变（pattern 53/53、holdout 298/100.0%、tune 61/100.0%），只动标签与文案"
+    },
+    {
+      "from": "e675a905c585dc0e",
+      "to": "9527ee48d6581176",
+      "date": "2026-11-24",
+      "reason": "时间边界正确性批：默认交节口径 day→instant（精确交节瞬间分柱）；起运岁按交节瞬间取值；dayun.approximate 仅表外 Meeus 回退为真。四柱/pattern/strength/useful_gods 判读层未变；day 与 instant 新旧读数不可比"
     }
   ],
   "narrate_drift_log": [
-    {
-      "from": "72b4802cb4065f96",
-      "to": "297a70b7a37498e5",
-      "date": "2026-10-30",
-      "reason": "373 批：运岁交互因子新增《滴天髓·歲運論》五式结构名（運伐歲／歲伐運／和〔干五合〕／好〔干同类〕，支合支冲沿用既有 liuhe/liuchong），并修复「运支与岁支同支仍标三合木局」的误标（丁卯运·丁卯年）。只加结构标签与逐字书证，不判吉凶、不进评分；conclusion.dayun_liunian 各例多 0–1 条 relation，narrate 相应多一句对照。"
-    },
     {
       "from": "297a70b7a37498e5",
       "to": "0bb8f5821ed79eb1",
@@ -247,6 +241,12 @@
       "to": "9f66938f8d610790",
       "date": "2026-11-20",
       "reason": "781 批：BC005 救应路径解结——忌神透且救应透先判「救应成格」，39 例成格→救应成格；评分二分类不变（pattern 53/53、holdout 298/100.0%、tune 61/100.0%），只动标签与文案"
+    },
+    {
+      "from": "9f66938f8d610790",
+      "to": "814390d12a70534c",
+      "date": "2026-11-24",
+      "reason": "时间边界正确性批：默认交节口径 day→instant（精确交节瞬间分柱）；起运岁按交节瞬间取值；dayun.approximate 仅表外 Meeus 回退为真。四柱/pattern/strength/useful_gods 判读层未变；day 与 instant 新旧读数不可比"
     }
   ]
 }

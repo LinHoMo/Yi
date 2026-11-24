@@ -161,6 +161,14 @@ def parse_arguments():
              "early=00:00 换日派（夜子/晨子均用当日）。须显式指定，不默认生效。"
     )
 
+    parser.add_argument(
+        "--boundary",
+        choices=["instant", "day"],
+        default=None,
+        help="交节分柱口径：instant（默认，按交节瞬间分柱）／day（交节日整日切换，"
+             "无古籍明文、属软件惯例，发 boundary_day_no_source 告警）"
+    )
+
     parser.add_argument("--version", action="store_true", help="打印易·六爻版本后退出")
     parser.add_argument(
         "--depth",
@@ -277,7 +285,8 @@ def main():
         # 早晚子时模式下使用调整后的日柱日期 (_pillar_year/month/day)
         result = build_hexagram_result(
             yao_values, args.question, method,
-            _pillar_year, _pillar_month, _pillar_day, hour
+            _pillar_year, _pillar_month, _pillar_day, hour,
+            boundary=args.boundary,
         )
 
         # 将早晚子时信息附加到结果中（将 datetime 转为字符串以兼容 JSON 序列化）

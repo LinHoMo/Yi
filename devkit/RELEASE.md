@@ -54,7 +54,7 @@ python devkit/build_release.py --selftest
 L2 产物：`<科>-skill.zip`、解压目录 `<科>-skill/`、`manifest.json`、`VERSION`、
 `SHA256SUMS`、`LAYER.json`、`README.md`；根目录法律件 `LICENSE`（MIT）与 `NOTICE.md`
 （第三方概念借鉴声明 + 书证来源性质）随两个包各带一份，落在包内 `<科>-skill/` 顶层，
-并同步登记进 `manifest.json` 的 `files[]`；`_legacy-791/` 为上一轮旧包对照件，已过期。
+并同步登记进 `manifest.json` 的 `files[]`。
 
 解压/安装走**应用层路径校验**：逐条检查 zip 条目名——拒绝绝对路径（前导 `/`、`\`）、
 Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落点必须 `is_relative_to`
@@ -77,10 +77,11 @@ Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落�
 5. 书证许可登记：`docs/SOURCE-LICENSES.md` 的机读 JSON 块由
    `devkit/check_source_licenses.py` 与两科 `data/sources/*.provenance.json` 对拍，
    一源一行；`declared` 必填许可证与条款 URL，`unknown` 必填判定缺什么材料。
-6. 受保护书源/卫生扫描：`python devkit/check_release_sources.py` 扫发布面，在册 40 份
-   转录本（unknown 29／declared 11）原文不得以文件名／哈希／片段任一信号混入；包内
-   不得有工程型目录段，文本不得含本机家目录、AppData、盘符绝对路径；`--selftest` 四条
-   内存负例判红并点名。
+6. 受保护书源/卫生扫描：`python devkit/check_release_sources.py` 扫发布面；在册转录本
+   份数与 declared/unknown 分类以 `docs/SOURCE-LICENSES.md` 机读 JSON 与
+   `devkit/check_source_licenses.py` 对拍结果为准（不在本文抄快照）。在册转录本原文不得以
+   文件名／哈希／片段任一信号混入；包内不得有工程型目录段，文本不得含本机家目录、AppData、
+   盘符绝对路径；`--selftest` 四条内存负例判红并点名。
 
 ## 升级关系
 
@@ -106,9 +107,11 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
 
 ## 能力边界
 
-- 当前**不支持农历输入，也不做真太阳时校正**：农历与闰月转换、时区换算与经度真太阳时
-  折算属后续独立立项，须先冻结支持年份、历史时区与夏令时口径、置闰规则、经度（地方平时＋
-  均时差）与交节边界及误差边界，并在内核真源实现、过历法锚点与金标后再宣布；本批不实现、
-  不预留接口，也不在包内文档中宣称已有该能力。
+- **已随包实现（八字；六爻不复制历法模块）**：农历离线年表（1901-01-01 … 2099-12-31，
+  闰月显式 `--leap`）；真太阳时 NOAA 截断式 EoT（显式 `--true-sun`，经度配标准偏移或
+  `--tz`）；`--tz <IANA>` 经随包 tzdata 解析历史规则、扣除 DST 后归一标准时。口径细则见
+  `bazi/references/bazi_time_input.md`。
+- **真实遗留边界**：未登记进随包 tzdata 的 IANA 时区名不做沿革反推；农历 2100 年及以后
+  不收、不外延；六爻只按公历起卦，不做农历换算与真太阳时校正（`--longitude` 仅记录）。
 - 包内所有读数仍是机械结构因子；古籍案例对齐分不等于现实预测命中率，
   医疗、法律、投资与重大决策以专业意见为准。

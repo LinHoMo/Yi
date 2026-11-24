@@ -40,7 +40,7 @@ SCRIPTS = DISC / "scripts"
 NO_IMPORT_SHELLS = {"pattern", "lineage"}
 # 789 批：scripts 内兄弟模块共用的辅助库。生产消费方是同层 scripts 模块（chart／analyze import 它），
 # 本门扫描跳过 scripts/ 自身，门外看不到这条生产边；它有测试入边，不是零 import 壳。
-SIBLING_HELPERS = {"input_normalize"}
+SIBLING_HELPERS = {"input_normalize", "time_tz"}
 PACKAGE_MARKERS = {"__init__"}
 
 

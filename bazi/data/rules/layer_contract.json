@@ -66,7 +66,13 @@
       ],
       "nested": {
         "time_input": {
-          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings"]
+          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings", "time_base"]
+        },
+        "calendar_policy": {
+          "allowed": ["boundary", "boundary_certainty", "boundary_ambiguities",
+                      "instant_caliber", "zi_hour", "moment",
+                      "kind", "fields", "term", "instant",
+                      "precision", "window", "reason", "candidates"]
         }
       }
     },
@@ -122,6 +128,7 @@
           "allowed": [
             "bing_yao",
             "bing_yao_has_medicine",
+            "candidates",
             "dayun",
             "dayun_liunian",
             "female_fu_zi",
@@ -141,6 +148,7 @@
             "tiaohou_fuyi_conflict",
             "timing",
             "tong_guan",
+            "undetermined_reason",
             "useful_gods",
             "verdicts",
             "应期",
@@ -176,7 +184,7 @@
           ]
         },
         "time_input": {
-          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings"]
+          "allowed": ["basis", "calendar", "lunar", "true_sun", "warnings", "time_base"]
         }
       }
     }

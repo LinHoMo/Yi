@@ -133,7 +133,7 @@
 | `references/bazi_entry_docs.md` | 入口文档与机器口径对账（676 批）：README 评分表的 n／总分必须等于 `check.py` 的 `BASELINE_N`／`BASELINE`（676 批登记时 61／291；现行 `BASELINE_N` 为 tune 61／holdout 298，以常量与 `evaluate.py --split holdout` 实跑为准）；文档里 6 条 `python` 命令全在盘（学科根与仓库根两种写法都认）、2 个 `--split` 在册；披露 `DIM_HITS` 有 7 维而 README holdout 行只 6 维，`shensha` 缺席（补它需先核适用例数，本批不造数） |
 | `references/bazi_refs_firstscreen.md` | references 首屏自证（675 批）：107 份文档两种合格体例——「说明用途」或「标真源／真值源／书源／机器断言」；判据＝首屏 12 行内命中、首行 H1、不以表格起手；唯一缺口 `api_spec.md` 已按原文补三行体例（不加新论断）；记一次词表误判（只认「真源」漏掉「真值源／书源」，先怀疑词表再怀疑文档） |
 | `references/bazi_time_input.md` | 时间输入（816 批）：农历 1901–2099 离线年表与归属许可证、真太阳时 NOAA 截断公式口径与误差量级、未知时辰不伪造时柱、节气边界张力如实标注 |
-| `references/bazi_golden_baseline.md` | 金标基线（674 批）：`data/golden/digest.json` 是 40 例全字段快照的**两枚指纹**——机械层 `e675a905c585dc0e`（`conclusion` 全字段＋`conclusion_sha`）、措辞层 `9f66938f8d610790`（narrate 正文；781 批 BC005 救应路径解结后 39 例成→救应，7 例在金标内，781 前值 `6a8d036580f046c9`／`9db7fbd4bf577c1b`）；两层分列是为了**归因**（机械层动＝行为变，只有措辞层动＝断语变）；由 `dev_tools/golden.py` 写、`check.py` 的 `[4]` 三 seed 比对 |
+| `references/bazi_golden_baseline.md` | 金标基线（674 批）：`data/golden/digest.json` 是 40 例全字段快照的**两枚指纹**——机械层 `9527ee48d6581176`（`conclusion` 全字段＋`conclusion_sha`）、措辞层 `814390d12a70534c`（narrate 正文；2026-11-24 instant 口径重落基线，旧 day 口径 `e675a905c585dc0e`／`9f66938f8d610790`，新旧不可比）；两层分列是为了**归因**（机械层动＝行为变，只有措辞层动＝断语变）；由 `dev_tools/golden.py` 写、`check.py` 的 `[4]` 三 seed 比对 |
 | `references/bazi_devtools_edges.md` | dev_tools 依赖台账（673 批）：59 个模块、**13 条**允许边逐条登记（滴天髓／神峰／手工候选：挖→建→复核；调候去重与唯一键审计借建器；逐格对拍→同步器），`check_*` 之间**零** import、整图无环；披露 `book_coverage.py` 反向借 `check_case_quotes.py` 的 helper（门改签名账台静默崩，收敛需拍板） |
 | `references/bazi_scripts_entrypoints.md` | scripts 入边台账（672 批）：七模块按「import 入边／路径串入边」分开计，生产 import 24 条；`pattern.py` 是**零 import 的 re-export 壳**（仓内客户端为 0，测试里 3 处只是把它当文件名扫），登记不改（删壳属行为变更）；`render` 生产侧只余在册入口清单，真实 import 在 smoke 测试里 |
 | `references/bazi_rules_consumption.md` | data/rules 消费台账（671 批）：7 张表全部有人读、生产引用 11 处；`pattern_book_cases.json`／`summary_projections.json` **只被测试读**（契约夹具，非运行时规则表，已登记）；`scratch/` 探针不计，防「探针引用遮住无人读」 |
@@ -206,12 +206,12 @@ python eval/evaluate.py --split holdout   # 未参与调参的 298 例
 
 （359 批起评测实现位于 `eval/`；`scripts/` 下的兼容 shim 已于 521 批删除，请改用 `python bazi/eval/evaluate.py ...`。）
 
-2026-10-13 实测（`python dev_tools/check.py` ＋ `eval/evaluate.py` 逐字可回指）：
+2026-11-24 实测（`python dev_tools/check.py` ＋ `eval/evaluate.py` 逐字可回指；现行 **instant** 交节瞬间口径）：
 
 | 集合 | 古籍案例对齐分 | n | 维度明细（满分例数／适用例数｜该维随机基线） |
 |---|---|---|---|
-| tune | **100.0%** | 61 | `tiaohou` 60/60（≈10.0%）；`pillars` 1/1（≈1.7%）；`ten_gods` 1/1 100%（≈10.0%）；`hidden_stems` 1/1 100%（≈10.0%）；`cong_ge` 1/1（≈50.0%）；其余维 0 例带期望（n/a=61） |
-| holdout | **100.0%**（门禁打印值＝99.99x 四舍五入；368 批实测，**仍有 1 例不满分**、98.1；满分例数 297/298 已单独设下限；769 批神峰 5 例入册） | 298 | `pillars` 232/298（≈1.7%）｜`tiaohou` 51/51 100.0%（≈10.0%）｜`pattern` 53/53 100.0%（≈8.3%）｜`cong_ge` **19/20 95.0%**（≈50.0%）｜`ten_gods` 213/213 100%（≈10.0%）｜`hidden_stems` 213/213 100%（≈10.0%）｜`shensha` 5/5 100.0%（≈6.2%） |
+| tune | **95.1%**（instant 口径；旧 day 口径 100.0%，**新旧不可比**） | 61 | `tiaohou` 57/60（≈10.0%）；`pillars` 1/1（≈1.7%）；`ten_gods` 1/1 100%（≈10.0%）；`hidden_stems` 1/1 100%（≈10.0%）；`cong_ge` 1/1（≈50.0%）；其余维 0 例带期望（n/a=61） |
+| holdout | **98.9%**（instant 口径；旧 day 口径 100.0%，**新旧不可比**；满分例数下限另设） | 298 | `pillars` 227/232（≈1.7%）｜`tiaohou` 48/51 94.1%（≈10.0%）｜`pattern` 53/53 100.0%（≈8.3%）｜`cong_ge` **19/20 95.0%**（≈50.0%）｜`ten_gods` 208/213 100%（≈10.0%）｜`hidden_stems` 208/213 100%（≈10.0%）｜`shensha` 5/5 100.0%（≈6.2%） |
 
 五条必须与上表同屏读的限制（此前写「三条」、后列四条、第一百八十七批加常数基线对照成五条——数目随内容走，不守旧数）：
 

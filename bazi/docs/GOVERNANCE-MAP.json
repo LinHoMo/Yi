@@ -1,8 +1,8 @@
 {
- "count": 65,
+ "count": 66,
  "by_tier": {
   "tool": 3,
-  "ondemand": 18,
+  "ondemand": 19,
   "build": 8,
   "blocking": 35,
   "nightly": 1
@@ -375,6 +375,13 @@
    "guards": "《三命通会》四库本抓取（外部三命通会会话）",
    "run_by_check_py": false,
    "doc": "抓取维基文库《四庫全書本·三命通會》卷一–卷十二原文，落盘为新底本。"
+  },
+  {
+   "script": "gen_solar_terms.py",
+   "tier": "ondemand",
+   "guards": "节气时刻表生成器（2026-11-24 时间边界批）：由 sxtwl 生成 1900–2100 北京整秒表 data/solar_terms/；--write 落表；离线、不回写系统时区",
+   "run_by_check_py": false,
+   "doc": "二十四节气精确时刻表生成器（`data/solar_terms/solar_terms_table.json` 唯一构建入口）。"
   },
   {
    "script": "golden.py",

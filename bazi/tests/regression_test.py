@@ -64,10 +64,15 @@ from analyze import analyze  # noqa: E402
 # 四柱、pattern、strength、useful_gods、dayun 一律未动；三例 conclusion 指纹按实测更新。
 # 781 批：BC005 救应路径解结（忌神透且救应透先判「救应成格」），第二例建禄格
 # 由「成格」改「救应成格」——评分二分类不变（成子类），四柱/pattern/strength 未动。
+# 时间边界正确性批（2026-11-24）：默认交节口径由 day 改 instant；起运岁按交节瞬间取值；
+# dayun.approximate 仅在节气时刻回退 Meeus（approx_meeus）时为真，表内 table 实例为 false。
+# 取证：三例四柱、pattern、strength、useful_gods 逐格未变（-v 实跑标签与四柱对照）；
+# conclusion 指纹漂移来自 dayun 行的 approximate 标记与起运岁瞬间口径，非判读层改动。
+# day／instant 两组新旧读数不可比；本指纹为 instant 口径哨兵。
 CASES = [
-    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "f4432e88364e7d17"),
-    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "342aed9d1b3aa7e9"),
-    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "37efda096500117a"),
+    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "a07368ef00db73cc"),
+    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "17ea796e268fe13c"),
+    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "f60305556c1d21b5"),
 ]
 
 

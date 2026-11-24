@@ -192,10 +192,113 @@ def _analyze_unknown(chart_json: dict, status: dict, profile_block: dict,
     }
     # 只读投影（同 minute 路径口径）：pattern 取本地 sp，不独立赋值。
     conclusion["pattern"] = sp.get("pattern")
+    # 时辰未知与交节边界歧义叠加：边界候选仍须显式透出，不在两候选间静默取一边
+    # （规格 §C；unknown 路径先于边界分支返回，故在此折叠一次）。
+    policy = result.get("calendar_policy") or {}
+    unknown_amb = policy.get("boundary_ambiguities") or []
+    if unknown_amb:
+        conclusion["undetermined_reason"] = [
+            "时辰未知，时柱及依赖时柱的产物不可用（hour_unknown）",
+            *[a.get("reason", "") for a in unknown_amb],
+        ]
+        conclusion["candidates"] = [
+            {"kind": a.get("kind"), "fields": a.get("fields"), "term": a.get("term"),
+             "instant": a.get("instant"), "precision": a.get("precision"),
+             "window": a.get("window"), "candidates": a.get("candidates")}
+            for a in unknown_amb
+        ]
+        conclusion["所本"] = ("时辰未知（hour_unknown）；且出生时刻与交节瞬间落在同一不确定窗口，"
+                              "年/月柱存在两候选，未在两候选间静默取一边（规格 §C）")
+        status["boundary_fields"] = sorted({
+            f for a in unknown_amb for f in (a.get("fields") or [])})
     status["unavailable_outputs"] = [
         "hour_pillar", "strength", "pattern", "useful_gods", "taboo_gods",
         "ming_shen_gong", "shen_gong", "dayun", "liunian", "tai_yuan",
     ]
+    return {
+        **result,
+        "chart_summary": summary,
+        "conclusion": conclusion,
+        "input_status": status,
+        "profile": profile_block,
+        "warnings": warnings,
+        "rule_set_version": lineage_block["rule_set_version"],
+        "lineage": lineage_block,
+    }
+
+
+def _analyze_boundary_ambiguous(chart_json: dict, status: dict, profile_block: dict,
+                                lineage_block: dict, warnings: list[dict],
+                                ambiguities: list[dict]) -> dict:
+    """交节边界歧义缩限路径（规格 §C）：不确定时段覆盖交节瞬间，年/月柱有两候选。
+
+    依赖年/月柱的派生字段（强弱、格局、喜用、忌神、大运、流年、胎元、调候）置不可用，
+    带 ``undetermined_reason`` 与每边界两候选；已确定的日/时柱不置空。
+    """
+    result = dict(chart_json)
+    result.pop("ming_shen_gong", None)
+    pillars = result.get("pillars") or {}
+    day = pillars.get("day") or {}
+    reasons = [a.get("reason", "") for a in ambiguities]
+    affected = sorted({f for a in ambiguities for f in (a.get("fields") or [])})
+    # 投影源（只读投影锁）：歧义路径强弱/格局不可用，结论由本地 sp 投影，不做独立赋值。
+    sp = {"available": False, "reason": "boundary_ambiguous", "strength": None}
+    sp["pattern"] = None
+
+    summary = {
+        "四柱": {k: (v or {}).get("ganzhi") for k, v in pillars.items()},
+        "日主": day.get("stem"),
+        "命宫": None,
+        "身宫": None,
+        "强弱": sp.get("strength"),
+        "格局": sp.get("pattern"),
+        "喜用": "未决",
+        "空亡": result.get("xunkong") or [],
+        "胎元": None,
+    }
+    conclusion = {
+        "方向": "",
+        "verdicts": [],
+        "说明": "交节边界存在两候选：依赖年/月柱的强弱、格局、喜用、大运等不作唯一判定；"
+               "请补充精确钟点或按候选分别复核。",
+        "所本": "出生时刻与交节瞬间落在同一不确定窗口（规格 §C 四态歧义）；未在两候选间静默取一边",
+        "应期": [],
+        "timing": [],
+        "strength": {"available": False, "reason": "boundary_ambiguous"},
+        "strength_score": None,
+        "pattern_cheng_bai": "",
+        "pattern_cheng_bai_basis": "",
+        "useful_gods": [],
+        "taboo_gods": [],
+        "dayun": [],
+        "liunian": [],
+        "dayun_liunian": [],
+        "san_hui": [],
+        "pillar_relations": [],
+        "tai_yuan": None,
+        "ten_god_combos": [],
+        "tian_ke_di_chong": [],
+        "tong_guan": [],
+        "bing_yao": "",
+        "bing_yao_has_medicine": False,
+        "female_fu_zi": None,
+        "tiaohou_fuyi_conflict": None,
+        "nayin_xiangge": None,
+        "undetermined_reason": reasons,
+        "candidates": [
+            {"kind": a.get("kind"), "fields": a.get("fields"), "term": a.get("term"),
+             "instant": a.get("instant"), "precision": a.get("precision"),
+             "window": a.get("window"), "candidates": a.get("candidates")}
+            for a in ambiguities
+        ],
+    }
+    # 只读投影（同 hour-unknown 路径口径）：pattern 取本地 sp，不独立赋值。
+    conclusion["pattern"] = sp.get("pattern")
+    status["unavailable_outputs"] = [
+        "strength", "pattern", "useful_gods", "taboo_gods", "dayun", "liunian",
+        "tai_yuan", "tiaohou",
+    ]
+    status["boundary_fields"] = affected
     return {
         **result,
         "chart_summary": summary,
@@ -273,6 +376,12 @@ def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
     status = dict(chart_json.get("input_status") or default_status())
     if status.get("time_precision") == PRECISION_UNKNOWN:
         return _analyze_unknown(chart_json, status, profile_block, lineage_block, warnings)
+
+    policy = chart_json.get("calendar_policy") or {}
+    ambiguities = policy.get("boundary_ambiguities") or []
+    if policy.get("boundary_certainty") == "ambiguous" and ambiguities:
+        return _analyze_boundary_ambiguous(
+            chart_json, status, profile_block, lineage_block, warnings, ambiguities)
 
     result = dict(chart_json)
     pillars = result.get("pillars") or {}

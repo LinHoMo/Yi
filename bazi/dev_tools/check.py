@@ -25,13 +25,15 @@
     `liuyao/dev_tools/check.py`）。抬基线走 `--raise`，且必须在
     `docs/CHANGELOG.md` 登记理由；**下调**基线只能改本文件里的字面量（进 git diff、
     进评审），本地覆盖文件一律**不得放宽**（见 `_effective_baseline`）。
-  · §四.2「tune 均分无故跌破 95 即视为回归」落在**加权均分**口径上（当前 tune 100.0 /
-    holdout 100.0（368 批实测，原登记 97.6／99.5），均 ≥95，AGENTS_TUNE_FLOOR 有机械断言兜着）。
+  · §四.2「tune 均分无故跌破 95 即视为回归」落在**加权均分**口径上（现行 instant 口径
+    tune 95.1 / holdout 98.9，2026-11-24 实测；均 ≥95，AGENTS_TUNE_FLOOR 有机械断言兜着；
+    旧 day 口径 100.0/100.0 见 BASELINE_DAY_LEGACY，新旧不可比）。
   · **均分只在分母不变时可比（369 批 `BASELINE_N`）**：`BASELINE_N` 锁住登记时的 n，
     n 变小判红（删例凑绿）、n 变大则均分不作门槛（扩样按 §四.2 走绝对量）。
     不绑 n 的后果是**结构性禁止扩样**——均分顶到 100 之后，任何一例不过都会被当回归。
-  · ⚠ tune 已 **100.0% 满分饱和**（61/61，min=max；395 批入 QL001 后 60→61）。按 AGENTS.md §三.4 自引口径，
-    该集**已丧失区分能力**，只能当回归哨兵，不得作为能力证据引用（308 批标注）。
+  · tune 旧 day 口径曾 **100.0% 满分饱和**（61/61；395 批入 QL001 后 60→61）；instant
+    口径下 95.1（2026-11-24）。按 AGENTS.md §三.4 自引口径，对齐分只作回归哨兵，
+    不得作为现实预测能力证据引用（308 批标注）。
   · 维度层不用百分比当门槛，改用**绝对命中数**（`DIM_HITS` 与 368 批新增的 `FULL_CASES`）：
     当前 holdout 的 pattern 100.0%（53/53；187 批登记时 36/36）／cong_ge **95.0%**（19/20，
     368 批由 13→14、395 批 14→17、其后扩样到 19/20）
@@ -78,17 +80,16 @@ except Exception as _import_e:  # noqa: BLE001 —— 起不来就是起不来�
 BASELINE_FILE = DISC / "dev_tools" / "check_baseline.json"   # 本地覆盖（gitignore）
 CASES_FILE = DISC / "data" / "cases" / "bazi_classical_cases.json"
 
-# 古籍案例对齐分（加权均分 %，strict）——2026-10-09 实测登记，非预测命中率
+# 古籍案例对齐分（加权均分 %，strict）——非预测命中率。
+# 时间边界正确性批（2026-11-24）：默认口径由 day（交节日整日切换）改为 instant（交节瞬间
+# 分柱）。两套口径读数**新旧不可比**；下表 BASELINE 是现行 instant 口径实测值，
+# BASELINE_DAY_LEGACY 保留旧 day 口径历史读数仅作归档，不参与现行判分。
 BASELINE = {
-    "tune": 100.0,        # n=61（731 批按 `BASELINE_N` 更正，原写 n=60 是 #39 清冗余当次的旧数）
-    # 308 批只准前进：96.6 → 99.5（实测；抬基线即收紧门，与 AGENTS.md §四.2 同口径）。
-    "holdout": 100.0,     # n=298（769 批扩 5 例后按 `BASELINE_N` 更正；368 批清例 278→276 是中间态，
-                          #  395 批《千里命稿》4 例入册与后续扩样后现场为 279；未参与调参）
-                          #  97.6（2026-10-10）→ 99.5（308 批）→ 100.0（367 批按书证校正 2 份
-                          #  写错的期望、368 批清例后实测；抬基线即收紧门，§四.2 只准前进）。
-                          #  ⚠ 100.0 是**打印值**，真实均分 99.99x——百分比到顶后已看不出余量，
-                          #  故同批新增 FULL_CASES（满分例数）当第二条绝对量门槛。
+    "tune": 95.1,         # n=61  instant 口径实测（2026-11-24；≥ AGENTS_TUNE_FLOOR 95.0）
+    "holdout": 98.9,      # n=298 instant 口径实测（2026-11-24；未参与调参）
 }
+# 旧 day 口径历史读数（整日切换，无古籍明文；§四.4 与 instant 不可比，仅归档不判分）。
+BASELINE_DAY_LEGACY = {"tune": 100.0, "holdout": 100.0}
 AGENTS_TUNE_FLOOR = 95.0  # SKILL.md 的均分硬下限；BASELINE 必须严于它
 
 # 均分基线的**分母锁定**（369 批）：AVG 只在「分母没变」时可比。
@@ -107,9 +108,10 @@ DIM_HITS = {
     # 733 批：tune 侧 `pillars` 有适用例（满分 1/1）却一直没下限——`set(want) | seen` 会把它列出来
     # 但只打印「本次未设下限」，回落不判红。补下限＝实测值（§四.2 只准前进）。
     # `pattern`／`shensha`／`dayun` 在 tune 的适用例是 0，故不设（一有适用例，新门会抓）。
-    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
-    "holdout": {"pillars": 232, "tiaohou": 51, "pattern": 53, "cong_ge": 19,
-                "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
+    # instant 口径实测（2026-11-24）；旧 day 口径命中数见 CHANGELOG，两套不可比。
+    "tune": {"tiaohou": 57, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
+    "holdout": {"pillars": 227, "tiaohou": 48, "pattern": 53, "cong_ge": 19,
+                "ten_gods": 208, "hidden_stems": 208, "shensha": 5},
 }
 # 满分例数下限（368 批新增）：**专门堵「均分四舍五入掩盖余量」这个洞**。
 # 为什么需要它：holdout 现在打印 100.0%（=99.99x），可仍有例不满分——一个回落只要不足以
@@ -117,8 +119,8 @@ DIM_HITS = {
 # 365 批一个恒真新维度静默长出，均分都是一位未动），故把「满分例数」也写成绝对量下限。
 # 只数 pct==100 的例：新增案例只涨分母、不会压低它（§四.2 同口径）。
 FULL_CASES = {
-    "tune": 61,
-    "holdout": 297,
+    "tune": 58,
+    "holdout": 289,
 }# 737 批：每个维度的**适用例数**也只准增。`full` 是绝对命中数，`applicable` 是这只尺子
 # 实际量了多少例——尺子悄悄变短（比如某维从 60 适用掉到 30），命中数照样够，但结论的
 # 底变薄了，`rate` 也会因为适用例变多而被稀释。登记时逐维记下，改小即红、改大要同批改。
@@ -968,6 +970,18 @@ def main() -> int:
         fails.append("内核同源未过（bazi/core 与 kernel/ 不一致／core 里有野文件／第二份拷贝）")
     else:
         print("[35] 内核同源 √")
+
+    # [35] 续：节气时刻表副本同源（时间边界正确性批）。kernel/data/solar_terms/ 单一真源，
+    # 两科 data/solar_terms/ 是 sync_solar_terms.py 的逐字节产物；改表改真源后 --write。
+    print("\n[35] 节气表同源（kernel/data/solar_terms 真源；两科副本逐字节一致）")
+    code, out = run(["../kernel/sync_solar_terms.py", "--selftest"])
+    for line in out.splitlines():
+        if line.strip():
+            print("  " + line.strip())
+    if code != 0:
+        fails.append("节气表同源未过（bazi/liuyao 副本与真源不一致／副本有野文件）")
+    else:
+        print("[35] 节气表同源 √")
 
     # [37] 门禁同源（第三百三十一批 A1-2）：devkit/ 是共享门的唯一真源，两科
     # dev_tools/ 里的同名文件是产物；手改、野文件、第二份拷贝都判红。

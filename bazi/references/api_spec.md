@@ -22,8 +22,10 @@
 | `--calendar` | 字符串 | **solar**（默认）／**lunar**；**lunar** 须配 `--lunar`，闰月另给 `--leap` |
 | `--lunar` | 字符串 | 农历日期 `YYYY-M-D`（仅 `--calendar lunar`）；先换算成民用公历日期再归一 |
 | `--leap` | 布尔 | 标记 `--lunar` 所指为闰月；该年该月有闰月而未给标志 → rc=2（歧义不猜） |
-| `--true-sun` | 布尔 | 显式启用真太阳时校正；须同时给 `--longitude` 与 `--utc-offset`；缺省仍用民用时间 |
-| `--utc-offset` | 数值 | 出生当时民用标准时偏移（小时，东经为正）；仅 `--true-sun` 时使用 |
+| `--true-sun` | 布尔 | 显式启用真太阳时校正；须同时给 `--longitude` 与 `--utc-offset` 或 `--tz`；缺省仍用民用时间 |
+| `--utc-offset` | 数值 | **标准时偏移**（小时，东经为正，不含夏令时 DST）；仅 `--true-sun` 时使用 |
+| `--tz` | 字符串 | IANA 时区名（例 `Asia/Shanghai`、`America/New_York`）；按历史规则扣除 DST 后归一到标准时；不得与 `--utc-offset` 同给 |
+| `--boundary` | 枚举 | **instant**（默认，按交节瞬间分柱）／**day**（交节日整日切换，无古籍明文、软件惯例，发 **boundary_day_no_source**） |
 | `--gender` | 字符串 | 男/女（大运顺逆） |
 | `--longitude` | 数值 | 可选经度；仅 `--true-sun` 路径参与真太阳时校正；缺开关时仅记录、不校正 |
 | `-o` | 路径 | chart JSON |
@@ -31,7 +33,7 @@
 互斥与拒绝口径：`--datetime` 与 `--date`／`--hour-branch`／`--period` 不得同给（rc=2）；
 `--date` + `--period` 返回结构化「待补参」JSON（`requires_confirmation` 为 **true**，列候选时支），
 退出码 2，不产唯一盘；农历模式再给 `--datetime`、`--lunar`／`--leap` 脱离农历模式、
-`--utc-offset` 脱离 `--true-sun`、真太阳时缺经度或偏移、经度／偏移越界，一律 rc=2 且不落盘。
+`--utc-offset` 脱离 `--true-sun`、`--tz` 与 `--utc-offset` 同给、真太阳时缺经度或偏移、经度／偏移越界，一律 rc=2 且不落盘。
 既不传 `--datetime` 也不传 `--date` 时 rc=2 并给出入参提示，不回落到当前时刻，也不静默走未知路径。
 
 输出：`pillars`（四柱干支/纳音/天干十神）、`factors`（藏干十神）、`shensha`、
@@ -79,10 +81,23 @@ same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取
 | **location_unapplied** | low | 给了 `--longitude` 且未开 `--true-sun` | 经度仅记录，未做真太阳时校正 |
 | **limited_reading** | high | **unknown** | 存在高等级输入限制，仅在年月日可读范围内缩限解读 |
 | **boundary_near** | medium | 内核报 **near_midnight** 时 | 时刻接近交节／日界，边界归属可能随精确时刻翻转 |
+| **boundary_day_no_source** | medium | `--boundary day` 显式选用 | 整日切换口径无古籍明文，属排盘软件惯例，非天文精确口径 |
+| **solar_term_precision_approx** | medium | 表外年份回退 Meeus | 交节时刻为截断式近似（±15 分钟），边界归属按不确定处理 |
 
 > 农历／公历混用冲突由 `--calendar` 互斥口径在入参层拒绝；`time_input.warnings` 登记
-> **true_sun_day_crossed**（真太阳时跨民用日）、**true_sun_no_time**（时辰未知无可校正时刻）与
-> **true_sun_meridian_mismatch**（经度与标准经线偏离 >120 分钟）。
+> **true_sun_day_crossed**（真太阳时跨民用日）、**true_sun_no_time**（时辰未知无可校正时刻）、
+> **true_sun_meridian_mismatch**（经度与标准经线偏离 >120 分钟）、**dst_normalized**
+> （历史夏令时已回拨为标准时，注明回拨分钟数）与 **dst_review_cn**（落在中国 1986–1991
+> 夏令时窗口，给定偏移未扣 DST，需复核；不改柱）。
+
+### 交节边界与不确定度（`calendar_policy`）
+
+- `boundary`：**instant**（默认）／**day**；`instant_caliber` 记实际采用口径。
+- `boundary_certainty`：**certain**／**ambiguous**；**ambiguous** 时 `boundary_ambiguities` 逐条给出
+  `kind`（**year**／**month**）、`fields`、`term`、`instant`、`precision`（**table**／**approx_meeus**）、
+  `window`、`reason`、`candidates`（**before**／**after** 两候选干支）。
+- analyze 层在歧义时把依赖年／月柱的派生字段置不可用，写 `conclusion.undetermined_reason`，
+  `conclusion.candidates` 透传两候选；确定的柱不置空，禁止在候选间静默取一边。
 
 ### 四态能力矩阵
 
@@ -214,8 +229,9 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 - 阶段 B（789 批）交付 **JSON 输入状态 + narrate/render 缩限段**；阶段 C（790 批）已交付
   同一 analyze JSON 的 **summary**／**evidence**／**audit** 三视图（见上节）。
 - 农历（**lunar**）输入与真太阳时校正已于 816 批交付（显式开关、离线年表、NOAA 截断公式）；
-  不解析 IANA 历史夏令时，`--utc-offset` 须给出生当时适用的固定偏移。门户页、交互式编排、
-  按警告分级的可视化展示仍属后续立项，本批**未实现**，文档与输出不宣称其已完成。
+  时区口径：`--tz <IANA>` 经 zoneinfo 解析历史规则、扣除 DST 后归一到标准时；`--utc-offset` 只表示
+  标准时偏移（不含 DST），给定时不再做历史 DST 推断。门户页、交互式编排、按警告分级的可视化
+  展示仍属后续立项，本批**未实现**，文档与输出不宣称其已完成。
 
 ## 口径
 

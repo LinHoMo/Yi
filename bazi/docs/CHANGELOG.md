@@ -1,3 +1,98 @@
+## 2026-11-24 · 时间边界正确性批（节气时刻接表＋默认精确交节分柱＋四态歧义＋IANA/DST）
+
+> 本批只做八字侧时间边界改造；六爻侧接口本批不动（另一批处理）。未改 expected／案例书载
+> 真值／评分／split，未放宽任何门判据或门限；对齐分仍是古籍案例对齐分，不代表现实预测
+> 命中率。**口径新旧不可比**：day（交节日整日切换）与 instant（交节瞬间分柱）是两套边界
+> 口径，两组读数不得直接比较。
+
+- **节气时刻接表（A）**：时刻表真源落 `kernel/data/solar_terms/solar_terms_table.json`
+  （4,824 条、1900–2100、北京 naive 整秒；主源 sxtwl，附 lunar-python 对拍，ΔT 口径差
+  ≤1 分钟）；`kernel/sync_solar_terms.py` 逐字节分发到 `bazi/data/solar_terms/` 与
+  `liuyao/data/solar_terms/` 副本（字节比对，手改副本判红）。内核新增
+  `yishu_core.solar_terms.qualified_instant(year, index)`：表内标 `table`，表外回退 Meeus
+  标 `approx_meeus`（±15 分钟）并发 `solar_term_precision_approx`。Meeus 代码保留不删。
+  落位理由：发布包不含 `kernel/`（`devkit/build_release.py` 禁入 kernel），两科运行时不得
+  跨科读对方目录，故走「kernel 真源＋两科逐字节副本」，`data/solar_terms` 与
+  `data/runtime_tz` 已入 `INCLUDED_DIRS`，两个发布 zip 各自自包含。
+- **默认精确交节分柱（B）**：`chart` 默认 `boundary="instant"`，年柱边界＝立春瞬间、
+  月柱边界＝十二月「节」瞬间，`t < instant` 取前一年／月；`--boundary day` 保留但发
+  `boundary_day_no_source`（无古籍明文、软件惯例）。`dayun.py` 起运岁改走同一瞬间接口；
+  `approximate` 仅在 `precision=="approx_meeus"` 时为真，表内 table 实例为 false。
+- **四态歧义（C）**：新增 `calendar_policy.boundary_certainty` 与 `boundary_ambiguities`
+  （kind／fields／term／instant／precision／window／reason／candidates before/after）。
+  minute ±1 分钟、branch 时辰两小时窗、unknown 当日全天、approx ±15 分钟覆盖交节瞬间即判
+  ambiguous；确定柱不置空。analyze 层歧义时把依赖年／月柱的强弱、格局、喜用、忌神、大运、
+  流年、胎元、调候置不可用，写 `conclusion.undetermined_reason`，`conclusion.candidates`
+  透传两候选；不在两候选间静默取一边。
+- **时区／DST／真太阳时（D）**：新增 `--tz <IANA>`，zoneinfo 求历史 utcoffset／dst 后先
+  回拨标准时再入干支；`time_input.time_base` 记 tz／utcoffset_min／dst_min／
+  standard_offset_min，DST 生效发 `dst_normalized`。`--utc-offset` 语义明确为标准时偏移
+  （不含 DST）；中国 1986-05-04…1991-09-15 夏令时窗口内给偏移 8 只发 `dst_review_cn`、
+  不改柱。真太阳时标准经线＝标准偏移×15°（不用 DST 偏移），透出 `standard_offset_min`。
+  随包 `tzdata` 2026.6（Apache-2.0；IANA 库 public domain），归属见
+  `data/runtime_tz/ATTRIBUTION.md`。
+- **裁决案例登记**（依据 `scratch/audit-jieqi-impact-2026-11-24/adjudication.json`，只读
+  审计件，不随包）：八字 18 例——可判定相符 4（MP058／MP060／MP126／MP338）；
+  decided_conflict 4（MP100／MP118／MP178／MP374，instant 与书载四柱不符，书侧口径存疑）；
+  ambiguous 10（MP176＋MT024／MT030／MT034／MT035／MT045／MT455／MT464／MT474／MT526，
+  交节瞬时落在不确定窗内，两候选未决，不得证明任一侧）。前 5 例带书载四柱，已在
+  `dev_tools/check_case_pillars.py` 登记为 `CALIBER_PENDING`：不计一致、不判红，未登记
+  案例漂移仍判红。
+- **契约／文档／测试**：`CONTRACT.md` 增 §四-ter「时间边界与不确定度」；`layer_contract.json`
+  补 `time_input.time_base`、`conclusion.candidates`／`undetermined_reason` 白名单；
+  `api_spec.md`／`bazi_time_input.md` 同步新参数、口径与警告码。新增
+  `tests/time_boundary_test.py`（瞬间翻转 ±1min/1h/1day、四态歧义、DST 归一、标准经线、
+  表外回退）。
+- **基线与指纹**：金标准 40 例机械／措辞指纹按实测重落（drift_log 记理由：口径切换＋
+  起运瞬间口径＋approximate 标记定义；四柱／pattern／strength／useful_gods 判读层未变）；
+  回归哨兵 3 例 conclusion 指纹按实测更新，四柱期望未动。
+- **下限与金标重落**：`BASELINE`／`DIM_HITS`／`FULL_CASES` 按 instant 实测重登记
+  （tune 95.1／holdout 98.9；tune 满分 58、holdout 满分 289；维度命中见 `check.py`），
+  旧 day 读数归档于 `BASELINE_DAY_LEGACY` 与本条目，两套不可比；`check_floors.snapshot.json`
+  同步重置。金标双指纹按新口径 capture：机械 `9527ee48d6581176`、措辞 `814390d12a70534c`
+  （旧 day `e675a905c585dc0e`／`9f66938f8d610790`）。
+- **月柱歧义补漏**：歧义清单初版只比对已入节的上一节，漏掉「下一节就在当日」的翻转
+  （如立春当日 12:00 对上一节小寒相距近月）；改为前后相邻两节（`prev_jie_before`／
+  `next_jie_after`）任一窗口覆盖即出月柱两候选。
+- **账台与契约白名单回挂**：六爻 `readout_ledger.py` 按实测回挂——bazi 脚本数 65→66
+  （新增 `time_tz.py`；`gen_solar_terms.py` 入工具档，blocking 不变）、holdout 口径读数
+  100.0→98.9（instant 口径，旧 day 值归档不可比）、api 合同键面 37→49（并入
+  `layer_contract.json` 白名单键面作可达面；枚举值／警告码按约定写粗体）；tracked 完整性
+  探针豁免随包 tzif 编译件目录 `data/runtime_tz/tzdata/zoneinfo/`（二进制无扩展名，
+  文本表仍照常解码校验）。`layer_contract.json` chart 段补 `calendar_policy` 嵌套白名单
+  （含歧义条目内层键）。
+- **账台分维／基线元组回挂＋封存池漂移取证（终验收闭环）**：
+  - 账台 `readout_ledger.py` 两条八字期望按 instant 实测重挂：分维 pillars 227/232、
+    ten_gods／hidden_stems 208/213、tiaohou 48/51、pattern 53/53、cong_ge 19/20；
+    基线 tiaohou 94.1／pattern 100.0／先验定答从 100.0／配对 b=39 c=0。旧 day 值
+    （232/232、213/213×2、51/51；tiaohou 100.0、b=42）归档不判分，新旧不可比；
+    未改 expected／评分／split、未调低门限、未剔案例。
+  - `book_coverage` 台账按该器 `--write` 重算：24 份底本行 0 变空／0 改值；仅自动小结
+    扫描文件数 502→532（本批新增 tz／节气表／测试件入扫描面）；未归属书名指针 188、
+    未路由案例书 7、零引／低引名单不变。
+  - 封存池只读诊断（未 `--write`、未重生成封存证据）：dts 池 15/15 成员与四柱／时刻
+    零差异；神峰池按源行逐行比对四柱／重建时刻 0 差异，6 条封存案
+    （SFC001／007／011／032／052／067）现与在册 SF001／SF002／SF003／SF004／
+    ZC021／SF005 同四柱——属封存早于在册去重，**非** instant 口径年月柱翻转；
+    `open_candidate_pools` 神峰池 3 行 engine_strength 漂移可归因 instant 口径
+    （交节瞬间 day→instant 翻年／月柱，判卷结果仍「不适用·书载无强弱判准」，仅强度
+    字段与 result_sha 变）：SFC073（2029-02-03 01:30）day 己酉/丙寅→inst 戊申/乙丑，
+    中和→偏弱；SFC105（2068-01-05 17:30）day 丁亥/癸丑→inst 丁亥/壬子，中和→偏弱；
+    SFC108（1926-04-05 00:30）day 丙寅/壬辰→inst 丙寅/辛卯，中和→偏旺。六爻应期池
+    12/16 行候选漂移（候选 5→6、top1 重排）属六爻引擎侧改动，与八字 instant 口径无关；
+    本批未改六爻文件。
+  - 兜底字面量清理：`chart.py` `solar_term_precision` 兜底由已删枚举 `meeus_day`
+    改为合法值 `table`；`bazi/` 全文无 `meeus_day` 残留，输出枚举仅 `table`／
+    `approx_meeus`。
+  - **B-1 L3 入口透传收口**：`runtime_template/bin/yi.py` 八字段补挂 `--tz`（IANA 名）
+    与 `--boundary {instant,day}` 透传旗标；互斥／校验仍留在 chart 侧（`--tz` 与
+    `--utc-offset` 同给 rc=2、`--utc-offset` 脱离 `--true-sun` rc=2），包装层不另写
+    第二套口径。新增 `bazi/tests/entry_passthrough_test.py`：临时运行区现打技能包，
+    经 yi.py 真实子进程验 `--tz Asia/Shanghai` 透出 `dst_normalized`、`--boundary day`
+    透出 `boundary_day_no_source`，互斥负例 rc=2。
+- **未决项**：六爻月建／日辰交节口径本批未动；歧义候选的逐份完整因子派生（每候选重跑
+  strength／pattern 全链）留待后续批；MT 类仅日期案例不得用于证明任一侧。
+
 ## 2026-11-24 · checkpoint（终验收登记滞后收口：六爻行数 parity 对账＋书源覆盖台账小结重写）
 
 > 配合本地 checkpoint；本轮无编排批次号。终验收发现两条 D 类登记滞后，均由前轮新增门／新脚本

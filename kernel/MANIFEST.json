@@ -17,6 +17,7 @@
       "golden_kit.py",
       "relations.py",
       "runtime.py",
+      "solar_terms.py",
       "yingqi.py"
     ],
     "liuyao_only": [

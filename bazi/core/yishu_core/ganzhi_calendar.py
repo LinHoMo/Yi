@@ -19,6 +19,8 @@ import math
 from dataclasses import dataclass, asdict
 from datetime import date, datetime, timedelta
 
+from yishu_core.solar_terms import qualified_instant, term_order
+
 # ---------------------------------------------------------------- 基础表（全内核唯一字面量）
 # 天干地支只在内核此处写死一份（SKILL.md）；命·卜两科共用基元均由此派生。
 # 干支五行表唯一真值源在 symbols.STEM_ELEMENTS / symbols.BRANCH_ELEMENTS，不在此重复。
@@ -150,12 +152,14 @@ def solar_term_instant(year: int, name: str) -> datetime:
 
 
 def solar_terms_of_year(year: int) -> list[dict]:
-    """该历年内 24 节气交节时刻（按时间排序）。"""
+    """该历年内 24 节气交节时刻（按时间排序）；时刻取表内单一真值链。"""
     items = []
     for name, deg in TWELVE_QI:
-        items.append({"name": name, "degree": deg, "instant": solar_term_instant(year, name)})
+        items.append({"name": name, "degree": deg,
+                      "instant": qualified_term(year, name)["instant"]})
     for name, deg, _ in TWELVE_JIE:
-        items.append({"name": name, "degree": deg, "instant": solar_term_instant(year, name)})
+        items.append({"name": name, "degree": deg,
+                      "instant": qualified_term(year, name)["instant"]})
     items.sort(key=lambda x: x["instant"])
     return items
 
@@ -167,9 +171,27 @@ def solar_terms_of_year(year: int) -> list[dict]:
 #   boundary="instant" 精确到交节时刻，未交节仍作旧月（天文严格）
 # 默认 "day"，以保持既有断卦行为不漂移；需要严格天文口径时显式传 "instant"。
 
+def _term_index(name: str) -> int | None:
+    """节气名 → 表内索引；查不到返回 None（调用方回退 Meeus）。"""
+    order = term_order()
+    return order.index(name) if name in order else None
+
+
+def qualified_term(year: int, name: str) -> dict:
+    """交节瞬间 + 精度标注（表内 table／表外 approx_meeus）。"""
+    idx = _term_index(name)
+    if idx is None:
+        return {"instant": solar_term_instant(year, name),
+                "precision": "approx_meeus", "in_table": False,
+                "warning": "solar_term_precision_approx"}
+    return qualified_instant(year, idx)
+
+
 def year_ganzhi_index(dt: datetime, boundary: str = "day") -> int:
     """60 甲子索引，年界取立春。"""
-    li_chun = solar_term_instant(dt.year, "立春")
+    # 无论 day／instant 口径，立春瞬间都取同一张表（单一真值链）；
+    # day 口径只在归属比较上按日期整日切，不另用 Meeus 自算时刻。
+    li_chun = qualified_term(dt.year, "立春")["instant"]
     if boundary == "instant":
         passed = dt >= li_chun
     else:
@@ -178,18 +200,24 @@ def year_ganzhi_index(dt: datetime, boundary: str = "day") -> int:
     return (gz_year - 1984) % 60
 
 
-def month_branch_index(dt: datetime, boundary: str = "day") -> tuple[int, str, datetime]:
-    """当前所处的月支索引、所据之节、该节交节时刻。"""
+def month_branch_index(dt: datetime, boundary: str = "day") -> tuple[int, str, datetime, str]:
+    """当前所处的月支索引、所据之节、该节交节时刻、节气精度。
+
+    day／instant 两条路径都取表内（或表外 approx）同一交节时刻；
+    day 口径仅把归属比较换成日期整日，不再回退 Meeus 自算时刻。
+    """
     candidates = []
     for y in (dt.year - 1, dt.year, dt.year + 1):
         for name, _, branch in TWELVE_JIE:
-            inst = solar_term_instant(y, name)
-            if (inst.date() <= dt.date()) if boundary == "day" else (inst <= dt):
-                candidates.append((inst, name, branch))
+            q = qualified_term(y, name)
+            inst = q["instant"]
+            hit = inst <= dt if boundary == "instant" else inst.date() <= dt.date()
+            if hit:
+                candidates.append((inst, name, branch, q["precision"]))
     if not candidates:
         raise RuntimeError(f"{dt} 超出可计算范围")
-    inst, name, branch = max(candidates, key=lambda c: c[0])
-    return branch, name, inst
+    inst, name, branch, precision = max(candidates, key=lambda c: c[0])
+    return branch, name, inst, precision
 
 
 def day_ganzhi_index(d: date) -> int:
@@ -237,6 +265,10 @@ class GanzhiMoment:
     near_midnight: bool        # 交节落在日界附近 → 精确到时刻时结果会翻转
     boundary: str              # day / instant
     solar_terms_ahead: list    # 未来若干节气（供应期推算）
+    solar_term_precision: str = "table"   # table / approx_meeus
+    solar_term_warning: str | None = None     # approx 回退告警码
+    month_jie_dt: datetime | None = None   # 月节交节瞬间原始对象（秒精度，供机械比较）
+    li_chun_dt: datetime | None = None     # 立春交节瞬间原始对象（秒精度，供机械比较）
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -252,7 +284,8 @@ def ganzhi_of(dt: datetime, boundary: str = "day") -> GanzhiMoment:
         dt = dt.astimezone(tz=None).replace(tzinfo=None)
 
     y_idx = year_ganzhi_index(dt, boundary)
-    m_branch, m_jie, m_jie_inst = month_branch_index(dt, boundary)
+    m_branch, m_jie, m_jie_inst, m_precision = month_branch_index(dt, boundary)
+    m_warning = "solar_term_precision_approx" if m_precision == "approx_meeus" else None
 
     # 月干：五虎遁。立春所在寅月为偏移 0，月支决定顺行位
     y_stem = HEAVENLY_STEMS[y_idx % 10]
@@ -280,6 +313,7 @@ def ganzhi_of(dt: datetime, boundary: str = "day") -> GanzhiMoment:
         if t["instant"] > dt
     ][:8]
 
+    li_chun_q = qualified_term(dt.year, "立春")
     return GanzhiMoment(
         dt_beijing=dt.strftime("%Y-%m-%d %H:%M"),
         year_ganzhi=ganzhi_pair(y_idx),
@@ -289,11 +323,15 @@ def ganzhi_of(dt: datetime, boundary: str = "day") -> GanzhiMoment:
         month_branch=EARTHLY_BRANCHES[m_branch],
         month_of_jie=m_jie,
         month_jie_instant=m_jie_inst.strftime("%Y-%m-%d %H:%M"),
-        li_chun_instant=solar_term_instant(dt.year, "立春").strftime("%Y-%m-%d %H:%M"),
+        li_chun_instant=li_chun_q["instant"].strftime("%Y-%m-%d %H:%M"),
         day_of_jie=day_of_jie,
         near_midnight=near_midnight,
         boundary=boundary,
         solar_terms_ahead=ahead,
+        solar_term_precision=m_precision,
+        solar_term_warning=m_warning,
+        month_jie_dt=m_jie_inst,
+        li_chun_dt=li_chun_q["instant"],
     )
 
 
@@ -305,16 +343,17 @@ def _minutes_from_midnight(inst: datetime) -> int:
 # ---------------------------------------------------------------- 应期推算用
 
 def next_jie_after(dt: datetime) -> dict:
-    """dt 之后最近的"节"（定月令者），供"出月/逢节"类应期。"""
+    """dt 之后最近的"节"（定月令者），供"出月/逢节"类应期。按交节瞬间比较。"""
     best = None
     for y in (dt.year, dt.year + 1):
         for name, _, _ in TWELVE_JIE:
-            inst = solar_term_instant(y, name)
-            if inst.date() > dt.date() and (best is None or inst < best[0]):
-                best = (inst, name)
+            q = qualified_term(y, name)
+            inst = q["instant"]
+            if inst > dt and (best is None or inst < best[0]):
+                best = (inst, name, q["precision"])
     if best is None:
         raise RuntimeError(f"{dt} 之后未找到节气（超出可计算范围）")
-    return {"name": best[1], "instant": best[0],
+    return {"name": best[1], "instant": best[0], "precision": best[2],
             "date": best[0].strftime("%Y-%m-%d"), "ganzhi_day": day_ganzhi_of(
                 best[0].year, best[0].month, best[0].day)}
 
@@ -322,17 +361,18 @@ def next_jie_after(dt: datetime) -> dict:
 def prev_jie_before(dt: datetime) -> dict:
     """dt 之前最近的"节"（定月令者）。
 
-    逆行大运起运岁取「出生到上一节」的天数（与 next_jie_after 相对）。
+    逆行大运起运岁取「出生到上一节」的天数（与 next_jie_after 相对）；按交节瞬间比较。
     """
     best = None
     for y in (dt.year - 1, dt.year):
         for name, _, _ in TWELVE_JIE:
-            inst = solar_term_instant(y, name)
-            if inst.date() < dt.date() and (best is None or inst > best[0]):
-                best = (inst, name)
+            q = qualified_term(y, name)
+            inst = q["instant"]
+            if inst < dt and (best is None or inst > best[0]):
+                best = (inst, name, q["precision"])
     if best is None:
         raise RuntimeError(f"{dt} 之前未找到节气（超出可计算范围）")
-    return {"name": best[1], "instant": best[0],
+    return {"name": best[1], "instant": best[0], "precision": best[2],
             "date": best[0].strftime("%Y-%m-%d"), "ganzhi_day": day_ganzhi_of(
                 best[0].year, best[0].month, best[0].day)}
 
@@ -370,7 +410,7 @@ def find_solar_date(day_ganzhi: str, month_branch: str | None = None,
     while d <= hi:
         if day_ganzhi_index(d) % 10 == want_day and day_ganzhi_index(d) % 12 == want_branch:
             inst = datetime(d.year, d.month, d.day, 12, 0)
-            mb, jie, _ = month_branch_index(inst)
+            mb, jie, _, _ = month_branch_index(inst)
             if want_mb is None or mb == want_mb:
                 hits.append({"date": d.isoformat(), "dt": inst, "jie": jie,
                              "distance": abs((d - center.date()).days)})

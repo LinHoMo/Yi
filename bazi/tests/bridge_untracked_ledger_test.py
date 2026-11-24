@@ -54,9 +54,10 @@ GIT_FALLBACK = Path("C:/Program Files/Git/cmd/git.exe")
 # 这些文件由 pytest 直接收集，不进 bridge_test.py 名单；入库后移入已登记面并复跑本门。
 PENDING_UNTRACKED: dict[str, str] = {}
 
-# 2026-11-23 checkpoint 已登记面：以下 12 条已随 checkpoint 入库，条目保留不删。
-# 断言：每条必须在盘上、且已被 index 跟踪；状态值不得为空。
+# 2026-11-24 时间边界批：B-1 收口新增的 entry_passthrough_test.py 已随本批 commit 入库，
+# 按 2026-11-23 checkpoint 的同一口径从待入库面移入已登记面（条目保留不删，仍是登记回挂而非改小期望）。
 SHIPPED_AT_CHECKPOINT: dict[str, str] = {
+    "bazi/tests/entry_passthrough_test.py": "已随 2026-11-24 时间边界批入库（B-1 L3 入口 --tz/--boundary 透传回归）",
     "bazi/tests/canonical_tables_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
     "bazi/tests/divergence_registry_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
     "bazi/tests/input_contract_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",

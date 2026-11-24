@@ -38,6 +38,7 @@
 | `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**，盘面按北京时间推算 |
 | `--hour` | 0–23 | 手动指定小时，覆盖 `--datetime` |
 | `--distinguish-zi-hour` / `--zi-hour-type` | 开关／**early**／**late** | 夜子时／早子时区分 |
+| `--boundary` | **instant**／**day** | 交节分柱口径：**instant**（默认，年柱＝立春交节瞬间、月柱＝十二月「节」交节瞬间，占卦时刻 hour/minute 真实参与判定）／**day**（交节日整日切换，无古籍明文、属软件惯例，analyze 发 **boundary_day_no_source**） |
 | `-o` | 路径 | chart JSON（缺省 stdout） |
 
 ## analyze
@@ -77,6 +78,35 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：`data/rules/` 下全部 `.json` 排序后逐文件 sha256 再哈希前 12 位，可复现；同一输入两次运行逐字节相同 |
 | `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；取不到记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
 
+### 交节边界与不确定度（`calendar_policy`）
+
+chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语层）：
+
+| 字段 | 取值 | 说明 |
+|------|------|------|
+| `boundary` | **instant**／**day** | 本盘实际采用的交节分柱口径 |
+| `instant_caliber` | 同 `boundary` | 口径回显（与八字 `time_base` 同形） |
+| `anchor_uncertainty` | **minute**／**branch**／**date**／**unknown** | 锚点时间确定度：精确到分钟／仅知时辰／仅知日期／完全未知（**unknown** 与 **date** 同窗：当日全天） |
+| `boundary_certainty` | **certain**／**ambiguous** | **ambiguous**＝交节瞬间落在锚点不确定窗内，年柱／月建归属两可 |
+| `boundary_ambiguities` | 数组 | 歧义条目（字段见下）；无歧义给 `[]` |
+| `moment` | 块 | 内核交节元数据：`month_of_jie`／`month_jie_instant`／`li_chun_instant`／`day_of_jie`／`near_midnight`／`solar_term_precision`／`solar_term_warning`。`*_instant` 为北京时间 naive 秒级 `YYYY-MM-DD HH:MM:SS`，与归属判断共用同一秒精度对象，不回解析分钟串。`solar_term_precision` 取值域仅 **table**／**approx_meeus**（表外年份才回退 Meeus 并挂 `solar_term_precision_approx`）；`day` 口径与 `instant` 口径报出的交节瞬间取自同一张表、同值，`day` 只把归属比较换成日期整日，不另算时刻 |
+
+歧义条目字段：`kind`（**year**／**month**）、`fields`、`term`（所据之节名）、`instant`（交节瞬间，北京时间 naive 秒级）、`precision`（**table**／**approx_meeus**）、`window`（命中的不确定窗标签）、`reason`、`candidates`（**before**／**after** 两候选干支）。确定的柱（如日柱）不置空；本层不跑全套候选盘派生（与八字同口径），只给候选年／月建与说明，不得声称已按候选各推完整盘。
+
+**告警码**（注册表 `data/rules/warnings.json`）：
+
+| code | severity | 触发 | 含义 |
+|------|------|------|------|
+| **boundary_day_no_source** | notice | `--boundary day` 显式选用 | 交节日整日切换口径无古籍明文，属排盘软件惯例，非天文精确口径 |
+| **JIEQI_MONTH_AMBIGUOUS** | notice | `boundary_certainty=ambiguous` | 交节瞬间落在占卦时刻不确定窗内，月建或年柱归属存在两候选；候选见 `boundary_ambiguities`，未在候选间静默取一边 |
+| **solar_term_precision_approx** | 内核透传 | 表外年份回退 Meeus | 交节时刻为截断式近似（±15 分钟），边界归属按不确定处理 |
+
+**各要素粒度与依据（如实登记，不充作底本立法依据）**：
+
+- **年柱／月建**：默认按交节瞬间分柱；底本（《卜筮正宗》《增删卜易》）只立「十二节—月支」对应条文，未写交节按时刻／时辰／整日，亦无日界子初／子正条文；`day` 整日切换是仓库自登记的软件惯例，不是六爻传统流派书证。
+- **日辰**：JDN 取模；默认夜子（23:00–23:59）属当日，`late`（23 点换日）须显式 `--zi-hour-type late`。底本无子初／子正立法条文，默认口径与 `late` 派开关均为仓库自登记实现。
+- **旬空**：随日柱；**六神**：随日干；**时柱**：日干＋时辰五鼠遁，分钟只用于呈现、不参与推演。
+
 ## narrate
 
 输入 analyze JSON → 正文叙述（narrate 段，唯一交付正文）：
@@ -112,4 +142,4 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 - 仓库内分数一律是古籍案例对齐分，衡量引擎输出与古籍案例要点的吻合度，**不代表现实预测命中率**；医疗、法律、投资、重大决策以专业意见为准。
 - 一卦一事：同一问题不重复占卜；换用神、换层面、比较两人等实质角度，应另起一卦。
 - 注册为 **registered** 的口径当前引擎未实现，CLI 拒绝选用；登记不等于已支持，不得在叙述层当作已宣传方法。
-- **时间输入口径**：六爻只按公历起卦时刻（`--datetime` `"YYYY-MM-DD HH:MM"` 或 `--hour`）起卦，**不做农历换算、不做真太阳时校正**；`--longitude` 仅记录、不参与推算。农历↔公历转换与真太阳时校正是八字排四柱专用能力（见 `bazi/references/bazi_time_input.md`）；两科零耦合，六爻不复制该模块。时辰边界争议用 `--hour` 覆盖，子时口径用 `--zi-hour-type`／`--distinguish-zi-hour` 显式声明。
+- **时间输入口径**：六爻只按公历起卦时刻（`--datetime` `"YYYY-MM-DD HH:MM"` 或 `--hour`）起卦，**不做农历换算、不做真太阳时校正**；`--longitude` 仅记录、不参与推算。农历↔公历转换与真太阳时校正是八字排四柱专用能力（见 `bazi/references/bazi_time_input.md`）；两科零耦合，六爻不复制该模块。年柱／月建默认按交节瞬间分柱（见上「交节边界与不确定度」）；时辰边界争议用 `--hour` 覆盖，子时口径用 `--zi-hour-type`／`--distinguish-zi-hour` 显式声明。

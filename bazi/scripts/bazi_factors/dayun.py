@@ -59,13 +59,16 @@ def dayun_table(chart_json: dict) -> list[dict]:
             jie = next_jie_after(bdt) if direction == "forward" else prev_jie_before(bdt)
             jie_dt = jie.get("instant") if isinstance(jie, dict) else None
             jie_name = (jie.get("name") or "") if isinstance(jie, dict) else ""
+            # 规格 §B：approximate 只在节气时刻回退 Meeus（approx_meeus）时为真；
+            # 表内 table 瞬间折算的起运岁不标近似。
+            jie_precision = (jie.get("precision") if isinstance(jie, dict) else None)
+            approximate = jie_precision == "approx_meeus"
             if isinstance(jie_dt, datetime):
                 days = abs((jie_dt - bdt).total_seconds()) / 86400.0
                 years = days / float(DAYS_PER_LUCK_YEAR)
                 start_age = round(years, 1)
                 rem_days = days - int(days / DAYS_PER_LUCK_YEAR) * DAYS_PER_LUCK_YEAR
                 start_age_months = int(round(rem_days * MONTHS_PER_DAY))
-                approximate = True
         except Exception:
             start_age = 3.0
 

@@ -1,7 +1,7 @@
 # -*- utf-8 -*-
 """两科 core／dev_tools 里的生成物，追得到真源吗（第七百二十六批）。
 
-`bazi/core/yishu_core/`（15 份）与 `bazi/dev_tools/` 里的共享门（16 份）都是**生成物**：
+`bazi/core/yishu_core/`（16 份）与 `bazi/dev_tools/` 里的共享门（16 份）都是**生成物**：
 `kernel/sync_kernel.py` 与 `devkit/sync_devkit.py` 从 `kernel/`／`devkit/shared/` 分发过来。
 `[35]`／`[37]` 会按字节比对，手改必红——但红的是"字节不一致"，**不会告诉你该去哪改**。
 
@@ -29,10 +29,10 @@ ROOT = Path(__file__).resolve().parents[2]
 CORE = ROOT / "bazi" / "core" / "yishu_core"
 DEV = ROOT / "bazi" / "dev_tools"
 
-# 726 实测（按产物去重）：core 15 份（10 common ＋1 bazi_only ＋4 在册变体）、
+# 726 实测（按产物去重）：core 16 份（11 common ＋1 bazi_only ＋4 在册变体）、
 # dev_tools 14 份（10 份 shared 直发 ＋4 份真源在 variants 的在册分叉；
 # 805 批 shared 增 expected_tx_core／check_expected_transcription 两件誊抄静态门骨架与变体）
-KNOWN_N = {"core": 15, "dev_tools": 14}
+KNOWN_N = {"core": 16, "dev_tools": 14}
 
 
 def sha(p: Path) -> str:

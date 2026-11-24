@@ -48,6 +48,7 @@ def equation_of_time_min(dt: datetime) -> float:
 @dataclass
 class ApparentSolarTime:
     utc_offset: float
+    standard_offset_min: float
     standard_meridian_deg: float
     longitude: float
     longitude_diff_min: float
@@ -62,6 +63,7 @@ class ApparentSolarTime:
         return {
             "enabled": True,
             "utc_offset": self.utc_offset,
+            "standard_offset_min": round(self.standard_offset_min, 1),
             "standard_meridian_deg": round(self.standard_meridian_deg, 4),
             "longitude": self.longitude,
             "longitude_diff_min": round(self.longitude_diff_min, 4),
@@ -95,6 +97,7 @@ def compute_apparent(civil_dt: datetime, longitude: float, utc_offset: float) ->
 
     return ApparentSolarTime(
         utc_offset=off,
+        standard_offset_min=off * 60.0,
         standard_meridian_deg=standard_meridian,
         longitude=lon,
         longitude_diff_min=longitude_diff,

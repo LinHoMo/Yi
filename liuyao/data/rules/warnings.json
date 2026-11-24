@@ -5,6 +5,18 @@
   "severity_levels": ["info", "notice", "caution"],
   "codes": [
     {
+      "code": "boundary_day_no_source",
+      "severity": "notice",
+      "meaning": "交节日整日切换口径无古籍明文，属排盘软件惯例，非天文精确口径。",
+      "source": "chart/analyze 显式选用 --boundary day"
+    },
+    {
+      "code": "JIEQI_MONTH_AMBIGUOUS",
+      "severity": "notice",
+      "meaning": "交节瞬间落在占卦时刻不确定窗口内，月建或年柱归属存在两候选；候选见 calendar_policy.boundary_ambiguities，未在候选间静默取一边。",
+      "source": "calendar_policy.boundary_ambiguities"
+    },
+    {
       "code": "PROFILE_REGISTERED_NOT_IMPLEMENTED",
       "severity": "caution",
       "meaning": "默认选用的口径注册状态为 registered（未实现）；本次按现行引擎实现运行，结论不代表该登记口径。显式选用 registered 口径仍按既有口径 rc=2 拒绝，不在本码覆盖面。",

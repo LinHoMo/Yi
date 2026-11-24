@@ -1,3 +1,98 @@
+## 2026-11-24 · 时间边界正确性批（六爻侧：交节瞬间分柱＋四态歧义；与八字批串行）
+
+> 配合本地 checkpoint；本轮无编排批次号。依据只读审计
+> `scratch/audit-liuyao-time-2026-11-24/report.md`、规格
+> `scratch/spec-time-boundary-2026-11-24.md` §E/§F/§G；未改 expected／案例库／评分口径／
+> split／书源底本。**两套口径（day／instant）读数新旧不可比**，下表 instant 为现行口径实测值。
+
+- **改了什么**：
+  - **月建／年柱默认改 instant（交节瞬间分柱）**：年柱边界＝立春交节瞬间，月柱边界＝
+    十二月「节」交节瞬间；占卦时刻的 hour/minute 真实参与判定，**去掉旧实现当日 12:00
+    正午代理**。节气时刻走内核 `solar_term_instant`（1900–2100 表内 `precision=table`；
+    表外回退 Meeus `approx_meeus` 并发 `solar_term_precision_approx`，边界归属按不确定处理）。
+    新增 CLI／环境开关 `--boundary instant|day`（env `YI_GANZHI_BOUNDARY` 兜底，默认 instant）；
+    选 `day`（交节日整日切换）无古籍明文、属排盘软件惯例，analyze 发 `boundary_day_no_source`。
+  - **四态歧义显式标注**：锚点精度分 `minute`／`branch`／`date`／`unknown`；交节瞬间落在
+    不确定窗内（minute ±60 秒；branch 时辰两小时窗；date／unknown 当日全天；approx 不论
+    窗内一律）→ `calendar_policy.boundary_certainty=ambiguous`，`boundary_ambiguities` 逐条
+    给 `kind`（year／month）／`term`／`instant`／`precision`／`window`／`reason`／
+    `candidates`（before／after 两候选干支）；确定的柱（如日柱）不置空；不跑全套候选盘派生。
+    analyze 挂 `JIEQI_MONTH_AMBIGUOUS` 告警，禁止在两候选间静默取一边。
+  - **清理 `explicit_time` 死分支**：`build_hexagram_result` 原 `explicit_time` 直填四柱分支
+    全仓无调用方、无文档、无测试，是绕过历法的隐性口径通道；本批删除（不接真值测试），
+    签名改为 `(yao_values, question, method, year, month, day, hour, minute=0,
+    boundary=None, certainty="minute")`，既有位置传参调用方向后兼容。
+  - **日辰／旬空／六神／时支维持现状**：日辰 JDN 取模、夜子默认属当日；旬空随日柱；
+    六神随日干；时柱五鼠遁随 hour。底本未立子初／子正与交节粒度条文——这一事实在
+    `references/api_spec.md` 粒度登记条如实写出，不充作立法依据。
+  - **契约／文档同步**：`layer_contract.json` 两侧加 `calendar_policy` 白名单（6 键）；
+    `CONTRACT.md` §四 键数表与 §四-ter 科间口径差异条同步；`SKILL.md`／`cli_usage.md`／
+    `api_spec.md` 写明口径、开关、告警码、歧义字段与粒度登记。
+  - **day 口径时刻同源修复（复核回抓）**：`--boundary day` 路径原在归属比较之外另用
+    Meeus 自算交节时刻，报出 `month_jie_instant` 与 instant 路径表内时刻不一致，且精度标
+    规格外枚举 `meeus_day`。修复后 day／instant 两条路径都取 `qualified_term` 同一张表的
+    真值瞬间（表内 `table`，表外 `approx_meeus`）；day 只把归属比较换成日期整日，不另算时刻。
+    `solar_term_precision` 取值域收敛为 `table`／`approx_meeus`，`meeus_day` 枚举删除。
+  - **minute 态月建候选秒精度修复（复核回抓 A-1）**：旧月建 prev 分支把内核交节串
+    按 `%H:%M` 回解析，丢掉秒；交节秒数非零时回解析落到分钟边界，`instant±1s` 两侧
+    算出同月柱（候选塌同侧，如 1988-02-04 22:43 误报 `癸丑/癸丑`，应得 `癸丑/甲寅`）。
+    内核 `GanzhiMoment` 新增 `month_jie_dt`／`li_chun_dt` 两个秒精度原始 `datetime`
+    字段对外可取；六爻侧删字符串回解析，归属比较与候选生成一律用该对象；`moment`
+    与歧义条目的 `*_instant` 展示串取秒级对象（`YYYY-MM-DD HH:MM:SS`），判断用秒、
+    展示不截断。修法在 `kernel/` 真源，经 `sync_kernel.py --write` 重生成两科产物。
+  - **内核 bootstrap 修复**：共享 `calendar_check.py` 自检路径补 `core` 父目录（产物副本以
+    `yishu_core` 包名导入）；B1 年界探针改贴表内瞬间（Meeus 与表内可有 ±15 分钟差，
+    ±1 分钟探针须用引擎实际使用的瞬间）。修法在 `kernel/` 真源，经 `sync_kernel.py --write`
+    重生成两科产物，未手改 `<科>/core/`。
+- **判据／读数（instant 口径实测，n 与基线同）**：
+
+  | split | day 旧口径（归档） | instant 现行 | 备注 |
+  |---|---|---|---|
+  | tune | 97.9 / top1 64.7 / rank 1.53（n=20） | **97.2** / 64.7 / 1.53 | 2 例交节日歧义案月建派生维度未决 |
+  | holdout | 93.6 / 50.0 / 1.6（n=12） | **93.6** / 50.0 / 1.6 | 持平，未参与调参 |
+  | wikisource_holdout | 80.3 / 29.5 / 2.24 | **79.9** / 27.3 / 2.28 | 3 例交节日歧义 |
+  | wiki top1/top3 | 29.5 / 61.4 | **27.3** / 59.1 | 同片应期位次 |
+  | prose_holdout | 70.4 | **70.2** | 计分例 2 例交节日歧义（另 3 例仅 shadow 片） |
+  | prose_direction | 70.5 | **70.5** | 持平 |
+  | zengshan_dz | 88.0 / 48.3 | 88.0 / 48.3 | 持平 |
+  | bushi_zhengzong | 85.5 / 28.9 | 85.5 / 28.9 | 持平 |
+  | yiin | 85.6 / 18.2 / 3.11（n=11） | 85.6 / 18.2 / 3.11 | 持平 |
+  | bushi_quanshu | 96.0 / 96.0 | 96.0 / 96.0 | 持平 |
+  | yilin | 91.2 / 99.6 | 91.2 / 99.6 | 持平 |
+
+  基线表 `check.py BASELINE` 按 instant 实测重挂；旧 day 值入 `BASELINE_DAY_LEGACY` 归档不判分。
+  金标准 288 条机械／措辞指纹零漂移（`golden.py verify` rc=0），未重 capture。
+- **16 例交节日歧义登记**（锚点正午合成、书无占卦时辰；书载月支合 day、不合 instant，
+  归 `ambiguous`，月建两候选未决；派生旺衰／墓库在 `build_extra_dimensions.py` 的
+  `CALIBER_PENDING` 登记，不判同源、不用 instant 引擎输出回填 expected）：
+
+  | ID | 相邻之节 | day 月支 | instant 月支 | 所在 split |
+  |---|---|---|---|---|
+  | ZS003 | 立冬 | 亥 | 戌 | tune |
+  | ZS011 | 立春 | 寅 | 丑 | tune |
+  | ZS027 | 立冬 | 亥 | 戌 | excluded（不计分） |
+  | ZS028 | 立春 | 寅 | 丑 | excluded（不计分） |
+  | BZ0492 | 小寒 | 丑 | 子 | bushi_zhengzong_holdout |
+  | WS024 | 大雪 | 子 | 亥 | wikisource_holdout（自带公历锚点，−327.9 分唯一分歧者） |
+  | WS046 | 立冬 | 亥 | 戌 | wikisource_holdout |
+  | WS048 | 立冬 | 亥 | 戌 | wikisource_holdout |
+  | WSD011 | 惊蛰 | 卯 | 寅 | wikisource_direction |
+  | ZDP046 | 惊蛰 | 卯 | 寅 | prose_direction |
+  | ZDP147 | 大雪 | 子 | 亥 | oc008_core_shadow（shadow-only，不计分） |
+  | ZDP069 | 惊蛰 | 卯 | 寅 | oc008_core_shadow（shadow-only，不计分） |
+  | ZDP025 | 白露 | 酉 | 申 | prose_direction |
+  | ZDP096 | 立冬 | 亥 | 戌 | prose_holdout |
+  | ZDP180 | 立冬 | 亥 | 戌 | prose_holdout |
+  | ZDP038 | 寒露 | 戌 | 酉 | oc008_core_shadow（shadow-only，不计分） |
+
+  split 归属以 `data/cases/case_splits.json` 台账为准：计分 prose 片为 holdout 2
+  （ZDP096／ZDP180）、direction 2（ZDP046／ZDP025）；ZDP147／ZDP069／ZDP038 仅在
+  shadow 片，不进对齐分分母。
+
+- **登记不动项**：六爻仍不做农历↔公历换算、不做真太阳时校正；时区／历史 DST／真太阳时
+  条款仅约束八字科。交节粒度、子初／子正日界在六爻底本中无立法条文，相关仓库登记口径属
+  实现选择，不引为古籍依据。
+
 ## 2026-11-24 · 技术修复（审计 P1/P3/P4/P5/P6/P7/P11；流派项与底本瑕疵登记不动）
 
 > 配合本地 checkpoint；本轮无编排批次号。依据只读审计

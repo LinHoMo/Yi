@@ -87,6 +87,12 @@ NEGATIVE_CASES = [
     ("sun_bad_offset",
      ["--datetime", "1990-05-20 10:30", "--true-sun", "--longitude", "116.4",
       "--utc-offset", "99"], "偏移"),
+    ("tz_offset_conflict",
+     ["--datetime", "1990-05-20 10:30", "--tz", "Asia/Shanghai", "--utc-offset", "8"],
+     "不得同时"),
+    ("tz_bad_zone",
+     ["--datetime", "1990-05-20 10:30", "--tz", "Mars/Phobos"],
+     "无法解析 IANA"),
 ]
 
 # 行为层正例：(名称, argv, 校验函数)
@@ -103,6 +109,20 @@ POSITIVE_CASES = [
       "--utc-offset", "8"],
      lambda d: d["time_input"]["basis"] == "apparent_solar"
      and d["time_input"]["true_sun"]["enabled"] is True),
+    ("tz_dst_normalized",
+     ["--datetime", "1988-06-15 15:30", "--tz", "America/New_York"],
+     lambda d: d["time_input"]["time_base"]["standard_offset_min"] == -300
+     and d["time_input"]["time_base"]["dst_min"] == 60
+     and any(w["code"] == "dst_normalized" for w in d["time_input"]["warnings"])),
+    ("boundary_day_warning",
+     ["--datetime", "1990-05-20 10:30", "--boundary", "day"],
+     lambda d: d["calendar_policy"]["instant_caliber"] == "day"
+     and any(w["code"] == "boundary_day_no_source"
+             for w in d["input_status"]["warnings"])),
+    ("boundary_instant_default",
+     ["--datetime", "1990-05-20 10:30"],
+     lambda d: d["calendar_policy"]["instant_caliber"] == "instant"
+     and d["calendar_policy"]["boundary_certainty"] in ("certain", "ambiguous")),
 ]
 
 
@@ -136,6 +156,18 @@ def static_problems() -> list[str]:
     for rel in ("data/lunar/ATTRIBUTION.md", "data/lunar/LICENSE-cnlunar-MIT"):
         if not (DISC / rel).is_file():
             problems.append(f"缺农历来源归属件：{rel}")
+    # 节气时刻表 + 随包时区数据归属件（规格 §A/§D）。
+    if not (DISC / "data" / "solar_terms" / "solar_terms_table.json").is_file():
+        problems.append("缺节气时刻表：data/solar_terms/solar_terms_table.json")
+    if not (DISC / "data" / "runtime_tz" / "tzdata" / "zoneinfo").is_dir():
+        problems.append("缺随包 IANA 时区数据：data/runtime_tz/tzdata/zoneinfo")
+    if not (DISC / "data" / "runtime_tz" / "ATTRIBUTION.md").is_file():
+        problems.append("缺时区数据归属件：data/runtime_tz/ATTRIBUTION.md")
+    # 新警告码必须在 input_status 模板内登记（防码名漂移）。
+    tpl = json.loads((DISC / "data" / "narrative_templates.json").read_text(encoding="utf-8"))
+    for code in ("boundary_day_no_source", "solar_term_precision_approx"):
+        if code not in tpl["input_status"]["warnings"]:
+            problems.append(f"警告码未在模板登记：{code}")
     # 离线硬约束：农历／真太阳时模块不得引入联网库。
     for rel in ("scripts/lunar_calendar.py", "scripts/true_solar.py"):
         text = (DISC / rel).read_text(encoding="utf-8")

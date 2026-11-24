@@ -40,6 +40,25 @@ BOOK_MARK = re.compile(r"(书源命例四柱|原局四柱|四柱[:：])\s*"
                        r"(?:\s*[/、，,]\s*[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]){3})")
 POS_KEYS = ("年", "月", "日", "时")
 
+# 时间边界正确性批（2026-11-24）登记：以下案例的书载四柱与 instant 口径反算不符，
+# 属「交节口径待裁」，不是引擎誊抄错误，也不用引擎输出回填 expected。
+# 裁决依据：scratch/audit-jieqi-impact-2026-11-24/adjudication.json（只读审计件，不随包）。
+# 登记项不计入一致、也不判红；未登记案例漂移仍按本器判红。
+#   decided_conflict：交节不在时辰窗内，instant 与书载四柱不符，书侧口径存疑；
+#   ambiguous：交节瞬时落在书载时辰窗内，两候选未决，禁止证明任一侧。
+CALIBER_PENDING: dict[str, dict] = {
+    "MP100": {"verdict": "decided_conflict",
+              "note": "月柱 instant=庚戌 vs 书载=辛亥（立冬交节口径待裁）"},
+    "MP118": {"verdict": "decided_conflict",
+              "note": "年/月柱 instant=己卯/丁丑 vs 书载=庚辰/戊寅（立春口径待裁）"},
+    "MP176": {"verdict": "ambiguous",
+              "note": "惊蛰瞬时落在辰时窗内，月柱甲寅/乙卯两候选未决"},
+    "MP178": {"verdict": "decided_conflict",
+              "note": "月柱 instant=甲寅 vs 书载=乙卯（惊蛰口径待裁）"},
+    "MP374": {"verdict": "decided_conflict",
+              "note": "月柱 instant=辛卯 vs 书载=壬辰（清明口径待裁）"},
+}
+
 
 def engine_four(dt_str: str, gender: str) -> list[str]:
     """内核按 datetime 反算的四柱（年/月/日/时），失败返回空表。"""
@@ -96,6 +115,10 @@ def audit(cases: list[dict], problems: list[str], rows: list[str]) -> tuple[int,
         checked += 1
         if ef == bf:
             agreed += 1
+        elif cid in CALIBER_PENDING:
+            pending = CALIBER_PENDING[cid]
+            rows.append(f"  · {cid}：口径待裁（{pending['verdict']}）——{pending['note']}；"
+                        f"书载 {'/'.join(bf)}，内核 instant {('/'.join(ef or ['?']*4))}")
         else:
             problems.append(f"{cid}：基准不自洽——书载（{src}）{('/'.join(bf))} "
                             f"vs 内核按 {dt} 算得 {('/'.join(ef or ['?']*4))}")

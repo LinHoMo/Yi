@@ -273,7 +273,11 @@ def run_case(case: dict, full: bool = False) -> dict:
     resolved = resolve_case_time(case)
     dt = resolved["dt"]
 
-    h = build_hexagram_result(yao, q, "manual", dt.year, dt.month, dt.day, dt.hour)
+    # 案例无书载时辰（hour_assumed，锚点按正午合成）→ 精度态 date：交节落在当日即
+    # 标歧义；有明确时辰 → branch（分钟未知）。口径见 api_spec「交节边界与不确定度」。
+    certainty = "date" if resolved.get("hour_assumed") else "branch"
+    h = build_hexagram_result(yao, q, "manual", dt.year, dt.month, dt.day, dt.hour,
+                              certainty=certainty)
     day_br = (h["divination_time"] or {}).get("day_stem_branch", "")[1:]
     tc = run_thinking_chain(h)
     thinking = tc.get("thinking_chain", tc)

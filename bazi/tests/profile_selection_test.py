@@ -181,7 +181,8 @@ def test_default_path_golden_fingerprint_unchanged():
     )
     assert proc.returncode == 0, proc.stderr[-800:] or proc.stdout[-800:]
     digest = json.loads(DIGEST.read_text(encoding="utf-8"))
-    assert digest["digest"] == "e675a905c585dc0e"
-    assert digest["narrate_digest"] == "9f66938f8d610790"
-    assert "e675a905c585dc0e" in proc.stdout
-    assert "9f66938f8d610790" in proc.stdout
+    # 2026-11-24 交节口径 day→instant 切换后金标重落基线；新旧口径不可比（见 CHANGELOG）。
+    assert digest["digest"] == "9527ee48d6581176"
+    assert digest["narrate_digest"] == "814390d12a70534c"
+    assert "9527ee48d6581176" in proc.stdout
+    assert "814390d12a70534c" in proc.stdout

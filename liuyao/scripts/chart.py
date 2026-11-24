@@ -83,7 +83,8 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
           numbers: str | None = None, yao: str | None = None, seed: int | None = None,
           year: int | None = None, month: int | None = None, day: int | None = None,
           hour: int | None = None, longitude: float | None = None,
-          distinguish_zi_hour: bool = False, zi_hour_type: str | None = None) -> dict:
+          distinguish_zi_hour: bool = False, zi_hour_type: str | None = None,
+          boundary: str | None = None, certainty: str | None = None) -> dict:
     """四段契约 chart：起卦 → 排盘 JSON。
 
     参数与 `engine/_core.py` 对齐：mode ∈ coin|time|number|manual。
@@ -140,8 +141,10 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     else:
         raise ValueError(f"未知起卦方式：{mode}（可用 coin/time/number/manual）")
 
+    resolved_certainty = certainty or ("branch" if hour is not None else "minute")
     result = build_hexagram_result(
         yao_values, question, mode, yy, mm, dd, hh, minute=minute,
+        boundary=boundary, certainty=resolved_certainty,
     )
 
     # 早晚子时信息（与引擎 main 一致地挂到 enhancements）
@@ -200,6 +203,10 @@ def main() -> int:
     ap.add_argument("--zi-hour-type", choices=["early", "late"], default=None, action=_OnceAction,
                     help="子时换日口径：late=23:00 换日（夜子时日柱取翌日）；"
                          "early=00:00 换日（与默认口径日柱相同）。不指定则不启用流派切换")
+    ap.add_argument("--boundary", choices=["instant", "day"], default=None,
+                    action=_OnceAction,
+                    help="交节分柱口径：instant（默认，按交节瞬间分柱）／day（交节日整日切换，"
+                         "无古籍明文、属软件惯例，发 boundary_day_no_source 告警）")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction,
                     help="写出 chart JSON（缺省打印 stdout）")
     args = ap.parse_args()
@@ -210,6 +217,7 @@ def main() -> int:
             datetime_str=args.datetime, numbers=args.numbers, yao=args.yao,
             seed=args.seed, longitude=args.longitude, hour=args.hour,
             distinguish_zi_hour=args.distinguish_zi_hour, zi_hour_type=args.zi_hour_type,
+            boundary=args.boundary,
         )
     except ValueError as exc:
         return _fail(f"入参不合法：{exc}；请核对起卦方式、爻值/数字格式与时辰参数")

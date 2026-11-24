@@ -126,13 +126,18 @@ BASELINE = {
     # 抬前 93.9／85.7／58.8 是 2026-09-22 评分器重建时的实测值；810 批后 tune 97.9、
     # holdout 93.6、tune_top1 64.7 已稳定多批，旧地板允许 4.0／7.9／5.9 的无感回退。
     # 只抬地板、不改评分器；holdout_top1 本就等于实跑 50.0，不动。
-    "tune": 97.9,          # 古籍对齐分 strict，n=20
-    "holdout": 93.6,       # 古籍对齐分 strict，n=12（未参与调参）
+    # 时间边界正确性批（2026-11-24）：默认口径由 day（交节日整日切换）改为 instant（交节
+    # 瞬间分柱）。两套口径读数**新旧不可比**；下表 BASELINE 是现行 instant 口径实测值，
+    # BASELINE_DAY_LEGACY 保留旧 day 口径历史读数仅作归档，不参与现行判分。
+    "tune": 97.2,          # 古籍对齐分 strict，n=20，instant 口径实测（2026-11-24）
+    "holdout": 93.6,       # 古籍对齐分 strict，n=12（未参与调参），instant 口径实测与旧值持平
     "tune_top1": 64.7,     # 主应期命中率 %（此列的对照应是**单支断言零模型**：均匀 1/12=8.3%；
                             # 基线注里的 ~38 是「全池覆盖零」，属 loose 的对照——第一百八十一批
                             # 更正类别配对，数字基线不动、行为零改动）
     "holdout_top1": 50.0,
 }
+# 旧 day 口径历史读数（整日切换，无古籍明文；与 instant 不可比，仅归档不判分）。
+BASELINE_DAY_LEGACY = {"tune": 97.9, "holdout": 93.6, "tune_top1": 64.7, "holdout_top1": 50.0}
 # 基准应支平均名次：越小越好，单独按上限把关
 BASELINE_MAX = {"tune_rank": 2.0, "holdout_rank": 1.7}
 

@@ -31,9 +31,37 @@
 - 地方平时 ＝ 民用时间 ＋ 经度差；真太阳时 ＝ 地方平时 ＋ EoT。
 - 近似误差量级：截断公式对每日 EoT 的典型偏差约 ±0.5 分钟；锚点校验门限 ±1.5 分钟。
   公式来源：NOAA Solar Position Calculator（`true_solar.py` 的 `SOURCE_URL`）。
-- 不解析 IANA 历史夏令时：`--utc-offset` 必须是出生当时适用的固定标准时偏移（小时，东经为正）。
+- 标准经线 ＝ **标准时偏移**（不含 DST）× 15°；`true_sun.standard_offset_min` 透出该偏移分钟数。
 - 真太阳时推算跨民用日时只给 `true_sun_day_crossed` 警告；日界与夜子时口径保持原规则，
   不擅自改流派。经度与标准经线偏离超过 120 分钟时给 `true_sun_meridian_mismatch` 提示核对。
+
+## IANA 时区与历史 DST（时间边界正确性批）
+
+- `--tz <IANA 时区名>`（例 `Asia/Shanghai`、`America/New_York`）：本地民用钟面经 zoneinfo
+  求历史 utcoffset／dst，**先回拨为当地标准时**再换算干支；`time_input.time_base` 记录
+  `tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`。DST 生效时发 `dst_normalized`
+  （注明已回拨分钟数），柱位按标准时定。
+- `--tz` 与 `--utc-offset` 不得同时给出（rc=2）；偏移由 IANA 历史规则确定。
+- `--utc-offset` 语义为**标准时偏移（不含夏令时 DST）**，东经为正、西经为负。
+  中国 1986-05-04…1991-09-15 夏令时窗口内仍给偏移 8 时，只发 `dst_review_cn` 复核警告，
+  不改柱。
+- 随包 pure-python `tzdata` 2026.6（Apache-2.0；IANA 时区数据库 public domain），
+  归属见 `data/runtime_tz/ATTRIBUTION.md`；离线可用，不回写系统时区设置。
+
+## 交节分柱口径（时间边界正确性批）
+
+- 默认 `boundary="instant"`：年柱边界＝立春交节瞬间，月柱边界＝十二月「节」交节瞬间，
+  `t < instant` 取前一年／月。`--boundary day`（交节日整日切换）**无古籍明文**，属软件惯例；
+  显式选用时发 `boundary_day_no_source` 警告。
+- 节气时刻表 `data/solar_terms/solar_terms_table.json`：1900–2100 北京整秒，主源 sxtwl；
+  表外年份回退 Meeus 截断式，标 `approx_meeus`（±15 分钟）并发
+  `solar_term_precision_approx`，该边界按不确定处理。归属与许可见同目录 README／ATTRIBUTION；
+  sxtwl 许可原文 `LICENSE-sxtwl.txt`、lunar-python 许可原文 `LICENSE-lunar-python.txt`
+  随表分发于同目录。
+- 四态歧义：交节瞬间落在出生时刻不确定窗口内（minute ±1 分钟；branch 时辰两小时窗；
+  unknown 当日全天；approx ±15 分钟）时，`calendar_policy.boundary_certainty=ambiguous`，
+  `boundary_ambiguities` 列 before／after 两候选；已确定的柱不置空，analyze 层依赖年／月柱的
+  派生字段置不可用并写 `undetermined_reason`，不在两候选间静默取一边。
 
 ## 边界与诚实标注
 

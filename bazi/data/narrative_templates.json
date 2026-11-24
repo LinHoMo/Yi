@@ -76,6 +76,18 @@
         "allow_continue": true,
         "message": "出生时刻接近交节或日界，边界归属可能随精确时刻翻转。",
         "affected_fields": ["pillars.month", "pillars.day"]
+      },
+      "boundary_day_no_source": {
+        "severity": "medium",
+        "allow_continue": true,
+        "message": "显式按交节日整日切换年月柱：该口径无古籍明文，属排盘软件惯例；默认口径为按交节瞬间分柱。",
+        "affected_fields": ["pillars.year", "pillars.month"]
+      },
+      "solar_term_precision_approx": {
+        "severity": "medium",
+        "allow_continue": true,
+        "message": "出生年份在节气时刻表覆盖范围外，交节时刻由 Meeus 截断式回退（误差上界 ±15 分钟），边界归属存在不确定。",
+        "affected_fields": ["pillars.year", "pillars.month", "dayun.start_age"]
       }
     },
     "limits_text": {
@@ -83,7 +95,9 @@
       "time_approximate": "仅知时辰：起运等精确时刻相关结果按代表时刻近似，不作精确时刻结论。",
       "location_unapplied": "经度仅记录，未做真太阳时校正。",
       "limited_reading": "本次为缩限读法，不覆盖完整命局判断。",
-      "boundary_near": "出生时刻接近交节或日界，边界归属可能随精确时刻翻转。"
+      "boundary_near": "出生时刻接近交节或日界，边界归属可能随精确时刻翻转。",
+      "boundary_day_no_source": "按交节日整日切换：无古籍明文，属软件惯例，非天文精确口径。",
+      "solar_term_precision_approx": "表外年份交节时刻为 Meeus 回退近似（±15 分钟），边界归属不确定。"
     },
     "severity_text": {
       "low": "低",

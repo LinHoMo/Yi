@@ -63,8 +63,10 @@ analyze 输出的 `conclusion`（方向/应期/所本）与 `chart_summary`（�
 即六爻交付所需的全部结构化数据；narrate/render 是**薄装配**：正文一律用
 `format_reading_output` 生成，不允许 LLM 在 narrate 里另起炉灶重新断卦。
 
-历法口径默认值（改动会使断卦结果不同，非必要不动）：交节按"当日即换"（`YI_GANZHI_BOUNDARY=day`）、
-夜子时不作次日（换日派需显式 `--distinguish-zi-hour --zi-hour-type late`）。
+历法口径默认值（改动会使断卦结果不同，非必要不动）：年柱／月建按交节瞬间分柱（**instant** 默认；
+`--boundary day` 为交节日整日切换，无古籍明文、属软件惯例，analyze 发 `boundary_day_no_source` 告警）；
+夜子时不作次日（换日派需显式 `--distinguish-zi-hour --zi-hour-type late`）。交节瞬间落在占卦时刻
+不确定窗内时，盘面在 `calendar_policy.boundary_ambiguities` 给两候选并标 `JIEQI_MONTH_AMBIGUOUS`。
 
 **用神的所本（禁止由 LLM 另判一遍）：** 思维链的 `step2_use_god_identification` 同时给出
 `use_god_category` 与 `use_god_basis`。basis 有四种前缀，各说实话，如实转述即可：

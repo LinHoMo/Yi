@@ -100,8 +100,8 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
-| 六爻 | 7 | 19 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键 |
-| 八字 | 11 | 33 | `conclusion` 27 键／`xiang` 4 键／`lineage` 3 键／`time_input` 5 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
+| 六爻 | 8 | 20 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键／`calendar_policy` 6 键 |
+| 八字 | 11 | 33 | `conclusion` 29 键／`xiang` 4 键／`lineage` 3 键／`time_input` 6 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
 
@@ -177,7 +177,7 @@ rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。
 
 `time_input` 是 **chart 段装配、analyze 段原样透传**的输入回显元数据块，不是推演结论、
 不是叙述文案；默认公历、未开校正的盘面**整块不出现**（既有 golden 产物零漂移），仅在
-农历输入或显式真太阳时校正时产出。键面固定 5 键：
+农历输入、显式真太阳时校正或 `--tz` 时区归一产出。键面固定 6 键：
 
 | 键 | 取值 | 说明 |
 |---|---|---|
@@ -185,11 +185,44 @@ rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。
 | `calendar` | `solar`／`lunar` | 输入历法；农历先换算成民用公历日期，再做时区／经度修正 |
 | `lunar` | `null` 或块 | 原始农历日期、闰月标志、转换后公历、表版本、支持范围、警告；未知时辰不因农历转换伪造时柱 |
 | `true_sun` | `null` 或块 | 标准经线／经度差分钟／均时差／地方平时／真太阳时／是否跨日／算法版本与来源；缺经度或缺偏移一律 rc=2 |
-| `warnings` | 数组 | 时间口径警告（跨民用日、未知时辰无可校正时刻等），只登记不翻盘面 |
+| `time_base` | `null` 或块 | IANA 时区归一记录：`tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`；DST 已回拨为标准时，柱位按标准时定 |
+| `warnings` | 数组 | 时间口径警告（跨民用日、未知时辰无可校正时刻、DST 回拨、中国 1986–1991 夏令时待复核等），只登记不翻盘面 |
 
-管线顺序：农历→民用公历日期 → 民用时刻归一（四态）→ （仅显式开关）真太阳时校正 → 内核排盘。
+管线顺序：农历→民用公历日期 → 民用时刻归一（四态）→（`--tz` 时先回拨历史 DST 到标准时）→ （仅显式开关）真太阳时校正 → 内核排盘。
 日界（夜子时 same-day）与节气边界规则保持原口径；真太阳时跨日只给警告，不擅自改流派。
 render 的 `time` 视图只读本块，不二次计算。
+
+### §四-ter 时间边界与不确定度（时间边界正确性批）
+
+**交节分柱口径**：年柱边界＝立春交节瞬间，月柱边界＝十二月「节」交节瞬间；默认
+`boundary="instant"`，`t < instant` 取前一年／月。`--boundary day`（交节日整日切换）
+**无古籍明文**，属排盘软件惯例；显式选用时必须发 `boundary_day_no_source` 警告，
+`calendar_policy.instant_caliber` 记 `day`，不得冒充天文精确口径。
+
+**节气时刻来源**：表内（1900–2100，北京时间整秒，主源 sxtwl）标 `precision="table"`；
+表外年份回退 Meeus 截断式，标 `precision="approx_meeus"` 并发
+`solar_term_precision_approx`（误差上界 ±15 分钟），该边界归属按不确定处理。
+
+**四态歧义（规格 §C）**：输入精度分 `minute`／`branch`／`period`／`unknown`。
+当交节瞬间落在出生时刻的不确定窗口内（minute ±1 分钟；branch 时辰两小时窗；
+unknown 当日全天；approx 口径 ±15 分钟），`calendar_policy.boundary_certainty` 置
+`ambiguous`，`boundary_ambiguities` 逐条给出 `kind`／`fields`／`term`／`instant`／
+`precision`／`window`／`reason`／`candidates`（before／after 两候选干支）。
+**已确定的柱不得置空**；analyze 层对依赖年／月柱的派生字段（强弱、格局、喜用、忌神、
+大运、流年、胎元、调候）置不可用，写 `conclusion.undetermined_reason`，并在
+`conclusion.candidates` 透传每边界两候选；禁止在两候选间静默取一边。
+
+**时区与真太阳时**：`--tz <IANA>` 经 zoneinfo 求历史 utcoffset／dst，先回拨为当地
+标准时再换算干支；`time_base` 记录 `utcoffset_min`／`dst_min`／`standard_offset_min`，
+DST 生效发 `dst_normalized`。`--utc-offset` 语义为**标准时偏移（不含 DST）**；中国
+1986-05-04…1991-09-15 夏令时窗口内仍给偏移 8 只发 `dst_review_cn`，不改柱。
+真太阳时标准经线＝标准偏移×15°，**不得用夏令时偏移**。
+
+**科间口径差异**：上条「依赖年／月柱的派生字段置不可用、写 `undetermined_reason`」是
+八字 analyze 段语义；六爻同口径下 chart 段在 `calendar_policy.boundary_ambiguities`
+给两候选并挂 `JIEQI_MONTH_AMBIGUOUS` 告警，**不跑全套候选盘派生**（与八字本批同口径：
+候选只到年／月建干支对，不按候选各推完整盘）。六爻不做农历换算与真太阳时校正；
+时区／DST／真太阳时条款仅约束八字科。
 
 ### §四-bis 摘要键只许投影，不许二次计算（639 批）
 

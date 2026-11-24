@@ -28,6 +28,9 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 DISC = ROOT / "bazi"
 CORPUS_PREFIXES = ("data/cases/", "data/sources/", "data/collation/", "data/cache/")
+# 随包第三方依赖解包件（tzdata wheel）：内部文件不由本科文档逐份解释，
+# 归属/许可统一见 data/runtime_tz/ATTRIBUTION.md。
+VENDOR_PREFIXES = ("data/runtime_tz/",)
 HISTORY_DOCS = {"docs/CHANGELOG.md", "docs/CHANGELOG-HISTORY-INDEX.md"}
 PATHPAT = re.compile(r"data/[A-Za-z0-9_\-/]+\.(?:json|md|txt)")
 
@@ -38,7 +41,7 @@ def data_tables() -> list[str]:
         if not p.is_file():
             continue
         rel = str(p.relative_to(DISC)).replace("\\", "/")
-        if any(rel.startswith(c) for c in CORPUS_PREFIXES):
+        if any(rel.startswith(c) for c in CORPUS_PREFIXES + VENDOR_PREFIXES):
             continue
         if p.suffix not in (".json", ".md", ".txt"):
             continue

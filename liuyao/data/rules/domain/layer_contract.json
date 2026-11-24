@@ -66,6 +66,7 @@
       "entry": "scripts/chart.py",
       "allowed": [
         "analysis_hints",
+        "calendar_policy",
         "changed_hexagram",
         "divination_time",
         "empty_branches",
@@ -75,6 +76,7 @@
       ],
       "required": [
         "analysis_hints",
+        "calendar_policy",
         "changed_hexagram",
         "divination_time",
         "empty_branches",
@@ -82,7 +84,18 @@
         "original_hexagram",
         "question"
       ],
-      "nested": {}
+      "nested": {
+        "calendar_policy": {
+          "allowed": [
+            "boundary",
+            "instant_caliber",
+            "anchor_uncertainty",
+            "boundary_certainty",
+            "boundary_ambiguities",
+            "moment"
+          ]
+        }
+      }
     },
     "analyze": {
       "role": "结构推演 + 定性结论：允许判词与结论级短建议，不允许成段正文",
@@ -91,6 +104,7 @@
         "advanced_analysis",
         "analysis_hints",
         "bing_yao",
+        "calendar_policy",
         "changed_hexagram",
         "chart_summary",
         "conclusion",
@@ -217,6 +231,16 @@
             "engine_revision",
             "rule_set_version",
             "sources_revision"
+          ]
+        },
+        "calendar_policy": {
+          "allowed": [
+            "boundary",
+            "instant_caliber",
+            "anchor_uncertainty",
+            "boundary_certainty",
+            "boundary_ambiguities",
+            "moment"
           ]
         }
       }

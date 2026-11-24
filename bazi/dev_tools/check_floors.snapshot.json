@@ -1,11 +1,11 @@
 {
  "schema": "yi-bazi-floors/1",
- "batch": 770,
- "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。",
+ "batch": "2026-11-24-time-boundary",
+ "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。2026-11-24 交节口径 day→instant 切换：本快照由旧 day 口径读数重置为 instant 实测值，两套口径新旧不可比；旧 day 读数见 CHANGELOG 归档。",
  "floors": {
   "BASELINE": {
-   "tune": 100.0,
-   "holdout": 100.0
+   "tune": 95.1,
+   "holdout": 98.9
   },
   "BASELINE_N": {
    "tune": 61,
@@ -13,25 +13,25 @@
   },
   "DIM_HITS": {
    "tune": {
-    "tiaohou": 60,
+    "tiaohou": 57,
     "ten_gods": 1,
     "hidden_stems": 1,
     "cong_ge": 1,
     "pillars": 1
    },
    "holdout": {
-    "pillars": 232,
-    "tiaohou": 51,
+    "pillars": 227,
+    "tiaohou": 48,
     "pattern": 53,
     "cong_ge": 19,
-    "ten_gods": 213,
-    "hidden_stems": 213,
+    "ten_gods": 208,
+    "hidden_stems": 208,
     "shensha": 5
    }
   },
   "FULL_CASES": {
-   "tune": 61,
-   "holdout": 297
+   "tune": 58,
+   "holdout": 289
   },
   "AGENTS_TUNE_FLOOR": 95.0,
   "FLOOR_REFS": 173,

@@ -54,6 +54,8 @@ WARNING_CODES = (
     "location_unapplied",
     "limited_reading",
     "boundary_near",
+    "boundary_day_no_source",
+    "solar_term_precision_approx",
 )
 
 
@@ -103,6 +105,9 @@ class NormalizedInput:
     gender: str | None = None
     question: str = "命局排盘"
     date_calendar: str = "solar"
+    boundary: str = "instant"
+    tz: str | None = None
+    standard_offset_min: float | None = None
 
 
 def build_input_status(norm: NormalizedInput) -> dict:

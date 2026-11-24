@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core"
@@ -21,7 +21,12 @@ for _p in (str(CORE), str(Path(__file__).resolve().parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from yishu_core.ganzhi_calendar import ganzhi_of  # noqa: E402
+from yishu_core.ganzhi_calendar import (  # noqa: E402
+    ganzhi_of,
+    next_jie_after,
+    prev_jie_before,
+    qualified_term,
+)
 from yishu_core.ming_tables import (  # noqa: E402
     hidden_stems,
     canggan_ten_gods,
@@ -55,6 +60,11 @@ from true_solar import (  # noqa: E402
     SolarTimeError,
     compute_apparent,
 )
+from time_tz import (  # noqa: E402
+    in_cn_dst_window,
+    normalize_to_beijing,
+    resolve_zone,
+)
 
 
 def _split_gz(gz: str) -> tuple[str, str]:
@@ -76,11 +86,81 @@ def _moment_info(moment) -> dict:
         "day_of_jie": bool(moment.day_of_jie),
         "near_midnight": bool(moment.near_midnight),
         "boundary": moment.boundary,
+        "solar_term_precision": getattr(moment, "solar_term_precision", "table"),
+        "solar_term_warning": getattr(moment, "solar_term_warning", None),
     }
 
 
+def _candidate_gz(kind: str, moment) -> str:
+    return moment.year_ganzhi if kind == "year" else moment.month_ganzhi
+
+
+def _ambiguity_entry(kind: str, term: str, instant: datetime, precision: str,
+                     window: str, reason: str, dt: datetime, boundary: str) -> dict:
+    before = ganzhi_of(instant - timedelta(seconds=1), boundary=boundary)
+    after = ganzhi_of(instant + timedelta(seconds=1), boundary=boundary)
+    return {
+        "kind": kind,
+        "fields": [kind],
+        "term": term,
+        "instant": instant.strftime("%Y-%m-%d %H:%M:%S"),
+        "precision": precision,
+        "window": window,
+        "reason": reason,
+        "candidates": {
+            "before": {"ganzhi": _candidate_gz(kind, before)},
+            "after": {"ganzhi": _candidate_gz(kind, after)},
+        },
+    }
+
+
+def _in_window(precision: str, dt: datetime, instant: datetime) -> tuple[bool, str]:
+    """四态不确定窗口判定；返回 (是否歧义, 窗口标签)。"""
+    delta_sec = abs((dt - instant).total_seconds())
+    if precision == PRECISION_MINUTE:
+        return delta_sec <= 60.0, "±1min"
+    if precision == PRECISION_BRANCH:
+        rep = dt.replace(minute=0) + timedelta(minutes=30)
+        lo, hi = rep - timedelta(minutes=60), rep + timedelta(minutes=60)
+        return lo <= instant <= hi, "branch_2h"
+    if precision == PRECISION_UNKNOWN:
+        return instant.date() == dt.date(), "date"
+    return False, "none"
+
+
+def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str) -> list[dict]:
+    """交节边界歧义清单（规格 §C）：仅在不确定时段覆盖交节瞬间时出候选，确定柱不置空。"""
+    if dt is None:
+        return []
+    entries: list[dict] = []
+
+    yq = qualified_term(dt.year, "立春")
+    y_hit, y_win = _in_window(precision, dt, yq["instant"])
+    if yq["precision"] == "approx_meeus" or y_hit:
+        reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），年柱归属不确定。"
+                  if yq["precision"] == "approx_meeus"
+                  else "出生时刻与立春交节瞬间落在同一不确定窗口内，年柱归属存在两候选。")
+        entries.append(_ambiguity_entry(
+            "year", "立春", yq["instant"], yq["precision"], y_win, reason, dt, boundary))
+
+    # 月柱边界＝前后相邻两节；任一节的不确定窗口覆盖 dt 即判歧义（只比对已入节的上一节，
+    # 会漏掉「下一节就在当日」的翻转，如立春当日 12:00 对上一节小寒相距近月）。
+    for getter in (prev_jie_before, next_jie_after):
+        j = getter(dt)
+        m_hit, m_win = _in_window(precision, dt, j["instant"])
+        m_prec = j["precision"]
+        if m_prec == "approx_meeus" or m_hit:
+            reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），月柱归属不确定。"
+                      if m_prec == "approx_meeus"
+                      else "出生时刻与该节交节瞬间落在同一不确定窗口内，月柱归属存在两候选。")
+            entries.append(_ambiguity_entry(
+                "month", j["name"], j["instant"], m_prec, m_win, reason, dt, boundary))
+    return entries
+
+
 def _build_from_gzs(year_gz: str, month_gz: str, day_gz: str, hour_gz: str,
-                    birth_meta: dict, moment_info: dict | None = None) -> dict:
+                    birth_meta: dict, moment_info: dict | None = None,
+                    boundary: str = "instant") -> dict:
     """干支 → 盘 JSON（chart／chart_from_pillars／未知时辰路径共用的唯一构建路径）。
 
     birth_meta: {datetime, gender, longitude, datetime_source}（精度见 input_status）
@@ -159,10 +239,10 @@ def _build_from_gzs(year_gz: str, month_gz: str, day_gz: str, hour_gz: str,
         "ming_shen_gong": ming_shen,
         "xunkong": xunkong,
         "calendar_policy": {
-            "boundary": "day",
+            "boundary": boundary,
             "zi_hour": "same-day",
             "moment": moment_info,
-            "instant_caliber": "not_exposed",
+            "instant_caliber": "instant" if boundary == "instant" else "day",
         },
     }
 
@@ -196,10 +276,13 @@ def chart(
     datetime_str: str,
     gender: str | None = None,
     longitude: float | None = None,
+    boundary: str = "instant",
 ) -> dict:
     """出生时刻 → 四柱盘 JSON（机械因子）。
 
     ``datetime_str`` 必填：不得缺参回落到当前时刻（红线：未知时间不得默认 now() 或中午）。
+    ``boundary``：``instant``（默认，按交节瞬间分柱）／``day``（交节日整日切换，无古籍明文，
+    属软件惯例；显式选用时发 ``boundary_day_no_source`` 警告）。
     """
     if not datetime_str or not datetime_str.strip():
         raise ValueError(
@@ -208,14 +291,19 @@ def chart(
         )
     dt = datetime.strptime(datetime_str, "%Y-%m-%d %H:%M")
 
-    moment = ganzhi_of(dt, boundary="day")
+    moment = ganzhi_of(dt, boundary=boundary)
     norm = _minute_norm(dt, question=question, gender=gender, longitude=longitude, moment=moment)
     out = _build_from_gzs(
         moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, moment.hour_ganzhi,
         {"datetime": dt.strftime("%Y-%m-%d %H:%M"), "gender": gender,
          "longitude": longitude, "question": question, "datetime_source": "datetime"},
         moment_info=_moment_info(moment),
+        boundary=boundary,
     )
+    ambiguities = _boundary_ambiguities(dt, PRECISION_MINUTE, boundary)
+    out["calendar_policy"]["boundary_ambiguities"] = ambiguities
+    out["calendar_policy"]["boundary_certainty"] = (
+        "ambiguous" if ambiguities else "certain")
     out["input_status"] = build_input_status(norm)
     return out
 
@@ -255,11 +343,12 @@ def chart_from_pillars(pillars_gz: dict, *, gender: str | None = None,
 
 def chart_from_normalized(norm: NormalizedInput) -> dict:
     """归一入参 → 盘 JSON（branch／unknown 路径；minute 旧路径走 :func:`chart`）。"""
+    boundary = norm.boundary
     if norm.precision == PRECISION_UNKNOWN:
         d = date.fromisoformat(norm.birth_date)
         # 仅借当日 00:00 取年月日干支；时柱干支丢弃，绝不写入产物。
         probe = datetime(d.year, d.month, d.day, 0, 0)
-        moment = ganzhi_of(probe, boundary="day")
+        moment = ganzhi_of(probe, boundary=boundary)
         # 探测盘的交节信息属于 00:00 探测时刻，不是出生时刻；moment 置空，不冒充。
         out = _build_from_gzs(
             moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, "",
@@ -267,9 +356,14 @@ def chart_from_normalized(norm: NormalizedInput) -> dict:
              "longitude": norm.longitude, "question": norm.question,
              "datetime_source": "date"},
             moment_info=None,
+            boundary=boundary,
         )
+        ambiguities = _boundary_ambiguities(probe, norm.precision, boundary)
+        out["calendar_policy"]["boundary_ambiguities"] = ambiguities
+        out["calendar_policy"]["boundary_certainty"] = (
+            "ambiguous" if ambiguities else "certain")
     else:
-        moment = ganzhi_of(norm.dt, boundary="day")
+        moment = ganzhi_of(norm.dt, boundary=boundary)
         norm.hour_branch = moment.hour_ganzhi[1] if moment.hour_ganzhi else norm.hour_branch
         out = _build_from_gzs(
             moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, moment.hour_ganzhi,
@@ -277,7 +371,12 @@ def chart_from_normalized(norm: NormalizedInput) -> dict:
              "longitude": norm.longitude, "question": norm.question,
              "datetime_source": "hour_branch"},
             moment_info=_moment_info(moment),
+            boundary=boundary,
         )
+        ambiguities = _boundary_ambiguities(norm.dt, norm.precision, boundary)
+        out["calendar_policy"]["boundary_ambiguities"] = ambiguities
+        out["calendar_policy"]["boundary_certainty"] = (
+            "ambiguous" if ambiguities else "certain")
     out["input_status"] = build_input_status(norm)
     return out
 
@@ -297,8 +396,11 @@ def _resolve_time_input(args) -> dict | None:
     """解析农历／真太阳时入参；纯默认公历路径返回 ``None``（保证旧产物零漂移）。"""
     lunar_active = args.calendar == "lunar"
     if (not lunar_active and not args.true_sun and not args.lunar and not args.leap
-            and args.utc_offset is None):
+            and args.utc_offset is None and not args.tz):
         return None
+
+    if args.tz and args.utc_offset is not None:
+        raise InputRejected("--tz 与 --utc-offset 不得同时给出：时区偏移由 IANA 时区历史规则确定")
 
     ctx: dict = {
         "calendar": args.calendar,
@@ -307,6 +409,8 @@ def _resolve_time_input(args) -> dict | None:
         "warnings": [],
         "civil_date": None,
         "apparent_dt": None,
+        "tz": args.tz,
+        "time_base": None,
     }
     # basis 键以赋值装配：避免被 basis 引注门的 AST 字典扫描误计为书证引注。
     ctx["basis"] = "civil"
@@ -339,8 +443,8 @@ def _resolve_time_input(args) -> dict | None:
     if args.true_sun:
         if args.longitude is None:
             raise InputRejected("启用真太阳时须同时给 --longitude（经度，东经为正、西经为负）")
-        if args.utc_offset is None:
-            raise InputRejected("启用真太阳时须同时给 --utc-offset（出生当时标准时偏移，小时）")
+        if args.utc_offset is None and not args.tz:
+            raise InputRejected("启用真太阳时须同时给 --utc-offset（出生当时标准时偏移，小时）或 --tz")
         ctx["basis"] = "apparent_solar"
     elif args.utc_offset is not None:
         raise InputRejected("--utc-offset 仅在 --true-sun 启用时使用")
@@ -350,7 +454,38 @@ def _resolve_time_input(args) -> dict | None:
 
 def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
                        utc_offset: float | None) -> None:
-    """民用时刻归一后再做真太阳时校正；未知时辰不伪造时柱。"""
+    """民用时刻归一后：先按 IANA 时区回拨历史 DST 到标准时，再做真太阳时校正。"""
+    std_offset_hours = utc_offset
+    if ctx.get("tz"):
+        try:
+            zi = resolve_zone(ctx["tz"])
+        except Exception as exc:
+            raise InputRejected(f"无法解析 IANA 时区 {ctx['tz']!r}：{exc}") from exc
+        if norm.dt is not None:
+            res = normalize_to_beijing(norm.dt, zi)
+            norm.dt = res["beijing_dt"]
+            norm.standard_offset_min = res["standard_offset_min"]
+            ctx["time_base"] = {
+                "tz": ctx["tz"],
+                "utcoffset_min": res["utcoffset_min"],
+                "dst_min": res["dst_min"],
+                "standard_offset_min": res["standard_offset_min"],
+            }
+            std_offset_hours = res["standard_offset_min"] / 60.0
+            if res["dst_min"] > 0:
+                ctx["warnings"].append({
+                    "code": "dst_normalized",
+                    "message": f"当地历史夏令时已回拨 {res['dst_min']} 分钟为标准时；柱位按标准时定。"})
+        else:
+            ctx["time_base"] = {"tz": ctx["tz"], "utcoffset_min": None,
+                                "dst_min": None, "standard_offset_min": None}
+    elif (utc_offset is not None and norm.dt is not None
+            and in_cn_dst_window(norm.dt) and abs(utc_offset - 8) < 1e-9):
+        ctx["warnings"].append({
+            "code": "dst_review_cn",
+            "message": "出生时刻落在中国 1986–1991 夏令时窗口内；给定偏移为标准时偏移，"
+                       "未扣除历史夏令时，请复核是否需回拨一小时。"})
+
     if ctx["basis"] != "apparent_solar":
         return
     if norm.dt is None:
@@ -361,7 +496,7 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
             "message": "时辰未知，真太阳时无时刻可校正；盘面仍按受限读法"})
         return
     try:
-        ts = compute_apparent(norm.dt, longitude, utc_offset)
+        ts = compute_apparent(norm.dt, longitude, std_offset_hours)
     except SolarTimeError as exc:
         raise InputRejected(exc.message) from exc
     ctx["true_sun"] = ts.as_dict()
@@ -383,18 +518,24 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
     civil_dt = norm.dt
     work_dt = ctx["apparent_dt"] or civil_dt
 
+    boundary = norm.boundary
     if norm.precision == PRECISION_UNKNOWN:
         d = date.fromisoformat(norm.birth_date)
         probe = datetime(d.year, d.month, d.day, 0, 0)
-        moment = ganzhi_of(probe, boundary="day")
+        moment = ganzhi_of(probe, boundary=boundary)
         out = _build_from_gzs(
             moment.year_ganzhi, moment.month_ganzhi, moment.day_ganzhi, "",
             {"datetime": norm.birth_date, "gender": gender, "longitude": longitude,
              "question": question, "datetime_source": "date"},
             moment_info=None,
+            boundary=boundary,
         )
+        ambiguities = _boundary_ambiguities(probe, norm.precision, boundary)
+        out["calendar_policy"]["boundary_ambiguities"] = ambiguities
+        out["calendar_policy"]["boundary_certainty"] = (
+            "ambiguous" if ambiguities else "certain")
     else:
-        moment = ganzhi_of(work_dt, boundary="day")
+        moment = ganzhi_of(work_dt, boundary=boundary)
         norm.hour_branch = moment.hour_ganzhi[1] if moment.hour_ganzhi else norm.hour_branch
         source = "datetime" if norm.precision == PRECISION_MINUTE else "hour_branch"
         out = _build_from_gzs(
@@ -403,9 +544,15 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
              "gender": gender, "longitude": longitude, "question": question,
              "datetime_source": source},
             moment_info=_moment_info(moment),
+            boundary=boundary,
         )
+        ambiguities = _boundary_ambiguities(work_dt, norm.precision, boundary)
+        out["calendar_policy"]["boundary_ambiguities"] = ambiguities
+        out["calendar_policy"]["boundary_certainty"] = (
+            "ambiguous" if ambiguities else "certain")
     out["input_status"] = build_input_status(norm)
-    out["time_input"] = {k: ctx[k] for k in ("basis", "calendar", "lunar", "true_sun", "warnings")}
+    out["time_input"] = {k: ctx[k] for k in
+                         ("basis", "calendar", "lunar", "true_sun", "warnings", "time_base")}
     return out
 
 
@@ -456,9 +603,15 @@ def main() -> int:
     ap.add_argument("--leap", action="store_true",
                     help="标记 --lunar 所指为闰月（仅农历模式）")
     ap.add_argument("--utc-offset", type=float, default=None, action=_OnceAction,
-                    help="民用标准时偏移（小时，东经为正）；仅 --true-sun 时使用")
+                    help="标准时偏移（小时，东经为正；不含夏令时 DST）；仅 --true-sun 时使用")
+    ap.add_argument("--tz", action=_OnceAction,
+                    help="IANA 时区名（例 Asia/Shanghai、America/New_York）；按历史规则扣除 DST 后归一到标准时；"
+                         "不得与 --utc-offset 同给")
+    ap.add_argument("--boundary", choices=["instant", "day"], default="instant", action=_OnceAction,
+                    help="交节分柱口径：instant=按交节瞬间（默认）；day=交节日整日切换（无古籍明文，软件惯例，"
+                         "选用时发 boundary_day_no_source 警告）")
     ap.add_argument("--true-sun", action="store_true",
-                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset")
+                    help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset 或 --tz")
     ap.add_argument("--gender", choices=["男", "女"], default=None, action=_OnceAction)
     ap.add_argument("--longitude", type=float, default=None, action=_OnceAction)
     ap.add_argument("--question", action=_OnceAction, default="命局排盘")
@@ -472,6 +625,10 @@ def main() -> int:
             args.date = ctx["civil_date"].isoformat()
         norm = normalize_cli(args, question=args.question)
         norm.date_calendar = args.calendar
+        norm.boundary = args.boundary
+        norm.tz = args.tz
+        if args.boundary == "day":
+            norm.warnings.append(make_warning("boundary_day_no_source"))
         if ctx is not None:
             _finalize_context(ctx, norm, args.longitude, args.utc_offset)
     except InputRejected as exc:
@@ -488,7 +645,11 @@ def main() -> int:
             if norm.precision == PRECISION_MINUTE:
                 # minute 路径：能走到这里说明 --datetime 已通过归一（无入参已在 normalize_cli 拒绝）。
                 out = chart(args.question, datetime_str=args.datetime,
-                            gender=args.gender, longitude=args.longitude)
+                            gender=args.gender, longitude=args.longitude,
+                            boundary=args.boundary)
+                if args.boundary == "day":
+                    out["input_status"].setdefault("warnings", []).append(
+                        make_warning("boundary_day_no_source"))
             else:
                 out = chart_from_normalized(norm)
         else:

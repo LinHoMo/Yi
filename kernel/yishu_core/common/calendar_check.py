@@ -18,11 +18,15 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[0]))
+# 产物副本运行时（<科>/core/yishu_core/），内核包以 yishu_core 为包名导出，
+# 需把 core 父目录也放进 path，否则 `from yishu_core.solar_terms import ...` 找不到包。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ganzhi_calendar import (  # noqa: E402
     EARTHLY_BRANCHES, HEAVENLY_STEMS, TWELVE_JIE, TWELVE_QI,
     day_ganzhi_index, ganzhi_of, ganzhi_pair, hour_branch_index,
-    solar_apparent_longitude, solar_term_instant, solar_terms_of_year, julius_day,
+    qualified_term, solar_apparent_longitude, solar_term_instant,
+    solar_terms_of_year, julius_day,
 )
 from runtime import force_utf8_stdio  # noqa: E402
 
@@ -88,7 +92,9 @@ def check_astronomy(years: range):
 def check_ganzhi_structure():
     ok, detail = True, ""
     for y in range(1990, 2031):
-        li = solar_term_instant(y, "立春")
+        # instant 口径的边界瞬间以表内节气为准（qualified_term）；Meeus 回退
+        # 时刻与表内可有 ±15 分钟差，±1 分钟探针必须贴着引擎实际使用的瞬间。
+        li = qualified_term(y, "立春")["instant"]
         before = ganzhi_pair((y - 1 - 1984) % 60)
         after = ganzhi_pair((y - 1984) % 60)
         m1 = ganzhi_of(li - timedelta(minutes=1), boundary="instant").year_ganzhi
