@@ -378,7 +378,8 @@ def get_yao_symbol(yao_value):
 
 
 def build_hexagram_result(yao_values, question, method, year, month, day, hour,
-                          minute=0, boundary=None, certainty="minute"):
+                          minute=0, boundary=None, certainty="minute",
+                          instant_dt=None, local_dt=None, time_meta=None):
     """
     基于 6 个爻值，构建完整的排盘结果。
 
@@ -393,6 +394,13 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
         禁止静默取一边。
     minute : int, optional
         起卦时刻的分钟；instant 口径下参与年／月柱判定。缺省 0。
+    instant_dt : datetime, optional
+        instant 轴时刻（物理瞬间折北京标准时墙钟，naive）；年柱／月柱／月建／交节
+        判定取它。缺省回退入参年月日时（旧单轴口径，零漂移）。
+    local_dt : datetime, optional
+        local 轴时刻（出生地标准时，naive）；日柱／时柱取它。缺省回退入参。
+    time_meta : dict, optional
+        时区口径回写块（time_basis／time_base／notice）；缺省不挂新字段。
     """
     # 爻值域最小校验（P4）：只收 6/7/8/9 六个整数；0／负／非整数／域外值拒绝。
     if isinstance(yao_values, bool) or not isinstance(yao_values, (list, tuple)):
@@ -423,11 +431,22 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
     response_pos = RESPONSE_POSITION.get(world_pos, 4)
     
     # 5. 计算四柱（内核内核历；年／月柱按交节瞬间，日辰 JDN 取模，时柱五鼠遁）
-    moment = resolve_moment(year, month, day, hour, minute, boundary)
+    # 双轴（C1）：instant_dt 管年／月柱／月建（节气表恒为北京 naive，比较前统一到
+    # 北京墙钟）；local_dt 管日柱／时柱（出生地标准时，扣 DST）。两轴均缺省时回退
+    # 旧单轴入参，默认路径零漂移。
+    inst = instant_dt or datetime(year, month, day, hour, minute)
+    loc = local_dt or datetime(year, month, day, hour, minute)
+    moment = resolve_moment(inst.year, inst.month, inst.day, inst.hour,
+                            inst.minute, boundary)
     year_sb = moment.year_ganzhi
     month_sb = moment.month_ganzhi
-    day_sb = moment.day_ganzhi
-    hour_sb = get_hour_stem_branch(day_sb[0], hour, minute)
+    if local_dt is not None:
+        local_moment = resolve_moment(loc.year, loc.month, loc.day, loc.hour,
+                                      loc.minute, boundary)
+        day_sb = local_moment.day_ganzhi
+    else:
+        day_sb = moment.day_ganzhi
+    hour_sb = get_hour_stem_branch(day_sb[0], loc.hour, loc.minute)
     
     # 6. 旬空
     empty_branches = get_empty_death(day_sb)
@@ -550,7 +569,7 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
     # 不在候选间静默取一边（规格 §C；与八字 calendar_policy 同口径）。
     from datetime import datetime as _datetime
 
-    probe_dt = _datetime(year, month, day, hour or 0, minute or 0)
+    probe_dt = _datetime(inst.year, inst.month, inst.day, inst.hour, inst.minute)
     ambiguities = boundary_ambiguities(probe_dt, certainty, moment.boundary, moment)
     calendar_policy = {
         "boundary": moment.boundary,
@@ -571,6 +590,7 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
             "month_stem_branch": month_sb,
             "day_stem_branch": day_sb,
             "hour_stem_branch": hour_sb,
+            **(time_meta or {}),
         },
         "method": method,
         "empty_branches": empty_branches,

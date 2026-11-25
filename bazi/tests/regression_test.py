@@ -69,10 +69,13 @@ from analyze import analyze  # noqa: E402
 # 取证：三例四柱、pattern、strength、useful_gods 逐格未变（-v 实跑标签与四柱对照）；
 # conclusion 指纹漂移来自 dayun 行的 approximate 标记与起运岁瞬间口径，非判读层改动。
 # day／instant 两组新旧读数不可比；本指纹为 instant 口径哨兵。
+# 规则链修复批（2026-11-25）：B3 dayun 记录新增 start_age_years_decimal／
+# start_age_months／start_age_days／start_datetime 四键（旧键值逐项未变）；三例四柱、
+# pattern、strength、useful_gods 逐格未变（-v 标签对照），指纹漂移全部来自 dayun 加键。
 CASES = [
-    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "a07368ef00db73cc"),
-    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "17ea796e268fe13c"),
-    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "f60305556c1d21b5"),
+    ("1984-02-10 10:00", "男", "甲子 丙寅 甲戌 己巳", "9ef6fb6155211364"),
+    ("1996-11-11 22:00", "男", "丙子 己亥 壬子 辛亥", "2f78f8b9178f4f8a"),
+    ("1984-12-08 08:00", "女", "甲子 丙子 丙子 壬辰", "e9bcaed19fbd7bd5"),
 ]
 
 

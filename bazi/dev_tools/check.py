@@ -113,6 +113,15 @@ DIM_HITS = {
     "holdout": {"pillars": 227, "tiaohou": 48, "pattern": 53, "cong_ge": 19,
                 "ten_gods": 208, "hidden_stems": 208, "shensha": 5},
 }
+# 旧 day 口径（交节日整日切换）历史归档值——`metric_semantics=day/legacy`，取自 679fe07:
+# bazi/dev_tools/check.py 逐字抄录。**仅供历史对照，不参与现行判分**：与上表 instant 口径
+# （交节瞬间分柱）边界不同，两套命中数新旧不可比；下调部分是 instant 口径下交节窗附近案例
+# 落入「不可判定/冲突子集」所致，**不是性能提升或保持**。本字面量无任何门读取，仅作沿革留痕。
+DIM_HITS_DAY_LEGACY = {
+    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
+    "holdout": {"pillars": 232, "tiaohou": 51, "pattern": 53, "cong_ge": 19,
+                "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
+}
 # 满分例数下限（368 批新增）：**专门堵「均分四舍五入掩盖余量」这个洞**。
 # 为什么需要它：holdout 现在打印 100.0%（=99.99x），可仍有例不满分——一个回落只要不足以
 # 把均分压过 99.95，就会**完全静默**。本仓已有两次同型事故（第一百六十八批丢 214 例、
@@ -121,7 +130,13 @@ DIM_HITS = {
 FULL_CASES = {
     "tune": 58,
     "holdout": 289,
-}# 737 批：每个维度的**适用例数**也只准增。`full` 是绝对命中数，`applicable` 是这只尺子
+}
+# 旧 day 口径（交节日整日切换）历史归档值——`metric_semantics=day/legacy`，取自 679fe07:
+# bazi/dev_tools/check.py 逐字抄录。**仅供历史对照，不参与现行判分**：与上表 instant 口径
+# （交节瞬间分柱）边界不同，两组读数新旧不可比，不得据此判升降或回填现行门槛。
+# 现行 instant 实测见上；本字面量无任何门读取，仅作沿革留痕。
+FULL_CASES_DAY_LEGACY = {"tune": 61, "holdout": 297}
+# 737 批：每个维度的**适用例数**也只准增。`full` 是绝对命中数，`applicable` 是这只尺子
 # 实际量了多少例——尺子悄悄变短（比如某维从 60 适用掉到 30），命中数照样够，但结论的
 # 底变薄了，`rate` 也会因为适用例变多而被稀释。登记时逐维记下，改小即红、改大要同批改。
 DIM_APPLICABLE = {

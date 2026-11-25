@@ -35,16 +35,27 @@
 - 真太阳时推算跨民用日时只给 `true_sun_day_crossed` 警告；日界与夜子时口径保持原规则，
   不擅自改流派。经度与标准经线偏离超过 120 分钟时给 `true_sun_meridian_mismatch` 提示核对。
 
-## IANA 时区与历史 DST（时间边界正确性批）
+## IANA 时区与历史 DST（时间边界正确性批；双轴口径 2026-11-25）
 
 - `--tz <IANA 时区名>`（例 `Asia/Shanghai`、`America/New_York`）：本地民用钟面经 zoneinfo
-  求历史 utcoffset／dst，**先回拨为当地标准时**再换算干支；`time_input.time_base` 记录
-  `tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`。DST 生效时发 `dst_normalized`
-  （注明已回拨分钟数），柱位按标准时定。
+  求历史 utcoffset／dst，**拆双轴**后入干支：
+  - **instant 轴**（UTC 物理瞬间，`time_base.instant_utc`；折回北京墙钟
+    `time_base.instant_beijing_datetime`）：年柱／月柱／交节判定／大运起运岁／流年窗锚。
+    节气表恒为北京 naive，比较前先把出生瞬间折到同一物理时间轴，不得把北京时间节气表
+    直接与海外本地民用钟面比。
+  - **local 轴**（出生地当地标准时＝民用钟面扣 DST，`time_base.local_standard_datetime`）：
+    日柱／时柱；真太阳时只在 local 轴上校正。
+  - `birth.datetime` 回显用户输入钟面＋tz，不回显折算后的北京时间。
+- `time_input.time_base` 记录 `tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`／
+  `instant_utc`／`local_standard_datetime`／`instant_beijing_datetime`。DST 生效时发
+  `dst_normalized`（注明已回拨分钟数），柱位按标准时定。
 - `--tz` 与 `--utc-offset` 不得同时给出（rc=2）；偏移由 IANA 历史规则确定。
 - `--utc-offset` 语义为**标准时偏移（不含夏令时 DST）**，东经为正、西经为负。
   中国 1986-05-04…1991-09-15 夏令时窗口内仍给偏移 8 时，只发 `dst_review_cn` 复核警告，
   不改柱。
+- **农历海外归属**：农历日按中国民用日（北京日历）解释；折算瞬间后若出生地本地日与中国
+  民用日跨日，发 `lunar_date_base_mismatch`，并在 `lunar.birth_local_date` 给本地日；
+  日／时柱按本地日、年／月柱按物理瞬间，不静默按北京套海外本地生日。
 - 随包 pure-python `tzdata` 2026.6（Apache-2.0；IANA 时区数据库 public domain），
   归属见 `data/runtime_tz/ATTRIBUTION.md`；离线可用，不回写系统时区设置。
 

@@ -32,6 +32,10 @@ import sys
 DISC = pathlib.Path(__file__).resolve().parents[1]
 # 第五百零八批升格：engine/ 也在交付路径上（含 engine/classical/），中文 CLI 守卫同判。
 ROOTS = ("scripts", "dev_tools", "tests", "engine")
+# 科根之外的交付入口：路径相对**仓库根**（DISC 的上一级），按 "../<rel>/<name>" 记名。
+# 为什么要单列：本器按科根扫，而 `runtime_template/bin/yi.py` 在仓根，长期落在扫描面外
+# （登记为 C-4）——"按名单补全"是瞬态，"漏新"才是常态，所以这里按目录现扫而非钉文件名。
+EXTRA_ROOTS = ("runtime_template/bin",)
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 # 具名豁免（照 [20] 的纪律）：命中即 NOTE 而非判红；**若该文件不再漏，必须删除本条**（反向判红）。
@@ -118,6 +122,20 @@ def discover(roots_dir: pathlib.Path) -> tuple[list[str], list[str]]:
             if not CJK_RE.search(t):
                 continue
             rel = str(p.relative_to(roots_dir)).replace("\\", "/")
+            (auto if "argparse" in t else manual).append(rel)
+    # 科根之外（仓根下的交付入口）：相对记名 "../<EXTRA_ROOTS>/<name>"，
+    # probe/guards_missing 都以 DISC 为基准解析，故 ".." 形式的相对路径可直接用。
+    for r in EXTRA_ROOTS:
+        d = roots_dir.parent / r
+        if not d.exists():
+            continue
+        for p in sorted(d.glob("*.py")):
+            t = p.read_text(encoding="utf-8", errors="replace")
+            if "__main__" not in t and "argparse" not in t:
+                continue
+            if not CJK_RE.search(t):
+                continue
+            rel = "../" + r + "/" + p.name
             (auto if "argparse" in t else manual).append(rel)
     return auto, manual
 
@@ -211,7 +229,7 @@ def main() -> int:
     problems: list[str] = []
     auto, manual = discover(DISC)
     if not auto and not manual:
-        print(f"× 未发现任何中文 CLI 入口（{ROOTS}）——本器等于没跑，不判通过")
+        print(f"× 未发现任何中文 CLI 入口（{ROOTS} ＋ 仓根 {EXTRA_ROOTS}）——本器等于没跑，不判通过")
         return 1
     if args.selftest:
         negative_selftest(problems)

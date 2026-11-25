@@ -3,7 +3,7 @@
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import sys as _sys
@@ -29,11 +29,33 @@ from ._common import (
     ten_god,
     STEM_ELEMENTS,
 )
-from yishu_core.ganzhi_calendar import next_jie_after, prev_jie_before
+from yishu_core.ganzhi_calendar import next_jie_after, prev_jie_before, qualified_term
 from yishu_core.symbols import xunkong_of
 
 # 缺生日样本的流年窗锚定纪元（260 批，口径常量；改动须按 §四.4 登记新旧不可比）
 LIUNIAN_REF_YEAR = 2026
+
+
+def _birth_instant_dt(chart_json: dict) -> datetime | None:
+    """大运／流年所用的出生瞬间（instant 轴，北京墙钟 naive）。
+
+    ``time_input.time_base.instant_beijing_datetime`` 是物理瞬间折回的北京墙钟；
+    缺省路径（无时区）回落 ``birth.datetime``，保持旧读数零漂移。
+    """
+    tb = (chart_json.get("time_input") or {}).get("time_base") or {}
+    inst = tb.get("instant_beijing_datetime")
+    if inst:
+        try:
+            return datetime.strptime(str(inst)[:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            pass
+    birth_dt_s = (chart_json.get("birth") or {}).get("datetime") or ""
+    if birth_dt_s:
+        try:
+            return datetime.strptime(str(birth_dt_s)[:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            return None
+    return None
 
 
 def dayun_table(chart_json: dict) -> list[dict]:
@@ -43,34 +65,46 @@ def dayun_table(chart_json: dict) -> list[dict]:
     month_gz = (pillars.get("month") or {}).get("ganzhi") or ""
     gender = (chart_json.get("birth") or {}).get("gender") or ""
     day_stem = (pillars.get("day") or {}).get("stem") or ""
-    birth_dt_s = (chart_json.get("birth") or {}).get("datetime") or ""
 
     direction = dayun_direction(year_stem, gender) if year_stem and gender else None
     if not direction or len(month_gz) < 2:
         return []
 
-    start_age = 3.0
-    start_age_months = 0
+    # 折算常量（内核真源 ming_tables.bazi）：3 折算日 = 1 起运年；1 折算日 = 4 月。
+    # B3 起运岁精度：给三种表示——`start_age_years_decimal`（年·十进制全精度）、
+    # `start_age_months`（整年之后的整月余数）、`start_age_days`（整月之后的日余数）；
+    # 另给 `start_datetime`（交运绝对时刻，instant 轴·北京墙钟 naive，时区语义随
+    # `time_base`；缺出生时刻为 null 且标 approximate，不冒充实历时刻）。
+    # 时辰折十天：四部底本无直接折算表述，未实现（不伪造日/时余数），口径见 api_spec。
+    years_decimal = 3.0
+    gap_days: float | None = None
     approximate = True
-    jie_name = ""
-    if birth_dt_s:
+    bdt = _birth_instant_dt(chart_json)
+    if bdt is not None:
         try:
-            bdt = datetime.strptime(str(birth_dt_s)[:16], "%Y-%m-%d %H:%M")
             jie = next_jie_after(bdt) if direction == "forward" else prev_jie_before(bdt)
             jie_dt = jie.get("instant") if isinstance(jie, dict) else None
-            jie_name = (jie.get("name") or "") if isinstance(jie, dict) else ""
+            jie_precision = (jie.get("precision") if isinstance(jie, dict) else None)
             # 规格 §B：approximate 只在节气时刻回退 Meeus（approx_meeus）时为真；
             # 表内 table 瞬间折算的起运岁不标近似。
-            jie_precision = (jie.get("precision") if isinstance(jie, dict) else None)
             approximate = jie_precision == "approx_meeus"
             if isinstance(jie_dt, datetime):
-                days = abs((jie_dt - bdt).total_seconds()) / 86400.0
-                years = days / float(DAYS_PER_LUCK_YEAR)
-                start_age = round(years, 1)
-                rem_days = days - int(days / DAYS_PER_LUCK_YEAR) * DAYS_PER_LUCK_YEAR
-                start_age_months = int(round(rem_days * MONTHS_PER_DAY))
+                gap_days = abs((jie_dt - bdt).total_seconds()) / 86400.0
+                years_decimal = gap_days / float(DAYS_PER_LUCK_YEAR)
         except Exception:
-            start_age = 3.0
+            years_decimal = 3.0
+            gap_days = None
+
+    # 整年之后的余数分解（以第一步起运岁为基准；各步只在年值上递进 10 年）
+    if gap_days is not None:
+        whole_years = int(years_decimal)
+        rem_days = gap_days - whole_years * DAYS_PER_LUCK_YEAR
+        rem_months = rem_days * MONTHS_PER_DAY
+        whole_months = int(rem_months)
+        rem_days_after = (rem_months - whole_months) / MONTHS_PER_DAY
+    else:
+        whole_months = 0
+        rem_days_after = 0.0
 
     stems, branches = HEAVENLY_STEMS, EARTHLY_BRANCHES
     ms, mb = month_gz[0], month_gz[1]
@@ -87,11 +121,22 @@ def dayun_table(chart_json: dict) -> list[dict]:
         b = branches[(bi + step * (i + 1)) % 12]
         gz = s + b
         main_god = ten_god(day_stem, s) if day_stem else None
-        a0 = round(start_age + i * 10, 1)
+        step_years = years_decimal + i * 10
+        a0 = round(step_years, 1)
+        if bdt is not None and gap_days is not None:
+            # 第 i 步交运时刻＝出生瞬间＋（起运折算日数＋i×10 起运年×3 折算日/年）
+            step_dt = bdt + timedelta(days=gap_days + i * 10 * DAYS_PER_LUCK_YEAR)
+            start_datetime = step_dt.strftime("%Y-%m-%d %H:%M")
+        else:
+            start_datetime = None
         out.append({
             "index": i + 1,
             "ganzhi": gz,
             "start_age": a0,
+            "start_age_years_decimal": round(step_years, 4),
+            "start_age_months": whole_months,
+            "start_age_days": round(rem_days_after, 2),
+            "start_datetime": start_datetime,
             "end_age": round(a0 + 9.9, 1),
             "ten_god": main_god or "",
             "approximate": approximate,
@@ -104,7 +149,6 @@ def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
     pillars = chart_json.get("pillars") or {}
     year_gz = (pillars.get("year") or {}).get("ganzhi") or ""
     day_stem = (pillars.get("day") or {}).get("stem") or ""
-    birth_dt_s = (chart_json.get("birth") or {}).get("datetime") or ""
     if len(year_gz) < 2:
         return []
 
@@ -114,14 +158,20 @@ def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
     except ValueError:
         return []
 
-    try:
-        birth_year = datetime.strptime(str(birth_dt_s)[:10], "%Y-%m-%d").year
-    except Exception:
-        # 260 批：缺生日的窗锚从「now().year」改钉登记常量 LIUNIAN_REF_YEAR——
-        # 旧回退让 pillars 形样本的流年窗随公历年滑动（移动时钟实验：golden 9/40
-        # 样本随钟漂移）。常量纪元使审计确定；改该值＝口径变更须登记（§四.4）。
-        # 今天恰为 2026，故本改动在活钟下 digest 一字不变（golden 实跑验证）。
-        birth_year = LIUNIAN_REF_YEAR
+    # 缺生日的窗锚从「now().year」改钉登记常量 LIUNIAN_REF_YEAR（260 批）：
+    # 旧回退让 pillars 形样本的流年窗随公历年滑动；常量纪元使审计确定。
+    # 改该值＝口径变更须登记（§四.4）。
+    birth_instant = _birth_instant_dt(chart_json)
+    if birth_instant is not None:
+        # B1：年号锚点与干支步进统一到**同一个干支年区间**（以立春交节 instant 为界）。
+        # 年柱干支属「出生瞬间所处干支年」；其民用公历年归属＝当年立春后取当年、
+        # 立春前取上一年（与内核 year_ganzhi_index 同一比较口径）。旧实现取民用
+        # 公历年 birth_instant.year，立春前出生者年号比干支早一年，两锚点互相矛盾。
+        lichun = qualified_term(birth_instant.year, "立春")["instant"]
+        base_label = (birth_instant.year if birth_instant >= lichun
+                      else birth_instant.year - 1)
+    else:
+        base_label = LIUNIAN_REF_YEAR
 
     out = []
     for i in range(int(n)):
@@ -129,7 +179,8 @@ def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
         b = branches[(yb + i) % 12]
         gz = s + b
         out.append({
-            "year": birth_year + i,
+            # `year`＝归属公历年（按立春切）：该干支年所属的民用公历年；与条目干支同锚。
+            "year": base_label + i,
             "age": i,
             "ganzhi": gz,
             "ten_god": (ten_god(day_stem, s) if day_stem else "") or "",

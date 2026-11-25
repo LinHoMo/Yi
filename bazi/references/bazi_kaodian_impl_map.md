@@ -46,7 +46,7 @@ if not _na(x_dir) or not _na(x_age):
 `dayun: {排法, 运序, 书判, 流年, 成格变格}` 这种结构化字典。两套键名互不相交 ⇒ `if` 永不成立，`dims["dayun"]` 永不出现。
 
 **引擎端**：现场跑 `analyze` 取证——输出顶层没有 `dayun_direction`；`dayun_table()` 的记录只有
-`index／ganzhi／start_age／end_age／ten_god／approximate`，**没有 `direction` 字段**。
+`index／ganzhi／start_age／start_age_years_decimal／start_age_months／start_age_days／start_datetime／end_age／ten_god／approximate`，**没有 `direction` 字段**。
 即便有人按 `dayun_direction` 补期望，`eng.get("dayun_direction")` 恒 `None` ⇒ 顺逆**必判 ×**。
 
 **三头都不接**：代码有分支、数据无对应键、引擎不产该键。
@@ -82,7 +82,7 @@ if not _na(x_dir) or not _na(x_age):
 `bazi/tests/kaodian_impl_map_test.py` 五组：
 
 1. **权重组**：`WEIGHTS` 8 维取值与和＝100；入册 `expected` 键集恰为那 15 个；每个键的归属维度必须真实存在于 `WEIGHTS`；
-2. **`dayun` 双端**：`expected.dayun` 恰 12 例、`dayun_direction`／`dayun_start_age` 恰各 0 例；**现场跑 `analyze`** 断言顶层无 `dayun_direction`、记录无 `direction`、记录键面恰为那 6 个；
+2. **`dayun` 双端**：`expected.dayun` 恰 12 例、`dayun_direction`／`dayun_start_age` 恰各 0 例；**现场跑 `analyze`** 断言顶层无 `dayun_direction`、记录无 `direction`、记录键面恰为登记的 10 个；
 3. **三条独立通道仍在位**：门 [18] 的 `HUA_CASE_FLOOR = 22` 与 `expected.hua_type` 读取；`evaluate.py` 有 `strength_tally` 且**零处** `hua_type`；
 4. **白名单**：`analyze` 白名单 28 键，评分器要读的 7 个引擎键全在其中；
 5. **变异自证**：权重改成 101（和断言须看见）、补一个 `dayun_direction` 期望（键面计数须变）、往引擎输出注入 `dayun_direction`／`direction`（谓词须报「存在」）——只改内存不落盘。

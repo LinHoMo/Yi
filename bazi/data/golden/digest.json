@@ -3,15 +3,9 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "9527ee48d6581176",
-  "narrate_digest": "814390d12a70534c",
+  "digest": "7f00f74111c91424",
+  "narrate_digest": "36c6207f753d6128",
   "drift_log": [
-    {
-      "from": "2c3eee326cec8ccd",
-      "to": "1be8d5b579463a47",
-      "date": "2026-10-04",
-      "reason": "2026-10-04d 日主之根宫位分层（衰旺章任注：长生禄旺=重根1.0、墓库余气=轻根0.25，书源例字仅列木火金水）：weak_zhengguan2 乙木辰中乙根由中气0.5改判衰宫轻根0.25（strength_score -5.20→-5.45，strength标签/格局/用神/大运全不变）；分列验收 tune 100.0(n=30)/holdout 96.7(n=246)/外集17/19 全部持平"
-    },
     {
       "from": "1be8d5b579463a47",
       "to": "130d3e37155940ff",
@@ -125,15 +119,15 @@
       "to": "9527ee48d6581176",
       "date": "2026-11-24",
       "reason": "时间边界正确性批：默认交节口径 day→instant（精确交节瞬间分柱）；起运岁按交节瞬间取值；dayun.approximate 仅表外 Meeus 回退为真。四柱/pattern/strength/useful_gods 判读层未变；day 与 instant 新旧读数不可比"
+    },
+    {
+      "from": "9527ee48d6581176",
+      "to": "7f00f74111c91424",
+      "date": "2026-11-25",
+      "reason": "规则链修复批 B1/B2/B3：A=B3 dayun 记录新增 start_age_years_decimal/start_age_months/start_age_days/start_datetime 四键（旧键值逐项未变）；B1=MP116/MP118/MP212 立春前出生流年归属公历年前移一干支年；B2 化格专一性排除年干（金标 40 例内判定零变化，已逐字段 diff 归因 C=0）"
     }
   ],
   "narrate_drift_log": [
-    {
-      "from": "297a70b7a37498e5",
-      "to": "0bb8f5821ed79eb1",
-      "date": "2026-10-30",
-      "reason": "374 批：运岁五式定义例门（[18] 第四层）当场抓出「合先于克」的次序错——乙庚既合又克，旧次序把书上「如乙運庚年…則和（乙庚化金）」判成了「歲伐運」。已把五合判定提到克之前；conclusion.dayun_liunian 中凡运干与岁干成五合者，标签由 sui_fa_yun/yun_fa_sui 改为 sui_yun_he_gan。只动结构名，不动吉凶与维度。"
-    },
     {
       "from": "0bb8f5821ed79eb1",
       "to": "e3f064db5d3b4abf",
@@ -247,6 +241,12 @@
       "to": "814390d12a70534c",
       "date": "2026-11-24",
       "reason": "时间边界正确性批：默认交节口径 day→instant（精确交节瞬间分柱）；起运岁按交节瞬间取值；dayun.approximate 仅表外 Meeus 回退为真。四柱/pattern/strength/useful_gods 判读层未变；day 与 instant 新旧读数不可比"
+    },
+    {
+      "from": "814390d12a70534c",
+      "to": "36c6207f753d6128",
+      "date": "2026-11-25",
+      "reason": "规则链修复批 B1/B2/B3：A=B3 dayun 记录新增 start_age_years_decimal/start_age_months/start_age_days/start_datetime 四键（旧键值逐项未变）；B1=MP116/MP118/MP212 立春前出生流年归属公历年前移一干支年；B2 化格专一性排除年干（金标 40 例内判定零变化，已逐字段 diff 归因 C=0）"
     }
   ]
 }

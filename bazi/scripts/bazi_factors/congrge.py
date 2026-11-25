@@ -742,8 +742,11 @@ def hua_judge(chart_json: dict) -> dict:
     month_main = (hidden.get("month") or [""])[0]
     month_elem = STEM_ELEMENTS.get(month_main) or ""
 
-    # ① 合在月干或时干（年干不算——《書明写「在年幹不是」）；并数「与日干相合的干」个数（专一与否）
-    cands = [x for x in (year_stem, month_stem, hour_stem) if x and stems_wuhe(day, x)]
+    # ① 合在月干或时干（年干不算）。书证逐字照录（《滴天髓·從化論》源 L341，
+    #    data/sources/di-tian-sui.wikitext.txt）：「如甲日主，生於四季，單遇一位己土，
+    #    在月時上作合，（在年幹不是）」。「單遇一位」的专一性计数同样只认月/时干——
+    #    年干五合是年柱之合，不参与与日干争一数，不得计入 `cands` 判「两合相并」。
+    cands = [x for x in (month_stem, hour_stem) if x and stems_wuhe(day, x)]
     partner = ""
     if stems_wuhe(day, month_stem):
         partner = month_stem

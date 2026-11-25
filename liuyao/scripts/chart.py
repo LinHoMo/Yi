@@ -84,7 +84,8 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
           year: int | None = None, month: int | None = None, day: int | None = None,
           hour: int | None = None, longitude: float | None = None,
           distinguish_zi_hour: bool = False, zi_hour_type: str | None = None,
-          boundary: str | None = None, certainty: str | None = None) -> dict:
+          boundary: str | None = None, certainty: str | None = None,
+          tz: str | None = None, utc_offset_min: int | None = None) -> dict:
     """四段契约 chart：起卦 → 排盘 JSON。
 
     参数与 `engine/_core.py` 对齐：mode ∈ coin|time|number|manual。
@@ -114,6 +115,55 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     else:
         yy, mm, dd, hh, minute, _zi = _resolve_moment(
             datetime_str, hour, zi_type, distinguish_zi_hour)
+
+    # C1 双轴时区归一：年／月柱／月建走 instant 轴（物理瞬间折北京墙钟，与节气表
+    # 同轴线比较）；日／时柱走 local 轴（出生地标准时，扣 DST）。无 --tz／
+    # --utc-offset 时回退旧单轴口径，默认路径柱位零漂移。
+    instant_dt = local_dt = None
+    if tz is not None and utc_offset_min is not None:
+        raise ValueError("--tz 与 --utc-offset 不得同时给出（时区口径二选一）")
+    if tz is not None or utc_offset_min is not None:
+        from time_tz import resolve_offset_pair, resolve_wall_pair, resolve_zone
+        wall = datetime(yy, mm, dd, hh, minute)
+        if tz is not None:
+            try:
+                zi = resolve_zone(tz)
+            except Exception as exc:
+                raise ValueError(f"未知 IANA 时区名 {tz!r}：{exc}") from exc
+            pair = resolve_wall_pair(wall, zi)
+            basis = "local_civilian+tz"
+        else:
+            offset_min = int(round(float(utc_offset_min)))
+            if not (-720 <= offset_min <= 840):
+                raise ValueError("--utc-offset 分钟须在 -720…840 之间（东经为正）")
+            pair = resolve_offset_pair(wall, offset_min)
+            basis = "local_standard_offset"
+        instant_dt = pair["beijing_wall"]
+        local_dt = pair["local_standard"]
+        notices = []
+        if pair["dst_min"] > 0:
+            notices.append("dst_normalized")
+        time_meta = {
+            "time_basis": basis,
+            "time_base": {
+                "tz": tz,
+                "utcoffset_min": pair["utcoffset_min"],
+                "dst_min": pair["dst_min"],
+                "standard_offset_min": pair["standard_offset_min"],
+                "instant_utc": pair["utc_instant"].strftime("%Y-%m-%d %H:%M:%S"),
+                "local_standard_datetime": pair["local_standard"].strftime("%Y-%m-%d %H:%M"),
+                "instant_beijing_datetime": pair["beijing_wall"].strftime("%Y-%m-%d %H:%M"),
+            },
+            "notice": notices,
+        }
+    else:
+        time_meta = {
+            "time_basis": "assumed_asia_shanghai",
+            "time_base": {"tz": None, "utcoffset_min": None, "dst_min": None,
+                          "standard_offset_min": None, "instant_utc": None,
+                          "local_standard_datetime": None, "instant_beijing_datetime": None},
+            "notice": ["assumed_tz_cn"],
+        }
 
     if mode == "coin":
         # coin_toss() 自身即摇满六爻、返回 6 个爻值；外面再套一层 range(6) 会把
@@ -145,6 +195,7 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     result = build_hexagram_result(
         yao_values, question, mode, yy, mm, dd, hh, minute=minute,
         boundary=boundary, certainty=resolved_certainty,
+        instant_dt=instant_dt, local_dt=local_dt, time_meta=time_meta,
     )
 
     # 早晚子时信息（与引擎 main 一致地挂到 enhancements）
@@ -207,6 +258,12 @@ def main() -> int:
                     action=_OnceAction,
                     help="交节分柱口径：instant（默认，按交节瞬间分柱）／day（交节日整日切换，"
                          "无古籍明文、属软件惯例，发 boundary_day_no_source 告警）")
+    ap.add_argument("--tz", action=_OnceAction,
+                    help="IANA 时区名（例 Asia/Shanghai、America/New_York）；按历史规则扣除 "
+                         "DST 后归一到标准时；年／月柱按物理瞬间、日／时柱按当地标准时。"
+                         "不得与 --utc-offset 同给")
+    ap.add_argument("--utc-offset", type=float, default=None, action=_OnceAction,
+                    help="标准时偏移分钟（东经为正，不含夏令时 DST）；与 --tz 二选一")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction,
                     help="写出 chart JSON（缺省打印 stdout）")
     args = ap.parse_args()
@@ -217,7 +274,7 @@ def main() -> int:
             datetime_str=args.datetime, numbers=args.numbers, yao=args.yao,
             seed=args.seed, longitude=args.longitude, hour=args.hour,
             distinguish_zi_hour=args.distinguish_zi_hour, zi_hour_type=args.zi_hour_type,
-            boundary=args.boundary,
+            boundary=args.boundary, tz=args.tz, utc_offset_min=args.utc_offset,
         )
     except ValueError as exc:
         return _fail(f"入参不合法：{exc}；请核对起卦方式、爻值/数字格式与时辰参数")

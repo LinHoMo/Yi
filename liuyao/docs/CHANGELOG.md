@@ -1,3 +1,69 @@
+## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
+
+- **账台**：`readout_ledger.py` 三项期望值随八字规则链修复批重捕结果回挂——八字金标
+  `9527ee48d6581176`／`814390d12a70534c` → `7f00f74111c91424`／`36c6207f753d6128`；
+  `CAPABILITY.md` 八字指纹文本回流；八字 api 合同键探针面 49/49 → 64/57（B3 dayun 四键
+  入扫描面；7 条 miss 为条件可见的 `time_base` 内层键与 **lunar_date_base_mismatch** 告警码，
+  非代码缺键、非契约漏登记）。六爻双指纹 `bd64dffe1092bfff`／`1da56f36c9dff8f5` 本批未动。
+- 回挂后账台 bad=0（47/47）；未改六爻 expected／评分／门判据，未刷新封存证据，未 commit。
+
+## 2026-11-25 · 共享编码门扫描面扩至仓根交付入口（C-4 关闭）
+
+- **C-4（编码门长期漏扫仓根入口）**：`check_cli_encoding.py` 原按科根扫四目录，仓根
+  `runtime_template/bin/yi.py` 永不进扫描面。`devkit/shared/` 真源新增
+  `EXTRA_ROOTS=("runtime_template/bin",)`，按目录现扫（不钉文件名），记名 `../<rel>/<name>`；
+  两科副本由 `sync_devkit.py --write` 重生成（手改仍判红）。
+- **负例自证（真注入，非空跑）**：临时放一个 GBK 输出的中文 argparse 入口于该目录，
+  门同时报「入口缺 UTF-8 守卫（静态红线）」与「CLI 编码退化…stdout 出现非 UTF-8 字节」并点名，
+  rc=1；撤销后两科门 rc=0、`sync_devkit --check` 零差异（入口数由命令现数，不抄快照）。
+- 本项不新增门、不放宽任何判据，仅补漏扫面。
+
+## 2026-11-25 · 规则链小修批（六爻侧：旺衰双字段显式化／日破口径待裁／时区双轴入口）
+
+> 配合本地 checkpoint；本轮无编排批次号。依据只读审计
+> `scratch/audit-liuyao-rules-2026-11-25/{report.md,impact_quant.md}`；未改
+> expected／案例库／评分口径／split／书源底本，未调低任何门限。四集合对齐分实测
+> tune 97.2(n=20)／holdout 93.6(n=12)／wikisource 79.9(n=50)／prose 70.2(n=69)，
+> 与基线持平；读数仍为古籍案例对齐分，不代表现实预测命中率。
+
+- **B2 旺衰档位与终分双字段显式化（方案 B，零行为变化）**：`step3_strength_analysis`
+  原把「定档本体分」与「含暗动／三刑加成的终分」混作一个 `effective_score`，两者不同
+  源自相矛盾。本批**不动档位与终分取值**，新增 `strength_score_before_mod`（定档所用
+  本体分）、`strength_score_final`（含加成终分）、`strength_level_basis="before_modifier"`；
+  docstring 注明「档位按本体分定档，与终分不同源，属引擎口径」。隔离 B2 单跑 441 例，
+  `strength_level`／终分／verdict 逐例零差异，金标机械 `bd64dffe1092bfff`、措辞
+  `1da56f36c9dff8f5` 零漂移。
+- **B1 日破：只标记不扣分（方案②，口径待裁，零行为变化）**：审计发现 `compute_an_dong`
+  对「休囚静爻受日冲」返回 `is_an_dong=False, an_dong_modifier=0.3`，旧实现该分支乘数未落地。
+  本轮**不保留无逐字书证的 0.3 扣分**：乘数应用门仍为 `is_an_dong=True`（真暗动 0.7）；日破
+  分支对外乘数回 1.0，0.3 仅作内部待裁标记，不进终分、不进格局标签；reason 中性化（删去
+  「无力」字样）；`chain_assembly` 两处暗动标签门改判 `is_an_dong`，日破不挂「格局-暗动」。
+  日破定义书证：《增删卜易》L692/L833、《断易天机》2836；**是否扣分、扣多少幅度均无逐字
+  书证，现行不扣分，标「引擎口径待裁」**。方案①（日破同轨月破扣分）的实验数据留档于
+  `scratch/audit-liuyao-rules-2026-11-25/`（14 例进分支，10 例终分/档位实变、4 例处地板未
+  吸收，strict 对齐分逐例不变；当时机械指纹 `b6f3464673484b11`），**不进运行口径**。退回后
+  金标机械回到 `bd64dffe1092bfff`、措辞 `1da56f36c9dff8f5`；reg_06／thinking case_06／
+  profile_selection 三条夹具红色随之消失。
+- **C1 时区双轴入口（六爻自持，不跨科读 bazi）**：新增 `scripts/time_tz.py`
+  （IANA 名／固定标准时偏移双入口，离线 tzdata 挂 `sys.path`）；`data/runtime_tz/`
+  复制 tzdata-2026.6（Apache-2.0；IANA 时区库 public domain，归属见 `ATTRIBUTION.md`）。
+  `chart.py` 加 `--tz <IANA>`、`--utc-offset <分钟>`（标准时偏移、不含 DST）；双轴口径：
+  instant 轴（物理瞬间折北京墙钟）定年柱／月柱／月建／交节判定，local 轴（出生地标准
+  时、扣 DST）定日柱／时柱；两参数同给 rc=2、坏 IANA 名 rc=2、偏移越界 rc=2。产物回写
+  `divination_time.time_basis`／`time_base{tz,utcoffset_min,dst_min,standard_offset_min,
+  instant_utc,local_standard_datetime,instant_beijing_datetime}`／`notice`；analyze 透传、
+  DST 回拨提升 `dst_normalized` 顶层告警，默认缺省只留 `assumed_tz_cn` 标记。
+  `runtime_template/bin/yi.py` 的 `CHART_FLAGS["liuyao"]` 挂两旗标；`readout_ledger.py`
+  补 liuyao tzdata 二进制豁免前缀。实测六时区（上海／东京／伦敦／纽约／悉尼／UTC）×
+  立春前后 ±1 分钟／跨日 00:00 UTC／DST 窗口：同一物理瞬间年／月柱全同，日／时柱随
+  当地标准时，DST 分钟数如实回拨。
+- **C-4 编码门扫描面补仓根入口**：`devkit/shared/check_cli_encoding.py` 加 `EXTRA_ROOTS`
+  按目录现扫仓根 `runtime_template/bin/`（不再只按科根钉名单），`yi.py` 纳入中文 CLI UTF-8
+  守卫面；共享件经 `sync_devkit.py` 同步两科复制件，`--check` 同源绿；门号与判据未改。
+- **口径与未做项**：六爻仍不做农历换算、不接真太阳时（`--longitude` 仅记录）；农历
+  日期归属口径本批未接入，六爻无农历输入；封存候选池只读未刷新；未新增产品门／视图／
+  profile／发布层；未动 `engine_calendar.py` 排柱算法。
+
 ## 2026-11-24 · 时间边界正确性批（六爻侧：交节瞬间分柱＋四态歧义；与八字批串行）
 
 > 配合本地 checkpoint；本轮无编排批次号。依据只读审计

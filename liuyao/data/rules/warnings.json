@@ -51,6 +51,18 @@
       "severity": "notice",
       "meaning": "data/sources 清单哈希取不到；lineage.sources_revision 记为 unknown:<原因>。",
       "source": "CONTRACT §四 lineage 段（第八百零八批新增）；scripts/lineage.py sources_revision()"
+    },
+    {
+      "code": "assumed_tz_cn",
+      "severity": "notice",
+      "meaning": "未给 --tz／--utc-offset，起卦时刻按 Asia/Shanghai 标准时解释；跨时区占卦须显式给时区口径。",
+      "source": "chart 段缺省时区回退；divination_time.time_basis=assumed_asia_shanghai"
+    },
+    {
+      "code": "dst_normalized",
+      "severity": "notice",
+      "meaning": "当地历史夏令时已回拨为标准时；日柱／时柱按标准时定，年／月柱按物理瞬间轴。",
+      "source": "chart 段 --tz 归一；divination_time.time_base.dst_min>0"
     }
   ]
 }

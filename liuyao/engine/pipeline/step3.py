@@ -183,6 +183,11 @@ def step3_analyze_strength(r: dict) -> dict:
     effective_score = adjusted_score * empty_modifier * month_break_modifier
     if chu_xun_bonus != 0.0:
         effective_score += chu_xun_bonus
+    # 暗动乘数仅对真暗动（is_an_dong=True）生效。日破（休囚静爻受日冲，
+    # is_an_dong=False）只保留结构标记与说明，**现行不扣分**：日破是否扣分、扣多少
+    # 均无逐字书证，属引擎口径待裁（见 docs/CHANGELOG.md 2026-11-25 条）。
+    # 日破定义见《增删卜易》L692/L833、《断易天机》2836；方案①同轨月破扣分的实验数据
+    # 留档 scratch/audit-liuyao-rules-2026-11-25/，不进运行口径。
     if is_an_dong:
         effective_score *= an_dong_modifier
     # 加上十二长生修正
@@ -225,6 +230,12 @@ def step3_analyze_strength(r: dict) -> dict:
 
     # 分数上下限
     effective_score = max(0.5, min(5.0, effective_score))
+
+    # 3.9 定档所用分（本体分：日辰/旬空/月破/暗动乘数/出旬/十二长生/绝处逢生已入，
+    # 暗动（卦内静爻受日冲）与三刑两条加成/减分在定档之后才落终分）。
+    # B2（本批）：档位与终分不同源是**引擎口径**——档位按此本体分定，终分含后续加成；
+    # 两个字段一并落盘显式化，不再混作一个数，属口径显式化，未改档位与终分取值。
+    strength_score_before_mod = effective_score
 
     # ---------- 3.9: 旺衰定性 ----------
     # 古典规则：用神五行在月建处于"相"位(生月令者)时，即使合分因暗动/刑等被压低，旺衰定性仍应不低于"旺"
@@ -292,6 +303,10 @@ def step3_analyze_strength(r: dict) -> dict:
     if tp_modifier != 0.0:
         effective_score += tp_modifier
 
+    # 终分：本体分再叠加卦内暗动加成与三刑修正（定档后路径）；不再二次上下限截断，
+    # 与旧实现终分口径一致。
+    strength_score_final = effective_score
+
     # ---------- 3.11: 收集所有修正项 ----------
     modifiers, desperate_relief_description = build_strength_modifiers({
         "day_modifier": day_modifier,
@@ -344,6 +359,8 @@ def step3_analyze_strength(r: dict) -> dict:
         "month_break_modifier": month_break_modifier,
         "month_break_modifier_reason": month_break_modifier_reason,
         "is_an_dong": is_an_dong,
+        # 日破分支（is_an_dong=False）不扣分：对外乘数回 1.0，0.3 仅为内部待裁标记，
+        # 不进终分、不进格局标签；理由见 an_dong_modifier_reason。
         "an_dong_modifier": an_dong_modifier if is_an_dong else 1.0,
         "an_dong_modifier_reason": an_dong_modifier_reason,
         "twelve_growth_stage": twelve_growth[0] if twelve_growth else None,
@@ -353,6 +370,11 @@ def step3_analyze_strength(r: dict) -> dict:
         "adjusted_score": round(adjusted_score, 2),
         "effective_score": round(effective_score, 2),
         "strength_level": strength_level,
+        # B2：定档本体分 vs 含暗动/三刑加成的终分，两值显式分列；档位按本体分定，
+        # 与终分不同源（引擎口径，非古籍定值）。
+        "strength_score_before_mod": round(strength_score_before_mod, 2),
+        "strength_score_final": round(strength_score_final, 2),
+        "strength_level_basis": "before_modifier",
         "modifiers": modifiers,
         "summary_text": _compose_strength_summary(
             use_god_category=use_god_category,
@@ -819,7 +841,7 @@ def compute_month_break_modifier(
         "month_break_modifier_reason": month_break_modifier_reason,
     }
 def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: float) -> dict:
-    """3.6 暗动修正：旺相受日冲为暗动（0.7），休囚受日冲为日破（0.3）。"""
+    """3.6 暗动识别：旺相受日冲为暗动（乘数 0.7）；休囚受日冲为日破（结构标记，不扣分）。"""
     is_an_dong = False
     an_dong_modifier = 1.0
     an_dong_modifier_reason = ""
@@ -830,10 +852,10 @@ def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: fl
                 is_an_dong = True
                 an_dong_modifier = 0.7
                 an_dong_modifier_reason = "旺爻受日冲为暗动，有动意而力稍逊"
-            else:  # 休囚受日冲为日破
+            else:  # 休囚受日冲为日破：只标记，现行不扣分（口径待裁，见 CHANGELOG 2026-11-25）
                 is_an_dong = False
                 an_dong_modifier = 0.3
-                an_dong_modifier_reason = "休囚之爻受日冲为日破，无力"
+                an_dong_modifier_reason = "休囚之爻受日冲为日破；是否扣分及幅度无逐字书证，现行不扣分"
     return {
         "is_an_dong": is_an_dong,
         "an_dong_modifier": an_dong_modifier,

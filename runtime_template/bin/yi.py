@@ -39,7 +39,8 @@ CHART_FLAGS: dict[str, tuple[str, ...]] = {
              "--question", "--period", "--longitude", "--calendar", "--lunar",
              "--leap", "--utc-offset", "--true-sun", "--tz", "--boundary"),
     "liuyao": ("--mode", "--yao", "--question", "--datetime",
-               "--numbers", "--seed", "--longitude", "--hour", "--boundary"),
+               "--numbers", "--seed", "--longitude", "--hour", "--boundary",
+               "--tz", "--utc-offset"),
 }
 ANALYZE_FLAGS = ("--profile",)
 RENDER_VIEW_FLAG = "bazi"  # 仅八字 render 接受 --view
@@ -104,9 +105,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--lunar", default=None, help="农历日期 YYYY-M-D（仅 --calendar lunar）")
     ap.add_argument("--leap", action="store_true", help="标记 --lunar 为闰月（仅农历模式）")
     ap.add_argument("--utc-offset", type=float, default=None,
-                    help="民用标准时偏移（小时，东经为正）；仅 --true-sun 使用")
+                    help="标准时偏移（东经为正；八字＝小时，六爻＝分钟），不含 DST；不得与 --tz 同给")
     ap.add_argument("--tz", default=None,
-                    help="IANA 时区名（八字）：按历史规则扣 DST 后归一标准时；不得与 --utc-offset 同给")
+                    help="IANA 时区名（两科）：按历史规则扣 DST 后归一标准时；不得与 --utc-offset 同给")
     ap.add_argument("--true-sun", action="store_true",
                     help="显式启用真太阳时校正；须同时给 --longitude 与 --utc-offset 或 --tz")
     # 六爻 chart 旗标

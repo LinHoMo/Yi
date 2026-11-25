@@ -328,9 +328,10 @@ def checks():
         "**780 批：BC006 仲裁层改名实（tiaohou_pattern_conflict→tiaohou_fuyi_conflict、pattern_perspective→fuyi_perspective）＋佐神对称参比，有意漂移，`golden.py capture` 后机械 6a8d036580f046c9／措辞 9db7fbd4bf577c1b（措辞未变）；评分 holdout 298/100.0%、tune 61/100.0% 未动；只改字段名与文案，不是能力提升。**；"
         "**781 批：BC005 救应路径解结（忌神透且救应透先判救应成格），39 例成格→救应成格，有意漂移，`golden.py capture` 后机械 e675a905c585dc0e／措辞 9f66938f8d610790；评分二分类不变（pattern 53/53、holdout 298/100.0%、tune 61/100.0% 未动）；属口径修正不是能力提升。**；"
         "**2026-11-24 交节口径 day→instant 切换：金标按新口径重落基线，机械 9527ee48d6581176／措辞 814390d12a70534c；四柱／pattern／strength／useful_gods 判读层未变，漂移来自起运瞬间口径与 approximate 标记定义；新旧口径不可比。**；"
+        "**2026-11-25 规则链修复批：金标重捕，机械 7f00f74111c91424／措辞 36c6207f753d6128；归因 A 桶＝B3 dayun 记录新增 start_age_years_decimal／start_age_months／start_age_days／start_datetime 四键（旧键值逐项未变）＋B1 MP116／MP118／MP212 立春前出生流年归属公历年前移一干支年，C 桶＝0（金标 40 例内判定零变化，已逐字段 diff 归因）；旧值 9527…／8143… 为 2026-11-24 instant 口径，已被本批合法变更取代，新旧口径不可比。**；"
         "跨科只读：本账只比对 digest 值，不写八字目录。",
         lambda t: _golden("bazi"),
-        ("9527ee48d6581176", "814390d12a70534c"))
+        ("7f00f74111c91424", "36c6207f753d6128"))
 
     def _cap_expect():
         """期望值直接取两科 digest.json 实值，不在账台再抄一份指纹清单。"""
@@ -538,7 +539,8 @@ def checks():
                          ".woff", ".woff2", ".ttf", ".otf", ".tgz", ".zip", ".gz", ".pdf"}
         # 随包 tzdata 的编译 tzif 是二进制（无扩展名），与图片同属豁免面；文本表
         # （zone.tab／tzdata.zi／leapseconds 等）不在此前缀内，仍照常解码校验。
-        VENDOR_BINARY_PREFIX = ("bazi/data/runtime_tz/tzdata/zoneinfo/",)
+        VENDOR_BINARY_PREFIX = ("bazi/data/runtime_tz/tzdata/zoneinfo/",
+                                "liuyao/data/runtime_tz/tzdata/zoneinfo/",)
         files = sp.run([GIT, "-C", str(ROOT), "ls-files", "-z"],
                        capture_output=True).stdout.split(b"\0")
         bd = bj = 0
@@ -1030,7 +1032,7 @@ def checks():
     # `lineage` 内层 `engine_revision`／`sources_revision` 一并入扫描面；同批探针排除 JSON 字面量
     # `null`／`true`／`false`（取值示例被误收为不可达合同键，38/37 的唯一 miss 即 `` `null` ``）。
     # 判据未改（仍是反引号标识符 token 现算可达），键集扩面，32/32 与 37/37 新旧不可比。
-    add("八字 api 合同键(49/49 可达)",
+    add("八字 api 合同键(64/57 可达)",
         "233批（合同面两科对齐；探针形错两次已铸死于注释）；789批：探针面随新契约键扩面 19→28，"
         "判据未改，19/19 与 28/28 新旧不可比；797批：扩面 28→32（profile 块四内层键），判据未改，28/28 与 32/32 新旧不可比；"
         "808批：扩面 32→37（warnings／rule_set_version／lineage 三键＋lineage 内层 engine_revision／sources_revision），"
@@ -1043,8 +1045,16 @@ def checks():
         "`boundary_ambiguities`／`instant_caliber` 及歧义条目内层 `fields`／`term`／`instant`／"
         "`precision`／`window`／`reason`／`candidates`；探针并入 layer_contract.json 白名单键面作可达面"
         "（歧义内层键在 certain 探针产物里数组为空、键面不可见，但属契约登记键）；枚举值与警告码按约定写粗体，"
-        "判据未改，37/37 与 49/49 新旧不可比",
-        c_bazi_api_keys, ("49/49",))
+        "判据未改，37/37 与 49/49 新旧不可比；"
+        "**规则链修复批（2026-11-25）：扩面 49→64**——B3 dayun 记录新增 `start_age_years_decimal`／"
+        "`start_age_months`／`start_age_days`／`start_datetime` 四键入扫描面（默认探针样例可见、可达；"
+        "`start_datetime` 缺出生时刻为 `null` 且 `approximate=true`，语义见 api_spec.md）；"
+        "实测 64 token／57 可达，7 条 miss 均为条件可见合同键，非代码缺键、非契约漏登记："
+        "6 条 `time_base` 内层键 `utcoffset_min`／`dst_min`／`standard_offset_min`／`instant_utc`／"
+        "`local_standard_datetime`／`instant_beijing_datetime`（默认探针不带 `--tz`，`time_base` 为 `null`、"
+        "内层键面不可见，契约登记见 CONTRACT §四 与 api_spec.md）；1 条告警码 **lunar_date_base_mismatch**"
+        "（仅农历＋时区跨日样例发出，见 api_spec.md 与 scripts/chart.py）；判据未改，49/49 与 64/57 新旧不可比",
+        c_bazi_api_keys, ("64/57",))
     add("prospective 口径sha(7867316a7303)", "180批生效/216批落值入册",
         c_rule_sha, ("7867316a7303",))
 

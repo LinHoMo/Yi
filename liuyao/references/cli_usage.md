@@ -12,6 +12,8 @@
 > `scripts/` 平级）；四段契约的正式起卦入口是下方 `scripts/chart.py`。两个入口都
 > **只按公历时刻起卦，不做农历换算、不做真太阳时校正**；`--longitude` 仅记入日志、
 > 不参与推算（口径见 `SKILL.md`「时间输入口径」、`api_spec.md` 时间输入条目）。
+> 海外占卦用 `--tz <IANA>` 或 `--utc-offset <分钟>` 归一：年／月柱按物理瞬间轴，
+> 日／时柱按当地标准时（扣 DST）；两参数不得同给。
 
 遗留入口排盘示例：
 
@@ -54,6 +56,9 @@ chart→analyze→narrate→render 薄适配层，包装既有引擎、不引入
 ```bash
 python scripts/chart.py --mode time --datetime "2026-09-18 14:30" \
        --question "用户的问题" -o scratch/chart.json      # 起卦（排盘 JSON）
+# 海外占卦：--tz 按历史规则扣 DST 回拨标准时；与 --utc-offset（分钟，不含 DST）二选一
+python scripts/chart.py --mode time --datetime "2026-09-18 14:30" \
+       --tz America/New_York -o scratch/chart.json
 python scripts/analyze.py scratch/chart.json -o scratch/analyze.json   # 推演（含 conclusion）
 python scripts/narrate.py scratch/analyze.json -o scratch/正文.md      # 正文
 python scripts/render.py scratch/analyze.json -o outputs/report.md     # 报告
@@ -67,6 +72,8 @@ analyze 输出的 `conclusion`（方向/应期/所本）与 `chart_summary`（�
 `--boundary day` 为交节日整日切换，无古籍明文、属软件惯例，analyze 发 `boundary_day_no_source` 告警）；
 夜子时不作次日（换日派需显式 `--distinguish-zi-hour --zi-hour-type late`）。交节瞬间落在占卦时刻
 不确定窗内时，盘面在 `calendar_policy.boundary_ambiguities` 给两候选并标 `JIEQI_MONTH_AMBIGUOUS`。
+未给 `--tz`／`--utc-offset` 时时刻按 Asia/Shanghai 标准时解释（`time_basis=assumed_asia_shanghai`，
+notice=`assumed_tz_cn`）；给时区后年／月柱按物理瞬间轴、日／时柱按当地标准时轴。
 
 **用神的所本（禁止由 LLM 另判一遍）：** 思维链的 `step2_use_god_identification` 同时给出
 `use_god_category` 与 `use_god_basis`。basis 有四种前缀，各说实话，如实转述即可：

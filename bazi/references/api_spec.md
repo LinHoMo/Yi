@@ -144,7 +144,9 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 - `strength` / `strength_score` / `pattern` / `useful_gods` / `taboo_gods`
 - `dayun`：8 步（干支、起止岁、**运干十神**、`approximate`）
+  - 起运岁三种表示：`start_age`（年·0.1 年取整，旧字段兼容）、`start_age_years_decimal`（年·十进制全精度）、`start_age_months`（整年之后的整月余数）、`start_age_days`（整月之后的日余数）；`start_datetime` 为该步**交运绝对时刻**（instant 轴·北京墙钟 `YYYY-MM-DD HH:MM`，时区语义随 `time_base`；缺出生时刻的盘为 `null` 且 `approximate=true`，不冒充实历时刻）。时辰折十天：四部底本无直接折算表述，未实现，输出不伪造时/日余数。
 - `liunian`：流年干支×十神对照（不批吉凶）
+  - `year`＝**归属公历年（按立春切）**：条目干支所属干支年对应的民用公历年；年号锚点与干支步进统一在同一干支年区间（以立春交节 instant 为界，立春前出生者归属上一公历年）。条目内 `year` 与 `ganzhi` 同锚，不允许互相矛盾。
 - `verdicts[]`：机械标签，各带 `basis`
 - `方向` 恒为空；`应期` 恒为空
 - 透传 chart 的 `input_status`，追加 `unavailable_outputs`；unknown 路径不跑强弱／格局／大运推演
@@ -183,6 +185,15 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 不产出命运断言；从格已按《滴天髓》分级判（真从/假从/从旺/从强/从气/从势，
 `from_kind`／`from_type`），只有灰区例保留 `tentative_special` 标注；起运岁标注 approximate。
+
+## 时区双轴口径（`--tz`）
+
+- **instant 轴**（UTC 物理瞬间）：年柱／月柱／交节判定／大运起运岁／流年窗锚；
+- **local 轴**（出生地标准时，扣 DST）：日柱／时柱；真太阳时只在 local 轴校正。
+- `birth.datetime` 回显用户钟面＋tz；`time_base` 记 `tz`／`utcoffset_min`／`dst_min`／
+  `standard_offset_min`／`instant_utc`／`local_standard_datetime`／`instant_beijing_datetime`。
+- 农历日按中国民用日解释；出生地本地日跨日时发 `lunar_date_base_mismatch` 并给本地日。
+- 详细口径见 `references/bazi_time_input.md` 与根 `CONTRACT.md` §四-sexies／§四-ter。
 
 ## 命令示例（自仓库根执行）
 

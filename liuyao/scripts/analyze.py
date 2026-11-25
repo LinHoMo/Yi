@@ -191,6 +191,7 @@ def _chart_summary(result: dict, chain: dict) -> dict:
         "卦名": oh.get("name"),
         "变卦": ch.get("name"),
         "时间": dt.get("datetime"),
+        "时区口径": dt.get("time_basis"),
         "年柱": dt.get("year_stem_branch"),
         "月柱": dt.get("month_stem_branch"),
         "日柱": dt.get("day_stem_branch"),
@@ -279,6 +280,12 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
     if _policy.get("boundary_certainty") == "ambiguous":
         warnings.append(make_warning(
             "JIEQI_MONTH_AMBIGUOUS", evidence="calendar_policy.boundary_ambiguities"))
+    # C1：DST 回拨属跨时区口径告警，提升到顶层 warnings；默认 assumed_tz_cn 只留
+    # divination_time.notice 标记，不逐盘进顶层告警（默认路径 warnings 仍为 []）。
+    _dt = result.get("divination_time") or {}
+    if "dst_normalized" in (_dt.get("notice") or []):
+        warnings.append(make_warning(
+            "dst_normalized", evidence="divination_time.time_base.dst_min"))
     chain_full = run_thinking_chain(result)
     chain = chain_full.get("thinking_chain", chain_full)
 

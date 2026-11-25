@@ -59,6 +59,8 @@ def _summary_block(a: dict) -> list[str]:
     lines.append(f"- **口径**：{pid}（来源：{psrc}）")
     if s.get("datetime"):
         lines.append(f"- **起卦时刻**：{s['datetime']}")
+    if s.get("time_basis") and s["time_basis"] != "assumed_asia_shanghai":
+        lines.append(f"- **时区口径**：{s['time_basis']}")
     if oh.get("name"):
         lines.append(f"- **本卦**：{oh['name']}"
                      + (f"（{oh.get('palace') or ''}宫）" if oh.get("palace") else ""))
@@ -110,6 +112,8 @@ def render_html(a: dict) -> str:
     meta = []
     if s.get("datetime"):
         meta.append(f'<span class="meta-item">{escape(s["datetime"])}</span>')
+    if s.get("time_basis") and s["time_basis"] != "assumed_asia_shanghai":
+        meta.append(f'<span class="meta-item">{escape(s["time_basis"])}</span>')
     meta.append(
         f'<span class="meta-item">{escape(oh.get("name") or "?")}'
         + (f'（{escape(oh.get("palace") or "")}宫·{escape(oh.get("generation") or "")}）' if oh.get("palace") else "")

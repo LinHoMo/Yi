@@ -123,6 +123,23 @@ POSITIVE_CASES = [
      ["--datetime", "1990-05-20 10:30"],
      lambda d: d["calendar_policy"]["instant_caliber"] == "instant"
      and d["calendar_policy"]["boundary_certainty"] in ("certain", "ambiguous")),
+    # 双轴口径：年／月柱随物理瞬间，日／时柱按出生地标准时；birth.datetime 回显
+    # 用户钟面＋tz，不折成北京；instant/local 两轴时间戳齐备。
+    ("tz_dual_axis_ny",
+     ["--datetime", "2024-02-04 21:00", "--tz", "America/New_York"],
+     lambda d: (d["pillars"]["year"]["ganzhi"] == "甲辰"
+                and d["pillars"]["month"]["ganzhi"] == "丙寅"
+                and d["pillars"]["day"]["ganzhi"] == "戊戌"
+                and d["pillars"]["hour"]["ganzhi"] == "癸亥"
+                and d["birth"]["datetime"] == "2024-02-04 21:00 America/New_York"
+                and d["time_input"]["time_base"]["instant_beijing_datetime"] == "2024-02-05 10:00"
+                and d["time_input"]["time_base"]["local_standard_datetime"] == "2024-02-04 21:00"
+                and d["time_input"]["time_base"]["instant_utc"] == "2024-02-05 02:00:00")),
+    ("tz_dual_axis_london_midnight",
+     ["--datetime", "2024-02-04 23:30", "--tz", "Europe/London"],
+     lambda d: (d["pillars"]["day"]["ganzhi"] == "戊戌"
+                and d["pillars"]["hour"]["ganzhi"] == "壬子"
+                and d["birth"]["datetime"] == "2024-02-04 23:30 Europe/London")),
 ]
 
 

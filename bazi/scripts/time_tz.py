@@ -74,3 +74,35 @@ def normalize_to_beijing(dt: datetime, zi) -> dict:
 def in_cn_dst_window(dt: datetime) -> bool:
     """是否落在中国 1986–1991 夏令时外包络窗口内（仅用于复核警告，不翻柱）。"""
     return CN_DST_WINDOW_START <= dt.replace(tzinfo=None) <= CN_DST_WINDOW_END
+
+
+def resolve_wall_pair(dt: datetime, zi) -> dict:
+    """本地民用钟面 → 双轴时间戳（时间轴口径，本批冻结）。
+
+    - ``utc_instant``：物理瞬间（naive UTC），instant 轴真源；
+    - ``local_standard``：出生地当地**标准时**（民用钟面 − DST，naive），local 轴；
+    - ``beijing_wall``：同一物理瞬间折成北京标准时墙钟（naive），供年／月柱与
+      交节瞬间比较（节气表恒为北京 naive）；
+    - 偏移：``utcoffset_min``（民用偏移）／``dst_min``（DST 增量分钟）／
+      ``standard_offset_min``（标准时偏移分钟）。
+
+    日柱／时柱只允许取 ``local_standard``（或其真太阳时校正值）；年柱／月柱／
+    交节判定／大运起运岁只允许取 instant 轴。
+    """
+    aware = dt.replace(tzinfo=zi)
+    utc_off = aware.utcoffset() or timedelta(0)
+    dst = aware.dst() or timedelta(0)
+    std_off = utc_off - dst
+    dst_minutes_back = int(round(dst.total_seconds() / 60.0))
+    local_standard = (aware - dst).replace(tzinfo=None)
+    utc_instant = aware.astimezone(timezone.utc).replace(tzinfo=None)
+    beijing_wall = (utc_instant + BEIJING_STD_OFFSET.utcoffset(None)).replace(tzinfo=None)
+    return {
+        "utc_instant": utc_instant,
+        "local_standard": local_standard,
+        "beijing_wall": beijing_wall,
+        "utcoffset_min": int(round(utc_off.total_seconds() / 60.0)),
+        "dst_min": dst_minutes_back,
+        "standard_offset_min": int(round(std_off.total_seconds() / 60.0)),
+        "dst_minutes_back": dst_minutes_back,
+    }

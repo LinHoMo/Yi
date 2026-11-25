@@ -671,8 +671,9 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                        and str((d or {}).get("line_role") or "") == "用神"
                        for d in (step4.get("details") or []) if isinstance(d, dict)):
                     _add("格局-绝处逢生", "绝处逢生")
+        # 日破（is_an_dong=False）只标记不扣分，也不挂暗动标签。
         modifier = step3.get("an_dong_modifier")
-        if modifier is not None and modifier < 1.0:
+        if step3.get("is_an_dong") and modifier is not None and modifier < 1.0:
             _add("格局-暗动", "暗动")
         if step3.get("is_empty"):
             _add("格局-旬空", "旬空")
@@ -988,7 +989,9 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         if (step2c.get("use_god_count") or 0) >= 2 or len(step2c.get("use_god_positions") or []) >= 2:
             _add("格局-用神多现", "用神多现", "两现", "多现")
         if isinstance(step3, dict):
-            if step3.get("an_dong_modifier") is not None and float(step3.get("an_dong_modifier") or 1) < 1.0:
+            # 日破（is_an_dong=False）不挂暗动标签，避免结构名错配。
+            if step3.get("is_an_dong") and step3.get("an_dong_modifier") is not None \
+                    and float(step3.get("an_dong_modifier") or 1) < 1.0:
                 _add("格局-暗动", "暗动")
             if step3.get("is_month_break"):
                 _add("格局-月破", "月破")

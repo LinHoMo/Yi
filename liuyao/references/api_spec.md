@@ -35,7 +35,9 @@
 | `--numbers` | `"a,b,c"` | 数字起卦三个数字 |
 | `--yao` | `"v1,...,v6"` | 手动指定六爻值 |
 | `--seed` | 整数 | 铜钱摇卦随机种子，可复现 |
-| `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**，盘面按北京时间推算 |
+| `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**；未给 `--tz`／`--utc-offset` 时按 Asia/Shanghai 标准时解释（`time_basis=assumed_asia_shanghai`，notice=`assumed_tz_cn`） |
+| `--tz` | IANA 名（如 `Asia/Shanghai`、`America/New_York`） | 起卦时刻所在时区；按历史规则扣 DST 回拨标准时。年／月柱／月建按物理瞬间轴（折北京墙钟与节气表比较），日／时柱按当地标准时轴。与 `--utc-offset` 二选一，同给拒绝 rc=2 |
+| `--utc-offset` | 整数分钟（东经为正） | 标准时偏移（**不含 DST**）；与 `--tz` 二选一 |
 | `--hour` | 0–23 | 手动指定小时，覆盖 `--datetime` |
 | `--distinguish-zi-hour` / `--zi-hour-type` | 开关／**early**／**late** | 夜子时／早子时区分 |
 | `--boundary` | **instant**／**day** | 交节分柱口径：**instant**（默认，年柱＝立春交节瞬间、月柱＝十二月「节」交节瞬间，占卦时刻 hour/minute 真实参与判定）／**day**（交节日整日切换，无古籍明文、属软件惯例，analyze 发 **boundary_day_no_source**） |
@@ -93,6 +95,18 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 
 歧义条目字段：`kind`（**year**／**month**）、`fields`、`term`（所据之节名）、`instant`（交节瞬间，北京时间 naive 秒级）、`precision`（**table**／**approx_meeus**）、`window`（命中的不确定窗标签）、`reason`、`candidates`（**before**／**after** 两候选干支）。确定的柱（如日柱）不置空；本层不跑全套候选盘派生（与八字同口径），只给候选年／月建与说明，不得声称已按候选各推完整盘。
 
+### 时区口径（`divination_time` 内层时间块）
+
+`divination_time` 在四柱干支之外回写时区归一信息（输入回显类元数据，不进断语层）：
+
+| 字段 | 取值 | 说明 |
+|------|------|------|
+| `time_basis` | **assumed_asia_shanghai**／**local_civilian+tz**／**local_standard_offset** | 缺省按上海标准时解释；`--tz` 走民用钟面＋IANA 归一；`--utc-offset` 走固定标准时偏移 |
+| `time_base` | 块 | `tz`（IANA 名或 null）、`utcoffset_min`、`dst_min`（回拨分钟，0＝无 DST）、`standard_offset_min`、`instant_utc`（物理瞬间 naive UTC 秒级）、`local_standard_datetime`（出生地标准时 naive）、`instant_beijing_datetime`（同一瞬间折北京墙钟） |
+| `notice` | 数组 | 口径标记码：`assumed_tz_cn`（缺省）、`dst_normalized`（DST 已回拨）；农历输入归属本批未接入六爻 |
+
+双轴口径：**instant 轴**（`instant_utc`→北京墙钟）定年柱／月柱／月建／交节判定；**local 轴**（`local_standard_datetime`）定日柱／时柱。两轴均缺省时回退旧单轴入参，默认路径柱位零漂移。
+
 **告警码**（注册表 `data/rules/warnings.json`）：
 
 | code | severity | 触发 | 含义 |
@@ -100,6 +114,8 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 | **boundary_day_no_source** | notice | `--boundary day` 显式选用 | 交节日整日切换口径无古籍明文，属排盘软件惯例，非天文精确口径 |
 | **JIEQI_MONTH_AMBIGUOUS** | notice | `boundary_certainty=ambiguous` | 交节瞬间落在占卦时刻不确定窗内，月建或年柱归属存在两候选；候选见 `boundary_ambiguities`，未在候选间静默取一边 |
 | **solar_term_precision_approx** | 内核透传 | 表外年份回退 Meeus | 交节时刻为截断式近似（±15 分钟），边界归属按不确定处理 |
+| **assumed_tz_cn** | notice | 未给 `--tz`／`--utc-offset` | 起卦时刻按 Asia/Shanghai 标准时解释；跨时区占卦须显式给时区口径（此码只登记在 divination_time 块的 notice 标记，不逐盘进顶层 `warnings`） |
+| **dst_normalized** | notice | `--tz` 归一且 `dst_min>0` | 当地历史夏令时已回拨为标准时；日／时柱按标准时定，年／月柱按物理瞬间轴 |
 
 **各要素粒度与依据（如实登记，不充作底本立法依据）**：
 
@@ -142,4 +158,4 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 - 仓库内分数一律是古籍案例对齐分，衡量引擎输出与古籍案例要点的吻合度，**不代表现实预测命中率**；医疗、法律、投资、重大决策以专业意见为准。
 - 一卦一事：同一问题不重复占卜；换用神、换层面、比较两人等实质角度，应另起一卦。
 - 注册为 **registered** 的口径当前引擎未实现，CLI 拒绝选用；登记不等于已支持，不得在叙述层当作已宣传方法。
-- **时间输入口径**：六爻只按公历起卦时刻（`--datetime` `"YYYY-MM-DD HH:MM"` 或 `--hour`）起卦，**不做农历换算、不做真太阳时校正**；`--longitude` 仅记录、不参与推算。农历↔公历转换与真太阳时校正是八字排四柱专用能力（见 `bazi/references/bazi_time_input.md`）；两科零耦合，六爻不复制该模块。年柱／月建默认按交节瞬间分柱（见上「交节边界与不确定度」）；时辰边界争议用 `--hour` 覆盖，子时口径用 `--zi-hour-type`／`--distinguish-zi-hour` 显式声明。
+- **时间输入口径**：六爻只按公历起卦时刻（`--datetime` `"YYYY-MM-DD HH:MM"` 或 `--hour`）起卦，**不做农历换算、不做真太阳时校正**；`--longitude` 仅记录、不参与推算。海外占卦用 `--tz`／`--utc-offset` 归一（见上「时区口径」）；农历↔公历转换与真太阳时校正是八字排四柱专用能力（见 `bazi/references/bazi_time_input.md`）；两科零耦合，六爻不复制该模块。年柱／月建默认按交节瞬间分柱（见上「交节边界与不确定度」）；时辰边界争议用 `--hour` 覆盖，子时口径用 `--zi-hour-type`／`--distinguish-zi-hour` 显式声明。

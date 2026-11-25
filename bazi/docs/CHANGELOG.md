@@ -1,4 +1,166 @@
-## 2026-11-24 · 时间边界正确性批（节气时刻接表＋默认精确交节分柱＋四态歧义＋IANA/DST）
+## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
+
+- **账台回挂**（共享账台 `liuyao/dev_tools/readout_ledger.py`，跨科只读）：规则链修复批金标
+  重捕后账台三项期望值仍停在旧登记，本批按正式路径回挂——八字金标期望指纹
+  `9527ee48d6581176`／`814390d12a70534c` → `7f00f74111c91424`／`36c6207f753d6128`
+  （归因 A 桶：B3 dayun 四键＋B1 MP116／MP118／MP212 立春前流年年前移；C=0）；
+  `CAPABILITY.md` 八字一对指纹同步回流；api 合同键探针面 49/49 → 64/57。
+- **api 键面 +4**：B3 dayun 记录新增 `start_age_years_decimal`／`start_age_months`／
+  `start_age_days`／`start_datetime`（缺出生时刻为 `null` 且 `approximate=true`，语义见
+  `references/api_spec.md`）。实测 64 token／57 可达；7 条 miss 均为条件可见合同键：6 条
+  `time_base` 内层键（默认探针不带 `--tz`，`time_base` 为 `null`、内层键面不可见，契约登记见
+  CONTRACT §四 与 api_spec.md）＋告警码 **lunar_date_base_mismatch**（仅农历＋时区跨日样例
+  发出），非代码缺键、非契约漏登记；判据未改，49/49 与 64/57 新旧不可比。
+- 回挂后账台 bad=0（47/47）；`check.py --full` rc=0；`golden.py verify` 连跑两次 rc=0；
+  未改 expected／评分／split，未放宽门判据，未刷新封存证据，未 commit。
+
+## 2026-11-25 · 共享编码门扫描面扩至仓根交付入口（C-4 关闭）
+
+- **C-4（编码门长期漏扫仓根入口）**：`check_cli_encoding.py` 原按科根扫四目录，仓根
+  `runtime_template/bin/yi.py` 永不进扫描面。`devkit/shared/` 真源新增
+  `EXTRA_ROOTS=("runtime_template/bin",)`，按目录现扫（不钉文件名），记名 `../<rel>/<name>`；
+  两科副本由 `sync_devkit.py --write` 重生成（手改仍判红）。
+- **负例自证（真注入，非空跑）**：临时放一个 GBK 输出的中文 argparse 入口于该目录，
+  门同时报「入口缺 UTF-8 守卫（静态红线）」与「CLI 编码退化…stdout 出现非 UTF-8 字节」并点名，
+  rc=1；撤销后两科门 rc=0、`sync_devkit --check` 零差异（入口数由命令现数，不抄快照）。
+- 本项不新增门、不放宽任何判据，仅补漏扫面。
+
+
+
+> 本批修审计报告 `scratch/audit-bazi-rules-2026-11-25/` 的 B1／B2／B3 三条必修项；
+> B4 登记待裁不改。未改 expected／案例书载真值／评分／split／分母，未放宽门判据或
+> 门限，未新增门／视图／profile／发布层，未刷新封存证据，未 commit。对齐分仍是古籍
+> 案例对齐分，不代表现实预测命中率。
+
+- **B1 流年双锚点错位（修）**：`bazi_factors/dayun.py` `liunian_table` 旧取出生瞬间
+  民用公历年作 `year`、干支从年柱步进；立春前出生者两锚点落在不同干支年。最小反例
+  `1976-01-15 05:10 男` 旧首条 `1976 乙卯`（乙卯属 1975 干支年）。改后锚点统一到同一
+  干支年区间（以立春交节 instant 为界，口径同内核 `year_ganzhi_index`）：出生在当年
+  立春后归当年、立春前归上一年；`year` 字段语义＝归属公历年（按立春切），与条目干支
+  同锚，api_spec 已写明。300 随机样本（种子 20261125）对拍 lunar-python：立春前 25／
+  立春后 275，错位均 0。
+- **B2 化格专一性误计年干（修）**：`bazi_factors/congrge.py` `hua_judge` 旧把年干
+  五合也计入 `cands` 争一数（partner 选择本已排除年干），致误判「合神不专一·假化」。
+  书证《滴天髓·從化論》源 L341 逐字：「如甲日主，生於四季，單遇一位己土，在月時上作合，
+  （在年幹不是）」，引文已抄入代码注释。改后 `cands` 只取月／时干；年干五合不参与专一性
+  计数。22 例化格见证集前后逐例对比：判定全保持（22/22 命中未变），无靠旧错误规则才对上
+  的降分例；主案例集 21 例带 cong_ge／from_kind／hua_type 期望者判读变化 0。
+  探针反例 壬寅/壬子/丁丑/戊申 去掉误加的「合神不专一」标记；整盘真／假化仍由化神有力、
+  日主生扶等既有条件裁断，本批不代为裁断。
+- **B3 起运岁精度与交运时刻（修）**：`dayun_table` 旧只到 0.1 年（≈36.5 天），
+  `start_age_months` 算了未输出，无时辰折十天，无交运绝对时刻。改后起运岁给三种表示：
+  `start_age_years_decimal`（年·十进制全精度）／`start_age_months`（整年之后整月余数）／
+  `start_age_days`（整月之后日余数）；新增 `start_datetime`（交运绝对时刻，instant 轴·
+  北京墙钟 `YYYY-MM-DD HH:MM`，时区语义随 `time_base`；缺出生时刻为 `null` 且
+  `approximate=true`，不冒充实历）。时辰折十天：四部底本无直接折算表述，**未实现**，
+  输出不伪造时／日余数（引擎口径，已在 api_spec 登记）。60 样本对拍 lunar-python：
+  中位差 0.0274 年（≈10.0 天）→0.0103 年（≈3.8 天），p95 0.056→0.0249，最大
+  0.0619→0.0329；残余差为 oracle 侧整日／整时取整与折算口径差，非余数丢失。
+- **B4 待裁（不改）**：丁壬化木通令月支引擎仅寅卯（另四组金申酉戌／水亥子丑／火巳午未／
+  土辰戌丑未各 3–4 支）。《滴天髓》源 L341 仅写「丁壬生於春月」未逐字列支；是否补「辰」
+  需回检《滴天髓阐微》从化章辰月命例，本批不发明规则。
+- **契约／登记同步**：`references/api_spec.md` 写明 B1 年号语义与 B3 新字段；
+  `tests/kaodian_impl_map_test.py` 与 `references/bazi_kaodian_impl_map.md` 的
+  dayun 记录键面白名单同步为现行 10 键（契约门 [28] 不钻 dayun 条目内层键，未改
+  `layer_contract.json`）。
+- **金标重捕（本批授权完成）**：capture 前置逐字段 diff 旧快照 `bazi/scratch/golden_ming_before.json`
+  vs 新产物，三桶归因 **A 合法语义变化 203 条／B 展示或归一化 0 条／C 未解释或疑似回归 0 条**
+  （归因落盘 `scratch/golden_attribution.json`；探针 `scratch/audit-bazi-rules-2026-11-25/golden_attribution.py`）：
+  - A-1（B3）：40 例 `dayun_head` 各加 `start_age_years_decimal`／`start_age_months`／
+    `start_age_days`／`start_datetime` 四键（160 条），旧键值逐项未变；驱动 40 条 `conclusion_sha`。
+  - A-2（B1）：MP116／MP118／MP212 三例立春前出生，流年归属公历年前移一干支年，
+    `narrate_sha` 漂移 3 条。
+  - A-3（B2）：金标 40 例化格判定零变化（仅 4 例带化格输出：mid_jianlu 不化／MP066 不化／
+    MP222 真化／MP118 真化；回退旧写法对拍 type/reason 逐字相同）。唯一 B2 正文指纹漂移是
+    yin_cai 见证盘 reason 串（见下测试锁）。
+  - 判读字段（strength／strength_score／pattern／pattern_cheng_bai／useful_gods／
+    taboo_gods／tiaohou_fuyi_conflict／dayun_len／direction／pillars）40 例全同。
+  - 指纹对照（官方 `golden.py capture` 落盘，未手改数字）：
+
+  | 层 | 旧（2026-11-24 instant 基线） | 新（本批） |
+  |---|---|---|
+  | 机械 digest | `9527ee48d6581176` | `7f00f74111c91424` |
+  | 措辞 narrate_digest | `814390d12a70534c` | `36c6207f753d6128` |
+
+  capture 后同一份 golden 连跑两次 `golden.py verify` 均 rc=0（防「capture 即漂移」）；
+  `digest.json` 机械／措辞双 drift_log 同批登记理由。
+- **测试锁同批更新**（归因同上；四柱／格局／强弱／喜用未变）：
+  - `regression_test.py` 三条 conclusion 指纹：`9ef6fb6155211364`（1984-02-10 10:00 男）／
+    `2f78f8b9178f4f8a`（1996-11-11 22:00 男）／`e9bcaed19fbd7bd5`（1984-12-08 08:00 女）；
+    旧 `a07368ef00db73cc`／`17ea796e268fe13c`／`f60305556c1d21b5`。
+  - `profile_selection_test.py` digest 断言改新双指纹（`7f00f74111c91424`／`36c6207f753d6128`）。
+  - `yin_cai_tuiwei_test.py` 实证盘（壬子/壬辰/丁酉/甲辰 男）FP
+    `('6174','e96b7cf584e943b2','6629','dd7a8c88437eccad')` →
+    `('6162','a5ef19d4cff78102','6617','de1b4ae13be71f7f')`；reason 去掉误加的
+    「合神不专一（两合相并）」，假化标签／伤官格／偏弱 -4.7 不变；甲日、庚日两盘指纹未动。
+- **P4 旧 day 口径归档**：`check.py` 补 `FULL_CASES_DAY_LEGACY`／`DIM_HITS_DAY_LEGACY`
+  两个字面量（`metric_semantics=day/legacy`，值逐项抄自 `679fe07:bazi/dev_tools/check.py`），
+  **仅供历史对照、不参与现行判分**；现行 instant 门槛数值与门数未动，未新增门。新旧口径边界
+  不同（整日切换 vs 交节瞬间分柱），**两套命中数不可比**；下列下调是 instant 口径下交节窗附近
+  案例落入「不可判定／冲突子集」所致，**不是性能提升或保持**：
+
+  | 项 | 旧 day（679fe07） | 现行 instant | 差 | 归因 |
+  |---|---|---|---|---|
+  | FULL_CASES tune | 61 | 58 | −3 | MT455／MT464／MT474（ambiguous，调候） |
+  | FULL_CASES holdout | 297 | 289 | −8 | MP100／MP118／MP176／MP178／MP374／MT034／MT035／MT045；另有 ZC014 系书内冲突在册 NOTE，day 口径下即未满分，不计本批回落 |
+  | DIM_HITS tune tiaohou | 60 | 57 | −3 | MT455／MT464／MT474 |
+  | DIM_HITS holdout pillars | 232 | 227 | −5 | MP100／MP118／MP176／MP178／MP374 |
+  | DIM_HITS holdout ten_gods | 213 | 208 | −5 | 同上 5 例（月柱翻转带动十神） |
+  | DIM_HITS holdout hidden_stems | 213 | 208 | −5 | 同上 5 例 |
+  | DIM_HITS holdout tiaohou | 51 | 48 | −3 | MT034／MT035／MT045 |
+  | pattern／cong_ge／shensha 及其余 tune 维 | — | — | 0 | 未变 |
+- **day/instant 翻柱清单**（数据源 `scratch/audit-jieqi-impact-2026-11-24/adjudication.json`，
+  只读审计件）：19 个交节锚点中 **14 个翻柱**——4 例 decided_ok（MP058／MP060／MP126／MP338）
+  未翻；4 例 decided_conflict（MP100／MP118／MP178／MP374）全翻且锚点在交节前；11 例
+  ambiguous 中 10 例翻柱，仅 MT030 两口径相同。
+- **4 例 decided_conflict 处置**：MP100／MP118／MP178／MP374 定性为**锚点重建口径缺陷
+  （数据侧）**——四柱与底本逐字相符，书载四柱在 instant 口径下另有可实现日期（重建时刻落在
+  交节窗另一侧）；本轮**不重算 expected**，重建器切 instant 另立批次授权；day／instant
+  新旧读数不可比。
+- **门状态（本批终验收，2026-11-25 本机实跑）**：`check.py --full` rc=0；tune 加权均分
+  95.1%（n=61）、holdout 98.9%（n=298），与 `BASELINE` 95.1／98.9 持平、分母不变；
+  本批 B1／B2／B3 未动判分维度与 expected，avg 无点位变化，`BASELINE` 仍成立（未自行改基线）。
+  `check_time_input`／`check_layer_contract`／`check_warnings_lineage`／`sync_kernel --check`／
+  `sync_devkit --check` rc=0；根 `pytest -q` rc=0。
+
+
+
+> 本批只修八字侧时区时间轴口径；六爻不传 tz，接口与读数不动。未改 expected／案例书载
+> 真值／评分／split，未放宽任何门判据或门限；对齐分仍是古籍案例对齐分，不代表现实预测
+> 命中率。默认路径（无 `--tz`、无真太阳时）读数零漂移：金标机械 `9527ee48d6581176`／
+> 措辞 `814390d12a70534c` 复跑一致；六爻金标 `bd64dffe1092bfff`／`1da56f36c9dff8f5`
+> 零漂移。
+
+- **真缺陷（修复前实测）**：`--tz` 非中国时区时，实现把本地民用钟面折成北京标准时后
+  **四柱全部按北京墙钟排**——年／月柱口径本就在物理瞬间上（六时区立春 ±1 分钟实测一致，
+  保留未推翻），但**日柱／时柱被错折到北京日期／钟面**。最小反例：
+  `2024-02-04 21:00 America/New_York` 旧出 己亥日／己巳时、`birth.datetime` 回显
+  折后 `2024-02-05 10:00`；本地标准时应为 戊戌日／癸亥时。
+  `2024-02-04 23:30 Europe/London` 旧出 己亥日／戊辰时；本地应为 戊戌日／壬子时。
+- **双轴口径（冻结）**：同一出生时刻拆 instant／local 两条轴——
+  instant 轴（UTC 物理瞬间，`time_base.instant_utc`；折北京墙钟
+  `instant_beijing_datetime`）出年柱／月柱／交节判定／大运起运岁／流年窗锚；
+  local 轴（出生地标准时＝民用扣 DST，`local_standard_datetime`）出日柱／时柱；
+  真太阳时只在 local 轴校正（标准经线＝标准偏移×15°，EoT 不变）。
+  `birth.datetime` 回显用户钟面＋tz，不再回显折算北京时间。
+  改动：`scripts/time_tz.py` 新增 `resolve_wall_pair`（保留 `normalize_to_beijing`
+  供既有测试）；`scripts/chart.py` `_finalize_context`／`_build_context` 拆轴分流；
+  `bazi_factors/dayun.py` 大运／流年改读 `time_base.instant_beijing_datetime`
+  （instant 轴），缺省回落 `birth.datetime`。
+- **农历海外归属**：农历日按中国民用日（北京日历）锚定瞬间；出生地本地日与中国民用日
+  跨日时发 `lunar_date_base_mismatch` 警告，并在 `lunar.birth_local_date` 给本地日；
+  日／时柱按本地日、年／月柱按物理瞬间，不静默按北京套海外本地生日。
+- **四态分轴**：仅时辰／仅日期／未知 + `--tz` 时，年月柱歧义窗口按 instant 轴交节瞬间
+  算，日时柱近似按 local 轴；不再出现歧义窗口与所用时刻不同轴。
+- **入口透传**：`workspace/bin/yi.py` 补齐 `--tz`／`--boundary` 旗标（与
+  `runtime_template/bin/yi.py` 逐行一致）；`--tz`＋`--utc-offset` 仍 rc=2，
+  `--boundary day` 仍发 `boundary_day_no_source`。
+- **门覆盖**：`dev_tools/check_time_input.py` 正例补两条双轴判例（纽约 21:00、
+  伦敦 23:30，核对四柱、回显与三轴时间戳）；未新增门、未扩评分视图。
+- **未决／不冒充**：海外真太阳时与经度匹配属既有提示口径；流派性差异（命身宫、神煞等）
+  本批不动。本批未做 10,000 随机时刻与独立 oracle 的大运对拍（属规则链审计批范围）。
+
+
 
 > 本批只做八字侧时间边界改造；六爻侧接口本批不动（另一批处理）。未改 expected／案例书载
 > 真值／评分／split，未放宽任何门判据或门限；对齐分仍是古籍案例对齐分，不代表现实预测

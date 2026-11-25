@@ -27,7 +27,7 @@
     而全库这两个键 **0 例**；12 例（DY001–DY012）写的是结构化字典
     `dayun: {排法, 运序, 书判, 流年, 成格变格}`。两套键名互不相交 ⇒ 分支永不进入。
   · 引擎端：`analyze` 输出**顶层无 `dayun_direction`**（本测试现场跑取证），
-    `dayun_table()` 的记录只有 `index/ganzhi/start_age/end_age/ten_god/approximate`，
+    `dayun_table()` 的记录只有 `index/ganzhi/start_age/start_age_years_decimal/start_age_months/start_age_days/start_datetime/end_age/ten_god/approximate`，
     无 `direction` 字段 ⇒ 即便补期望，`eng.get("dayun_direction")` 恒 None，顺逆必判 ×。
   · 所以本维现态是「代码有分支、数据无对应、引擎无该键」——三头都不接。真实验证走
     门 [18] 二层（12/12 排运逐字一致），对齐分这一维保持 N/A（365 批已关账）。
@@ -70,7 +70,9 @@ KEYS = {
 }
 ENGINE_KEYS = {"pillars", "factors", "tiaohou", "strength", "shensha", "dayun", "bing_yao"}
 FIXTURE = {"year": "甲子", "month": "丙寅", "day": "戊辰", "hour": "庚申"}
-DAYUN_REC_KEYS = ["approximate", "end_age", "ganzhi", "index", "start_age", "ten_god"]
+DAYUN_REC_KEYS = ["approximate", "end_age", "ganzhi", "index", "start_age",
+                  "start_age_days", "start_age_months", "start_age_years_decimal",
+                  "start_datetime", "ten_god"]
 HUA_FLOOR = 22
 
 _CACHE: dict[str, str] = {}

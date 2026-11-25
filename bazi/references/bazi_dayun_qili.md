@@ -167,7 +167,10 @@ python dev_tools/golden.py capture "591 批改正命宫/身宫起例：旧实现
    该常数属引擎内部换算式，**本批不给书证、不作断言**，仅登记其存在。
 2. **起运岁数的精确折算**：引擎按「距节气的实际日数 ÷ 3」折岁（`next_jie_after`/`prev_jie_before`），
    依赖节气表精度；书中四例的「十岁欠三十天」等岁数含**实历时刻**扣算，不在本批范围内
-   （已在 `dev_tools/check_dayun_cases.py` 另口径管）。本批只核**干支序**，不核岁数数值。
+   （已在 `dev_tools/check_dayun_cases.py` 另口径管）。规则链修复批（2026-11-25）起，
+   起运岁给 `start_age_years_decimal`／`start_age_months`／`start_age_days` 三种表示并
+   输出 `start_datetime` 交运绝对时刻（instant 轴·北京墙钟；缺出生时刻为 null）；
+   **时辰折十天**四部底本无直接折算表述，仍未实现。本批只核**干支序**，不核岁数数值。
 3. **`ming_shen_gong` 的纳音字段**：调 `_nayin_of`，纳音表另有专批（`bazi_nayin_shiyi.md`），本批不重复。
 
 ## 七、纪律声明
