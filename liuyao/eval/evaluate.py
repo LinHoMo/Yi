@@ -36,8 +36,10 @@ if _ed not in _sys.path:
     _sys.path.insert(0, _ed)
 
 import argparse
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -665,6 +667,26 @@ def report(res: dict) -> None:
     _report(res)
 
 
+def _engine_git_key(ids, verbose: bool = False) -> str:
+    """引擎输出缓存的键：git 状态（HEAD＋工作树 diff＋status）＋ ids ＋ verbose。
+
+    任何被跟踪文件改动或新增未忽略文件都会让键变→缓存失效，**绝不返回陈旧分数**；
+    只缓存 engine_out（打分每次重算）。宁可能够多失效，也不冒漏输入导致陈旧的风险。
+    """
+    def _git(*a):
+        try:
+            return subprocess.run(["git", "-C", str(ROOT.parent), *a], capture_output=True).stdout
+        except Exception:  # noqa: BLE001
+            return b""
+    h = hashlib.sha256()
+    h.update(_git("rev-parse", "HEAD"))
+    h.update(_git("diff", "--binary", "HEAD"))
+    h.update(_git("status", "--porcelain"))
+    h.update(("ids:" + "\n".join(map(str, ids))).encode())
+    h.update(("verbose:" + str(bool(verbose))).encode())
+    return h.hexdigest()
+
+
 def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="六爻古籍案例对齐评分（非现实预测命中率）")
@@ -703,8 +725,29 @@ def main() -> int:
         ids = [i for i in ids if i in available] or available
         label = f"{label}(cached)"
     else:
-        print(f"运行 {len(ids)} 例（{label}）…")
-        engine_out = case_runner.run_ids(ids, verbose=args.verbose)
+        _cache_ok = not args.ids
+        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}.json"
+        _ckey = _engine_git_key(ids, args.verbose) if _cache_ok else None
+        engine_out = None
+        if _cache_ok and _cache_path.exists():
+            try:
+                _cc = json.loads(_cache_path.read_text(encoding="utf-8"))
+                if _cc.get("key") == _ckey and list(_cc.get("ids") or []) == list(ids):
+                    engine_out = _cc["engine_output"]
+                    print(f"引擎缓存命中（{label}）：跳过 {len(ids)} 例起卦→分析")
+            except (OSError, ValueError, KeyError):
+                engine_out = None
+        if engine_out is None:
+            print(f"运行 {len(ids)} 例（{label}）…")
+            engine_out = case_runner.run_ids(ids, verbose=args.verbose)
+            if _cache_ok:
+                try:
+                    _cache_path.parent.mkdir(parents=True, exist_ok=True)
+                    _cache_path.write_text(
+                        json.dumps({"key": _ckey, "ids": list(ids), "engine_output": engine_out},
+                                   ensure_ascii=False), encoding="utf-8")
+                except OSError:
+                    pass
 
     exit_code = 0
     results = {}

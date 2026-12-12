@@ -24,10 +24,12 @@ if _ed not in _sys.path:
     _sys.path.insert(0, _ed)
 
 import argparse
+import concurrent.futures
 import json
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 DISC = Path(__file__).resolve().parents[1]          # 学科根：liuyao
@@ -617,548 +619,634 @@ def main() -> int:
             seen_gates.append(name)
         return only is None or name in only
 
-    if want("version"):
-        import yishu_core
-        print(f"\n[0] 版本一致性（唯一真值源 yishu_core.__version__ = {yishu_core.__version__}）")
-        for rel in PORTAL_ARTIFACTS:
-            if not (ROOT / rel).exists():
-                print(f"  · {rel} 不存在（本地门户未构建）→ 跳过该版本门")
-        vproblems = version_report()
-        for v in vproblems:
-            print(f"  × {v}")
-        if not vproblems:
-            print(f"  √ 全项目统一 v{yishu_core.__version__}，无第二处版本号")
-        failures.extend(vproblems)
-
-    if want("calendar"):
-        print("\n[1] 干支历内核自检")
-        rc, out = run([sys.executable, str(REPO / "core" / "yishu_core" / "calendar_check.py")])
-        passed = re.search(r"自检：(\d+) 项通过，(\d+) 项失败", out)
-        if passed:
-            gate("calendar", float(passed.group(1)), minimum=baseline["calendar"],
-                 label="自检通过项", raw=out)
-        if rc != 0:
-            failures.append("历法自检退出码非 0")
-
-    if want("ordering"):
-        print("\n[7] 爻序断言（自下而上唯一约定，P0 看门狗）")
-        rc, out = run([sys.executable, "dev_tools/hexagram_check.py"])
-        m = re.search(r"(\d+) 项通过，(\d+) 项失败", out)
-        if m:
-            gate("ordering", float(m.group(1)), minimum=baseline["ordering"],
-                 label="爻序断言通过数", raw=out)
-        if rc != 0:
-            failures.append("爻序断言未通过")
-
-    if want("golden"):
-        # 金标准指纹：64 卦 × 3 爻型 × 时间的排盘＋思维链＋分析层逐字段快照。
-        # 基线是 data/golden/digest.json（入库），所以换机器也拦得住行为漂移——
-        # 以前它只活在 gitignore 的 scratch/ 里，等于只有我这台机器有看门狗。
-        print("\n[8] 金标准指纹（行为漂移看门狗）")
-        rc, out = run([sys.executable, "dev_tools/golden.py"])
-
-        def _shape(s):
-            return (re.search(r"用例 (\d+) 条", s),
-                    re.search(r"机械 ([0-9a-f]{16})", s),
-                    re.search(r"措辞 ([0-9a-f]{16})", s))
-        n, d, w = _shape(out)
-        # 形状判据的自证：正例必须三件齐，负例（argparse 用法错误那种空跑）必须不被认作通过。
-        _good = "用例 288 条｜机械 f7eb04494ea54a3b｜措辞 7200af9a70d2df8f｜异常 0 条"
-        _bad = "usage: golden.py [-h] [{capture,verify}] [reason]"
-        if not all(_shape(_good)) or any(x for x in _shape(_bad)):
-            print("  × [selftest] 形状判据失效（正例没认全／用法错误被当成通过）")
-            failures.append("金标准形状判据自证不过——本节的一切结论都不可信")
-        cnt = f"{n.group(1)} 例指纹" if n else "指纹（用例数未知）"
-        if rc == 0 and not (n and d and w):
-            # 壳退 0 却没交出可比对的形状（用例子集为 0、被改坏、或被别的报错吃掉）——
-            # 这正是"空跑长得像测量"的那一类，绝不当作通过。
-            print("  × 壳退出码 0 但输出形状不完整（用例／机械／措辞 三件不齐）＝不能当作通过")
-            for line in out.splitlines()[:6]:
-                if line.strip():
-                    print("    " + line.strip())
-            failures.append("金标准壳输出形状不完整（rc=0 但缺 机械/措辞 指纹行）")
-        elif rc == 0:
-            print(f"  √ {cnt} 机械 {d.group(1)}／措辞 {w.group(1)} 与基线一致")
-        else:
-            # 失败分支过去整段被 `if "指纹" in out` 挡掉——golden 壳的报红文案里没有"指纹"二字，
-            # 于是本节在最需要说话的时候一声不出（只剩汇总行）。漂移摘要必须在这里逐行落地。
-            print(f"  × {cnt} "
-                  f"{('机械 ' + d.group(1) + ' 现在 ') if d else ''}"
-                  f"{'措辞 ' + w.group(1) + ' ' if w else ''}行为已漂移，改的是不是你要改的？")
-            for line in out.splitlines():
-                s = line.strip()
-                if s:
-                    print("    " + s)
-        if rc != 0:
-            failures.append("金标准指纹与基线不一致")
+    def _gate_version():
+        if want("version"):
+            import yishu_core
+            print(f"\n[0] 版本一致性（唯一真值源 yishu_core.__version__ = {yishu_core.__version__}）")
+            for rel in PORTAL_ARTIFACTS:
+                if not (ROOT / rel).exists():
+                    print(f"  · {rel} 不存在（本地门户未构建）→ 跳过该版本门")
+            vproblems = version_report()
+            for v in vproblems:
+                print(f"  × {v}")
+            if not vproblems:
+                print(f"  √ 全项目统一 v{yishu_core.__version__}，无第二处版本号")
+            failures.extend(vproblems)
 
 
-    if want("feedback"):
-        # 反馈闭环假例自检（架构评审 A2）：此前本通道「有实现、无测试、无数据」，
-        # 任一处改坏（应期抽取、口径、读数、口径句接线）都不会有任何门发现。
-        print("\n[9] 反馈闭环假例自检（落盘走临时目录，铁律二）")
-        fproblems = feedback_selftest()
-        for f in fproblems:
-            print(f"  × {f}")
-        if not fproblems:
-            print("  √ 应期抽取 / 严格·宽松判定 / 读数汇总 / 口径句接线 全部通过（口径取自内核）")
-        failures.extend(fproblems)
-        # 第八十六批：反馈链的**两个命令行入口**此前没有任何门跑过，实测 `feedback_report.py
-        # --summary` 在 cp936 控制台以 UnicodeEncodeError 崩溃（一个警示符号就退出 1）——
-        # 假例自检走的是库内函数，替不了"消费者照着 README 敲的那条命令"。
-        # 文档写过的命令必须按字面跑，这是本仓登记过的同一类失守（声明复核轮）。
-        for cmd in (["dev_tools/feedback_report.py", "--summary"],
-                    ["dev_tools/outcome.py", "list"]):
-            rc, out = run([sys.executable] + cmd)
-            tag = f"{cmd[0]} {' '.join(cmd[1:])}"
+    def _gate_calendar():
+        if want("calendar"):
+            print("\n[1] 干支历内核自检")
+            rc, out = run([sys.executable, str(REPO / "core" / "yishu_core" / "calendar_check.py")])
+            passed = re.search(r"自检：(\d+) 项通过，(\d+) 项失败", out)
+            if passed:
+                gate("calendar", float(passed.group(1)), minimum=baseline["calendar"],
+                     label="自检通过项", raw=out)
             if rc != 0:
-                tail = (out or "").strip().splitlines()
-                failures.append(f"反馈链命令 `python {tag}` 退出码 {rc}"
-                                + (f"：{tail[-1][:90]}" if tail else "（无输出）"))
+                failures.append("历法自检退出码非 0")
+
+
+    def _gate_ordering():
+        if want("ordering"):
+            print("\n[7] 爻序断言（自下而上唯一约定，P0 看门狗）")
+            rc, out = run([sys.executable, "dev_tools/hexagram_check.py"])
+            m = re.search(r"(\d+) 项通过，(\d+) 项失败", out)
+            if m:
+                gate("ordering", float(m.group(1)), minimum=baseline["ordering"],
+                     label="爻序断言通过数", raw=out)
+            if rc != 0:
+                failures.append("爻序断言未通过")
+
+
+    def _gate_golden():
+        if want("golden"):
+            # 金标准指纹：64 卦 × 3 爻型 × 时间的排盘＋思维链＋分析层逐字段快照。
+            # 基线是 data/golden/digest.json（入库），所以换机器也拦得住行为漂移——
+            # 以前它只活在 gitignore 的 scratch/ 里，等于只有我这台机器有看门狗。
+            print("\n[8] 金标准指纹（行为漂移看门狗）")
+            rc, out = run([sys.executable, "dev_tools/golden.py"])
+
+            def _shape(s):
+                return (re.search(r"用例 (\d+) 条", s),
+                        re.search(r"机械 ([0-9a-f]{16})", s),
+                        re.search(r"措辞 ([0-9a-f]{16})", s))
+            n, d, w = _shape(out)
+            # 形状判据的自证：正例必须三件齐，负例（argparse 用法错误那种空跑）必须不被认作通过。
+            _good = "用例 288 条｜机械 f7eb04494ea54a3b｜措辞 7200af9a70d2df8f｜异常 0 条"
+            _bad = "usage: golden.py [-h] [{capture,verify}] [reason]"
+            if not all(_shape(_good)) or any(x for x in _shape(_bad)):
+                print("  × [selftest] 形状判据失效（正例没认全／用法错误被当成通过）")
+                failures.append("金标准形状判据自证不过——本节的一切结论都不可信")
+            cnt = f"{n.group(1)} 例指纹" if n else "指纹（用例数未知）"
+            if rc == 0 and not (n and d and w):
+                # 壳退 0 却没交出可比对的形状（用例子集为 0、被改坏、或被别的报错吃掉）——
+                # 这正是"空跑长得像测量"的那一类，绝不当作通过。
+                print("  × 壳退出码 0 但输出形状不完整（用例／机械／措辞 三件不齐）＝不能当作通过")
+                for line in out.splitlines()[:6]:
+                    if line.strip():
+                        print("    " + line.strip())
+                failures.append("金标准壳输出形状不完整（rc=0 但缺 机械/措辞 指纹行）")
+            elif rc == 0:
+                print(f"  √ {cnt} 机械 {d.group(1)}／措辞 {w.group(1)} 与基线一致")
             else:
-                print(f"  √ 反馈链命令 `python {tag}` 在当前控制台可跑（rc=0）")
+                # 失败分支过去整段被 `if "指纹" in out` 挡掉——golden 壳的报红文案里没有"指纹"二字，
+                # 于是本节在最需要说话的时候一声不出（只剩汇总行）。漂移摘要必须在这里逐行落地。
+                print(f"  × {cnt} "
+                      f"{('机械 ' + d.group(1) + ' 现在 ') if d else ''}"
+                      f"{'措辞 ' + w.group(1) + ' ' if w else ''}行为已漂移，改的是不是你要改的？")
+                for line in out.splitlines():
+                    s = line.strip()
+                    if s:
+                        print("    " + s)
+            if rc != 0:
+                failures.append("金标准指纹与基线不一致")
 
-    if want("coherence"):
-        # 判词与自家分数同档（覆写链抬判词却不抬分数，曾产出「平吉 @ −5.33」15 例）
-        print("\n[10] 判词↔分数同档（覆写抬档必须把分数也带进档）")
-        rc, out = run([sys.executable, "dev_tools/check_verdict_coherence.py", "--selftest"])
-        for line in out.splitlines():
-            if line.strip():
-                print("  " + line.strip())
-        if rc != 0:
-            failures.append("存在判词比自家得分更乐观的输出（读数自相矛盾）")
 
-    if want("smoke"):
-        print("\n[2] 分析段落产出冒烟（只验有无产出）")
-        rc, out = run([sys.executable, "tests/smoke_test.py"])
-        gate("smoke", measure("smoke", out), minimum=baseline["smoke"],
-             label="段落有产出数", raw=out)
 
-        # 编码不变式（第一百二十八批）：下列 CLI 实测曾在 GBK/cp936 控制台写出 **GBK 字节**
-        # （narrate 首字节 0xbe、render 0xc1f9、event_logger 0xcac2、thinking_chain 0xc1f9、classical_analysis 0xa1be），
-        # 而 rc 都是 0、分数与金标准指纹**全看不见**——只有"产物能否按 UTF-8 读出中文"这条行为断言拦得住退化。
-        # 夹具自足（第一百七十六批）：本门此前把夹具写死在未入库的 scratch/analyze.json——第175批清理
-        # gitignored 生成物后，干净工作树上实跑判红两处（rc=1，真因是**文件不存在**，不是编码），
-        # 而第175批登记误归因为「既有环境问题（控制台代码页相关）」。实跑反证：按四段契约现做
-        # chart→analyze 后同两条入口 rc=0、全绿。现依 §一 铁律二（自检夹具只走临时目录）由门内
-        # tempfile 现做夹具——全新 clone 即可复现；构建失败即判红，**不得静默跳过**。
-        import subprocess as _sp
-        import tempfile as _tf
-
-        def _utf8_with_cjk(argv):
-            r = _sp.run([sys.executable] + argv, capture_output=True, cwd=str(ROOT))
-            b = r.stdout or b""
-            try:
-                u = b.decode("utf-8")
-            except UnicodeDecodeError:
-                return False, r.returncode
-            return any("\u4e00" <= ch <= "\u9fff" for ch in u[:400]), r.returncode
-
-        _enc_bad = []
-        with _tf.TemporaryDirectory(prefix="yi_enc_fixture_") as _td:
-            _fx_chart = str(Path(_td) / "chart.json")
-            _fx_analyze = str(Path(_td) / "analyze.json")
-            for _fx_argv in (["scripts/chart.py", "--mode", "time", "--datetime",
-                              "2026-09-18 14:30", "-o", _fx_chart],
-                             ["scripts/analyze.py", _fx_chart, "-o", _fx_analyze]):
-                _fx_rc, _fx_out = run([sys.executable] + _fx_argv)
-                if _fx_rc != 0:
-                    _enc_bad.append("临时夹具构建失败（%s rc=%s，本门拒绝在缺夹具时冒充绿）"
-                                    % (_fx_argv[1], _fx_rc))
-            for _nm, _argv in (("scripts/narrate.py", ["scripts/narrate.py", _fx_analyze]),
-                               ("scripts/render.py", ["scripts/render.py", _fx_analyze]),
-                               ("scripts/thinking_chain.py", ["scripts/thinking_chain.py"]),
-                               ("scripts/classical_analysis.py", ["scripts/classical_analysis.py"]),
-                               ("scripts/event_logger.py", ["scripts/event_logger.py", "list", "--limit", "1"])):
-                _ok, _rc = _utf8_with_cjk(_argv)
-                if _rc != 0 or not _ok:
-                    _enc_bad.append(f"{_nm}（rc={_rc}，UTF-8 可解且含中文={_ok}）")
-        # 判据自身的负例：GBK 字节必须被判不可解，否则这条不变式是摆设。
-        try:
-            "六爻纳甲".encode("gbk").decode("utf-8")
-            _enc_bad.append("负例失效：GBK 字节竟能被 UTF-8 解码——判据不可信")
-        except UnicodeDecodeError:
-            pass
-        for _e in _enc_bad:
-            print(f"  × CLI 编码退化：{_e}")
-        if _enc_bad:
-            failures.append(f"CLI 编码退化（{len(_enc_bad)} 处：产物须为可读 UTF-8 中文）")
-        else:
-            print("  √ 编码不变式：5 个中文 CLI 的 stdout 均可按 UTF-8 读出中文（负例已确判不可解）")
-
-    if want("chart_purity"):
-        # 缺陷 A 回归看门狗（2026-10-09）：chart 段禁吉凶断语 + 扫描器负例自证。
-        print("\n[21] chart 段纯净（无断语级文本；负例先自证）")
-        cp = chart_purity_problems()
-        for c in cp:
-            print(f"  × {c}")
-        if not cp:
-            print("  √ chart JSON 仅卦辞/爻辞引文含吉凶字；无 advanced_analysis；负例探针可被抓到")
-        failures.extend(cp)
-
-    if want("coin"):
-        # 起卦有效性（2026-10-25）：coin 分支的嵌套 bug 让六爻恒阴、恒成坤、永无动爻，
-        # 退出码 0、JSON 完整、指纹不动——只有"连摇多次得不同卦"能抓。
-        print("\n[22] 铜钱起卦有效性（12 次固定种子须摇出多卦且有动爻；负例先自证）")
-        coinp = coin_cast_problems()
-        for c in coinp:
-            print(f"  × {c}")
-        if not coinp:
-            print(f"  √ {len(COIN_GATE_SEEDS)} 次起卦卦名分散、动爻存在；"
-                  "嵌套爻值负例可被抓到")
-        failures.extend(coinp)
-
-    if want("time_mode"):
-        # 时间起卦确定性（361 批）：mode=time 曾缺分支落到 coin 兜底，同参两次不同卦
-        # 而退出码 0、JSON 完整、盘面仍标 time——只有"同参两次必须同盘 + 与登记爻值对拍"能抓。
-        print("\n[23] 时间起卦确定性（同参两次同盘、与登记爻值一致、seed 须报错）")
-        tp = time_mode_problems()
-        for t in tp:
-            print(f"  × {t}")
-        if not tp:
-            print("  √ 同一时刻两次 time 起卦同盘；与登记时间算法爻值一致；time 拒收 seed")
-        failures.extend(tp)
-
-    if want("style"):
-        # 报告外观：用到的类名必须有定义。评分与金标准指纹看不见"内容对、外观散架"这一类回归。
-        # （两套 CSS 合并时就散过一次：排盘报告的 .container/.cell-* 等 29 个类没了定义。）
-        print("\n[24] 报告样式层覆盖（类名必须有定义）")
-        rc, out = run([sys.executable, "dev_tools/style_check.py"])
-        for line in out.splitlines():
-            if line.strip():
-                print("  " + line.strip())
-        if rc != 0:
-            failures.append("报告里有类名没定义（样式层缺规则）")
-
-    if want("report_parity"):
-        # 「算出来了但看不到」：HTML 是主交付面，某一节整节缺失时指纹与对齐分都不报警
-        # （趋避建议就这么丢过一次：CSS 里 .advice-list 定义好了，无人引用）。
-        print("\n[25] 报告面一致性（analyze 产出的节必须在 HTML 出现；负例先自证）")
-        rp = report_parity_problems()
-        for r in rp:
-            print(f"  × {r}")
-        if not rp:
-            print("  √ 趋避建议/应期/判据所本 逐节逐条进入 HTML；负例探针可被抓到；无 traceback 泄漏")
-        failures.extend(rp)
-
-    if want("classical_tables"):
-        # 582 批挂闸：`tests/classical_tables_test.py` 此前只有函数、没有入口，也不在任何门里，
-        # 580–582 三批的「书上有、代码无」断言因此从不执行。挂闸前先做负例自证：
-        # 插入一条必失败用例 → 汇总行 Passed: 16/17、失败明细点名、rc=1；撤掉后回 16/16、rc=0。
-        rc, out = run([sys.executable, "tests/classical_tables_test.py"])
-        _m = measure("classical_tables", out)
-        _mc = re.search(PATTERNS["classical_tables"], out)
-        print(f"\n[47] 古籍歌诀与结构对账（{_mc.group(2) if _mc else '?'} 例；"
-              f"六亲/八宫/六神/落空/伪墓/两现取舍/相抵例不可判/三墓判据/静旺逢值）")
-        gate("classical_tables", _m, minimum=baseline["classical_tables"],
-             label="对账用例通过数", raw=out)
-        # 只比「通过数 ≥ 地板」会漏掉失败例：17 例过 16 仍算「不低于基线」（负例自证实测到此洞）。
-        # 本门要求**全过**，并把失败明细点名——这是它存在的理由（防断言悄悄变红）。
-        if _mc and int(_mc.group(1)) < int(_mc.group(2)):
-            failures.append(f"古籍对账用例有失败（{_mc.group(1)}/{_mc.group(2)}）")
-        if rc != 0 and _m is None:
-            failures.append(f"古籍对账测试脚本崩溃（rc={rc} 且汇总行未产出）")
-
-    if want("chain_tests"):
-        rc, out = run([sys.executable, "tests/thinking_chain_tests.py"])
-        _m = measure("chain_tests", out)
-        _mc = re.search(PATTERNS["chain_tests"], out)
-        print(f"\n[3] 思维链用例（{_mc.group(2) if _mc else '?'} 例，逐维度断言）")   # 例数不硬编，同上
-        gate("chain_tests", _m, minimum=baseline["chain_tests"],
-             label="用例通过数", raw=out)
-        # 用例脚本「有失败」时本就 exit 1，那是报告不是崩溃；只有连汇总行都没
-        # 解析出来 yet rc!=0，才是脚本挂了却被数数当成通过（旧实现完全不看 rc）。
-        if rc != 0 and _m is None:
-            failures.append(f"思维链用例脚本崩溃（rc={rc} 且汇总行未产出）")
-
-    if want("regression"):
-        rc, out = run([sys.executable, "tests/regression_test.py"])
-        _m = measure("regression", out)
-        _mt = re.search(PATTERNS["regression"], out)
-        # 例数由汇总行取，绝不硬编：旧标题写死「18 例」，而实际 19 例、reg_07 独败，
-        # 于是「18 例 / 通过 18」在门面上读起来像全通过——把唯一的诚实失败例抹平了。
-        print(f"\n[4] 古籍回归（{_mt.group(2) if _mt else '?'} 例，用神/方向/区间三维）")
-        gate("regression", _m, minimum=baseline["regression"],
-             label="回归通过数", raw=out)
-        _bad = re.search(r"方向不一致\(不可接受\):\s*(\[[^\]]*\])", out)
-        if _bad and _bad.group(1) not in ("[]", ""):
-            # 364 批：本注原先写死「reg_07 系仿古自设前提」——reg_07 早已转绿，
-            # 注文却留着，等于给新出现的红灯预先发免责声明。改成不点名的通用指引。
-            print(f"  注：不可接受项 {_bad.group(1)}（逐例校勘记录见 regression_test 注释；"
-                  f"判红须先分清「基准无书据」与「引擎侧缺口」，不得只改考卷凑过）")
-        if rc != 0 and _m is None:
-            failures.append(f"古籍回归脚本崩溃（rc={rc} 且汇总行未产出）")
-
-    # [45] 六神旺衰试点单测（第两百二十批挂闸；原 [4.6]，[36] 留空为文档索引门迁出墓碑故不回填）：此器曾因拆分事故 import 即炸、
-    # 无门跑两周无人知；孤儿引用全库扫描（156 文件唯此一域）修复后从此入闸——
-    # 它不产 X/Y 汇总行，走硬 rc 判定（6 项断言全过才 0）。
-    if want("six_god"):
-        rc, out = run([sys.executable, "tests/six_god_wang_shuai_test.py"])
-        print("\n[45] 六神旺衰试点单测（硬 rc 判定，220 批挂闸；原 [4.6]）")
-        for line in out.splitlines()[-3:]:
-            print("  " + line.strip())
-        if rc != 0:
-            failures.append(f"六神旺衰单测未过（rc={rc}）")
-
-    if want("eval") and args.fast:
-        # 263 批：跳过即显形（对齐八字 [7] 的「不假装通过」）——静默跳过会让
-        # --fast 的输出长得像全绿，分数下限失效无人知。
-        print("\n[5] 古籍案例对齐分 —— × 本次带 --fast：未跑，tune/holdout 分数下限不生效"
-              "（合入前必须重跑不带 --fast 的本门）")
-    if want("eval") and not args.fast:
-        print("\n[5] 古籍案例对齐分与应期判别力（tune 参与调参／holdout 未参与调参；均非现实预测命中率）")
-        for split in ("tune", "holdout"):
-            m = eval_metrics(split)
-            if m.get("error"):
-                failures.append(f"{split} 评测未跑成")
-                print(f"  × {split} 评测失败：{m['error'][:300]}")
-                continue
-            n = m.get("n")
-            suffix = f"（n={n}）" if n is not None else ""
-            gate(split, m.get("avg"), minimum=baseline[split], label=f"{split} 对齐分 %{suffix}")
-            gate(f"{split}_top1", m.get("top1"), minimum=baseline.get(f"{split}_top1", 0.0),
-                 label=f"{split} 主应期命中 %{suffix}")
-            if m.get("rank") is not None:
-                gate(f"{split}_rank", m.get("rank"), maximum=BASELINE_MAX.get(f"{split}_rank", 99),
-                     label=f"{split} 应支平均名次")
-
-    if want("yingqi_external") or want("eval"):
-        # 外部集：181–309 批曾被用来做 ±0.1 取舍，故**不再是未调参集**。
-        # 315 批起每集切出 test 半封存（data/rules/test_seal.json，门 [34] 只给红绿）。
-        print("\n[6] 外部集（开发集：已参与调参；test 半自 2026-10-29 封存，见 [34]）")
-        _ext_notes = {
-            "yingqi_holdout": "转写本，过六道自洽门",
-            "wikisource_holdout": "维基文库原本，过纳甲/卦变/世应三方校验",
-            "wikisource_direction": "同书有吉凶无验期（应期 N/A，只评方向）",
-            # 「含時级」原为不实：evaluate._expected_unit() 把 時/时 一律
-            # 归到**日池**近似判定，引擎与评分都没有时辰档（2026-10-10 核）。
-            "huozhulin_holdout": "火珠林原本（验期只写到时辰，评测按日池近似）",
-            "suigui_holdout": "增删卜易·随鬼入墓章真例（动墓/化墓结构）",
-            "zengshan_dz_holdout": "增删卜易 dz 底本直抽（八道门＋同案去重，应期语料通道）",
-            "bushi_zhengzong_holdout": "卜筮正宗 dz 表格段直抽（408 批建、409 通用确认句、"
-                                       "410 相对期、412 用神、413 吉凶结果句、414 多单位自答、"
-                                       "417 用神「为用」简写；八道门＋同案去重）",
-            "yiin_holdout": "易隐 dz 底本直抽（九道门：纳甲/阴阳/动爻三重自洽；56 条完整盘面，"
-                            "其中 11 条实录应期参与评分，5 条书判预期只作参考；"
-                            "423 批补「果在日期后」式）",
-        }
-        # 过去这里是一张**写死的清单**：注册表里新增（或留空）一个外部集，本段一个字都不会提。
-        # 实测漏报的形状：`case_splits.json` 登记着 `bushi_zhengzong_holdout`，但列表为空，
-        # 既不在本段的循环里、也不在 `too_weak`（那里只记了 5 个别来源）——**空着且无人说为什么空**。
-        # 改为按注册表驱动：凡 `*_holdout` / `*_direction` 一律过一遍，空集也要出声。
-        try:
-            import json as _json
-            _reg = _json.loads((ROOT / "data/cases/case_splits.json").read_text(encoding="utf-8"))
-            _ext_splits = sorted([k for k, v in _reg.items()
-                                  if isinstance(v, list)
-                                  and (k.endswith("_holdout") or k.endswith("_direction"))])
-        except Exception as _exc:  # 读不到注册表就退回旧清单，但要把原因打出来
-            print(f"  ! 读 case_splits.json 失败（退回写死清单）：{type(_exc).__name__}: {_exc}")
-            _ext_splits = sorted(_ext_notes)
-        for split in _ext_splits:
-            note = _ext_notes.get(split, "（登记于 case_splits.json，无备注）")
-            ext = eval_metrics(split)
-            if ext.get("error"):
-                # evaluate 对空集也走"退出码 1"这条错误路径 ⇒ 旧写法把**注册表里的空集**
-                # 报成"未跑成"，读起来像坏了。本段下面本来就有 `n_case == 0` 的准确说法，
-                # 只是永远进不去；这里先分清"空集"与"真跑挂"，两种都要出声但话要说对。
-                try:
-                    import case_runner
-                    _n_reg = len(case_runner.load_ids(split))
-                except Exception:
-                    _n_reg = -1
-                if _n_reg == 0:
-                    print(f"  ! {split}：注册表内 **0 例**（空集／候选未毕业）——"
-                          f"不是故障，也没有可解读的读数（成因见 case_splits.json 与采集侧 block_reason）")
+    def _gate_feedback():
+        if want("feedback"):
+            # 反馈闭环假例自检（架构评审 A2）：此前本通道「有实现、无测试、无数据」，
+            # 任一处改坏（应期抽取、口径、读数、口径句接线）都不会有任何门发现。
+            print("\n[9] 反馈闭环假例自检（落盘走临时目录，铁律二）")
+            fproblems = feedback_selftest()
+            for f in fproblems:
+                print(f"  × {f}")
+            if not fproblems:
+                print("  √ 应期抽取 / 严格·宽松判定 / 读数汇总 / 口径句接线 全部通过（口径取自内核）")
+            failures.extend(fproblems)
+            # 第八十六批：反馈链的**两个命令行入口**此前没有任何门跑过，实测 `feedback_report.py
+            # --summary` 在 cp936 控制台以 UnicodeEncodeError 崩溃（一个警示符号就退出 1）——
+            # 假例自检走的是库内函数，替不了"消费者照着 README 敲的那条命令"。
+            # 文档写过的命令必须按字面跑，这是本仓登记过的同一类失守（声明复核轮）。
+            for cmd in (["dev_tools/feedback_report.py", "--summary"],
+                        ["dev_tools/outcome.py", "list"]):
+                rc, out = run([sys.executable] + cmd)
+                tag = f"{cmd[0]} {' '.join(cmd[1:])}"
+                if rc != 0:
+                    tail = (out or "").strip().splitlines()
+                    failures.append(f"反馈链命令 `python {tag}` 退出码 {rc}"
+                                    + (f"：{tail[-1][:90]}" if tail else "（无输出）"))
                 else:
-                    print(f"  ! {split} 未跑成：{ext['error'][:200]}")
-            elif not ext.get("avg"):
-                # 分两种：真没案例，还是有案例但基准没有任何可评维度。
-                # 后一种报"为空"会误导——读起来像语料没建，其实是基准缺字段。
-                try:
-                    import case_runner                      # scripts/ 已在 sys.path 上
-                    n_case = len(case_runner.load_ids(split))
-                except Exception as exc:
-                    n_case = -1
-                    print(f"  ! {split}：案例数取不到（{type(exc).__name__}: {exc}）"
-                          f"——本行读数不可信，不能当作「集内无案例」")
-                if n_case > 0:
-                    print(f"  ! {split}：{n_case} 例在集，但基准无可评维度（全部 N/A，分母为 0）"
-                          f"——见 [16] 案例基准自洽与 docs/CASE-LIBRARY-AUDIT.md")
-                elif n_case == 0:
-                    print(f"  ! {split} 集内无案例（见 docs/CASE-LIBRARY-AUDIT.md）")
-            else:
-                print(f"  · {split}（{note}）对齐分 {ext['avg']}% (n={ext.get('n') or 0})，"
-                      f"主应期命中 {ext.get('top1') or '—'}%，应支平均名次 {ext.get('rank') or '—'}")
-        print(f"    {len(_ext_splits)} 个集合都登记为**永不参与调参**的外部集；n 越小越只能当参照，"
-              "别拿它当成绩，也别为过它写私有规则（扩样路线见 docs/CASE-LIBRARY-AUDIT.md「改走原本」一节与 references/source_ledger.md）")
+                    print(f"  √ 反馈链命令 `python {tag}` 在当前控制台可跑（rc=0）")
 
-    # [11]-[17] 引用完整性 / 书源指针 / 案例库隔离 / 引文逐字回验 / 应期信息量 / 基准与 fixture 自洽。
-    # 这几道门前不存在：本轮清出来的活断链（HANDOFF、tools/*、tests/test_ming_*）
-    # 全部是靠人读出来的，而不是被门拦的——写进散文的门等于没跑，故一律接进本门。
-    for key, title, script in (
-            ("doc_refs", "[11] 文档活引用可达性（指向不存在文件的指针）",
-             "dev_tools/check_doc_refs.py"),
-            ("rule_registry", "[12] 规则登记面（verified 指针回验＋千金赋统计块/五态词表/registry 列表/逐联书源回指＋大运起例行锚（本科无此册跳过）＋裁决引文（本科同名文件结构不同，跳过）＋裁决内联书证（本科无此册，跳过）＋六神取象（本科无册，跳过）＋纳音取象（本科无册，跳过）＋注册表散文内联书证（本科由 [14] 覆盖，跳过）＋注册表书目 provenance（本科无此册，跳过）＋core/scripts/dev_tools/eval 代码书证（本科副本引八字专有底本，暂不挂）＋用神词典注记＋引文库 quote_kind＋六亲持世括注＋文王持世行锚＋叙述层引文（六神空亡/持世/一卦一事/家宅取象出处）＋裁决文案文件+L 行锚＋火珠林财官伏藏行锚＋易林补遗门类映射行锚（含内联）＋裸 locator 行锚＋分占域判据引文库章界/行内逐字＋用神关系表与构建器同源（rule_count/条目/引文/偏移）＋叙述层自由文本（歌源摘要/口径散文）内联引用＋问题题类注记书源（源L行号/引文）＋裁决散文裸行号（本科无此册，跳过）＋代码注释《书名》源L（本科副本属跨科，不挂）＋用神词典族注「…」底本逐字＋注册表「语料行」声明（本科无此形态，跳过）＋用神词典 _meta 声明数（族/键/description）＋书目异名归一（命理探原→命理探源）；447/457/462/465–495 批扩）",
-             "dev_tools/check_rule_registry.py"),
-            ("case_isolation", "[13] 案例库隔离（解读路径不得触达 data/cases）",
-             "dev_tools/check_case_isolation.py"),
-            ("source_readings", "[14] 书证引文逐字回验（《书名》源L行号+引文，含代码注释）",
-             "dev_tools/check_source_readings.py"),
-            ("yingqi_info", "[15] 应期候选池信息量（铺量涨分必须被拦住）",
-             "dev_tools/check_yingqi_information.py"),
-            ("case_selfconsistency", "[16] 案例基准自洽（日辰/应期须出自该例自引书文；YIIN 断语逐字；卦变自洽；应期词表）",
-             "dev_tools/check_case_selfconsistency.py"),
-            ("fixture_invariants", "[17] 回归 fixture 不变量（声明的干支/卦名须算得出来）",
-             "dev_tools/check_fixture_invariants.py"),
-            ("fangwei", "[18] 方位层回验（避乱取方／延医取方须还出书自断）",
-             "dev_tools/check_fangwei.py"),
-            ("split_ledger", "[19] 分片台账复核（排除理由须能被字面重跑：无卦名／同源／别源 0 锚点）",
-             "dev_tools/check_split_ledger.py"),
-            ("cli_encoding", "[20] CLI 编码红线（cp936 下 argparse 中文入口的产物须为可读 UTF-8）",
-             "dev_tools/check_cli_encoding.py"),
-            ("yingqi_scoring", "[26] 应期评分口径（无语支基准：答进日窗满分／答不进 N/A，双向都要有牙）",
-             "dev_tools/check_yingqi_scoring.py"),
-            ("bing_yao", "[27] 日辰并爻唯一性守卫（成并+0.5／同支≥2位退0且理由引源L125「不能成并」）",
-             "dev_tools/check_bing_yao.py"),
-            ("prospective", "[28] 前瞻封存判卷（事件定义/窗口先于结果冻结；哈希链拒绝事后改写；"
-                            "删失/旧口径/小样本显形——现实效度通道，与古籍对齐分永不同源）",
-             "dev_tools/prospective.py"),
-             ("regex_lists", "[29] 正则字符类 list 展平审计（AGENTS §二 硬规矩核对版：10-13 静默全盲案首次有全库机器版）",
-              "dev_tools/check_regex_lists.py"),
-              ("verdict_external", "[30] 结构层断语外置审计（§一.1 核对版：判语字面量零回潮＋0 文件守卫＋verdict_texts/scripts_labels 目录无非空值；452 批扩）",
-               "dev_tools/check_verdict_external.py"),
-               ("house_conventions", "[31] §三 house 规矩核对版（A 版本号文件名/B 绝对路径/C scratch/D 产物；tracked 口径，负例含注入）",
-                "dev_tools/check_house_conventions.py"),
-               ("layer_contract", "[32] 分层契约（四段输出键白名单／禁边表；判据换 schema，不再靠措辞黑名单）",
-                "dev_tools/check_layer_contract.py"),
-               ("judgment_table", "[33] 判定表（A3：9 格／书证逐字／覆写表随码动；proposed 不得当 accepted 用）",
-                "dev_tools/check_judgment_table.py"),
-               ("test_sentinel", "[34] 考卷哨兵（只给红绿：跌破封存阈值即红；要分数须 --open 并预注册）",
-                "dev_tools/check_test_sentinel.py"),
-               ("kernel_sync", "[35] 内核同源（kernel/ 唯一真源；两科 core 是产物，手改/野文件即红）",
-                "../kernel/sync_kernel.py"),
-               ("devkit_sync", "[37] 门禁同源（devkit/ 唯一真源；两科共享门是产物，手改/野文件/第二份拷贝即红）",
-                "../devkit/sync_devkit.py"),
-               ("expected_coverage", "[38] expected 书证覆盖生存线（案例构建器重生成不得静默清空书证/机械派生字段；344 批建，419 批扩到 dz／bushi，425 批补 yiin，426 批补齐 8 个案例文件）",
-                "dev_tools/check_expected_coverage.py"),
-               ("xiang", "[39] 象层门（象目须带出处／类别随题类联动／象层禁倒灌评分；362 批补的能力线）",
-                "dev_tools/check_xiang.py"),
-               ("bond_polarity", "[40] 合绊极性门（同一条合在 step4／step5 不得反号；动用神逢合＝合绊不得加分，源L738 动静两式；364 批补）",
-                "dev_tools/check_bond_polarity.py"),
-               ("prose_readings", "[41] prose 吉凶书证门（非空吉凶须本案断语段逐字书证；册↔案例↔分片三方同源；"
-                                  "421 批跨案引文事故的常驻线；422 批新增）",
-                "dev_tools/check_prose_readings.py"),
-               ("source_provenance", "[42] 底本完整性（provenance 基础统计＋扩展统计＋元数据＋双口径行数须与在盘底本逐项相等；台账表同源；"
-                                     "433 批新增，442–445 批扩）",
-                "dev_tools/check_source_provenance.py"),
-               ("case_source_hashes", "[43] 案例层源哈希（案例 JSON 登记的源文件/元哈希/每例哈希须与在盘底本一致；"
-                                      "438 批新增）",
-                "dev_tools/check_case_source_hashes.py"),
-               # 512 批：check_ontology 自建图起就在库，却只挂在 governance_map 的 ondemand、
-               # 从未进 check.py——「图上节点错了没人拦」正是 511 批记下的那条缺口。本批接线。
-               ("ontology", "[44] 图谱本体门（每节点须有 parents／非 L0 须沿父链走到 yi.l0.* 根／"
-                            "parents 引用须真实存在／engine_impl 三种形态全可达／"
-                            "人读产物与图谱逐字同源；511 批登记、512 批接线、524 批扩面）",
-                "dev_tools/check_ontology.py"),
-               # 681 批：681a 逐条回读 21 条压档规则的 source.locator，抓到两条坏指针
-               # （一是指到六十四卦宫表、一是写成章名不可解析）；坏指针不改判向，
-               # 所以七片与金标准全绿也看不见，只有逐条回读底本才露。本门把它机械化。
-               ("rule_sources", "[48] 压档规则书源指针可解析（每条 cap 规则须有 book＋"
-                                "`<文件>:<行号>` 且文件在库、行号在界、该行非空；681 批新增）",
-                "dev_tools/check_rule_sources.py"),
-               # 692 批：685–691 六批补 use_god 全是人工判定＋卦表读支，靠人不出错；
-               # [12]/[46] 只验锚句与派生维度，没有一道门看「这个支在这张卦上有没有」。
-               # 本门首跑即抓到 11 例「有类别无支」的半基准，以及 BZ035 取到的巳字根本不在卦上。
-               ("use_god_pairs", "[49] 取用支须在卦上（带支的案例：支须属本卦六爻或本宫首卦同位〔伏神〕；"
-                                 "孤支即判红；只到类别层不判红但计数；692 批新增）",
-                "dev_tools/check_use_god_pairs.py"),
-               # 693 批：692 实测——重建 bushi_zhengzong 构建器会把 628 批人工回填的 36 处
-               # use_god/branch 静默清空（38→37 例），而 [12]/[46]/[49] 都看不见。
-               # 本门只认一种形态：非空→空即判红；新增与改值只提示，逼人看见。
-               ("cases_expected_stability", "[50] 取用基准不得静默变空（use_god／use_god_branch 由非空变空即红；"
-                                             "新增与改值只提示；--freeze 冻结基线；693 批新增）",
-                "dev_tools/check_cases_expected_stability.py"),
-               # 805 批 G3：审计变异实验里「expected 誊抄无静态门」的缺口——把某条
-               # expected 改一位，此前无门判红。本门按 A 书证逐字／B 定义表派生／
-               # C 枚举合法三类核验 expected；待分类只披露；判据不读引擎推演结果。
-               ("expected_transcription", "[52] expected 誊抄静态门（A 逐字回验／B 书载真值＋纳甲等定义表复算／"
-                                           "C 枚举合法；未在册字段披露不判红；805 批新增）",
-                "dev_tools/check_expected_transcription.py"),
-               # 808 批：warnings 码表 + 版本血缘元数据面——码表合法、analyze 三键齐备、
-               # 版本可复现、chart 不扩面、两次运行一致；9 类内存负例自证。
-               ("warnings_lineage", "[53] warnings 码表 + 版本血缘门（code 唯一／severity 枚举／"
-                                     "元数据三键齐备／版本哈希可复现／chart 不扩面；808 批新增）",
-                "dev_tools/check_warnings_lineage.py"),
-               # Phase D 集成批：生成叙述绝对化措辞门。实测 real run 0.007s，归快档；
-               # 只扫生成叙述字段，引文／在册 B 词条白名单豁免；六类内存负例自证。
-               ("certainty_language", "[54] 生成叙述绝对化措辞门（只扫断语/模板 JSON 生成叙述字段；"
-                                      "引文字段名白名单跳过，在册 B 词条登记豁免；Phase D 集成批接快档）",
-                "dev_tools/check_certainty_language.py")):
-        # [36] 文档索引门于 A0-5（第三百三十一批）上提到根级门（557 批已随瘦身删除）：
-        # 它守全仓 DOCS.md，不属六爻一科。编号 36 空出，**不回填**（墓碑口径见 A5-1）。
-        if want(key):
-            print(f"\n{title}")
-            rc, out = run([sys.executable, script, "--selftest"])
+
+    def _gate_coherence():
+        if want("coherence"):
+            # 判词与自家分数同档（覆写链抬判词却不抬分数，曾产出「平吉 @ −5.33」15 例）
+            print("\n[10] 判词↔分数同档（覆写抬档必须把分数也带进档）")
+            rc, out = run([sys.executable, "dev_tools/check_verdict_coherence.py", "--selftest"])
             for line in out.splitlines():
                 if line.strip():
                     print("  " + line.strip())
             if rc != 0:
-                failures.append(f"{title} 未通过")
+                failures.append("存在判词比自家得分更乐观的输出（读数自相矛盾）")
 
-    # 464 批：两份规则数据构建器自带「引文逐字命中原文」复验，此前从未接线。
-    # 声明见各自 docstring：「引文逐字对不上原文就不出表」——不跑等于没声明。
-    # 472 批：裁决表构建器同病——`build_adjudications.py --verify` 自称「27 项书证
-    # 全部可回指原书行」，此前只列在 governance_map 的 nightly，全门从不执行。
-    if want("rule_registry"):
-        for script, label, flags in (
-                ("dev_tools/build_question_use_gods.py", "问题词典", ("--check",)),
-                ("dev_tools/build_use_god_rules.py", "用神法则表", ("--check",)),
-                ("dev_tools/build_adjudications.py", "裁决表", ("--verify", "--selftest", "--reconcile"))):
-            for flag in flags:
-                print(f"\n[12] 规则数据引文复验（{label} {flag}）")
-                rc, out = run([sys.executable, script, flag])
+
+    def _gate_smoke():
+        if want("smoke"):
+            print("\n[2] 分析段落产出冒烟（只验有无产出）")
+            rc, out = run([sys.executable, "tests/smoke_test.py"])
+            gate("smoke", measure("smoke", out), minimum=baseline["smoke"],
+                 label="段落有产出数", raw=out)
+
+            # 编码不变式（第一百二十八批）：下列 CLI 实测曾在 GBK/cp936 控制台写出 **GBK 字节**
+            # （narrate 首字节 0xbe、render 0xc1f9、event_logger 0xcac2、thinking_chain 0xc1f9、classical_analysis 0xa1be），
+            # 而 rc 都是 0、分数与金标准指纹**全看不见**——只有"产物能否按 UTF-8 读出中文"这条行为断言拦得住退化。
+            # 夹具自足（第一百七十六批）：本门此前把夹具写死在未入库的 scratch/analyze.json——第175批清理
+            # gitignored 生成物后，干净工作树上实跑判红两处（rc=1，真因是**文件不存在**，不是编码），
+            # 而第175批登记误归因为「既有环境问题（控制台代码页相关）」。实跑反证：按四段契约现做
+            # chart→analyze 后同两条入口 rc=0、全绿。现依 §一 铁律二（自检夹具只走临时目录）由门内
+            # tempfile 现做夹具——全新 clone 即可复现；构建失败即判红，**不得静默跳过**。
+            import subprocess as _sp
+            import tempfile as _tf
+
+            def _utf8_with_cjk(argv):
+                r = _sp.run([sys.executable] + argv, capture_output=True, cwd=str(ROOT))
+                b = r.stdout or b""
+                try:
+                    u = b.decode("utf-8")
+                except UnicodeDecodeError:
+                    return False, r.returncode
+                return any("\u4e00" <= ch <= "\u9fff" for ch in u[:400]), r.returncode
+
+            _enc_bad = []
+            with _tf.TemporaryDirectory(prefix="yi_enc_fixture_") as _td:
+                _fx_chart = str(Path(_td) / "chart.json")
+                _fx_analyze = str(Path(_td) / "analyze.json")
+                for _fx_argv in (["scripts/chart.py", "--mode", "time", "--datetime",
+                                  "2026-09-18 14:30", "-o", _fx_chart],
+                                 ["scripts/analyze.py", _fx_chart, "-o", _fx_analyze]):
+                    _fx_rc, _fx_out = run([sys.executable] + _fx_argv)
+                    if _fx_rc != 0:
+                        _enc_bad.append("临时夹具构建失败（%s rc=%s，本门拒绝在缺夹具时冒充绿）"
+                                        % (_fx_argv[1], _fx_rc))
+                for _nm, _argv in (("scripts/narrate.py", ["scripts/narrate.py", _fx_analyze]),
+                                   ("scripts/render.py", ["scripts/render.py", _fx_analyze]),
+                                   ("scripts/thinking_chain.py", ["scripts/thinking_chain.py"]),
+                                   ("scripts/classical_analysis.py", ["scripts/classical_analysis.py"]),
+                                   ("scripts/event_logger.py", ["scripts/event_logger.py", "list", "--limit", "1"])):
+                    _ok, _rc = _utf8_with_cjk(_argv)
+                    if _rc != 0 or not _ok:
+                        _enc_bad.append(f"{_nm}（rc={_rc}，UTF-8 可解且含中文={_ok}）")
+            # 判据自身的负例：GBK 字节必须被判不可解，否则这条不变式是摆设。
+            try:
+                "六爻纳甲".encode("gbk").decode("utf-8")
+                _enc_bad.append("负例失效：GBK 字节竟能被 UTF-8 解码——判据不可信")
+            except UnicodeDecodeError:
+                pass
+            for _e in _enc_bad:
+                print(f"  × CLI 编码退化：{_e}")
+            if _enc_bad:
+                failures.append(f"CLI 编码退化（{len(_enc_bad)} 处：产物须为可读 UTF-8 中文）")
+            else:
+                print("  √ 编码不变式：5 个中文 CLI 的 stdout 均可按 UTF-8 读出中文（负例已确判不可解）")
+
+
+    def _gate_chart_purity():
+        if want("chart_purity"):
+            # 缺陷 A 回归看门狗（2026-10-09）：chart 段禁吉凶断语 + 扫描器负例自证。
+            print("\n[21] chart 段纯净（无断语级文本；负例先自证）")
+            cp = chart_purity_problems()
+            for c in cp:
+                print(f"  × {c}")
+            if not cp:
+                print("  √ chart JSON 仅卦辞/爻辞引文含吉凶字；无 advanced_analysis；负例探针可被抓到")
+            failures.extend(cp)
+
+
+    def _gate_coin():
+        if want("coin"):
+            # 起卦有效性（2026-10-25）：coin 分支的嵌套 bug 让六爻恒阴、恒成坤、永无动爻，
+            # 退出码 0、JSON 完整、指纹不动——只有"连摇多次得不同卦"能抓。
+            print("\n[22] 铜钱起卦有效性（12 次固定种子须摇出多卦且有动爻；负例先自证）")
+            coinp = coin_cast_problems()
+            for c in coinp:
+                print(f"  × {c}")
+            if not coinp:
+                print(f"  √ {len(COIN_GATE_SEEDS)} 次起卦卦名分散、动爻存在；"
+                      "嵌套爻值负例可被抓到")
+            failures.extend(coinp)
+
+
+    def _gate_time_mode():
+        if want("time_mode"):
+            # 时间起卦确定性（361 批）：mode=time 曾缺分支落到 coin 兜底，同参两次不同卦
+            # 而退出码 0、JSON 完整、盘面仍标 time——只有"同参两次必须同盘 + 与登记爻值对拍"能抓。
+            print("\n[23] 时间起卦确定性（同参两次同盘、与登记爻值一致、seed 须报错）")
+            tp = time_mode_problems()
+            for t in tp:
+                print(f"  × {t}")
+            if not tp:
+                print("  √ 同一时刻两次 time 起卦同盘；与登记时间算法爻值一致；time 拒收 seed")
+            failures.extend(tp)
+
+
+    def _gate_style():
+        if want("style"):
+            # 报告外观：用到的类名必须有定义。评分与金标准指纹看不见"内容对、外观散架"这一类回归。
+            # （两套 CSS 合并时就散过一次：排盘报告的 .container/.cell-* 等 29 个类没了定义。）
+            print("\n[24] 报告样式层覆盖（类名必须有定义）")
+            rc, out = run([sys.executable, "dev_tools/style_check.py"])
+            for line in out.splitlines():
+                if line.strip():
+                    print("  " + line.strip())
+            if rc != 0:
+                failures.append("报告里有类名没定义（样式层缺规则）")
+
+
+    def _gate_report_parity():
+        if want("report_parity"):
+            # 「算出来了但看不到」：HTML 是主交付面，某一节整节缺失时指纹与对齐分都不报警
+            # （趋避建议就这么丢过一次：CSS 里 .advice-list 定义好了，无人引用）。
+            print("\n[25] 报告面一致性（analyze 产出的节必须在 HTML 出现；负例先自证）")
+            rp = report_parity_problems()
+            for r in rp:
+                print(f"  × {r}")
+            if not rp:
+                print("  √ 趋避建议/应期/判据所本 逐节逐条进入 HTML；负例探针可被抓到；无 traceback 泄漏")
+            failures.extend(rp)
+
+
+    def _gate_classical_tables():
+        if want("classical_tables"):
+            # 582 批挂闸：`tests/classical_tables_test.py` 此前只有函数、没有入口，也不在任何门里，
+            # 580–582 三批的「书上有、代码无」断言因此从不执行。挂闸前先做负例自证：
+            # 插入一条必失败用例 → 汇总行 Passed: 16/17、失败明细点名、rc=1；撤掉后回 16/16、rc=0。
+            rc, out = run([sys.executable, "tests/classical_tables_test.py"])
+            _m = measure("classical_tables", out)
+            _mc = re.search(PATTERNS["classical_tables"], out)
+            print(f"\n[47] 古籍歌诀与结构对账（{_mc.group(2) if _mc else '?'} 例；"
+                  f"六亲/八宫/六神/落空/伪墓/两现取舍/相抵例不可判/三墓判据/静旺逢值）")
+            gate("classical_tables", _m, minimum=baseline["classical_tables"],
+                 label="对账用例通过数", raw=out)
+            # 只比「通过数 ≥ 地板」会漏掉失败例：17 例过 16 仍算「不低于基线」（负例自证实测到此洞）。
+            # 本门要求**全过**，并把失败明细点名——这是它存在的理由（防断言悄悄变红）。
+            if _mc and int(_mc.group(1)) < int(_mc.group(2)):
+                failures.append(f"古籍对账用例有失败（{_mc.group(1)}/{_mc.group(2)}）")
+            if rc != 0 and _m is None:
+                failures.append(f"古籍对账测试脚本崩溃（rc={rc} 且汇总行未产出）")
+
+
+    def _gate_chain_tests():
+        if want("chain_tests"):
+            rc, out = run([sys.executable, "tests/thinking_chain_tests.py"])
+            _m = measure("chain_tests", out)
+            _mc = re.search(PATTERNS["chain_tests"], out)
+            print(f"\n[3] 思维链用例（{_mc.group(2) if _mc else '?'} 例，逐维度断言）")   # 例数不硬编，同上
+            gate("chain_tests", _m, minimum=baseline["chain_tests"],
+                 label="用例通过数", raw=out)
+            # 用例脚本「有失败」时本就 exit 1，那是报告不是崩溃；只有连汇总行都没
+            # 解析出来 yet rc!=0，才是脚本挂了却被数数当成通过（旧实现完全不看 rc）。
+            if rc != 0 and _m is None:
+                failures.append(f"思维链用例脚本崩溃（rc={rc} 且汇总行未产出）")
+
+
+    def _gate_regression():
+        if want("regression"):
+            rc, out = run([sys.executable, "tests/regression_test.py"])
+            _m = measure("regression", out)
+            _mt = re.search(PATTERNS["regression"], out)
+            # 例数由汇总行取，绝不硬编：旧标题写死「18 例」，而实际 19 例、reg_07 独败，
+            # 于是「18 例 / 通过 18」在门面上读起来像全通过——把唯一的诚实失败例抹平了。
+            print(f"\n[4] 古籍回归（{_mt.group(2) if _mt else '?'} 例，用神/方向/区间三维）")
+            gate("regression", _m, minimum=baseline["regression"],
+                 label="回归通过数", raw=out)
+            _bad = re.search(r"方向不一致\(不可接受\):\s*(\[[^\]]*\])", out)
+            if _bad and _bad.group(1) not in ("[]", ""):
+                # 364 批：本注原先写死「reg_07 系仿古自设前提」——reg_07 早已转绿，
+                # 注文却留着，等于给新出现的红灯预先发免责声明。改成不点名的通用指引。
+                print(f"  注：不可接受项 {_bad.group(1)}（逐例校勘记录见 regression_test 注释；"
+                      f"判红须先分清「基准无书据」与「引擎侧缺口」，不得只改考卷凑过）")
+            if rc != 0 and _m is None:
+                failures.append(f"古籍回归脚本崩溃（rc={rc} 且汇总行未产出）")
+
+        # [45] 六神旺衰试点单测（第两百二十批挂闸；原 [4.6]，[36] 留空为文档索引门迁出墓碑故不回填）：此器曾因拆分事故 import 即炸、
+        # 无门跑两周无人知；孤儿引用全库扫描（156 文件唯此一域）修复后从此入闸——
+        # 它不产 X/Y 汇总行，走硬 rc 判定（6 项断言全过才 0）。
+
+    def _gate_six_god():
+        if want("six_god"):
+            rc, out = run([sys.executable, "tests/six_god_wang_shuai_test.py"])
+            print("\n[45] 六神旺衰试点单测（硬 rc 判定，220 批挂闸；原 [4.6]）")
+            for line in out.splitlines()[-3:]:
+                print("  " + line.strip())
+            if rc != 0:
+                failures.append(f"六神旺衰单测未过（rc={rc}）")
+
+
+    def _gate_eval():
+        if want("eval") and args.fast:
+            # 263 批：跳过即显形（对齐八字 [7] 的「不假装通过」）——静默跳过会让
+            # --fast 的输出长得像全绿，分数下限失效无人知。
+            print("\n[5] 古籍案例对齐分 —— × 本次带 --fast：未跑，tune/holdout 分数下限不生效"
+                  "（合入前必须重跑不带 --fast 的本门）")
+        if want("eval") and not args.fast:
+            print("\n[5] 古籍案例对齐分与应期判别力（tune 参与调参／holdout 未参与调参；均非现实预测命中率）")
+            for split in ("tune", "holdout"):
+                m = eval_metrics(split)
+                if m.get("error"):
+                    failures.append(f"{split} 评测未跑成")
+                    print(f"  × {split} 评测失败：{m['error'][:300]}")
+                    continue
+                n = m.get("n")
+                suffix = f"（n={n}）" if n is not None else ""
+                gate(split, m.get("avg"), minimum=baseline[split], label=f"{split} 对齐分 %{suffix}")
+                gate(f"{split}_top1", m.get("top1"), minimum=baseline.get(f"{split}_top1", 0.0),
+                     label=f"{split} 主应期命中 %{suffix}")
+                if m.get("rank") is not None:
+                    gate(f"{split}_rank", m.get("rank"), maximum=BASELINE_MAX.get(f"{split}_rank", 99),
+                         label=f"{split} 应支平均名次")
+
+        if want("yingqi_external") or want("eval"):
+            # 外部集：181–309 批曾被用来做 ±0.1 取舍，故**不再是未调参集**。
+            # 315 批起每集切出 test 半封存（data/rules/test_seal.json，门 [34] 只给红绿）。
+            print("\n[6] 外部集（开发集：已参与调参；test 半自 2026-10-29 封存，见 [34]）")
+            _ext_notes = {
+                "yingqi_holdout": "转写本，过六道自洽门",
+                "wikisource_holdout": "维基文库原本，过纳甲/卦变/世应三方校验",
+                "wikisource_direction": "同书有吉凶无验期（应期 N/A，只评方向）",
+                # 「含時级」原为不实：evaluate._expected_unit() 把 時/时 一律
+                # 归到**日池**近似判定，引擎与评分都没有时辰档（2026-10-10 核）。
+                "huozhulin_holdout": "火珠林原本（验期只写到时辰，评测按日池近似）",
+                "suigui_holdout": "增删卜易·随鬼入墓章真例（动墓/化墓结构）",
+                "zengshan_dz_holdout": "增删卜易 dz 底本直抽（八道门＋同案去重，应期语料通道）",
+                "bushi_zhengzong_holdout": "卜筮正宗 dz 表格段直抽（408 批建、409 通用确认句、"
+                                           "410 相对期、412 用神、413 吉凶结果句、414 多单位自答、"
+                                           "417 用神「为用」简写；八道门＋同案去重）",
+                "yiin_holdout": "易隐 dz 底本直抽（九道门：纳甲/阴阳/动爻三重自洽；56 条完整盘面，"
+                                "其中 11 条实录应期参与评分，5 条书判预期只作参考；"
+                                "423 批补「果在日期后」式）",
+            }
+            # 过去这里是一张**写死的清单**：注册表里新增（或留空）一个外部集，本段一个字都不会提。
+            # 实测漏报的形状：`case_splits.json` 登记着 `bushi_zhengzong_holdout`，但列表为空，
+            # 既不在本段的循环里、也不在 `too_weak`（那里只记了 5 个别来源）——**空着且无人说为什么空**。
+            # 改为按注册表驱动：凡 `*_holdout` / `*_direction` 一律过一遍，空集也要出声。
+            try:
+                import json as _json
+                _reg = _json.loads((ROOT / "data/cases/case_splits.json").read_text(encoding="utf-8"))
+                _ext_splits = sorted([k for k, v in _reg.items()
+                                      if isinstance(v, list)
+                                      and (k.endswith("_holdout") or k.endswith("_direction"))])
+            except Exception as _exc:  # 读不到注册表就退回旧清单，但要把原因打出来
+                print(f"  ! 读 case_splits.json 失败（退回写死清单）：{type(_exc).__name__}: {_exc}")
+                _ext_splits = sorted(_ext_notes)
+            for split in _ext_splits:
+                note = _ext_notes.get(split, "（登记于 case_splits.json，无备注）")
+                ext = eval_metrics(split)
+                if ext.get("error"):
+                    # evaluate 对空集也走"退出码 1"这条错误路径 ⇒ 旧写法把**注册表里的空集**
+                    # 报成"未跑成"，读起来像坏了。本段下面本来就有 `n_case == 0` 的准确说法，
+                    # 只是永远进不去；这里先分清"空集"与"真跑挂"，两种都要出声但话要说对。
+                    try:
+                        import case_runner
+                        _n_reg = len(case_runner.load_ids(split))
+                    except Exception:
+                        _n_reg = -1
+                    if _n_reg == 0:
+                        print(f"  ! {split}：注册表内 **0 例**（空集／候选未毕业）——"
+                              f"不是故障，也没有可解读的读数（成因见 case_splits.json 与采集侧 block_reason）")
+                    else:
+                        print(f"  ! {split} 未跑成：{ext['error'][:200]}")
+                elif not ext.get("avg"):
+                    # 分两种：真没案例，还是有案例但基准没有任何可评维度。
+                    # 后一种报"为空"会误导——读起来像语料没建，其实是基准缺字段。
+                    try:
+                        import case_runner                      # scripts/ 已在 sys.path 上
+                        n_case = len(case_runner.load_ids(split))
+                    except Exception as exc:
+                        n_case = -1
+                        print(f"  ! {split}：案例数取不到（{type(exc).__name__}: {exc}）"
+                              f"——本行读数不可信，不能当作「集内无案例」")
+                    if n_case > 0:
+                        print(f"  ! {split}：{n_case} 例在集，但基准无可评维度（全部 N/A，分母为 0）"
+                              f"——见 [16] 案例基准自洽与 docs/CASE-LIBRARY-AUDIT.md")
+                    elif n_case == 0:
+                        print(f"  ! {split} 集内无案例（见 docs/CASE-LIBRARY-AUDIT.md）")
+                else:
+                    print(f"  · {split}（{note}）对齐分 {ext['avg']}% (n={ext.get('n') or 0})，"
+                          f"主应期命中 {ext.get('top1') or '—'}%，应支平均名次 {ext.get('rank') or '—'}")
+            print(f"    {len(_ext_splits)} 个集合都登记为**永不参与调参**的外部集；n 越小越只能当参照，"
+                  "别拿它当成绩，也别为过它写私有规则（扩样路线见 docs/CASE-LIBRARY-AUDIT.md「改走原本」一节与 references/source_ledger.md）")
+
+        # [11]-[17] 引用完整性 / 书源指针 / 案例库隔离 / 引文逐字回验 / 应期信息量 / 基准与 fixture 自洽。
+        # 这几道门前不存在：本轮清出来的活断链（HANDOFF、tools/*、tests/test_ming_*）
+        # 全部是靠人读出来的，而不是被门拦的——写进散文的门等于没跑，故一律接进本门。
+
+    def _gate___register__():
+        _items = (
+            ("doc_refs", "[11] 文档活引用可达性（指向不存在文件的指针）", "dev_tools/check_doc_refs.py"),
+            ("rule_registry", "[12] 规则登记面（verified 指针回验＋千金赋统计块/五态词表/registry 列表/逐联书源回指＋大运起例行锚（本科无此册跳过）＋裁决引文（本科同名文件结构不同，跳过）＋裁决内联书证（本科无此册，跳过）＋六神取象（本科无册，跳过）＋纳音取象（本科无册，跳过）＋注册表散文内联书证（本科由 [14] 覆盖，跳过）＋注册表书目 provenance（本科无此册，跳过）＋core/scripts/dev_tools/eval 代码书证（本科副本引八字专有底本，暂不挂）＋用神词典注记＋引文库 quote_kind＋六亲持世括注＋文王持世行锚＋叙述层引文（六神空亡/持世/一卦一事/家宅取象出处）＋裁决文案文件+L 行锚＋火珠林财官伏藏行锚＋易林补遗门类映射行锚（含内联）＋裸 locator 行锚＋分占域判据引文库章界/行内逐字＋用神关系表与构建器同源（rule_count/条目/引文/偏移）＋叙述层自由文本（歌源摘要/口径散文）内联引用＋问题题类注记书源（源L行号/引文）＋裁决散文裸行号（本科无此册，跳过）＋代码注释《书名》源L（本科副本属跨科，不挂）＋用神词典族注「…」底本逐字＋注册表「语料行」声明（本科无此形态，跳过）＋用神词典 _meta 声明数（族/键/description）＋书目异名归一（命理探原→命理探源）；447/457/462/465–495 批扩）", "dev_tools/check_rule_registry.py"),
+            ("case_isolation", "[13] 案例库隔离（解读路径不得触达 data/cases）", "dev_tools/check_case_isolation.py"),
+            ("source_readings", "[14] 书证引文逐字回验（《书名》源L行号+引文，含代码注释）", "dev_tools/check_source_readings.py"),
+            ("yingqi_info", "[15] 应期候选池信息量（铺量涨分必须被拦住）", "dev_tools/check_yingqi_information.py"),
+            ("case_selfconsistency", "[16] 案例基准自洽（日辰/应期须出自该例自引书文；YIIN 断语逐字；卦变自洽；应期词表）", "dev_tools/check_case_selfconsistency.py"),
+            ("fixture_invariants", "[17] 回归 fixture 不变量（声明的干支/卦名须算得出来）", "dev_tools/check_fixture_invariants.py"),
+            ("fangwei", "[18] 方位层回验（避乱取方／延医取方须还出书自断）", "dev_tools/check_fangwei.py"),
+            ("split_ledger", "[19] 分片台账复核（排除理由须能被字面重跑：无卦名／同源／别源 0 锚点）", "dev_tools/check_split_ledger.py"),
+            ("cli_encoding", "[20] CLI 编码红线（cp936 下 argparse 中文入口的产物须为可读 UTF-8）", "dev_tools/check_cli_encoding.py"),
+            ("yingqi_scoring", "[26] 应期评分口径（无语支基准：答进日窗满分／答不进 N/A，双向都要有牙）", "dev_tools/check_yingqi_scoring.py"),
+            ("bing_yao", "[27] 日辰并爻唯一性守卫（成并+0.5／同支≥2位退0且理由引源L125「不能成并」）", "dev_tools/check_bing_yao.py"),
+            ("prospective", "[28] 前瞻封存判卷（事件定义/窗口先于结果冻结；哈希链拒绝事后改写；删失/旧口径/小样本显形——现实效度通道，与古籍对齐分永不同源）", "dev_tools/prospective.py"),
+            ("regex_lists", "[29] 正则字符类 list 展平审计（AGENTS §二 硬规矩核对版：10-13 静默全盲案首次有全库机器版）", "dev_tools/check_regex_lists.py"),
+            ("verdict_external", "[30] 结构层断语外置审计（§一.1 核对版：判语字面量零回潮＋0 文件守卫＋verdict_texts/scripts_labels 目录无非空值；452 批扩）", "dev_tools/check_verdict_external.py"),
+            ("house_conventions", "[31] §三 house 规矩核对版（A 版本号文件名/B 绝对路径/C scratch/D 产物；tracked 口径，负例含注入）", "dev_tools/check_house_conventions.py"),
+            ("layer_contract", "[32] 分层契约（四段输出键白名单／禁边表；判据换 schema，不再靠措辞黑名单）", "dev_tools/check_layer_contract.py"),
+            ("judgment_table", "[33] 判定表（A3：9 格／书证逐字／覆写表随码动；proposed 不得当 accepted 用）", "dev_tools/check_judgment_table.py"),
+            ("test_sentinel", "[34] 考卷哨兵（只给红绿：跌破封存阈值即红；要分数须 --open 并预注册）", "dev_tools/check_test_sentinel.py"),
+            ("kernel_sync", "[35] 内核同源（kernel/ 唯一真源；两科 core 是产物，手改/野文件即红）", "../kernel/sync_kernel.py"),
+            ("devkit_sync", "[37] 门禁同源（devkit/ 唯一真源；两科共享门是产物，手改/野文件/第二份拷贝即红）", "../devkit/sync_devkit.py"),
+            ("expected_coverage", "[38] expected 书证覆盖生存线（案例构建器重生成不得静默清空书证/机械派生字段；344 批建，419 批扩到 dz／bushi，425 批补 yiin，426 批补齐 8 个案例文件）", "dev_tools/check_expected_coverage.py"),
+            ("xiang", "[39] 象层门（象目须带出处／类别随题类联动／象层禁倒灌评分；362 批补的能力线）", "dev_tools/check_xiang.py"),
+            ("bond_polarity", "[40] 合绊极性门（同一条合在 step4／step5 不得反号；动用神逢合＝合绊不得加分，源L738 动静两式；364 批补）", "dev_tools/check_bond_polarity.py"),
+            ("prose_readings", "[41] prose 吉凶书证门（非空吉凶须本案断语段逐字书证；册↔案例↔分片三方同源；421 批跨案引文事故的常驻线；422 批新增）", "dev_tools/check_prose_readings.py"),
+            ("source_provenance", "[42] 底本完整性（provenance 基础统计＋扩展统计＋元数据＋双口径行数须与在盘底本逐项相等；台账表同源；433 批新增，442–445 批扩）", "dev_tools/check_source_provenance.py"),
+            ("case_source_hashes", "[43] 案例层源哈希（案例 JSON 登记的源文件/元哈希/每例哈希须与在盘底本一致；438 批新增）", "dev_tools/check_case_source_hashes.py"),
+            ("ontology", "[44] 图谱本体门（每节点须有 parents／非 L0 须沿父链走到 yi.l0.* 根／parents 引用须真实存在／engine_impl 三种形态全可达／人读产物与图谱逐字同源；511 批登记、512 批接线、524 批扩面）", "dev_tools/check_ontology.py"),
+            ("rule_sources", "[48] 压档规则书源指针可解析（每条 cap 规则须有 book＋`<文件>:<行号>` 且文件在库、行号在界、该行非空；681 批新增）", "dev_tools/check_rule_sources.py"),
+            ("use_god_pairs", "[49] 取用支须在卦上（带支的案例：支须属本卦六爻或本宫首卦同位〔伏神〕；孤支即判红；只到类别层不判红但计数；692 批新增）", "dev_tools/check_use_god_pairs.py"),
+            ("cases_expected_stability", "[50] 取用基准不得静默变空（use_god／use_god_branch 由非空变空即红；新增与改值只提示；--freeze 冻结基线；693 批新增）", "dev_tools/check_cases_expected_stability.py"),
+            ("expected_transcription", "[52] expected 誊抄静态门（A 逐字回验／B 书载真值＋纳甲等定义表复算／C 枚举合法；未在册字段披露不判红；805 批新增）", "dev_tools/check_expected_transcription.py"),
+            ("warnings_lineage", "[53] warnings 码表 + 版本血缘门（code 唯一／severity 枚举／元数据三键齐备／版本哈希可复现／chart 不扩面；808 批新增）", "dev_tools/check_warnings_lineage.py"),
+            ("certainty_language", "[54] 生成叙述绝对化措辞门（只扫断语/模板 JSON 生成叙述字段；引文字段名白名单跳过，在册 B 词条登记豁免；Phase D 集成批接快档）", "dev_tools/check_certainty_language.py"),
+        )
+        _todo = [(k, t, s) for (k, t, s) in _items if want(k)]
+
+        def _one(_k, _title, _script):
+            print(f"\n{_title}")
+            rc, out = run([sys.executable, _script, "--selftest"])
+            for line in out.splitlines():
+                if line.strip():
+                    print("  " + line.strip())
+            if rc != 0:
+                failures.append(f"{_title} 未通过")
+
+        if _todo:
+            _w = min(len(_todo), 8)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=_w) as _p:
+                list(_p.map(lambda a: _one(*a), _todo))
+
+    def _gate_edition_register():
+        if want("edition_register"):
+            print("\n[55] 版本择优台账门（每份底本登记版本／择优理由／转录链；双链覆盖率现场重算；943 批新增）")
+            for flags in (("--selftest",), ("--recompute",)):
+                rc, out = run([sys.executable, "dev_tools/check_edition_register.py", *flags])
                 for line in out.splitlines():
                     if line.strip():
                         print("  " + line.strip())
                 if rc != 0:
-                    failures.append(f"[12] 规则数据引文复验（{label} {flag}）未通过")
+                    failures.append(f"[55] 版本择优台账门未过（登记／择优理由／风险字段缺失，"
+                                    f"或覆盖率与现场重算不符；{flags[0]}）")
 
-    # 第五百一十九批：六爻 6 个案例/维度构建器此前只落盘、从不挂同源复验——与 [12] 同病
-    # （[12] 已于 464/472 批接了 3 个规则表构建器）。本批补「落盘集 ↔ 源文/引擎」同步门：
-    # 每个构建器自带 --check（读已生成 JSON，回验书证仍逐字命中源文、派生维度仍与当前
-    # 引擎一致；不写盘，任一处失效即非 0）。不同源必有挂线同步门，不靠自觉。编号取 [46]
-    # （519 批取的是当时的下一个空闲号；582 批新增「古籍对账用例门」占 [47] 后，
-    # 下一空闲号为 [48]——本例只作沿革记录，新增门请以文件里实际出现的最大编号为准）。
-    if want("build_sync"):
-        for script, label in (
-                ("dev_tools/build_zengshan_dz_cases.py", "增删dz案例集"),
-                ("dev_tools/build_bushi_zhengzong_cases.py", "卜筮正宗案例集"),
-                ("dev_tools/build_yiin_cases.py", "易隐案例集"),
-                ("dev_tools/build_yilin_buyi_cases.py", "易林補遺案例集"),
-                ("dev_tools/build_bushi_quanshu_cases.py", "卜筮全书案例集"),
-                ("dev_tools/build_yingqi_set.py", "应期案例集"),
-                ("dev_tools/build_usegod_position.py", "用神爻位"),
-                ("dev_tools/build_extra_dimensions.py", "派生维度")):
-            print(f"\n[46] 构建器同源复验（{label}）")
-            rc, out = run([sys.executable, script, "--check"])
+        # 464 批：两份规则数据构建器自带「引文逐字命中原文」复验，此前从未接线。
+        # 声明见各自 docstring：「引文逐字对不上原文就不出表」——不跑等于没声明。
+        # 472 批：裁决表构建器同病——`build_adjudications.py --verify` 自称「27 项书证
+        # 全部可回指原书行」，此前只列在 governance_map 的 nightly，全门从不执行。
+
+    def _gate_rule_registry():
+        if want("rule_registry"):
+            for script, label, flags in (
+                    ("dev_tools/build_question_use_gods.py", "问题词典", ("--check",)),
+                    ("dev_tools/build_use_god_rules.py", "用神法则表", ("--check",)),
+                    ("dev_tools/build_adjudications.py", "裁决表", ("--verify", "--selftest", "--reconcile"))):
+                for flag in flags:
+                    print(f"\n[12] 规则数据引文复验（{label} {flag}）")
+                    rc, out = run([sys.executable, script, flag])
+                    for line in out.splitlines():
+                        if line.strip():
+                            print("  " + line.strip())
+                    if rc != 0:
+                        failures.append(f"[12] 规则数据引文复验（{label} {flag}）未通过")
+
+        # 第五百一十九批：六爻 6 个案例/维度构建器此前只落盘、从不挂同源复验——与 [12] 同病
+        # （[12] 已于 464/472 批接了 3 个规则表构建器）。本批补「落盘集 ↔ 源文/引擎」同步门：
+        # 每个构建器自带 --check（读已生成 JSON，回验书证仍逐字命中源文、派生维度仍与当前
+        # 引擎一致；不写盘，任一处失效即非 0）。不同源必有挂线同步门，不靠自觉。编号取 [46]
+        # （519 批取的是当时的下一个空闲号；582 批新增「古籍对账用例门」占 [47] 后，
+        # 下一空闲号为 [48]——本例只作沿革记录，新增门请以文件里实际出现的最大编号为准）。
+
+    def _gate_build_sync():
+        if want("build_sync"):
+            for script, label in (
+                    ("dev_tools/build_zengshan_dz_cases.py", "增删dz案例集"),
+                    ("dev_tools/build_bushi_zhengzong_cases.py", "卜筮正宗案例集"),
+                    ("dev_tools/build_yiin_cases.py", "易隐案例集"),
+                    ("dev_tools/build_yilin_buyi_cases.py", "易林補遺案例集"),
+                    ("dev_tools/build_bushi_quanshu_cases.py", "卜筮全书案例集"),
+                    ("dev_tools/build_yingqi_set.py", "应期案例集"),
+                    ("dev_tools/build_usegod_position.py", "用神爻位"),
+                    ("dev_tools/build_extra_dimensions.py", "派生维度")):
+                print(f"\n[46] 构建器同源复验（{label}）")
+                rc, out = run([sys.executable, script, "--check"])
+                for line in out.splitlines():
+                    if line.strip():
+                        print("  " + line.strip())
+                if rc != 0:
+                    failures.append(f"[46] 构建器同源复验（{label}）未通过")
+
+        # 第七百六十九批：与八字 [46] 同构。此前只有 smoke_test／classical_tables_test
+        # 被点名，其余 6 个 *_test.py 与 thinking_chain_tests.py 从不进任何门——768 批在
+        # 八字侧实测过这条缝（24 个静默变红而全门仍绿）。本门并发跑全部测试，任一红即判红。
+
+    def _gate_test_surface():
+        if want("test_surface"):
+            print("\n[51] 全测面（9 个测试全量跑）")
+            rc, out = run([sys.executable, "dev_tools/run_all_tests.py", "--selftest"])
             for line in out.splitlines():
                 if line.strip():
                     print("  " + line.strip())
             if rc != 0:
-                failures.append(f"[46] 构建器同源复验（{label}）未通过")
+                failures.append("[51] 全测面未过（有测试变红，见上）")
 
-    # 第七百六十九批：与八字 [46] 同构。此前只有 smoke_test／classical_tables_test
-    # 被点名，其余 6 个 *_test.py 与 thinking_chain_tests.py 从不进任何门——768 批在
-    # 八字侧实测过这条缝（24 个静默变红而全门仍绿）。本门并发跑全部测试，任一红即判红。
-    if want("test_surface"):
-        print("\n[51] 全测面（9 个测试全量跑）")
-        rc, out = run([sys.executable, "dev_tools/run_all_tests.py", "--selftest"])
-        for line in out.splitlines():
-            if line.strip():
-                print("  " + line.strip())
-        if rc != 0:
-            failures.append("[51] 全测面未过（有测试变红，见上）")
+
+
+    # 各独立门封装为无参闭包，按 seen_gates 注册顺序并发执行；
+    # 每门本质是独立子进程，线程池并发（GIL 在 I/O 等待时释放）。
+    # failures / measured / print 在 CPython 下原子/线程安全；闭包内直接操作共享对象。
+    # 每个 gate 保留原始 if want(...) 守卫行，语义与串行版逐字一致。
+    _GATE_FUNCS = {
+        "version": _gate_version,
+        "calendar": _gate_calendar,
+        "ordering": _gate_ordering,
+        "golden": _gate_golden,
+        "feedback": _gate_feedback,
+        "coherence": _gate_coherence,
+        "smoke": _gate_smoke,
+        "chart_purity": _gate_chart_purity,
+        "coin": _gate_coin,
+        "time_mode": _gate_time_mode,
+        "style": _gate_style,
+        "report_parity": _gate_report_parity,
+        "classical_tables": _gate_classical_tables,
+        "chain_tests": _gate_chain_tests,
+        "regression": _gate_regression,
+        "six_god": _gate_six_god,
+        "eval": _gate_eval,
+        "__register__": _gate___register__,
+        "edition_register": _gate_edition_register,
+        "rule_registry": _gate_rule_registry,
+        "build_sync": _gate_build_sync,
+        "test_surface": _gate_test_surface,
+    }
+    _GATE_DISPATCH_ORDER = [
+        ("version", "version"),
+        ("calendar", "calendar"),
+        ("ordering", "ordering"),
+        ("golden", "golden"),
+        ("feedback", "feedback"),
+        ("coherence", "coherence"),
+        ("smoke", "smoke"),
+        ("chart_purity", "chart_purity"),
+        ("coin", "coin"),
+        ("time_mode", "time_mode"),
+        ("style", "style"),
+        ("report_parity", "report_parity"),
+        ("classical_tables", "classical_tables"),
+        ("chain_tests", "chain_tests"),
+        ("regression", "regression"),
+        ("six_god", "six_god"),
+        ("eval", "eval"),
+        ("yingqi_external", "eval"),
+        ("edition_register", "edition_register"),
+        ("rule_registry", "rule_registry"),
+        ("build_sync", "build_sync"),
+        ("test_surface", "test_surface"),
+    ]
+
+    pending = []
+    for _disp_name, _real_name in _GATE_DISPATCH_ORDER:
+        if want(_disp_name):
+            pending.append(_real_name)
+    seen_real = set()
+    pending_unique = []
+    for _r in pending:
+        if _r not in seen_real:
+            seen_real.add(_r)
+            pending_unique.append(_r)
+    # 注册组永远参与执行（内部按 want(key) 自过滤并登记 seen_gates，空选即为空跑）
+    if "__register__" not in pending_unique:
+        pending_unique.append("__register__")
+
+    # 写盘门（会改 data/sources、data/rules 内容）必须串行先跑，
+    # 否则与并发读门（如 [53] 两次哈希 data/sources 的确定性检查）产生 TOCTOU 竞态。
+    _SERIAL_WRITERS = {"edition_register"}
+    for _sw in [n for n in pending_unique if n in _SERIAL_WRITERS]:
+        try:
+            _GATE_FUNCS[_sw]()
+        except Exception as _exc:
+            failures.append(f"gate {_sw} 抛异常：{type(_exc).__name__}: {_exc}")
+    pending_unique = [n for n in pending_unique if n not in _SERIAL_WRITERS]
+
+    _max_workers = min(len(pending_unique), 8) if pending_unique else 1
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_max_workers) as _pool:
+        _futures = {}
+        for _name in pending_unique:
+            _futures[_pool.submit(_GATE_FUNCS[_name])] = _name
+        for _fut in concurrent.futures.as_completed(_futures):
+            _nm = _futures[_fut]
+            try:
+                _fut.result()
+            except Exception as _exc:
+                failures.append(f"gate {_nm} 抛异常：{type(_exc).__name__}: {_exc}")
 
     print("\n" + "=" * 62)
     if failures:
