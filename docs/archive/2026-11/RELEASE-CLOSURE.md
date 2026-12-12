@@ -2,8 +2,8 @@
 
 > 本文件由 `devkit/check_release_closure.py` 从 L2 发布面生成物刷新，**是产物**，不要手改；真源在 L1 仓内。
 
-- 构建 revision：`f4bf53ced16d886850507a5daa059f53335915c9`
-- 构建时间（UTC）：2026-11-20T07:22:38Z
+- 构建 revision：`9213ccf573b3b6bf6ee235259a60a8c11bb7a2b3`
+- 构建时间（UTC）：2026-11-24T13:14:51Z
 - 生成命令：`python devkit/check_release_closure.py`
 - 断言用法：`python devkit/check_release_closure.py --check`（清单/包内不符 rc≠0）
 - 负例自证：`python devkit/check_release_closure.py --selftest`
@@ -12,8 +12,8 @@
 
 | 科目 | 包内文档 | 引用总数 | 闭合分类 |
 |---|---:|---:|---|
-| bazi | 22 | 1182 | in_package 46 / excluded_by_design 47 / missing 0（prose 披露 5） |
-| liuyao | 15 | 443 | in_package 30 / excluded_by_design 27 / missing 0（prose 披露 1） |
+| bazi | 23 | 1316 | in_package 55 / excluded_by_design 48 / missing 0（prose 披露 5） |
+| liuyao | 15 | 546 | in_package 31 / excluded_by_design 28 / missing 0（prose 披露 1） |
 
 ## 二、excluded_by_design 三段式登记（路径 → 理由 → 影响）
 
@@ -25,13 +25,14 @@
 | bazi | `CONTRACT.md` | 四段契约判据本体（chart→analyze→narrate→render 层界），开发面文件，不随包 | 包内不可回链，需回 L1 真源 | 1 |
 | bazi | `bazi/data/cases/` | 古籍案例库：评测/验盘专用，与预测过程物理隔离（AGENTS §一.2），不随用户发布包 | 包内不可回链，需回 L1 真源 | 4 |
 | bazi | `bazi/data/sources/` | 古籍底本原始件（体积大、书证回验用），运行链不直接读取；按依赖闭包默认排除 | 包内不可回链，需回 L1 真源 | 13 |
-| bazi | `bazi/dev_tools/` | 质量门与开发工具，不进用户发布包 | 包内不可回链，需回 L1 真源 | 8 |
+| bazi | `bazi/dev_tools/` | 质量门与开发工具，不进用户发布包 | 包内不可回链，需回 L1 真源 | 9 |
 | bazi | `bazi/tests/` | 测试与回归夹具，不进发布包 | 包内不可回链，需回 L1 真源 | 12 |
 | bazi | `docs/` | 根级治理台账/变更记录/架构说明（C6 历史层），不参与运行链，不随包 | 包内不可回链，需回 L1 真源 | 4 |
 | bazi | `kernel/` | 内核单一真源（包内 core/yishu_core/ 是其生成产物），开发面，不随包 | 包内不可回链，需回 L1 真源 | 1 |
 | bazi | `workspace/` | L3 运行区（本包的安装目标与本机运行态），不在 L2 包内 | 包内不可回链，需回 L1 真源 | 3 |
 | liuyao | `AGENTS.md` | L1 贡献者规程（铁律/目录契约），开发面文件，不随用户发布包 | 包内不可回链，需回 L1 真源 | 1 |
 | liuyao | `CONTRACT.md` | 四段契约判据本体（chart→analyze→narrate→render 层界），开发面文件，不随包 | 包内不可回链，需回 L1 真源 | 1 |
+| liuyao | `bazi/references/` | references 发布白名单未列名：工程台账/书源回验/门禁自证件，不随用户发布包；包内不可回链，需回 L1 真源 | 包内不可回链，需回 L1 真源 | 1 |
 | liuyao | `bazi/tests/` | 测试与回归夹具，不进发布包 | 包内不可回链，需回 L1 真源 | 1 |
 | liuyao | `docs/` | 根级治理台账/变更记录/架构说明（C6 历史层），不参与运行链，不随包 | 包内不可回链，需回 L1 真源 | 3 |
 | liuyao | `kernel/` | 内核单一真源（包内 core/yishu_core/ 是其生成产物），开发面，不随包 | 包内不可回链，需回 L1 真源 | 1 |

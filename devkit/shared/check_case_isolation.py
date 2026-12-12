@@ -32,6 +32,11 @@ ALLOWED: set[str] = set() if PHYSICAL else set(WHITELIST)
 # eval/ 与 dev_tools/ 不扫——那两处本就是评测/门禁层，按铁律二允许读案例库。
 SCAN_ROOTS = (SCRIPTS, DISC / "engine", DISC / "core", DISC / "data")
 SKIP_NAMES = ALLOWED | {"eval.py"}  # 内核里的评测工具，与 eval/ 同语义
+# 发布闭包禁边：`devkit/build_release.py` 明确排除 dev_tools/，交付路径不得从 dev_tools
+# 取运行时依赖。注释提及门名不算触达（与案例库扫描同口径）；import/from/动态导入才算。
+DEVTOOLS_IMPORT = re.compile(
+    r"^\s*(?:from\s+dev_tools(?:\.|\s+import)|import\s+dev_tools\b|"
+    r"__import__\(\s*['\"]dev_tools|import_module\(\s*['\"]dev_tools)")
 # 案例库/期望值的字面痕迹
 FORBIDDEN = re.compile(
     r"data/cases|cases/[a-z_]*cases|classical_cases|eval_holdout|eval_tune|eval_all"
@@ -66,6 +71,8 @@ def scan() -> list[str]:
                     continue          # 注释里讨论案例库不算触达
                 if FORBIDDEN.search(stripped):
                     problems.append(f"{p.relative_to(DISC)}:{n} 解读路径触达案例库 → {stripped[:80]}")
+                if root == SCRIPTS and DEVTOOLS_IMPORT.search(stripped):
+                    problems.append(f"{p.relative_to(DISC)}:{n} 交付路径依赖 dev_tools（发布包不含）→ {stripped[:80]}")
     return problems
 
 
@@ -73,12 +80,13 @@ def selftest(problems: list[str]) -> None:
     """负例：在解读路径造一个读案例库的文件，本器必须抓到并清零后不留痕。"""
     tmp = SCRIPTS / "_selftest_isolation_leak.py"
     tmp.write_text('CASES = "data/cases/classical_cases.json"\n'
-                   'EXPECT = cases[0]["expected"]\n', encoding="utf-8")
+                   'EXPECT = cases[0]["expected"]\n'
+                   'from dev_tools.feedback_store import FeedbackStore\n', encoding="utf-8")
     try:
         got = scan()
         hits = [g for g in got if "_selftest_isolation_leak.py" in g]
-        if len(hits) < 2:
-            problems.append(f"负例自证失效：造的 2 处泄漏只抓到 {len(hits)} 处")
+        if len(hits) < 3:
+            problems.append(f"负例自证失效：造的 3 处泄漏（含 dev_tools 依赖）只抓到 {len(hits)} 处")
     finally:
         tmp.unlink(missing_ok=True)
     if any("_selftest_isolation_leak" in g for g in scan()):

@@ -31,8 +31,9 @@ DEV = ROOT / "bazi" / "dev_tools"
 
 # 726 实测（按产物去重）：core 16 份（11 common ＋1 bazi_only ＋4 在册变体）、
 # dev_tools 14 份（10 份 shared 直发 ＋4 份真源在 variants 的在册分叉；
-# 805 批 shared 增 expected_tx_core／check_expected_transcription 两件誊抄静态门骨架与变体）
-KNOWN_N = {"core": 16, "dev_tools": 14}
+# 805 批 shared 增 expected_tx_core／check_expected_transcription 两件誊抄静态门骨架与变体；
+# 817 批再增 collate_editions／check_edition_register 两件版本对勘件）
+KNOWN_N = {"core": 16, "dev_tools": 16}
 
 
 def sha(p: Path) -> str:

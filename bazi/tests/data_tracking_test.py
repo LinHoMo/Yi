@@ -41,6 +41,8 @@ IGNORE_OK = (
     r"^bazi/data/sources/.*\.wikitext\.txt$",  # 抓取原始件（校订件 .dz.txt 才是真源）
     r"^bazi/data/sources/.*\.meta\.json$",     # 同上，元数据
     r"_diff\.json$",                          # 校对衍生比对件
+    r"^bazi/data/.*__pycache__/",             # 817 批：`data/runtime_tz/tzdata` 被 import 时产生的字节码缓存
+                                             # （不是数据；本地跑过 tz 相关门就会出现，CI 干净树上没有）
 )
 
 

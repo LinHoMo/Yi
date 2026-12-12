@@ -7,7 +7,7 @@
   - 门互相 import：单独跑一个门会把另一个门拉起来，改一处的后果看不见——**本仓不许**；
   - 流水线兄弟 import：挖候选 → 建案例 → 复核，这是同一条链上的顺序，属**允许且应有向**。
 
-本门把整张图钉住：允许的 13 条边逐条登记（附所属流水线），多一条即红；`check_*` 之间**必须零边**；
+本门把整张图钉住：允许的边逐条登记（现行条数见 `KNOWN_EDGES`）（附所属流水线），多一条即红；`check_*` 之间**必须零边**；
 整图必须无环（有环＝流水线方向错了）。
 
 一处披露（只登记，不改）：`book_coverage.py`（台账脚本）反向 import 了门 `check_case_quotes.py` 的引文比对
@@ -28,7 +28,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 DEVT = ROOT / "bazi" / "dev_tools"
 
-# 登记的 13 条允许边（source, target）→ 所属流水线
+# 登记的允许边（source, target）→ 所属流水线
 KNOWN_EDGES: dict[tuple[str, str], str] = {
     ("mine_dts_candidates", "build_dts_cases"): "滴天髓候选：挖 → 建",
     ("mine_shenfeng_candidates", "mine_dts_candidates"): "神峰候选：挖 → 滴天髓候选池",
@@ -44,6 +44,9 @@ KNOWN_EDGES: dict[tuple[str, str], str] = {
     ("diff_tiaohou_vs_head", "sync_tiaohou_engine"): "调候同步：逐格对拍 → 同步器",
     ("book_coverage", "check_case_quotes"): "书证账台 ← 引文门 helper（反向借用，已披露）",
     ("check_expected_transcription", "expected_tx_core"): "誊抄静态门：变体 → 共用骨架（devkit 单一真源分发产物）",
+    ("check_edition_register", "collate_editions"): "版本择优台账门 → 共享对勘内核（817 批；devkit 单一真源分发产物）",
+    ("cross_version_collate", "collate_editions"): "跨版本对勘报表 → 同一共享内核（817 批；报表与门同源，防两套尺子）",
+    ("diff_siku_sanming", "collate_editions"): "三命通会章节级 diff → 同一共享内核（817 批改尺；正向分类不再自带第二把尺）",
 }
 
 

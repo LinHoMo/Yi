@@ -18,7 +18,9 @@
       "check_source_readings.py",
       "check_source_provenance.py",
       "expected_tx_core.py",
-      "check_expected_transcription.py"
+      "check_expected_transcription.py",
+      "collate_editions.py",
+      "check_edition_register.py"
     ],
     "root": []
   },
@@ -91,6 +93,10 @@
     "check_expected_transcription.py": {
       "liuyao": 52,
       "bazi": 47
+    },
+    "check_edition_register.py": {
+      "liuyao": 55,
+      "bazi": 50
     }
   },
   "targets": {

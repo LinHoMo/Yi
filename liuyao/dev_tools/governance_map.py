@@ -121,6 +121,10 @@ CURATED = {
         "scan_siku_gaps": ("ondemand", "四库本缺口扫描（外部三命通会会话）"),
         # 511 批：499 批新增的跨版本对拍器从未入表，地图一直报「未分类」（观测器，非 blocking）。
         "cross_version_collate": ("ondemand", "跨版本窗口对拍（499 批新增；观测非 blocking，只报分歧率不改判）"),
+        # 943 批：版本择优台账门＋它的对勘内核（两者都是 devkit/shared 分发件，落库即入表——
+        # 511 批「新增的东西没人认领」的地图教训）。旧的 40 字定步长窗口器已下线，改由台账门重算。
+        "check_edition_register": ("blocking", "版本择优台账门（[50]；943 批新增）：每份 data/sources/*.txt 恰好登记一次，版本／择优理由／转录链（dual·fragment·single）齐备，单链与参照不足必写 single_chain_risk，双链覆盖率与现场重算差 >0.01 判红"),
+        "collate_editions": ("tool", "版本对勘共享内核（943 批；devkit 单一真源分发产物，无独立闸门）：k=20 gram 双向覆盖率＋分歧段定位＋zhconv 折简且护住「乾」"),
         "__init__": ("tool", "包标记"),
     },
     # ---- liuyao/dev_tools ----
@@ -213,6 +217,10 @@ CURATED = {
         "recheck_restorable": ("nightly", "restorable 双解析器共识复核（201 批：10 共识/8 分歧标字段；202 批与分诊 B 路共用词袋=器内口径唯一）"),
         "draft_candidates": ("nightly", "共识→入册候选草稿器（204 批：10 候选含 dup 点名/question 开口，不进册不评分）"),
         "version_collate": ("ondemand", "两抄本源级对拍（185 批冲突率）"),
+        # 943 批：版本择优台账门＋共享对勘内核（devkit/shared 分发件，落库即入表）。
+        # 六爻侧双链只火珠林一部成立，增删／卜筮正宗／黄金策按 fragment 登记并写明风险。
+        "check_edition_register": ("blocking", "版本择优台账门（[55]；943 批新增）：每份 data/sources/*.txt 恰好登记一次，版本／择优理由／转录链（dual·fragment·single）齐备，单链与参照不足必写 single_chain_risk，双链覆盖率与现场重算差 >0.01 判红"),
+        "collate_editions": ("tool", "版本对勘共享内核（943 批；devkit 单一真源分发产物，无独立闸门）：k=20 gram 双向覆盖率＋分歧段定位＋zhconv 折简且护住「乾」"),
         "window_report": ("ondemand", "top-k 覆盖曲线读数器"),
         # 535 批：B 轻门 reconcile 器——README 关键数字↔readout_ledger 真值对账（21 项），挂 CI root-gates；
         # 与 window_report 同属「声明↔数据」对账家族，故 tier 同为 ondemand（非 check.py blocking、非 nightly）。

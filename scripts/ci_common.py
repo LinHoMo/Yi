@@ -2,7 +2,7 @@
 """CI 两层入口的共享运行器（P1-6：快档＋完整档，本地与 CI 同一套口径）。
 
 口径纪律（AGENTS.md §一）：
-  · 本模块只做**编排**（串步、计时、汇总 rc），不实现任何判据；门/测试全部调用既有
+  · 本模块只做**编排**（分组并行、可选缓存、计时、汇总 rc），不实现任何判据；门/测试全部调用既有
     dev_tools／eval／devkit 脚本，不在此复制第二份。
   · 快档/完整档的差别只是「何时跑」分层：不删门、不放宽判据（见 scripts/ci_fast.py
     与 scripts/ci_full.py 的清单）。
@@ -12,12 +12,18 @@
 """
 from __future__ import annotations
 
+import concurrent.futures
+import hashlib
+import json
 import os
+import platform
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from functools import lru_cache
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -25,6 +31,10 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE_DIR = ROOT / "data" / "cache" / "ci_runner"
+MAX_PARALLEL_WORKERS = max(1, min(4, os.cpu_count() or 2))
+CACHE_ENV_KEYS = ("PYTHONUTF8", "PYTHONIOENCODING", "TZ", "CI",
+                  "GITHUB_ACTIONS", "OS", "COMPUTERNAME")
 
 
 @dataclass(frozen=True)
@@ -34,19 +44,174 @@ class Step:
     argv: list[str]         # 相对仓根的命令（解释器占位用 "-python-"，运行期替换）
     group: str = ""         # 分层分组名（对照表用）
     timeout: int = 600      # 单步超时帽（秒）；超时记 rc=124
+    parallel_group: str = "" # 同组 Step 并发启动；空串＝串行
+    cacheable: bool = False  # 只有显式登记的内容寻址 Step 才允许缓存
+
+
+@dataclass(frozen=True)
+class StepResult:
+    step: Step
+    rc: int
+    elapsed: float
+    stdout: str = ""
+    stderr: str = ""
+    cached: bool = False
 
 
 def _resolve_argv(argv: list[str]) -> list[str]:
     return [sys.executable if a == "-python-" else a for a in argv]
 
 
+def _decode_stream(value: bytes | str | None) -> str:
+    if not value:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def _git_text(args: list[str]) -> str | None:
+    try:
+        proc = subprocess.run(["git", *args], cwd=str(ROOT),
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.stdout if proc.returncode == 0 else None
+
+
+@lru_cache(maxsize=1)
+def _repo_state_digest() -> str | None:
+    revision = _git_text(["rev-parse", "HEAD"])
+    status = _git_text(["status", "--porcelain", "--untracked-files=all"])
+    diff = _git_text(["diff", "--no-ext-diff", "--binary", "HEAD"])
+    if revision is None or status is None or diff is None:
+        return None
+    payload: dict[str, object] = {"revision": revision.strip(), "status": status,
+                                  "tracked_diff": diff}
+    paths: list[list[str]] = []
+    for line in status.splitlines():
+        raw = line[3:].strip().strip('"') if len(line) > 3 else ""
+        if " -> " in raw:
+            raw = raw.split(" -> ", 1)[1]
+        if not raw:
+            continue
+        normalized = raw.replace("\\", "/")
+        if normalized.startswith("data/cache/"):
+            continue
+        path = ROOT / raw
+        try:
+            if path.is_file():
+                paths.append([raw, hashlib.sha256(path.read_bytes()).hexdigest()])
+        except OSError:
+            return None
+    payload["paths"] = paths
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True)
+                          .encode("utf-8")).hexdigest()
+
+
+def _cache_key(step: Step, env: dict[str, str]) -> str | None:
+    repo_digest = _repo_state_digest()
+    if repo_digest is None:
+        return None
+    payload = {
+        "argv": step.argv,
+        "resolved_argv": _resolve_argv(step.argv),
+        "python": sys.version,
+        "platform": platform.platform(),
+        "env": {key: env.get(key, "") for key in CACHE_ENV_KEYS},
+        "repo": repo_digest,
+    }
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True)
+                          .encode("utf-8")).hexdigest()
+
+
+def _cache_path(key: str) -> Path:
+    return CACHE_DIR / f"{key}.json"
+
+
+def _load_cache(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return None
+        if data.get("schema") != "yi-ci-cache/1":
+            return None
+        return data
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def _save_cache(path: Path, result: StepResult) -> None:
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "schema": "yi-ci-cache/1",
+            "rc": result.rc,
+            "elapsed": result.elapsed,
+            "stdout": result.stdout,
+            "stderr": result.stderr,
+        }
+        fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp",
+                                        dir=str(CACHE_DIR))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False)
+            os.replace(tmp_name, path)
+        finally:
+            if os.path.exists(tmp_name):
+                os.unlink(tmp_name)
+    except (OSError, TypeError, ValueError):
+        return
+
+
+def _run_one(step: Step, env: dict[str, str], use_cache: bool) -> StepResult:
+    key = _cache_key(step, env) if (use_cache and step.cacheable) else None
+    if key:
+        cached = _load_cache(_cache_path(key))
+        if cached is not None:
+            return StepResult(step, int(cached.get("rc", 1)),
+                              float(cached.get("elapsed", 0.0)),
+                              str(cached.get("stdout", "")),
+                              str(cached.get("stderr", "")), cached=True)
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            _resolve_argv(step.argv), cwd=str(ROOT), env=env,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=step.timeout, check=False,
+        )
+        result = StepResult(step, proc.returncode, time.perf_counter() - t0,
+                            _decode_stream(proc.stdout), _decode_stream(proc.stderr))
+    except subprocess.TimeoutExpired as exc:
+        stderr = _decode_stream(exc.stderr)
+        stderr += f"\n× 步超时：超过 {step.timeout}s 未返回（TimeoutExpired）\n"
+        result = StepResult(step, 124, time.perf_counter() - t0,
+                            _decode_stream(exc.stdout), stderr)
+    if key and result.rc != 124:
+        _save_cache(_cache_path(key), result)
+    return result
+
+
+def _execution_units(run_list: list[Step]) -> list[list[Step]]:
+    units: list[list[Step]] = []
+    for step in run_list:
+        if (step.parallel_group and units and units[-1]
+                and units[-1][0].parallel_group == step.parallel_group):
+            units[-1].append(step)
+        else:
+            units.append([step])
+    return units
+
+
 def run_steps(steps: list[Step], *, only: set[str] | None = None,
-              stop_on_error: bool = False) -> int:
-    """串行跑清单；返回 0 全绿，否则 1。
+              stop_on_error: bool = False, use_cache: bool = True) -> int:
+    """按清单跑步骤；返回 0 全绿，否则 1。
 
     - only：只跑给定 id 子集；给了对不上的 id 即退出码 2（不假绿）。
     - stop_on_error：一步失败即停；默认跑完全部步再汇总（与现有 CI 同口径：
-      后续步仍执行，job 末尾按汇总 rc 判红）。
+      后续步仍执行，job 末尾按汇总 rc 判红）。并发组视为同一步集合，组内
+      失败后不再启动后续分组。
     """
     if only is not None:
         known = {s.id for s in steps}
@@ -61,43 +226,56 @@ def run_steps(steps: list[Step], *, only: set[str] | None = None,
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
 
-    results: list[tuple[Step, int, float]] = []
+    results: list[StepResult] = []
     t0_all = time.perf_counter()
-    for s in run_list:
-        print("\n" + "=" * 72)
-        print(f"▶ [{s.id}] {s.label}")
-        print(f"  命令：{' '.join(_resolve_argv(s.argv))}")
-        print("=" * 72, flush=True)
-        t0 = time.perf_counter()
-        try:
-            proc = subprocess.run(
-                _resolve_argv(s.argv), cwd=str(ROOT), env=env,
-                timeout=s.timeout, check=False,
-            )
-            rc = proc.returncode
-        except subprocess.TimeoutExpired:
-            rc = 124
-            print(f"× 步超时：超过 {s.timeout}s 未返回（TimeoutExpired）")
-        elapsed = time.perf_counter() - t0
-        results.append((s, rc, elapsed))
-        mark = "√" if rc == 0 else "×"
-        print(f"  {mark} [{s.id}] rc={rc}  耗时 {elapsed:.1f}s")
-        if rc != 0 and stop_on_error:
-            print(f"\n× 按 --stop-on-error 在第一步失败处停止：{s.id}")
+    stopped = False
+    for unit in _execution_units(run_list):
+        if stopped:
             break
+        if len(unit) > 1:
+            group = unit[0].parallel_group
+            print(f"\n▶ 并行组 [{group}]（{len(unit)} 步；workers≤{MAX_PARALLEL_WORKERS}）",
+                  flush=True)
+            with concurrent.futures.ThreadPoolExecutor(
+                    max_workers=min(MAX_PARALLEL_WORKERS, len(unit))) as pool:
+                futures = [pool.submit(_run_one, step, env, use_cache) for step in unit]
+                batch = [future.result() for future in futures]
+        else:
+            batch = [_run_one(unit[0], env, use_cache)]
+        for result in batch:
+            step = result.step
+            print("\n" + "=" * 72)
+            print(f"▶ [{step.id}] {step.label}")
+            print(f"  命令：{' '.join(_resolve_argv(step.argv))}")
+            print("=" * 72, flush=True)
+            if result.stdout:
+                print(result.stdout, end="" if result.stdout.endswith("\n") else "\n")
+            if result.stderr:
+                print(result.stderr, end="" if result.stderr.endswith("\n") else "\n",
+                      file=sys.stderr)
+            mark = "√" if result.rc == 0 else "×"
+            cache_tag = " cache hit" if result.cached else ""
+            print(f"  {mark} [{step.id}] rc={result.rc}  耗时 {result.elapsed:.1f}s{cache_tag}")
+            results.append(result)
+            if result.rc != 0 and stop_on_error:
+                stopped = True
+        if stopped:
+            print(f"\n× 按 --stop-on-error 在失败步骤处停止；并发组内已启动的步均会计入结果。")
 
     total = time.perf_counter() - t0_all
     print("\n" + "#" * 72)
     print(f"{'步':<28}{'rc':>5} {'耗时(s)':>10}  说明")
     print("-" * 72)
-    for s, rc, elapsed in results:
-        print(f"{s.id:<28}{rc:>5} {elapsed:>10.1f}  {s.label}")
+    for result in results:
+        tag = " [cache]" if result.cached else ""
+        print(f"{result.step.id:<28}{result.rc:>5} {result.elapsed:>10.1f}  "
+              f"{result.step.label}{tag}")
     print("-" * 72)
-    bad = [(s, rc) for s, rc, _ in results if rc != 0]
+    bad = [result for result in results if result.rc != 0]
     print(f"合计 {len(results)} 步；失败 {len(bad)} 步；总耗时 {total:.1f}s")
     if bad:
-        for s, rc in bad:
-            print(f"  × {s.id}（rc={rc}）：{s.label}")
+        for result in bad:
+            print(f"  × {result.step.id}（rc={result.rc}）：{result.step.label}")
         return 1
     print("全部步骤通过。")
     return 0

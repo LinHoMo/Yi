@@ -57,16 +57,15 @@ def _collect_feedback(analyze_json: dict, report_path: Path) -> None:
         return
     actual = raw
     description = input("简述事件经过（可空）：").strip()
-    # 使用延迟 import 避免污染主流程依赖
-    from dev_tools.feedback_store import FeedbackStore
-    store = FeedbackStore("liuyao")
+    # 发布包不携带 dev_tools/；交付路径只能用 scripts/ 内的落盘器。
+    from feedback_store import save_feedback
     record = {
         "analyze_json": analyze_json,
         "actual_date": actual,
         "actual_outcome": {"date": actual, "description": description},
         "report_path": str(report_path),
     }
-    rid = store.save(record)
+    rid = save_feedback(record, "liuyao")
     print(f"反馈已记录 → data/feedback/{rid}.json")
 
 

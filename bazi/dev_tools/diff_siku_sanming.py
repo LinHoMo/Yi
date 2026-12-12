@@ -23,8 +23,24 @@
      故对拍**含注文**（不取注文则正文在 dz 本里根本找不到，只会把「排版差异」误报成「缺文」）。
   3. **模板与标签**：`{{…}}`（notes/anchor 除外）、`<…>`、全角空格与换行一律去除，不改一个字。
 
-窗口：每 40 字一窗、步长 40（不重叠）；一窗在 dz 归一串中出现即命中。
-分类：命中率 100%＝逐字一致；0＜命中＜100%＝局部差异；0＝dz 本无此段。
+**两把尺子（正向与反向用途不同，别拿一把套另一把）**：
+  · 正向（逐章分类）＝ k=20 单向 gram 覆盖率：cov 1.0＝逐字一致、cov 0＝dz 本无此段、其余＝局部差异；
+  · 反向（从 dz 本抽样找「四库本有没有对应」）＝ 40 字窗、步长 40、剥首尾 8 字、最长公共片段分级——
+    它判的是「这串在对方全文里存不存在」，不是覆盖率，故不随正向改尺。
+
+**第八百一十七批改尺**：逐章三分类改用**共享内核的 k=20 gram 覆盖率**
+（`dev_tools/collate_editions.py` 的 `coverage()`，与 `[50]` 台账门同一把尺）。旧 40 字定步长窗
+在同批 765 章上实测出**两处会给错分类**的毛病（不是理论推测，是逐章对跑出来的）：
+  ① **章尾根本没被比对**：旧器取窗用 `range(0, len - 40, 40)`，每章末段 4–39 字从不进任何窗。
+     实测 40 章旧判「逐字一致」而新尺判局部差异，这 40 章的分歧量（1–18 字）**全部落在章尾那段**
+     未检区里——旧读数的「一致」有一成是没检查。
+  ② **单窗章一失配就判「无此段」**：40–78 字的短章只够一窗，一窗不中＝整章判「dz 本无此段」。
+     实测 25 章如此，新尺下它们的覆盖率是 0.408–1.0，**没有一章是真的没有**。
+k-gram 下插入/脱落只影响它前后 k-1 字：覆盖率仍接近 1，分歧段精确落到出事的那几个字上
+（`gaps` 带 `base_start`/`length`），且每个字都要求被某个 20 字片段印证（不存在未检尾巴）。
+分类随之改为：**覆盖率 1.0＝逐字一致；覆盖率 0＝dz 本无此段；其余＝局部差异**（界线以
+覆盖率划，不以「分歧段个数」划：mark 式覆盖下掉一个字只丢 1 个位置的覆盖，`gaps` 只登 ≥MIN_GAP
+的段，拿 gap_count 判一致会把一字之误算成一致）。新旧读数不可比（§四.4）。
 """
 from __future__ import annotations
 
@@ -46,8 +62,12 @@ DZ = DISC / "data" / "sources" / "sanming_tonghui_dz.dz.txt"
 T2S = DISC / "dev_tools" / "t2s_table.json"
 OUT = DISC / "data" / "collation" / "sanming_tonghui_siku_diff.json"
 
-WIN = 40
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from collate_editions import coverage as _kcov  # noqa: E402
+
+WIN = 40          # 反向抽样的窗长（不涉及错位敏感，沿用）
 STEP = 40
+K = 20            # 逐章三分类的 gram 长度（与 [50] 台账门同尺）
 DZ_SAMPLE_STEP = 1500     # 反向对拍：dz 本每 1500 字取一窗
 PROBE = 12                # 定位锚字数
 
@@ -114,11 +134,93 @@ def norm_map(raw: str, tbl: dict) -> tuple[str, list[int]]:
     return "".join(out), lines
 
 
+def classify(nb: str, dz_norm: str) -> dict:
+    """单章分类：k=20 单向（章 → dz 全串）。
+
+    界线按**覆盖率**划，不能按「分歧段个数」划：内核的 `gaps` 只登记 ≥MIN_GAP（8）字的段，
+    而 mark 式覆盖下掉一个字只丢 1 个位置的覆盖（cov 0.9875、gaps 为空）——拿 gap_count 判一致
+    会把一字之误算成「逐字一致」。故：cov 1.0 ＝逐字一致；cov 0.0 ＝dz 本无此段；其余＝局部差异。
+    """
+    r = _kcov(nb, dz_norm, k=K)
+    if r["coverage"] >= 1.0:
+        cls = "identical"
+    elif r["coverage"] == 0.0:
+        cls = "missing"
+    else:
+        cls = "partial"
+    return {"k": K, "coverage": r["coverage"], "gaps": r["gap_count"],
+            "gap_chars": len(nb) - r["covered"], "class": cls,
+            "miss_samples": [g["text"] for g in r["gaps"][:3]],
+            "gap_runs": r["gaps"][:5]}
+
+
+def measure_sections(tbl: dict, siku_raw: str, dz_norm: str) -> list[dict]:
+    """逐章三分类（k=20 单向：四库章 → dz 全串）。main 与 --reconcile 共用，禁两处各算一份。
+
+    章节切分：校订件的章名**顶格**（正文行一律全角空格缩进，顶格者即章名）。
+    短于 2k（＝40 字）的章不计入分母：它连两个相邻 gram 都放不下，cov 0.0 是「无法判定」
+    不是「dz 无此段」—— 817 批实测就这 6 个短标题（如「辛未土」）差一点被当缺文报出去。
+    """
+    slines = siku_raw.splitlines()
+    heads = [(i, ln.strip()) for i, ln in enumerate(slines)
+             if ln.strip() and not ln.startswith("\u3000")]
+    sections = []
+    for hi, (idx, title) in enumerate(heads):
+        end = heads[hi + 1][0] if hi + 1 < len(heads) else len(slines)
+        nb, _ = norm_map("\n".join(slines[idx + 1:end]), tbl)
+        if len(nb) < 2 * K:
+            continue
+        sections.append({"title": title, "siku_line": idx + 1, "chars": len(nb),
+                         **classify(nb, dz_norm)})
+    return sections
+
+
+def _selftest() -> int:
+    """负例自证：新尺子必须能把「掉一个字」与「整段没有」分开（§四.8）。"""
+    fails = []
+    # 基串必须**逐字不同**：周期串（如「甲乙丙丁…」×8）掉一字后每个 20-gram 仍能在别处找到，
+    # 覆盖率为 1.0，测不出任何东西——第一版负例就这么假绿了一次。
+    base = "".join(chr(0x4E00 + (i * 137) % 2000) for i in range(80))
+    same = classify(base, base)
+    if same["class"] != "identical" or same["coverage"] != 1.0:
+        fails.append("同文未判为 identical：%r" % same)
+
+    # 中间掉一个字：k=20 下只有它前后 k-1 字失配；旧 40 字窗在 80 字串上只取到 1 窗（range(0,40,40)）
+    # 丢掉了后半段，掉在第 40 字上的字它**根本看不见**——这正是旧尺 40 章「假一致」的成因。
+    holed = base[:40] + base[41:]
+    r = classify(base, holed)
+    if r["class"] != "partial" or r["coverage"] < 0.7:
+        fails.append("掉一字后覆盖率跌太多（旧尺病回来了）：%r" % r)
+    if r["gap_chars"] > 2 * K:
+        fails.append("掉一字造成的分歧段过长：%d 字" % r["gap_chars"])
+
+    # 整段没有：应为 missing（cov 0.0 = 真的无对应，而非 short）
+    miss = classify(base, "天地玄黄宇宙洪荒" * 8)
+    if miss["class"] != "missing":
+        fails.append("整段无对应未判 missing：%r" % miss)
+
+    # 短于 2k 的章不进分母（不能把 20 字标题当缺文）；假数据的正文行照真实排版缩进全角空格
+    fake = ("章名\n\u3000" + "天地玄黄" * 5 + "\n下一章\n\u3000"
+            + "".join(chr(0x4E00 + (i * 137) % 2000) for i in range(80)))
+    secs = measure_sections({}, fake, base)
+    if [s["title"] for s in secs] != ["下一章"]:
+        fails.append("短章未被排除（或长章被误删）：%r" % [s["title"] for s in secs])
+
+    if fails:
+        print("× selftest：" + "；".join(fails))
+        return 1
+    print("√ selftest：同文/掉一字/整段无对应/短章排除 四类均按预期（掉一字覆盖率 %.3f，分歧 %d 字）"
+          % (r["coverage"], r["gap_chars"]))
+    return 0
+
+
 def reconcile() -> int:
     """只读对账：CAPABILITY ③ 声称的三命通会 dz↔四库 内容级 diff 结论，须与现场复算一致
     （闭环 G13 缺口）。现场从已入库底本复算章节分类（仅正向，足够得出 identical/partial/missing），
-    不依赖被 gitignore 的 diff 产物，fresh-tree CI 可跑。守 528 约定：不新增 check.py 门号，
-    挂 CI root-gates。
+    不依赖被 gitignore 的 diff 产物，fresh-tree CI 可跑。不新增 check.py 门号；挂
+    `scripts/ci_full.py` D 组（root-gates 已于 558 批下线，而本文件的「挂 CI」声明到 817 批
+    前一直无人调用——§六.3）。本函数的每条断言都做过注入负例：把 CAPABILITY 的 409／中位 9
+    改成 408／8，两处分别按自己的理由判红后再复位。
     """
     cap = (DISC.parent / "CAPABILITY.md").read_text(encoding="utf-8")
     m = re.search(r"③(.*?)(?:\n④|$)", cap, re.S)
@@ -135,35 +237,24 @@ def reconcile() -> int:
     claimed_identical = grab(r"([\d.]+)\s*%\s*逐字一致")
     claimed_partial = grab(r"([\d.]+)\s*%\s*局部差异")
     claimed_missing = grab(r"缺段\s*(\d+)")
+    mms = re.search(r"(\d+)\s*章的分歧量不足\s*40\s*字", block)
+    claimed_small = int(mms.group(1)) if mms else None
+    mmm = re.search(r"中位\s*(\d+)\s*字", block)
+    claimed_median = int(mmm.group(1)) if mmm else None
 
-    # 现场复算：四库本逐章窗口命中分类（仅正向，与落盘 JSON 同一口径，足够得出三分类）
+    # 现场复算：四库本逐章 k=20 覆盖率三分类（与落盘 JSON 同一函数，不另写一份）
     tbl = json.loads(T2S.read_text(encoding="utf-8"))
     siku_raw = SIKU.read_text(encoding="utf-8")
     dz_raw = DZ.read_text(encoding="utf-8")
-    siku_norm, _ = norm_map(siku_raw, tbl)
     dz_norm, _ = norm_map(dz_raw, tbl)
-    slines = siku_raw.splitlines()
-    heads = [(i, ln.strip()) for i, ln in enumerate(slines)
-             if ln.strip() and not ln.startswith("\u3000")]
-    n_id = n_pa = n_mi = 0
-    count = 0
-    for hi, (idx, _t) in enumerate(heads):
-        end = heads[hi + 1][0] if hi + 1 < len(heads) else len(slines)
-        body = "\n".join(slines[idx + 1:end])
-        nb, _ = norm_map(body, tbl)
-        if len(nb) < WIN:
-            continue
-        wins = [nb[k:k + WIN] for k in range(0, len(nb) - WIN + 1, STEP)]
-        miss = [w for w in wins if w not in dz_norm]
-        ratio = 1.0 - len(miss) / len(wins) if wins else 0.0
-        cls = "identical" if ratio == 1.0 else "partial" if miss else "missing"
-        count += 1
-        if cls == "identical":
-            n_id += 1
-        elif cls == "partial":
-            n_pa += 1
-        else:
-            n_mi += 1
+    sections = measure_sections(tbl, siku_raw, dz_norm)
+    count = len(sections)
+    n_id = sum(1 for s in sections if s["class"] == "identical")
+    n_pa = sum(1 for s in sections if s["class"] == "partial")
+    n_mi = sum(1 for s in sections if s["class"] == "missing")
+    gaps_pa = sorted(s["gap_chars"] for s in sections if s["class"] == "partial")
+    median = gaps_pa[len(gaps_pa) // 2] if gaps_pa else 0
+    small = sum(1 for g in gaps_pa if g <= WIN)
 
     fails = []
     if claimed_sections is not None and claimed_sections != count:
@@ -178,12 +269,17 @@ def reconcile() -> int:
             fails.append("局部差异 CAPABILITY %.1f%% vs 现场 %.1f%%" % (claimed_partial, pa_pct))
     if claimed_missing is not None and int(claimed_missing) != n_mi:
         fails.append("缺段 CAPABILITY %d vs 现场 %d" % (int(claimed_missing), n_mi))
+    if claimed_small is not None and claimed_small != small:
+        fails.append("分歧量 <40 字的章数 CAPABILITY %d vs 现场 %d" % (claimed_small, small))
+    if claimed_median is not None and claimed_median != median:
+        fails.append("分歧量中位 CAPABILITY %d vs 现场 %d" % (claimed_median, median))
     if fails:
         print("× 三命通会 diff「声明↔数据」对账失败：" + "；".join(fails))
         return 1
     print("√ 三命通会 diff 声明↔数据一致：%d 章／逐字一致 %.1f%%（%d）／局部差异 %.1f%%（%d）／缺段 %d"
+          "｜局部差异章分歧量中位 %d 字、<40 字 %d 章"
           % (count, n_id / count * 100 if count else 0, n_id,
-             n_pa / count * 100 if count else 0, n_pa, n_mi))
+             n_pa / count * 100 if count else 0, n_pa, n_mi, median, small))
     return 0
 
 
@@ -192,8 +288,11 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="只打印汇总，不写文件")
     ap.add_argument("--reconcile", action="store_true",
                     help="只读对账：CAPABILITY③ diff 结论 ↔ 现场复算（闭环 G13）")
+    ap.add_argument("--selftest", action="store_true", help="新尺子的负例自证（同文/掉一字/整段无/短章）")
     args = ap.parse_args()
 
+    if args.selftest:
+        return _selftest()
     if args.reconcile:
         return reconcile()
 
@@ -205,27 +304,8 @@ def main() -> int:
     dz_norm, dz_lines = norm_map(dz_raw, tbl)
     siku_raw_lines = siku_raw.splitlines()
 
-    # ── 正向：四库本逐章，章内窗口在 dz 本中的命中率 ──────────────────────────
-    # 章节切分：校订件的章名**顶格**（正文行一律全角空格缩进，顶格者即章名）
-    slines = siku_raw.splitlines()
-    heads = [(i, ln.strip()) for i, ln in enumerate(slines) if ln.strip() and not ln.startswith("\u3000")]
-    sections = []
-    for hi, (idx, title) in enumerate(heads):
-        end = heads[hi + 1][0] if hi + 1 < len(heads) else len(slines)
-        body = "\n".join(slines[idx + 1:end])
-        nb, _ = norm_map(body, tbl)
-        if len(nb) < WIN:
-            continue
-        line_no = idx + 1
-        wins = [nb[k:k + WIN] for k in range(0, len(nb) - WIN + 1, STEP)]
-        miss = [w for w in wins if w not in dz_norm]
-        ratio = 1.0 - len(miss) / len(wins) if wins else 0.0
-        sections.append({
-            "title": title, "siku_line": line_no, "chars": len(nb), "windows": len(wins),
-            "hit": len(wins) - len(miss), "miss": len(miss), "ratio": round(ratio, 4),
-            "class": ("identical" if ratio == 1.0 else "partial" if miss else "missing"),
-            "miss_samples": miss[:3],
-        })
+    # ── 正向：四库本逐章，章内 k=20 gram 在 dz 本中的覆盖率（第八百一十七批改尺）──
+    sections = measure_sections(tbl, siku_raw, dz_norm)
 
     n_id = sum(1 for s in sections if s["class"] == "identical")
     n_pa = sum(1 for s in sections if s["class"] == "partial")
@@ -348,10 +428,15 @@ def main() -> int:
     for d in dz_only:
         verdicts[d["verdict"]] = verdicts.get(d["verdict"], 0) + 1
 
+    gaps_pa = sorted(s["gap_chars"] for s in sections if s["class"] == "partial")
     summary = {
         "sections": len(sections),
         "identical": n_id, "partial": n_pa, "missing": n_mi,
         "identical_ratio": round(n_id / len(sections), 4) if sections else 0.0,
+        "partial_ratio": round(n_pa / len(sections), 4) if sections else 0.0,
+        "partial_gap_median": gaps_pa[len(gaps_pa) // 2] if gaps_pa else 0,
+        "partial_gap_le_40": sum(1 for g in gaps_pa if g <= WIN),
+        "partial_gap_le_1": sum(1 for g in gaps_pa if g <= 1),
         "siku_chars_normalized": len(siku_norm),
         "dz_chars_normalized": len(dz_norm),
         "dz_only_samples": len(dz_only),
@@ -362,8 +447,11 @@ def main() -> int:
         "miss_window_attribution_sampled": tot_attr,
     }
 
-    print("正向（按四库本 981 个章节锚点切分）：")
-    print(f"  章节 {len(sections)}｜逐字一致 {n_id}｜局部差异 {n_pa}｜dz 本无此段 {n_mi}")
+    print(f"正向（四库本顶格章名切分，k={K} gram，短于 {2 * K} 字不入分母）：")
+    print(f"  章节 {len(sections)}｜逐字一致（cov 1.0）{n_id}（{summary['identical_ratio'] * 100:.1f}%）"
+          f"｜局部差异 {n_pa}（{summary['partial_ratio'] * 100:.1f}%）｜dz 本无此段 {n_mi}")
+    print(f"  局部差异章的分歧量：中位 {summary['partial_gap_median']} 字，"
+          f"≤{WIN} 字的 {summary['partial_gap_le_40']} 章、只差 1 字的 {summary['partial_gap_le_1']} 章")
     print(f"  归一后字数：四库本 {len(siku_norm)}｜dz 本 {len(dz_norm)}")
     print(f"反向（dz 本等距采样 {summary['dz_only_sampled']} 窗）逐条判定：{verdicts}")
     print(f"  排版差异（剥首尾后命中）：{len(layout_shift)}")
@@ -394,9 +482,18 @@ def main() -> int:
             "dz_file": "data/sources/sanming_tonghui_dz.dz.txt",
             "t2s_table": "dev_tools/t2s_table.json",
             "built_by": "dev_tools/diff_siku_sanming.py",
+            "k": K, "min_section_chars": 2 * K,
             "window": WIN, "step": STEP, "dz_sample_step": DZ_SAMPLE_STEP,
-            "batch": "第三百二十八批（修正 327 批的模板贪婪匹配缺陷，详见 norm_map 文档串）",
+            "batch": "第三百二十八批建账；第八百一十七批改尺（正向分类改用与 [50] 台账门同尺的 k=20 gram）",
             "caliber": {
+                "正向尺子": "k=20 单向 gram（章 → dz 全串）；cov 1.0＝逐字一致（每个字都落在某个"
+                            "能在 dz 本找到的 20 字片段上）、cov 0.0＝dz 本无此段、其余＝局部差异。"
+                            "旧尺（40 字定步长窗）在同批 765 章上实测两处错分类：① 取窗用 "
+                            "range(0,len-40,40)，每章末段 4–39 字从不进窗 —— 40 章旧判一致、其分歧"
+                            "全部落在未检的章尾；② 40–78 字短章只够一窗，一窗不中即判「dz 无此段」——"
+                            "25 章全冤，新尺下覆盖率 0.408–1.0。新旧读数不可比。",
+                "反向尺子": "仍用 40 字窗定步长采样 + 剥首尾 8 字 + 最长公共片段分级：它的用途是"
+                            "从 dz 本抽样找「四库本有没有对应」，不是算覆盖率，故不随正向改尺",
                 "繁简": "按 t2s_table 转成 dz 本字形；该表以 dz 本字集为判据消歧（乾/干类保留原形）",
                 "注文": "含四库本 {{SK notes}} 注文内容（dz 本注文与正文连排，不取注文会误报缺文）",
                 "模板": "模板取「{{ 与其后第一个 }} 之间的内容」；HTML 标签按跨行状态机处理",

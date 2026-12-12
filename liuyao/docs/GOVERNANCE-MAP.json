@@ -1,11 +1,11 @@
 {
- "count": 102,
+ "count": 104,
  "by_tier": {
-  "tool": 5,
+  "tool": 6,
   "ondemand": 29,
   "nightly": 12,
   "build": 15,
-  "blocking": 41
+  "blocking": 42
  },
  "unclassified": [],
  "curated_but_missing": [],
@@ -244,6 +244,13 @@
    "doc": "文档/注释里的**活引用**必须指向存在的文件（历史登记散文除外）。"
   },
   {
+   "script": "check_edition_register.py",
+   "tier": "blocking",
+   "guards": "版本择优台账门（[55]；943 批新增）：每份 data/sources/*.txt 恰好登记一次，版本／择优理由／转录链（dual·fragment·single）齐备，单链与参照不足必写 single_chain_risk，双链覆盖率与现场重算差 >0.01 判红",
+   "run_by_check_py": true,
+   "doc": "版本择优台账门（八字 [50]／六爻 [55]；六爻第九百四十三批、八字第八百一十七批同批落地）：底本必须\"登记过、择优过、可复算\"。"
+  },
+  {
    "script": "check_expected_coverage.py",
    "tier": "blocking",
    "guards": "expected 书证覆盖生存线（[38]；344 批新增，425/426 批扩到 8 个案例文件）",
@@ -410,6 +417,13 @@
    "guards": "E 类评分口径双向守卫（[26]）",
    "run_by_check_py": true,
    "doc": "应期评分口径负例自证（第一百七十二批新增，门禁 [26]）。"
+  },
+  {
+   "script": "collate_editions.py",
+   "tier": "tool",
+   "guards": "版本对勘共享内核（943 批；devkit 单一真源分发产物，无独立闸门）：k=20 gram 双向覆盖率＋分歧段定位＋zhconv 折简且护住「乾」",
+   "run_by_check_py": false,
+   "doc": "版本对勘内核（共享真源）：归一化 + k-gram 覆盖率 + 分歧段提取。"
   },
   {
    "script": "diff_jingshi_vs_core.py",

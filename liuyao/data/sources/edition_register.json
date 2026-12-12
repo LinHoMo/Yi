@@ -1,0 +1,197 @@
+{
+  "schema": "yi-edition-register/1",
+  "subject": "liuyao",
+  "policy": {
+    "criteria": [
+      "同源纯度：底本须是原著正文链；后人评注、白话译解、近代命例混编本不作底本（《穷通宝鉴》取余春台辑本而非徐乐吾《造化元钥评注》；《子平真诠评注》本身即民国评注本，属例外登记，引文须标明评注层）",
+      "可核性：须有独立第二转录链；只有一条链或第二链残缺时显式记 single_chain_risk，不假装有链",
+      "完整性：两条链的正/反覆盖率、用字重叠与分歧段数实测登记，数值由本门 --recompute 现场重算",
+      "版本学优先：同一书有多个古本系统时，取『未删节＋能支撑仓内既有书证行号』者"
+    ],
+    "collation_tool": "dev_tools/check_edition_register.py",
+    "k": 20,
+    "normalizer": "zhconv(zh-hans) 折简 → t2s_table.json(1308 条) 补漏；标点/爻画/标题标记不计入正文",
+    "thresholds": {
+      "same": 0.95,
+      "partial": 0.85,
+      "extent_ratio": 0.5
+    },
+    "scope_note": "覆盖率只回答『两条链能否互相印证』，不是版本优劣分；择优理由另写在每部书的 note 里。",
+    "reporter": "dev_tools/cross_version_collate.py（只读报表；六爻侧无此件，改用台账门 --emit 输出）"
+  },
+  "works": [
+    {
+      "work": "增删卜易",
+      "edition": "清·李文辉（觉子）增删，康熙二十九年成书；最早康熙三十年刊本，乾隆五十年学耕堂六卷本为通行古本",
+      "base": "zengshan_buyi_dz.dz.txt",
+      "references": [
+        "zengshan_buyi.wikitext.txt"
+      ],
+      "chain": "fragment",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.7056,
+        "ref_coverage": 0.8891,
+        "char_overlap": 0.9489,
+        "gap_count": 340,
+        "verdict": "参照本为节录或异文密集：它能被底本覆盖，它覆盖不了底本（缺 29.4%），差异处只能回底本核"
+      },
+      "single_chain_risk": "维基链为 25% 质量标记的节录（其 88.9% 可回 dz，dz 另有 29.4% 无处可对），且卦例段落异文密集；爻辞与卦例引文只能以 dz 为准，禁止跨链拼接",
+      "note": "六爻主线案例源。两链字形体系不同（dz 简体／维基繁體），本批用 zhconv 折简后才可比，此前任何按字形直接比对的结论都不成立。",
+      "evidence": [
+        "https://www.64gua.com/index.php?s=book&c=show&id=121",
+        "https://weibo.com/1453874424/Q5qxu5CBr"
+      ],
+      "ref_kind": "excerpt",
+      "ref_evidence": "维基链文件头自带 {{Textquality|25%}} 质量标记，实测其 88.9% 可回 dz、dz 另有 29.4% 无处可对，判定为节录本（档位 fragment）"
+    },
+    {
+      "work": "卜筮正宗",
+      "edition": "清·王洪绪撰",
+      "base": "bushi_zhengzong_dz.dz.txt",
+      "references": [
+        "bushi_zhengzong.wikitext.txt"
+      ],
+      "chain": "fragment",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.0,
+        "ref_coverage": 0.0,
+        "char_overlap": 0.0959,
+        "gap_count": 1,
+        "verdict": "篇幅悬殊（1:95.5）：参照本不足以校勘，覆盖率不可解释"
+      },
+      "single_chain_risk": "维基链仅 737 字片段（1:95），不足以校勘；正文只有 dz 一条链",
+      "note": "片段可作『用字体系』抽查，不作全文对勘依据。",
+      "ref_kind": "not_digitized",
+      "ref_evidence": "provenance.probe.verdict 记有四次独立探测结论：维基文库《卜筮正宗》正文未数字化，总页列出的 /卷01–/卷14 全为 missingtitle；在盘 2741B 只有总页＋/卷前（張景崧敘），缺口性质是上游未数字化，重复 --force 抓取不会得到新内容"
+    },
+    {
+      "work": "黄金策",
+      "edition": "旧题明·刘基撰（赋论体）",
+      "base": "huangjince_dz.dz.txt",
+      "references": [
+        "huangjin_ce.wikitext.txt"
+      ],
+      "chain": "fragment",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.0513,
+        "ref_coverage": 0.2199,
+        "char_overlap": 0.7453,
+        "gap_count": 115,
+        "verdict": "篇幅悬殊（1:4.3）：参照本不足以校勘，覆盖率不可解释"
+      },
+      "single_chain_risk": "维基链篇幅仅底本 1:4.3、用字重叠 74.5%，疑为赋文白文与附注本之别，不足以校勘",
+      "note": "底本含注，维基为白文；引用赋句须回 dz 并标层。",
+      "ref_kind": "excerpt",
+      "ref_evidence": "维基链文件头自称『按《卜筮正宗》本全文載錄』，但实测只有 22.0% 的 20-gram 能在 dz 底本里找到、dz 的 5.1% 能被它覆盖，用字重叠却高达 74.5%——同字不同编排（白文 vs 含注本），只能作赋句抽查，不能当全文校勘依据；两本是否同源尚未定案，故不升 dual"
+    },
+    {
+      "work": "火珠林",
+      "edition": "旧题唐·麻衣道者撰",
+      "base": "huozhulin_dz.dz.txt",
+      "references": [
+        "huozhulin.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.9862,
+        "ref_coverage": 0.9951,
+        "char_overlap": 0.9899,
+        "gap_count": 6,
+        "verdict": "同本：双向覆盖率均 ≥95%，可互为印证"
+      },
+      "note": "双向 98.6%/99.5%：两链同本、可互校。433 批 CRLF→LF 事故即出在本件 provenance，现按 LF 实值登记。",
+      "ref_kind": "digitized",
+      "ref_evidence": "正文页数与章节齐（在盘 66666B／84 个标题），与 dz 单向覆盖 98.6%／99.5%，分歧段 6 处——同一版本全文"
+    },
+    {
+      "work": "卜筮全书",
+      "edition": "明·姚际隆辑",
+      "base": "bushi_quanshu_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "篇目最全，但讹误不可自查。"
+    },
+    {
+      "work": "断易天机",
+      "edition": "明·徐绍锦（旧题）",
+      "base": "duanyi_tianji_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "神煞异说来源（CAPABILITY ④ 已登记三处异说）。"
+    },
+    {
+      "work": "京氏易传",
+      "edition": "汉·京房撰",
+      "base": "jingshi_yizhuan_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "八宫世次与纳甲的上源，改动须逐格对拍。"
+    },
+    {
+      "work": "文王金钱课",
+      "edition": "旧题（六爻占课体）",
+      "base": "wenwang_jinqianke_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "持世诀 6 条只作解读参考（CAPABILITY ④）。"
+    },
+    {
+      "work": "易隐",
+      "edition": "明·曹九锡撰",
+      "base": "yiin_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "易林补遗",
+      "edition": "明·张世宝撰",
+      "base": "yilin_buyi_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "《易林补遗》卦辞映射表的底本。"
+    },
+    {
+      "work": "易冒",
+      "edition": "清·程良玉撰",
+      "base": "yimao_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "周易尚占",
+      "edition": "旧题元·李道纯撰",
+      "base": "zhouyi_shangzhan_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "「日建六神例」戊己同起勾陈为异说，不得据以改表（CAPABILITY ④）。"
+    }
+  ]
+}

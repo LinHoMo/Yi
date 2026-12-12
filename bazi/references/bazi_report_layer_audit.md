@@ -1,10 +1,15 @@
-# 报告层「算了不印」审计：29 键里 1 键交付路径零读取，profile 由三视图读入（636 批；790／803 批同步）
+# 报告层「算了不印」审计：analyze 33 键中 29 键进读者面，question 零读取（636 批；790／803／808／816／817 批同步）
 
 > 本批是**交付路径审计**，不涉古籍引文，故不声明底本（书证门按「非书证型文档」整篇不检视）。
-> 机器断言：`bazi/tests/report_layer_audit_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，3 组）。
-> 各键读者数以 `python bazi/tests/report_layer_audit_test.py` 门内计数为准，下表为本次同步快照。
+> 机器断言：`bazi/tests/report_layer_audit_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，4 组）。
+> **键数与读者数以 `python bazi/tests/report_layer_audit_test.py` 门内实跑为准**（§六.6：不拄快照）；
+> 下文表格是 636 批那张表的**读者面快照**（当时 analyze 29 键），后续批次只改判据与键面、未重排该表。
+> 现行键面真源是 `CONTRACT.md` §四 与 `bazi/data/rules/layer_contract.json`。
+> 817 批同步：816 批新增 `time_input` 后 analyze 33 键中 **29 键有交付读者、1 键零读取（question）、
+> 3 键工程元数据（warnings／rule_set_version／lineage）不进读者面**——这才是现行口径，旧标题「29 键里 1 键零读取」
+> 把「总量」与「读者面」混成一个数，已按实跑改正。
 
-## 一、29 键 × 五个消费者
+## 一、读者面 29 键 × 五个消费者
 
 按字面量计数（`narrate.py`／`render.py`／`xiang.py`／`pattern.py`／`eval/evaluate.py`），实跑：
 
@@ -80,9 +85,9 @@ ming_shen_gong["shen_gong"] = {"branch": "卯", "ganzhi": "癸卯", "nayin": "�
 
 ## 四、机器断言
 
-`bazi/tests/report_layer_audit_test.py` 三组：
+`bazi/tests/report_layer_audit_test.py` 四组：
 
-1. **读者面**：白名单 29 键；零读者键集恰为 `{question}`；`question` 必须仍是零读者且仍在输出（区分"没算"与"算了不印"）；
+1. **读者面**：读者面白名单 29 键（analyze 33 键 − 3 个工程元数据 − `question`）；零读者键集恰为 `{question}`；`question` 必须仍是零读者且仍在输出（区分"没算"与"算了不印"）；
 2. **profile 三视图读取（803 批）**：`profile` 必须仍被 analyze 生产；summary／audit 视图出现
    `口径：{id}（来源：{source}）`（id+source），evidence 视图出现 `口径决策：{decisions 条数} 条分歧登记`；
 3. **命身宫双源**：`chart_summary.命宫/身宫` 与 `ming_shen_gong.ming_gong/shen_gong` 的 `branch`／`ganzhi`／`nayin` 逐项相同；`narrate` 读的是 `chart_summary` 那份、**不得出现 `ming_shen_gong`**；

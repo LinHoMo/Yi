@@ -72,7 +72,7 @@ Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落�
 4. 负例自证：`--selftest` 验证篡改 revision、排除面穿透（含 `data/cases/` 与 `expected*`）、
    时间戳/顺序漂移、个人信息命中、zip 路径穿越（`../`、深层 `..`、盘符）、相对 `..`
    越界 `--out`、仓外绝对 `--out`、受保护书源文件名／原文哈希／正文片段、工程目录段
-   与本机路径十一类负例都能判红，并证明两次构建 sha256 相同、
+   与本机路径、交付入口偷依赖被排除的 `dev_tools/` 十二类负例都能判红，并证明两次构建 sha256 相同、
    包内 `LICENSE` / `NOTICE.md` 与根目录逐字节相符。
 5. 书证许可登记：`docs/SOURCE-LICENSES.md` 的机读 JSON 块由
    `devkit/check_source_licenses.py` 与两科 `data/sources/*.provenance.json` 对拍，

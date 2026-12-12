@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import pathlib
 import re
 import subprocess
@@ -244,8 +245,11 @@ def main() -> int:
 
     nok = nnote = 0
     hit_exempt: set[str] = set()
-    for rel in auto:
-        st, msg = probe(DISC, rel)
+    workers = min(4, len(auto)) if auto else 1
+    print(f"并行探针 workers={workers}")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(lambda rel: probe(DISC, rel), auto))
+    for rel, (st, msg) in zip(auto, results):
         if st == "fail" and rel in EXEMPT:
             hit_exempt.add(rel)
             nnote += 1

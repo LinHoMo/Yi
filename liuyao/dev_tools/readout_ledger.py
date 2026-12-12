@@ -345,7 +345,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(102/66, blk 41/35)",
+    add("governance(104/68, blk 42/36)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -430,8 +430,12 @@ def checks():
         "**技术修复（2026-11-24）：liuyao 101→102** 新增 `sync_najia_reference.py`"
         "（纳甲表文档同步器，tier=ondemand、blocking 不变；--check 对账内核与书源、--write 回填 references）；"
         "**时间边界批（2026-11-24）：bazi 65→66** 新增 `time_tz.py`（IANA 时区/历史 DST 归一器，工具档），"
-        "`gen_solar_terms.py` 入 dev_tools 工具档；blocking 35 不变，非新造门、未放宽既有门",
-        lambda t: _gov_counts(), ("102", "66", "41", "35"))
+        "`gen_solar_terms.py` 入 dev_tools 工具档；blocking 35 不变，非新造门、未放宽既有门；"
+        "**943 批：两科各 +2（各 +1 blocking）** 是版本择优台账门 `check_edition_register`"
+        "（bazi [50]／liuyao [55]，blocking）与它的共享对勘内核 `collate_editions`（tool 档，无独立闸门）——"
+        "两者都是 devkit/shared 分发件，落库即入 CURATED（511 批「未分类」教训）：liuyao 102→104、blk 41→42，"
+        "bazi 66→68、blk 35→36；同批下线的是 499 批 `cross_version_collate` 的 40 字定步长尺子（文件名与 tier 未变，故不计数）",
+        lambda t: _gov_counts(), ("104", "68", "42", "36"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -1157,10 +1161,10 @@ def _gov_counts():
     return ((l.group(1), b.group(1), l.group(2), b.group(2)) if l and b else (None,) * 4)
 
 
-QUICK_SKIP = {"liuyao.wiki top1/top3(29.5/61.4)", "liuyao.baselines 用神25.0/日辰4.5",
-              "bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
+QUICK_SKIP = {"liuyao.wiki top1/top3(27.3/59.1)", "liuyao.baselines 用神25.0/日辰4.5",
+              "bazi(tiaohou94.1 pattern100.0 常数从100 b39c0)",
               "liuyao.collate(卦面0/47 判词1/37)",
-              "bazi.holdout 分维(232/232×1 213/213×2 51/51 53/53 19/20)",
+              "bazi.holdout 分维(227/232 208/213×2 48/51 53/53 19/20)",
               "bazi.external(n69 强弱34/57 report-only)"}
 
 

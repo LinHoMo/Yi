@@ -1,0 +1,269 @@
+{
+  "schema": "yi-edition-register/1",
+  "subject": "bazi",
+  "policy": {
+    "criteria": [
+      "同源纯度：底本须是原著正文链；后人评注、白话译解、近代命例混编本不作底本（《穷通宝鉴》取余春台辑本而非徐乐吾《造化元钥评注》；《子平真诠评注》本身即民国评注本，属例外登记，引文须标明评注层）",
+      "可核性：须有独立第二转录链；只有一条链或第二链残缺时显式记 single_chain_risk，不假装有链",
+      "完整性：两条链的正/反覆盖率、用字重叠与分歧段数实测登记，数值由本门 --recompute 现场重算",
+      "版本学优先：同一书有多个古本系统时，取『未删节＋能支撑仓内既有书证行号』者"
+    ],
+    "collation_tool": "dev_tools/check_edition_register.py",
+    "k": 20,
+    "normalizer": "zhconv(zh-hans) 折简 → t2s_table.json(1308 条) 补漏；标点/爻画/标题标记不计入正文",
+    "thresholds": {
+      "same": 0.95,
+      "partial": 0.85,
+      "extent_ratio": 0.5
+    },
+    "scope_note": "覆盖率只回答『两条链能否互相印证』，不是版本优劣分；择优理由另写在每部书的 note 里。",
+    "reporter": "dev_tools/cross_version_collate.py（只读报表；六爻侧无此件，改用台账门 --emit 输出）"
+  },
+  "works": [
+    {
+      "work": "滴天髓阐微",
+      "edition": "清·任铁樵《滴天髓阐微》（任注本）",
+      "base": "ditian_sui_chanwei_dz.dz.txt",
+      "references": [
+        "di-tian-sui-chan-wei.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.9926,
+        "ref_coverage": 0.9998,
+        "char_overlap": 0.9933,
+        "gap_count": 4,
+        "verdict": "同本：双向覆盖率均 ≥95%，可互为印证"
+      },
+      "note": "仓内主线。499 批旧器报 54.0%，本批查明是归一化把维基的 {{*|原注}}／{{annotate|任氏曰}} 共 265 处注文整段丢弃所致；修正后双向 99%+，两链同本，注文可互校。",
+      "ref_kind": "digitized",
+      "ref_evidence": "参照本《di-tian-sui-chan-wei.wikitext.txt》与底本互为正反覆盖 100.0%／99.3%（k=20，--recompute 现场复算），分歧段仅 4 处——是同一版本的全文转录，不是节录"
+    },
+    {
+      "work": "滴天髓（旧题刘基原注）",
+      "edition": "旧题宋·京图撰、明·刘基注（不分卷本）",
+      "base": "di-tian-sui.wikitext.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：维基文库转录",
+      "collation": null,
+      "single_chain_risk": "仓内只有维基文库一条转录链，且与任注本不是同一系统；单链讹误不可自查",
+      "note": "与《滴天髓阐微》分开登记：注家不同（刘注 vs 任注），不可串用引文。"
+    },
+    {
+      "work": "渊海子平",
+      "edition": "宋·徐大升辑（明刊系统）",
+      "base": "yuanhai_ziping_dz.dz.txt",
+      "references": [
+        "yuan-hai-zi-ping.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.9735,
+        "ref_coverage": 0.9321,
+        "char_overlap": 0.9985,
+        "gap_count": 9,
+        "verdict": "参照本更短或转写不全：底本覆盖它，它覆盖不了底本"
+      },
+      "note": "双向 97.4%/93.2%：维基链略短（缺段），故引文一律回 dz 本行号，维基只作校勘参照。",
+      "ref_kind": "digitized",
+      "ref_evidence": "参照本《yuan-hai-zi-ping.wikitext.txt》与底本互为正反覆盖 93.2%／97.4%（k=20，--recompute 现场复算），分歧段仅 9 处——是同一版本的全文转录，不是节录"
+    },
+    {
+      "work": "三命通会",
+      "edition": "明·万民英撰（四库全书本系统）",
+      "base": "sanming_tonghui_dz.dz.txt",
+      "references": [
+        "sanming_tonghui_siku.dz.txt",
+        "sanming_tonghui_siku.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：四库本转录（build_siku_dz 校订）；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.97,
+        "ref_coverage": 0.9827,
+        "char_overlap": 0.9735,
+        "gap_count": 391,
+        "verdict": "同本：双向覆盖率均 ≥95%，可互为印证"
+      },
+      "note": "明万历初刻本、康熙《古今图书集成》本、雍正乙卯补刻本、乾隆四库本四个古本系统（方成竹汇校本所据）仓内都无转录，只有四库链；故四库本（校订 dz ＋ raw wikitext）作校勘参照，dz 作引文底本。已知 dz 系统性错字（著→着、会→防）登记在 CAPABILITY ③，不自作主张改字。",
+      "evidence": [
+        "https://book.kongfz.com/22956/1712648751/"
+      ],
+      "ref_kind": "digitized",
+      "ref_evidence": "参照本《sanming_tonghui_siku.dz.txt》与底本互为正反覆盖 98.3%／97.0%（k=20，--recompute 现场复算），分歧段仅 391 处——是同一版本的全文转录，不是节录"
+    },
+    {
+      "work": "神峰通考",
+      "edition": "明·张楠撰",
+      "base": "shenfeng_tongkao_dz.dz.txt",
+      "references": [
+        "shen-feng-tong-kao.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 1.0,
+        "ref_coverage": 1.0,
+        "char_overlap": 1.0,
+        "gap_count": 0,
+        "verdict": "同本：双向覆盖率均 ≥95%，可互为印证"
+      },
+      "note": "双向 100%/100%：两链逐字同源（499 批已判『假配对、不计』），可作纯回归哨兵，不构成独立校勘。",
+      "ref_kind": "digitized",
+      "ref_evidence": "参照本《shen-feng-tong-kao.wikitext.txt》与底本互为正反覆盖 100.0%／100.0%（k=20，--recompute 现场复算），分歧段仅 0 处——是同一版本的全文转录，不是节录"
+    },
+    {
+      "work": "穷通宝鉴",
+      "edition": "清·余春台辑（《栏江网》→《造化元钥》→《穷通宝鉴》系统）",
+      "base": "qiong_tong_bao_jian_dz.dz.txt",
+      "references": [
+        "qiong-tong-bao-jian.wikitext.txt"
+      ],
+      "chain": "dual",
+      "chain_note": "底本：殆知阁 daizhigev20 转录；参照：维基文库转录",
+      "collation": {
+        "base_coverage": 0.92,
+        "ref_coverage": 0.8769,
+        "char_overlap": 0.9689,
+        "gap_count": 93,
+        "verdict": "同本·局部异文：双向覆盖率 85%–95%，差异处须逐段核"
+      },
+      "note": "不收民国徐乐吾《造化元钥评注》——评注与近代命例混编，会把『引文逐字』污染成『评注逐字』。双向 92.0%/87.7%、分歧段 93：同本局部异文（维基多表格与章节标题），逐字引文以 dz 为准。",
+      "evidence": [
+        "https://baike.baidu.com/item/造化元钥/20163608",
+        "https://book.douban.com/review/17542741/"
+      ],
+      "ref_kind": "digitized",
+      "ref_evidence": "参照本《qiong-tong-bao-jian.wikitext.txt》与底本互为正反覆盖 87.7%／92.0%（k=20，--recompute 现场复算），分歧段仅 93 处——是同一版本的全文转录，不是节录"
+    },
+    {
+      "work": "子平真诠评注",
+      "edition": "清·沈孝瞻撰、民国·徐乐吾评注",
+      "base": "ziping_zhenquan_pingzhu_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "评注本单链：正文与徐注在文本里已混编，引文必须标明层（原文/评注），单链讹误不可自查",
+      "note": "按『同源纯度』本应回避评注本，但仓内调候与格局书证大量回指本件行号；故保留为登记例外，不作替换，只在引文处标层。"
+    },
+    {
+      "work": "命理探源",
+      "edition": "民国·袁树珊撰",
+      "base": "mingli_tanyuan_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "近代著述，非古籍校勘对象。"
+    },
+    {
+      "work": "千里命稿",
+      "edition": "民国·韦千里撰",
+      "base": "qianli_minggao_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比",
+      "note": "近代命例书，案例来源之一。"
+    },
+    {
+      "work": "李虚中命书",
+      "edition": "唐·李虚中撰（四库本系统）",
+      "base": "lixuzhong_mingshu_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），四库原文未单独抓取",
+      "note": "神煞与纳音引文的书证来源。"
+    },
+    {
+      "work": "兰台妙选",
+      "edition": "明·万民英撰",
+      "base": "lantai_miaoxuan_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "玉照定真经",
+      "edition": "旧题晋·郭璞撰（四库本系统）",
+      "base": "yuzhao_dingzhen_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "三命指迷赋",
+      "edition": "宋·珞琭子（旧题）",
+      "base": "sanming_zhimi_fu_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "五行大义",
+      "edition": "隋·萧吉撰",
+      "base": "wuxing_dayi_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "五行精纪",
+      "edition": "宋·廖中撰",
+      "base": "wuxing_jingji_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "皇极经世书",
+      "edition": "宋·邵雍撰",
+      "base": "huangji_jingshi_shu_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链（殆知阁转录），无第二链可比"
+    },
+    {
+      "work": "易隐（六爻典籍·八字侧副本）",
+      "edition": "明·曹九锡撰",
+      "base": "yiin_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链；且本件是六爻典籍在八字目录下的副本，只作书证回指目标",
+      "note": "八字侧不拿它推演，仅 `check_rule_registry.py` 等回指书证行号时使用；与六爻同名件同源。"
+    },
+    {
+      "work": "易冒（六爻典籍·八字侧副本）",
+      "edition": "清·程良玉撰",
+      "base": "yimao_dz.dz.txt",
+      "references": [],
+      "chain": "single",
+      "chain_note": "底本：殆知阁 daizhigev20 转录",
+      "collation": null,
+      "single_chain_risk": "单链；且本件是六爻典籍在八字目录下的副本，只作书证回指目标",
+      "note": "同上：`check_rule_registry.py` 以本件作书证回指底本（DOMAIN_CITES_SRC）。"
+    }
+  ]
+}

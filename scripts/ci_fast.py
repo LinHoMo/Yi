@@ -9,7 +9,7 @@
 | 四段契约（chart→analyze→narrate→render）两科 | 两科 `check.py --fast` 内 [32]／[28] 分层契约门 |
 | 核心 golden 两科 | 两科 `check.py --fast` 内 [8]／[4] 金标准指纹 |
 | 两科文档活引用 | 两科 `check.py --fast` 内 [11] doc_refs |
-| 两科 CLI 编码红线（cp936） | 两科 `check.py --fast` 内 [20]／[24]；另在本入口独立复跑作显式证人 |
+| 两科 CLI 编码红线（cp936） | 两科 `check.py --fast` 内 [20]／[24]（不再重复复跑，witness 随 check 输出） |
 | 根文档门 fast | `devkit/check_root_docs_refs.py --fast`（仅扫 docs/*.md） |
 
 ## 显式**不**进快档（完整档独有，见 ci_full.py）
@@ -24,6 +24,7 @@
     python scripts/ci_fast.py --list           # 列清单
     python scripts/ci_fast.py --only ly_fast  # 只跑某步（逗号/空格分隔）
     python scripts/ci_fast.py --stop-on-error  # 一步失败即停（默认跑完全部再汇总）
+    python scripts/ci_fast.py --no-cache       # 禁用内容寻址缓存，强制实跑
 """
 from __future__ import annotations
 
@@ -41,6 +42,8 @@ FAST_STEPS: list[Step] = [
         argv=["-python-", "liuyao/dev_tools/check.py", "--fast"],
         group="学科快档",
         timeout=300,
+        parallel_group="fast_readonly",
+        cacheable=True,
     ),
     Step(
         id="bz_fast",
@@ -48,6 +51,8 @@ FAST_STEPS: list[Step] = [
         argv=["-python-", "bazi/dev_tools/check.py", "--fast"],
         group="学科快档",
         timeout=300,
+        parallel_group="fast_readonly",
+        cacheable=True,
     ),
     Step(
         id="root_docs_fast",
@@ -55,20 +60,8 @@ FAST_STEPS: list[Step] = [
         argv=["-python-", "devkit/check_root_docs_refs.py", "--fast"],
         group="根文档门",
         timeout=120,
-    ),
-    Step(
-        id="ly_cli_encoding",
-        label="六爻 CLI 编码红线独立证人（cp936 下产物须为可读 UTF-8；负例自证）",
-        argv=["-python-", "liuyao/dev_tools/check_cli_encoding.py", "--selftest"],
-        group="编码红线",
-        timeout=180,
-    ),
-    Step(
-        id="bz_cli_encoding",
-        label="八字 CLI 编码红线独立证人（cp936 下产物须为可读 UTF-8；负例自证）",
-        argv=["-python-", "bazi/dev_tools/check_cli_encoding.py", "--selftest"],
-        group="编码红线",
-        timeout=180,
+        parallel_group="fast_readonly",
+        cacheable=True,
     ),
 ]
 
@@ -78,6 +71,7 @@ def main() -> int:
     ap.add_argument("--only", help="只跑指定步 id（逗号/空格分隔；对不上即退出 2）")
     ap.add_argument("--list", action="store_true", help="列出快档步清单后退出")
     ap.add_argument("--stop-on-error", action="store_true", help="一步失败即停止")
+    ap.add_argument("--no-cache", action="store_true", help="禁用内容寻址缓存，强制实跑")
     args = ap.parse_args()
 
     if args.list:
@@ -86,7 +80,8 @@ def main() -> int:
         return 0
 
     only = parse_only(["--only", args.only] if args.only else [])
-    return run_steps(FAST_STEPS, only=only, stop_on_error=args.stop_on_error)
+    return run_steps(FAST_STEPS, only=only, stop_on_error=args.stop_on_error,
+                     use_cache=not args.no_cache)
 
 
 if __name__ == "__main__":

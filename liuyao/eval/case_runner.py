@@ -13,6 +13,8 @@
 from __future__ import annotations
 
 import json
+import concurrent.futures
+import multiprocessing
 import re
 import sys
 import traceback
@@ -366,19 +368,37 @@ def run_ids(ids: list[str], verbose: bool = True) -> dict:
     """跑一批案例，返回可直接交给 evaluate.py 打分的结果结构。"""
     by_id = {c["id"]: c for c in load_cases()}
     results, errors = [], []
-    for cid in ids:
-        try:
-            r = run_case(by_id[cid])
-            results.append(r)
+    cases = [by_id[cid] for cid in ids]
+    if len(cases) <= 1:
+        outcomes = [_run_one_liuyao_case(case) for case in cases]
+    else:
+        workers = min(4, len(cases))
+        ctx = multiprocessing.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=workers, mp_context=ctx) as pool:
+            outcomes = list(pool.map(_run_one_liuyao_case, cases, chunksize=1))
+    for cid, ok, payload, tb in outcomes:
+        if ok:
+            results.append(payload)
             if verbose:
-                print(f"{cid}: {r['hexagram']}({r['assembled_time']}) "
-                      f"use={r['use_god_category']}@{r['use_god_branch']} "
-                      f"verdict={r['verdict']} 旬空={r['empty_branches']}")
-        except Exception as exc:
+                print(f"{cid}: {payload['hexagram']}({payload['assembled_time']}) "
+                      f"use={payload['use_god_category']}@{payload['use_god_branch']} "
+                      f"verdict={payload['verdict']} 旬空={payload['empty_branches']}")
+        else:
+            exc = payload
             if verbose:
                 print(f"{cid}: ERROR {exc}")
-                print("\n".join(traceback.format_exc().strip().splitlines()[-5:]))
+                print("\n".join(tb.strip().splitlines()[-5:]))
             errors.append({"id": cid, "error": str(exc)[:300]})
             results.append({"id": cid, "error": str(exc)[:200]})
     return {"split": "custom", "ids": ids, "total": len(ids),
             "cases": results, "errors": errors}
+
+
+def _run_one_liuyao_case(case: dict) -> tuple[str, bool, object, str]:
+    """顶层 worker：单例案例装配，供串行与 spawn 进程池共用。"""
+    cid = case.get("id", "")
+    try:
+        return cid, True, run_case(case), ""
+    except Exception as exc:
+        return cid, False, str(exc), traceback.format_exc()

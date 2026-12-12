@@ -1,10 +1,10 @@
 {
- "count": 66,
+ "count": 68,
  "by_tier": {
-  "tool": 3,
+  "tool": 4,
   "ondemand": 19,
   "build": 8,
-  "blocking": 35,
+  "blocking": 36,
   "nightly": 1
  },
  "unclassified": [],
@@ -195,6 +195,13 @@
    "doc": "文档/注释里的**活引用**必须指向存在的文件（历史登记散文除外）。"
   },
   {
+   "script": "check_edition_register.py",
+   "tier": "blocking",
+   "guards": "版本择优台账门（[50]；943 批新增）：每份 data/sources/*.txt 恰好登记一次，版本／择优理由／转录链（dual·fragment·single）齐备，单链与参照不足必写 single_chain_risk，双链覆盖率与现场重算差 >0.01 判红",
+   "run_by_check_py": true,
+   "doc": "版本择优台账门（八字 [50]／六爻 [55]；六爻第九百四十三批、八字第八百一十七批同批落地）：底本必须\"登记过、择优过、可复算\"。"
+  },
+  {
    "script": "check_expected_coverage.py",
    "tier": "blocking",
    "guards": "expected 受控字段覆盖生存线（[40]；419 批六爻事故的八字面复刻防护；420 批新增）",
@@ -307,6 +314,13 @@
    "doc": "八字象层门（362 批）：宫位/六亲/脏腑三象须齐、须带出处、且不得倒灌评分。"
   },
   {
+   "script": "collate_editions.py",
+   "tier": "tool",
+   "guards": "版本对勘共享内核（943 批；devkit 单一真源分发产物，无独立闸门）：k=20 gram 双向覆盖率＋分歧段定位＋zhconv 折简且护住「乾」",
+   "run_by_check_py": false,
+   "doc": "版本对勘内核（共享真源）：归一化 + k-gram 覆盖率 + 分歧段提取。"
+  },
+  {
    "script": "corpus_reports.py",
    "tier": "blocking",
    "guards": "多盘并集接线闸（[8]；缺件自愈）——207 批更正 tier：实为挂闸门",
@@ -325,7 +339,7 @@
    "tier": "ondemand",
    "guards": "跨版本窗口对拍（499 批新增；观测非 blocking，只报分歧率不改判）",
    "run_by_check_py": false,
-   "doc": "跨版本窗口对拍（499批）——八字各书 dz(殆知阁) vs wikitext(维基文库) 两转录链一致性。"
+   "doc": "跨版本对勘报表（第八百一十七批重写）：底本 ↔ 参照本的两向覆盖率，书目数据源是版本择优台账。"
   },
   {
    "script": "diff_siku_sanming.py",

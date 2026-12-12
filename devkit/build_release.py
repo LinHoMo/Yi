@@ -760,6 +760,41 @@ SELFCHECK_SPECS: dict[str, dict] = {
 }
 
 
+def feedback_import_probe(extract_root: Path, subjects: list[str]) -> dict:
+    """静态核对发布包交付路径不再依赖被排除的 dev_tools/。
+
+    --feedback 是交互入口，不能在最小自检里直接跑；这里按依赖图断言它只从
+    scripts/ 取模块，且该模块确实随包发布。任一科缺失即判红。
+    """
+    probes: list[dict] = []
+    ok_all = True
+    for disc in subjects:
+        scripts = extract_root / f"{disc}-skill" / "scripts"
+        entry = scripts / "yi_liuyao.py" if disc == "liuyao" else None
+        record: dict = {"subject": disc, "ok": False, "details": []}
+        if disc == "bazi":
+            record["details"].append("无交互反馈入口（仅登记封存通道，无发布闭包风险）")
+            record["ok"] = True
+        elif not entry.is_file():
+            record["details"].append("缺交付入口 yi_liuyao.py")
+        else:
+            body = entry.read_text(encoding="utf-8", errors="replace")
+            record["details"].append(
+                "仍从 dev_tools 取运行时依赖" if re.search(
+                    r"^\s*(?:from\s+dev_tools(?:\.|\s+import)|import\s+dev_tools\b)",
+                    body, re.M) else "交付入口无 dev_tools 依赖")
+            module = scripts / "feedback_store.py"
+            record["details"].append(
+                "scripts/feedback_store.py 已随包发布" if module.is_file()
+                else "scripts/feedback_store.py 未随包发布")
+            record["ok"] = (any("无 dev_tools 依赖" in d for d in record["details"])
+                            and module.is_file())
+        if not record["ok"]:
+            ok_all = False
+        probes.append(record)
+    return {"ok": ok_all, "probes": probes}
+
+
 def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
@@ -989,7 +1024,8 @@ def build(args: argparse.Namespace) -> int:
         except UnsafeArchivePathError as exc:
             print(f"× 解压被拒（{zip_name}）：{', '.join(exc.bad)}")
             return 1
-        print(f"  · {zip_name}（{len(per_subject[disc])} 文件，{digest[:12]}…）")
+        print(f"  · {zip_name}（{len(per_subject[disc])} 发布文件＋1 包元数据，"
+              f"{digest[:12]}…）")
 
     # 解压到系统临时目录跑最小自检；自检失败即构建失败。
     with tempfile.TemporaryDirectory(prefix="yi_release_check_") as td:
@@ -1001,6 +1037,7 @@ def build(args: argparse.Namespace) -> int:
                 print(f"× 自检解压被拒（{z['name']}）：{', '.join(exc.bad)}")
                 return 1
         selfcheck = minimal_selfcheck(extract_root, subjects)
+        feedback_probe = feedback_import_probe(extract_root, subjects)
 
     if not selfcheck["ok"]:
         print("× 最小自检未通过，构建失败：")
@@ -1011,6 +1048,13 @@ def build(args: argparse.Namespace) -> int:
                 for step in run["steps"]:
                     if step["rc"] != 0:
                         print(f"    rc={step['rc']} {step['argv']}｜{step['stderr_tail']}")
+        return 1
+
+    if not feedback_probe["ok"]:
+        print("× 发布闭包依赖自检未通过：")
+        for probe in feedback_probe["probes"]:
+            if not probe["ok"]:
+                print(f"  × [{probe['subject']}] " + "；".join(probe["details"]))
         return 1
 
     manifest = {
@@ -1026,6 +1070,7 @@ def build(args: argparse.Namespace) -> int:
         "kernel_sync_check": kernel_check,
         "devkit_sync_check": devkit_check,
         "minimal_selfcheck": selfcheck,
+        "feedback_import_probe": feedback_probe,
         "license_sources": {
             "registry": "docs/SOURCE-LICENSES.md#source-licenses-json",
             "protected": len(protected),
@@ -1159,6 +1204,19 @@ def selftest() -> int:
         print(f"负例⑤判红=True：穿越/盘符条目被拦截：{bad}")
     if "normal/inside.txt" in bad:
         fails.append("负例⑤补：正常条目被路径校验误伤")
+
+    # 负例⑫：交付路径重新从 dev_tools 取反馈实现，发布闭包自检必须判红。
+    with tempfile.TemporaryDirectory(prefix="yi_fb_bad_") as td:
+        root = Path(td)
+        scripts = root / "liuyao-skill" / "scripts"
+        scripts.mkdir(parents=True)
+        (scripts / "yi_liuyao.py").write_text(
+            "from dev_tools.feedback_store import FeedbackStore\n", encoding="utf-8")
+        bad_fb = feedback_import_probe(root, ["liuyao"])
+    if bad_fb["ok"]:
+        fails.append("负例⑫：交付入口偷依赖 dev_tools 未被反馈闭包自检抓到")
+    else:
+        print("负例⑫判红=True：交付入口依赖已排除的 dev_tools 被反馈闭包自检抓到")
 
     # 负例⑥：--out 相对 `..` 逃逸仓外 → 默认拒；--allow-outside 才放行。
     escape_rel = Path("..") / "yi_rel_escape_probe"
@@ -1302,9 +1360,9 @@ def selftest() -> int:
         for f in fails:
             print(f"× selftest：{f}")
         return 1
-    print("√ selftest：十一条负例（篡改 revision／排除面穿透／时间戳顺序漂移／个人信息命中／"
+    print("√ selftest：十二条负例（篡改 revision／排除面穿透／时间戳顺序漂移／个人信息命中／"
           "zip 路径穿越／相对 .. 越界 --out／仓外绝对 --out／受保护书源文件名／原文哈希／"
-          "正文片段／工程目录段与本机路径）全部判红；"
+          "正文片段／工程目录段与本机路径／交付入口偷依赖 dev_tools）全部判红；"
           "正例两次构建字节级一致，包内 LICENSE / NOTICE.md 与根目录逐字节相符")
     return 0
 
