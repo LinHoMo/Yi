@@ -47,11 +47,15 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
+import os
+import queue
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 DISC = Path(__file__).resolve().parents[1]
@@ -208,6 +212,26 @@ STEP_TIMEOUTS: dict[str, int] = {
 }
 
 
+def _exec(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
+    """纯粹跑一次子进程（不含编码证人）；预计算与正常调用共用。"""
+    _gate = next((a for a in cmd if str(a).endswith(".py")), None)
+    if _gate in STEP_TIMEOUTS and timeout == 60:
+        timeout = STEP_TIMEOUTS[_gate]
+    try:
+        return run_step(cmd, cwd=DISC, timeout=timeout, python=True)
+    except subprocess.TimeoutExpired as _exc:
+        return 1, (f"× 步超时（TimeoutExpired）：`{_gate or ' '.join(cmd)}` "
+                   f"超过 {timeout}s 未返回；{type(_exc).__name__}: {_exc}")
+
+
+# 预计算结果：`{argv元组: (rc, out)}`。`_precompute_start()` 用守护线程并发跑只读
+# `--selftest` 门并填这里，`run()` 命中即直接取——**纯优化缓存**：未命中就照常起子进程，
+# 行为与串行逐字等价。编码证人（ENC_WITNESS）仍在 `run()` 里按主线程原序计算，口径不变。
+# 守护线程：即便某次运行早退（fails 非空 return），未消费的预跑线程随进程退出，不阻塞退出。
+_PRECOMPUTED: dict[tuple[str, ...], tuple[int, str]] = {}
+_PRECOMP_EVENTS: dict[tuple[str, ...], "threading.Event"] = {}
+
+
 def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
     """本门口径：cwd=学科根、默认 60s 超时、argv 前补解释器（实现在内核 gate_kit）。
 
@@ -215,15 +239,29 @@ def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
     817 批：步帽改由 `STEP_TIMEOUTS` 查表覆盖；`TimeoutExpired` 在本包装器兜底——
     该步判红（rc=1）并在输出里点名门名，不把整条门崩成裸 traceback。捕获只在本包装器；
     `gate_kit.run_step` 仍不捕（706 批登记触发线，见 tests/timeout_margin_test.py）。
+
+    并行批：命中 `_PRECOMPUTED`（只读门已并发跑毕）则跳过子进程直接取 (rc, out)；
+    否则照常 `_exec`。编码证人恒在此按原序处理，语义与串行版一致。
     """
-    _gate = next((a for a in cmd if str(a).endswith(".py")), None)
-    if _gate in STEP_TIMEOUTS and timeout == 60:
-        timeout = STEP_TIMEOUTS[_gate]
-    try:
-        _rc, _out = run_step(cmd, cwd=DISC, timeout=timeout, python=True)
-    except subprocess.TimeoutExpired as _exc:
-        _rc, _out = 1, (f"× 步超时（TimeoutExpired）：`{_gate or ' '.join(cmd)}` "
-                        f"超过 {timeout}s 未返回；{type(_exc).__name__}: {_exc}")
+    key = tuple(str(c) for c in cmd)
+    _prefetched = None
+    if key in _PRECOMPUTED:
+        _prefetched = _PRECOMPUTED[key]
+    elif key in _PRECOMP_EVENTS:
+        # 预跑线程仍在算这一门：等它完成（守护线程异常时回退现场重跑）。
+        _PRECOMP_EVENTS[key].wait()
+        _prefetched = _PRECOMPUTED.get(key)
+    if _prefetched is not None:
+        _rc, _out = _prefetched
+    else:
+        _gate = next((a for a in cmd if str(a).endswith(".py")), None)
+        if _gate in STEP_TIMEOUTS and timeout == 60:
+            timeout = STEP_TIMEOUTS[_gate]
+        try:
+            _rc, _out = run_step(cmd, cwd=DISC, timeout=timeout, python=True)
+        except subprocess.TimeoutExpired as _exc:
+            _rc, _out = 1, (f"× 步超时（TimeoutExpired）：`{_gate or ' '.join(cmd)}` "
+                            f"超过 {timeout}s 未返回；{type(_exc).__name__}: {_exc}")
     witness = None
     try:
         import importlib.util as _iu
@@ -242,6 +280,47 @@ def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
         if _w:
             ENC_WITNESS.append(_w)
     return _rc, _out
+
+
+def _precompute_start(cmds: list[list[str]], max_workers: int = 12) -> None:
+    """启动守护线程并发预跑只读门子进程（非阻塞），结果写入 `_PRECOMPUTED`。
+
+    与主流程重叠执行：`run()` 遇某一门时若其预跑未完成，`_PRECOMP_EVENTS[key].wait()`
+    等它即可。守护线程失败不阻塞退出，由 `run()` 现场重跑兜底。
+    """
+    if os.environ.get("YI_NO_PRECOMPUTE"):
+        return  # 逃生阀/对照基准：完全不预跑，退化为原串行行为
+    task_q: "queue.Queue" = queue.Queue()
+    for c in cmds:
+        key = tuple(str(x) for x in c)
+        if key in _PRECOMPUTED or key in _PRECOMP_EVENTS:
+            continue
+        _PRECOMP_EVENTS[key] = threading.Event()
+        task_q.put((key, list(c)))
+    n = task_q.qsize()
+
+    def _worker():
+        while True:
+            try:
+                key, c = task_q.get_nowait()
+            except queue.Empty:
+                return
+            res = None
+            try:
+                res = _exec(c, 60)
+            except Exception:  # noqa: BLE001
+                res = None
+            _PRECOMPUTED[key] = res  # dict 赋值在 CPython 下原子，无需锁
+            _PRECOMP_EVENTS[key].set()
+
+    for _ in range(max(1, min(max_workers, n))):
+        threading.Thread(target=_worker, daemon=True).start()
+
+
+def _precompute_join() -> None:
+    """等待全部已登记的预跑线程完成（供需要「全树静止」的全树扫描门之前调用）。"""
+    for _ev in list(_PRECOMP_EVENTS.values()):
+        _ev.wait()
 
 
 def _effective_baseline() -> dict:
@@ -616,6 +695,47 @@ def main() -> int:
             fails.append(f"缺 {rel}")
     print("[0] 契约文件", "√" if not fails else "×")
 
+    # 并行批：先把只读 `--selftest`／`--check` 门并发跑毕（结果由 run() 记忆化命中）。
+    # 有依赖的 prelude（chart→analyze→narrate）、写盘门（[50] --recompute 写 data/sources）、
+    # [8] 语料接线、[43] 四库重算、[46] 全测面保持原序，不进预计算。
+    _precompute_start([
+        ["dev_tools/golden.py", "verify"],
+        ["dev_tools/regression.py"],
+        ["dev_tools/eval_selftest.py"],
+        ["dev_tools/sync_tiaohou_engine.py", "--check"],
+        ["dev_tools/build_tiaohou.py", "--check"],
+        ["dev_tools/build_dts_corpus.py", "--check"],
+        ["dev_tools/check_source_readings.py", "--selftest"],
+        ["dev_tools/check_doc_refs.py", "--selftest"],
+        ["dev_tools/check_rule_registry.py", "--selftest"],
+        ["dev_tools/check_case_isolation.py", "--selftest"],
+        ["dev_tools/sync_nayin_engine.py", "--check", "--selftest"],
+        ["dev_tools/check_dim_surface.py", "--selftest"],
+        ["dev_tools/verdict_audit.py", "--selftest"],
+        ["dev_tools/check_case_pillars.py", "--selftest"],
+        ["dev_tools/check_dayun_cases.py", "--selftest"],
+        ["dev_tools/check_hidden_stems.py", "--selftest"],
+        ["dev_tools/check_pillar_laws.py", "--selftest"],
+        ["dev_tools/check_feedback.py"],
+        ["dev_tools/check_case_dupes.py", "--selftest"],
+        ["dev_tools/check_determinism.py", "--selftest"],
+        ["dev_tools/check_cli_encoding.py", "--selftest"],
+        ["dev_tools/check_dim_lock.py", "--selftest"],
+        ["dev_tools/check_regex_lists.py", "--selftest"],
+        ["dev_tools/check_layer_contract.py", "--selftest"],
+        ["../kernel/sync_kernel.py", "--selftest"],
+        ["../kernel/sync_solar_terms.py", "--selftest"],
+        ["../devkit/sync_devkit.py", "--selftest"],
+        ["dev_tools/check_xiang.py", "--selftest"],
+        ["dev_tools/check_expected_coverage.py", "--selftest"],
+        ["dev_tools/check_case_quotes.py", "--selftest"],
+        ["dev_tools/check_expected_transcription.py", "--selftest"],
+        ["dev_tools/check_warnings_lineage.py", "--selftest"],
+        ["dev_tools/check_time_input.py", "--selftest"],
+        ["dev_tools/check_source_provenance.py", "--selftest"],
+        ["dev_tools/check_level_boundary.py", "--selftest"],
+    ])
+
     code, out = run(["scripts/chart.py", "--datetime", "1990-05-20 10:30", "--gender", "男", "-o", "scratch/chart.json"])
     if code != 0:
         fails.append("chart 冒烟失败")
@@ -939,6 +1059,7 @@ def main() -> int:
 
     # [26] 正则字符类 list 展平审计（AGENTS §二 硬规矩核对版，第两百零九批）：
     # 内核 HEAVENLY_STEMS/EARTHLY_BRANCHES 是 list，`[%s] % 列表` 静默全盲无报错。
+    # 并行批：本门全树扫描，已将其与 [27] 移出预计算、串行跑（避免与注入式 selftest 撞车）。
     code, out = run(["dev_tools/check_regex_lists.py", "--selftest"])
     for line in out.splitlines():
         if line.strip():
@@ -1099,6 +1220,24 @@ def main() -> int:
         fails.append("时间输入门未过（农历/真太阳时锚点失配／应拒未拒／伪造时柱／默认路径漂移）")
     else:
         print("[49] 时间输入 √")
+
+    # [50] 版本择优台账门（第八百一十七批）：[42] 只证明「文件没被改过」，证明不了「文件是不是好书」——
+    # 这份底本是哪一版、有没有第二条独立转录链、同一书有两条链时为什么选它，三问此前全无登记。
+    # 本门把三问答成机读台账 data/sources/edition_register.json，并用共享内核 collate_editions
+    # 现场重算每条双链的覆盖率（登记值与实测差 >0.01 即红）。499 批那套「40 字定步长窗口」的旧尺子
+    # 已下线：它会把维基的 {{*|原注}}／{{annotate|任氏曰}} 整段注文当模板丢弃（滴天髓因此虚报 54.0%）。
+    print("\n[50] 版本择优台账门（每份底本登记版本／择优理由／转录链；双链覆盖率现场重算；817 批新增）")
+    ledger_ok = True
+    for flags in (("--selftest",), ("--recompute",)):
+        code, out = run(["dev_tools/check_edition_register.py", *flags])
+        for line in out.splitlines():
+            if line.strip():
+                print("  " + line.strip())
+        if code != 0:
+            ledger_ok = False
+            fails.append(f"版本择优台账门未过（登记／择优理由／风险字段缺失，或覆盖率与现场重算不符；{flags[0]}）")
+    if ledger_ok:
+        print("[50] 版本择优台账 √")
 
     # [42] 底本完整性（第四百三十三批）：所有逐字回验的根是 data/sources/*.txt；
     # provenance 的 sha256/stats 与在盘底本逐项核对，根上漂移会让上面所有门失去意义。

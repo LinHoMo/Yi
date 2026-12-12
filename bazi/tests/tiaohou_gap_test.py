@@ -14,6 +14,11 @@
   落在这些格的评分案例 expected.tiaohou 仍为空 ⇒ 该维仍 N/A，**不是靠回填期望
   把分数点亮**（AGENTS §三.4）。
 """
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import io
 import json
 import sys

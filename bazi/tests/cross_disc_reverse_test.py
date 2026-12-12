@@ -7,7 +7,7 @@
 - 同行字面量口径（"这一行同时含另一科名与写调用"）**两向都是 0**——因为路径大多是变量拼的
   （689 批在别处踩过同一坑：86 行写操作里 81 行路径由变量拼），所以这条只能证明"没有最笨的那种写"；
 - 真正可执行的口径是**文件级**：某文件里出现另一科的字面量、且该文件有写调用 → 它是"候选"，必须逐份裁定。
-  六爻侧现有 **13 份**，裁定分四类：`无`（只是注释/正则/计数里提到）、`读`（读他科数据）、
+  六爻侧现存的候选逐份裁定，分四类：`无`（只是注释/正则/计数里提到）、`读`（读他科数据）、
   `执行`（跑他科脚本，684 批披露的三处之一）、`写`（往他科目录落文件，须 owner 裁决，现 1 处）。
 
 判据：
@@ -24,6 +24,11 @@
 """
 from __future__ import annotations
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import importlib.util
 import re
 import sys
@@ -67,6 +72,9 @@ TRIAGE: dict[str, tuple[str, str]] = {
         ("执行", "`SCAN_DIRS` 含 bazi/dev_tools，会跑八字侧自检脚本（684 批已披露）"),
     "liuyao/dev_tools/version_collate.py":
         ("无", "只在 docstring 里指八字的 cross_version_collate"),
+    "liuyao/dev_tools/check_edition_register.py":
+        ("无", "`bazi` 只出现在 MIN_WORKS 计数表（{\"bazi\": 18, \"liuyao\": 12}）里，"
+               "写调用（--emit／--selftest 临时夹具）只落本科 data/sources/edition_register.json；817 批逐行读后裁定"),
 }
 
 

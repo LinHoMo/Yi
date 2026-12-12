@@ -18,6 +18,11 @@
 """
 from __future__ import annotations
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import re
 import sys
 from pathlib import Path
@@ -27,6 +32,18 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 
 ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github" / "workflows" / "ci.yml"
+# 945 批：CI 改声明式入口（scripts/ci_fast.py / ci_full.py 的 Step.argv），ci.yml 不再逐条直呼。
+# 「CI 直呼面」须同时取 ci.yml + 两入口 Step 点名的脚本。
+CI_STEP_FILES = (ROOT / "scripts" / "ci_fast.py", ROOT / "scripts" / "ci_full.py")
+STEP_TARGET = re.compile(r'"((?:bazi|liuyao|devkit|kernel|scripts)/[^"]+\.py)"')
+
+
+def _step_targets() -> list[str]:
+    out: list[str] = []
+    for f in CI_STEP_FILES:
+        if f.exists():
+            out.extend(STEP_TARGET.findall(f.read_text(encoding="utf-8")))
+    return out
 RESERVED_NUMBERS = {29, 30, 31, 32, 33, 34, 36}  # check.py 注释：与六爻统一编号，八字侧不占位（[35]/[37] 仍用
 CI_CALL = re.compile(r"python\s+([\w./\\-]+\.py)")
 
@@ -42,6 +59,12 @@ def load():
             "check_text": (d / "check.py").read_text(encoding="utf-8"),
         }
     ci_paths = [p.replace("\\", "/") for p in CI_CALL.findall(ci_text)]
+    _seen = set(ci_paths)
+    for _p in _step_targets():
+        _q = _p.replace("\\", "/")
+        if _q not in _seen:
+            _seen.add(_q)
+            ci_paths.append(_q)
     return depts, ci_paths
 
 

@@ -1,3 +1,111 @@
+## 2026-12-12 · 第八百二十批（八字门控并行化＋CI 结构测试对齐；六爻侧同批见第九百四十六批）
+
+> 编排批次；六爻侧同批见第九百四十六批（六爻门控并行化＋分析血缘磁盘缓存）。
+
+- **改了什么**：
+  - `bazi/dev_tools/check.py`：各只读 `--selftest`／`--check` 门由顺序子进程改为「守护线程异步预计算＋`run()` 记忆化」——先并发跑只读门子进程并缓存 `(rc,out)`，主流程推进到该门时命中缓存直接取；有依赖的 prelude（chart→analyze→narrate）、写盘门（[50] --recompute）、[8] 语料接线、[43] 四库重算、[46] 全测面保持原序。编码证人（ENC_WITNESS）仍在 `run()` 主线程原序计算，`_Tee`／`_crash_dump`／`STEP_TIMEOUTS`／`--fast`／`--full`／`--raise` 全部保留。设计为**纯优化缓存**：未命中回退现场起子进程，行为与串行逐字等价。
+  - 既有 CI 结构测试适配第九百四十五批声明式入口（`scripts/ci_fast.py`／`ci_full.py` 的 Step.argv）：`devtools_mount_test`／`ci_surface_test` 增读 Step 目标；`flag_registration_test` 增登并行化后不可静态追踪的调用（DYNAMIC 附理由）；`liuyao_guard_parity_test` 行数登记 1205→1298。
+  - 7 个 bazi main-style 测试补 UTF-8 stdout/stderr 守卫（cp936 下打印 `⇒` 等非 GBK 符号会崩，AGENTS §四.9）。
+  - `bazi/eval/evaluate.py`：引擎输出加**内容寻址缓存**（与六爻侧同构）——键＝git 状态（HEAD＋diff＋status）＋ids，任何改动即失效、绝不返回陈旧分；只缓存 engine_out（打分每次重算），落 `data/cache/engine_cache/`（整目录 gitignore、清掉即重生）。同批登记 `cache_artifacts_test` 的 `engine_cache` 子目录（ALLOWED_DIRS）与 `write_sites_test` 的 evaluate.py 新增写点（+2 行）。
+- **判据／读数**（2026-12-12 本机实跑）：
+  - bazi `check.py --fast` 46 s → ≈17 s（≈2.7×），完整 46→16 s（≈2.9×）；判据行多重集（归一化随机 temp/pid）与串行逐条一致；golden 机械 `7f00f74111c91424`／措辞 `36c6207f753d6128` 不变。
+  - `bazi/tests/write_sites_test.py` rc=0（45 写方／98 行写操作与登记逐项相符——重构仅改缩进/封装，写操作行 `strip()` 指纹不变）。
+- **判据／可比性**：评分权重、expected、split、N/A 口径、对齐分与门判据一律未动；本批只改调度与测试面。
+- **已知遗留**：声明式 CI（`ci_common.py`／`ci_fast.py`／`ci_full.py`／`ci.yml`）在第九百四十五批引入（未提交），本批只补其结构测试对齐与 bazi 门并行，不改其编排逻辑。
+
+## 2026-12-12 · 第八百一十九批（门控吞吐优化；六爻侧同批见第九百四十五批）
+
+- 与六爻同批的吞吐优化：CI 编排加有界并行与内容寻址缓存；缓存键纳入 `git diff --binary HEAD`
+  与工作树/untracked 摘要，改动 tracked 文件必定 miss；缓存异常 fail-open 重跑，不成为事实源。
+- `devkit/shared/check_cli_encoding.py` 的 `--help` 探针有界并行（4 workers、保序），两科产物经
+  `sync_devkit.py --write` 重生成；判据/豁免/负例自证未放宽。实测八字 CLI 编码门 25.81→11.41s。
+- `bazi/eval/evaluate.py` 的逐例 `chart→analyze` 改 spawn 进程池有界并行（≤4，≤1 例串行），
+  输出 cases/errors 顺序与结构不变；3 例新旧逐字段对拍一致。未改 expected、评分口径或案例数据。
+- 冷启动全量目标为 2–4×；100× 仅在输入未变的 warm 重复验证且 >99% 步骤缓存命中时成立，
+  不得转述为现实预测能力或古籍对齐分提升。
+
+## 2026-12-12 · 第八百一十八批（共享门扩展；六爻侧同批见第九百四十四批）
+
+- 共享门禁 `check_case_isolation.py` 增「交付路径不得依赖 dev_tools/」禁边：发布构建器
+  明确排除 `dev_tools/`，两科 `scripts/**` 不得从该目录取运行时实现；负例自证同步扩面。
+  本科无受影响交付入口（回归全绿），产物由 `devkit/sync_devkit.py --write` 重生成。
+
+## 2026-12-01 · 第八百一十七批（版本择优台账＋对勘尺重写：两处静默错数、三类转录链登记）
+
+- **旧尺子是错的，不是版本变了**：499 批 `cross_version_collate.py` 用「dz 每 40 字取窗、到
+  wiki 里逐字 find」当尺子，本批实测它有三处会静默给错数——① `{| … |}` 维基表格被当 `{{`
+  模板，连同**表后正文**一起吞掉（《穷通宝鉴》36,770 字只归一出 10,810 字，命中率因此虚报为
+  21.6%）；② `{{*|原注…}}`／`{{annotate|任氏曰…}}` 注文被整段丢弃（《滴天髓阐微》维基本有 265 处，
+  正是该书正文的注文，而 dz 本同一段是裸文，于是「一边有、一边被删」，54.0% 是假读数）；
+  ③ 40 字定步长对插入不鲁棒：插一行章节名，后面所有窗口整体错位。
+- **新尺子**：`devkit/shared/collate_editions.py`（单一真源 → 两科 `dev_tools/` 分发产物）。
+  单向 k-gram（k=20）覆盖率，分母恒为底本字数；插入／替换只影响 k 字邻域；底本独有段落成片不被覆盖
+  并提取为**分歧段**（`base_start`/`length`/`text`）供人工校勘。归一时剥标点与爻画（两条链标点体系不同，
+  不剥则 20 字片段几乎必含标点，覆盖率会掉到个位数），zhconv 折简并用私有区掩码护住「乾」
+  （否则 `乾為天`→`干为天`，卦名被毁）。丢弃的模板必须计数，底本为空直接 `ValueError` 不返回 0.0。
+- **实测（`[50]` 现场重算，k=20）**：滴天髓阐微 99.3%/100.0%（分歧段 4）、渊海子平 97.4%/93.2%（9，
+  参照本更短）、三命通会 97.0%/98.3%（391，dz↔四库）、神峰通考 100.0%/100.0%（0，两链逐字同源＝
+  假配对，只作回归哨兵）、穷通宝鉴 92.0%/87.7%（93，同本·局部异文）。**新旧读数不可比**（§四.4）。
+- **新增台账** `data/sources/edition_register.json`（18 部／24 份底本）：每部登记
+  `work`／`edition`／`base`／`references`／`chain`（dual·fragment·single）／`collation`／
+  `single_chain_risk`／`note`，`policy` 写死四条择优准则（同源纯度／可核性／完整性／版本学优先）、
+  k 与阈值、归一器口径。单链 13 部不是罪，**假装有链**才是——每部都写明风险（如《子平真诠评注》
+  正文与徐注已混编，引文须标层；《易隐》《易冒》是六爻典籍在八字侧的副本，只作书证回指目标）。
+- **新门 `[50]`**（`dev_tools/check_edition_register.py`，`[42]` 只证明「文件没被改过」、证明不了
+  「文件是不是好书」）：每份 `data/sources/*.txt` 必须**恰好**登记一次（漏登记／幽灵／重复各判红）、
+  底本在盘且同名 provenance 齐备、dual/fragment 必有 references＋collation（覆盖率 0~1、verdict 非空）、
+  single/fragment 必写 `single_chain_risk`、`--recompute` 用共享内核现场重算且与登记值差 >0.01 判红。
+  12 类负例**逐类按各自理由**判红（不是「只要有错就算过」——判红理由不对等于没测到那一义）。
+- **第二链归因（同批续做，负例 12→17 类）**：把上面那串数字反过来问了一次——覆盖率 0.0 到底是
+  「上游没数字化」还是「我们抓漏了」？这两件事在读数上完全一样，而台账当时按「版本事实」登记了前者。
+  为此 `dual`／`fragment` 新增必填 `ref_kind`（`digitized`／`not_digitized`／`excerpt`／`glyph_diff`）
+  与 `ref_evidence`，门当场对账两条：① 标 `digitized` 而任一方向覆盖率 <10% **直接判红**——那说明要修的
+  是抓取，不是书；② 标 `not_digitized` 必须在该参照本 provenance 的 `probe.verdict` 里找到
+  「未数字化／missingtitle」字样，否则只是一句没人核的自述。新增负例：第二链未归因／归因值非法／
+  近乎空却标已数字化／未数字化无凭据／节录不写凭据。
+- **章节级 diff 改用同一把尺（同批续做）**：`diff_siku_sanming.py` 是仓内最后一把自带尺子的
+  正向分类器——40 字定步长窗，分母还挂在 981 个 `{{SK anchor}}` 锚点上。改用
+  `collate_editions.coverage(k=20)`：界线按**覆盖率**划（cov 1.0＝逐字一致、cov 0＝dz 本无此段、
+  其余＝局部差异），**不能按「分歧段个数」划**——mark 式覆盖下掉一个字只丢 1 个位置的覆盖
+  （cov 0.9875 而 `gaps` 为空，因为内核只登 ≥8 字的段），拿 gap_count 判一致会把一字之误
+  算成「逐字一致」。短于 40 字的残章退出分母：`辛未土`／`三命通㑹卷三` 这类 20–32 字标题
+  连两个 gram 都放不下，cov 0 是「无法判定」不是「无此段」，不排除会让 6 个标题章冒充缺文。
+- **新尺的负例自证（`--selftest`，四类）**：第一版是假绿的——周期串（`甲乙丙丁…`×8）里掉一字，
+  每个 20-gram 仍在别处命中，覆盖率 1.0，什么也没测到；基串改成**逐字不同**后才摸到真行为：
+  掉一字→cov 0.988、失配 1 字（旧尺在 80 字串上只取 1 窗、丢末段，掉在第 40 字的字它看不见）。
+  其余三类：同文→identical、整段无对应→missing、短章不入分母（假数据正文行照样缩进全角空格，照真实排版）。
+- **旧尺的两处错分类（同批 765 章对跑实测，不是推测）**：① 旧器取窗用 `range(0, len-40, 40)`，
+  每章末段 4–39 字从不进任何窗——**40 章**旧判「逐字一致」，而它们的分歧量（1–18 字）全部落在那段
+  未检区里；② 40–78 字的短章只够一窗，一窗不中即整章判「dz 本无此段」——**25 章**全冤，新尺下
+  它们的覆盖率是 0.408–1.0。旧读数 330 章一致（43.1%）／25 章缺段，新读数 304 章（39.7%）／0 缺段。
+- **读数（新旧不可比，§四.4）**：765 章 39.7% 逐字一致／60.3% 局部差异／缺段 0；461 个局部差异章里
+  409 章分歧量不到 40 字（中位 9 字、其中 82 章只差 1 字）——即两链差异是**零星字误**而非整段脱漏。
+  旧 42.9% 的分母是 981 个 anchor、尺子是 40 字定步长窗，**分母与尺子同时变**，故 42.9%→39.7%
+  不可读成「校勘退回」。CAPABILITY ③ 与 `--reconcile` 同步，并新增两条断言（分歧量 <40 字的章数、
+  中位字数）：注入 408／中位 8 两个假数当场判红、随即复位。
+- **网络取据现状（本批实测，不是待办）**：按「重新爬取并择优替换」试过四条通道，均不可用——
+  `web_fetch` 取 zh.wikisource 的 `action=raw` 与条目页返回「未找到任何 URL 内容」、zh.wikipedia
+  「请求被中止」、ctext.org 明确禁止抓取（并称对爬虫返回故意错乱的数据），本机 Desktop 无在盘古籍语料。
+  **故本批不新增任何转录链、仓内底本未换版**；宁可不补齐，也不拿编造或错乱文本充数（§一.3）。
+- **补挂 CI（§六.3 实见）**：两个 `--reconcile`（`cross_version_collate`／`diff_siku_sanming`）的
+  docstring 一直写着「挂 CI root-gates」，而 root-gates 已随 558 批下线，此后**没有任何 CI 入口
+  调它们**——「声明的验证」与「实际跑的验证」分了家。本批补挂进 `scripts/ci_full.py` D 组，
+  `--only collate_reconcile,sanming_diff_reconcile` 实跑 rc=0（后者 77s，深底本重算）。
+- **旧器降级为报表**：`cross_version_collate.py` 不再硬编码书目，改写为「读台账、出报表」，
+  `--reconcile` 改为 CAPABILITY ③ ↔ 台账 collation 对账（书名清单跨科只读，用于区分「六爻的书写在 ③
+  里属正常」与「书名写错」）；selftest 保留了「注文不丢／表格不吞」两条旧 bug 回归哨兵。
+- **同步与登记**：`devkit/MANIFEST.json` `files.shared` +2、`gate_ids` 记 `bazi 50`；`sync_devkit --write`
+  重生成两科件；治理表 CURATED 补两条（门 blocking、内核 tool），地图与账台期望回挂
+  （bazi 66→68、blk 35→36；liuyao 102→104、blk 41→42）；`devtools_edges_test` 登记两条新边
+  （门／报表 → 共享内核，防两套尺子）、`generated_source_test` 16 份、`write_sites_test` 新增写方、
+  `data_tracking_test` 增 `data/**/__pycache__/` 生成区（`data/runtime_tz/tzdata` 被 import 时的字节码缓存）。
+- **验证**：`bazi/dev_tools/check.py --full` rc=0（173 个测试全过）；`sync_devkit --check` rc=0；
+  `cross_version_collate --reconcile` rc=0；`diff_siku_sanming --reconcile`／`--selftest` rc=0；
+  `check_edition_register --recompute`／`--selftest`（17 类）rc=0；
+  devkit 根门（许可／闭包／发布源／分歧注册面／三层／根文档）全绿；golden 双指纹零漂移。
+- **口径**：覆盖率**不是**版本优劣分、**更不是**预测准确率——它只回答「两条链能不能互相印证」；
+  哪一版更好写在台账 `policy.criteria` 与每部书 `note` 里。未改任何 expected／评分／分片，未动引擎推演。
+
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 
 - **账台回挂**（共享账台 `liuyao/dev_tools/readout_ledger.py`，跨科只读）：规则链修复批金标
@@ -654,68 +762,3 @@
   对齐分**，衡量不了现实世界命中率。
 - **已知遗留**：tiered_eval 全量 split 报告本批未跑（仅 `--help`）；六爻侧无对称矩阵测试文件，
   是否补对称待 owner 裁定；新文件未入库。
-
-## 2026-11-21 · 第八百零五批（根 docs 活引用门＋文档面 A3 收口）
-
-> 编排批次 807。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十五批。
-
-- **改了什么**：新增 `devkit/check_root_docs_refs.py`（扫描 `docs/*.md` 与根 README/NOTICE/LICENSE；
-  判据 8 禁本机家目录绝对路径与登记用户名片段，`__` 假路径／占位符／运行时面豁免）；
-  `docs/ARCHITECTURE-THREE-LAYERS.md`、`docs/archive/2026-11/QUALITY-AUDIT-2026-11-20.md`、
-  `docs/archive/2026-11/GITHUB-BENCHMARK-2026-11-20.md` 台账回填（G10/G13/G14/G15 已修＋落地批次＋证据指针，
-  G11 登记待裁）；`docs/evidence/` 10 件探针留存；八字 api_spec 无残留枚举反引号，未改。
-- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_root_docs_refs.py --full` rc=0
-  （10 份文档，0 条活引用问题）；`python bazi/dev_tools/check_doc_refs.py` rc=0
-  （检视 2842 条路径引用，0 死链，367 条按病历/负例口径未判）。
-- **判据／可比性**：判据未改；台账回填只更新状态、批次与证据指针，未动评分口径、expected 与门
-  判据；无新旧不可比项。
-- **已知遗留**：八字重型门 60s 步帽争用超时属环境性能条件，未上调步帽；G13 unknown 29 份转录本
-  保持 unknown 不伪造；新文件未入库。
-
-## 2026-11-21 · 第八百零四批（六爻 SKILL 渐进披露拆分 · 八字侧零改动）
-
-> 编排批次 806。本批改动全部在六爻侧；八字无文件改动。六爻详见
-> `liuyao/docs/CHANGELOG.md` 第九百三十四批。
-
-- **改了什么**：八字侧零改动（引擎／数据／契约 JSON／references／测试均未触碰）。
-- **判据／读数**：本批八字侧无新读数；账台全量复核见第八百零二批条目（`readout_ledger`
-  bad=0、47/47）。
-- **判据／可比性**：判据未改；无可比性口径变更。
-- **已知遗留**：无八字侧遗留。
-
-## 2026-11-21 · 第八百零三批（报告层读者审计加固＋台账桥接）
-
-> 编排批次 804。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十三批。
-
-- **改了什么**：`bazi/tests/report_layer_audit_test.py` 报告层「算了不印」审计（32 键读者归属，
-  零读者只剩 `question`，新增 `check_profile_render()` 视图锁；`warnings／rule_set_version／
-  lineage` 归工程元数据桶）；`bazi/references/bazi_report_layer_audit.md` 审计视图说明；
-  `bazi/tests/selftest_face_test.py` 负例自证棘轮（80／90／1）；
-  `bazi/tests/bridge_untracked_ledger_test.py` 未入库台账桥接（待入库登记 12 条）。
-- **判据／读数**（2026-11-21 本机实跑）：`python bazi/tests/report_layer_audit_test.py` rc=0
-  （32 键 28 读者，零读取 `question`）；`python bazi/tests/selftest_face_test.py` rc=0
-  （80／90／1）；`python bazi/tests/bridge_untracked_ledger_test.py` rc=0
-  （名单 168，待入库 12，无幽灵/重复/漏登记）。
-- **判据／可比性**：判据未改；未改 expected／split；本批无案例对齐分产出，既有登记分未回退。
-- **已知遗留**：审计文档标题仍写「29 键」，与测试 32 键滞后，留后续文档批次同步；新文件未入库。
-
-## 2026-11-21 · 第八百零二批（analyze 工程元数据三键：warnings／rule_set_version／lineage）
-
-> 编排批次 808。滑窗号续 801；六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十二批。
-
-- **改了什么**：两科 analyze 顶层新增三个工程元数据键——`warnings`（结构化告警数组，无告警时空给 `[]`，
-  不用 null）、`rule_set_version`（规则集内容哈希版本）、`lineage`（`engine_revision`／`rule_set_version`／
-  `sources_revision` 三元组）；**chart 段不扩面**。告警注册表 `data/rules/warnings.json`（八字 4 码／六爻 6 码；
-  severity 仅 info／notice／caution 三档表述强度，meaning 禁出吉／凶／必／一定／注定等断语词）；
-  版本血缘单源模块 `scripts/lineage.py`（两科同构副本，不在多模块各算一份）。
-- **键数对照（实测）**：bazi chart 10→10、analyze 29→32；liuyao chart 7→7、analyze 16→19。
-  本条起 analyze 键数 32（八字）/19（六爻），与 803 批 29/16 **键集不可直接比对**；
-  评分／权重／expected 口径未动，**评分读数新旧可比**。
-- **判据与读数**：同输入两次运行，三键逐字节一致。本批实测 lineage：engine_revision `f4bf53c`；
-  八字 `bazi.rules@0d8b5cd3231d`／`bazi.sources@aad21922c0d7`。
-  新门 `dev_tools/check_warnings_lineage.py`（八字 [48]／六爻 [53]），selftest 9 类内存负例全部判红；
-  契约四方（`CONTRACT.md`、两份 `layer_contract.json`、两份 `api_spec.md`）同批改。
-- **账台**：api 合同键探针排除 JSON 字面量 `null`／`true`／`false` 误收（取值示例被当成不可达合同键）；
-  八字 api 探针面 32→37，实算 37/37 可达；判据未改，32/32 与 37/37 新旧不可比。
-- **已知遗留**：`data/rules/warnings.json` 等新文件未入库，commit 前跟踪类门保持红；
-  本批分数仍是古籍案例对齐分，不代表现实世界预测命中率。

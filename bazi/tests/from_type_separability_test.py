@@ -10,6 +10,11 @@
       四条候选通用判据最好也只有 12/15（错 3 例）。要修 ZC014，必须带崩 3～8 例。
       ⇒ **修不了**：不是代码没做，是这一维在书里就不是特征判据。
 """
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import json
 import sys
 from pathlib import Path

@@ -33,8 +33,9 @@ SCAN_DIRS = ("scripts", "scripts/bazi_factors", "eval", "dev_tools", "core/yishu
 CACHE_LITERAL = re.compile(r'"cache"')
 ALLOWED = re.compile(r"^eval_(tune|holdout|all|external_holdout)\.json$")
 # 809 批：三级评测产物子目录（评测产物，整目录 gitignore；清掉即由 `eval/tiered_eval.py` 现场重生）。
-# 只登记真实子目录名，不把整类子目录豁免；新增别的子目录须同批在此登记并写理由。
-ALLOWED_DIRS = {"tiered_eval"}
+# 2026-12-12 新增 `engine_cache/`：评测引擎输出内容寻址缓存（按 git 状态失效，仅缓存 engine_out，
+# 打分每次重算；清掉即由 `eval/evaluate.py` 现场重生）。新增别的子目录须同批在此登记并写理由。
+ALLOWED_DIRS = {"tiered_eval", "engine_cache"}
 
 
 def splits() -> list[str]:

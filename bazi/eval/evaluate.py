@@ -58,7 +58,11 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import hashlib
 import json
+import multiprocessing
+import subprocess
 import sys
 from pathlib import Path
 
@@ -129,51 +133,76 @@ def _pillars_to_datetime(pillars: dict) -> str | None:
     return pillars.get("datetime")
 
 
+def _run_one_bazi_case(item: tuple[str, dict | None, str]) -> tuple[str, dict]:
+    """顶层 worker：单例 chart→analyze，供串行与 spawn 进程池共用。"""
+    cid, case, gender_default = item
+    if case is None:
+        return "missing_case", {"id": cid, "error": "案例不存在"}
+    dt = _pillars_to_datetime(case.get("pillars") or {})
+    gender = case.get("gender") or gender_default or "男"
+    try:
+        if dt:
+            ch = chart_mod.chart(datetime_str=dt, gender=gender)
+        else:
+            gz = {k: (case.get("pillars") or {}).get(k) for k in PILLAR_KEYS}
+            missing = [k for k, v in gz.items() if not v]
+            if missing:
+                msg = f"案例无公历 datetime 且四柱不全（缺 {'/'.join(missing)}）"
+                return "missing_pillars", {
+                    "id": cid,
+                    "error": msg + "；无法起盘（不猜）",
+                    "case": {
+                        "id": cid,
+                        "error": msg,
+                        "expected_available": bool(case.get("expected")),
+                    },
+                }
+            ch = chart_mod.chart_from_pillars(gz, gender=gender)
+        an = dict(analyze_mod.analyze(ch))
+        an["id"] = cid
+        # 大运顺逆：analyze 未把它提到顶层，这里按同一内核口径补上（不新造判据）
+        if not an.get("dayun_direction"):
+            from yishu_core.ming_tables import dayun_direction
+            year_stem = (ch.get("pillars") or {}).get("year", {}).get("stem") or ""
+            if year_stem and gender:
+                an["dayun_direction"] = dayun_direction(year_stem, gender)
+        return "ok", an
+    except Exception as exc:  # 引擎异常如实登记，不吞
+        payload = {"id": cid, "error": f"{type(exc).__name__}: {exc}"}
+        return "engine_error", {"error": payload, "case": dict(payload)}
+
+
 def run_ids(ids: list[str], gender_default: str = "",
             cases_by_id: dict | None = None) -> dict:
-    """逐例跑 chart→analyze，收集引擎输出。
+    """逐例跑 chart→analyze，收集引擎输出；多例时有界并行，结果顺序不变。
 
     案例给公历 datetime → chart（干支历换算）；只给四柱 → chart_from_pillars
     （直填，birth.datetime 置空、不猜公历；大运起运岁数按近似）。
     `cases_by_id` 供外部分片文件注入案例（缺省用主案例集）。
     """
     by_id = cases_by_id if cases_by_id is not None else {c["id"]: c for c in load_cases()}
+    items = [(cid, by_id.get(cid), gender_default) for cid in ids]
+    if len(items) <= 1:
+        results = [_run_one_bazi_case(item) for item in items]
+    else:
+        workers = min(4, len(items))
+        ctx = multiprocessing.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=workers, mp_context=ctx) as pool:
+            results = list(pool.map(_run_one_bazi_case, items, chunksize=1))
+
     out: dict = {"cases": [], "errors": []}
-    for cid in ids:
-        case = by_id.get(cid)
-        if case is None:
-            out["errors"].append({"id": cid, "error": "案例不存在"})
-            continue
-        dt = _pillars_to_datetime(case.get("pillars") or {})
-        gender = case.get("gender") or gender_default or "男"
-        try:
-            if dt:
-                ch = chart_mod.chart(datetime_str=dt, gender=gender)
-            else:
-                gz = {k: (case.get("pillars") or {}).get(k) for k in ("year", "month", "day", "hour")}
-                missing = [k for k, v in gz.items() if not v]
-                if missing:
-                    out["errors"].append({"id": cid,
-                                          "error": f"案例无公历 datetime 且四柱不全（缺 {'/'.join(missing)}）；无法起盘（不猜）"})
-                    out["cases"].append({
-                        "id": cid,
-                        "error": f"案例无公历 datetime 且四柱不全（缺 {'/'.join(missing)}）",
-                        "expected_available": bool(case.get("expected")),
-                    })
-                    continue
-                ch = chart_mod.chart_from_pillars(gz, gender=gender)
-            an = dict(analyze_mod.analyze(ch))
-            an["id"] = cid
-            # 大运顺逆：analyze 未把它提到顶层，这里按同一内核口径补上（不新造判据）
-            if not an.get("dayun_direction"):
-                from yishu_core.ming_tables import dayun_direction
-                year_stem = (ch.get("pillars") or {}).get("year", {}).get("stem") or ""
-                if year_stem and gender:
-                    an["dayun_direction"] = dayun_direction(year_stem, gender)
-            out["cases"].append(an)
-        except Exception as exc:  # 引擎异常如实登记，不吞
-            out["errors"].append({"id": cid, "error": f"{type(exc).__name__}: {exc}"})
-            out["cases"].append({"id": cid, "error": f"{type(exc).__name__}: {exc}"})
+    for status, payload in results:
+        if status == "missing_case":
+            out["errors"].append(payload)
+        elif status == "missing_pillars":
+            out["errors"].append(payload["error"])
+            out["cases"].append(payload["case"])
+        elif status == "engine_error":
+            out["errors"].append(payload["error"])
+            out["cases"].append(payload["case"])
+        else:
+            out["cases"].append(payload)
     return out
 
 
@@ -542,6 +571,26 @@ def print_strength_reading(rows: list[dict]) -> None:
           "首批 太旺/旺极→偏旺、衰/太衰/衰极→偏弱；第二批 旺极/旺矣→偏旺、衰弱/虚弱/虚弱极→偏弱；第三批 中和纯粹/中和之象/中和之气→中和；第四批 身弱→偏弱、身旺→偏旺）。本集永不调参。")
 
 
+def _engine_git_key(ids) -> str:
+    """引擎输出缓存的键：git 状态（HEAD＋工作树 diff＋status）＋ ids。
+
+    任何被跟踪文件改动或新增未忽略文件都会让键变→缓存失效，**绝不返回陈旧分数**；
+    只缓存 engine_out（打分 res 每次重算，避免 N/A 计数累加漂移）。只用 git 状态而非
+    手工挑选输入文件，宁可能够多失效，也不冒漏输入导致陈旧的风险。
+    """
+    def _git(*a):
+        try:
+            return subprocess.run(["git", "-C", str(DISC.parent), *a], capture_output=True).stdout
+        except Exception:  # noqa: BLE001
+            return b""
+    h = hashlib.sha256()
+    h.update(_git("rev-parse", "HEAD"))
+    h.update(_git("diff", "--binary", "HEAD"))
+    h.update(_git("status", "--porcelain"))
+    h.update(("ids:" + "\n".join(map(str, ids))).encode())
+    return h.hexdigest()
+
+
 def main() -> int:
     global CASES_PATH
     force_utf8_stdio()
@@ -587,9 +636,30 @@ def main() -> int:
         engine_out = loaded.get("engine_output", loaded)
         label = f"{label}(cached)"
     else:
-        print(f"运行 {len(ids)} 例（{label}）…")
-        cases_by_id = {c["id"]: c for c in ext_store.get("cases", [])} if external else None
-        engine_out = run_ids(ids, cases_by_id=cases_by_id)
+        _cache_ok = (not args.cases) and (not args.ids)
+        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}.json"
+        _ckey = _engine_git_key(ids) if _cache_ok else None
+        engine_out = None
+        if _cache_ok and _cache_path.exists():
+            try:
+                _cc = json.loads(_cache_path.read_text(encoding="utf-8"))
+                if _cc.get("key") == _ckey and list(_cc.get("ids") or []) == list(ids):
+                    engine_out = _cc["engine_output"]
+                    print(f"引擎缓存命中（{label}）：跳过 {len(ids)} 例 chart→analyze")
+            except (OSError, ValueError, KeyError):
+                engine_out = None
+        if engine_out is None:
+            print(f"运行 {len(ids)} 例（{label}）…")
+            cases_by_id = {c["id"]: c for c in ext_store.get("cases", [])} if external else None
+            engine_out = run_ids(ids, cases_by_id=cases_by_id)
+            if _cache_ok:
+                try:
+                    _cache_path.parent.mkdir(parents=True, exist_ok=True)
+                    _cache_path.write_text(
+                        json.dumps({"key": _ckey, "ids": list(ids), "engine_output": engine_out},
+                                   ensure_ascii=False), encoding="utf-8")
+                except OSError:
+                    pass
 
     if external:
         base = {c["id"]: c for c in ext_store.get("cases", [])}

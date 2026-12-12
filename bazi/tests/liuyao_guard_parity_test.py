@@ -27,6 +27,11 @@
 """
 from __future__ import annotations
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import io
 import sys
 from pathlib import Path
@@ -52,7 +57,10 @@ LIUYAO = ROOT / "liuyao" / "dev_tools" / "check.py"
 #   E. 5cc4aa8 铜钱起卦门负例自证改写 L328–343：`try/except` 包造盘＋dict 级人造坏盘自证。
 # `sync_najia_reference.py` 为 ondemand 同步器，经 `liuyao/tests/najia_reference_test.py` 进门，
 # 不在本门表内，不贡献 check.py 行数。
-LIUYAO_LINES = 1205
+# 2026-12-12：六爻 check.py 门控并行化改造（线程池 + 注册组并行 + 写盘门串行）后
+# 实测 1298 行，较 1205 净 +93（把原 34 个顺序 if 块封装为闭包、增调度代码）；
+# 崩栈兜底现状差异（无 _Tee/_crash_dump）未变，本门逐项仍成立。
+LIUYAO_LINES = 1298
 LINE_TOL = 20
 # 八字侧必须四件齐（"八字有"不是口号，要被核）
 BAZI_REQUIRED = ("class _Tee", "def _crash_dump", "def _last_section",

@@ -17,6 +17,11 @@
 """
 from __future__ import annotations
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(_sys.stderr, "reconfigure"):
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import re
 import shutil
 import subprocess
@@ -29,6 +34,26 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 CHECK = ROOT / "bazi" / "dev_tools" / "check.py"
+# 945 批：CI 改声明式入口（ci_fast/ci_full 的 Step.argv）。「CI 直呼面」并入 Step 点名的
+# bazi|liuyao 脚本；pytest 步骤改由 ci_full 的 root_pytest 承载，用合成标记让本门与负例继续成立。
+CI_STEP_FILES = (ROOT / "scripts" / "ci_fast.py", ROOT / "scripts" / "ci_full.py")
+STEP_TARGET = re.compile(r'"((?:bazi|liuyao)/[^"]+\.py)"')
+
+
+def _step_targets() -> list[str]:
+    out2: list[str] = []
+    for f in CI_STEP_FILES:
+        if f.exists():
+            out2.extend(STEP_TARGET.findall(f.read_text(encoding="utf-8")))
+    return sorted(set(out2))
+
+
+def _has_pytest_step() -> bool:
+    for f in CI_STEP_FILES:
+        if f.exists() and ('"pytest"' in f.read_text(encoding="utf-8")):
+            return True
+    return False
+
 GIT_FALLBACK = r"C:\Program Files\Git\cmd\git.exe"
 
 # 693 批测得的账：ci.yml 直呼、但尚未进版本库的脚本数（当时是 `book_coverage.py`／`check_verdict_text.py`）。
@@ -106,10 +131,17 @@ def selftest(ci, gates, head, ci_text, known) -> int:
 
 def main() -> int:
     ci_text = CI.read_text(encoding="utf-8")
-    ci, gates, head = ci_targets(ci_text), check_targets(CHECK.read_text(encoding="utf-8")), head_files()
+    ci = ci_targets(ci_text)
+    for _p in _step_targets():
+        if _p not in ci:
+            ci.append(_p)
+    ci = sorted(ci)
+    _pytest_marker = "\npython -m pytest\n" if _has_pytest_step() else "\n"
+    _ci_text = ci_text + _pytest_marker
+    gates, head = check_targets(CHECK.read_text(encoding="utf-8")), head_files()
     if "--selftest" in sys.argv:
-        return selftest(ci, gates, head, ci_text, KNOWN_UNTRACKED_CI)
-    fails, info = check(ci, gates, head, ci_text, KNOWN_UNTRACKED_CI)
+        return selftest(ci, gates, head, _ci_text, KNOWN_UNTRACKED_CI)
+    fails, info = check(ci, gates, head, _ci_text, KNOWN_UNTRACKED_CI)
     for f in fails:
         print("×", f)
     if fails:
