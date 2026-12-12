@@ -19,11 +19,13 @@
     python scripts/ci_full.py --list
     python scripts/ci_full.py --only bz_full,ledger
     python scripts/ci_full.py --stop-on-error
+    python scripts/ci_full.py --no-cache       # 禁用内容寻址缓存，强制实跑
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -37,6 +39,7 @@ FULL_STEPS: list[Step] = [
         argv=["-python-", "liuyao/dev_tools/check.py"],
         group="A 两科全量门禁",
         timeout=600,
+        cacheable=True,
     ),
     Step(
         id="bz_full",
@@ -44,6 +47,7 @@ FULL_STEPS: list[Step] = [
         argv=["-python-", "bazi/dev_tools/check.py", "--full"],
         group="A 两科全量门禁",
         timeout=900,
+        cacheable=True,
     ),
 
     # ── B. 读数账台全量 ────────────────────────────────────────────────
@@ -100,6 +104,13 @@ FULL_STEPS: list[Step] = [
          ["-python-", "bazi/dev_tools/check_verdict_text.py"], "D 书源对齐", 300),
     Step("verdict_text_selftest", "八字 verdict 文本门负例自证",
          ["-python-", "bazi/dev_tools/check_verdict_text.py", "--selftest"], "D 书源对齐", 300),
+    # 817 批补挂：这两个 `--reconcile` 的 docstring 一直写着「挂 CI root-gates」，而 root-gates
+    # 已随 558 批下线，此后**没有任何 CI 入口调用它们**——文档说的和 CI 做的不一致（AGENTS §六.3）。
+    # 两件都是 CAPABILITY ③ 的声明↔现场复算，属同一层，故与书源对齐同组。
+    Step("collate_reconcile", "跨版本对勘报表 ↔ CAPABILITY③ 台账对账",
+         ["-python-", "bazi/dev_tools/cross_version_collate.py", "--reconcile"], "D 书源对齐", 300),
+    Step("sanming_diff_reconcile", "三命通会章节级 diff ↔ CAPABILITY③ 现场复算（k=20 尺）",
+         ["-python-", "bazi/dev_tools/diff_siku_sanming.py", "--reconcile"], "D 书源对齐", 600),
 
     # ── E. 三层同步全量 ────────────────────────────────────────────────
     Step("kernel_sync", "内核同源 --check（kernel/ 唯一真源；两科 core 是产物）",
@@ -114,6 +125,8 @@ FULL_STEPS: list[Step] = [
          ["-python-", "bazi/dev_tools/sync_nayin_engine.py", "--check", "--selftest"], "E 三层同步", 300),
 
     # ── F. 许可／闭包／分歧注册面／流派索引 ────────────────────────────
+    Step("build_release_selftest", "发布构建器负例自证＋可复现构建（含交付闭包）",
+         ["-python-", "devkit/build_release.py", "--selftest"], "F 注册面", 300),
     Step("licenses", "书证转录本许可登记面全量对拍",
          ["-python-", "devkit/check_source_licenses.py"], "F 注册面", 300),
     Step("licenses_selftest", "许可门负例自证",
@@ -149,11 +162,37 @@ FULL_STEPS: list[Step] = [
 ]
 
 
+CANDIDATE_IDS = {s.id for s in FULL_STEPS if s.group == "C 候选池复验"}
+BOOK_SOURCE_IDS = {s.id for s in FULL_STEPS if s.group == "D 书源对齐"}
+REGISTRY_IDS = {s.id for s in FULL_STEPS
+                if s.group == "F 注册面" and s.id != "build_release_selftest"}
+TIERED_IDS = {s.id for s in FULL_STEPS if s.group == "G 三级评测"}
+SUBJECT_FULL_IDS = {"ly_full", "bz_full"}
+
+
+def _tag(s: Step) -> Step:
+    if s.id in SUBJECT_FULL_IDS:
+        return replace(s, parallel_group="subject_full")
+    if s.id in CANDIDATE_IDS:
+        return replace(s, parallel_group="candidates", cacheable=True)
+    if s.id in BOOK_SOURCE_IDS:
+        return replace(s, parallel_group="book_source", cacheable=True)
+    if s.id in REGISTRY_IDS:
+        return replace(s, parallel_group="registry", cacheable=True)
+    if s.id in TIERED_IDS:
+        return replace(s, parallel_group="tiered")
+    return s
+
+
+FULL_STEPS = [_tag(s) for s in FULL_STEPS]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="完整档 CI 入口（dispatch/定时/发布前）")
     ap.add_argument("--only", help="只跑指定步 id（逗号/空格分隔；对不上即退出 2）")
     ap.add_argument("--list", action="store_true", help="列出完整档步清单后退出")
     ap.add_argument("--stop-on-error", action="store_true", help="一步失败即停止")
+    ap.add_argument("--no-cache", action="store_true", help="禁用内容寻址缓存，强制实跑")
     args = ap.parse_args()
 
     if args.list:
@@ -162,7 +201,8 @@ def main() -> int:
         return 0
 
     only = parse_only(["--only", args.only] if args.only else [])
-    return run_steps(FULL_STEPS, only=only, stop_on_error=args.stop_on_error)
+    return run_steps(FULL_STEPS, only=only, stop_on_error=args.stop_on_error,
+                     use_cache=not args.no_cache)
 
 
 if __name__ == "__main__":
