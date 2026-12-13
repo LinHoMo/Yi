@@ -1,3 +1,15 @@
+## 2026-12-13 第九百五十一批（R3 尾项：八字入口文档瘦身＋设计稿入库；六爻侧零改动）
+
+> 仓级文档批（八字侧同批见第八百二十五批）。**六爻侧代码与文档均未改**——
+> `liuyao/README.md` 的 references 表仅 16 行（共 24 份），已足够精简，无可迁内容；
+> `liuyao/SKILL.md` 不承担全量索引职责。
+
+- **八字侧**：`bazi/README.md` 39,875 → 4,912 字节，179 行目录表迁入
+  `bazi/docs/REFERENCES-CATALOG.md`；`references_index_test` 判据改为
+  「README ∪ 目录 ＝ 实存」并新增「目录必须贡献引用」负例防线。
+- **设计稿入库**：`docs/DESIGN-2026-12-RESTRUCTURE.md`（原 scratch 设计稿）。
+- **判据**：`python -m pytest` 全绿；两科 fast 门 rc=0；六爻侧无行为变更。
+
 ## 2026-12-13 第九百五十批（R1 移动＋R2 阅读流水线＋R3 智能体门＋R4 性能多端）
 
 > 仓级架构批，**不触两科推演判据与评分**（八字侧同批见第八百二十四批）。承接 949 批
@@ -675,17 +687,3 @@
 - **判据／可比性**：判据未改（只验闭包与字节一致）；闭合计数随构建物变化，跨构建不可比；
   本批无案例对齐分产出。
 - **已知遗留**：闭包表随 dist 重建刷新；新文件未入库。
-
-## 2026-11-21 第九百三十六批（Skill 路由互斥夹具＋三级评测骨架）
-
-> 编排批次 809。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零六批。
-
-- **改了什么**：共享夹具 `devkit/fixtures/skill_routing_matrix.json`＋`skill_routing.py`
-  （矩阵测试落八字侧，跨科只读本 SKILL.md）；`liuyao/eval/tiered_eval.py` 薄入口——投影键面按
-  `case_runner.run_case` 返回形状登记，不套 analyze 契约；`profile` 块不在投影形状内，L0 只记
-  `profile_absent` 观察、不否决。
-- **判据／读数**（2026-11-21 本机实跑）：`python liuyao/eval/tiered_eval.py --help` rc=0；
-  矩阵夹具 21 passed 见八字侧同批条目。
-- **判据／可比性**：判据未改——L1 复用既有 `eval/evaluate.py` 对齐分，expected／split／权重
-  不动；L0／L2 为新增闸门。L1 读数是**古籍案例对齐分**，非现实预测命中率。
-- **已知遗留**：tiered 全量 split 报告本批未跑；新文件未入库。

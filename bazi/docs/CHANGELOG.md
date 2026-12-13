@@ -1,3 +1,30 @@
+## 2026-12-13 · 第八百二十五批（R3 尾项：入口文档瘦身＋设计稿入库）
+
+> 仓级文档批，**不触推演判据与评分**（六爻侧同批见第九百五十批）。
+
+- **改了什么**：
+  - `bazi/README.md` **39,875 → 4,912 字节**（240 → 约 60 行）：179 行 references 逐条摘要
+    整表迁入 `bazi/docs/REFERENCES-CATALOG.md`（69KB）。README 只留**主题索引指针**＋
+    6 条最常问的入口（`api_spec`／`doc_index`／六亲宫位／疾病体质／前世验盘／判准可比性）。
+  - **为什么迁到 `docs/` 而不是 `references/`**：`check_source_readings` 扫
+    `references/*.md` 全文，会把摘要里的「源L」当成待回验引文——把目录表放进去等于
+    给书证门制造 179 行假靶子。`docs/` 是流程/记录区，不在该书证门扫描面。
+  - **判据同步改**（`tests/references_index_test.py`）：入口侧由「README ＝ 实存」改为
+    「README ∪ 目录文件 ＝ 实存」，并新增「目录文件必须贡献引用」一条（防目录被清空后
+    只剩 README 6 条还判绿）。负例①的取样改为「目录 − README 差集」，否则删掉一条
+    仍被 README 覆盖的行测不出东西——**首跑即踩到，已修**。
+  - `tests/bridge_untracked_ledger_test.py`：上一批（1dd6e47）入库的 8 份原生 pytest
+    由 `PENDING_UNTRACKED` 回挂到 `SHIPPED_AT_CHECKPOINT`（登记回挂，不是放宽期望）。
+- **设计稿入库**：`scratch/design-yi-restructure-2026-12.md` →
+  `docs/DESIGN-2026-12-RESTRUCTURE.md`，并把悬空引用（`library/dispositions/ledger.json`
+  尚未建、`mine_*/fetch_*` 尚未迁）按实改为「规划中」，删掉 R1 移动的重复表行。
+- **判据／读数**（2026-12-13 本机实跑）：`python -m pytest` 全绿；两科 `check.py --fast`
+  rc=0；`references_index_test` 正例＋四负例全绿；`docs_artifacts_test` 7 文件全入库；
+  `readme_reconcile` 21 项一致；`entry_docs_test` 真跑四 split 读数不变
+  （tune 95.1% n=61／holdout 98.9% n=298／all 98.3% n=359）。
+- **不做**：不动六爻 README（其 references 表仅 16 行、共 24 份，已足够精简，无可迁）；
+  不动 `bazi/SKILL.md`（753 批已改链式登记，只指向索引）。
+
 ## 2026-12-13 · 第八百二十四批（R1 移动＋R2 阅读流水线＋R3 智能体门＋R4 性能多端）
 
 > 仓级架构批，**不触两科推演判据与评分**（六爻侧同批见第九百五十批）。承接 823 批
@@ -838,30 +865,3 @@
 - **判据／可比性**：本次仅登记层文案对齐，未动引擎行为、起局排盘、评分与 expected；
   读数口径未变，既有案例对齐分新旧可比。
 - **已知遗留**：OC003 仍 open；21 条 divergences open 未决沿用在册状态。
-
-## 2026-11-22 · 第八百一十批（批次 817：步帽实测与超时分级）
-
-> 编排批次 817。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百四十批。
-
-- **改了什么**：
-  - `bazi/dev_tools/check.py`：`run()` 默认 60s 帽不变；新增模块级 `STEP_TIMEOUTS` 查表
-    （`check_cli_encoding.py` 120s、`run_all_tests.py` 300s，均为既有帽数值原样保留）；
-    包装器新增 `except subprocess.TimeoutExpired` 兜底判红点名；捕获只在包装器，
-    **未进** `gate_kit.run_step`（触发线保持）。
-  - 串行 standalone 实测 41 步（每步 3 次，--full 步 1 次）：无步需要新上调帽；最慢
-    `corpus_reports.py` max 38.17s（余量 1.57×），未超 60s 帽。
-  - 人为超时负例：包装器级探针 rc=1、墙钟 2.03s 在帽附近截断、报错含「超时／TimeoutExpired」
-    并可定位门名；探针与注入点已清理（证据留 `scratch/`）。
-- **判据／读数**：
-  - 817 回执登记：`--fast` 前后 rc=0（133.40s→129.81s，同机抖动区间内）；
-    `tests/timeout_margin_test.py` rc=0（--selftest 八类负例全红）；
-    `tests/liuyao_guard_parity_test.py` rc=0。本批复跑 `--fast` rc=0（115.8s）。
-  - `--full` 实测 rc=1：评测下限绿（tune 100.0% n=61／holdout 100.0% n=298）；
-    [46] 全测面 2/171 红（`data_tracking_test`、`rules_readonly_test`），根因是本机未跟踪的
-    生成数据文件（provenance／rules JSON 未入库），属既有脏树状态，非超时、非本批改动引入。
-- **判据／可比性**：未改任何门判据、阈值、基线、expected、案例书载真值与引文逐字串；
-  未跳过／降级／合入任何门；未改 `gate_kit`／`kernel/`／`devkit/`／两科 `core/` 产物。
-  读数口径未变，新旧可比。
-- **已知遗留**：`corpus_reports.py` 余量 1.57× 为全仓最薄 fast 门，历史有分钟级尖峰记录，
-  列观察项；若在争用环境复现 >60s，再按 max×1.6~2.0 登记帽值；`run_all_tests` standalone
-  rc=1 为脏树未跟踪文件所致，干净克隆上须重跑确认。

@@ -52,16 +52,11 @@ GIT_FALLBACK = Path("C:/Program Files/Git/cmd/git.exe")
 # 804 批：原生 pytest 风格、不在 `MAIN_STYLE_TESTS` 名单内的**待入库**测试。
 # 键＝相对仓库根的测试路径；值＝登记状态（每条注明"待随提交入库"）。
 # 这些文件由 pytest 直接收集，不进 bridge_test.py 名单；入库后移入已登记面并复跑本门。
-PENDING_UNTRACKED: dict[str, str] = {
-    "bazi/tests/fail_loud_delivery_test.py": "待随提交入库（全局审计批次：神煞/命身宫/大运失败不静默的注入回归）",
-    "bazi/tests/lineage_coverage_test.py": "待随提交入库（全局审计批次：规则面扩面＋dirty 标记回归）",
-    "bazi/tests/dst_fold_test.py": "待随提交入库（全局审计批次：DST 切换处钟面歧义回归）",
-    "liuyao/tests/rule_registry_keys_test.py": "待随提交入库（全局审计批次：规则键面校验负例自证）",
-    "liuyao/tests/lineage_coverage_test.py": "待随提交入库（全局审计批次：规则册进哈希＋坏缓存不采信）",
-    "liuyao/tests/time_tz_test.py": "待随提交入库（全局审计批次：六爻时区双轴与 DST 歧义首次入库回归）",
-    "bazi/tests/standalone_export_test.py": "待随提交入库（全局审计批次：独立导出包运行必需 data 与可运行性回归）",
-    "liuyao/tests/report_mobile_test.py": "待随提交入库（全局审计批次：报告移动端/对比度/读屏/告警可见性静态回归）",
-}
+#
+# R3 尾项（2026-12-13）：上一批（1dd6e47）已把这 8 份随提交入库，故本表清空、
+# 逐条移入下方 SHIPPED_AT_CHECKPOINT 登记回挂。**不是放宽期望**——判据仍是
+# 「登记面 ∪ 待入库 ＝ 盘上未入库」逐条相等，只是这些文件的真实状态变了。
+PENDING_UNTRACKED: dict[str, str] = {}
 
 # 2026-11-24 时间边界批：B-1 收口新增的 entry_passthrough_test.py 已随本批 commit 入库，
 # 按 2026-11-23 checkpoint 的同一口径从待入库面移入已登记面（条目保留不删，仍是登记回挂而非改小期望）。
@@ -80,6 +75,15 @@ SHIPPED_AT_CHECKPOINT: dict[str, str] = {
     "liuyao/tests/canonical_tables_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
     "liuyao/tests/divergence_registry_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
     "liuyao/tests/profile_selection_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",
+    # R3 尾项（2026-12-13）：1dd6e47 一次提交把下列 8 份随批入库，由 PENDING_UNTRACKED 回挂。
+    "bazi/tests/fail_loud_delivery_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "bazi/tests/lineage_coverage_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "bazi/tests/dst_fold_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "bazi/tests/standalone_export_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "liuyao/tests/rule_registry_keys_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "liuyao/tests/lineage_coverage_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "liuyao/tests/time_tz_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    "liuyao/tests/report_mobile_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
 }
 
 
