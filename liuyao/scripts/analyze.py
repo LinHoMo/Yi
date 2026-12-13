@@ -286,6 +286,9 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
     if "dst_normalized" in (_dt.get("notice") or []):
         warnings.append(make_warning(
             "dst_normalized", evidence="divination_time.time_base.dst_min"))
+    if "dst_wall_ambiguous" in (_dt.get("notice") or []):
+        warnings.append(make_warning(
+            "dst_wall_ambiguous", evidence="divination_time.time_base.dst_fold"))
     chain_full = run_thinking_chain(result)
     chain = chain_full.get("thinking_chain", chain_full)
 

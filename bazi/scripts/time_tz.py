@@ -68,12 +68,46 @@ def normalize_to_beijing(dt: datetime, zi) -> dict:
         "dst_min": dst_minutes_back,
         "standard_offset_min": int(round(std_off.total_seconds() / 60.0)),
         "dst_minutes_back": dst_minutes_back,
+        "fold_state": wall_fold_state(dt, zi),
     }
 
 
 def in_cn_dst_window(dt: datetime) -> bool:
     """是否落在中国 1986–1991 夏令时外包络窗口内（仅用于复核警告，不翻柱）。"""
     return CN_DST_WINDOW_START <= dt.replace(tzinfo=None) <= CN_DST_WINDOW_END
+
+
+def wall_fold_state(dt: datetime, zi) -> dict | None:
+    """本地民用钟面是否落在 DST 切换处（重复时刻／不存在时刻）。
+
+    PEP 495：同一钟面按 fold=0／1 折出的物理瞬间不同，即该钟面有歧义——
+    回拨（秋季）时该钟面**出现两次**（repeated），拨快（春季）时该钟面**不存在**
+    （nonexistent）。旧实现只 `dt.replace(tzinfo=zi)`（fold 默认 0），把两种情形
+    都静默按第一次处理，读者看不到歧义（AGENTS.md §一.3 口径诚实）。
+
+    本函数不改柱：只如实给出两候选与已选口径（fold=0），由调用方登记告警。
+    无歧义返回 None（默认路径零漂移）。
+    """
+    base = dt.replace(tzinfo=None)
+    a0 = base.replace(tzinfo=zi, fold=0)
+    a1 = base.replace(tzinfo=zi, fold=1)
+    u0 = a0.astimezone(timezone.utc)
+    u1 = a1.astimezone(timezone.utc)
+    if u0 == u1:
+        return None
+    # 折回本地仍等于原钟面 ⇒ 该钟面真实出现过（重复）；否则是跳变空档（不存在）
+    kind = "repeated" if u0.astimezone(zi).replace(tzinfo=None) == base else "nonexistent"
+    cands = []
+    for aware in (a0, a1):
+        off = aware.utcoffset() or timedelta(0)
+        dst = aware.dst() or timedelta(0)
+        cands.append({
+            "utcoffset_min": int(round(off.total_seconds() / 60.0)),
+            "dst_min": int(round(dst.total_seconds() / 60.0)),
+            "local_standard_datetime": (aware - dst).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M"),
+            "instant_utc": aware.astimezone(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"),
+        })
+    return {"kind": kind, "chosen_fold": 0, "candidates": cands}
 
 
 def resolve_wall_pair(dt: datetime, zi) -> dict:
@@ -105,4 +139,5 @@ def resolve_wall_pair(dt: datetime, zi) -> dict:
         "dst_min": dst_minutes_back,
         "standard_offset_min": int(round(std_off.total_seconds() / 60.0)),
         "dst_minutes_back": dst_minutes_back,
+        "fold_state": wall_fold_state(dt, zi),
     }

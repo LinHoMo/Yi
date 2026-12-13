@@ -5,7 +5,7 @@
   ① 池内容与「底本＋人工认定表」逐字节一致（引文程序化截取，任何手改即红）；
   ② 每案的书载要素（起卦日干支／月建／卦名／应期支／应期干支）都**逐字出现在引文里**；
   ③ 整池无 expected／吉凶方向，`verdict` 一律 null；预注册三要素齐备；
-  ④ 已开卷则校验开卷记录（开卷次数=1、冻结指标未改、逐例行与现场重算一致、n<30 无率值），
+  ④ 已开卷则校验开卷记录（开卷次数=1、冻结指标未改、**痕迹自洽**：result_sha 覆盖记录逐例行、ID/顺序对齐、n<30 无率值），
      未开卷则要求 `open_result` 为 null。
 
     python dev_tools/verify_bushi_yingqi_candidates.py
@@ -82,12 +82,14 @@ def verify(pool: dict | None = None) -> list[str]:
             problems.append("open_count 不是 1（开卷只许一次）")
         if res.get("metric_frozen") != O_.METRIC:
             problems.append("冻结主指标与约定不符")
-        rows = O_.judge(pool)
-        if O_.result_sha(rows) != res.get("result_sha"):
-            problems.append("判卷结果与开卷记录不符（result_sha 漂移）")
-        if res.get("cases") != rows:
-            problems.append("开卷记录的逐例行与现场重算不符（判卷痕迹被改写）")
-        judged = [r for r in rows if r["result"] in ("命中", "未命中")]
+        # 口径更正（全局审计批次）：校验**记录自洽**，不拿现场引擎重算比历史判卷
+        # （引擎演进属预期差异，由 open_bushi_yingqi_candidates.drift_notes 作 NOTE 归因）。
+        recorded = res.get("cases") or []
+        if O_.result_sha(recorded) != res.get("result_sha"):
+            problems.append("判卷痕迹被改写（result_sha 与记录逐例行不符）")
+        if [r.get("id") for r in recorded] != [c.get("id") for c in (pool.get("cases") or [])]:
+            problems.append("判卷逐例 ID/顺序与候选池不符")
+        judged = [r for r in recorded if r.get("result") in ("命中", "未命中")]
         if len(judged) < 30 and res.get("aggregate") is not None:
             problems.append(f"可判 n={len(judged)}<30 却出现率值（违冻结口径）")
     return problems

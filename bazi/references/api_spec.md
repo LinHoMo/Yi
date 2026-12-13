@@ -87,7 +87,9 @@ same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取
 > 农历／公历混用冲突由 `--calendar` 互斥口径在入参层拒绝；`time_input.warnings` 登记
 > **true_sun_day_crossed**（真太阳时跨民用日）、**true_sun_no_time**（时辰未知无可校正时刻）、
 > **true_sun_meridian_mismatch**（经度与标准经线偏离 >120 分钟）、**dst_normalized**
-> （历史夏令时已回拨为标准时，注明回拨分钟数）与 **dst_review_cn**（落在中国 1986–1991
+> （历史夏令时已回拨为标准时，注明回拨分钟数）、**dst_wall_ambiguous**（钟面落在 DST
+> 切换处：重复出现两次或在当地不存在；柱位仍按第一次出现，两候选见 `time_base.dst_fold`）
+> 与 **dst_review_cn**（落在中国 1986–1991
 > 夏令时窗口，给定偏移未扣 DST，需复核；不改柱）。
 
 ### 交节边界与不确定度（`calendar_policy`）
@@ -139,8 +141,8 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | 键 | 类型 | 说明 |
 |------|------|------|
 | `warnings` | 数组 | 结构化告警；无告警给 `[]`，不用 `null` 冒充"无"。元素四字段：**code**（稳定码，取自本科 `data/rules/warnings.json` 注册表，未登记的码不得出现）、**severity**（**info**／**notice**／**caution** 三档，是表述强度、非吉凶断语）、**message**（一句话说明，缺省取注册表含义）、**evidence**（指向受影响块／键，无定位依据给 `null`） |
-| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：`data/rules/` 下全部 `.json` 排序后逐文件 sha256 再哈希前 12 位，可复现；同一输入两次运行逐字节相同 |
-| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；取不到记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
+| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——`data/rules/**/*.json` ＋ `data/*.json`（顶层判词／叙述模板／取象表）。清单真源＝`scripts/lineage.py` 的 `RULE_GLOBS`；可复现，同一输入两次运行逐字节相同。**口径已扩面，新旧值不可比**（全局审计批次） |
+| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；引擎源码面有未提交改动时加 `-dirty`，源码面＝`lineage.ENGINE_PATHS`；取不到或脏净判不了记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
 
 - `strength` / `strength_score` / `pattern` / `useful_gods` / `taboo_gods`
 - `dayun`：8 步（干支、起止岁、**运干十神**、`approximate`）
@@ -192,6 +194,10 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 - **local 轴**（出生地标准时，扣 DST）：日柱／时柱；真太阳时只在 local 轴校正。
 - `birth.datetime` 回显用户钟面＋tz；`time_base` 记 `tz`／`utcoffset_min`／`dst_min`／
   `standard_offset_min`／`instant_utc`／`local_standard_datetime`／`instant_beijing_datetime`。
+- **DST 切换处的钟面歧义**：给定钟面重复出现两次（`kind=repeated`）或在当地不存在
+  （`kind=nonexistent`）时，`time_base` 另挂 `dst_fold`（`chosen_fold=0` ＋ `candidates`
+  两候选，各带 `utcoffset_min`／`dst_min`／`local_standard_datetime`／`instant_utc`），
+  并发 `dst_wall_ambiguous`；柱位仍按第一次出现取值，不静默取一边。无歧义不产该块。
 - 农历日按中国民用日解释；出生地本地日跨日时发 `lunar_date_base_mismatch` 并给本地日。
 - 详细口径见 `references/bazi_time_input.md` 与根 `CONTRACT.md` §四-sexies／§四-ter。
 

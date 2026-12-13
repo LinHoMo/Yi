@@ -17,7 +17,7 @@
 
     python dev_tools/open_candidate_pools.py --dry-run   # 只打印逐例，不写盘
     python dev_tools/open_candidate_pools.py --open      # 开卷一次，追加 open_result
-    python dev_tools/open_candidate_pools.py --verify    # 只读校验（CI 挂这个）
+    python dev_tools/open_candidate_pools.py --verify    # 只读校验（CI 挂这个）：查痕迹自洽；引擎演进差异作 NOTE 归因
     python dev_tools/open_candidate_pools.py --selftest  # 内存负例自证
 """
 from __future__ import annotations
@@ -164,20 +164,36 @@ def open_pool(pool_path: Path, dry: bool) -> int:
 
 
 def verify_pool(pool: dict, pool_path: Path) -> list[str]:
+    """复验**开卷痕迹自洽**，不要求历史判卷等于今天的引擎。
+
+    口径更正（全局审计批次）：旧实现拿现场引擎重算去比开卷记录，于是引擎每演进一次
+    （如 2026-11-24 交节 instant 口径、11-25 规则链修复批）历史开卷就判红——把合法的
+    引擎演进当成「判卷被改写」。按 542/546 批 `open_yilin_candidates.check_open` 已确立
+    的范式：**判卷是历史事件、只追加不改写**，复验校验的是痕迹自洽与口径未被偷换；
+    现场重算的差异由 `drift_notes()` 作归因披露，不判红、也不回写记录。
+    """
     problems: list[str] = []
     res = pool.get("open_result")
     if res is None:
         return [f"{pool_path.name} 未开卷（open_result 为 null）"]
-    rows = judge_pool(pool, pool_path)
-    if result_sha(rows) != res.get("result_sha"):
-        problems.append(f"{pool_path.name} 判卷结果与开卷记录不符（result_sha 漂移）")
-    if res.get("cases") != rows:
-        problems.append(f"{pool_path.name} 开卷记录的逐例行与现场重算不符（判卷痕迹被改写）")
+    recorded = res.get("cases") or []
+    if res.get("open_count") != 1:
+        problems.append(f"{pool_path.name} open_count 不是 1（开卷只许一次）")
+    if res.get("metric_frozen") != METRIC_FROZEN:
+        problems.append(f"{pool_path.name} 冻结主指标被改写（开卷后不得改指标）")
+    if result_sha(recorded) != res.get("result_sha"):
+        problems.append(f"{pool_path.name} 判卷痕迹被改写（result_sha 与记录逐例行不符）")
+    if [r.get("id") for r in recorded] != [c.get("id") for c in (pool.get("cases") or [])]:
+        problems.append(f"{pool_path.name} 判卷逐例 ID/顺序与候选池不符")
+    for r in recorded:
+        val = r.get("result")
+        if val not in ("命中", "未命中") and not str(val or "").startswith("不适用"):
+            problems.append(f"{pool_path.name} {r.get('id')} result 非法：{val}")
     for case in pool.get("cases") or []:
         if case.get("enroll_status") != STATUS_OPEN:
             problems.append(f"{pool_path.name} {case.get('id')} 状态未改为「{STATUS_OPEN}」")
             break
-    judged = [r for r in rows if r["result"] in ("命中", "未命中")]
+    judged = [r for r in recorded if r.get("result") in ("命中", "未命中")]
     agg = res.get("aggregate")
     if len(judged) < 30 and agg is not None:
         problems.append(f"{pool_path.name} 可判 n={len(judged)}<30 却出现率值（违冻结口径）")
@@ -186,17 +202,43 @@ def verify_pool(pool: dict, pool_path: Path) -> list[str]:
     return problems
 
 
+def drift_notes(pool: dict, pool_path: Path) -> list[str]:
+    """现场重算 ↔ 开卷记录的差异归因（NOTE，不判红、不改记录）。
+
+    差异只说明「开卷时的引擎」与「今天的引擎」读数不同，须能指回开卷 commit；
+    要重新判卷只能另开新事件登记，不得覆盖本记录（§六.3 判卷只追加）。
+    """
+    res = pool.get("open_result") or {}
+    recorded = {r.get("id"): r for r in (res.get("cases") or [])}
+    if not recorded:
+        return []
+    live = judge_pool(pool, pool_path)
+    changed = [r for r in live if recorded.get(r["id"]) != r]
+    if not changed:
+        return []
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip() or "unknown"
+    ids = "、".join(r["id"] for r in changed[:8]) + ("…" if len(changed) > 8 else "")
+    return [f"NOTE {pool_path.name}：{len(changed)} 例现场读数与开卷时不同"
+            f"（开卷 commit={res.get('commit_at_open')}，现场 HEAD={head}；{ids}）。"
+            f"属引擎演进的预期差异，判卷痕迹不改写；如需重判须另登记新开卷事件。"]
+
+
 def verify() -> int:
     problems: list[str] = []
+    notes: list[str] = []
     for pool_path, _label in POOLS:
         pool = json.loads(pool_path.read_text(encoding="utf-8"))
         problems += verify_pool(pool, pool_path)
+        notes += drift_notes(pool, pool_path)
+    for n in notes:
+        print("  " + n)
     if problems:
         for p in problems:
             print("  × " + p)
         print("[open-candidate-pools] 校验判红")
         return 1
-    print("  √ 已开卷池复验全绿：判卷记录与现场重算逐位一致、状态合法、率值口径合规")
+    print("  √ 已开卷池复验全绿：判卷痕迹自洽（sha 覆盖记录行）、ID/顺序对齐、指标未改、率值口径合规")
     return 0
 
 

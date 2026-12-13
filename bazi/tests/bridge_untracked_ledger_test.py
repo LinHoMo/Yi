@@ -53,6 +53,14 @@ GIT_FALLBACK = Path("C:/Program Files/Git/cmd/git.exe")
 # 键＝相对仓库根的测试路径；值＝登记状态（每条注明"待随提交入库"）。
 # 这些文件由 pytest 直接收集，不进 bridge_test.py 名单；入库后移入已登记面并复跑本门。
 PENDING_UNTRACKED: dict[str, str] = {
+    "bazi/tests/fail_loud_delivery_test.py": "待随提交入库（全局审计批次：神煞/命身宫/大运失败不静默的注入回归）",
+    "bazi/tests/lineage_coverage_test.py": "待随提交入库（全局审计批次：规则面扩面＋dirty 标记回归）",
+    "bazi/tests/dst_fold_test.py": "待随提交入库（全局审计批次：DST 切换处钟面歧义回归）",
+    "liuyao/tests/rule_registry_keys_test.py": "待随提交入库（全局审计批次：规则键面校验负例自证）",
+    "liuyao/tests/lineage_coverage_test.py": "待随提交入库（全局审计批次：规则册进哈希＋坏缓存不采信）",
+    "liuyao/tests/time_tz_test.py": "待随提交入库（全局审计批次：六爻时区双轴与 DST 歧义首次入库回归）",
+    "bazi/tests/standalone_export_test.py": "待随提交入库（全局审计批次：独立导出包运行必需 data 与可运行性回归）",
+    "liuyao/tests/report_mobile_test.py": "待随提交入库（全局审计批次：报告移动端/对比度/读屏/告警可见性静态回归）",
 }
 
 # 2026-11-24 时间边界批：B-1 收口新增的 entry_passthrough_test.py 已随本批 commit 入库，

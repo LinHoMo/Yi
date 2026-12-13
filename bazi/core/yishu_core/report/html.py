@@ -71,13 +71,15 @@ def write_html(text: str, path: str | Path) -> Path:
     return out
 
 
-# markdown 块级标记（行首）→ 正则替换为 HTML；不解析行内语法以外的内容
+# markdown 块级标记（行首）→ 标签名；正文一律经 _md_inline（先转义再套行内标签）。
+# 旧写法用 `pat.sub(r"<h2>\1</h2>", line)` 把捕获组**原样**塞进 HTML，标题里的
+# `<`／`&`／引号不转义——标题一旦来自用户输入即注入面（全局审计批次改为转义）。
 _MD_BLOCK_RULES = (
-    (re.compile(r"^##### (.*)$"), r"<h5>\1</h5>"),
-    (re.compile(r"^#### (.*)$"), r"<h4>\1</h4>"),
-    (re.compile(r"^### (.*)$"), r"<h3>\1</h3>"),
-    (re.compile(r"^## (.*)$"), r"<h2>\1</h2>"),
-    (re.compile(r"^# (.*)$"), r"<h1>\1</h1>"),
+    (re.compile(r"^##### (.*)$"), "h5"),
+    (re.compile(r"^#### (.*)$"), "h4"),
+    (re.compile(r"^### (.*)$"), "h3"),
+    (re.compile(r"^## (.*)$"), "h2"),
+    (re.compile(r"^# (.*)$"), "h1"),
     (re.compile(r"^\|(.*)\|$"), None),  # 表格行 → 交给 _md_table
 )
 
@@ -149,10 +151,11 @@ def md_to_html(text: str) -> str:
             out.append(tbl)
             continue
         matched = False
-        for pat, repl in _MD_BLOCK_RULES:
-            if pat.match(line):
-                if repl is not None:
-                    out.append(pat.sub(repl, line))
+        for pat, tag in _MD_BLOCK_RULES:
+            m = pat.match(line)
+            if m:
+                if tag is not None:
+                    out.append(f"<{tag}>{_md_inline(m.group(1))}</{tag}>")
                 matched = True
                 break
         if matched:

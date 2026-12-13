@@ -45,7 +45,7 @@
 | `lixuzhong_mingshu_dz.dz.txt` | 李虚中命书 | 385 | 1 | 0/1 | 0.26% | 0 | — |
 | `yuan-hai-zi-ping.wikitext.txt` | 淵海子平 | 2489 | 16 | 0/16 | 0.64% | 5 | — |
 | `yuanhai_ziping_dz.dz.txt` | 渊海子平 | 2467 | 16 | 1/16 | 0.65% | 0 | tests/canggan_song_test.py(2) |
-| `di-tian-sui.wikitext.txt` | 滴天髓 | 592 | 25 | 21/4 | 4.22% | 0 | scripts/bazi_factors/dayun.py(22), data/ditian_sui.json(9) |
+| `di-tian-sui.wikitext.txt` | 滴天髓 | 592 | 27 | 27/4 | 4.56% | 0 | scripts/bazi_factors/dayun.py(22), data/ditian_sui.json(9) |
 | `di-tian-sui-chan-wei.wikitext.txt` | 滴天髓闡微 | 5751 | 70 | 22/49 | 1.22% | 88 | data/cases/bingyao_cross_source.json(17), scripts/analyze.py(11) |
 | `ditian_sui_chanwei_dz.dz.txt` | 滴天髓闡微 | 5815 | 79 | 42/49 | 1.36% | 0 | data/cases/bazi_cong_er_cases.json(20), references/bazi_tiangan_texi.md(16) |
 | `yuzhao_dingzhen_dz.dz.txt` | 玉照定真经 | 9 | 1 | 0/1 | 11.11% | 0 | — |
@@ -55,7 +55,7 @@
 | `qiong-tong-bao-jian.wikitext.txt` | 穷通宝鉴 | 1296 | 25 | 5/20 | 1.93% | 293 | dev_tools/build_tiaohou.py(5) |
 | `qiong_tong_bao_jian_dz.dz.txt` | 穷通宝鉴 | 1143 | 29 | 17/20 | 2.54% | 0 | references/bazi_tiaohou_gaps.md(37), eval/evaluate.py(1) |
 
-**现场小结（本工具生成，勿手改）**：扫描 532 份源码/数据文件、底本 24 份；零引 1 份：sanming_tonghui_siku.wikitext.txt。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 188 处（神峰通考·损益生长四药说类、滴天髓·從化論、滴天髓·從化論－真、滴天髓·從化論－假）；未路由案例书 7 例。
+**现场小结（本工具生成，勿手改）**：扫描 539 份源码/数据文件、底本 24 份；零引 1 份：sanming_tonghui_siku.wikitext.txt。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 190 处（神峰通考·损益生长四药说类、滴天髓·從化論、滴天髓·從化論－真、滴天髓·從化論－假）；未路由案例书 7 例。
 
 <!-- COVERAGE-TABLE-END -->
 

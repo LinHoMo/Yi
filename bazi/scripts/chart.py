@@ -200,29 +200,25 @@ def _build_from_gzs(year_gz: str, month_gz: str, day_gz: str, hour_gz: str,
     day_gz = pillars["day"]["ganzhi"] or ""
     xunkong = xunkong_of(day_gz) if day_gz else []
 
-    shensha = []
-    try:
-        all_branches = [pillars[k]["branch"] for k in pillar_names if pillars[k]["branch"]]
-        shensha = shensha_of_chart(
-            day_stem,
-            year_stem=pillars["year"]["stem"] or "",
-            year_branch=pillars["year"]["branch"] or "",
-            day_branch=pillars["day"]["branch"] or "",
-            all_branches=all_branches,
-        )
-    except Exception:
-        shensha = []
+    # 神煞／命身宫异常不再吞成空值：旧写法 `except Exception: []/{} 把任何计算失败
+    # 变成「没有神煞」，读者分不清「无」与「算崩」（AGENTS.md §一.1：失败不得手动替代）。
+    # 现在一律向上抛，由 CLI 报错退出；真无神煞时 shensha_of_chart 本来就返回空表。
+    all_branches = [pillars[k]["branch"] for k in pillar_names if pillars[k]["branch"]]
+    shensha = shensha_of_chart(
+        day_stem,
+        year_stem=pillars["year"]["stem"] or "",
+        year_branch=pillars["year"]["branch"] or "",
+        day_branch=pillars["day"]["branch"] or "",
+        all_branches=all_branches,
+    )
 
     ming_shen = {}
     if hour_gz:
-        try:
-            ming_shen = ming_shen_gong(
-                pillars["year"]["stem"] or "",
-                pillars["month"]["branch"] or "",
-                pillars["hour"]["branch"] or "",
-            )
-        except Exception:
-            ming_shen = {}
+        ming_shen = ming_shen_gong(
+            pillars["year"]["stem"] or "",
+            pillars["month"]["branch"] or "",
+            pillars["hour"]["branch"] or "",
+        )
 
     return {
         "question": birth_meta.get("question", "命局排盘"),
@@ -517,6 +513,16 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
                     ctx["warnings"].append({
                         "code": "dst_normalized",
                         "message": f"当地历史夏令时已回拨 {res['dst_min']} 分钟为标准时；柱位按标准时定。"})
+                fold = res.get("fold_state")
+                if fold:
+                    # 钟面落在 DST 切换处：重复／不存在。柱位仍按 fold=0（第一次出现），
+                    # 但把两候选如实登记，不静默取一边（AGENTS.md §一.3）。
+                    ctx["time_base"]["dst_fold"] = fold
+                    kind_cn = "重复出现两次" if fold["kind"] == "repeated" else "在当地不存在"
+                    ctx["warnings"].append({
+                        "code": "dst_wall_ambiguous",
+                        "message": f"出生钟面落在夏令时切换处（{kind_cn}）；已按第一次出现取值，"
+                                   "time_base.dst_fold 给出两候选，请复核实际时刻。"})
         else:
             ctx["time_base"] = {"tz": ctx["tz"], "utcoffset_min": None,
                                 "dst_min": None, "standard_offset_min": None,

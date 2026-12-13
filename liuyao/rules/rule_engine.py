@@ -41,13 +41,118 @@ _RULES_PATH = _ks_os.path.join(_ks_d, "registry.json")
 _cache = {"rules": None, "mtime": None}
 
 
-def _load_rules() -> list[dict]:
+class RuleSchemaError(ValueError):
+    """registry.json 写了引擎不认识的键／占位——规则写错，必须显形。
+
+    旧口径把未知谓词、未知覆写条件当「不命中」，模板替换失败还原样返回模板：
+    一个拼错的键会让整条古籍规则永久失效而全仓无一处报错（AGENTS.md §一.1
+    「失败不得手动替代」）。现在装载期校验键面、求值期遇未知键直接抛。
+    """
+
+
+# 容器键与门键：不是谓词，单独在册（与 _eval_when / _eval_gates 的实现同源）
+_WHEN_CONTAINERS = ("all_of", "any_of")
+_GATE_KEYS = ("qcls_not", "qcls_eq", "ug_cat_not", "ug_cat_eq")
+_RESCUE_LINE_KEYS = ("six_relation", "is_moving")
+_schema_cache: dict = {}
+
+
+def _fn_body(start_marker: str, end_marker: str) -> str:
+    """取本模块某函数的源码片段（键面真源就是那两个 if 链，不另抄一份表）。
+
+    marker 一律带行首换行：本函数自身的调用串里也写着这些函数名，
+    不带锚会先命中调用处而不是定义处（本批实踩）。
+    """
+    if "src" not in _schema_cache:
+        with open(__file__, encoding="utf-8") as f:
+            _schema_cache["src"] = f.read()
+    src = _schema_cache["src"]
+    i = src.index("\n" + start_marker)
+    return src[i:src.index("\n" + end_marker, i)]
+
+
+def _known_keys() -> dict:
+    """从求值函数自身抽出可用键面；抽不出来即报错（0 结果 ≠ 通过）。"""
+    if "keys" not in _schema_cache:
+        import re as _re
+        when = set(_re.findall(r'key == "([A-Za-z_0-9]+)"',
+                               _fn_body("def _eval_predicate(", "def _eval_gates(")))
+        ovr = set(_re.findall(r'key == "([A-Za-z_0-9]+)"',
+                              _fn_body("def _ovr_match(", "def evaluate_verdict_overrides(")))
+        tmpl_vars = set(_re.findall(r'"([A-Za-z_0-9]+)":',
+                                    _fn_body("def _detail(", "def evaluate_caps(")))
+        if len(when) < 20 or len(ovr) < 8 or len(tmpl_vars) < 8:
+            raise RuleSchemaError(
+                "无法从 rule_engine 抽出键面（when=%d／override=%d／模板变量=%d）："
+                "求值函数改写后须同步本抽取口径，不得当作「无未知键」放行"
+                % (len(when), len(ovr), len(tmpl_vars)))
+        _schema_cache["keys"] = {"when": when, "ovr": ovr, "tmpl": tmpl_vars}
+    return _schema_cache["keys"]
+
+
+def _check_when(when: dict, rid: str, known: set, where: str, problems: list) -> None:
+    for key, want in (when or {}).items():
+        if key in _WHEN_CONTAINERS:
+            for i, node in enumerate(want or []):
+                _check_when(node, rid, known, "%s.%s[%d]" % (where, key, i), problems)
+        elif key not in known:
+            problems.append("%s：%s.%s 不是引擎认识的谓词键" % (rid, where, key))
+
+
+def _validate_registry(rules: list, overrides: list) -> None:
+    """装载期键面校验：未知谓词／门键／覆写条件／模板占位一律判错。"""
+    from string import Formatter
+    known = _known_keys()
+    problems: list[str] = []
+    for rule in rules or []:
+        rid = str((rule or {}).get("rule_id") or "<缺 rule_id>")
+        _check_when(rule.get("when"), rid, known["when"], "when", problems)
+        for key in (rule.get("gates") or {}):
+            if key not in _GATE_KEYS:
+                problems.append("%s：gates.%s 不是引擎认识的门键" % (rid, key))
+        for i, pred in enumerate(rule.get("rescue_any") or []):
+            if "line_exists" in (pred or {}):
+                for key in pred["line_exists"]:
+                    if key not in _RESCUE_LINE_KEYS:
+                        problems.append("%s：rescue_any[%d].line_exists.%s 不是引擎认识的爻键"
+                                        % (rid, i, key))
+            else:
+                _check_when(pred, rid, known["when"], "rescue_any[%d]" % i, problems)
+        tmpl = rule.get("detail_tmpl") or ""
+        try:
+            fields = [f for _, f, _, _ in Formatter().parse(tmpl) if f]
+        except ValueError as exc:
+            problems.append("%s：detail_tmpl 占位语法非法（%s）" % (rid, exc))
+            fields = []
+        for field in fields:
+            name = field.split(".")[0].split("[")[0]
+            if name and name not in known["tmpl"]:
+                problems.append("%s：detail_tmpl 占位 {%s} 无对应派生量" % (rid, field))
+    for rule in overrides or []:
+        rid = str((rule or {}).get("rule_id") or "<缺 rule_id>")
+        for key in (rule.get("when") or {}):
+            if key not in known["ovr"]:
+                problems.append("%s：覆写条件 when.%s 不是引擎认识的条件键" % (rid, key))
+    if problems:
+        raise RuleSchemaError("registry.json 键面不合法：\n  - " + "\n  - ".join(problems))
+
+
+def _load_doc() -> None:
+    """按 mtime 装载 registry.json 并校验键面；两份清单同批入缓存。"""
     mt = _ks_os.path.getmtime(_RULES_PATH)
     if _cache["rules"] is None or _cache["mtime"] != mt:
         with open(_RULES_PATH, encoding="utf-8") as f:
             _doc = _json.load(f)
-        _cache["rules"] = _doc.get("rules", []) if isinstance(_doc, dict) else _doc
+        rules = _doc.get("rules", []) if isinstance(_doc, dict) else _doc
+        ovr = _doc.get("verdict_overrides", []) if isinstance(_doc, dict) else []
+        _validate_registry(rules, ovr)
+        _cache["rules"] = rules
+        _cache["ovr"] = ovr
         _cache["mtime"] = mt
+
+
+def _load_rules() -> list[dict]:
+    _load_doc()
     return _cache["rules"]
 
 
@@ -600,8 +705,8 @@ def _eval_predicate(ctx: _Ctx, key: str, want) -> bool:
         return ctx.yongshen_guan_sheng_world_chain == bool(want)
     if key == "zhu_xiang_hurt":
         return ctx.zhu_xiang_hurt == bool(want)
-    # 未知谓词＝规则写错，按"不命中"安全处理（宁可漏压不误压）
-    return False
+    # 未知谓词＝规则写错：装载期已校验键面，这里再兜一层（注入式改键也能显形）
+    raise RuleSchemaError("未知谓词键：%r（规则写错，不按「不命中」静默放行）" % key)
 
 
 def _eval_gates(ctx: _Ctx, gates: dict) -> bool:
@@ -623,6 +728,9 @@ def _eval_rescue(ctx: _Ctx, rescue_any: list) -> bool:
         # 形式A：{"line_exists": {six_relation, is_moving}} —— 某爻存在
         if "line_exists" in pred:
             need = pred["line_exists"]
+            unknown = set(need) - set(_RESCUE_LINE_KEYS)
+            if unknown:
+                raise RuleSchemaError("rescue_any.line_exists 未知爻键：%s" % sorted(unknown))
             for y in ctx.lines:
                 ok = True
                 for k, want in need.items():
@@ -661,8 +769,10 @@ def _detail(rule: dict, ctx: _Ctx) -> str:
     }
     try:
         return tmpl.format(**ctx_vars)
-    except Exception:
-        return tmpl
+    except (KeyError, IndexError, ValueError) as exc:
+        # 旧写法 `except Exception: return tmpl` 会把带 {占位} 的原模板当成品印出去
+        raise RuleSchemaError("detail_tmpl 占位替换失败（%s：%s）：%r"
+                              % (type(exc).__name__, exc, tmpl)) from exc
 
 
 def evaluate_caps(lines, step2, step4, month_branch, day_branch, empty_branches,
@@ -711,18 +821,7 @@ def evaluate_caps(lines, step2, step4, month_branch, day_branch, empty_branches,
 # 每条命中即更新当前 verdict——忠实复刻旧 if 链的「自上而下、后读前写」语义。
 
 def _load_verdict_overrides() -> list[dict]:
-    mt = _ks_os.path.getmtime(_RULES_PATH)
-    if _cache["rules"] is None or _cache["mtime"] != mt:
-        with open(_RULES_PATH, encoding="utf-8") as f:
-            _doc = _json.load(f)
-        _cache["rules"] = _doc.get("rules", []) if isinstance(_doc, dict) else _doc
-        _cache["mtime"] = mt
-        _cache["ovr"] = (_doc.get("verdict_overrides", [])
-                         if isinstance(_doc, dict) else [])
-    elif "ovr" not in _cache:
-        with open(_RULES_PATH, encoding="utf-8") as f:
-            _doc = _json.load(f)
-        _cache["ovr"] = _doc.get("verdict_overrides", [])
+    _load_doc()
     return _cache["ovr"]
 
 
@@ -779,8 +878,8 @@ def _ovr_match(v: str, when: dict, cv: dict) -> bool:
             if bool(cv.get("xhe")) != bool(want):
                 return False
         else:
-            # 未知条件＝规则写错，按不命中安全处理（宁缺毋滥）
-            return False
+            # 未知条件＝规则写错：装载期已校验，这里再兜一层，不静默当「不命中」
+            raise RuleSchemaError("未知覆写条件键：%r（规则写错）" % key)
     return True
 
 

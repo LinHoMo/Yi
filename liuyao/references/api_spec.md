@@ -77,8 +77,8 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | 键 | 类型 | 说明 |
 |------|------|------|
 | `warnings` | 数组 | 结构化告警；无告警给 `[]`，不用 `null` 冒充"无"。元素四字段：**code**（稳定码，取自本科 `data/rules/warnings.json` 注册表，未登记的码不得出现）、**severity**（**info**／**notice**／**caution** 三档，是表述强度、非吉凶断语）、**message**（一句话说明，缺省取注册表含义）、**evidence**（指向受影响块／键，无定位依据给 `null`） |
-| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：`data/rules/` 下全部 `.json` 排序后逐文件 sha256 再哈希前 12 位，可复现；同一输入两次运行逐字节相同 |
-| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；取不到记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
+| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——`data/rules/**/*.json` ＋ `rules/registry.json`（规则仲裁层 cap／verdict_overrides 册）。清单真源＝`scripts/lineage.py` 的 `RULE_GLOBS`；可复现，同一输入两次运行逐字节相同。**口径已扩面，新旧值不可比**（全局审计批次） |
+| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；引擎源码面有未提交改动时加 `-dirty`，源码面＝`lineage.ENGINE_PATHS`；取不到或脏净判不了记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
 
 ### 交节边界与不确定度（`calendar_policy`）
 
@@ -102,8 +102,8 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 | 字段 | 取值 | 说明 |
 |------|------|------|
 | `time_basis` | **assumed_asia_shanghai**／**local_civilian+tz**／**local_standard_offset** | 缺省按上海标准时解释；`--tz` 走民用钟面＋IANA 归一；`--utc-offset` 走固定标准时偏移 |
-| `time_base` | 块 | `tz`（IANA 名或 null）、`utcoffset_min`、`dst_min`（回拨分钟，0＝无 DST）、`standard_offset_min`、`instant_utc`（物理瞬间 naive UTC 秒级）、`local_standard_datetime`（出生地标准时 naive）、`instant_beijing_datetime`（同一瞬间折北京墙钟） |
-| `notice` | 数组 | 口径标记码：`assumed_tz_cn`（缺省）、`dst_normalized`（DST 已回拨）；农历输入归属本批未接入六爻 |
+| `time_base` | 块 | `tz`（IANA 名或 null）、`utcoffset_min`、`dst_min`（回拨分钟，0＝无 DST）、`standard_offset_min`、`instant_utc`（物理瞬间 naive UTC 秒级）、`local_standard_datetime`（出生地标准时 naive）、`instant_beijing_datetime`（同一瞬间折北京墙钟）；钟面落在 DST 切换处时另挂 `dst_fold`（`kind`=repeated／nonexistent、`chosen_fold`=0、`candidates` 两候选，各带 utcoffset_min／dst_min／local_standard_datetime／instant_utc），无歧义不产该块 |
+| `notice` | 数组 | 口径标记码：`assumed_tz_cn`（缺省）、`dst_normalized`（DST 已回拨）、`dst_wall_ambiguous`（钟面落在 DST 切换处，重复或不存在）；农历输入不接入六爻 |
 
 双轴口径：**instant 轴**（`instant_utc`→北京墙钟）定年柱／月柱／月建／交节判定；**local 轴**（`local_standard_datetime`）定日柱／时柱。两轴均缺省时回退旧单轴入参，默认路径柱位零漂移。
 
@@ -116,6 +116,7 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 | **solar_term_precision_approx** | 内核透传 | 表外年份回退 Meeus | 交节时刻为截断式近似（±15 分钟），边界归属按不确定处理 |
 | **assumed_tz_cn** | notice | 未给 `--tz`／`--utc-offset` | 起卦时刻按 Asia/Shanghai 标准时解释；跨时区占卦须显式给时区口径（此码只登记在 divination_time 块的 notice 标记，不逐盘进顶层 `warnings`） |
 | **dst_normalized** | notice | `--tz` 归一且 `dst_min>0` | 当地历史夏令时已回拨为标准时；日／时柱按标准时定，年／月柱按物理瞬间轴 |
+| **dst_wall_ambiguous** | caution | `--tz` 归一且钟面落在 DST 切换处 | 该本地钟面重复出现两次（repeated）或在当地不存在（nonexistent）；柱位仍按第一次出现（fold=0），两候选见 `divination_time.time_base.dst_fold`，请复核实际时刻 |
 
 **各要素粒度与依据（如实登记，不充作底本立法依据）**：
 
@@ -141,6 +142,16 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 | analyze_json | 路径 | analyze 段输出 JSON（位置参数；缺省跑演示兜底） |
 | `-f` | **md**／**html** | 输出格式；缺省 **md** |
 | `-o` | 路径 | 报告文件（缺省 stdout） |
+
+**呈现口径（全局审计批次）**：
+
+- 两路都新增「口径与告警」节，显示版本血缘三键与顶层告警数组（只搬运，不重算）。
+- HTML 为单文件、内联样式、无脚本、无外部请求；带 **lang** 与 **viewport** meta。
+- 卦盘出两版：宽屏并排（viewBox 700×240），≤720px 改用上下叠放版（viewBox 340×470），
+  由 CSS media 切换；两版都带 **role=img** 与 **title／desc**，desc 逐爻给文字等价。
+- 次要文字色对 paper/sheet/card/附录/浅金五种底色对比度均 ≥4.88:1（WCAG AA 小字需 4.5）。
+- L3 运行区入口可用 `workspace/bin/yi.py` 加 --fmt html 直接出网页报告；
+  八字 render 只出 md，给 --fmt html 按 rc=2 拒绝。
 
 ## 命令示例
 

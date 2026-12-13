@@ -24,7 +24,8 @@
 
 ## 使用者路径（首次成功）
 
-环境：Python 3.13，克隆后离线运行；除 `pytest`（仅开发跑测试用）外无第三方依赖。
+环境：Python 3.12–3.14（CI 快档在 3.12 与 3.14 上各跑一遍；本机实测 3.14.7），克隆后离线运行；
+除 `pytest`（仅开发跑测试用）外无第三方依赖。
 
 普通使用者只走运行区入口 `workspace/bin/yi.py`，产物只落 `workspace/out/` 与
 `workspace/logs/`，不回写源码树：
@@ -36,11 +37,13 @@ python workspace/bin/yi.py bazi --datetime "1990-05-20 12:00" --gender 男
 python workspace/bin/yi.py bazi --date "1990-05-20" --hour-branch 午
 # 六爻·具体一事（手动六爻，从下往上六个爻值）
 python workspace/bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --question "问一件具体的事"
+# 六爻·出单文件网页报告（窄屏自动改用上下叠放卦盘；八字只出 md）
+python workspace/bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --question "问一件具体的事" --fmt html
 # 打印解析后的技能目录、产物与日志路径
 python workspace/bin/yi.py bazi --print-paths
 ```
 
-- 报告在 `workspace/out/<日期>/<科>_report.md`；同目录留有盘面与推演 JSON 供复核。
+- 报告在 `workspace/out/<日期>/<科>_report.md`（六爻加 `--fmt html` 时为 `.html`）；同目录留有盘面与推演 JSON 供复核。
 - 运行区骨架由 `runtime_template/` 初始化，技能包从 `dist/` 安装到 `workspace/skills/`；
   三层目录映射与永不公开清单见 `docs/ARCHITECTURE-THREE-LAYERS.md`。
 

@@ -711,6 +711,10 @@ def checks():
         940: "随 f4ff803 checkpoint 入库；HEAD CHANGELOG 第九百四十批（2026-11-22 批次 817：步帽实测与超时分级）；提交信息按用户要求不含批次号，机械匹配不到；登记回挂",
         941: "随 f4ff803 checkpoint 入库；HEAD CHANGELOG 第九百四十一批（2026-11-22 批次 818：open_conflict 五条裁决登记对齐）；提交信息按用户要求不含批次号，机械匹配不到；登记回挂",
         942: "随 f4ff803 checkpoint 入库；HEAD CHANGELOG 第九百四十二批（2026-11-22 批次 820：象层卦名表 64 键重排＋体用标签翻译）；提交信息按用户要求不含批次号，机械匹配不到；登记回挂",
+        943: "随 38955cc 入库（perf(liuyao): 门控并行化＋分析血缘磁盘缓存＋评测引擎缓存（946））；该提交信息用「（946）」简写、不带「第…批」字面量，机械匹配不到；git log -S 定位第九百四十三批条目确由该提交引入；全局审计批次按 §六.2 逐条结案登记",
+        944: "随 38955cc 入库（perf(liuyao): 门控并行化＋分析血缘磁盘缓存＋评测引擎缓存（946））；该提交信息用「（946）」简写、不带「第…批」字面量，机械匹配不到；git log -S 定位第九百四十四批条目确由该提交引入；全局审计批次按 §六.2 逐条结案登记",
+        945: "随 38955cc 入库（perf(liuyao): 门控并行化＋分析血缘磁盘缓存＋评测引擎缓存（946））；该提交信息用「（946）」简写、不带「第…批」字面量，机械匹配不到；git log -S 定位第九百四十五批条目确由该提交引入；全局审计批次按 §六.2 逐条结案登记",
+        946: "随 38955cc 入库（perf(liuyao): 门控并行化＋分析血缘磁盘缓存＋评测引擎缓存（946））；该提交信息用「（946）」简写、不带「第…批」字面量，机械匹配不到；git log -S 定位第九百四十六批条目确由该提交引入；全局审计批次按 §六.2 逐条结案登记",
     }
     _ORPHAN_CACHE = {}
 
@@ -843,7 +847,11 @@ def checks():
 
     def c_bazi_ext(t):
         s = sh(["eval/evaluate.py", "--split", "external_holdout"], cwd=ROOT / "bazi")
-        n = re.search(r"运行 (\d+) 例（external_holdout", s)
+        # 820 批引擎缓存上线后，命中时打印的是「引擎缓存命中（…）：跳过 N 例」而不是
+        # 「运行 N 例（…」。只认前一种写法会让本项在**缓存热**时返回 None（假分家）——
+        # 全局审计批次实测抓到：冷跑绿、热跑红。两种口径的 N 同为该集例数，一并认。
+        n = (re.search(r"运行 (\d+) 例（external_holdout", s)
+             or re.search(r"引擎缓存命中（external_holdout）：跳过 (\d+) 例", s))
         sw = re.search(r"强弱对齐（external_holdout · report-only，不设门槛、非命中率）：(\d+)/(\d+)", s)
         return ((n.group(1), sw.group(1), sw.group(2)) if n and sw else (None,) * 3)
     add("bazi.external(n69 强弱34/57 report-only)",
@@ -954,7 +962,7 @@ def checks():
             return True
         miss = [x for x in sorted(claims) if not (resolve(doc, x) or resolve(s5, x))]
         return f"{len(claims)}/{len(claims) - len(miss)}"
-    add("SKILL 合同路径(23/23 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）；800批：797 批 profile 块接通后 SKILL.md 新增合同路径 `profile.id`，实算 21/21 可达，登记 20→21，探针判据未改；804批：806 批 SKILL 渐进披露拆分后契约路径迁入 references，扫描面由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 references/*.md，非输出面（模块.function、注册面 liuyao.* 记录 ID、文件名后缀）不计入合同键；扩面后实算 21/21 可达，判据未改；2026-11-24 时间边界批：探针排除 `.json` 数据文件引用（与既有 py／md 后缀同族非输出面），并随 `calendar_policy.boundary_ambiguities` 新契约键扩面 21→23，判据未改，21/21 与 23/23 新旧不可比", c_skill_paths, ("23/23",))
+    add("SKILL 合同路径(24/23 可达)", "232批（22 系含 .py 引用的粗提数，工具正确排除后实算 20——期望又取自记忆非实算，账台首跑即抓）；800批：797 批 profile 块接通后 SKILL.md 新增合同路径 `profile.id`，实算 21/21 可达，登记 20→21，探针判据未改；804批：806 批 SKILL 渐进披露拆分后契约路径迁入 references，扫描面由只读 SKILL.md 扩至 SKILL.md＋索引表/正文登记链接的 references/*.md，非输出面（模块.function、注册面 liuyao.* 记录 ID、文件名后缀）不计入合同键；扩面后实算 21/21 可达，判据未改；2026-11-24 时间边界批：探针排除 `.json` 数据文件引用（与既有 py／md 后缀同族非输出面），并随 `calendar_policy.boundary_ambiguities` 新契约键扩面 21→23，判据未改，21/21 与 23/23 新旧不可比；**全局审计批次（2026-12-12）：扩面 23→24**——references/api_spec.md 的 time_base 行新增契约键 `dst_fold`（DST 切换处钟面歧义候选块，已在 CONTRACT §四-sexies 与 data/rules/warnings.json 登记）；探针判据未改，23/23 与 24/23 新旧不可比；该键与 time_base 内层键同属**条件可见**（默认探针不带 --tz、无 DST 歧义时不产 dst_fold），故可达数仍 23，非代码缺键、非契约漏登记", c_skill_paths, ("24/23",))
 
     # 八字 api_spec 合同键审计（233 批）：反引号小写键须现算可达。
     # 探针教训铸死在此：chart 无 dayun（analyze 现算）、dayun 需 gender——两次空结果
@@ -1036,7 +1044,7 @@ def checks():
     # `lineage` 内层 `engine_revision`／`sources_revision` 一并入扫描面；同批探针排除 JSON 字面量
     # `null`／`true`／`false`（取值示例被误收为不可达合同键，38/37 的唯一 miss 即 `` `null` ``）。
     # 判据未改（仍是反引号标识符 token 现算可达），键集扩面，32/32 与 37/37 新旧不可比。
-    add("八字 api 合同键(64/57 可达)",
+    add("八字 api 合同键(66/57 可达)",
         "233批（合同面两科对齐；探针形错两次已铸死于注释）；789批：探针面随新契约键扩面 19→28，"
         "判据未改，19/19 与 28/28 新旧不可比；797批：扩面 28→32（profile 块四内层键），判据未改，28/28 与 32/32 新旧不可比；"
         "808批：扩面 32→37（warnings／rule_set_version／lineage 三键＋lineage 内层 engine_revision／sources_revision），"
@@ -1057,8 +1065,12 @@ def checks():
         "6 条 `time_base` 内层键 `utcoffset_min`／`dst_min`／`standard_offset_min`／`instant_utc`／"
         "`local_standard_datetime`／`instant_beijing_datetime`（默认探针不带 `--tz`，`time_base` 为 `null`、"
         "内层键面不可见，契约登记见 CONTRACT §四 与 api_spec.md）；1 条告警码 **lunar_date_base_mismatch**"
-        "（仅农历＋时区跨日样例发出，见 api_spec.md 与 scripts/chart.py）；判据未改，49/49 与 64/57 新旧不可比",
-        c_bazi_api_keys, ("64/57",))
+        "（仅农历＋时区跨日样例发出，见 api_spec.md 与 scripts/chart.py）；判据未改，49/49 与 64/57 新旧不可比；"
+        "**全局审计批次（2026-12-12）：扩面 64→66**——api_spec.md 时区双轴节新增 `dst_fold` 与 "
+        "`time_base.dst_fold`（DST 切换处钟面歧义候选块，契约登记见 CONTRACT §四-sexies）；"
+        "新告警码 **dst_wall_ambiguous** 按约定写粗体、不入 token 面。两条新键与既有 6 条 time_base "
+        "内层键同属条件可见（默认探针不带 --tz），故可达数仍 57；判据未改，64/57 与 66/57 新旧不可比",
+        c_bazi_api_keys, ("66/57",))
     add("prospective 口径sha(7867316a7303)", "180批生效/216批落值入册",
         c_rule_sha, ("7867316a7303",))
 

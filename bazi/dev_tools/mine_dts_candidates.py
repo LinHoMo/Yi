@@ -77,6 +77,28 @@ def enrolled_pillars() -> set[tuple]:
     return used
 
 
+def enrolled_index() -> dict[tuple, list[tuple[str, str]]]:
+    """在册四柱 → [(案例 id, 来源文件名)]，供「开卷后入册」逐条具名登记。
+
+    与 `enrolled_pillars()` 同一扫描面（候选池不算在册），只是多带出 id 与出处，
+    使候选池与在册案例的重叠可被**指认**而不是只报一个「同四柱」。
+    """
+    idx: dict[tuple, list[tuple[str, str]]] = {}
+    for path in sorted(SPLITS_DIR.glob("*.json")):
+        if path.name == OUT.name or path.name.endswith("_candidates.json"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for case in data.get("cases", []) or []:
+            pil = case.get("pillars") or {}
+            if pil.get("year") and pil.get("day"):
+                key = (pil.get("year"), pil.get("month"), pil.get("day"), pil.get("hour"))
+                idx.setdefault(key, []).append((case.get("id"), path.name))
+    return idx
+
+
 def mine() -> dict:
     src_text = B_.SRC.read_text(encoding="utf-8")
     lines = src_text.splitlines()

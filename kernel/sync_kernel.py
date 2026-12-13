@@ -37,6 +37,13 @@ ROOT = Path(__file__).resolve().parents[1]
 KERNEL = ROOT / "kernel"
 MANIFEST = KERNEL / "MANIFEST.json"
 
+# standalone 导出必带的 data 子目录（相对 <科>/data/）。与发布包闭包
+# `devkit/build_release.py` 的 INCLUDED_DIRS 中的 data/* 项同源；
+# 由 bazi/tests/standalone_export_test.py 逐项对拍。
+STANDALONE_DATA_DIRS: tuple[str, ...] = (
+    "rules", "golden", "ontology", "lunar", "solar_terms", "runtime_tz",
+)
+
 
 def load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -169,6 +176,17 @@ def standalone(disc: str, out: Path) -> int:
         if d.is_dir():
             shutil.copytree(d, out / sub, ignore=ignore)
     for sub in ("rules", "golden"):
+        d = src / "data" / sub
+        if d.is_dir():
+            shutil.copytree(d, out / "data" / sub, ignore=ignore)
+    # 运行必需的其余 data 子目录：缺了会**静默降级**而不是报错——
+    # solar_terms 缺表 → 全年份回退 Meeus 近似；runtime_tz 缺 → 改用系统时区库；
+    # lunar 缺 → 农历输入不可用；ontology 缺 → 本体装配面缺失。
+    # 清单与发布包闭包 `devkit/build_release.py` 的 INCLUDED_DIRS 同源，
+    # 由 bazi/tests/standalone_export_test.py 逐项对拍（改一处不改另一处即判红）。
+    for sub in STANDALONE_DATA_DIRS:
+        if sub in ("rules", "golden"):
+            continue
         d = src / "data" / sub
         if d.is_dir():
             shutil.copytree(d, out / "data" / sub, ignore=ignore)

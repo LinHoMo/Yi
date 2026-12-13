@@ -100,7 +100,7 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
-| 六爻 | 8 | 20 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键／`calendar_policy` 6 键 |
+| 六爻 | 8 | 20 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键／`calendar_policy` 6 键／`divination_time` 8 键 |
 | 八字 | 11 | 33 | `conclusion` 29 键／`xiang` 4 键／`lineage` 3 键／`time_input` 6 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
@@ -158,12 +158,17 @@ rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。
     与 message 禁出「吉／凶／必／定」一类判词；
   - `message`：一句话人类可读说明（缺省取注册表 `meaning`）；`evidence`：指向受影响的
     块／键（如 `xiang`、`conclusion.judgment`），无定位依据时给 `null`。
-- **`rule_set_version`**：字符串 `<科>.rules@<hash12>`；hash 为该科 `data/rules/` 下全部
-  `*.json` 排序后逐文件 sha256、再对逐行清单哈希取前 12 位；由 `scripts/lineage.py` 单一
-  真源计算，可复现——同一输入两次运行该值逐字节相同。
+- **`rule_set_version`**：字符串 `<科>.rules@<hash12>`；hash 为**引擎实际消费的规则面**
+  逐文件 sha256、再对逐行清单哈希取前 12 位；规则面清单的真值源是各科 `scripts/lineage.py`
+  的 `RULE_GLOBS`（八字＝`data/rules/**/*.json` ＋ `data/*.json` 顶层判词／模板／取象表；
+  六爻＝`data/rules/**/*.json` ＋ `rules/registry.json` 规则仲裁册），可复现——同一输入
+  两次运行该值逐字节相同。**口径变更（全局审计批次）**：此前只哈希 `data/rules/`，
+  改判词表或规则仲裁册不动版本号，属血缘盲区；扩面后**新旧值不可比**。
 - **`lineage`**：三键块，键面固定：
-  - `engine_revision`：git HEAD 短哈希；取不到时记 `unknown:<原因>`，并同步发
-    `ENGINE_REVISION_UNKNOWN` 告警；
+  - `engine_revision`：git HEAD 短哈希；**引擎源码面有未提交改动时加 `-dirty` 后缀**
+    （源码面清单＝`lineage.ENGINE_PATHS`，只含该科 scripts/engine/rules/core 与 `kernel/`，
+    文档改动不触发）；取不到、或脏净判不了时记 `unknown:<原因>`，并同步发
+    `ENGINE_REVISION_UNKNOWN` 告警——不谎称干净；
   - `rule_set_version`：与顶层 `rule_set_version` 同值；
   - `sources_revision`：`data/sources` 清单逐文件哈希，格式 `<科>.sources@<hash12>`；
     取不到时记 `unknown:<原因>`，并同步发 `SOURCES_REVISION_UNKNOWN` 告警。
@@ -185,8 +190,18 @@ rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。
 | `calendar` | `solar`／`lunar` | 输入历法；农历先换算成民用公历日期，再做时区／经度修正 |
 | `lunar` | `null` 或块 | 原始农历日期、闰月标志、转换后公历、表版本、支持范围、警告；未知时辰不因农历转换伪造时柱 |
 | `true_sun` | `null` 或块 | 标准经线／经度差分钟／均时差／地方平时／真太阳时／是否跨日／算法版本与来源；缺经度或缺偏移一律 rc=2 |
-| `time_base` | `null` 或块 | IANA 时区归一记录：`tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`／`instant_utc`／`local_standard_datetime`／`instant_beijing_datetime`；DST 已回拨为标准时，柱位按标准时定 |
-| `warnings` | 数组 | 时间口径警告（跨民用日、未知时辰无可校正时刻、DST 回拨、中国 1986–1991 夏令时待复核、农历日与出生地本地日跨日等），只登记不翻盘面 |
+| `time_base` | `null` 或块 | IANA 时区归一记录：`tz`／`utcoffset_min`／`dst_min`／`standard_offset_min`／`instant_utc`／`local_standard_datetime`／`instant_beijing_datetime`；DST 已回拨为标准时，柱位按标准时定。**钟面落在 DST 切换处时另挂 `dst_fold`**（见下） |
+| `warnings` | 数组 | 时间口径警告（跨民用日、未知时辰无可校正时刻、DST 回拨、DST 切换处钟面歧义、中国 1986–1991 夏令时待复核、农历日与出生地本地日跨日等），只登记不翻盘面 |
+
+**DST 切换处的钟面歧义（全局审计批次）**：同一本地民用钟面按 PEP 495 的 `fold=0/1`
+折出的物理瞬间不同时，该钟面有歧义——回拨时**重复出现两次**（`kind="repeated"`），
+拨快时**在当地不存在**（`kind="nonexistent"`）。两科 `scripts/time_tz.py` 的
+`wall_fold_state()` 判定，`resolve_wall_pair()` 随结果带出 `fold_state`；chart 段
+把它写进 `time_base.dst_fold`（`kind`／`chosen_fold`／`candidates` 两候选，每候选给
+`utcoffset_min`／`dst_min`／`local_standard_datetime`／`instant_utc`），并发
+`dst_wall_ambiguous` 告警。**柱位口径不变**：仍取 `fold=0`（第一次出现），只是不再
+静默取一边。无歧义时不产 `dst_fold` 块（默认路径零漂移）。六爻同口径：chart 段记
+`divination_time.notice`，analyze 段提升为顶层 `warnings`。
 
 **双时间轴（2026-11-25 批冻结口径）**：同一出生时刻拆两条物理时间轴，不得把「北京
 时间节气表」直接与海外本地民用钟面比较——
@@ -240,8 +255,14 @@ unknown 当日全天；approx 口径 ±15 分钟），`calendar_policy.boundary_
 **科间口径差异**：上条「依赖年／月柱的派生字段置不可用、写 `undetermined_reason`」是
 八字 analyze 段语义；六爻同口径下 chart 段在 `calendar_policy.boundary_ambiguities`
 给两候选并挂 `JIEQI_MONTH_AMBIGUOUS` 告警，**不跑全套候选盘派生**（与八字本批同口径：
-候选只到年／月建干支对，不按候选各推完整盘）。六爻不做农历换算与真太阳时校正；
-时区／DST／真太阳时条款仅约束八字科。
+候选只到年／月建干支对，不按候选各推完整盘）。六爻不做农历换算与真太阳时校正。
+
+**时区条款适用于两科（全局审计批次更正）**：六爻 `scripts/chart.py` 自 2026-11-25 C1 批
+起已支持 `--tz <IANA>` 与 `--utc-offset <分钟>` 的双轴归一（`divination_time.time_basis`
+／`time_base`／`notice`），DST 回拨发 `dst_normalized`、钟面歧义发 `dst_wall_ambiguous`，
+两者由 analyze 段提升到顶层 `warnings`。此前本行写「时区／DST／真太阳时条款仅约束八字科」
+与代码不符（AGENTS.md §六.3），现按实测更正：**时区与 DST 条款两科通用；农历换算与
+真太阳时校正仍只有八字**。单位差异：八字 `--utc-offset` 为小时，六爻为分钟。
 
 ### §四-bis 摘要键只许投影，不许二次计算（639 批）
 

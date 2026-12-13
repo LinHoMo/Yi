@@ -2,7 +2,11 @@
   "schema": "yi-warnings/1",
   "discipline": "bazi",
   "note": "analyze 顶层 warnings 码表（第八百零八批）。severity 三档 info/notice/caution 是表述强度，不是吉凶断语；条目含义不得出现吉/凶/必/定一类判词。只登记引擎真实能判定的情形，不为凑数造码；未登记的码不得在 analyze 输出中出现。",
-  "severity_levels": ["info", "notice", "caution"],
+  "severity_levels": [
+    "info",
+    "notice",
+    "caution"
+  ],
   "codes": [
     {
       "code": "PROFILE_REGISTERED_NOT_IMPLEMENTED",
@@ -45,6 +49,12 @@
       "severity": "notice",
       "meaning": "经度与标准经线偏离超过 120 分钟，标准时与地方平时偏差明显；请核对经度与时区偏移是否匹配。",
       "source": "CONTRACT §四-sexies；scripts/chart.py _finalize_context"
+    },
+    {
+      "code": "dst_wall_ambiguous",
+      "severity": "caution",
+      "meaning": "给定的本地民用钟面落在夏令时切换处：该钟面重复出现两次或在当地不存在。柱位仍按第一次出现（fold=0）取值，time_base.dst_fold 给出两候选供复核。",
+      "source": "CONTRACT §四-sexies（time_input 历法与时间基准面）；scripts/time_tz.py wall_fold_state"
     }
   ]
 }

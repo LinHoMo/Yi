@@ -15,12 +15,12 @@
     --sheet: #faf6ec;
     --card: #fdfaf2;
     --ink: #332e26;
-    --ink-light: #8c8271;
+    --ink-light: #6b6252;   /* 次要文字：对四种纸色底 ≥4.88:1（WCAG AA 小字需 4.5） */
     --line: #d9cfb8;
     --hair: #e6ddc8;
     --red: #a8402f;      /* 朱砂 */
     --indigo: #41586a;   /* 黛青 */
-    --gold: #96783a;     /* 赭金 */
+    --gold: #7a5f28;     /* 赭金：作小字色时对浅金底 ≥4.88:1 */
     --gold-light: #f4ecd9;
     --jade: #3f7252;     /* 青玉 */
     --border: var(--hair);
@@ -88,6 +88,13 @@ body {
     margin-bottom: 0.4rem;
 }
 .meta-item { white-space: nowrap; }
+/* 问句是用户输入，长度不可控：允许换行，窄屏不横向溢出（全局审计批次） */
+.meta-question {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    text-align: center;
+}
 .header-meta .meta-item:first-child { color: var(--ink); }
 .header-sub {
     font-size: 0.8rem;
@@ -127,6 +134,7 @@ body {
     box-shadow: 0 1px 3px rgba(80, 64, 40, .08);
     padding: 1.4rem 1.5rem;
     margin-bottom: 1.25rem;
+    min-width: 0;   /* 允许卡片在窄屏收缩，内部滚动容器自己滚 */
 }
 .card h2 {
     display: flex;
@@ -194,6 +202,10 @@ body {
 /* ═══ SVG 容器 ═══ */
 .svg-container {
     width: 100%;
+    /* flex 子项默认 min-width:auto＝min-content，卦盘 min-width 会把卡片撑破视口；
+       归零后本容器才真正变成横向滚动容器（全局审计批次实测截图修正）。 */
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     text-align: center;
     padding: 0.25rem 0;
@@ -201,8 +213,13 @@ body {
 .svg-container svg {
     width: 100%;
     max-width: 640px;
+    /* 宽屏图并排两卦：给最小宽度，容器横向滚动，不靠缩小字号适配 */
+    min-width: 560px;
     height: auto;
 }
+/* 窄屏改用上下叠放的卦盘（viewBox 340×470），标注字号不被压没 */
+.svg-narrow { display: none; }
+.svg-narrow svg { min-width: 0; max-width: 340px; }
 /* mark 高亮 */
 mark {
     background: var(--gold-light);
@@ -423,6 +440,8 @@ mark {
     .seal { width: 38px; height: 38px; font-size: 1.25rem; }
     .header-symbol { font-size: 2rem; }
     .header-meta { flex-direction: column; gap: 0.3rem; align-items: center; }
+    /* 窄屏一律允许换行：日期/口径串也不许把版面撑出视口 */
+    .meta-item { white-space: normal; overflow-wrap: anywhere; }
     .report-body { margin-top: 1rem; padding: 1.2rem 1rem; }
     .card { padding: 1rem; }
     .verdict-badge { font-size: 1.15rem; padding: 0.35rem 1.4rem; }
@@ -445,9 +464,9 @@ mark {
 .container { max-width: 860px; margin: 0 auto; }
 .card h3 { font-size: 0.95rem; color: var(--ink); margin: 0.7rem 0 0.5rem; font-weight: 700; letter-spacing: 0.1em; }
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
-.info-row { display: flex; gap: 10px; }
+.info-row { display: flex; gap: 10px; min-width: 0; }
 .info-label { color: var(--ink-light); min-width: 60px; text-align: right; }
-.info-value { color: var(--ink); font-weight: 500; }
+.info-value { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .hexagram-section { display: flex; gap: 8px; flex-wrap: wrap; }
 .hexagram-box { flex: 1; min-width: 280px; }
 .chart-box { margin: 8px 0; }
@@ -485,6 +504,8 @@ table.detail-table tr:nth-child(even) { background: rgba(217, 207, 184, .14); }
 
 @media (max-width: 720px) {
     .hexagram-section { flex-direction: column; }
+    .svg-wide { display: none; }
+    .svg-narrow { display: block; }
     .info-grid { grid-template-columns: 1fr; }
     .tab-btn { font-size: 12px; padding: 8px 6px; }
 }

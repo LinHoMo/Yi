@@ -48,6 +48,24 @@ def _profile_brief(a: dict) -> tuple[str, str]:
     return prof.get("id") or "未携带", prof.get("source") or "未知"
 
 
+def _meta_facts(a: dict) -> tuple[list[tuple[str, str]], list[dict]]:
+    """口径版本与结构化告警（只读 analyze 元数据，不重算）。
+
+    全局审计批次：`warnings`／`lineage` 此前算出来了但报告两路都不显示——
+    版本取不到、口径有告警时读者看不到任何提示。呈现层只搬运，不新增判断。
+    """
+    lin = a.get("lineage") or {}
+    rows: list[tuple[str, str]] = []
+    for label, key in (("引擎版本", "engine_revision"),
+                       ("规则集版本", "rule_set_version"),
+                       ("书源版本", "sources_revision")):
+        val = lin.get(key) or a.get(key)
+        if val:
+            rows.append((label, str(val)))
+    warns = [w for w in (a.get("warnings") or []) if isinstance(w, dict)]
+    return rows, warns
+
+
 def _summary_block(a: dict) -> list[str]:
     con = a.get("conclusion") or {}
     s = a.get("divination_time") or {}
@@ -92,6 +110,17 @@ def render(a: dict, fmt: str = "md") -> str:
     lines.append(narrate(a))
     if con.get("所本"):
         lines += ["", "## 三、判据所本", "", f"{con['所本']}。", ""]
+    rows, warns = _meta_facts(a)
+    if rows or warns:
+        lines += ["", "## 附：口径与告警", ""]
+        for label, val in rows:
+            lines.append(f"- **{label}**：{val}")
+        if warns:
+            lines.append("")
+            for w in warns:
+                lines.append(f"- [{w.get('severity', '')}] {w.get('code', '')}："
+                             f"{w.get('message', '')}")
+        lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -153,7 +182,7 @@ def render_html(a: dict) -> str:
         <div class="seal">易</div>
         <h1>六爻纳甲占报告</h1>
         <div class="header-meta">
-            <span class="meta-item">问：{escape(question)}</span>
+            <span class="meta-item meta-question">问：{escape(question)}</span>
             {''.join(meta)}
         </div>
         <div class="header-sub">{sub}</div>
@@ -173,7 +202,10 @@ def render_html(a: dict) -> str:
 
     <section class="card hexagram-section">
         <h2>二、卦盘</h2>
-        <div class="svg-container">{generate_hexagram_diagram(a)}</div>
+        <div class="svg-container">
+            <div class="svg-wide">{generate_hexagram_diagram(a)}</div>
+            <div class="svg-narrow">{generate_hexagram_diagram(a, layout="narrow")}</div>
+        </div>
     </section>
 
     <section class="card">
@@ -215,6 +247,21 @@ def render_html(a: dict) -> str:
         sec_no += 1
         body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、判据所本</h2>'
                  f'<div class="judgment-text">{escape(con["所本"])}。</div></section>\n')
+    meta_rows, meta_warns = _meta_facts(a)
+    if meta_rows or meta_warns:
+        sec_no += 1
+        rows_html = "".join(
+            f'<div class="info-row"><span class="info-label">{escape(label)}</span>'
+            f'<span class="info-value">{escape(val)}</span></div>'
+            for label, val in meta_rows)
+        warn_html = ""
+        if meta_warns:
+            items = "".join(
+                f"<li>[{escape(w.get('severity', ''))}] {escape(w.get('code', ''))}："
+                f"{escape(w.get('message', ''))}</li>" for w in meta_warns)
+            warn_html = f'<ul class="advice-list">{items}</ul>'
+        body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、口径与告警</h2>'
+                 f'<div class="info-grid">{rows_html}</div>{warn_html}</section>\n')
     body += """</main>
 
 <footer class="report-footer">

@@ -8,7 +8,9 @@
   ④ `pattern_suffix`／`gender`／`labels` 三项标签可由固定规则复算；
   ⑤ 整池**无 expected／吉凶方向／用神**，`verdict` 一律 null，`open_result` 须 null 或为**合法开卷留痕**（578 批双态：open_count==1／冻结指标／n<30 不出率值／result_sha）；
   ⑥ 预注册三要素齐备；`excluded` 每项带理由；
-  ⑦ 与**在册案例**及《滴天髓》候选池**三方零同四柱**；
+  ⑦ 与《滴天髓》候选池零同四柱；与**在册案例**的重叠须逐条具名登记
+        （`enrolled_after_open` 指回在册 id 与出处）——已开卷池成员冻结，
+        开卷后被正式入册者（如 769 批 SF001–SF005）不得悄悄剔除，也不得悄悄重叠；
   ⑧ 条数固定（漏案或并案即红）。
 
     python dev_tools/verify_shenfeng_candidates.py
@@ -128,7 +130,7 @@ def verify(pool: dict | None = None) -> list[str]:
         if not item.get("reason"):
             problems.append(f"excluded L{item.get('source_line', '?')} 缺排除理由（不能悄悄丢案）")
 
-    enrolled = M_.enrolled_pillars()
+    enrolled = M_.enrolled_index()
     dts_pillars: set[tuple] = set()
     if DTS_POOL.is_file():
         for case in json.loads(DTS_POOL.read_text(encoding="utf-8")).get("cases", []) or []:
@@ -138,7 +140,19 @@ def verify(pool: dict | None = None) -> list[str]:
         p = case.get("pillars") or {}
         key = (p.get("year"), p.get("month"), p.get("day"), p.get("hour"))
         if key in enrolled:
-            problems.append(f"{case.get('id')} 与在册案例同四柱：{key}")
+            # 已开卷池成员冻结：开卷后被正式入册的案**必须具名登记**重叠
+            # （enrolled_after_open 指回在册案例 id 与出处），未登记即红——
+            # 既不让「悄悄重叠」漏过，也不逼人改写历史成员（全局审计批次）。
+            decl = case.get("enrolled_after_open") or {}
+            hits = enrolled.get(key) or []
+            truth = hits[0] if hits else (None, None)
+            ok_decl = (decl.get("case_id") == truth[0]
+                       and decl.get("file") == f"data/cases/{truth[1]}"
+                       and bool(decl.get("reason")))
+            if not ok_decl:
+                problems.append(
+                    f"{case.get('id')} 与在册案例同四柱 {key}，但未具名登记或登记不实："
+                    f"enrolled_after_open={decl}（应为 case_id={truth[0]!r} file=data/cases/{truth[1]}）")
         if key in dts_pillars:
             problems.append(f"{case.get('id')} 与《滴天髓》候选池同四柱：{key}")
 
@@ -173,6 +187,15 @@ def selftest() -> int:
     red("候选漏案", lambda p: p["cases"].pop())
     red("excluded 无理由", lambda p: p["excluded"][0].pop("reason", None))
     red("底本哈希错", lambda p: p["source"].__setitem__("sha256", "0" * 64))
+    # 开卷后入册的重叠声明：撤掉／指错案例都必须判红（不许悄悄重叠）
+    red("撤掉开卷后入册声明",
+        lambda p: next(c for c in p["cases"] if c.get("enrolled_after_open")).pop("enrolled_after_open"))
+    red("入册声明指向别案",
+        lambda p: next(c for c in p["cases"] if c.get("enrolled_after_open"))["enrolled_after_open"]
+        .__setitem__("case_id", "SF999"))
+    red("入册声明缺理由",
+        lambda p: next(c for c in p["cases"] if c.get("enrolled_after_open"))["enrolled_after_open"]
+        .__setitem__("reason", ""))
 
     bad = [name for name, ok in probes if not ok]
     for name, ok in probes:
@@ -197,8 +220,13 @@ def main() -> int:
         print("[shenfeng-candidates] 复验判红：候选池与底本/纪律不合")
         return 1
     pool = load_pool()
+    declared = [c["id"] for c in (pool.get("cases") or []) if c.get("enrolled_after_open")]
+    overlap_note = ("与滴天髓池零同四柱；与在册案例的重叠均已具名登记"
+                    f"（{len(declared)} 例：{'、'.join(declared)}）" if declared
+                    else "与在册及滴天髓池三方零同四柱")
+    opened = "已开卷一次" if pool.get("open_result") is not None else "未开卷"
     print(f"  √ 神峰候选池复验全绿：{len(pool.get('cases') or [])} 案引文逐字、四柱可复算、标签可复算、"
-          f"无 expected／verdict、未开卷、与在册及滴天髓池三方零同四柱；"
+          f"无 expected／verdict、{opened}、{overlap_note}；"
           f"excluded {len(pool.get('excluded') or [])} 项均带理由")
     return 0
 

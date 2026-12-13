@@ -4,11 +4,17 @@
 本模块是两科各自 scripts/ 下的副本（零耦合，不跨科 import）。三个版本号
 只在此处计算一份：analyze 与门禁共同调用，不在多个模块各算一份。
 
-- ``rule_set_version``：``data/rules/`` 下全部 ``*.json`` 排序后逐文件 sha256，
-  再对逐行清单哈希，取前 12 位；格式 ``<科>.rules@<hash12>``。
+- ``rule_set_version``：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——
+  ``data/rules/`` 全部 ``*.json`` ＋ ``data/`` 顶层 ``*.json``（判词表／叙述模板／
+  取象表等，见 ``RULE_TOP_GLOBS``）；格式 ``<科>.rules@<hash12>``。
 - ``sources_revision``：``data/sources/`` 清单逐文件 sha256 再哈希前 12 位；
   取不到时记 ``unknown:<原因>`` 并随附告警码。
-- ``engine_revision``：git HEAD 短哈希；取不到时记 ``unknown:<原因>`` 并随附告警码。
+- ``engine_revision``：git HEAD 短哈希；引擎源码面有未提交改动时加 ``-dirty`` 后缀
+  （旧口径只取 HEAD，改了引擎不提交也报同一个版本号）；取不到时记 ``unknown:<原因>``。
+
+口径变更（全局审计批次）：规则哈希此前只覆盖 ``data/rules/``，而 ``data/verdicts.json``
+等判词／模板表同样被引擎消费，改它们不动版本号——属血缘盲区。扩面后**新旧
+``rule_set_version`` 不可比**（AGENTS.md §四.4）。
 """
 from __future__ import annotations
 
@@ -22,6 +28,17 @@ DISC_ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = DISC_ROOT / "data" / "rules"
 SOURCES_DIR = DISC_ROOT / "data" / "sources"
 WARNINGS_PATH = RULES_DIR / "warnings.json"
+
+# 规则面真源清单（相对学科根）：目录＋glob。改这张表＝改 rule_set_version 口径，
+# 须同批改 CONTRACT.md §四-quinqu、references/api_spec.md 与 docs/CHANGELOG.md。
+RULE_GLOBS: tuple[tuple[str, str], ...] = (
+    ("data/rules", "*.json"),
+    ("data", "*.json"),          # 顶层判词／叙述模板／取象表（非递归，不含 lunar/solar_terms 子目录）
+)
+# 引擎源码面（相对仓根）：判「未提交改动」只看这些目录，避免文档改动误标 dirty。
+ENGINE_PATHS: tuple[str, ...] = (
+    "%s/scripts" % DISC_ROOT.name, "%s/core" % DISC_ROOT.name, "kernel",
+)
 
 DISCIPLINE = DISC_ROOT.name  # "bazi"
 SEVERITY_LEVELS = ("info", "notice", "caution")
@@ -64,12 +81,27 @@ _sources_cache: tuple[str, str | None] | None = None
 _engine_cache: tuple[str, str | None] | None = None
 
 
+def _rule_digest_lines() -> list[str]:
+    """规则面逐文件「相对学科根路径:sha256」清单（排序稳定，跨面不撞名）。"""
+    lines: list[str] = []
+    for rel_dir, pat in RULE_GLOBS:
+        root = DISC_ROOT / rel_dir
+        if not root.is_dir():
+            raise FileNotFoundError("目录不存在：%s" % root)
+        for p in sorted(root.rglob(pat) if rel_dir == "data/rules" else root.glob(pat)):
+            if p.is_file():
+                rel = p.relative_to(DISC_ROOT).as_posix()
+                lines.append("%s:%s" % (rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+    if not lines:
+        raise FileNotFoundError("规则面为空：0 份文件不得当作「已哈希」")
+    return sorted(lines)
+
+
 def rule_set_version() -> str:
-    """规则集版本：data/rules 下全部 .json 的确定性内容哈希前 12 位。"""
+    """规则集版本：引擎实际消费的规则面内容哈希前 12 位（见 RULE_GLOBS）。"""
     global _rule_cache
     if _rule_cache is None:
-        lines = _dir_file_digest_lines(RULES_DIR, "*.json")
-        _rule_cache = "%s.rules@%s" % (DISCIPLINE, _combined_hash12(lines))
+        _rule_cache = "%s.rules@%s" % (DISCIPLINE, _combined_hash12(_rule_digest_lines()))
     return _rule_cache
 
 
@@ -86,29 +118,50 @@ def sources_revision() -> tuple[str, str | None]:
     return _sources_cache
 
 
+def _git_head_and_dirty() -> tuple[str | None, bool | None, str | None]:
+    """一次 git 调用同时取 HEAD 与引擎源码面脏净（性能：两次子进程合一次）。
+
+    返回 ``(短哈希或 None, 脏净或 None, 失败原因或 None)``。
+    ``git status --porcelain=v2 --branch -uno -- <ENGINE_PATHS>``：
+    ``# branch.oid`` 给完整 HEAD，任何非 ``#`` 行即该路径面有已跟踪改动。
+    """
+    try:
+        proc = subprocess.run(
+            [_git_exe(), "status", "--porcelain=v2", "--branch", "-uno", "--", *ENGINE_PATHS],
+            cwd=str(DISC_ROOT.parent), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, None, "git-unavailable:%s" % type(exc).__name__
+    if proc.returncode != 0:
+        reason = (proc.stderr or "git 退出非 0").strip().splitlines()
+        return None, None, "git-failed:%s" % (reason[0][:80] if reason else "unknown")
+    oid, dirty = None, False
+    for line in proc.stdout.splitlines():
+        if line.startswith("# branch.oid "):
+            oid = line.split(" ", 2)[2].strip()
+        elif line and not line.startswith("#"):
+            dirty = True
+    if not oid or oid == "(initial)":
+        return None, None, "git-empty"
+    return oid[:7], dirty, None
+
+
 def engine_revision() -> tuple[str, str | None]:
-    """返回 ``(engine_revision, 告警码或 None)``；git 取不到时记 ``unknown:<原因>``。"""
+    """返回 ``(engine_revision, 告警码或 None)``；git 取不到时记 ``unknown:<原因>``。
+
+    引擎源码面有未提交改动时加 ``-dirty`` 后缀；判不了脏净时记 unknown 并发告警
+    （不谎称干净）。
+    """
     global _engine_cache
     if _engine_cache is None:
-        try:
-            proc = subprocess.run(
-                [_git_exe(), "rev-parse", "--short", "HEAD"],
-                cwd=str(DISC_ROOT.parent), capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=10,
-            )
-        except (OSError, subprocess.SubprocessError) as exc:
-            _engine_cache = ("unknown:git-unavailable:%s" % type(exc).__name__,
-                             "ENGINE_REVISION_UNKNOWN")
-            return _engine_cache
-        if proc.returncode != 0:
-            reason = (proc.stderr or "git 退出非 0").strip().splitlines()[0][:80]
-            _engine_cache = ("unknown:git-failed:%s" % reason, "ENGINE_REVISION_UNKNOWN")
-            return _engine_cache
-        rev = proc.stdout.strip()
-        if not rev:
-            _engine_cache = ("unknown:git-empty", "ENGINE_REVISION_UNKNOWN")
+        rev, dirty, reason = _git_head_and_dirty()
+        if rev is None:
+            _engine_cache = ("unknown:%s" % reason, "ENGINE_REVISION_UNKNOWN")
+        elif dirty is None:
+            _engine_cache = ("unknown:worktree-state-unknown", "ENGINE_REVISION_UNKNOWN")
         else:
-            _engine_cache = (rev, None)
+            _engine_cache = (rev + ("-dirty" if dirty else ""), None)
     return _engine_cache
 
 

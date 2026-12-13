@@ -527,7 +527,15 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 def _l3_own(rel: str) -> bool:
-    """该相对路径是否 L3 自有（白名单元数据/缓存），不参与字节对拍。"""
+    """该相对路径是否 L3 自有（白名单元数据/缓存），不参与字节对拍。
+
+    `data/cache/` 是全仓声明的可重生产物区（`**/data/cache/` 整目录 gitignore、
+    清掉即由脚本现场重生）。L3 跑一次 analyze 就会落 `lineage_cache.json`，
+    它不是「L2 未登记件」而是运行态派生件——全局审计批次实测：跑过一次
+    `yi.py` 后本门即判红。按目录前缀豁免，不按文件名逐个追。
+    """
+    if rel.startswith("data/cache/"):
+        return True
     parts = rel.split("/")
     if parts[-1] in L3_OWN_FILES:
         return True
@@ -790,6 +798,17 @@ def selftest() -> int:
         fails.append("正例假阳性：白名单元数据件被纳入字节对拍")
     else:
         print("正例放行=True：.yi-package.json 白名单豁免两侧差异")
+
+    # 正例：L3 运行态派生缓存（data/cache/）不算「L2 未登记件」。
+    d13 = diff_l3_l2({"data/cache/lineage_cache.json": b"{}"}, {})
+    if d13["extra_in_l3"]:
+        fails.append("正例假阳性：data/cache 运行态派生件被判成 L2 未登记件")
+    else:
+        print("正例放行=True：data/cache/ 运行态派生件豁免")
+    # 负例：同名但不在 data/cache 下的文件仍须判红（豁免不得放大成「凡 cache 皆免」）。
+    d14 = diff_l3_l2({"data/lineage_cache.json": b"{}"}, {})
+    if not d14["extra_in_l3"]:
+        fails.append("负例未抓：data/ 顶层野文件被误豁免")
 
     if fails:
         for f in fails:

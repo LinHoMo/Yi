@@ -28,13 +28,19 @@ jobs:
       github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 两端都验：3.12 是声明的最低支持版，3.14 是当前开发/本机实测版。
+        # 只钉一个版本时，README 的支持区间没有机器守着（全局审计批次）。
+        python-version: ["3.12", "3.14"]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: 快档统一入口（两科快档＋根文档；有界并行，失败即停）
         run: python scripts/ci_fast.py --stop-on-error
 

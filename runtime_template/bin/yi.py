@@ -17,6 +17,7 @@
 
 子命令：``bazi``／``liuyao``。参数透传给包内 ``scripts/chart.py``、
 ``analyze.py``、``render.py``；``-o`` 一律重定向到 ``out/<YYYY-MM-DD>/``。
+报告格式：``--fmt md|html``（六爻；缺省 md），八字只出 md，显式要 html 即 rc=2 拒绝。
 """
 from __future__ import annotations
 
@@ -88,6 +89,103 @@ def run_step(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     )
 
 
+def run_inproc(argv: list[str], skill: Path) -> tuple[int, str, str]:
+    """在本进程内跑一段脚本（--inproc）。
+
+    用 runpy 以 ``__main__`` 身份执行目标脚本，捕获 stdout/stderr 与退出码；
+    四段之间仍只经 JSON 文件（信封）传递，不共享进程内状态——契约不因性能而破。
+    """
+    import contextlib
+    import io
+    import runpy
+
+    script = argv[1]
+    old_argv = sys.argv[:]
+    old_cwd = Path.cwd()
+    out, err = io.StringIO(), io.StringIO()
+    rc = 0
+    try:
+        sys.argv = [script] + argv[2:]
+        os.chdir(skill)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                runpy.run_path(str(skill / script), run_name="__main__")
+            except SystemExit as exc:
+                rc = int(exc.code) if isinstance(exc.code, int) else (
+                    0 if exc.code is None else 1)
+    except BaseException as exc:  # noqa: BLE001 — 与子进程语义对齐：任何崩溃都记非零
+        err.write(f"{type(exc).__name__}: {exc}\n")
+        rc = rc or 1
+    finally:
+        sys.argv = old_argv
+        os.chdir(old_cwd)
+    return rc, out.getvalue(), err.getvalue()
+
+
+def serve(out_root: Path, logs_dir: Path, port: int = 0) -> int:
+    """本机只读预览（127.0.0.1）；只 GET，不写盘。"""
+    import http.server
+    import socketserver
+
+    roots = {"out": out_root, "logs": logs_dir}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            path = self.path.split("?")[0].strip("/")
+            if path in ("", "index"):
+                prefix = "/"
+                rows = "".join(
+                    "<li><a href=" + prefix + name + ">" + name + "</a> — "
+                    + str(root) + "</li>"
+                    for name, root in roots.items())
+                html = ("<html><meta charset='utf-8'><h1>Yi 运行区预览</h1>"
+                        f"<ul>{rows}</ul></html>")
+                return self._send(html, "text/html; charset=utf-8")
+            head, _, rest = path.partition("/")
+            root = roots.get(head)
+            if root is None:
+                return self._send("404", "text/plain; charset=utf-8", 404)
+            if not rest:
+                items = sorted(p.name for p in root.iterdir()) if root.is_dir() else []
+                prefix = "/" + head + "/"
+                links = "".join(
+                    "<li><a href=" + prefix + n + ">" + n + "</a></li>"
+                    for n in items)
+                html = "<html><meta charset='utf-8'><ul>" + links + "</ul></html>"
+                return self._send(html, "text/html; charset=utf-8")
+            target = (root / rest).resolve()
+            try:
+                target.relative_to(root.resolve())
+            except ValueError:
+                return self._send("403", "text/plain; charset=utf-8", 403)
+            if not target.is_file():
+                return self._send("404", "text/plain; charset=utf-8", 404)
+            ctype = ("text/html; charset=utf-8" if target.suffix == ".html"
+                     else "text/plain; charset=utf-8")
+            return self._send(target.read_text(encoding="utf-8", errors="replace"), ctype)
+
+        def _send(self, body: str, ctype: str, code: int = 200):
+            data = body.encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):  # 静默访问日志
+            pass
+
+    with socketserver.TCPServer(("127.0.0.1", port), Handler) as httpd:
+        actual = httpd.server_address[1]
+        print("√ 只读预览已启动：127.0.0.1:" + str(actual) +
+              "（Ctrl+C 退出；只 GET、不写盘）", flush=True)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\n已退出")
+    return 0
+
+
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Yi 运行区入口（L3）")
     ap.add_argument("subject", choices=("bazi", "liuyao"), help="学科")
@@ -124,8 +222,17 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--view", choices=("summary", "evidence", "audit", "default", "full", "time"),
                     default=None,
                     help="报告视图（八字 render）；default/full/evidence 为三档分层视图，summary/audit 为兼容旧称，time 为时间基准视图")
+    ap.add_argument("--fmt", choices=("md", "html"), default=None,
+                    help="报告格式（六爻 render）：md 默认；html 出单文件网页报告。八字 render 只出 md，给 html 会 rc=2 拒绝")
     ap.add_argument("--print-paths", action="store_true",
                     help="打印解析后的技能目录/产物/日志路径后照常运行")
+    ap.add_argument("--inproc", action="store_true",
+                    help="单进程模式：四段在本解释器内依次调用（省 2×解释器启动；"
+                         "四段仍只经 JSON 信封传递，契约不破）")
+    ap.add_argument("--serve", action="store_true",
+                    help="本机只读预览服务（127.0.0.1）：浏览 out/ 报告与 logs/；不写盘")
+    ap.add_argument("--port", type=int, default=0,
+                    help="--serve 的端口（默认 0＝随机可用端口）")
     return ap.parse_args()
 
 
@@ -151,9 +258,16 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     logs_dir.mkdir(parents=True, exist_ok=True)
 
+    # 报告格式：六爻 render 支持 md/html；八字 render 只出 md，显式要 html 即拒绝，
+    # 不静默回落成 md（AGENTS.md §一.1：失败不得手动替代）。
+    fmt = args.fmt or "md"
+    if fmt != "md" and subject != "liuyao":
+        print(f"× {subject} 的报告只支持 md；--fmt {fmt} 仅六爻可用", file=sys.stderr)
+        return 2
+
     chart_out = out_dir / f"{subject}_chart.json"
     analyze_out = out_dir / f"{subject}_analyze.json"
-    report_out = out_dir / f"{subject}_report.md"
+    report_out = out_dir / f"{subject}_report.{fmt}"
     utc_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     log_path = logs_dir / f"run-{utc_stamp}.log"
 
@@ -165,6 +279,9 @@ def main() -> int:
         print(f"analyze   = {analyze_out}")
         print(f"report    = {report_out}")
         print(f"log       = {log_path}")
+
+    if args.serve:
+        return serve(WORKSPACE / config.get("out_dir", "out"), logs_dir, args.port)
 
     # chart 段：透传本科旗标，-o 落运行区 out/。
     chart_argv = [sys.executable, "scripts/chart.py"]
@@ -186,6 +303,8 @@ def main() -> int:
     render_argv = [sys.executable, "scripts/render.py", str(analyze_out)]
     if subject == RENDER_VIEW_FLAG and args.view is not None:
         render_argv += ["--view", args.view]
+    if subject == "liuyao" and args.fmt is not None:
+        render_argv += ["--fmt", args.fmt]
     render_argv += ["-o", str(report_out)]
 
     log_lines: list[str] = [
@@ -199,20 +318,36 @@ def main() -> int:
     steps = [("chart", chart_argv), ("analyze", analyze_argv), ("render", render_argv)]
     ok = True
     fail_rc = 1
-    for label, argv in steps:
-        log_lines.append(f"\n[{label}] rc-pending argv={' '.join(argv)}")
-        r = run_step(argv, skill)
-        log_lines.append(f"[{label}] rc={r.returncode}")
-        if r.stdout.strip():
-            log_lines.append("[stdout] " + r.stdout.strip()[-500:])
-        if r.stderr.strip():
-            log_lines.append("[stderr] " + r.stderr.strip()[-500:])
-        if r.returncode != 0:
-            ok = False
-            fail_rc = r.returncode
-            print(f"× [{label}] 失败 rc={r.returncode}", file=sys.stderr)
-            print((r.stderr or r.stdout).strip()[-500:], file=sys.stderr)
-            break
+    if args.inproc:
+        for label, argv in steps:
+            log_lines.append(f"\n[{label}] inproc argv={' '.join(argv)}")
+            rc, out, err = run_inproc(argv, skill)
+            log_lines.append(f"[{label}] rc={rc}")
+            if out.strip():
+                log_lines.append("[stdout] " + out.strip()[-500:])
+            if err.strip():
+                log_lines.append("[stderr] " + err.strip()[-500:])
+            if rc != 0:
+                ok = False
+                fail_rc = rc
+                print(f"× [{label}] 失败 rc={rc}", file=sys.stderr)
+                print((err or out).strip()[-500:], file=sys.stderr)
+                break
+    else:
+        for label, argv in steps:
+            log_lines.append(f"\n[{label}] rc-pending argv={' '.join(argv)}")
+            r = run_step(argv, skill)
+            log_lines.append(f"[{label}] rc={r.returncode}")
+            if r.stdout.strip():
+                log_lines.append("[stdout] " + r.stdout.strip()[-500:])
+            if r.stderr.strip():
+                log_lines.append("[stderr] " + r.stderr.strip()[-500:])
+            if r.returncode != 0:
+                ok = False
+                fail_rc = r.returncode
+                print(f"× [{label}] 失败 rc={r.returncode}", file=sys.stderr)
+                print((r.stderr or r.stdout).strip()[-500:], file=sys.stderr)
+                break
 
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 

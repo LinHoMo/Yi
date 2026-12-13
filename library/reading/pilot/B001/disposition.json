@@ -1,0 +1,647 @@
+{
+  "source_id": "B001",
+  "chapters": [
+    {
+      "chapter_id": "J01-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C017",
+      "status": "read_cited",
+      "cited_by": [
+        "B001-A01",
+        "B001-A02",
+        "B001-A03",
+        "B001-A04",
+        "B001-A05",
+        "B001-A06"
+      ]
+    },
+    {
+      "chapter_id": "J01-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J01-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J02-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C030",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J03-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C030",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C035",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C036",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C037",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C038",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C039",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C040",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C041",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C042",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C043",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C044",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C045",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C046",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C047",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C048",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C049",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C050",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C051",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C052",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C053",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C054",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C055",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C056",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C057",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C058",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    },
+    {
+      "chapter_id": "J04-C059",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八"
+    }
+  ]
+}

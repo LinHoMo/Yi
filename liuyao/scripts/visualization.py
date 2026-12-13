@@ -6,6 +6,12 @@
 历史：本模块曾是完整可视化引擎（雷达/动变/应期时间线/八宫图/批量对比/历史统计
 与 HTML 报告组装）。M3.1 之后报告只从 `scripts/render.py` 出，上述生成器已无
 调用方，2026-09-26 收敛为只保留本卦+变卦 SVG 卦盘。
+
+全局审计批次（移动端）：
+- 宽屏 `layout="wide"`：本卦左、变卦右，viewBox 700×240（旧口径不变）；
+- 窄屏 `layout="narrow"`：本卦上、变卦下，viewBox 340×470——手机上不再把两卦
+  并排挤进 300px 而把标注缩到 ~4px；两份图由 CSS media 切换，无需 JS。
+- 两份图都带 `role="img"` 与 `<title>/<desc>`，desc 逐爻给文字等价（读屏可用）。
 """
 from __future__ import annotations
 
@@ -16,57 +22,54 @@ LINE_GAP = 12
 LINE_HEIGHT = 10
 YIN_GAP = 8  # 阴爻中间缺口宽度
 
+_SVG_STYLE = (
+    '<style>'
+    '.hex-title{font:bold 14px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#332e26}'
+    '.hex-sub{font:12px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#6b6252}'
+    '.yang-line{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
+    '.yin-line-l,.yin-line-r{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
+    '.moving-marker{fill:#a8402f;font:bold 16px sans-serif}'
+    '.world-mark{fill:#a8402f;font:bold 12px sans-serif}'
+    '.response-mark{fill:#41586a;font:bold 12px sans-serif}'
+    '</style>'
+)
 
-def generate_hexagram_diagram(result_data, width=700, height=240):
-    """生成本卦 + 变卦并列的卦象图
 
-    高度缺省 240（2026-10-25 前 500）：六爻自下而上画到 y≈174、动变框到 y≈186，
-    500 留下 ~320px 死白把后续正文顶出一屏。改高度属纯呈现，爻位计算不动。
-    """
-    orig = result_data.get("original_hexagram", {})
-    changed = result_data.get("changed_hexagram")
+def _line_summary(yao: dict) -> str:
+    """一爻的文字等价（供读屏与 <desc>）：位/六神/六亲/支/世应/空/动。"""
+    bits = [f"第{yao.get('position', '?')}爻"]
+    for key in ("six_spirit", "six_relation", "earthly_branch"):
+        v = yao.get(key)
+        if v:
+            bits.append(str(v))
+    if yao.get("is_world"):
+        bits.append("世")
+    if yao.get("is_response"):
+        bits.append("应")
+    if yao.get("is_empty"):
+        bits.append("旬空")
+    bits.append("动" if yao.get("is_moving") else "静")
+    return " ".join(bits)
 
-    svg_parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%">']
-    svg_parts.append(
-        '<style>'
-        '.hex-title{font:bold 14px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#332e26}'
-        '.hex-sub{font:11px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#8c8271}'
-        '.yang-line{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
-        '.yin-line-l,.yin-line-r{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
-        '.moving-marker{fill:#a8402f;font:bold 16px sans-serif}'
-        '.world-mark{fill:#a8402f;font:bold 12px sans-serif}'
-        '.response-mark{fill:#41586a;font:bold 12px sans-serif}'
-        '</style>'
-    )
 
-    # 本卦（左）
-    orig_name = orig.get("name", "?")
-    orig_palace = orig.get("palace", "?")
-    orig_gen = orig.get("generation", "?")
-    title_l = f"本卦：{orig_name}（{orig_palace}宫 {orig_gen}）"
-
-    # 画本卦 — 从下往上
-    lines_l = list(reversed(orig.get("yao_lines", [])))
-    start_x_l = 60
-    start_y_l = 60
-
-    svg_parts.append(f'<text x="180" y="30" text-anchor="middle" class="hex-title">{html.escape(title_l)}</text>')
+def _draw_lines(parts: list[str], lines_l: list[dict], start_x: int, start_y: int,
+                *, labels: bool) -> None:
+    """画一卦六爻（自下而上）；labels=True 时带世应/六神/六亲/支/空标注。"""
     for i, yao in enumerate(lines_l):
-        y_pos = start_y_l + i * (LINE_HEIGHT + LINE_GAP)
+        y_pos = start_y + i * (LINE_HEIGHT + LINE_GAP)
         yang = yao.get("nature") == "yang"
         moving = yao.get("is_moving", False)
-        # 画爻
         if yang:
-            svg_parts.append(f'<line x1="{start_x_l}" y1="{y_pos}" x2="{start_x_l+LINE_WIDTH}" y2="{y_pos}" class="yang-line"/>')
+            parts.append(f'<line x1="{start_x}" y1="{y_pos}" x2="{start_x+LINE_WIDTH}" y2="{y_pos}" class="yang-line"/>')
         else:
-            mid = start_x_l + LINE_WIDTH / 2
-            svg_parts.append(f'<line x1="{start_x_l}" y1="{y_pos}" x2="{mid-YIN_GAP}" y2="{y_pos}" class="yin-line-l"/>')
-            svg_parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos}" x2="{start_x_l+LINE_WIDTH}" y2="{y_pos}" class="yin-line-r"/>')
-        # 动爻符号
+            mid = start_x + LINE_WIDTH / 2
+            parts.append(f'<line x1="{start_x}" y1="{y_pos}" x2="{mid-YIN_GAP}" y2="{y_pos}" class="yin-line-l"/>')
+            parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos}" x2="{start_x+LINE_WIDTH}" y2="{y_pos}" class="yin-line-r"/>')
+        if not labels:
+            continue
         if moving:
             symbol = "○" if yang else "×"
-            svg_parts.append(f'<text x="{start_x_l+LINE_WIDTH+14}" y="{y_pos+4}" class="moving-marker">{symbol}</text>')
-        # 标注
+            parts.append(f'<text x="{start_x+LINE_WIDTH+14}" y="{y_pos+4}" class="moving-marker">{symbol}</text>')
         label_parts = []
         if yao.get("is_world"):
             label_parts.append('<tspan class="world-mark">世</tspan>')
@@ -77,44 +80,81 @@ def generate_hexagram_diagram(result_data, width=700, height=240):
         branch = html.escape(yao.get("earthly_branch", ""))
         empty_mark = "(空)" if yao.get("is_empty") else ""
         text_label = f"{spirit}{relation}{branch}{empty_mark}"
-        svg_parts.append(
-            f'<text x="{start_x_l+LINE_WIDTH+44}" y="{y_pos+4}" class="hex-sub">{"".join(label_parts)} {text_label}</text>'
+        parts.append(
+            f'<text x="{start_x+LINE_WIDTH+44}" y="{y_pos+4}" class="hex-sub">{"".join(label_parts)} {text_label}</text>'
         )
 
-    # 变卦（右）
-    if changed:
-        changed_name = changed.get("name", "?")
-        svg_parts.append(f'<text x="520" y="30" text-anchor="middle" class="hex-title">变卦：{html.escape(changed_name)}</text>')
-        changed_positions = set(changed.get("changed_lines", []))
-        start_x_r = 420
-        for i, yao in enumerate(lines_l):
-            pos = 6 - i  # position 1-6 from bottom
-            y_pos = start_y_l + i * (LINE_HEIGHT + LINE_GAP)
-            if pos in changed_positions:
-                # 变后的阴阳
-                old_yang = yao.get("nature") == "yang"
-                yang = not old_yang  # 阴阳互变
-            else:
-                yang = yao.get("nature") == "yang"
-            if yang:
-                svg_parts.append(f'<line x1="{start_x_r}" y1="{y_pos}" x2="{start_x_r+LINE_WIDTH}" y2="{y_pos}" class="yang-line"/>')
-            else:
-                mid = start_x_r + LINE_WIDTH / 2
-                svg_parts.append(f'<line x1="{start_x_r}" y1="{y_pos}" x2="{mid-YIN_GAP}" y2="{y_pos}" class="yin-line-l"/>')
-                svg_parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos}" x2="{start_x_r+LINE_WIDTH}" y2="{y_pos}" class="yin-line-r"/>')
-            if pos in changed_positions:
-                svg_parts.append(
-                    f'<rect x="{start_x_r-2}" y="{y_pos-8}" width="{LINE_WIDTH+4}" height="20" fill="none" stroke="#a8402f" stroke-width="1.5"/>'
-                )
-                # 本卦原爻（虚线示意）
-                old_yang2 = yao.get("nature") == "yang"
-                col = "#b3a88f"
-                if old_yang2:
-                    svg_parts.append(f'<line x1="{start_x_r}" y1="{y_pos-2}" x2="{start_x_r+LINE_WIDTH}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
-                else:
-                    mid = start_x_r + LINE_WIDTH / 2
-                    svg_parts.append(f'<line x1="{start_x_r}" y1="{y_pos-2}" x2="{mid-YIN_GAP}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
-                    svg_parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos-2}" x2="{start_x_r+LINE_WIDTH}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
 
-    svg_parts.append("</svg>")
-    return "\n".join(svg_parts)
+def _draw_changed(parts: list[str], lines_l: list[dict], changed: dict,
+                  start_x: int, start_y: int) -> None:
+    """画变卦：变爻位画变后阴阳＋朱砂框，并以虚线示意本卦原爻。"""
+    changed_positions = set(changed.get("changed_lines", []))
+    for i, yao in enumerate(lines_l):
+        pos = 6 - i  # position 1-6 from bottom
+        y_pos = start_y + i * (LINE_HEIGHT + LINE_GAP)
+        old_yang = yao.get("nature") == "yang"
+        yang = (not old_yang) if pos in changed_positions else old_yang
+        if yang:
+            parts.append(f'<line x1="{start_x}" y1="{y_pos}" x2="{start_x+LINE_WIDTH}" y2="{y_pos}" class="yang-line"/>')
+        else:
+            mid = start_x + LINE_WIDTH / 2
+            parts.append(f'<line x1="{start_x}" y1="{y_pos}" x2="{mid-YIN_GAP}" y2="{y_pos}" class="yin-line-l"/>')
+            parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos}" x2="{start_x+LINE_WIDTH}" y2="{y_pos}" class="yin-line-r"/>')
+        if pos in changed_positions:
+            parts.append(
+                f'<rect x="{start_x-2}" y="{y_pos-8}" width="{LINE_WIDTH+4}" height="20" fill="none" stroke="#a8402f" stroke-width="1.5"/>'
+            )
+            col = "#b3a88f"
+            if old_yang:
+                parts.append(f'<line x1="{start_x}" y1="{y_pos-2}" x2="{start_x+LINE_WIDTH}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
+            else:
+                mid = start_x + LINE_WIDTH / 2
+                parts.append(f'<line x1="{start_x}" y1="{y_pos-2}" x2="{mid-YIN_GAP}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
+                parts.append(f'<line x1="{mid+YIN_GAP}" y1="{y_pos-2}" x2="{start_x+LINE_WIDTH}" y2="{y_pos-2}" stroke="{col}" stroke-width="2" stroke-dasharray="4 2"/>')
+
+
+def generate_hexagram_diagram(result_data, width=700, height=240, layout="wide"):
+    """生成本卦 + 变卦卦象图。
+
+    layout="wide"：并排（缺省，宽屏；爻位计算与旧版逐字一致）；
+    layout="narrow"：上下叠放，viewBox 340×470，供 ≤720px 视口使用。
+    高度缺省 240：六爻自下而上画到 y≈174、动变框到 y≈186，500 会留大片死白。
+    """
+    orig = result_data.get("original_hexagram", {})
+    changed = result_data.get("changed_hexagram")
+    orig_name = orig.get("name", "?")
+    lines_l = list(reversed(orig.get("yao_lines", [])))
+
+    title_text = f"卦盘：本卦 {orig_name}" + (f"，变卦 {changed.get('name', '?')}" if changed else "（静卦无变）")
+    desc_text = "；".join(_line_summary(y) for y in (orig.get("yao_lines", []) or [])) or "无爻线数据"
+    if changed:
+        desc_text += "。变爻位：" + ("、".join(str(p) for p in (changed.get("changed_lines") or [])) or "无")
+
+    narrow = layout == "narrow"
+    if narrow:
+        width, height = 340, (470 if changed else 240)
+    uid = "n" if narrow else "w"
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%"'
+        f' role="img" aria-labelledby="hexagram-title-{uid} hexagram-desc-{uid}">',
+        f'<title id="hexagram-title-{uid}">{html.escape(title_text)}</title>',
+        f'<desc id="hexagram-desc-{uid}">{html.escape(desc_text)}</desc>',
+        _SVG_STYLE,
+    ]
+
+    title_l = f"本卦：{orig_name}（{orig.get('palace', '?')}宫 {orig.get('generation', '?')}）"
+    if narrow:
+        parts.append(f'<text x="170" y="30" text-anchor="middle" class="hex-title">{html.escape(title_l)}</text>')
+        _draw_lines(parts, lines_l, 40, 60, labels=True)
+        if changed:
+            parts.append(f'<text x="170" y="270" text-anchor="middle" class="hex-title">变卦：{html.escape(changed.get("name", "?"))}</text>')
+            _draw_changed(parts, lines_l, changed, 40, 300)
+    else:
+        parts.append(f'<text x="180" y="30" text-anchor="middle" class="hex-title">{html.escape(title_l)}</text>')
+        _draw_lines(parts, lines_l, 60, 60, labels=True)
+        if changed:
+            parts.append(f'<text x="520" y="30" text-anchor="middle" class="hex-title">变卦：{html.escape(changed.get("name", "?"))}</text>')
+            _draw_changed(parts, lines_l, changed, 420, 60)
+
+    parts.append("</svg>")
+    return "\n".join(parts)

@@ -34,13 +34,14 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 DISC = ROOT / "bazi"
 SCRIPTS = DISC / "scripts"
-# 零 import 壳：拆包 re-export 壳（pattern，客户端已为 0）＋ 808 新增壳模块 lineage。
-# lineage：仅做版本号计算（engine_revision／rule_set_version／sources_revision 与告警装配），
-# 无业务导出；其同层消费边在 scripts/ 内，本门扫描跳过 scripts/ 自身，门外看不到，故按壳登记。
-NO_IMPORT_SHELLS = {"pattern", "lineage"}
+# 零 import 壳：拆包 re-export 壳（pattern，客户端已为 0）。
+# 全局审计批次：lineage 原按壳登记（门外看不到 scripts/ 内的消费边）；本批新增
+# tests/lineage_coverage_test.py 直接 import lineage，它已有测试入边，不再是零 import 壳，
+# 改按 SIBLING_HELPERS 登记（生产消费方是同层 scripts/analyze.py，本门扫描跳过 scripts/ 自身）。
+NO_IMPORT_SHELLS = {"pattern"}
 # 789 批：scripts 内兄弟模块共用的辅助库。生产消费方是同层 scripts 模块（chart／analyze import 它），
 # 本门扫描跳过 scripts/ 自身，门外看不到这条生产边；它有测试入边，不是零 import 壳。
-SIBLING_HELPERS = {"input_normalize", "time_tz"}
+SIBLING_HELPERS = {"input_normalize", "time_tz", "lineage"}
 PACKAGE_MARKERS = {"__init__"}
 
 

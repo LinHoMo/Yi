@@ -1,3 +1,206 @@
+## 2026-12-13 · 第八百二十四批（R1 移动＋R2 阅读流水线＋R3 智能体门＋R4 性能多端）
+
+> 仓级架构批，**不触两科推演判据与评分**（六爻侧同批见第九百五十批）。承接 823 批
+> 的加法面，本批把「真源上收、阅读试点、智能体门、性能多端」四件事做完并全绿。
+
+- **R1 移动（真源上收）**：
+  - 81 份在册书证从两科 `data/sources/` **复制**上收 `library/books/<科>/`（字节一致，
+    含 9 份历史入库 wikitext 参照链＋provenance＋edition_register）；
+  - `library/sync_library.py` 改为**同步器**（同 `kernel/sync_kernel.py` 范式）：
+    `--write` 分发真源→两科 `data/sources/`、`--check` 字节比对（CRLF 归一化）、
+    `--selftest` 三类负例；实跑 81 件逐字节一致。
+  - `registry.json` 增 `truth_path` 字段；两科 `data/sources/` 自此为**生成物**，
+    手改即被判红。gitignore 抓取件（非在册 wikitext、meta.json、collation/）不在同步器
+    视野内——它们是原始抓取产物，不是真源分发件。
+  - **tzdata 刻意不去重**：`STANDALONE_DATA_DIRS` 要求两科各自可拷走运行，缺
+    `runtime_tz` 会静默降级到系统时区库；理由已登记 `library/README.md`。
+- **R2 阅读流水线（试点）**：
+  - `library/reading/prepare.py`：定界器——按卷/章切块，锚点 `Bxxx#Jxx-Cxx-Pxxxx`，
+    产 manifest＋parents.jsonl＋manifest.sha256 侧车；《增删卜易》实跑 127 章 / 3365 段
+    （正文起 L177，跳过 TOC）。
+  - `library/reading/schema/yi-reading.schema.json`：`yi-reading/1` 信封（与 FunnelRead 1.3
+    同名同义）；`library/reading/verify.py` 四门（锚点存在性/引文逐字/章节处置/案例隔离）
+    ＋骨架校验，六类负例自证。
+  - **试点资产** `library/reading/pilot/B001/`：读《增删卜易》六神章第十八（J01-C017），
+    6 条主张（含 2 条案例卡、1 条规则卡：六神不单独定吉凶），127 章处置完整
+    （1 read_cited ＋ 126 not_read 带理由）。`verify.py` 实跑全绿；
+    真盘负例（改一字「吉→祥」）被逐字门当场判红。
+- **R3 智能体解耦门**：`devkit/check_agents_contract.py`——AST 扫描对拍 `protocol/agents.json`
+  声明与实际行为：reader 不触案例库、engine 交付路径不触案例库、gate 不写 L1 真源、
+  声明面自洽、0 结果判红；五类负例自证＋真盘探针（塞 `bazi/data/cases/...` 字面量）
+  当场判红。
+- **R4 性能与多端**：
+  - `workspace/bin/yi.py --inproc`：四段在本进程内依次跑（四段仍只经 JSON 信封传递）；
+    实测 **0.83s → 0.41s（2.2×）**。
+    **落地位置更正**：`workspace/` 被根 `.gitignore` 锚定（`/workspace/`），故实现写在
+    **受跟踪的 `runtime_template/bin/yi.py`**（L3 骨架唯一真源）再复制到运行区；
+    直接改 `workspace/` 不会入库。
+  - `scripts/lineage.py`（六爻侧同批）：`engine_revision` 的 git 结果按「引擎面 stat
+    签名」跨进程缓存——签名不变即复用，省掉整条 git 子进程（实测 100–133ms → 1.5ms）；
+    签名变即重新问 git，不把旧脏净读数当新读数。
+  - `workspace/bin/yi.py --serve`：零依赖只读预览（127.0.0.1，`--port` 可指定）；
+    端到端实测三路由 200；**裸 socket 穿越探针**（绕过客户端 URL 规范化）
+    `/out/../../../AGENTS.md`、`/out/../../../../AGENTS.md`、`/logs/../config/local.json`
+    均 **403**。
+  - `workspace/bin/bench.py`＋`devkit/check_repo_budget.py`：体积/依赖/性能三判据门。
+    **性能预算按实测定标 0.45s**（原设计稿 0.35s 是未实测的估计值，实测达不到；
+    按 AGENTS §六.6 改为实测定标并写明构成：启动 0.05 ＋ 导入 0.16 ＋ 计算 0.20）。
+- **判据／读数**（2026-12-13 本机实跑）：`python -m pytest` **172 passed**；
+  两科 `check.py --fast` rc=0；三层门 `--full` rc=0；根 docs 门 rc=0；
+  发布闭包 `--check` rc=0；书证许可门 rc=0（40 份）；注册面门 rc=0；
+  新增四门（scratch 预算/仓库预算/智能体契约/书证同步）全绿。
+- **不做**：不改两科 `engine/`、评分权重、expected、split；不删 `data/sources/`
+  原件（本批是**复制上收**，原件保留为生成物基线）；tzdata 不去重（理由已登记）。
+
+## 2026-12-13 · 第八百二十三批（R1 加法：library/ 书证登记册＋对账门＋阅读契约＋protocol/ 智能体解耦面）
+
+> 仓级架构批，**不触两科代码与推演读数**（六爻侧同批见第九百四十九批）。本批立
+> library/ 第 4 真源区与 protocol/ 解耦声明面，**不移动**两科 `data/sources/` 真源
+> （移动批待 owner 确认，设计稿 §十.2）。重组总设计见 `scratch/design-yi-restructure-2026-12.md`。
+
+- **新增（仓级，全部加法）**：
+  - `library/books/registry.json`（schema `yi-library-books/1`）：从两科 `data/sources`
+    实扫生成，40 条底本（含 dz 校订件＋wikitext 参照链）逐条登记 sha256/bytes/subject/kind；
+    跨科重复件 `yiin_dz.dz.txt`/`yimao_dz.dz.txt` 实测字节一致，登记于
+    `cross_subject_duplicates`。真源仍在各科 `data/sources`，本册是对账登记面。
+  - `library/sync_library.py`（--check/--selftest）：登记册↔盘面逐字段对账＋跨科重复件
+    字节一致门；四类负例（sha篡改/幽灵/跨科漂移/空集）自证通过；实盘 rc=0。
+  - `CONTRACT-READING.md`（根文书）：阅读五步契约（定界/萃取/合并/分层/校验），
+    schema `yi-reading/1` 字段与 FunnelRead 1.3 对齐互认；六态章节处置；三级证据阶梯
+    （engineering/independent_model/external）；四类卡片（quote/rule/case/concept）。
+    R2 批阅读流水线的判据前置。
+  - `protocol/agents.json`（schema `yi-agents/1`）＋ `protocol/README.md`：四类 agent
+    （reader/engine/gate/review）能力清单（输入/输出/禁触/信封）；agent 间只经 JSON 信封/
+    门禁退出码/登记台账通信。R3 批落地 check_agents_contract 声明-行为一致门。
+  - `library/README.md`：第 4 真源区定位与三真源同范式说明。
+- **判据／读数**（2026-12-13 本机实跑）：三层门 `--full` rc=0；根 docs 门 rc=0；
+  scratch 预算门 rc=0；发布闭包门 `--check` rc=0（missing 0）；library 对账门 rc=0。
+- **不做**：不动两科 `data/`、`engine/`、评分与 expected；不移动 `data/sources`
+  （638 处引用面待 owner 确认移动批）；protocol/ 只立声明不接运行时。
+
+## 2026-12-13 · 第八百二十二批（R0 治理：scratch 7 天窗清扫＋滚动预算门＋个人项目租户区＋重组设计稿）
+
+> 仓级治理批，**不触两科代码与推演读数**（六爻侧同批见第九百四十八批）。本批把
+> 「scratch 是临时的」从纪律变成机器判据，并给个人项目立租户面。重组总设计见
+> `scratch/design-yi-restructure-2026-12.md`（R0–R4 分批路线）。
+
+- **改了什么（仓级）**：
+  - `scratch/` 按 7 天窗清扫：12,478 件 / 307.5MB 删除（含 venv 抓取件、探针、门禁日志、
+    批次工作区），快照与补记登记于 `workspace/archive/2026-12/scratch-sweep-2026-12-13.json`
+    与 `-NOTES.md`（补记如实登记 2 件非临时件误入窗口：`edition-2026-12/collation.json`
+    可由门 [50] `--recompute` 现场重生，`gen_register.py` 的产物已入库为真源，无数据损失）。
+    清扫后 scratch 余 15 件 / 0.65MB。
+  - 新门 `devkit/check_scratch_budget.py`（--selftest 负例自证通过）：件数 ≤200、字节
+    ≤10MB、年龄 ≤30 天三判据；实盘 rc=0。
+  - L3 新增 `workspace/projects/`（个人项目租户区）：`_index.json`（schema
+    `yi-projects-index/1`，登记 3 项——本重组工程、FunnelRead 外部仓锚点、桌面学习资料
+    索引；外部路径一律 `__user__` 占位）＋ README（四步处理流程与边界衔接）。
+    外部仓与资料只登记锚点不搬迁原件；与两科 `data/cases/` 隔离铁律互不影响。
+  - `workspace/archive/2026-12/` 增 `batch-notes/`（1 份批次工作脚本可逆归档）。
+- **为什么是问题**：scratch 实测 12,493 件 / 308MB（11 月批次残留混居），L1 被过程残留
+  污染；个人项目（外部精读仓、学习资料）此前无登记位。三层门 `--full` 复跑 rc=0。
+- **不做**：不动两科 `data/`、`engine/`、评分与 expected；design 稿属 gitignore 的
+  scratch，不入库（AGENTS §三「一次性脚本放 scratch/」），其结论以本条与后续批次登记为准。
+
+## 2026-12-12 · 第八百二十一批（全局审计整改一：失败不静默、血缘覆盖实际规则、DST 钟面歧义显形）
+
+> 六爻侧同批见第九百四十七批。本批只改「失败处理／版本血缘／时间口径显形」，
+> **不改评分权重、expected、split 与判词文案**；两科金标准指纹零漂移。
+
+- **改了什么**：
+  - `scripts/chart.py`：删掉神煞与命身宫的 `except Exception: []/{}` 兜底。旧写法把任何
+    计算失败伪装成「没有神煞／没有命宫」，读者分不清「无」与「算崩」（AGENTS.md §一.1
+    「失败不得手动替代」）。现在异常向上抛，由 CLI 报错退出。
+  - `scripts/bazi_factors/dayun.py`：删掉求交节失败的 `except Exception: years_decimal = 3.0`。
+    3.0 只是**缺出生时刻**（受限读法）的占位起运岁；有出生时刻而算崩时回落同一个常数、
+    照常输出 8 步大运，等于用占位读数冒充实算。现在直接抛。
+  - `scripts/lineage.py`：① `rule_set_version` 扩面到**引擎实际消费的规则面**——
+    新增 `RULE_GLOBS`（`data/rules/**/*.json` ＋ `data/*.json` 顶层判词／叙述模板／取象表），
+    此前改 `data/verdicts.json` 不动版本号；② `engine_revision` 在引擎源码面
+    （`ENGINE_PATHS`＝本科 scripts/core ＋ `kernel/`）有未提交改动时加 `-dirty`，
+    脏净判不了时记 `unknown:worktree-state-unknown` 并发 `ENGINE_REVISION_UNKNOWN`，
+    不谎称干净；③ 规则面为 0 份文件时抛错（0 结果 ≠ 通过）。
+  - `scripts/time_tz.py`：新增 `wall_fold_state()`（PEP 495 fold=0/1 对比）判 DST 切换处的
+    钟面歧义——回拨时**重复出现两次**（repeated）、拨快时**在当地不存在**（nonexistent）；
+    `resolve_wall_pair()`／`normalize_to_beijing()` 随结果带 `fold_state`。
+    `scripts/chart.py` 把它写进 `time_base.dst_fold`（两候选）并发新告警
+    `dst_wall_ambiguous`（已登记 `data/rules/warnings.json`，severity=caution）。
+    **柱位口径不变**：仍取 fold=0，只是不再静默取一边；无歧义不产该块。
+  - 契约与文档同批：根 `CONTRACT.md` §四-quinqu（规则面／dirty 口径）、§四-sexies
+    （`dst_fold` 与新告警）、§四-ter（时区条款两科通用的更正）；`references/api_spec.md`
+    元数据面与时区双轴节同步。
+- **新增测试**（原生 pytest，不入桥接清单）：
+  - `tests/fail_loud_delivery_test.py`（6 例）：注入异常证明神煞／命身宫／顺逆大运求交节
+    失败都会抛；正例证明正常路径仍有读数；缺出生时刻仍走**有标记的**占位读法。
+  - `tests/lineage_coverage_test.py`（8 例）：规则面含判词册、内容变化即换版本号、
+    空面判错、dirty／clean／判不了三态、lineage 仍三键。
+  - `tests/dst_fold_test.py`（8 例）：纽约 2023-11-05 01:30（重复）与 2023-03-12 02:30
+    （不存在）经**正式 CLI 路径**产出告警与两候选；无歧义路径不产 `dst_fold`。
+- **判据／读数**（2026-12-12 本机实跑）：
+  - `dev_tools/golden.py verify`：40 例，机械 `7f00f74111c91424`／措辞 `36c6207f753d6128`，
+    **与基线一致，零漂移**。
+  - `eval/evaluate.py --split tune`：strict **95.1%**（n=61）；`--split holdout`：strict
+    **98.9%**（n=298）。两值与 `dev_tools/check.py` 的 `BASELINE` 逐项持平，无回归。
+  - `dev_tools/check.py --fast` rc=0；`check_warnings_lineage.py` rc=0（码表 8 条）；
+    `check_layer_contract.py` rc=0。
+- **口径可比性**：`rule_set_version` 与 `engine_revision` 的**取值口径已变**
+  （规则面扩面＋dirty 后缀），**新旧版本号不可比**（AGENTS.md §四.4）；对齐分、权重、
+  expected、判词与指纹口径一律未动，故分数与指纹仍可比。
+- **同批·第二批（交付面与文档，2026-12-12 续）**：
+  - `devkit/build_release.py` 的发布说明原写「当前不支持农历输入」，与八字已支持农历的事实
+    不符（AGENTS.md §六.3），改为如实分科表述（八字支持农历/真太阳时，六爻只按公历）。
+  - `kernel/sync_kernel.py --standalone` 补齐运行必需 data 子目录：新增 `STANDALONE_DATA_DIRS`
+    （rules/golden/ontology/lunar/solar_terms/runtime_tz）。此前缺 `solar_terms` 会让导出包
+    全年份回退 Meeus 近似、缺 `runtime_tz` 会改用系统时区库——都是**静默降级**不是报错。
+    清单与发布闭包 `INCLUDED_DIRS` 由新测试逐项对拍。
+  - Python 版本口径统一：README 由「3.13」改为「3.12–3.14（CI 两端各跑一遍；本机实测 3.14.7）」，
+    `.github/workflows/ci.yml` 快档加 `python-version: ["3.12","3.14"]` 矩阵（fail-fast:false）。
+  - 新增 `tests/standalone_export_test.py`（3 例）：导出清单 ⊇ 发布闭包 data/*；真导出到临时目录后
+    运行必需子目录逐个在包内；包内 `chart.py --help` rc=0。
+  - 台账同批回挂：`bridge_untracked_ledger_test.PENDING_UNTRACKED` 逐条登记新测试；
+    `selftest_face_test.NO_SELFTEST_N` 92→96（按磁盘实测，非门测试）；
+    `scripts_entrypoints_test` 把 `lineage` 从零 import 壳改登记为兄弟辅助库（本批起有测试入边）。
+  - CHANGELOG 滑窗按 15 条口径滚出第八百零六批至历史索引。
+- **同批·账台与性能（2026-12-12 续）**：
+  - `engine_revision` 两次 git 子进程合并为一次 `git status --porcelain=v2 --branch -uno`，
+    实测 96ms→33ms（冷 analyze 路径省一次进程启动）；判据与 `-dirty` 语义不变。
+  - 六爻账台 `readout_ledger.py` 同批回挂三项并修一处「缓存热即假分家」的探针缺陷，
+    逐条归因见 `liuyao/docs/CHANGELOG.md` 第九百四十七批。
+- **同批·两处既有门禁缺陷修复（2026-12-13 续）**：
+  - `devkit/check_three_layers.py`：L3↔L2 字节对拍把 `data/cache/` 运行态派生件当成
+    「L2 未登记件」——跑过一次 `yi.py` 后 `liuyao/data/cache/lineage_cache.json` 落盘，
+    本门即判红（本批实测）。现按**目录前缀**豁免 `data/cache/`（全仓声明的可重生产物区），
+    并补两条自证：正例豁免该目录、负例仍抓 `data/` 顶层同名野文件（豁免不放大成「凡 cache 皆免」）。
+    实测 `--full` 与 `--selftest` 均 rc=0。
+  - `bazi/references/book_coverage.md`：台账与现场实算不符（滴天髓 wikitext 被引行 25≠27、
+    精确引 21≠27、覆盖 4.22≠4.56，另加自动小结）。该表是工具生成件，按其自身指示
+    `book_coverage.py --write` 重写（**未手改任何数字**），复跑 `--reconcile` 逐格相符
+    （24 份底本、扫描 539 份文件）。此项在 HEAD 干净 worktree 上同样判红，属既有欠账。
+- **同批·候选池 5 项红转绿（2026-12-13，真实修复非改期望）**：
+  - **判卷复验口径归正**（`dev_tools/open_candidate_pools.py`）：旧实现拿**现场引擎重算**
+    去比历史开卷记录，于是引擎每演进一次（2026-11-24 交节 instant 口径、11-25 规则链修复批）
+    历史开卷就判红——把合法演进当成「判卷被改写」。现按 542/546 批
+    `open_yilin_candidates.check_open` 已确立的范式改为校验**痕迹自洽**：
+    `result_sha` 须覆盖**记录**逐例行、ID/顺序与候选池对齐、冻结指标未被偷换、
+    `open_count==1`、n<30 无率值、状态同步；现场重算差异由新增 `drift_notes()` 作
+    **NOTE 归因**（点名开卷 commit 与现场 HEAD、列出漂移案例），不判红、更不回写记录。
+    实测：神峰池 3 例（SFC073/105/108）现场读数与开卷时（c5a0789）不同，如实披露。
+    原有 5 项自证（1 正例＋4 负例）仍全过。
+  - **开卷后入册的重叠改为具名登记**：769 批把 SF001–SF005 正式入册后，神峰候选池
+    SFC001/007/011/032/067 与在册同四柱（另 SFC052 与 ZC021 同四柱），旧口径直接判红。
+    已开卷池的成员与 append-only 判卷记录绑定，**剔案会改写历史**，故改为：
+    ① `mine_dts_candidates.enrolled_index()` 新增「四柱 → (在册 id, 出处)」索引；
+    ② 挖掘器对**已开卷池既有成员**保留不动并生成 `enrolled_after_open` 声明，池外新案仍按原口径去重；
+    ③ 复验器要求重叠**必须具名且属实**（case_id／file 与在册逐一对上），未登记或指错即红；
+    ④ 池内 6 案按同一形态**只追加**该声明字段——`open_result` 与 `result_sha`
+    （`9e138af337f9b5b5`）逐字节未动，157 案成员与 17 项 excluded 均未变；
+    ⑤ `--write` 对已开卷池**拒绝覆盖**（旧实现会抹掉判卷记录）。
+    复验器新增 3 类负例（撤声明／指错案／缺理由），selftest 由 14 类增至 **17 类全红**。
+  - 判据/读数：`mine_shenfeng_candidates --check`、`verify_shenfeng_candidates`、
+    `open_candidate_pools --verify` 均 rc=0；金标准与对齐分未动（本批不碰引擎判读）。
+- **已知遗留**：`data/lunar`／`data/solar_terms` 等历法底表不计入规则面（它们是历法数据、
+  不是判词规则），其变更由 `sources_revision` 与历法金标门负责；本批不改该分工。
+
 ## 2026-12-12 · 第八百二十批（八字门控并行化＋CI 结构测试对齐；六爻侧同批见第九百四十六批）
 
 > 编排批次；六爻侧同批见第九百四十六批（六爻门控并行化＋分析血缘磁盘缓存）。
@@ -662,103 +865,3 @@
 - **已知遗留**：`corpus_reports.py` 余量 1.57× 为全仓最薄 fast 门，历史有分钟级尖峰记录，
   列观察项；若在争用环境复现 >60s，再按 max×1.6~2.0 登记帽值；`run_all_tests` standalone
   rc=1 为脏树未跟踪文件所致，干净克隆上须重跑确认。
-
-## 2026-11-22 · 第八百零九批（批次 814：测试与契约同源——键面零差异＋四条修绿）
-
-> 编排批次 814（本条按入库顺序编号，实施时间早于 816）。六爻同批见 `liuyao/docs/CHANGELOG.md`
-> 第九百三十九批。
-
-- **改了什么**：
-  - **契约键面对拍**：八字 chart 10 键／analyze 32 键，对 `data/rules/layer_contract.json`
-    `stages.<seg>.allowed` 逐键相符，extra／missing／required 全空；审计文档键数改两段式口径
-    （analyze 32/32，当时 29/29，797–803 批口径），旧快照与现口径并列。
-  - **四条修绿**：F1 `lineage` 壳模块入 `tests/scripts_entrypoints_test.py` 的 `NO_IMPORT_SHELLS`；
-    F2 `data/cache/tiered_eval/` 入 `tests/cache_artifacts_test.py` 的 `ALLOWED_DIRS`；
-    F5 `FLOOR_TESTS` 162→171 并同步 `dev_tools/check_floors.snapshot.json`；
-    [10] `references/api_spec.md` 补底本声明 `data/sources/ditian_sui_chanwei_dz.dz.txt`。
-- **判据／读数**（2026-11-22 归档复核）：
-  - 八字 `python bazi/dev_tools/check.py --fast` rc=0；六爻 `--fast` 同步 rc=0。
-  - 三级评测对拍：八字 n=359、L1 100.0%、不一致 0（指纹 `0A3FB033…DE1AEF9`，814 登记值）；
-    六爻 n=441、L1 strict 80.1%、不一致 0（指纹 `877A2A41…A7D8B90`，814 登记值）。
-  - 根 pytest 收敛 168 passed／2 failed；残留两红（`rules_readonly_test`、`data_tracking_test`）
-    唯一根因＝三份规则 JSON 在盘未入库也未忽略，属入库流程事项，非引擎／判据缺陷。
-- **判据／可比性**：未改 expected／案例／评分／契约 allowed 清单；键面对拍只核对现状与清单相符，
-  未为变绿放宽任何检查。读数口径未变，新旧可比。
-- **已知遗留**：三份规则 JSON 内容本批未动，入库留提交环节；根文档门 45 条误报系 816 证据脚本落点
-  与门豁免顺序缺陷，已由主控 2026-11-22 修复（脚本落 `scratch/`、科内前缀豁免优先于 TOP_DIRS、
-  补回归负例、仓根 `data/` 已删），full／fast／selftest 全 rc=0。
-
-## 2026-11-21 · 第八百零八批（批次 816 收口：写点逐行比对＋书证变体登记＋兜底口径不可比）
-
-> 编排批次 816。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十八批。
-
-- **改了什么**：
-  - **G5 写点登记门加强（逐行比对）**：`bazi/tests/write_sites_test.py` 在原有写方／桶集合
-    判据外，新增 `WRITE_LINES` 行指纹多重集注册表（指纹 = `sha1(去空白行文本)[:12]`，重复行保留
-    次数）；已登记文件盘上多出一行写操作 → 红，注册表有、盘上消失一行 → 红（防漏登／删行未回写）。
-    写操作识别口径收窄：`str.replace`／`datetime.replace`／`errors="replace"` 编码参数、
-    临时夹具与陈旧结果的 `unlink`／`rmtree` 清理不计入落盘写点（删除动作由隔离门另守）。
-    `bazi/references/bazi_write_sites.md` 同步改为逐行比对口径。
-  - **语料变体登记**：`data/sources/sanming_tonghui_siku.wikitext.txt`（四库本抓取 raw）补
-    provenance `sanming_tonghui_siku_wikitext.provenance.json`（sha256／bytes／chars／lines／
-    干支对／表／标题行／双口径行数／eol／LF 折行哈希逐项实测登记），并在 `docs/SOURCE-LICENSES.md`
-    补一源一行许可登记（同一维基文库渠道，CC BY-SA 4.0）。`[42]` 门新增 `optional_raw` 登记位：
-    按 .gitignore 不入库的抓取件不在盘时显式跳过、不冒充通过（口径同 `[43]`），未登记该旗标的
-    source_file 缺失仍判红。
-  - **证据脚本落点**：`docs/evidence/provenance_license.py` 结果由脚本旁改写到仓根
-    `data/cache/provenance_license.json`（gitignore 生成物区），docstring 与 evidence README
-    同步注明；重跑确认不再往 `docs/evidence/` 跟踪目录旁写 JSON。
-  - **G7（六爻侧）**：八字 `chart.py` 无 `--yao` 入参，本批八字侧无对应改动；六爻两条残留
-    修复见第九百三十八批。
-- **判据／读数**（2026-11-21 本机实跑）：
-  - `python bazi/tests/write_sites_test.py` rc=0（**43 写方、94 行写操作**，与 `WRITERS`／
-    `WRITE_LINES` 逐项相符）；`--selftest` rc=0，六个内存负例全红（未登记新写方／幽灵登记行／
-    已登记文件偷写留存区／幽灵豁免／注入新写行／删掉一行写操作）。
-  - `python bazi/dev_tools/check_source_provenance.py` rc=0（24 份 provenance 全核到）；
-    `python devkit/check_source_licenses.py` rc=0（**40 份一源一行：declared 11／unknown 29**）；
-    六爻 `check_source_provenance.py` rc=0（16 份）。
-  - `python docs/evidence/provenance_license.py` rc=0，产物在 `data/cache/`，`docs/evidence/`
-    旁无新写 JSON。
-- **判据／可比性（G12 不可比声明）**：**无参兜底口径变更（rc=0 → rc=2）**——`bazi/scripts/chart.py`
-  无参调用在 HEAD 基线静默回落 `datetime.now()`、按当前时刻出默认盘 rc=0（2026-11-21 本机抽测 HEAD
-  实跑：无参输出当前时刻盘、rc=0）；现显式拒绝、rc=2 纯中文报错「需要 --datetime／--date」。
-  **旧脚本／调用方依赖「无参兜底出当前时刻默认盘」的调用方式与新口径不可比**。评分／权重／
-  expected／split 口径一律未动，既有案例对齐分新旧可比；本声明只针对无参兜底入参路径，**不回改
-  第八百批（编排 803）历史条目正文**。
-- **已知遗留**：`optional_raw` 抓取件在干净克隆上不在盘，`[42]` 对该份显式跳过；六爻侧无对称
-  写点登记文档与门（第九百二十九批裁定不新设，避免为绿造门）；新文件未入库。
-
-## 2026-11-21 · 第八百零七批（发布包 references 闭包门＋三层门第 6 判据）
-
-> 编排批次 810。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十七批。
-
-- **改了什么**：新增 `devkit/check_release_closure.py`（L2 发布面闭包门：包内 SKILL.md／
-  references 引用三分类 in_package／excluded_by_design／missing，missing 必须 0；清单与 zip
-  实际件逐条对拍 arc 集合、sha256/bytes、文件数）；`devkit/check_three_layers.py` 第 6 判据
-  L3 技能目录 ↔ L2 zip 内容件字节一致；`docs/archive/2026-11/RELEASE-CLOSURE.md` 为闭包门刷新的产物，勿手改。
-- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_release_closure.py --check` rc=0——
-  八字 in_package 87／excluded_by_design 293／**missing 0**（prose 披露 63）；`--selftest`
-  rc=0，六条内存负例（漏登排除／无理由排除／悬空引用／哈希篡改／文件数不一致／登记而包内缺失）
-  全红。`python devkit/check_three_layers.py` rc=0（判据 1–6），八字 L3↔L2 mismatch 0／
-  missing 0／extra 0；`--selftest` rc=0，十一条负例全红。
-- **判据／可比性**：判据未改（只验引用闭包与字节一致，不评吉凶、不动评分口径）；闭合计数随发布
-  构建物变化，跨构建不可直接比大小；本批无案例对齐分产出。
-- **已知遗留**：闭包表随 dist 重建刷新，禁止手改；新文件未入库。
-
-## 2026-11-21 · 第八百零六批（Skill 路由互斥夹具＋三级评测骨架）
-
-> 编排批次 809。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百三十六批。
-
-- **改了什么**：新增 `devkit/fixtures/skill_routing_matrix.json`（14 条夹具：bazi 6／liuyao 6／
-  ask 2；两科专属域词表＋2 条白名单中性词带理由）与共享匹配模块 `devkit/fixtures/skill_routing.py`
-  （域词命中数比较、平局走 ask，不接 LLM）；新增 `bazi/tests/skill_routing_matrix_test.py`
-  （pytest，跨科只读六爻 SKILL.md）。三级评测：`devkit/tiered_eval.py` 共享骨架
-  （L0 结构否决／L1 机械对齐／L2 措辞卫生）＋ `bazi/eval/tiered_eval.py` 薄入口。
-- **判据／读数**（2026-11-21 本机实跑）：`python -m pytest bazi/tests/skill_routing_matrix_test.py -q`
-  rc=0，**21 passed**；`python bazi/eval/tiered_eval.py --help` rc=0
-  （`--split {tune,holdout,all,external_holdout}`）。
-- **判据／可比性**：判据未改——L1 复用既有 `eval/evaluate.py` 对齐分，维度权重／N/A 口径／
-  应期名次制／expected／split 一律不动；L0／L2 为新增闸门，不产出吉凶分。L1 读数是**古籍案例
-  对齐分**，衡量不了现实世界命中率。
-- **已知遗留**：tiered_eval 全量 split 报告本批未跑（仅 `--help`）；六爻侧无对称矩阵测试文件，
-  是否补对称待 owner 裁定；新文件未入库。

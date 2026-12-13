@@ -46,6 +46,35 @@ def resolve_zone(name: str):
     return ZoneInfo(name)
 
 
+def wall_fold_state(dt: datetime, zi) -> dict | None:
+    """本地民用钟面是否落在 DST 切换处（重复时刻／不存在时刻）。
+
+    PEP 495：同一钟面按 fold=0／1 折出的物理瞬间不同即有歧义——回拨时该钟面出现
+    两次（repeated），拨快时该钟面不存在（nonexistent）。旧实现只
+    `dt.replace(tzinfo=zi)`（fold 默认 0），两种情形都静默按第一次处理。
+    本函数不改柱，只给两候选与已选口径，由调用方登记告警；无歧义返回 None。
+    """
+    base = dt.replace(tzinfo=None)
+    a0 = base.replace(tzinfo=zi, fold=0)
+    a1 = base.replace(tzinfo=zi, fold=1)
+    u0 = a0.astimezone(timezone.utc)
+    u1 = a1.astimezone(timezone.utc)
+    if u0 == u1:
+        return None
+    kind = "repeated" if u0.astimezone(zi).replace(tzinfo=None) == base else "nonexistent"
+    cands = []
+    for aware in (a0, a1):
+        off = aware.utcoffset() or timedelta(0)
+        dst = aware.dst() or timedelta(0)
+        cands.append({
+            "utcoffset_min": int(round(off.total_seconds() / 60.0)),
+            "dst_min": int(round(dst.total_seconds() / 60.0)),
+            "local_standard_datetime": (aware - dst).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M"),
+            "instant_utc": aware.astimezone(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"),
+        })
+    return {"kind": kind, "chosen_fold": 0, "candidates": cands}
+
+
 def resolve_wall_pair(dt: datetime, zi) -> dict:
     """本地民用钟面 → 双轴时间戳（口径与八字同一份定义）。
 
@@ -67,6 +96,7 @@ def resolve_wall_pair(dt: datetime, zi) -> dict:
         "dst_min": dst_minutes_back,
         "standard_offset_min": int(round(std_off.total_seconds() / 60.0)),
         "dst_minutes_back": dst_minutes_back,
+        "fold_state": wall_fold_state(dt, zi),
     }
 
 

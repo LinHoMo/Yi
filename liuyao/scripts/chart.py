@@ -143,6 +143,10 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
         notices = []
         if pair["dst_min"] > 0:
             notices.append("dst_normalized")
+        fold = pair.get("fold_state")
+        if fold:
+            # 钟面落在 DST 切换处（重复／不存在）：仍按 fold=0 取值，但两候选如实登记
+            notices.append("dst_wall_ambiguous")
         time_meta = {
             "time_basis": basis,
             "time_base": {
@@ -156,6 +160,8 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
             },
             "notice": notices,
         }
+        if fold:
+            time_meta["time_base"]["dst_fold"] = fold
     else:
         time_meta = {
             "time_basis": "assumed_asia_shanghai",

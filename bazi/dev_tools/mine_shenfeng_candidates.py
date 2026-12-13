@@ -8,7 +8,9 @@
 与 565 批《滴天髓》机器认定同一口径：
   ① 四柱由行首正则程序化解析；
   ② 断语逐字取自同一行（池内只存行锚 + 断语全文，不手抄）；
-  ③ 与**在册案例**同四柱者剔除（545 批口径：同源书承袭同案）；
+  ③ 与**在册案例**同四柱者剔除（545 批口径：同源书承袭同案）；**例外**：已开卷池的
+     既有成员冻结不动，开卷后才被正式入册者改为具名登记 `enrolled_after_open`
+     （剔除会改写历史成员、令 append-only 判卷记录失配）；
   ④ 与已建《滴天髓》候选池同四柱者亦剔除（避免两池重复计入）。
 
 **本池未开卷**：只登记书证、四柱、断语、命例标签（从固定词表机械抽取的格局／强弱词）与
@@ -97,11 +99,31 @@ def mine() -> dict:
 
     picked, rejected = [], []
     seen_speech: set[str] = set()
+    # 已开卷的池是**冻结历史件**：其判卷记录逐例 ID/顺序与 cases 绑定，
+    # 开卷后若某案被正式入册（如 769 批 SF001–SF005 入 holdout），重挖时把它悄悄剔掉
+    # 会改写历史成员、令开卷记录失配。故：已开卷池内既有的案，改为**具名登记重叠**
+    # （enrolled_after_open），保留成员不动；池外新案仍按原口径去重。
+    frozen_lines: set[int] = set()
+    if OUT.is_file():
+        _on_disk = json.loads(OUT.read_text(encoding="utf-8"))
+        if _on_disk.get("open_result") is not None:
+            frozen_lines = {c.get("source_line") for c in (_on_disk.get("cases") or [])}
+    enrolled_idx = M_.enrolled_index()
+    overlap: dict[int, dict] = {}
     for block in parse_cases():
         key = tuple(block["pillars"])
         if key in used:
-            rejected.append({"source_line": block["head_line"], "reason": "与在册案例同四柱（同源书承袭同案，545 批口径）"})
-            continue
+            if block["head_line"] in frozen_lines:
+                hits = enrolled_idx.get(key) or []
+                cid, fname = hits[0] if hits else (None, None)
+                overlap[block["head_line"]] = {
+                    "case_id": cid,
+                    "file": f"data/cases/{fname}" if fname else None,
+                    "reason": "开卷后该案被正式入册为评分案例；候选池成员冻结不动，重叠在此具名登记",
+                }
+            else:
+                rejected.append({"source_line": block["head_line"], "reason": "与在册案例同四柱（同源书承袭同案，545 批口径）"})
+                continue
         if key in dts_pillars:
             rejected.append({"source_line": block["head_line"], "reason": "与《滴天髓》候选池同四柱（两池不重复计入）"})
             continue
@@ -129,7 +151,7 @@ def mine() -> dict:
     for block in picked:
         pillars = block["pillars"]
         key = tuple(pillars)
-        cases.append({
+        case = {
             "id": f"{ID_PREFIX}{len(cases) + 1:03d}",
             "source_quote": block["speech"],
             "source_line": block["head_line"],
@@ -144,7 +166,10 @@ def mine() -> dict:
             "block": "未授权入册；标签只是格局／强弱形态词，不含吉凶方向与用神判定",
             "dedup": "已与在册案例及《滴天髓》候选池按四柱去重",
             "notes": "断语为该行余文逐字截取；四柱由行首正则解析，非手抄",
-        })
+        }
+        if block["head_line"] in overlap:
+            case["enrolled_after_open"] = overlap[block["head_line"]]
+        cases.append(case)
 
     return {
         "schema": "yi-case-pool/2",
@@ -185,6 +210,12 @@ def main() -> int:
     pool = mine()
     text = json.dumps(pool, ensure_ascii=False, indent=2) + "\n"
     if args.write:
+        # 已开卷的池带 append-only 判卷记录，而 mine() 产的是未开卷态（open_result=None）：
+        # 直接落盘会**抹掉开卷痕迹**。故已开卷即拒绝重写，只允许 --check 对拍生成面。
+        if OUT.is_file() and json.loads(OUT.read_text(encoding="utf-8")).get("open_result") is not None:
+            print("  × 本池已开卷，拒绝 --write 覆盖（会抹掉 append-only 判卷记录）；"
+                  "生成面核对请用 --check")
+            return 1
         OUT.write_text(text, encoding="utf-8")
         print(f"[shenfeng] 已写入 {OUT.name}：候选 {len(pool['cases'])} 案，excluded {len(pool['excluded'])} 项")
         return 0

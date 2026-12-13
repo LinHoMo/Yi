@@ -1,0 +1,389 @@
+{
+  "schema": "yi-library-books/1",
+  "generated": "2026-12-13",
+  "_comment": "书证登记册（R1 移动批）：真源已上收 library/books/<科>/，两科 data/sources/ 降为生成物（sync_library.py --write 分发、--check 字节比对）。本册登记 sha256/bytes/subject/kind，path 字段仍指生成物位置（data/sources/），truth_path 指真源位置（library/books/）。",
+  "books": [
+    {
+      "subject": "bazi",
+      "file": "ditian_sui_chanwei_dz.dz.txt",
+      "path": "bazi/data/sources/ditian_sui_chanwei_dz.dz.txt",
+      "bytes": 399446,
+      "sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+      "kind": "base",
+      "truth_path": "library/books/bazi/ditian_sui_chanwei_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "huangji_jingshi_shu_dz.dz.txt",
+      "path": "bazi/data/sources/huangji_jingshi_shu_dz.dz.txt",
+      "bytes": 313653,
+      "sha256": "bff94ca1bf2abe0069a650015b03d9eaeb98def24ced24e04b036e735dbf7486",
+      "kind": "base",
+      "truth_path": "library/books/bazi/huangji_jingshi_shu_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "lantai_miaoxuan_dz.dz.txt",
+      "path": "bazi/data/sources/lantai_miaoxuan_dz.dz.txt",
+      "bytes": 53357,
+      "sha256": "c8d98a43be84cb9bc57589e0301b324bf9fcb208a43055f4fad5546ed20b9583",
+      "kind": "base",
+      "truth_path": "library/books/bazi/lantai_miaoxuan_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "lixuzhong_mingshu_dz.dz.txt",
+      "path": "bazi/data/sources/lixuzhong_mingshu_dz.dz.txt",
+      "bytes": 79359,
+      "sha256": "5e5275993b8e1735b0b8235b5935a972205683940d7298dcc6e1935369e6e25a",
+      "kind": "base",
+      "truth_path": "library/books/bazi/lixuzhong_mingshu_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "mingli_tanyuan_dz.dz.txt",
+      "path": "bazi/data/sources/mingli_tanyuan_dz.dz.txt",
+      "bytes": 160154,
+      "sha256": "c245cca314d385c814a75d15075920d0726d3a73c70a27ee299729a01991c981",
+      "kind": "base",
+      "truth_path": "library/books/bazi/mingli_tanyuan_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "qianli_minggao_dz.dz.txt",
+      "path": "bazi/data/sources/qianli_minggao_dz.dz.txt",
+      "bytes": 309951,
+      "sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "kind": "base",
+      "truth_path": "library/books/bazi/qianli_minggao_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "qiong_tong_bao_jian_dz.dz.txt",
+      "path": "bazi/data/sources/qiong_tong_bao_jian_dz.dz.txt",
+      "bytes": 96648,
+      "sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "kind": "base",
+      "truth_path": "library/books/bazi/qiong_tong_bao_jian_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "sanming_tonghui_dz.dz.txt",
+      "path": "bazi/data/sources/sanming_tonghui_dz.dz.txt",
+      "bytes": 1420039,
+      "sha256": "78f0a710804892700edf06ddfa1e2345bdd1bdac69e6c9f81c898201b00da588",
+      "kind": "base",
+      "truth_path": "library/books/bazi/sanming_tonghui_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "sanming_tonghui_siku.dz.txt",
+      "path": "bazi/data/sources/sanming_tonghui_siku.dz.txt",
+      "bytes": 1419789,
+      "sha256": "47028eb5df323e77657cd6cdc696d133b3d923e31f7b537bad31feb6f7f9194f",
+      "kind": "base",
+      "truth_path": "library/books/bazi/sanming_tonghui_siku.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "sanming_zhimi_fu_dz.dz.txt",
+      "path": "bazi/data/sources/sanming_zhimi_fu_dz.dz.txt",
+      "bytes": 75279,
+      "sha256": "71ef1b718802e210a6df02b37b97e0dfc98120eaf481cb924263bd868786a386",
+      "kind": "base",
+      "truth_path": "library/books/bazi/sanming_zhimi_fu_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "shenfeng_tongkao_dz.dz.txt",
+      "path": "bazi/data/sources/shenfeng_tongkao_dz.dz.txt",
+      "bytes": 457945,
+      "sha256": "bf6bed21ec56768a4e353904754cdf8cb33ad577847f5b92b3753b29a2048abc",
+      "kind": "base",
+      "truth_path": "library/books/bazi/shenfeng_tongkao_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "wuxing_dayi_dz.dz.txt",
+      "path": "bazi/data/sources/wuxing_dayi_dz.dz.txt",
+      "bytes": 245329,
+      "sha256": "00e29feaa702583077d7dffe5dcbdf7a4b2048ded95bac10088ca03cf2fbaa34",
+      "kind": "base",
+      "truth_path": "library/books/bazi/wuxing_dayi_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "wuxing_jingji_dz.dz.txt",
+      "path": "bazi/data/sources/wuxing_jingji_dz.dz.txt",
+      "bytes": 558110,
+      "sha256": "1d0116a4ea52dc5bd9c18c573083201f81ce79d6a43f088caded632b80a7d364",
+      "kind": "base",
+      "truth_path": "library/books/bazi/wuxing_jingji_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "yiin_dz.dz.txt",
+      "path": "bazi/data/sources/yiin_dz.dz.txt",
+      "bytes": 443460,
+      "sha256": "a9a8ff45daf8dd1f80844c1a5e2114ea98a793a82268615b2f1a912b69d62075",
+      "kind": "base",
+      "truth_path": "library/books/bazi/yiin_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "yimao_dz.dz.txt",
+      "path": "bazi/data/sources/yimao_dz.dz.txt",
+      "bytes": 322824,
+      "sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "kind": "base",
+      "truth_path": "library/books/bazi/yimao_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "yuanhai_ziping_dz.dz.txt",
+      "path": "bazi/data/sources/yuanhai_ziping_dz.dz.txt",
+      "bytes": 179388,
+      "sha256": "247dcf36bb948714abe3bf8a014267dddc6970bef0c35a47cb7f2becdab82af4",
+      "kind": "base",
+      "truth_path": "library/books/bazi/yuanhai_ziping_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "yuzhao_dingzhen_dz.dz.txt",
+      "path": "bazi/data/sources/yuzhao_dingzhen_dz.dz.txt",
+      "bytes": 47802,
+      "sha256": "d1db9d1c53430a251e895b21285a4d42e14f0ae03541e7b2c0db6f223532819e",
+      "kind": "base",
+      "truth_path": "library/books/bazi/yuzhao_dingzhen_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "ziping_zhenquan_pingzhu_dz.dz.txt",
+      "path": "bazi/data/sources/ziping_zhenquan_pingzhu_dz.dz.txt",
+      "bytes": 83156,
+      "sha256": "7eeaa403724dde4f11f13aa4b7ff45d6e04ee92aaba2b1ac40d9c11396f95db2",
+      "kind": "base",
+      "truth_path": "library/books/bazi/ziping_zhenquan_pingzhu_dz.dz.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "di-tian-sui-chan-wei.wikitext.txt",
+      "path": "bazi/data/sources/di-tian-sui-chan-wei.wikitext.txt",
+      "bytes": 401836,
+      "sha256": "fca26ffdcd399ae3536d24bfaf8c6612945f0642bb052617b22c2d322c034416",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/di-tian-sui-chan-wei.wikitext.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "di-tian-sui.wikitext.txt",
+      "path": "bazi/data/sources/di-tian-sui.wikitext.txt",
+      "bytes": 60578,
+      "sha256": "465c279ad43866ba7509073a0b1896aa94c1e7aa10d1f9cb9efc90fd5a8c8171",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/di-tian-sui.wikitext.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "qiong-tong-bao-jian.wikitext.txt",
+      "path": "bazi/data/sources/qiong-tong-bao-jian.wikitext.txt",
+      "bytes": 100030,
+      "sha256": "08e2a1ec95eeda3b0d6f9d14853554ca6cd37d2d4010fb91cc8fae6fc2bb9cf4",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/qiong-tong-bao-jian.wikitext.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "sanming_tonghui_siku.wikitext.txt",
+      "path": "bazi/data/sources/sanming_tonghui_siku.wikitext.txt",
+      "bytes": 1467204,
+      "sha256": "2d0702387ff96afbfc8df316603b214402177f9356d7e046eb3b56c96e85f16e",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/sanming_tonghui_siku.wikitext.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "shen-feng-tong-kao.wikitext.txt",
+      "path": "bazi/data/sources/shen-feng-tong-kao.wikitext.txt",
+      "bytes": 453330,
+      "sha256": "17cb86e9fc27b6175330b2bcae90f0e61af7dd5542c5c06daf32e3f8e23191b5",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/shen-feng-tong-kao.wikitext.txt"
+    },
+    {
+      "subject": "bazi",
+      "file": "yuan-hai-zi-ping.wikitext.txt",
+      "path": "bazi/data/sources/yuan-hai-zi-ping.wikitext.txt",
+      "bytes": 173269,
+      "sha256": "ba05f95b26f21ce03ea43402815fb8dafc3debab7451abc7ea3e9fae2eda1587",
+      "kind": "reference-chain",
+      "truth_path": "library/books/bazi/yuan-hai-zi-ping.wikitext.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "bushi_quanshu_dz.dz.txt",
+      "path": "liuyao/data/sources/bushi_quanshu_dz.dz.txt",
+      "bytes": 770742,
+      "sha256": "ef0c0a169477ad33d2bc2f96b9ba38e0109616476aef07145d591200cfcec2cb",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/bushi_quanshu_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "bushi_zhengzong_dz.dz.txt",
+      "path": "liuyao/data/sources/bushi_zhengzong_dz.dz.txt",
+      "bytes": 259295,
+      "sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/bushi_zhengzong_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "duanyi_tianji_dz.dz.txt",
+      "path": "liuyao/data/sources/duanyi_tianji_dz.dz.txt",
+      "bytes": 342997,
+      "sha256": "be73cf0e4e13be2de4e6cd733c3bf02182eef9bacf57d3a1c4c053fdebd8a06d",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/duanyi_tianji_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "huangjince_dz.dz.txt",
+      "path": "liuyao/data/sources/huangjince_dz.dz.txt",
+      "bytes": 301714,
+      "sha256": "e483214933d8c0865a3440610c5806cd4bb866f94aa288f3553b07a357177d3a",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/huangjince_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "huozhulin_dz.dz.txt",
+      "path": "liuyao/data/sources/huozhulin_dz.dz.txt",
+      "bytes": 65120,
+      "sha256": "6601a5c3223a0a6c46eaff71bd51bb363337a4b6a0840b8c95ded0b776afbd2b",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/huozhulin_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "jingshi_yizhuan_dz.dz.txt",
+      "path": "liuyao/data/sources/jingshi_yizhuan_dz.dz.txt",
+      "bytes": 71110,
+      "sha256": "cb51e47fd1158d4af92856b594a59a8eaee776e0a4d9b150a0d1a7c7fbd9cadd",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/jingshi_yizhuan_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "wenwang_jinqianke_dz.dz.txt",
+      "path": "liuyao/data/sources/wenwang_jinqianke_dz.dz.txt",
+      "bytes": 15294,
+      "sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/wenwang_jinqianke_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "yiin_dz.dz.txt",
+      "path": "liuyao/data/sources/yiin_dz.dz.txt",
+      "bytes": 443460,
+      "sha256": "a9a8ff45daf8dd1f80844c1a5e2114ea98a793a82268615b2f1a912b69d62075",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/yiin_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "yilin_buyi_dz.dz.txt",
+      "path": "liuyao/data/sources/yilin_buyi_dz.dz.txt",
+      "bytes": 343519,
+      "sha256": "54b2f91975d2a8f5e23c2b8c6785b9394d2357a04f6039177824b3c24a45f23a",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/yilin_buyi_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "yimao_dz.dz.txt",
+      "path": "liuyao/data/sources/yimao_dz.dz.txt",
+      "bytes": 322824,
+      "sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/yimao_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "zengshan_buyi_dz.dz.txt",
+      "path": "liuyao/data/sources/zengshan_buyi_dz.dz.txt",
+      "bytes": 414747,
+      "sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/zengshan_buyi_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "zhouyi_shangzhan_dz.dz.txt",
+      "path": "liuyao/data/sources/zhouyi_shangzhan_dz.dz.txt",
+      "bytes": 86212,
+      "sha256": "1516fde062cbff35329504f55105624f964f29d8df6c3f5963891e75c542395b",
+      "kind": "base",
+      "truth_path": "library/books/liuyao/zhouyi_shangzhan_dz.dz.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "bushi_zhengzong.wikitext.txt",
+      "path": "liuyao/data/sources/bushi_zhengzong.wikitext.txt",
+      "bytes": 2741,
+      "sha256": "9bbfabacf3a61307d6f35990c5c08e8cecfa8996f22f2b2e72b9514016e6e063",
+      "kind": "reference-chain",
+      "truth_path": "library/books/liuyao/bushi_zhengzong.wikitext.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "huangjin_ce.wikitext.txt",
+      "path": "liuyao/data/sources/huangjin_ce.wikitext.txt",
+      "bytes": 65909,
+      "sha256": "51843f473b7a7a7a6abdd6cfe0dd7905b01fbd38faef6d1184e3cc9b3bd1bf33",
+      "kind": "reference-chain",
+      "truth_path": "library/books/liuyao/huangjin_ce.wikitext.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "huozhulin.wikitext.txt",
+      "path": "liuyao/data/sources/huozhulin.wikitext.txt",
+      "bytes": 66666,
+      "sha256": "b3bed441a997370275ab2e5988038ae3a55fcf9986e8f4a344f0083b78c60b64",
+      "kind": "reference-chain",
+      "truth_path": "library/books/liuyao/huozhulin.wikitext.txt"
+    },
+    {
+      "subject": "liuyao",
+      "file": "zengshan_buyi.wikitext.txt",
+      "path": "liuyao/data/sources/zengshan_buyi.wikitext.txt",
+      "bytes": 326152,
+      "sha256": "897f963b938ec4582bc892465301b831a6439216f317841f44b888117704ca07",
+      "kind": "reference-chain",
+      "truth_path": "library/books/liuyao/zengshan_buyi.wikitext.txt"
+    }
+  ],
+  "cross_subject_duplicates": {
+    "yiin_dz.dz.txt": [
+      {
+        "subject": "bazi",
+        "sha256": "a9a8ff45daf8dd1f80844c1a5e2114ea98a793a82268615b2f1a912b69d62075"
+      },
+      {
+        "subject": "liuyao",
+        "sha256": "a9a8ff45daf8dd1f80844c1a5e2114ea98a793a82268615b2f1a912b69d62075"
+      }
+    ],
+    "yimao_dz.dz.txt": [
+      {
+        "subject": "bazi",
+        "sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7"
+      },
+      {
+        "subject": "liuyao",
+        "sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7"
+      }
+    ]
+  }
+}

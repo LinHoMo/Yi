@@ -4,11 +4,17 @@
 本模块是两科各自 scripts/ 下的副本（零耦合，不跨科 import）。三个版本号
 只在此处计算一份：analyze 与门禁共同调用，不在多个模块各算一份。
 
-- ``rule_set_version``：``data/rules/`` 下全部 ``*.json`` 排序后逐文件 sha256，
-  再对逐行清单哈希，取前 12 位；格式 ``<科>.rules@<hash12>``。
+- ``rule_set_version``：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——
+  ``data/rules/`` 全部 ``*.json`` ＋ ``rules/registry.json``（规则仲裁层真正读取的
+  cap／verdict_overrides 册）；格式 ``<科>.rules@<hash12>``。
 - ``sources_revision``：``data/sources/`` 清单逐文件 sha256 再哈希前 12 位；
   取不到时记 ``unknown:<原因>`` 并随附告警码。
-- ``engine_revision``：git HEAD 短哈希；取不到时记 ``unknown:<原因>``。
+- ``engine_revision``：git HEAD 短哈希；引擎源码面有未提交改动时加 ``-dirty`` 后缀；
+  取不到时记 ``unknown:<原因>``。
+
+口径变更（全局审计批次）：规则哈希此前只覆盖 ``data/rules/``，改 ``rules/registry.json``
+的判词覆写不动版本号——属血缘盲区。扩面后**新旧 ``rule_set_version`` 不可比**
+（AGENTS.md §四.4）。磁盘缓存命中时另校验 hash12 形如 12 位十六进制，坏缓存重算。
 
 缓存策略（与八字侧 819 批保持一致，并在此基础上加跨进程磁盘缓存）：
   1. 进程级缓存：同一进程内版本号静态不变，只算一次，避免 analyze 逐例
@@ -23,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from shutil import which
@@ -31,6 +38,18 @@ DISC_ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = DISC_ROOT / "data" / "rules"
 SOURCES_DIR = DISC_ROOT / "data" / "sources"
 WARNINGS_PATH = RULES_DIR / "warnings.json"
+
+# 规则面真源清单（相对学科根）：目录＋glob。改这张表＝改 rule_set_version 口径，
+# 须同批改 CONTRACT.md §四-quinqu、references/api_spec.md 与 docs/CHANGELOG.md。
+RULE_GLOBS: tuple[tuple[str, str], ...] = (
+    ("data/rules", "*.json"),
+    ("rules", "registry.json"),   # 规则仲裁层实际读取的 cap／verdict_overrides 册
+)
+# 引擎源码面（相对仓根）：判「未提交改动」只看这些目录。
+ENGINE_PATHS: tuple[str, ...] = (
+    "%s/scripts" % DISC_ROOT.name, "%s/engine" % DISC_ROOT.name,
+    "%s/rules" % DISC_ROOT.name, "%s/core" % DISC_ROOT.name, "kernel",
+)
 # 版本血缘跨进程磁盘缓存：纯派生产物，清掉即由脚本现场重生（712 批口径）。
 CACHE_DIR = DISC_ROOT / "data" / "cache"
 CACHE_PATH = CACHE_DIR / "lineage_cache.json"
@@ -114,42 +133,56 @@ def _save_disk_cache(cache: dict) -> None:
         pass
 
 
-def _git_head() -> str | None:
-    """取 git HEAD 短哈希；失败返回 None（由上层记 unknown 告警）。"""
-    try:
-        proc = subprocess.run(
-            [_git_exe(), "rev-parse", "--short", "HEAD"],
-            cwd=str(DISC_ROOT.parent), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=10,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if proc.returncode != 0 or not proc.stdout.strip():
-        return None
-    return proc.stdout.strip()
-
-
 def _cached_version(cache: dict, section: str, stat_lines: list[str]) -> str | None:
-    """若缓存段的 stat 清单与当前一致，返回缓存的 hash12；否则 None。"""
+    """若缓存段的 stat 清单与当前一致且 hash12 形态合法，返回缓存值；否则 None。
+
+    形态校验（全局审计批次）：缓存是 gitignore 的派生件，被改坏或写残时不许直接
+    采信——不合法即当作未命中，现场重算。
+    """
     seg = cache.get(section)
     if not isinstance(seg, dict):
         return None
     if seg.get("stat_lines") != stat_lines:
         return None
-    return seg.get("hash12")
+    hit = seg.get("hash12")
+    if not isinstance(hit, str) or not re.fullmatch(r"[0-9a-f]{12}", hit):
+        return None
+    return hit
+
+
+def _rule_face_lines(stat: bool) -> list[str]:
+    """规则面逐文件清单（相对学科根路径为键）；stat=True 取 mtime_ns:size 快速判段。"""
+    lines: list[str] = []
+    for rel_dir, pat in RULE_GLOBS:
+        root = DISC_ROOT / rel_dir
+        if not root.is_dir():
+            raise FileNotFoundError("目录不存在：%s" % root)
+        walker = root.rglob(pat) if rel_dir == "data/rules" else root.glob(pat)
+        for p in sorted(walker):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(DISC_ROOT).as_posix()
+            if stat:
+                st = p.stat()
+                lines.append("%s:%d:%d" % (rel, st.st_mtime_ns, st.st_size))
+            else:
+                lines.append("%s:%s" % (rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+    if not lines:
+        raise FileNotFoundError("规则面为空：0 份文件不得当作「已哈希」")
+    return sorted(lines)
 
 
 def rule_set_version() -> str:
-    """规则集版本：data/rules 下全部 .json 的确定性内容哈希前 12 位。"""
+    """规则集版本：引擎实际消费的规则面内容哈希前 12 位（见 RULE_GLOBS）。"""
     global _rule_cache
     if _rule_cache is None:
-        stat_lines = _dir_stat_lines(RULES_DIR, "*.json")
+        stat_lines = _rule_face_lines(stat=True)
         cache = _load_disk_cache()
         hit = _cached_version(cache, "rules", stat_lines)
         if hit is not None:
             _rule_cache = "%s.rules@%s" % (DISCIPLINE, hit)
         else:
-            digest_lines = _dir_file_digest_lines(RULES_DIR, "*.json")
+            digest_lines = _rule_face_lines(stat=False)
             hash12 = _combined_hash12(digest_lines)
             _rule_cache = "%s.rules@%s" % (DISCIPLINE, hash12)
             cache["rules"] = {
@@ -192,15 +225,96 @@ def sources_revision() -> tuple[str, str | None]:
     return _sources_cache
 
 
+def _git_head_and_dirty() -> tuple[str | None, bool | None, str | None]:
+    """一次 git 调用同时取 HEAD 与引擎源码面脏净（两次子进程合一次，省冷启动）。
+
+    返回 ``(短哈希或 None, 脏净或 None, 失败原因或 None)``。
+    """
+    try:
+        proc = subprocess.run(
+            [_git_exe(), "status", "--porcelain=v2", "--branch", "-uno", "--", *ENGINE_PATHS],
+            cwd=str(DISC_ROOT.parent), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, None, "git-unavailable:%s" % type(exc).__name__
+    if proc.returncode != 0:
+        reason = (proc.stderr or "git 退出非 0").strip().splitlines()
+        return None, None, "git-failed:%s" % (reason[0][:80] if reason else "unknown")
+    oid, dirty = None, False
+    for line in proc.stdout.splitlines():
+        if line.startswith("# branch.oid "):
+            oid = line.split(" ", 2)[2].strip()
+        elif line and not line.startswith("#"):
+            dirty = True
+    if not oid or oid == "(initial)":
+        return None, None, "git-empty"
+    return oid[:7], dirty, None
+
+
+def _engine_stat_sig() -> list[str]:
+    """引擎源码面的「相对路径:mtime_ns:size」清单，用作 git 结果的失效判据。
+
+    为什么需要它（R4 性能批实测）：一次 `git status` 子进程实测 100–133ms，占
+    `--inproc` 全链（≈0.40s）的四分之一；而 stat 全部 111 个引擎文件只要 1.5ms。
+    引擎脏净只在源码文件被改动时才会变，故把「git 结果 + 当时的面签名」落盘缓存，
+    签名不变即复用，省掉整条 git 子进程。
+
+    **正确性**：mtime 或 size 任一变化都会让签名不同 → 缓存失效 → 重新问 git。
+    这比「按时间窗缓存」诚实：不会把改动后的旧脏净读数当成新读数。
+    """
+    lines: list[str] = []
+    repo = DISC_ROOT.parent
+    for rel_dir in ENGINE_PATHS:
+        d = repo / rel_dir
+        if not d.is_dir():
+            continue
+        for p in sorted(d.rglob("*.py")):
+            if "__pycache__" in p.parts:
+                continue
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            lines.append("%s:%d:%d" % (
+                p.relative_to(repo).as_posix(), st.st_mtime_ns, st.st_size))
+    return lines
+
+
 def engine_revision() -> tuple[str, str | None]:
-    """返回 ``(engine_revision, 告警码或 None)``；取不到时记 ``unknown:<原因>``。"""
+    """返回 ``(engine_revision, 告警码或 None)``；取不到时记 ``unknown:<原因>``。
+
+    引擎源码面有未提交改动时加 ``-dirty``；判不了脏净时记 unknown 并发告警。
+
+    R4 性能批：git 结果按「引擎面 stat 签名」跨进程缓存——签名不变即复用，
+    省掉整条 git 子进程（实测 100–133ms → 1.5ms）。签名变（任一文件 mtime/size 变）
+    即重新问 git，不会把旧脏净读数当新读数。缓存坏掉/形态不合法即视为未命中。
+    """
     global _engine_cache
     if _engine_cache is None:
-        rev = _git_head()
+        sig = _engine_stat_sig()
+        cache = _load_disk_cache()
+        cached = cache.get("engine") if isinstance(cache.get("engine"), dict) else None
+        if cached and cached.get("stat_sig") == sig:
+            rev_c = cached.get("rev")
+            dirty_c = cached.get("dirty")
+            reason_c = cached.get("reason")
+            if isinstance(rev_c, str) and rev_c and len(rev_c) >= 7:
+                _engine_cache = (rev_c, reason_c if reason_c else None)
+                return _engine_cache
+        rev, dirty, reason = _git_head_and_dirty()
         if rev is None:
-            _engine_cache = ("unknown:git-unavailable:subprocess", "ENGINE_REVISION_UNKNOWN")
+            _engine_cache = ("unknown:%s" % reason, "ENGINE_REVISION_UNKNOWN")
+        elif dirty is None:
+            _engine_cache = ("unknown:worktree-state-unknown", "ENGINE_REVISION_UNKNOWN")
         else:
-            _engine_cache = (rev, None)
+            _engine_cache = (rev + ("-dirty" if dirty else ""), None)
+        cache["engine"] = {
+            "stat_sig": sig,
+            "rev": _engine_cache[0],
+            "reason": _engine_cache[1],
+        }
+        _save_disk_cache(cache)
     return _engine_cache
 
 

@@ -169,63 +169,101 @@ def open_pool(dry: bool) -> int:
     return 0
 
 
-def verify() -> int:
-    pool = json.loads(POOL.read_text(encoding="utf-8"))
+def check_record(pool: dict) -> list[str]:
+    """纯函数：校验开卷痕迹自洽（供 verify 与 selftest 共用）。"""
     res = pool.get("open_result")
     if res is None:
-        print("  × 本池未开卷（open_result 为 null）")
-        return 1
+        return ["本池未开卷（open_result 为 null）"]
     problems = []
     if res.get("open_count") != 1:
         problems.append("open_count 不是 1（开卷只许一次）")
     if res.get("metric_frozen") != METRIC:
         problems.append("冻结主指标与约定不符")
-    rows = judge(pool)
-    if result_sha(rows) != res.get("result_sha"):
-        problems.append("判卷结果与开卷记录不符（result_sha 漂移）")
-    if res.get("cases") != rows:
-        problems.append("开卷记录的逐例行与现场重算不符（判卷痕迹被改写）")
-    judged = [r for r in rows if r["result"] in ("命中", "未命中")]
+    recorded = res.get("cases") or []
+    if result_sha(recorded) != res.get("result_sha"):
+        problems.append("判卷痕迹被改写（result_sha 与记录逐例行不符）")
+    if [r.get("id") for r in recorded] != [c.get("id") for c in (pool.get("cases") or [])]:
+        problems.append("判卷逐例 ID/顺序与候选池不符")
+    judged = [r for r in recorded if r.get("result") in ("命中", "未命中")]
     if len(judged) < 30 and res.get("aggregate") is not None:
         problems.append(f"可判 n={len(judged)}<30 却出现率值（违冻结口径）")
     for case in pool.get("cases") or []:
         if case.get("enroll_status") != STATUS_OPEN:
             problems.append(f"{case.get('id')} 开卷后状态未改为「{STATUS_OPEN}」")
             break
+    return problems
+
+
+def verify() -> int:
+    """复验开卷痕迹自洽（口径同 542/546 批 check_open）。
+
+    口径更正（全局审计批次）：旧实现拿现场引擎重算比历史记录，引擎每演进一次
+    历史开卷就判红。判卷是历史事件、只追加不改写；现场差异作 NOTE 归因，不判红。
+    """
+    pool = json.loads(POOL.read_text(encoding="utf-8"))
+    problems = check_record(pool)
+    for note in drift_notes(pool):
+        print("  " + note)
     if problems:
         for p in problems:
             print("  × " + p)
         print("[byq-open] 校验判红")
         return 1
-    print("  √ 已开卷池复验全绿：判卷记录与现场重算逐位一致、指标未改、率值口径合规")
+    print("  √ 已开卷池复验全绿：判卷痕迹自洽（sha 覆盖记录行）、ID/顺序对齐、指标未改、率值口径合规")
     return 0
 
 
+def drift_notes(pool: dict) -> list[str]:
+    """现场重算 ↔ 开卷记录的差异归因（NOTE，不判红、不改记录）。"""
+    res = pool.get("open_result") or {}
+    recorded = {r.get("id"): r for r in (res.get("cases") or [])}
+    if not recorded:
+        return []
+    changed = [r for r in judge(pool) if recorded.get(r.get("id")) != r]
+    if not changed:
+        return []
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip() or "unknown"
+    ids = "、".join(str(r.get("id")) for r in changed[:8]) + ("…" if len(changed) > 8 else "")
+    return [f"NOTE {POOL.name}：{len(changed)} 例现场读数与开卷时不同"
+            f"（开卷 commit={res.get('commit_at_open')}，现场 HEAD={head}；{ids}）。"
+            f"属引擎演进的预期差异，判卷痕迹不改写；如需重判须另登记新开卷事件。"]
+
+
 def selftest() -> int:
+    """负例自证：篡改痕迹/二次开卷/伪造率值/改指标/状态不符均判红；引擎演进不误伤。"""
     pool = json.loads(POOL.read_text(encoding="utf-8"))
-    rows = judge(pool)
     probes = []
 
-    def ok(rows_):
+    def red(name, mutate):
         p2 = copy.deepcopy(pool)
-        p2["open_result"] = build_open_result(rows_)
-        p2["cases"][0]["enroll_status"] = STATUS_OPEN
-        res = p2["open_result"]
-        same = (result_sha(rows_) == res["result_sha"]) and (res["cases"] == rows_)
-        return same
+        mutate(p2)
+        probes.append((name, bool(check_record(p2))))
 
-    probes.append(("正常重算与开卷记录一致", ok(rows)))
-    changed = copy.deepcopy(rows)
-    changed[0]["result"] = "命中" if changed[0]["result"] != "命中" else "未命中"
-    probes.append(("篡改判卷行 → 指纹漂移被抓", not ok(changed)))
-    probes.append(("开卷一次后可重算（不改盘）", len(judge(pool)) == len(rows)))
+    probes.append(("健康在盘记录放行", not check_record(copy.deepcopy(pool))))
+    red("篡改判卷行（不改 sha）→ 判红",
+        lambda p: p["open_result"]["cases"][0].__setitem__(
+            "result", "命中" if p["open_result"]["cases"][0]["result"] != "命中" else "未命中"))
+    red("删掉 open_result → 判红", lambda p: p.__setitem__("open_result", None))
+    red("二次开卷 → 判红", lambda p: p["open_result"].__setitem__("open_count", 2))
+    red("n<30 伪造率值 → 判红",
+        lambda p: p["open_result"].__setitem__("aggregate", {"n": 2, "hit": 1, "rate": 50.0}))
+    red("偷换冻结指标 → 判红", lambda p: p["open_result"].__setitem__("metric_frozen", "换个指标"))
+    red("状态未改为已开卷 → 判红",
+        lambda p: p["cases"][0].__setitem__("enroll_status", "未开卷·不入册·不出分"))
+    # 正例：现场引擎读数与开卷时不同（引擎演进），但痕迹自洽 → 不得判红
+    p3 = copy.deepcopy(pool)
+    live = judge(p3)
+    probes.append(("引擎演进致现场读数不同、痕迹自洽 → 放行",
+                   (not check_record(p3)) and (live != (p3["open_result"].get("cases") or [])
+                                               or not drift_notes(p3))))
     for name, good in probes:
         print(f"  {'√' if good else '×'} {name}")
     bad = [n for n, g in probes if not g]
     if bad:
         print(f"selftest 失败 {len(bad)} 项：{'; '.join(bad)}")
         return 1
-    print(f"selftest：{len(probes)} 类负例全部抓到（全程内存，真盘零写入）")
+    print(f"selftest：{len(probes)} 项自证全过（全程内存，真盘零写入）")
     return 0
 
 

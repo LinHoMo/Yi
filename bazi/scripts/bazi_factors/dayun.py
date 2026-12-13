@@ -76,24 +76,25 @@ def dayun_table(chart_json: dict) -> list[dict]:
     # 另给 `start_datetime`（交运绝对时刻，instant 轴·北京墙钟 naive，时区语义随
     # `time_base`；缺出生时刻为 null 且标 approximate，不冒充实历时刻）。
     # 时辰折十天：四部底本无直接折算表述，未实现（不伪造日/时余数），口径见 api_spec。
+    #
+    # 3.0 只是**缺出生时刻**（bdt is None，受限读法）时的占位起运岁，并带 approximate
+    # 标记。有出生时刻而求交节失败时，旧写法 `except Exception: years_decimal = 3.0`
+    # 会把「算崩」伪装成同一条占位读数并照常输出 8 步大运——属静默替代（AGENTS.md
+    # §一.1：失败不得手动替代），现改为直接向上抛，由 CLI 报错退出。
     years_decimal = 3.0
     gap_days: float | None = None
     approximate = True
     bdt = _birth_instant_dt(chart_json)
     if bdt is not None:
-        try:
-            jie = next_jie_after(bdt) if direction == "forward" else prev_jie_before(bdt)
-            jie_dt = jie.get("instant") if isinstance(jie, dict) else None
-            jie_precision = (jie.get("precision") if isinstance(jie, dict) else None)
-            # 规格 §B：approximate 只在节气时刻回退 Meeus（approx_meeus）时为真；
-            # 表内 table 瞬间折算的起运岁不标近似。
-            approximate = jie_precision == "approx_meeus"
-            if isinstance(jie_dt, datetime):
-                gap_days = abs((jie_dt - bdt).total_seconds()) / 86400.0
-                years_decimal = gap_days / float(DAYS_PER_LUCK_YEAR)
-        except Exception:
-            years_decimal = 3.0
-            gap_days = None
+        jie = next_jie_after(bdt) if direction == "forward" else prev_jie_before(bdt)
+        jie_dt = jie.get("instant") if isinstance(jie, dict) else None
+        jie_precision = (jie.get("precision") if isinstance(jie, dict) else None)
+        # 规格 §B：approximate 只在节气时刻回退 Meeus（approx_meeus）时为真；
+        # 表内 table 瞬间折算的起运岁不标近似。
+        approximate = jie_precision == "approx_meeus"
+        if isinstance(jie_dt, datetime):
+            gap_days = abs((jie_dt - bdt).total_seconds()) / 86400.0
+            years_decimal = gap_days / float(DAYS_PER_LUCK_YEAR)
 
     # 整年之后的余数分解（以第一步起运岁为基准；各步只在年值上递进 10 年）
     if gap_days is not None:

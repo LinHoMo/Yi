@@ -1,3 +1,7 @@
+- 2026-11-21 第九百三十五批（根 docs 活引用门＋api_spec 记号收口）
+- 2026-11-21 第九百三十四批（G16：SKILL.md 渐进披露拆分）
+- 2026-11-21 第九百三十三批（账台合同路径扫描面扩 references＋象层 CLI argparse）
+- 2026-11-21 第九百三十二批（analyze 工程元数据三键：warnings／rule_set_version／lineage）
 - 2026-11-21 第九百三十一批（expected 誊抄静态门 G3）
 
 # 六爻 CHANGELOG 历史索引（753 批迁出）
