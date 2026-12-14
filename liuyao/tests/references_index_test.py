@@ -7,15 +7,16 @@ open_conflicts_for_decision／readout_alignment／yuanshen_jishen_khyu）。
 写了等于没写——任何人翻索引都找不到它。这与八字侧修掉的是同一类静默失效。
 
 判据：
-  1. 入口侧（README ∪ SKILL）的 `references/*.md` 引用集必须覆盖实存全部；
+  1. 入口侧（README ∪ SKILL）必须**指向主题索引**，且入口侧引用不得有幽灵；
+     —— 2026-12-14 改判据：README 是入口第一屏，不承担逐份罗列职责（与八字侧
+     `references_index_test` 的「链式登记」同口径）。**覆盖责任在索引**，不在入口侧。
   2. SKILL 必须**点名** `references/liuyao_doc_index.md`（链式登记入口不可断）；
   3. 主题索引里被反引号包住的裸件名（补 `.md` 后）必须覆盖实存全部；
   4. 不得有幽灵项（登记了但盘上没有）；
   5. 计数非零（实存 ≥ 10），防「扫了 0 份文件」式假绿。
 
-负例自证（`--selftest`，只改内存）四例：① README+SKILL 删一行 → 判红；
-② 塞幽灵路径 → 判红；③ SKILL 删一行但索引仍在 → **不判红**（链式登记生效）；
-④ 索引也删 → 判红。
+负例自证（`--selftest`，只改内存）四例：① 索引删一件 → 判红；② 塞幽灵路径 → 判红；
+③ SKILL 删一行但索引仍在 → **不判红**（链式登记生效）；④ 索引也删 → 判红。
 """
 from __future__ import annotations
 
@@ -58,16 +59,17 @@ def check(readme: str, skill: str, on_disk: set[str], index_text: str) -> tuple[
         fails.append(f"references 只扫到 {len(on_disk)} 份 .md——0 结果 ≠ 通过")
     if INDEX_NAME not in k:
         fails.append(f"SKILL 未指向主题索引 references/{INDEX_NAME}（链式登记的入口断了）")
+    if INDEX_NAME not in r:
+        fails.append(f"README 未指向主题索引 references/{INDEX_NAME}（入口侧断了）")
     for label, got in (("README∪SKILL", entry), ("主题索引", ki)):
-        ghost = sorted(got - on_disk)
+        # 索引自身允许被入口侧点名（那正是「指向索引」），不算幽灵
+        ghost = sorted(got - on_disk - {INDEX_NAME})
         if ghost:
             fails.append(f"{label} 登记了盘上不存在的 references 文档：{ghost}")
-    miss = sorted(on_disk - eff)
+    # 覆盖责任在索引：入口侧只需指向索引，不必逐份列（README 是入口第一屏）。
+    miss = sorted(on_disk - ki)
     if miss:
-        fails.append(f"索引漏登记（入口侧与主题索引都查不到）：{miss}")
-    miss_entry = sorted(on_disk - entry)
-    if miss_entry:
-        fails.append(f"入口侧（README∪SKILL）未登记：{miss_entry}")
+        fails.append(f"主题索引漏登记（索引里查不到）：{miss}")
     return fails, info
 
 
@@ -79,10 +81,10 @@ def selftest(readme: str, skill: str, on_disk: set[str], index_text: str) -> int
             print("  ", f)
         return 1
 
-    # 负例①：入口侧与索引同时删一份 → 判红
-    victim = sorted(cited(readme))[0]
-    rm = "\n".join(l for l in readme.splitlines() if f"references/{victim}" not in l)
-    sk = "\n".join(l for l in skill.splitlines() if f"references/{victim}" not in l)
+    # 负例①：索引删一份（覆盖责任在索引）→ 判红
+    victim = sorted(cited(readme) - {INDEX_NAME})[0]
+    rm = readme
+    sk = skill
     ix = index_text.replace(f"`{victim[:-3]}`", "")
     f1, _ = check(rm, sk, on_disk, ix)
     ok1 = any("漏登记" in x for x in f1)
@@ -92,8 +94,11 @@ def selftest(readme: str, skill: str, on_disk: set[str], index_text: str) -> int
                   on_disk, index_text)
     ok2 = any("盘上不存在" in x for x in f2)
 
-    # 负例③：SKILL 删一行但索引仍在 → 不判红（链式登记）
+    # 负例③：SKILL 删一份非索引件的行但索引仍在 → 不判红（链式登记）
     victim2 = sorted(cited(skill) & {t + ".md" for t in BARE.findall(index_text)})[0]
+    if victim2 == INDEX_NAME:
+        victim2 = sorted((cited(skill) & {t + ".md" for t in BARE.findall(index_text)})
+                         - {INDEX_NAME})[0]
     sk3 = "\n".join(l for l in skill.splitlines() if f"references/{victim2}" not in l)
     f3, _ = check(readme, sk3, on_disk, index_text)
     ok3 = not any("漏登记" in x for x in f3)
@@ -119,7 +124,8 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true", help="内存负例自证")
     args = ap.parse_args()
 
-    on_disk = {p.name for p in REFS.glob("*.md")}
+    # 索引自身不登记自己（同八字侧 references_index_test 的 EXEMPT 口径）
+    on_disk = {p.name for p in REFS.glob("*.md")} - {INDEX_NAME}
     readme = (DISC / "README.md").read_text(encoding="utf-8")
     skill = (DISC / "SKILL.md").read_text(encoding="utf-8")
     index_path = REFS / INDEX_NAME
@@ -148,7 +154,7 @@ def main() -> int:
 # 但提供原生 `def test_` 让 pytest 真收集到，不留「import 了却 0 用例」的空转。
 
 def _load() -> tuple[str, str, set[str], str]:
-    on_disk = {p.name for p in REFS.glob("*.md")}
+    on_disk = {p.name for p in REFS.glob("*.md")} - {INDEX_NAME}
     readme = (DISC / "README.md").read_text(encoding="utf-8")
     skill = (DISC / "SKILL.md").read_text(encoding="utf-8")
     index_text = (REFS / INDEX_NAME).read_text(encoding="utf-8")
