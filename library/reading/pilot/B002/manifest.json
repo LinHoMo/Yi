@@ -5,16 +5,22 @@
   "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
   "source_bytes": 259295,
   "total_lines": 3668,
-  "body_start_line": 1008,
-  "chapter_count": 14,
-  "paragraph_count": 2507,
-  "structure_confidence": "low",
-  "structure_notes": [
-    "末章「卦有验不验论第十八」吞掉 2456/2507 段（98%）——该底本可能有未识别的节标题形态，或正文主体本就不是章结构；逐章处置前须人工核对该书体例"
-  ],
+  "body_start_line": 35,
+  "chapter_count": 47,
+  "paragraph_count": 3395,
+  "structure_confidence": "high",
+  "structure_notes": [],
   "chapters": [
     {
       "chapter_id": "J00-C001",
+      "title": "黄金策总断千金赋直解",
+      "volume": 0,
+      "start_line": 42,
+      "end_line": 1007,
+      "paragraph_count": 904
+    },
+    {
+      "chapter_id": "J00-C002",
       "title": "用神分类定例第一",
       "volume": 0,
       "start_line": 1008,
@@ -22,7 +28,7 @@
       "paragraph_count": 4
     },
     {
-      "chapter_id": "J00-C002",
+      "chapter_id": "J00-C003",
       "title": "世应论用神第二",
       "volume": 0,
       "start_line": 1013,
@@ -30,7 +36,7 @@
       "paragraph_count": 1
     },
     {
-      "chapter_id": "J00-C003",
+      "chapter_id": "J00-C004",
       "title": "用神问答第三",
       "volume": 0,
       "start_line": 1015,
@@ -38,7 +44,7 @@
       "paragraph_count": 1
     },
     {
-      "chapter_id": "J00-C004",
+      "chapter_id": "J00-C005",
       "title": "原忌仇神论第四",
       "volume": 0,
       "start_line": 1018,
@@ -46,7 +52,7 @@
       "paragraph_count": 4
     },
     {
-      "chapter_id": "J00-C005",
+      "chapter_id": "J00-C006",
       "title": "飞神正论第五",
       "volume": 0,
       "start_line": 1026,
@@ -54,7 +60,7 @@
       "paragraph_count": 7
     },
     {
-      "chapter_id": "J00-C006",
+      "chapter_id": "J00-C007",
       "title": "伏神正传第六",
       "volume": 0,
       "start_line": 1035,
@@ -62,7 +68,7 @@
       "paragraph_count": 2
     },
     {
-      "chapter_id": "J00-C007",
+      "chapter_id": "J00-C008",
       "title": "六兽评论第七",
       "volume": 0,
       "start_line": 1039,
@@ -70,7 +76,7 @@
       "paragraph_count": 12
     },
     {
-      "chapter_id": "J00-C008",
+      "chapter_id": "J00-C009",
       "title": "四生逐位论第六",
       "volume": 0,
       "start_line": 1056,
@@ -78,7 +84,7 @@
       "paragraph_count": 3
     },
     {
-      "chapter_id": "J00-C009",
+      "chapter_id": "J00-C010",
       "title": "月破论第九",
       "volume": 0,
       "start_line": 1062,
@@ -86,7 +92,7 @@
       "paragraph_count": 1
     },
     {
-      "chapter_id": "J00-C010",
+      "chapter_id": "J00-C011",
       "title": "旬空论第十",
       "volume": 0,
       "start_line": 1065,
@@ -94,7 +100,7 @@
       "paragraph_count": 1
     },
     {
-      "chapter_id": "J00-C011",
+      "chapter_id": "J00-C012",
       "title": "反吟卦定例第十一",
       "volume": 0,
       "start_line": 1068,
@@ -102,7 +108,7 @@
       "paragraph_count": 6
     },
     {
-      "chapter_id": "J00-C012",
+      "chapter_id": "J00-C013",
       "title": "绝处逄生克处逄生论第十六",
       "volume": 0,
       "start_line": 1076,
@@ -110,7 +116,7 @@
       "paragraph_count": 7
     },
     {
-      "chapter_id": "J00-C013",
+      "chapter_id": "J00-C014",
       "title": "变出进退神论第十七",
       "volume": 0,
       "start_line": 1085,
@@ -118,12 +124,268 @@
       "paragraph_count": 2
     },
     {
-      "chapter_id": "J00-C014",
+      "chapter_id": "J00-C015",
       "title": "卦有验不验论第十八",
       "volume": 0,
       "start_line": 1089,
+      "end_line": 1098,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "辟增删卜易之谬",
+      "volume": 0,
+      "start_line": 1099,
+      "end_line": 1105,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "辟易林补遗伏神之谬",
+      "volume": 0,
+      "start_line": 1106,
+      "end_line": 1111,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "辟易林补遗胎养衰病之谬",
+      "volume": 0,
+      "start_line": 1112,
+      "end_line": 1114,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "辟卜筮全书世身之谬",
+      "volume": 0,
+      "start_line": 1115,
+      "end_line": 1118,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "辨天医星之谬",
+      "volume": 0,
+      "start_line": 1119,
+      "end_line": 1121,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "辟妄论本命之谬",
+      "volume": 0,
+      "start_line": 1122,
+      "end_line": 1124,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "辟卜筮全书神煞之谬",
+      "volume": 0,
+      "start_line": 1125,
+      "end_line": 1126,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "辨贵人禄马之谬",
+      "volume": 0,
+      "start_line": 1127,
+      "end_line": 1129,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "辨易林补遗应为他人之谬",
+      "volume": 0,
+      "start_line": 1130,
+      "end_line": 1136,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "辟易林补遗月破旬空之谬",
+      "volume": 0,
+      "start_line": 1137,
+      "end_line": 1147,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "辟易林补遗终身大小限之谬",
+      "volume": 0,
+      "start_line": 1148,
+      "end_line": 1174,
+      "paragraph_count": 24
+    },
+    {
+      "chapter_id": "J00-C027",
+      "title": "辟易林补遗家宅之谬",
+      "volume": 0,
+      "start_line": 1175,
+      "end_line": 1176,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C028",
+      "title": "辟易林补遗婚姻嫁娶之谬",
+      "volume": 0,
+      "start_line": 1177,
+      "end_line": 1216,
+      "paragraph_count": 35
+    },
+    {
+      "chapter_id": "J00-C029",
+      "title": "辨六爻诸占之谬",
+      "volume": 0,
+      "start_line": 1217,
+      "end_line": 1219,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C030",
+      "title": "黄金策总断千金赋直解",
+      "volume": 0,
+      "start_line": 1220,
+      "end_line": 2329,
+      "paragraph_count": 1061
+    },
+    {
+      "chapter_id": "J00-C031",
+      "title": "何知章",
+      "volume": 0,
+      "start_line": 2330,
+      "end_line": 2363,
+      "paragraph_count": 32
+    },
+    {
+      "chapter_id": "J00-C032",
+      "title": "第一问：",
+      "volume": 0,
+      "start_line": 2364,
+      "end_line": 2424,
+      "paragraph_count": 58
+    },
+    {
+      "chapter_id": "J00-C033",
+      "title": "第二问：",
+      "volume": 0,
+      "start_line": 2425,
+      "end_line": 2537,
+      "paragraph_count": 107
+    },
+    {
+      "chapter_id": "J00-C034",
+      "title": "第三问：",
+      "volume": 0,
+      "start_line": 2538,
+      "end_line": 2574,
+      "paragraph_count": 37
+    },
+    {
+      "chapter_id": "J00-C035",
+      "title": "第四问：",
+      "volume": 0,
+      "start_line": 2575,
+      "end_line": 2685,
+      "paragraph_count": 107
+    },
+    {
+      "chapter_id": "J00-C036",
+      "title": "第五问：",
+      "volume": 0,
+      "start_line": 2686,
+      "end_line": 2741,
+      "paragraph_count": 53
+    },
+    {
+      "chapter_id": "J00-C037",
+      "title": "第六问：",
+      "volume": 0,
+      "start_line": 2742,
+      "end_line": 2779,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C038",
+      "title": "第七问：",
+      "volume": 0,
+      "start_line": 2780,
+      "end_line": 2903,
+      "paragraph_count": 119
+    },
+    {
+      "chapter_id": "J00-C039",
+      "title": "第八问：",
+      "volume": 0,
+      "start_line": 2904,
+      "end_line": 3041,
+      "paragraph_count": 132
+    },
+    {
+      "chapter_id": "J00-C040",
+      "title": "第十问：",
+      "volume": 0,
+      "start_line": 3042,
+      "end_line": 3101,
+      "paragraph_count": 58
+    },
+    {
+      "chapter_id": "J00-C041",
+      "title": "第十一问：",
+      "volume": 0,
+      "start_line": 3102,
+      "end_line": 3306,
+      "paragraph_count": 194
+    },
+    {
+      "chapter_id": "J00-C042",
+      "title": "第十三问：",
+      "volume": 0,
+      "start_line": 3307,
+      "end_line": 3411,
+      "paragraph_count": 102
+    },
+    {
+      "chapter_id": "J00-C043",
+      "title": "第十四问：",
+      "volume": 0,
+      "start_line": 3412,
+      "end_line": 3450,
+      "paragraph_count": 37
+    },
+    {
+      "chapter_id": "J00-C044",
+      "title": "第十五问：",
+      "volume": 0,
+      "start_line": 3451,
+      "end_line": 3520,
+      "paragraph_count": 68
+    },
+    {
+      "chapter_id": "J00-C045",
+      "title": "第十六问：",
+      "volume": 0,
+      "start_line": 3521,
+      "end_line": 3558,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C046",
+      "title": "第十七问：",
+      "volume": 0,
+      "start_line": 3559,
+      "end_line": 3612,
+      "paragraph_count": 51
+    },
+    {
+      "chapter_id": "J00-C047",
+      "title": "第十八问：",
+      "volume": 0,
+      "start_line": 3613,
       "end_line": 3668,
-      "paragraph_count": 2456
+      "paragraph_count": 53
     }
   ]
 }

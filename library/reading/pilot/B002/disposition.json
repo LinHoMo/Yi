@@ -3,6 +3,11 @@
   "chapters": [
     {
       "chapter_id": "J00-C001",
+      "status": "read_excluded",
+      "reason": "大类目章（内含 40+ 类目与占验表格），本试点未读；类目小节已在 manifest.subsections 登记，专项批按类目逐节处置"
+    },
+    {
+      "chapter_id": "J00-C002",
       "status": "read_cited",
       "cited_by": [
         "B002-A01",
@@ -10,28 +15,27 @@
         "B002-A03",
         "B002-A04"
       ],
-      "reason": "十八论前四论：取用神的根本条文，逐条引证"
-    },
-    {
-      "chapter_id": "J00-C002",
-      "status": "read_cited",
-      "cited_by": [
-        "B002-A05"
-      ],
-      "reason": "十八论前四论：取用神的根本条文，逐条引证"
+      "reason": "「用神分类定例第一」已逐条引证"
     },
     {
       "chapter_id": "J00-C003",
       "status": "read_cited",
       "cited_by": [
-        "B002-A06"
+        "B002-A05"
       ],
-      "reason": "十八论前四论：取用神的根本条文，逐条引证"
+      "reason": "「世应论用神第二」已逐条引证"
     },
     {
       "chapter_id": "J00-C004",
       "status": "read_cited",
-      "reason": "原忌仇神论第四：全论四段逐条引证（原神定义与失效／贪生忘克／避空避凶得救／忌神受制／仇神定义与危害链），6 条主张与引擎实现点一一映射（见 claim.note），不写评分对账——那是专项批的事",
+      "cited_by": [
+        "B002-A06"
+      ],
+      "reason": "「用神问答第三」已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "read_cited",
       "cited_by": [
         "B002-A07",
         "B002-A08",
@@ -39,57 +43,218 @@
         "B002-A10",
         "B002-A11",
         "B002-A12"
-      ]
-    },
-    {
-      "chapter_id": "J00-C005",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      ],
+      "reason": "「原忌仇神论第四」已逐条引证"
     },
     {
       "chapter_id": "J00-C006",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C007",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C008",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C009",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C010",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C011",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C012",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C013",
-      "status": "not_read",
-      "reason": "thematic 范围外：本次试点只读十八论前四论"
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
     },
     {
       "chapter_id": "J00-C014",
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "read_background",
+      "reason": "十八论：已通读，本批未产出引证主张"
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论与原忌仇神论"
+    },
+    {
+      "chapter_id": "J00-C030",
       "status": "read_excluded",
-      "reason": "定界失败章「卦有验不验论第十八」：本章吞掉 2507 段中的 2456 段（98%），实际混入了正文主体「分类占断」全部内容（辟诸书之谬＋占事类）。该底本正文主体非章结构，须先人工核对该书体例再分章；本试点不对此章作任何阅读声明"
+      "reason": "大类目章（内含 40+ 类目与占验表格），本试点未读；类目小节已在 manifest.subsections 登记，专项批按类目逐节处置"
+    },
+    {
+      "chapter_id": "J00-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：何知歌诀未读"
+    },
+    {
+      "chapter_id": "J00-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C035",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C036",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C037",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C038",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C039",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C040",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C041",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C042",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C043",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C044",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C045",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C046",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
+    },
+    {
+      "chapter_id": "J00-C047",
+      "status": "not_read",
+      "reason": "thematic 范围外：十八问答未读"
     }
   ]
 }

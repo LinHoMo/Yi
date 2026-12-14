@@ -49,19 +49,38 @@ CHAPTER_RES = (
     #    锚是「论 + 1–6 字宾语 + 第X」，仍算有体裁锚（不是裸 `第X`）。
     re.compile(rf"^(\S{{2,10}}论\S{{1,6}}第[一二三四五六七八九十]+)"
                r"(?:[ \u3000]+(.+))?$"),
+    # D：《卜筮正宗》正文主体——「辟/辨 + 书名或星名 + 之谬」的驳误节，
+    #    以及「黄金策总断千金赋直解」这类体裁词收尾的专论节。
+    #    锚是「辟/辨…之谬」「…直解/总断」，都是强体裁形态（不是裸短行）。
+    re.compile(r"^([辟辨]\S{2,20}之谬)(?:[ \u3000]+(.+))?$"),
+    re.compile(r"^(\S{2,20}总断\S{0,10}直解)(?:[ \u3000]+(.+))?$"),
+    # E：《卜筮正宗》末部——「十八问答附占验」（数字＋问答体）与「何知章」
+    #    （歌诀章）。锚是「问答附占验」体裁词与「何知章」。
+    re.compile(r"^(\S{1,8}问答附占验)(?:[ \u3000]+(.+))?$"),
+    re.compile(r"^(何知章)(?:[ \u3000]+(.+))?$"),
+    # F：问答体小节「第一问：…」（带同行问句尾巴）。锚是「第X问＋冒号」，
+    #    散文里不会出现这个形态。
+    re.compile(rf"^(第{_CN}问[:：])(?:[ \u3000\t]+(.+))?$"),
 )
 VOLUME_RE = re.compile(r"^(?:[^\s]{1,8})?卷之([一二三四五六七八九十]+)\s*$")
+# 类目行（《卜筮正宗》黄金策直解内部的分类小节）：2–5 字、无标点、独立成行。
+# 「天时／年时／身命／婚姻／产育／病症／求财／家宅…」共 40+ 个。判据：
+#   ① 长度 2–5 字；② 不含任何标点；③ 是纯汉字（防表格碎行、数字、英文混入）。
+# 误报防线：只统计「同书已出现 ≥ 6 个同类行」时才启用——单一候选行可能只是
+# 段首短句，成批出现才是类目形态。
+CAT_HEAD_RE = re.compile(r"^[\u4e00-\u9fff]{2,5}$")
+_CAT_MIN_HITS = 6
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7,
           "八": 8, "九": 9, "十": 10, "百": 100}
 
 
-def _match_chapter(s: str) -> tuple[str, str] | None:
-    """返回 (章标题, 同行正文尾巴或空串)，否则 None。多套模式按序试。"""
-    for rx in CHAPTER_RES:
+def _match_chapter(s: str) -> tuple[str, str, int] | None:
+    """返回 (章标题, 同行正文尾巴或空串, 模式序号)，否则 None。多套模式按序试。"""
+    for rx_i, rx in enumerate(CHAPTER_RES):
         m = rx.match(s)
         if m:
             tail = (m.group(2) or "").strip()
-            return m.group(1), tail
+            return m.group(1), tail, rx_i
     return None
 
 
@@ -107,16 +126,24 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             body_start = i
             break
     if not body_start:
-        # 无卷标记：找「前面已积累 >= 30 行非空正文」的第一个标题行
+        # 无卷标记：找「前面已积累 >= 30 行非空正文」的第一个标题行。
+        # **TOC 行不计入 prose**：TOC 是密集短标题行，若每行都算正文，30 行的门槛
+        # 在 TOC 内部就攒满了（2026-12-14 实测 B002 从 L34 的 TOC 辟辨行就开始切，
+        # 36 章里有 7 章是 TOC 幻影）。判据：短行（≤14 字）且成片（与前一个非空行
+        # 距离 ≤ 3 行）视为 TOC 连续区，不计 prose。
+        last_nonempty = -10
         prose = 0
         for i, line in enumerate(lines):
             s = line.strip()
             if not s:
                 continue
+            in_toc_band = (len(s) <= 14 and i - last_nonempty <= 3)
             if _match_chapter(s) and prose >= 30:
                 body_start = i
                 break
-            prose += 1
+            if not in_toc_band:
+                prose += 1
+            last_nonempty = i
     if not body_start:
         # 最后回落：第 100 行之后的第一个标题
         for i, line in enumerate(lines):
@@ -124,8 +151,50 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
                 body_start = i
                 break
 
+    # 类目行检测**必须在 body_start 确定之后**：候选行只在正文区里数。
+    # 2026-12-14 实测：B001 的 TOC 区（L4-112）有 10 个短行连续（序言＋卷标＋
+    # 章名形态），若全局统计会把 TOC 当类目区，正文里 22 个卦名/神煞孤行
+    # （坎为水／太乙贵人／戌土一）被误切成章（129→151 章）。
+
+    # 类目行检测（D 书两级结构的中层）：「纯汉字 2–5 字独立行」在**短间距内成批**
+    # 出现才算类目形态——B002 黄金策直解的 42 个类目在 ~1100 行里平均间隔 26 行；
+    # 而 B001 的「坎为水」（卦名）「太乙贵人」（神煞名）「戌土一」（表格行）虽
+    # 在表格区连续，但**与真章标题（章第X）混在同一链里**——类目区不会夹章标题。
+    # 判据：链（间隔 ≤ 40 行）内 ≥ _CAT_MIN_HITS 个候选，且链内**不含任何**
+    # 更强形态的章标题（章第X／论…第X）——夹了就说明这是普通正文区不是类目区。
+    cat_candidates = [i for i, line in enumerate(lines)
+                      if i >= body_start and CAT_HEAD_RE.match(line.strip())]
+    cat_mode = False
+    if len(cat_candidates) >= _CAT_MIN_HITS:
+        chain = 1
+        peak = 1
+        # 链内平均间隔（真类目下有歌诀正文，间隔大；表格行连续贴着，间隔小）
+        gaps: list[int] = []
+        for k in range(1, len(cat_candidates)):
+            gap = cat_candidates[k] - cat_candidates[k - 1]
+            if gap <= 40:
+                chain += 1
+                gaps.append(gap)
+            else:
+                chain = 1
+                gaps = []
+            # 链里夹了强形态章标题 → 不是类目区（B001 表格区 + 真章混链，2026-12-14 实测）
+            if _match_chapter(lines[cat_candidates[k]].strip()):
+                chain = 1
+                gaps = []
+            peak = max(peak, chain)
+        # 两条判据同时满足才启用：
+        #   ① 峰值链长 ≥ MIN（末候选若是强形态标题会把链 reset 成 1，须用峰值——
+        #      B002 的「何知章」曾把 31 长的真链抹成 1）；
+        #   ② 峰值链的**平均间隔 ≥ 12 行**——真类目下有歌诀正文（B002 平均 22–26 行），
+        #      表格行连续贴着（B001「戌土一／申金一」平均 6 行、神煞名平均 3 行）。
+        #      这条是 B001/B002 的本质区分，2026-12-14 实测两书各 10 链全部判对。
+        if peak >= _CAT_MIN_HITS and gaps and sum(gaps) / len(gaps) >= 12:
+            cat_mode = True
+
     chapters: list[dict] = []
     parents: list[dict] = []
+    cur_cat = ""
     cur_vol = 0
     cur_chap = 0
     cur_chapter_id = ""
@@ -151,6 +220,29 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             continue
         vm = VOLUME_RE.match(line)
         chap = _match_chapter(line)
+        # TOC 双栏行：一条行里排两个标题（制表符/多空格分隔）。真节标题独占一行。
+        # 判据：行内含「空白 + 之谬/直解」的二段形态（即分隔符后又出现一次标题尾）。
+        if chap and re.search(r"[ \t\u3000]{2,}\S+[之谬]$", line):
+            chap = None
+        # D 模式「后随散文」验证：真节标题后面是长散文行；TOC 里的辟辨行后面
+        # 还是辟辨行（成片短行）。下一非空行 ≤14 字 → 疑似仍在 TOC 连续区。
+        # （2026-12-14 实测：B002 TOC L34-41 的辟辨行成片，真节 L1099 起每条
+        # 后面跟长散文。）
+        # 「后随散文」验证**只用于 D 模式**（索引 3＝辟辨…之谬、4＝总断…直解）：
+        # 这类标题形态短、通用性强，TOC 里也成片出现，必须靠「下一行是不是散文」
+        # 区分。A（章第X）／B/C（论…第X）形态独特且带序号，TOC 与正文都可能合法
+        # 相邻（如 B001 书末连续短章），做此检查会误杀真章（2026-12-14 实测
+        # B001 掉回 127 章：天时章第三十五下一行是书名引文「增删《黄金策 》」）。
+        if chap and chap[2] >= 3:
+            nxt = ""
+            for j in range(i + 1, min(i + 4, len(lines))):
+                if lines[j].strip():
+                    nxt = lines[j].strip()
+                    break
+            if nxt and (len(nxt) <= 14 or _match_chapter(nxt)):
+                chap = None
+        is_cat = (cat_mode and CAT_HEAD_RE.match(line)
+                  and cur_chapter_id and i > body_start)
         if vm:
             flush_chapter(i)
             cur_vol = cn2int(vm.group(1))
@@ -159,7 +251,7 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             para_idx = 0
             continue
         if chap:
-            chap_title, tail = chap
+            chap_title, tail, _pidx = chap
             flush_chapter(i)
             cur_chap += 1
             cur_title = chap_title
@@ -171,6 +263,18 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             # 标题与正文同行：尾巴仍作为本章第 1 段进 parents，不丢字。
             # （《卜筮正宗》`世应论用神第二 凡卦中世应二爻…` 就是这种行。）
             line = tail
+        if is_cat:
+            # 类目行（天时／身命／婚姻…）：在「黄金策直解」这类大章内部升格为
+            # **切章标记**。类目才是读者实际检索的层级——42 个类目切开后，末章
+            # 1280 段（39%）的巨章变成 40+ 个可逐章处置的真实小节。章 id 仍用
+            # `Jxx-Cxxx` 连续编号；类目行本身不进 parents（导航行非内容）。
+            flush_chapter(i)
+            cur_chap += 1
+            cur_title = line
+            cur_chapter_id = f"J{cur_vol:02d}-C{cur_chap:03d}"
+            chap_start = i
+            cur_cat = line
+            continue
         # 正文段落
         if cur_chapter_id:
             para_idx += 1

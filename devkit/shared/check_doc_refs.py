@@ -109,7 +109,14 @@ SKIPPED_HISTORY: list[str] = []
 # 【362 批·六爻欠账】补 `__no_such__`：check_rule_registry 的行号形态负例
 # 「data/sources/__no_such__.dz.txt:1」是造出来验证「底本不存在必判红」的靶子，
 # 被本器当活引用扫出来了——把它判红等于逼各门把负例样本删掉（与 HISTORY 同因反向激励）。
-NEGATIVE = ("__does_not_exist__", "definitely_missing", "nope.py", "_selftest_", "__no_such__")
+NEGATIVE = ("__does_not_exist__", "definitely_missing", "nope.py", "_selftest_", "__no_such__",
+            # check_house_conventions 自证夹具的固定命名：该门的负例会**临时创建**这个
+            # 文件（tracked 面＋注入负例），跑完即删。CI 并行时（parallel_group=
+            # fast_readonly），文档门与本科 check 同时执行，恰逢夹具存活的窗口就会扫到
+            # 「文件存在但未 tracked」，记成死链并把 rc=1 写进 CI 内容缓存——之后即使
+            # 门全绿，缓存键没变，失败读数一直回放（2026-12-14 实踩：ci_fast 三连红
+            # 而单独跑全绿）。豁免是登记行为不是漏网：夹具命名固定、两科同名。
+            "probe_house_tmp.py")
 # 「step3/4/5.py」这类散文速记：出现纯数字段就不是一个真路径
 SHORTHAND = re.compile(r"(^|/)\d+(?=/|\.|$)")
 # 458 批：`tests/` 下的 `.py` 指针单独走硬判（必须可达）。理由：幽灵测试是两次实抓过的

@@ -7,13 +7,13 @@
     "scope": "thematic",
     "scope_note": "主题精读：只读「十八论」前四论（用神分类定例／世应论用神／用神问答／原忌仇神论）——取用神的根本条文。其余 10 章未读；正文主体因定界失败整章排除。",
     "chapter_disposition_file": "disposition.json",
-    "source_manifest_sha256": "f967b8de90bf3c49c945e5f240e6f2ac98dca96a409923966256e109117a0f55",
+    "source_manifest_sha256": "2c58b15130028384e406bce6761548b24f958cbec9cdc5bbf2a66db0d21fc21a",
     "reading_mode": "fresh",
     "target_chapters": [
-      "J00-C001",
       "J00-C002",
       "J00-C003",
-      "J00-C004"
+      "J00-C004",
+      "J00-C005"
     ],
     "target_themes": [
       "世应分宾主",
@@ -24,11 +24,11 @@
       "避空避凶"
     ],
     "citation_coverage": {
-      "chapters_with_text": 14,
+      "chapters_with_text": 47,
       "chapters_cited": 4,
-      "cited_ratio": 0.2857,
+      "cited_ratio": 0.0851,
       "uncited_chapters": [
-        "J00-C005",
+        "J00-C001",
         "J00-C006",
         "J00-C007",
         "J00-C008",
@@ -37,7 +37,40 @@
         "J00-C011",
         "J00-C012",
         "J00-C013",
-        "J00-C014"
+        "J00-C014",
+        "J00-C015",
+        "J00-C016",
+        "J00-C017",
+        "J00-C018",
+        "J00-C019",
+        "J00-C020",
+        "J00-C021",
+        "J00-C022",
+        "J00-C023",
+        "J00-C024",
+        "J00-C025",
+        "J00-C026",
+        "J00-C027",
+        "J00-C028",
+        "J00-C029",
+        "J00-C030",
+        "J00-C031",
+        "J00-C032",
+        "J00-C033",
+        "J00-C034",
+        "J00-C035",
+        "J00-C036",
+        "J00-C037",
+        "J00-C038",
+        "J00-C039",
+        "J00-C040",
+        "J00-C041",
+        "J00-C042",
+        "J00-C043",
+        "J00-C044",
+        "J00-C045",
+        "J00-C046",
+        "J00-C047"
       ]
     },
     "reader_status": "engineering"
@@ -48,85 +81,73 @@
       "statement_type": "原文主张",
       "claim": "六爻取用神以「事类」定爻：凡占祖父母／父母／师长／宅舍／舟车／衣服／文章等抚养庇护我身之事，一律以父母爻为用神",
       "source_refs": [
-        "B002#J00-C001-P0001"
-      ],
-      "card_kind": "rule",
-      "evidence": [
-        {
-          "anchor": "B002#J00-C001-P0001",
-          "line": 1009,
-          "quote": "父母爻：凡占祖父母、父母、师长、家主、伯叔姑姨"
-        }
-      ]
-    },
-    {
-      "claim_id": "B002-A02",
-      "statement_type": "原文主张",
-      "claim": "兄弟爻管同辈与结盟：兄弟、姊妹、妻之兄弟、世兄弟、结盟同寅、知交朋友",
-      "source_refs": [
-        "B002#J00-C001-P0002"
-      ],
-      "card_kind": "rule",
-      "evidence": [
-        {
-          "anchor": "B002#J00-C001-P0002",
-          "line": 1010,
-          "quote": "兄弟爻：凡占兄弟、姊妹、姊妹丈、妻之兄弟"
-        }
-      ]
-    },
-    {
-      "claim_id": "B002-A03",
-      "statement_type": "原文主张",
-      "claim": "妻财爻管事、财、器用与晴明：嫂、弟妇、妻妾、婢仆、物价钱财、仓库钱粮、什物器皿，以及问天时晴明",
-      "source_refs": [
-        "B002#J00-C001-P0003"
-      ],
-      "card_kind": "rule",
-      "evidence": [
-        {
-          "anchor": "B002#J00-C001-P0003",
-          "line": 1011,
-          "quote": "妻财爻：凡占嫂、与弟妇、妻妾"
-        }
-      ]
-    },
-    {
-      "claim_id": "B002-A04",
-      "statement_type": "原文主张",
-      "claim": "子孙爻管卑幼、技艺与解忧：儿女、孙、侄、女婿、门生、忠臣良将、药材、僧道、六畜、禽鸟、顺风、解忧避祸，以及问日月星斗",
-      "source_refs": [
-        "B002#J00-C001-P0004"
-      ],
-      "card_kind": "rule",
-      "evidence": [
-        {
-          "anchor": "B002#J00-C001-P0004",
-          "line": 1012,
-          "quote": "子孙爻：凡占儿女、孙、侄、女婿、门生"
-        }
-      ]
-    },
-    {
-      "claim_id": "B002-A05",
-      "statement_type": "原文主张",
-      "claim": "世应分宾主：世为自己、应作他人；世应相生相合则宾主相投，相克相冲则两情不睦。凡占自身损益以世爻为用神",
-      "source_refs": [
         "B002#J00-C002-P0001"
       ],
       "card_kind": "rule",
       "evidence": [
         {
           "anchor": "B002#J00-C002-P0001",
-          "line": 1013,
-          "quote": "世为自己，应作他人"
+          "line": 1009,
+          "quote": "父母爻：凡占祖父母、父母、师长、家主、伯叔姑姨"
         }
-      ]
+      ],
+      "book_line": 1009
     },
     {
-      "claim_id": "B002-A06",
+      "claim_id": "B002-A02",
       "statement_type": "原文主张",
-      "claim": "主仆占法不对称：仆占主人取父母爻（抚养庇护我身者），主人占仆取财爻（驱使之类）；判据是「谁被谁养／谁被谁用」，不是身份名目",
+      "claim": "兄弟爻管同辈与结盟：兄弟、姊妹、妻之兄弟、世兄弟、结盟同寅、知交朋友",
+      "source_refs": [
+        "B002#J00-C002-P0002"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C002-P0002",
+          "line": 1010,
+          "quote": "兄弟爻：凡占兄弟、姊妹、姊妹丈、妻之兄弟"
+        }
+      ],
+      "book_line": 1010
+    },
+    {
+      "claim_id": "B002-A03",
+      "statement_type": "原文主张",
+      "claim": "妻财爻管事、财、器用与晴明：嫂、弟妇、妻妾、婢仆、物价钱财、仓库钱粮、什物器皿，以及问天时晴明",
+      "source_refs": [
+        "B002#J00-C002-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C002-P0003",
+          "line": 1011,
+          "quote": "妻财爻：凡占嫂、与弟妇、妻妾"
+        }
+      ],
+      "book_line": 1011
+    },
+    {
+      "claim_id": "B002-A04",
+      "statement_type": "原文主张",
+      "claim": "子孙爻管卑幼、技艺与解忧：儿女、孙、侄、女婿、门生、忠臣良将、药材、僧道、六畜、禽鸟、顺风、解忧避祸，以及问日月星斗",
+      "source_refs": [
+        "B002#J00-C002-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C002-P0004",
+          "line": 1012,
+          "quote": "子孙爻：凡占儿女、孙、侄、女婿、门生"
+        }
+      ],
+      "book_line": 1012
+    },
+    {
+      "claim_id": "B002-A05",
+      "statement_type": "原文主张",
+      "claim": "世应分宾主：世为自己、应作他人；世应相生相合则宾主相投，相克相冲则两情不睦。凡占自身损益以世爻为用神",
       "source_refs": [
         "B002#J00-C003-P0001"
       ],
@@ -134,15 +155,16 @@
       "evidence": [
         {
           "anchor": "B002#J00-C003-P0001",
-          "line": 1016,
-          "quote": "一切抚养庇护我身者，以父母爻为用神"
+          "line": 1013,
+          "quote": "世为自己，应作他人"
         }
-      ]
+      ],
+      "book_line": 1013
     },
     {
-      "claim_id": "B002-A07",
+      "claim_id": "B002-A06",
       "statement_type": "原文主张",
-      "claim": "原神定义：生用神之爻即是原神；判断顺序是「先看用神何爻」，原神由用神派生",
+      "claim": "主仆占法不对称：仆占主人取父母爻（抚养庇护我身者），主人占仆取财爻（驱使之类）；判据是「谁被谁养／谁被谁用」，不是身份名目",
       "source_refs": [
         "B002#J00-C004-P0001"
       ],
@@ -150,100 +172,123 @@
       "evidence": [
         {
           "anchor": "B002#J00-C004-P0001",
+          "line": 1016,
+          "quote": "一切抚养庇护我身者，以父母爻为用神"
+        }
+      ],
+      "book_line": 1016
+    },
+    {
+      "claim_id": "B002-A07",
+      "statement_type": "原文主张",
+      "claim": "原神定义：生用神之爻即是原神；判断顺序是「先看用神何爻」，原神由用神派生",
+      "source_refs": [
+        "B002#J00-C005-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C005-P0001",
           "line": 1019,
           "quote": "凡占卦要知原神，先看用神何爻，生用神之爻即是原神也"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step2.py 2.3 节（relationships.get('原神')）；core SHENG_WO 为五行唯一真值源"
+      "note": "引擎实现点：engine/pipeline/step2.py 2.3 节（relationships.get('原神')）；core SHENG_WO 为五行唯一真值源",
+      "book_line": 1019
     },
     {
       "claim_id": "B002-A08",
       "statement_type": "原文主张",
       "claim": "原神生用的条件与失效：原神动来生用、或日月作原神生之则吉；但原神休囚不动、或动而变墓变绝变克变破变退、或被日月克制，皆不能生用——用神根蒂被伤",
       "source_refs": [
-        "B002#J00-C004-P0002"
+        "B002#J00-C005-P0002"
       ],
       "card_kind": "rule",
       "evidence": [
         {
-          "anchor": "B002#J00-C004-P0002",
+          "anchor": "B002#J00-C005-P0002",
           "line": 1020,
           "quote": "如用神旺相，原神休囚不动，或动而变墓变绝、变克、变破、变退，或被日辰月建克制，皆不能生用是用神根蒂被伤矣"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step4.py 原神动变族（化进/化退/化绝/化墓/化破散各档）；classical_enhancements.py 绝处逢生（yuan_shen_moving）"
+      "note": "引擎实现点：engine/pipeline/step4.py 原神动变族（化进/化退/化绝/化墓/化破散各档）；classical_enhancements.py 绝处逢生（yuan_shen_moving）",
+      "book_line": 1020
     },
     {
       "claim_id": "B002-A09",
       "statement_type": "原文主张",
       "claim": "贪生忘克：忌神动来克用，若卦中又动出一爻原神生用，则忌神反生原神（贪生忘克），用神根蒂深固，其吉更倍",
       "source_refs": [
-        "B002#J00-C004-P0003"
+        "B002#J00-C005-P0003"
       ],
       "card_kind": "rule",
       "evidence": [
         {
-          "anchor": "B002#J00-C004-P0003",
+          "anchor": "B002#J00-C005-P0003",
           "line": 1022,
           "quote": "倘卦中又动出一爻原神生用，则忌神反生原神，是名贪生忘克，则用神根蒂深固矣，其吉更倍矣"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step4.py _check_tan_sheng_wan_ke（效应减半为工程映射，书源《增删卜易》）"
+      "note": "引擎实现点：engine/pipeline/step4.py _check_tan_sheng_wan_ke（效应减半为工程映射，书源《增删卜易》）",
+      "book_line": 1022
     },
     {
       "claim_id": "B002-A10",
       "statement_type": "原文主张",
       "claim": "忌神动而用神能避则吉：用神旬空谓之避空、伏藏不现谓之避凶、月建日辰生用谓之得救",
       "source_refs": [
-        "B002#J00-C004-P0003"
+        "B002#J00-C005-P0003"
       ],
       "card_kind": "rule",
       "evidence": [
         {
-          "anchor": "B002#J00-C004-P0003",
+          "anchor": "B002#J00-C005-P0003",
           "line": 1022,
           "quote": "如忌神独发而用空旬空，谓之避空，如伏藏不现谓之避凶。如月建日辰生用谓之得救"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step3.py 旺衰与空破处理；step2.py 2.3b 伏藏查找"
+      "note": "引擎实现点：engine/pipeline/step3.py 旺衰与空破处理；step2.py 2.3b 伏藏查找",
+      "book_line": 1022
     },
     {
       "claim_id": "B002-A11",
       "statement_type": "原文主张",
       "claim": "忌神受制则用神无伤：忌神变回头克、或日月克冲之、或动爻制忌——贼欲害我，贼先受害",
       "source_refs": [
-        "B002#J00-C004-P0003"
+        "B002#J00-C005-P0003"
       ],
       "card_kind": "rule",
       "evidence": [
         {
-          "anchor": "B002#J00-C004-P0003",
+          "anchor": "B002#J00-C005-P0003",
           "line": 1022,
           "quote": "谓之贼欲害我，是贼先受害也，我又何伤"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step4.py 忌神动变族（化回头克/受日月克冲/被动爻制各档）"
+      "note": "引擎实现点：engine/pipeline/step4.py 忌神动变族（化回头克/受日月克冲/被动爻制各档）",
+      "book_line": 1022
     },
     {
       "claim_id": "B002-A12",
       "statement_type": "原文主张",
       "claim": "仇神定义与危害链：制克原神、生扶忌神者即仇神；仇神发动则原神被伤、用神无根、忌神倍力",
       "source_refs": [
-        "B002#J00-C004-P0004"
+        "B002#J00-C005-P0004"
       ],
       "card_kind": "rule",
       "evidence": [
         {
-          "anchor": "B002#J00-C004-P0004",
+          "anchor": "B002#J00-C005-P0004",
           "line": 1024,
           "quote": "凡占卦要知仇神，先看制克原神生扶忌神者，即是仇神也．如卦中仇神发动，则原神被伤，用神无根，忌神倍力"
         }
       ],
-      "note": "引擎实现点：engine/pipeline/step4.py 仇神动变族（598 批已按本条源 L1024 分档：仇神发动而原神无救护 → 加重；原神自动即有救护）"
+      "note": "引擎实现点：engine/pipeline/step4.py 仇神动变族（598 批已按本条源 L1024 分档：仇神发动而原神无救护 → 加重；原神自动即有救护）",
+      "book_line": 1024
     }
   ],
   "notes": [
     "本试点验证流水线对**第二本书**的适用性，不是新增推演规则。取用神已在引擎 question_use_gods 实现，本资产只做书证回指。",
-    "结构置信度 manifest.structure_confidence=low——该底本正文主体非章结构，只有十八论部分可切。已写进 manifest.structure_notes，不隐藏。"
+    "2026-12-14 切分升级（辟辨节/类目/问答三级定界）后按新结构迁移：主张锚点按引文逐字重定位，处置账按标题对齐重建。"
   ]
 }

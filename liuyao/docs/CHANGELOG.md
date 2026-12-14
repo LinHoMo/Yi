@@ -1,3 +1,23 @@
+## 2026-12-14 第九百五十七批（B002 三级定界升级：47 章全结构覆盖＋CI 竞争修复）
+
+> 八字侧同批见第八百三十批。金标准指纹零漂移。
+
+- **B002 结构置信度 low → high**：末章吞 98% 的欠账清掉。《卜筮正宗》正文主体实为
+  三级结构——辟辨节（15）＋十八问答（18 问逐问成章）＋黄金策直解内 42 个类目
+  （升格为切章标记）＋占验案例表（留章内不硬切）。切分结果 **14 章→47 章**，
+  structure_notes 清空。
+- **类目判据三道防线**：候选行纯汉字 2–5 字独立行；链内不含强形态章标题；
+  峰值链 ≥6 且**峰值链平均间隔 ≥12 行**（真类目下有歌诀正文间隔大，
+  B001 表格行连续贴着间隔小——两书各 10 链实测全判对）。
+- **试点资产迁移**：12 条主张按引文逐字重定位（0 失锚）；处置账按标题对齐重建
+  47 章处置完整，verify 全绿。
+- **CI 竞争修复**：`probe_house_tmp.py`（check_house_conventions 自证夹具，临时创建
+  跑完即删）加进共享门 check_doc_refs 的 NEGATIVE 豁免面；修的是 `devkit/shared/`
+  真源再 --write 分发（改产物会被 [37] 判红，首跑即踩）。ci_fast 三连红根因是
+  并行窗口扫到夹具并把 rc=1 写进内容缓存；修复后连跑 3 次全绿。
+- **判据**：B001 129 章全绿（零回归）；B002 47 章全绿；pytest 172 passed；
+  golden 零漂移；ci_fast ×3 全绿。
+
 ## 2026-12-14 第九百五十六批（B002 引证对账：原忌仇神论 ↔ 引擎实现点映射）
 
 > 八字侧同批见第八百二十九批。**只做书证回指，不改评分**——J00-C004 的 6 条主张
@@ -632,34 +652,3 @@
   （`eval_*.json`／`source_coverage.json`／`golden_*_before.json`）。只对齐 .gitignore
   已声明的派生物引用面，入库源码与判据阈值未动。
 - **实测**：主仓 `liuyao/dev_tools/check.py --fast` rc=0；共享门 `--selftest` rc=0。
-
-## 2026-11-22 第九百四十二批（批次 820：象层卦名表 64 键重排＋体用标签翻译）
-
-> 编排批次 820（与八字批次 820 同轮；八字条目见 `bazi/docs/CHANGELOG.md` 第八百一十三批）。
-
-- **改了什么**：
-  - **卦名表键序重排**：`liuyao/data/trigram_symbolism.json#hexagram_names` 64 键按内核
-    `hexagram_texts.HEXAGRAMS` 的 (上,下) 契约重排——修复前 48/64 行键序反置、1 行前缀错
-    （`巽/震` 误作「雷风益」，归位「风雷益」）；修复后 64 卦不重不漏、0 错配；同文件
-    `trigram_directions`／`trigram_symbolism` 两节逐字节未动。
-  - **体用标签翻译**：`liuyao/scripts/trigram_symbolism.py` 新增 `TI_YONG_RELATION` 映射与
-    `ti_yong_relation_label()`；`liuyao/scripts/xiang.py#build_ti_yong` 出块前经翻译函数
-    把用卦视角码翻成体/用方向标签（生→用生体／被生→体生用／克→用克体／被克→体克用／
-    比和→比和）；未知码原样返回，不臆造；`trigram_interpretation` 块原码保留（其渲染句已
-    限定视角，自成口径）。
-  - **实测对照**：before 本卦显示「泽风大过」（应为风泽中孚），`element_relation`「被克」与
-    `body_use`「体克用」打脸；after 卦名归位、标签为「体克用」；64/64 组合体用标签与独立
-    复算期望零不一致。
-- **判据／读数**（2026-11-22 本机实跑）：
-  - `python liuyao/dev_tools/check.py --fast` rc=0；`check.py`（不带旗标）rc=0，tune 97.9
-    （n=20）／holdout 93.6（n=12）基线不跌，回归 19/19。
-  - `python -m pytest tests/divergence_registry_test.py -q` rc=0，11 项全过；
-    `python liuyao/dev_tools/golden.py verify` rc=0。
-  - 指纹对照：机械 digest `bd64dffe1092bfff` **不变**（结构取值零漂移）；措辞 narrate digest
-    `d17de4054c2bf2b3 → 733e2f64b48995ff`，6 条抽样静卦象段卦名归位（中孚／小过／蒙，
-    各复合卦＋互卦），已 capture 归因入 `narrate_drift_log`。
-- **判据／可比性**：**措辞层新旧不可比**——本次措辞变化是错误卦名被纠正（事实性归位），不是
-  断语风格／判词调整；机械层零漂移，评分与 verdict 未受影响。未改 expected／案例库／评分
-  口径／判据；未读 `data/cases/`；未改内核 `kernel/` 与两科 `core/` 生成物。
-- **已知遗留**：F9 判定为呈现标签视角问题，五行生克内核、体用尊卑约定（下卦为体、上卦为用）
-  均未改；新文件未入库。
