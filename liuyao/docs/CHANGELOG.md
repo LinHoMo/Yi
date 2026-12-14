@@ -1,3 +1,37 @@
+## 2026-12-14 第九百五十八批（大清理：候选池档案删档＋审计探针退役＋工作区清扫）
+
+> **owner 明示授权的大清理批**（「删除无效的、和架构不适配的、落后的」）。
+> **不触两科推演判据与评分**（八字侧同批见第八百三十一批）；golden 零漂移。
+
+- **删除①：反向抽规则候选池文件（334 KB / 1343 条）**。733 批按「条件连词＋断语方向词」
+  从《卜筮全书》dz 抽出，751 批入库，**712–753 批已按族核查完结**：生克族由贪生忘克
+  通用函数覆盖、门类判词属断语层不入引擎、世应列为「有原则无量化全局性」的明知不做——
+  **池已无任何后续消费方**（全仓引用面扫描：仅 levers 台账 3 处历史提法＋`_meta` 自述
+  「候选非规则，禁止据池改码」）。留存只会让人误以为还有待核工作。核查结论以
+  `liuyao_closed_levers.md` 为真源（文末新增附记登记删档去向；三处历史行的路径形状
+  按文档门口径改写为登记语，结论未动）。lineage 缓存清档重生。
+- **删除②：`docs/evidence/` 全目录（9 件 / 8 个审计探针）**。807 批从 scratch 复制的
+  2026-11-20 质量审计**时点复现件**——README 自述「这些探针是审计复现件，不是常驻
+  门禁；常驻断言以两科 check.py 为准」。全仓引用面扫描 0 引用；其断言能力已全部被
+  常驻门取代（契约键面→`check_layer_contract`、书证许可→`check_source_licenses`、
+  发布自检→`build_release` 自检、zip-slip→`check_three_layers`、PII→`check_release_sources`）。
+  `docs/archive/2026-11/QUALITY-AUDIT-2026-11-20.md`（历史快照）保留不动。
+- **工作区清扫（gitignore 区）**：两科 `scratch/` 7 天窗外件 **641 件 / 15.3 MB**
+  （bazi 474 件含 5.7MB corpus_reports、liuyao 173 件含 4.1MB golden_before——
+  均为可重生探针产物，与 scratch 预算门「7 天窗」口径一致）；`workspace/logs` 7 天前
+  119 件、`workspace/out` 6 个日期目录。清扫后：bazi/scratch 剩 6 件、liuyao/scratch
+  剩 2 件、logs 剩 52 件、out 剩 3 日。
+- **判定保留的（经核查非孤儿）**：`bazi_fangju_adjudication.json`（被 external_cases
+  contamination_note 引用——JU_BONUS_W=2.0 落地的书证依据链）、
+  `dts_manual_corrections.json`（被 judge_comparability.md 引用）、
+  `huozhulin_candidates.json`（source_ledger/case_splits 提及的 3 例候选留存）、
+  `bazi_bing_yao_observations.json`（病药观察集，[41] 机械核对面）。
+- **判据／读数**（2026-12-14 本机实跑）：git 跟踪文件 2420→2410；`pytest` **172 passed**；
+  两科 `check.py --fast` rc=0；golden 零漂移；`ci_fast` 4 步全绿；全部 devkit 门
+  （三层 full／根 docs／发布闭包／书证许可／发布卫生／agents／仓库预算/阅读流水线）
+  rc=0；文档门曾两度抓到删档后的死链（levers 历史行路径形状＋lineage 缓存），
+  均按登记语改写＋缓存重生修复。
+
 ## 2026-12-14 第九百五十七批（B002 三级定界升级：47 章全结构覆盖＋CI 竞争修复）
 
 > 八字侧同批见第八百三十批。金标准指纹零漂移。
@@ -343,46 +377,6 @@
   负例⑫证明偷依赖会被抓；CI full 与 `scripts/ci_full.py` 接入 `build_release.py --selftest`。
 - **测试**：新增 `liuyao/tests/feedback_delivery_test.py`（原生 pytest，临时目录落盘，内核口径命中），
   `python -m pytest -q liuyao/tests/feedback_delivery_test.py` 通过。
-
-## 2026-12-01 第九百四十三批（版本择优台账＋对勘尺重写；八字侧同批见第八百一十七批）
-
-- **六爻这边先要承认一件事**：四部有第二转录链的书里，**只有《火珠林》真能互校**。本批把这件事
-  从「499 批一句『其余多抄本不具案例体、不可对拍』」变成逐部实测的登记：
-  火珠林 98.6%/99.5%（同本，分歧段 6）；增删卜易 70.6%/88.9%（维基链是**节录**——它的内容 88.9%
-  能在 dz 里逐字找到，而 dz 另有 29.4% 在维基里没有对应，分歧段 340）；卜筮正宗 0.0%/0.0%（比对的
-  「1:95.5 篇幅悬殊」只是表象，同批追到根：**上游根本没数字化**）；黄金策 5.1%/22.0%、用字重叠
-  74.5%（同字不同编排：白文 vs 含注本，是否同源**未定案**）。后三部按 `chain=fragment` 登记并
-  各写 `single_chain_risk`，**爻辞与卦例引文只能以 dz 为准，禁止跨链拼接**。
-- **旧尺子的两处静默错数**（与八字侧同一个器）：`{| … |}` 表格被当 `{{` 模板吞掉表后正文；
-  `{{*|…}}`／`{{annotate|…}}` 注文被整段丢弃。六爻《增刪卜易》维基本用 `﹐﹕﹖` 小形标点、dz 本用
-  全角 `，：？`，爻画一边 `′″`、一边 `⚊⚋ㄨ`——不剥标点与爻画，20 字片段几乎必含标点，覆盖率会被
-  压到个位数（那是标点差异，不是版本差异）；两链字形体系还不同（dz 简体／维基繁體），本批经 zhconv
-  折简后才可比，**此前任何按字形直接比对的结论都不成立**。
-- **新尺子**：`devkit/shared/collate_editions.py`（单一真源 → `liuyao/dev_tools/` 分发产物）：
-  单向 k-gram（k=20）覆盖率＋分歧段定位（`base_start`/`length`/`text`），丢弃的模板必须计数，
-  底本为空直接 `ValueError`，zhconv 折简用私有区掩码护住「乾」（否则卦名被毁）。
-- **新增台账** `data/sources/edition_register.json`（12 部／16 份底本，含各书的版本学注记：
-  增删卜易取康熙二十九年成书后的康熙三十／乾隆五十年学耕堂本系统；卜筮正宗、黄金策的第二链为片段
-  或白文，均已写明不足以校勘）＋ `policy` 四条择优准则。
-- **新门 `[55]`**（`dev_tools/check_edition_register.py`）：每份 `data/sources/*.txt` 恰好登记一次、
-  底本在盘且 provenance 齐备、dual/fragment 必有 references＋collation、single/fragment 必写
-  `single_chain_risk`、`--recompute` 现场重算且与登记值差 >0.01 判红；12 类负例按各自理由判红。
-- **第二链归因（同批续做，负例 12→17 类）**：那份 2741 字节的参照本不是「版本异文」，是**抓不出来**——
-  provenance 的 `probe.verdict` 早记了四次独立探测的结论：维基文库《卜筮正宗》总页列出的 /卷01–/卷14
-  全为 `missingtitle`，在盘只有总页＋/卷前，`--force` 重抓好多少次也不会变多。覆盖率 0.0 与
-  「我们抓漏了」在读数上完全一样，所以 `dual`／`fragment` 新增必填 `ref_kind`
-  （`digitized`／`not_digitized`／`excerpt`／`glyph_diff`）＋`ref_evidence`，门当场对账两条：
-  ① 标 `digitized` 而任一方向覆盖率 <10% 直接判红（要修的是抓取）；② 标 `not_digitized` 必须在该参照本
-  provenance 里找得到「未数字化／missingtitle」字样，否则只是一句没人核的自述。新增负例：第二链未归因／
-  归因值非法／近乎空却标已数字化／未数字化无凭据／节录不写凭据。
-- **同步与登记**：`devkit/MANIFEST.json` `files.shared` +2、`gate_ids` 记 `liuyao 55`；治理表 CURATED
-  补两条（门 blocking、内核 tool），地图重生成、账台期望回挂（liuyao 102→104、blk 41→42）；
-  跨科反向面（`bazi/tests/cross_disc_reverse_test.py`）补一份裁定：`check_edition_register.py` 的
-  `bazi` 字面量只在 MIN_WORKS 计数表里，写调用只落本科登记件。
-- **验证**：`liuyao/dev_tools/check.py` rc=0（全测面全过）；`[55]` 双跑 selftest（17 类）＋recompute 均绿；
-  `sync_devkit --check` rc=0；liuyao golden 双指纹零漂移。
-- **口径**：这些数是「两条链能否互相印证」，**不是**版本优劣分、**不是**预测准确率；真冲突率仍只
-  《增删卜易》一本可测（185 批卦面 0/47、判词 1/37≈2.7%）。未改任何 expected／评分／分片，未动引擎推演。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 

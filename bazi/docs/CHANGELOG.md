@@ -1,3 +1,15 @@
+## 2026-12-14 · 第八百三十一批（大清理：审计探针退役＋工作区清扫；八字侧零文件删除）
+
+> owner 明示授权的大清理批（六爻侧同批见第九百五十八批：候选池删档＋工作区清扫）。
+> **八字侧经核查无一文件满足删除条件**——四个疑似孤儿 json 全部有活引用或活裁决价值：
+> `bazi_fangju_adjudication.json`（external_cases contamination_note 引用，JU_BONUS_W=2.0
+> 的书证依据链）、`dts_manual_corrections.json`（judge_comparability 引用）、
+> `bazi_bing_yao_observations.json`（病药观察集，[41] 机械核对面）、
+> `huozhulin_candidates.json`（六爻侧，3 例候选留存）。**不删有引用的文件**。
+> 八字侧实际动作：`bazi/scratch/` 7 天窗外 474 件清扫（gitignore 工作区，
+> 与 scratch 预算门口径一致）；golden 零漂移、`pytest` 172 passed、
+> 两科 fast 门与全部 devkit 门 rc=0。
+
 ## 2026-12-14 · 第八百三十批（B002 三级定界升级＋CI 并行竞争修复）
 
 > 承接 828/829 批。**不触两科推演判据与评分**（六爻侧同批见第九百五十七批）。
@@ -861,33 +873,3 @@
 - **判据／可比性**：只对齐 .gitignore 已声明的可重生产物／抓取原始件的引用面；入库源码、
   已提交底本、expected／案例书载真值／评分基线一律未动；三门 `--selftest` 负例自证全过。
 - **实测**：主仓两科 `check.py --fast` rc=0；根 `pytest -q` rc=0（170 全过）。
-
-## 2026-11-23 · 第八百一十六批（八字时间输入：农历转换＋真太阳时校正＋`time` 视图）
-
-> 编排批次：本批只动八字侧；六爻、`devkit/`、CI 未改。
-
-- **改了什么**：
-  - **农历输入**：新增 `--calendar lunar`／`--lunar YYYY-M-D`／`--leap`。先把农历换算成
-    民用公历日期，再走既有四态时间归一；内嵌年表 `data/lunar/lunar_table.json`（1901–2099），
-    表取自 MIT 许可的 cnlunar 0.2.5 在册编码，底层对照香港天文台公历农历表，归属与许可证见
-    `data/lunar/ATTRIBUTION.md`／`LICENSE-cnlunar-MIT`。闰月必须由用户显式给出：该年该月有
-    闰月而未给 `--leap` → rc=2 拒绝（不猜平／闰）；非法日期／超范围／月长不足 → rc=2 且不落盘。
-  - **真太阳时**：新增显式开关 `--true-sun`，须同时给合法 `--longitude`（东经为正）与
-    `--utc-offset`（出生当时标准时偏移，小时）；缺一或越界 → rc=2。NOAA 截断公式：标准经线＝
-    偏移×15°，经度差＝4×(经度−标准经线) 分钟，均时差 EoT＝9.87·sin2B−7.53·cosB−1.5·sinB。
-    默认仍用民用时间，只有开关打开才以真太阳时定干支；跨民用日给 `true_sun_day_crossed` 警告，
-    经度与标准经线偏离 >120 分钟给 `true_sun_meridian_mismatch` 提示核对；日界／夜子时口径不动。
-  - **`time` 视图**：render 新增 `--view time`，展示历法／闰月、转换结果、时间基准、时区／经度／
-    均时差／真太阳时、跨日警告、支持范围与来源；旧 `summary/audit/default/full/evidence` 五档
-    输出逐字节不回退。
-  - **契约同步**：chart／analyze 各增透传块 `time_input`（5 键：basis／calendar／lunar／
-    true_sun／warnings）；同批改根 `CONTRACT.md` §四-sexies 与本目录 `layer_contract.json`。
-  - 新门 `dev_tools/check_time_input.py`（含 `--selftest` 负例自证）；已挂本科 `check.py` [49]，
-    按收口约定**未挂** `devkit/` 与 CI，待集成步骤统一挂。
-- **判据／边界**：默认公历、不带新开关的盘面与既有 golden 机械指纹逐字节一致（`time_input` 整块
-  不出现）；未知时辰不因农历转换或真太阳时伪造时柱；EoT 截断公式对公开锚点偏差 ≤1.5 分钟；
-  不解析 IANA 历史夏令时（用户须给出生当时适用的固定偏移）；节气边界仍按北京时区瞬时比较，
-  临界张力保留原行为，未调节气表。
-- **支持范围**：农历 1901-01-01 … 2099-12-31；2100 农历年表内月长数据缺，不收。
-- **已知遗留**：真太阳时与节气表在大经度偏差下的临界归属存在张力，已如实标注为边界；
-  分数仍是古籍案例对齐分，不代表现实预测命中率。
