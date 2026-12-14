@@ -1,3 +1,29 @@
+## 2026-12-14 · 第八百二十九批（B002 引证对账：原忌仇神论 read_background → read_cited）
+
+> 承接 828 批。**仓级资产批，不触两科推演判据与评分**（六爻侧同批见第九百五十六批）。
+> 两科 golden 零漂移。
+
+- **做了什么**：B002 试点里 J00-C004（原忌仇神论第四）此前是 `read_background`
+  （已通读、未萃取引证）。本批把「留待专项批逐条对账」的账做掉：**新增 6 条 rule 卡
+  （B002-A07…A12），全部逐字引证**，并把每条主张的**引擎实现点**写进 `claim.note`：
+  - 原神定义（生用神之爻）→ step2 §2.3 ＋ core `SHENG_WO`；
+  - 原神失效族（休囚不动／化墓绝克破退／被日月克）→ step4 原神动变族；
+  - 贪生忘克 → step4 `_check_tan_sheng_wan_ke`（效应减半是工程映射，书源《增删卜易》）；
+  - 避空／避凶／得救 → step3 空破处理＋step2 §2.3b 伏藏查找；
+  - 忌神受制（贼欲害我，贼先受害）→ step4 忌神动变族；
+  - 仇神定义与危害链 → step4 仇神动变族（598 批已按本条源 L1024 分档）。
+- **口径纪律**：本批只做**书证回指**，不写评分对账——「引擎分值与书义逐档核对」是
+  专项批，混在一起会变成拿书证给现行分数背书（§三.4 反向：由读数找书据）。
+  J00-C004 处置升级 read_cited（cited_by 6 条）；B002 总主张 6→12 条，
+  cited 章 4/14 不变（C004 从 background 挪进 cited）。
+- **真盘负例（首跑打脸一次）**：改 A08 引文一字——**没判红**。原因是我改错了目标：
+  「避空」在 A10 不在 A08，A08 引文里根本没有那个词，改动等于没改。换 A10 重跑，
+  逐字门当场判红（`引文不是底本逐字子串`）。**负例必须落在会被检视的字段上**，
+  否则是假负例。
+- **判据／读数**（2026-12-14 本机实跑）：B002 12 条主张 / 2507 段 / 14 章全绿；
+  `check_reading_pipeline` 全绿（18 条主张）；`ci_fast` 4 步全绿；`pytest` 全绿；
+  两科 golden 零漂移。
+
 ## 2026-12-14 · 第八百二十八批（阅读流水线第二本书＋结构置信度＋流水线门）
 
 > 承接 824 批的 R2 阅读流水线。**仓级资产批，不触两科推演判据与评分**（六爻侧同批见
@@ -857,36 +883,3 @@
 - **已知遗留**：两科 `eval/tiered_eval.py` 及 devkit 注册面各门当前为未跟踪新件，完整档
   F／G 组在干净检出的可复现性以这些文件同批入库为前提；8 步候选池／台账红项不在本批 CI
   分层范围内处置。
-
-## 2026-11-22 · 第八百一十四批（批次 821：发布包瘦身与许可边界＋LAYER 路径逻辑化＋旧残留清除）
-
-> 编排批次 821。
-
-- **改了什么**：
-  - **发布包 references 白名单**：`devkit/build_release.py` 新增 `REFERENCES_ALLOWLIST`——
-    bazi references 178→21 份入包、liuyao 24→14 份；L1 仓内文件未做任何物理移动，白名单只控
-    打包清单。
-  - **瘦身前后对比**：dist 登记文件 376→210 件；总字节 4,793,435→3,595,917 B；两次构建
-    （仓内 `dist/` 与仓外临时目录 `--allow-outside`）逐字节一致。
-  - **包内引用可解析**：包内作用域引用 189 条 0 死链；216 条指向被裁剪 references 件的链接
-    降级为文本标记（`UNAVAILABLE_MARK`「本文档不在发布包内」）；裁剪只在打包副本内存生效，
-    源树 `references/`／`README.md`／`SKILL.md` 零回写（grep 0 命中）。
-  - **LAYER 路径逻辑化**：根／`runtime_template`／`dist` 三份 `LAYER.json` 的 `path` 改仓内
-    逻辑相对路径（source `.`、runtime `workspace`、dist `dist`）；`devkit/check_three_layers.py`
-    `validate_layer_marker` 拒绝盘符／用户目录绝对路径，判红点名。
-  - **许可边界**：`docs/SOURCE-LICENSES.md` 新增第四节「发布排除规则」——29 份 unknown 与
-    11 份 declared 转录本均不附原文进包；代码 MIT 许可与书证转录本许可分列、互不替代；
-    不得为凑分改填 declared，不伪造合规。
-  - **旧残留清除**：`dist/_legacy-791/` 目录已清除。
-- **判据／读数**（2026-11-22 本机实跑）：
-  - `python devkit/check_release_closure.py --check` rc=0：bazi in_package 46／excluded 47／
-    missing 0；liuyao 30／27／missing 0。
-  - `python devkit/check_three_layers.py --full` rc=0：两科 L3↔L2 mismatch／missing／extra
-    全 0；`--selftest` 11 条内存负例全红。
-  - `python devkit/check_source_licenses.py` rc=0：40 份 provenance（declared 11／
-    unknown 29）一源一行。
-  - 包内路径扫描：本机用户目录 0、盘符绝对路径 0、工程型目录 0 命中。
-- **判据／可比性**：判据未改——闭包／三层／许可门只验引用闭包、字节一致与登记边界，不评吉凶、
-  不动评分口径；闭合计数随构建物变化，跨构建不可直接比大小；本批无案例对齐分产出。
-- **已知遗留**：被排除 references 件在包内不可回链（已知裁剪残留；SKILL 直引 bazi 21/21、
-  liuyao 13/14 可解析）；新文件未入库。

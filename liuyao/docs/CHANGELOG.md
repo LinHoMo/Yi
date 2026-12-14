@@ -1,3 +1,11 @@
+## 2026-12-14 第九百五十六批（B002 引证对账：原忌仇神论 ↔ 引擎实现点映射）
+
+> 八字侧同批见第八百二十九批。**只做书证回指，不改评分**——J00-C004 的 6 条主张
+  每条写明引擎实现点（step2 §2.3／step4 动变族／`_check_tan_sheng_wan_ke`／
+  598 批仇神分档），供后续专项批逐档核对分值与书义；本批不判「引擎对了没有」。
+  B002 总主张 6→12 条，处置 J00-C004 background→cited，14 章处置完整，
+  verify 全绿＋真盘负例（改 A10 引文一字）判红。golden 零漂移。
+
 ## 2026-12-14 第九百五十五批（阅读流水线第二本书：《卜筮正宗》B002 试点）
 
 > 承接 950 批的 R2。**仓级资产批，不触推演判据与评分**（八字侧同批见第八百二十八批）。
@@ -655,27 +663,3 @@
   口径／判据；未读 `data/cases/`；未改内核 `kernel/` 与两科 `core/` 生成物。
 - **已知遗留**：F9 判定为呈现标签视角问题，五行生克内核、体用尊卑约定（下卦为体、上卦为用）
   均未改；新文件未入库。
-
-## 2026-11-22 第九百四十一批（批次 818：open_conflict 五条裁决登记对齐）
-
-> 编排批次 818。八字同批见 `bazi/docs/CHANGELOG.md` 第八百一十一批。
-
-- **改了什么**：
-  - 把 `data/rules/open_conflict.json` 中 OC001／OC004／OC005／OC006／OC007 的 `decision`
-    文案对齐到 `data/rules/divergences.json` 对应条目 `status`：OC001／OC005／OC006 为
-    `frozen_by_user`（已冻结·维持现状，815 批用户裁定结案），OC004／OC007 为
-    `settled_by_engine`（已裁·维持引擎现状，OC007 保留官鬼@午）。原有不确定性说明保留；
-    `id`／`category`／引文／`affected_fields` 未动。
-  - OC003 保持 `部分实施（待确认）` 原样：指代二义（等确认 712 半项实施／等完整分轨拍板）
-    登记层无法二选一，按口径诚实纪律 Keep open。
-- **判据／读数**（2026-11-22 本机实跑）：
-  - `python devkit/check_divergence_registry.py` rc=0；`--selftest` rc=0（十条内存负例全红）；
-    `python devkit/build_school_index.py --check` rc=0；
-    `python liuyao/tests/profile_selection_test.py` rc=0；
-    `pytest liuyao/tests/divergence_registry_test.py` 11 passed、rc=0。
-  - 对冲：`divergences.json` open=21／count=35／SHA256 `38A7BCD9…36E952D` 不变；
-    `open_conflict.json` count=7 不变，SHA256 由 `B4210A98…7542AF` 变为
-    `3C7A68D8…55BAAE`（仅五条 decision 文案改写，条目数与其余字段未动，属预期）。
-- **判据／可比性**：本次仅登记层文案对齐，未动引擎行为、装卦取用、评分与 expected；
-  读数口径未变，既有案例对齐分新旧可比。
-- **已知遗留**：OC003 仍 open；21 条 divergences open 未决沿用在册状态。

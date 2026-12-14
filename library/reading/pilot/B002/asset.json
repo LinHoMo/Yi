@@ -16,14 +16,17 @@
       "J00-C004"
     ],
     "target_themes": [
-      "取用神事类分配",
       "世应分宾主",
-      "主仆占法"
+      "主仆占法",
+      "原神忌神仇神三神论",
+      "取用神事类分配",
+      "贪生忘克",
+      "避空避凶"
     ],
     "citation_coverage": {
       "chapters_with_text": 14,
-      "chapters_cited": 3,
-      "cited_ratio": 0.2143,
+      "chapters_cited": 4,
+      "cited_ratio": 0.2857,
       "uncited_chapters": [
         "J00-C005",
         "J00-C006",
@@ -135,6 +138,108 @@
           "quote": "一切抚养庇护我身者，以父母爻为用神"
         }
       ]
+    },
+    {
+      "claim_id": "B002-A07",
+      "statement_type": "原文主张",
+      "claim": "原神定义：生用神之爻即是原神；判断顺序是「先看用神何爻」，原神由用神派生",
+      "source_refs": [
+        "B002#J00-C004-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0001",
+          "line": 1019,
+          "quote": "凡占卦要知原神，先看用神何爻，生用神之爻即是原神也"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step2.py 2.3 节（relationships.get('原神')）；core SHENG_WO 为五行唯一真值源"
+    },
+    {
+      "claim_id": "B002-A08",
+      "statement_type": "原文主张",
+      "claim": "原神生用的条件与失效：原神动来生用、或日月作原神生之则吉；但原神休囚不动、或动而变墓变绝变克变破变退、或被日月克制，皆不能生用——用神根蒂被伤",
+      "source_refs": [
+        "B002#J00-C004-P0002"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0002",
+          "line": 1020,
+          "quote": "如用神旺相，原神休囚不动，或动而变墓变绝、变克、变破、变退，或被日辰月建克制，皆不能生用是用神根蒂被伤矣"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step4.py 原神动变族（化进/化退/化绝/化墓/化破散各档）；classical_enhancements.py 绝处逢生（yuan_shen_moving）"
+    },
+    {
+      "claim_id": "B002-A09",
+      "statement_type": "原文主张",
+      "claim": "贪生忘克：忌神动来克用，若卦中又动出一爻原神生用，则忌神反生原神（贪生忘克），用神根蒂深固，其吉更倍",
+      "source_refs": [
+        "B002#J00-C004-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0003",
+          "line": 1022,
+          "quote": "倘卦中又动出一爻原神生用，则忌神反生原神，是名贪生忘克，则用神根蒂深固矣，其吉更倍矣"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step4.py _check_tan_sheng_wan_ke（效应减半为工程映射，书源《增删卜易》）"
+    },
+    {
+      "claim_id": "B002-A10",
+      "statement_type": "原文主张",
+      "claim": "忌神动而用神能避则吉：用神旬空谓之避空、伏藏不现谓之避凶、月建日辰生用谓之得救",
+      "source_refs": [
+        "B002#J00-C004-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0003",
+          "line": 1022,
+          "quote": "如忌神独发而用空旬空，谓之避空，如伏藏不现谓之避凶。如月建日辰生用谓之得救"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step3.py 旺衰与空破处理；step2.py 2.3b 伏藏查找"
+    },
+    {
+      "claim_id": "B002-A11",
+      "statement_type": "原文主张",
+      "claim": "忌神受制则用神无伤：忌神变回头克、或日月克冲之、或动爻制忌——贼欲害我，贼先受害",
+      "source_refs": [
+        "B002#J00-C004-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0003",
+          "line": 1022,
+          "quote": "谓之贼欲害我，是贼先受害也，我又何伤"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step4.py 忌神动变族（化回头克/受日月克冲/被动爻制各档）"
+    },
+    {
+      "claim_id": "B002-A12",
+      "statement_type": "原文主张",
+      "claim": "仇神定义与危害链：制克原神、生扶忌神者即仇神；仇神发动则原神被伤、用神无根、忌神倍力",
+      "source_refs": [
+        "B002#J00-C004-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C004-P0004",
+          "line": 1024,
+          "quote": "凡占卦要知仇神，先看制克原神生扶忌神者，即是仇神也．如卦中仇神发动，则原神被伤，用神无根，忌神倍力"
+        }
+      ],
+      "note": "引擎实现点：engine/pipeline/step4.py 仇神动变族（598 批已按本条源 L1024 分档：仇神发动而原神无救护 → 加重；原神自动即有救护）"
     }
   ],
   "notes": [
