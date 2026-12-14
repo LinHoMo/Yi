@@ -1,3 +1,17 @@
+## 2026-12-14 · 第八百三十六批（账台在册总数按 HEAD 实测回挂 53；滚出视野变化登记）
+
+> 仓级账台批，**不触推演判据与评分**（六爻侧同批见第九百六十三批）。golden 零漂移。
+
+- **现象**：835/962 批插入后账台「登记×提交在册」判红——期望 54、实得 53。
+- **定性**：**视野变化，不是新增孤儿也不是丢批**。该判据读的是 `HEAD` 版本的两科
+  CHANGELOG 与历史索引；本轮两次滚出（820／947 批进索引）使滑窗口径内的编号批
+  净减少，在册总数由 54 落到 53。逐条核对：60 条工作树孤儿全部在 `SETTLED_ORPHANS` 内，
+  未结案仍 0。
+- **归正**：期望按 HEAD 实测回挂 53（不按工作树数改），理由行写明「滚出后视野缩小」。
+  这与 910 批「六爻 CHANGELOG 改滑窗后孤儿 46→39 属视野变化」是同一条口径（§六.2）。
+- **实测**：`readout_ledger.py` rc=0（在册 53＝53 结案＋0 未结）；`ci_full` **46 步全绿**；
+  `pytest` 172 passed。
+
 ## 2026-12-14 · 第八百三十五批（提交规程上提：提交信息必须带「第N批」＋孤儿结案 960/961）
 
 > 仓级规程批，**不触推演判据与评分**（六爻侧同批见第九百六十二批）。golden 零漂移。
@@ -466,105 +480,6 @@
   污染；个人项目（外部精读仓、学习资料）此前无登记位。三层门 `--full` 复跑 rc=0。
 - **不做**：不动两科 `data/`、`engine/`、评分与 expected；design 稿属 gitignore 的
   scratch，不入库（AGENTS §三「一次性脚本放 scratch/」），其结论以本条与后续批次登记为准。
-
-## 2026-12-12 · 第八百二十一批（全局审计整改一：失败不静默、血缘覆盖实际规则、DST 钟面歧义显形）
-
-> 六爻侧同批见第九百四十七批。本批只改「失败处理／版本血缘／时间口径显形」，
-> **不改评分权重、expected、split 与判词文案**；两科金标准指纹零漂移。
-
-- **改了什么**：
-  - `scripts/chart.py`：删掉神煞与命身宫的 `except Exception: []/{}` 兜底。旧写法把任何
-    计算失败伪装成「没有神煞／没有命宫」，读者分不清「无」与「算崩」（AGENTS.md §一.1
-    「失败不得手动替代」）。现在异常向上抛，由 CLI 报错退出。
-  - `scripts/bazi_factors/dayun.py`：删掉求交节失败的 `except Exception: years_decimal = 3.0`。
-    3.0 只是**缺出生时刻**（受限读法）的占位起运岁；有出生时刻而算崩时回落同一个常数、
-    照常输出 8 步大运，等于用占位读数冒充实算。现在直接抛。
-  - `scripts/lineage.py`：① `rule_set_version` 扩面到**引擎实际消费的规则面**——
-    新增 `RULE_GLOBS`（`data/rules/**/*.json` ＋ `data/*.json` 顶层判词／叙述模板／取象表），
-    此前改 `data/verdicts.json` 不动版本号；② `engine_revision` 在引擎源码面
-    （`ENGINE_PATHS`＝本科 scripts/core ＋ `kernel/`）有未提交改动时加 `-dirty`，
-    脏净判不了时记 `unknown:worktree-state-unknown` 并发 `ENGINE_REVISION_UNKNOWN`，
-    不谎称干净；③ 规则面为 0 份文件时抛错（0 结果 ≠ 通过）。
-  - `scripts/time_tz.py`：新增 `wall_fold_state()`（PEP 495 fold=0/1 对比）判 DST 切换处的
-    钟面歧义——回拨时**重复出现两次**（repeated）、拨快时**在当地不存在**（nonexistent）；
-    `resolve_wall_pair()`／`normalize_to_beijing()` 随结果带 `fold_state`。
-    `scripts/chart.py` 把它写进 `time_base.dst_fold`（两候选）并发新告警
-    `dst_wall_ambiguous`（已登记 `data/rules/warnings.json`，severity=caution）。
-    **柱位口径不变**：仍取 fold=0，只是不再静默取一边；无歧义不产该块。
-  - 契约与文档同批：根 `CONTRACT.md` §四-quinqu（规则面／dirty 口径）、§四-sexies
-    （`dst_fold` 与新告警）、§四-ter（时区条款两科通用的更正）；`references/api_spec.md`
-    元数据面与时区双轴节同步。
-- **新增测试**（原生 pytest，不入桥接清单）：
-  - `tests/fail_loud_delivery_test.py`（6 例）：注入异常证明神煞／命身宫／顺逆大运求交节
-    失败都会抛；正例证明正常路径仍有读数；缺出生时刻仍走**有标记的**占位读法。
-  - `tests/lineage_coverage_test.py`（8 例）：规则面含判词册、内容变化即换版本号、
-    空面判错、dirty／clean／判不了三态、lineage 仍三键。
-  - `tests/dst_fold_test.py`（8 例）：纽约 2023-11-05 01:30（重复）与 2023-03-12 02:30
-    （不存在）经**正式 CLI 路径**产出告警与两候选；无歧义路径不产 `dst_fold`。
-- **判据／读数**（2026-12-12 本机实跑）：
-  - `dev_tools/golden.py verify`：40 例，机械 `7f00f74111c91424`／措辞 `36c6207f753d6128`，
-    **与基线一致，零漂移**。
-  - `eval/evaluate.py --split tune`：strict **95.1%**（n=61）；`--split holdout`：strict
-    **98.9%**（n=298）。两值与 `dev_tools/check.py` 的 `BASELINE` 逐项持平，无回归。
-  - `dev_tools/check.py --fast` rc=0；`check_warnings_lineage.py` rc=0（码表 8 条）；
-    `check_layer_contract.py` rc=0。
-- **口径可比性**：`rule_set_version` 与 `engine_revision` 的**取值口径已变**
-  （规则面扩面＋dirty 后缀），**新旧版本号不可比**（AGENTS.md §四.4）；对齐分、权重、
-  expected、判词与指纹口径一律未动，故分数与指纹仍可比。
-- **同批·第二批（交付面与文档，2026-12-12 续）**：
-  - `devkit/build_release.py` 的发布说明原写「当前不支持农历输入」，与八字已支持农历的事实
-    不符（AGENTS.md §六.3），改为如实分科表述（八字支持农历/真太阳时，六爻只按公历）。
-  - `kernel/sync_kernel.py --standalone` 补齐运行必需 data 子目录：新增 `STANDALONE_DATA_DIRS`
-    （rules/golden/ontology/lunar/solar_terms/runtime_tz）。此前缺 `solar_terms` 会让导出包
-    全年份回退 Meeus 近似、缺 `runtime_tz` 会改用系统时区库——都是**静默降级**不是报错。
-    清单与发布闭包 `INCLUDED_DIRS` 由新测试逐项对拍。
-  - Python 版本口径统一：README 由「3.13」改为「3.12–3.14（CI 两端各跑一遍；本机实测 3.14.7）」，
-    `.github/workflows/ci.yml` 快档加 `python-version: ["3.12","3.14"]` 矩阵（fail-fast:false）。
-  - 新增 `tests/standalone_export_test.py`（3 例）：导出清单 ⊇ 发布闭包 data/*；真导出到临时目录后
-    运行必需子目录逐个在包内；包内 `chart.py --help` rc=0。
-  - 台账同批回挂：`bridge_untracked_ledger_test.PENDING_UNTRACKED` 逐条登记新测试；
-    `selftest_face_test.NO_SELFTEST_N` 92→96（按磁盘实测，非门测试）；
-    `scripts_entrypoints_test` 把 `lineage` 从零 import 壳改登记为兄弟辅助库（本批起有测试入边）。
-  - CHANGELOG 滑窗按 15 条口径滚出第八百零六批至历史索引。
-- **同批·账台与性能（2026-12-12 续）**：
-  - `engine_revision` 两次 git 子进程合并为一次 `git status --porcelain=v2 --branch -uno`，
-    实测 96ms→33ms（冷 analyze 路径省一次进程启动）；判据与 `-dirty` 语义不变。
-  - 六爻账台 `readout_ledger.py` 同批回挂三项并修一处「缓存热即假分家」的探针缺陷，
-    逐条归因见 `liuyao/docs/CHANGELOG.md` 第九百四十七批。
-- **同批·两处既有门禁缺陷修复（2026-12-13 续）**：
-  - `devkit/check_three_layers.py`：L3↔L2 字节对拍把 `data/cache/` 运行态派生件当成
-    「L2 未登记件」——跑过一次 `yi.py` 后 `liuyao/data/cache/lineage_cache.json` 落盘，
-    本门即判红（本批实测）。现按**目录前缀**豁免 `data/cache/`（全仓声明的可重生产物区），
-    并补两条自证：正例豁免该目录、负例仍抓 `data/` 顶层同名野文件（豁免不放大成「凡 cache 皆免」）。
-    实测 `--full` 与 `--selftest` 均 rc=0。
-  - `bazi/references/book_coverage.md`：台账与现场实算不符（滴天髓 wikitext 被引行 25≠27、
-    精确引 21≠27、覆盖 4.22≠4.56，另加自动小结）。该表是工具生成件，按其自身指示
-    `book_coverage.py --write` 重写（**未手改任何数字**），复跑 `--reconcile` 逐格相符
-    （24 份底本、扫描 539 份文件）。此项在 HEAD 干净 worktree 上同样判红，属既有欠账。
-- **同批·候选池 5 项红转绿（2026-12-13，真实修复非改期望）**：
-  - **判卷复验口径归正**（`dev_tools/open_candidate_pools.py`）：旧实现拿**现场引擎重算**
-    去比历史开卷记录，于是引擎每演进一次（2026-11-24 交节 instant 口径、11-25 规则链修复批）
-    历史开卷就判红——把合法演进当成「判卷被改写」。现按 542/546 批
-    `open_yilin_candidates.check_open` 已确立的范式改为校验**痕迹自洽**：
-    `result_sha` 须覆盖**记录**逐例行、ID/顺序与候选池对齐、冻结指标未被偷换、
-    `open_count==1`、n<30 无率值、状态同步；现场重算差异由新增 `drift_notes()` 作
-    **NOTE 归因**（点名开卷 commit 与现场 HEAD、列出漂移案例），不判红、更不回写记录。
-    实测：神峰池 3 例（SFC073/105/108）现场读数与开卷时（c5a0789）不同，如实披露。
-    原有 5 项自证（1 正例＋4 负例）仍全过。
-  - **开卷后入册的重叠改为具名登记**：769 批把 SF001–SF005 正式入册后，神峰候选池
-    SFC001/007/011/032/067 与在册同四柱（另 SFC052 与 ZC021 同四柱），旧口径直接判红。
-    已开卷池的成员与 append-only 判卷记录绑定，**剔案会改写历史**，故改为：
-    ① `mine_dts_candidates.enrolled_index()` 新增「四柱 → (在册 id, 出处)」索引；
-    ② 挖掘器对**已开卷池既有成员**保留不动并生成 `enrolled_after_open` 声明，池外新案仍按原口径去重；
-    ③ 复验器要求重叠**必须具名且属实**（case_id／file 与在册逐一对上），未登记或指错即红；
-    ④ 池内 6 案按同一形态**只追加**该声明字段——`open_result` 与 `result_sha`
-    （`9e138af337f9b5b5`）逐字节未动，157 案成员与 17 项 excluded 均未变；
-    ⑤ `--write` 对已开卷池**拒绝覆盖**（旧实现会抹掉判卷记录）。
-    复验器新增 3 类负例（撤声明／指错案／缺理由），selftest 由 14 类增至 **17 类全红**。
-  - 判据/读数：`mine_shenfeng_candidates --check`、`verify_shenfeng_candidates`、
-    `open_candidate_pools --verify` 均 rc=0；金标准与对齐分未动（本批不碰引擎判读）。
-- **已知遗留**：`data/lunar`／`data/solar_terms` 等历法底表不计入规则面（它们是历法数据、
-  不是判词规则），其变更由 `sources_revision` 与历法金标门负责；本批不改该分工。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 
