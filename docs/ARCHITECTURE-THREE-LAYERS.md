@@ -146,8 +146,8 @@ python liuyao/dev_tools/check.py --fast          # 六爻科质量门
 - **从 Yi 根一条命令构建**：`python devkit/build_release.py --subject both` 从 L1 同一 revision 打包到 `dist/`
   （入包文件数与排除面条目以 `dist/manifest.json` 的 `files`／`excluded` 为真值源，不钉快照数；
   两次构建两 zip sha256 逐字节一致）。
-- **初始化运行区**：把 L1 的 `runtime_template/` 整体复制到 `workspace/` 作骨架，再从 L2 解压安装两科技能副本；
-  `inbox/`／`out/`／`logs/`／`state/` 由入口脚本首跑自动生成，无独立初始化脚本。
+- **初始化运行区**：由根 `bin/yi-init.py` 执行——把 L1 的 `runtime_template/` 整体复制到 `workspace/`
+  作骨架，再从 L2 解压安装两科技能副本；`inbox/`／`out/`／`logs/`／`state/` 由入口脚本首跑自动生成。
 
 ## 八、L1 根已知旧态与归属（不自动清理）
 

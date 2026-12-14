@@ -15,6 +15,9 @@
 | `devkit/` | 门禁内核单一真源（`shared/` 共享门，分发到各科 `dev_tools/`） |
 | `AGENTS.md` | 铁律与目录/依赖契约（改代码前必读） |
 | `CONTRACT.md` | 四段契约 `chart → analyze → narrate → render` 的判据本体 |
+| `CONTRACT-READING.md` | 阅读契约：AI 真实阅读古籍的五步分工与判据本体 |
+| `library/` | 书证真源：底本登记册（`library/books/registry.json`）与阅读流水线产物（quote/rule/case/concept 四类卡片） |
+| `protocol/` | 智能体解耦面：各 agent 的输入/输出/禁触面登记 |
 | `CAPABILITY.md` | 能力边界与全部读数（每行带集合名、n 与出处） |
 | `LICENSE` | 代码许可证（MIT）；随发布包各包附带 |
 | `NOTICE.md` | 第三方概念借鉴声明与书证来源性质；随发布包各包附带 |
@@ -141,3 +144,23 @@ cd ..
 
 机械运算（起局、装卦、纳甲、世应、六亲、六神、旬空、旺衰、应期、格局）只能由代码产生，
 语言模型只做解释；案例库与解读物理隔离；评分口径见 `CAPABILITY.md`，四段职责见 `CONTRACT.md`。
+
+## 阅读流水线与书证真源
+
+引擎的书证不是手抄的常量表，而是**阅读流水线**的产物：AI 对底本做「真实有效阅读」，
+逐字引证、可回指原文（契约本体见 `CONTRACT-READING.md`）。
+
+- **书证单一真源**：底本登记册 `library/books/registry.json`（sha256/bytes/subject），
+  两科 `data/sources/` 是其分发产物，由 `library/sync_library.py --check` 对账。
+- **阅读五步**：定界（`library/reading/prepare.py`，稳定锚点）→ 萃取（claim 卡逐字比对）→
+  合并（跨版本冲突登记 divergences）→ 分层（书证/规则/案例三层，案例与交付路径物理隔离）→
+  校验（`library/reading/verify.py`，覆盖复算＋处置账对账）。
+- **卡片四类**：quote（逐字引文＋行号锚点）/ rule（机械判据＋书证）/ case（候选池，隔离）/
+  concept（术语对照）；每张带 provenance 与版本。
+- **主张不超出引文支持范围**：`read_cited` 卡的每条主张须能指出锚点引文里哪一句支持哪一层
+  主张（832 批立约）；隔离评审必须独立取证，不复用生成侧检索结果。
+- **试点**：《增删卜易》（B001）与《卜筮正宗》（B002，47 章全结构覆盖）已过流水线门
+  （`devkit/check_reading_pipeline.py`）；引文回指三层（书/篇/行）由书证门与
+  `check_source_provenance` 把关。
+- **许可边界**：古籍原作为公有领域；维基文库转录本 CC BY-SA 4.0、殆知阁转录本授权状态
+  如实登记为 unknown（逐条见 `docs/SOURCE-LICENSES.md`）；本仓只做逐字回验引用，不改写原文。

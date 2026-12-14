@@ -1,3 +1,17 @@
+## 2026-12-14 第九百五十九批（对标 P0/P1 执行（六爻侧）：报因细分登记＋契约补两节＋报告复核补记）
+
+> 承接根 `docs/GITHUB-BENCHMARK-2026-12-14.md` 最小可采纳集（八字侧同批见第八百三十二批）。
+> 仓级文档与流程批，**不触推演判据与评分**；golden 零漂移。
+
+- **P0-2 引文报因细分登记**：`check_rule_registry` 引文库与 `check_source_readings` 在
+  「未命中／行号越界／邻域未含」外增 `misattributed`（引文逐字但锚错条目/节）档与
+  数字/词边界判据的**待办登记**（不实现，触发条件见 832 批）。
+- **P1-1/P1-2**：`CONTRACT-READING.md` §一增第 5 条「主张不许超出引文支持范围」、
+  §四增「复核独立取证」段（warrant 字段登记为扩展位；不引入 LLM 打分）。
+- **P2 待办登记**：外部基线差分／来源校勘语义层试点／holdout 案例共享向量导出器／
+  两科 ai-eval 小集——四项只登记，不实现、未定批次。
+- **实测**：`check.py --fast` rc=0；`pytest` 全绿；chlog 滑窗门 rc=0（滚出 944 批进索引）。
+
 ## 2026-12-14 第九百五十八批（大清理：候选池档案删档＋审计探针退役＋工作区清扫）
 
 > **owner 明示授权的大清理批**（「删除无效的、和架构不适配的、落后的」）。
@@ -361,22 +375,6 @@
   改 spawn 进程池有界并行（≤4 workers，≤1 例串行），输出顺序与错误结构不变；3 例新旧逐字段对拍一致。
 - **禁区未动**：目录同步、分层契约、golden、negative self-test、source provenance、case isolation
   均未删除或放宽；chart→analyze→render 单报告强依赖链未拆。
-
-## 2026-12-12 第九百四十四批（发布包反馈闭包修复；八字侧同批见第八百一十八批）
-
-- **问题**：`scripts/yi_liuyao.py --feedback` 从 `dev_tools.feedback_store` 延迟导入，而
-  `devkit/build_release.py` 的排除面明确不含 `dev_tools/`；发布包里这条交互路径必崩。
-  原反馈自检只验开发门库函数与两个 CLI，不验交付入口的闭包依赖，故全门长期全绿。
-- **修复**：新增 `liuyao/scripts/feedback_store.py`（随 `scripts/` 打进发布包），提供
-  `save_feedback` / `extract_yingqi_dates`；判定仍转调 `yishu_core.yingqi.judge_window`，
-  不新增第二套窗口表、不参与调参。`yi_liuyao.py` 改从同目录模块导入。
-- **门**：共享 `devkit/shared/check_case_isolation.py` 扩交付路径禁边——`scripts/**` 里
-  `from dev_tools...` / `import dev_tools` / 动态导入均判红，负例自证由 2 处扩到 3 处；
-  两科产物经 `sync_devkit.py --write` 重生成，[13] 全绿。`devkit/build_release.py`
-  最小自检新增 `feedback_import_probe`（交付入口无 dev_tools 依赖且落盘器随包），
-  负例⑫证明偷依赖会被抓；CI full 与 `scripts/ci_full.py` 接入 `build_release.py --selftest`。
-- **测试**：新增 `liuyao/tests/feedback_delivery_test.py`（原生 pytest，临时目录落盘，内核口径命中），
-  `python -m pytest -q liuyao/tests/feedback_delivery_test.py` 通过。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 
