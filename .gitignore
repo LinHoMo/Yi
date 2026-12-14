@@ -71,3 +71,9 @@ guard/
 **/scripts/coverage_report.md
 **/assets/portal_data.json
 
+# DSH 插件包（plugins/dsh）：engine/ 与 skills/ 是构建产物（由 scripts/build.mjs
+# 从 runtime_template/ 与 dist/ 复制），源码安装前必须先构建；只有插件壳入库。
+/plugins/dsh/engine/
+/plugins/dsh/skills/
+/plugins/dsh/node_modules/
+

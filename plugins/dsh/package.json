@@ -1,0 +1,56 @@
+{
+  "name": "dsh-yi-divination",
+  "version": "2.0.0",
+  "description": "DSH plugin: deterministic Liu Yao (six-line) and BaZi (four pillars) charts from the Yi engine. Ships its own Python engine; no repo checkout needed.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Yi contributors",
+  "homepage": "https://github.com/LinHoMo/Yi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LinHoMo/Yi.git",
+    "directory": "plugins/dsh"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src",
+    "engine",
+    "skills",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "selftest": "node scripts/selftest.mjs",
+    "check": "npm run build && npm run selftest",
+    "prepack": "node scripts/build.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "iching",
+    "liuyao",
+    "bazi",
+    "六爻",
+    "八字"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

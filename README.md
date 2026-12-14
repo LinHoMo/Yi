@@ -18,6 +18,7 @@
 | `CONTRACT-READING.md` | 阅读契约：AI 真实阅读古籍的五步分工与判据本体 |
 | `library/` | 书证真源：底本登记册（`library/books/registry.json`）与阅读流水线产物（quote/rule/case/concept 四类卡片） |
 | `protocol/` | 智能体解耦面：各 agent 的输入/输出/禁触面登记 |
+| `plugins/dsh/` | DeepSeek Harness 插件：把两科引擎包成四个工具（`yi_liuyao`／`yi_bazi`／`yi_kb`／`yi_report`）＋随包技能；`engine/` 与 `skills/` 为构建产物 |
 | `CAPABILITY.md` | 能力边界与全部读数（每行带集合名、n 与出处） |
 | `LICENSE` | 代码许可证（MIT）；随发布包各包附带 |
 | `NOTICE.md` | 第三方概念借鉴声明与书证来源性质；随发布包各包附带 |

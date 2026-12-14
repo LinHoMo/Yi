@@ -72,6 +72,24 @@ FAST_STEPS: list[Step] = [
         parallel_group="fast_readonly",
         cacheable=True,
     ),
+    Step(
+        id="dsh_plugin",
+        label="DSH 插件包门（产物齐备／案例隔离／口径措辞／引擎真跑／负例自证）",
+        argv=["-python-", "devkit/check_dsh_plugin.py"],
+        group="插件门",
+        timeout=600,
+        parallel_group="fast_readonly",
+        cacheable=True,
+    ),
+    Step(
+        id="holdout_vectors",
+        label="holdout 共享向量导出面（白名单／禁出字段／零用例；dry-run 不写盘）",
+        argv=["-python-", "devkit/export_holdout_vectors.py", "--check"],
+        group="插件门",
+        timeout=180,
+        parallel_group="fast_readonly",
+        cacheable=True,
+    ),
 ]
 
 

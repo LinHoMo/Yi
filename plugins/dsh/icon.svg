@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Yi">
+  <g fill="none" stroke="#2f6f5e" stroke-width="2.6" stroke-linecap="round">
+    <path d="M9 10.5h18"/>
+    <path d="M9 17.5h7.2"/>
+    <path d="M19.8 17.5h7.2"/>
+    <path d="M9 24.5h7.2"/>
+    <path d="M19.8 24.5h7.2"/>
+  </g>
+  <circle cx="18" cy="30.4" r="1.9" fill="#b4552f"/>
+</svg>

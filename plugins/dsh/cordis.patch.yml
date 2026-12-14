@@ -1,0 +1,10 @@
+# Yi（六爻 / 八字）DSH 插件 bundle。
+#
+# 安装：plugin_manager install_bundle，target = 本目录绝对路径；
+#       或 dsh plugin --profile <profile> add "link:<本目录绝对路径>"。
+# 补丁层方言：新增插件必须写成 `- insert: [...]`；不带 insert 的 `- id: xxx`
+# 会被解释成「修改已存在的行」，行不存在时宿主报 patch: entry not found 并跳过。
+- insert:
+    - id: yi
+      name: 'dsh-yi-divination'
+      config: {}

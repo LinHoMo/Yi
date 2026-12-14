@@ -1,3 +1,81 @@
+## 2026-12-14 · 第八百三十四批（P2 推进：holdout 共享向量导出器落地＋其余三项按实登记）
+
+> 承接 832 批 §6 的 P2 四项。**不触推演判据与评分**（六爻侧同批见第九百六十一批）。
+
+- **P2-3 落地（本轮唯一实现项）**：新增根 `devkit/export_holdout_vectors.py`——
+  按 Nhat Nguyet 的 `vao`/`ra` 双列形态导出 holdout 案例共享向量，让外部实现可跨仓对拍。
+  - **形态**：JSONL，一行一例 `{id, subject, split, vao, ra}`；`vao`＝起盘输入，
+    `ra`＝结构期望。实测导出 **310 例**（六爻 12／八字 298）。
+  - **红线逐条落在代码里**：① 产物只落 `data/cache/vectors/`（gitignore，不进交付路径／发布包）；
+    ② **只导结构因子**——`RA_FIELDS` 白名单只有四柱、旬空、大运顺逆、用神支、应期支等机械维度，
+    吉凶／格局高低／应期结论**不在其列**；③ `ra` 一律取案例已存的书载真值，
+    **不现场跑引擎回填**（否则向量自证，跨仓对拍失去意义，§三.4）；④ `FORBIDDEN_FIELDS`
+    显式禁出 `source_quote`/`basis`/`verdict`/`吉凶` 等引文与断语字段，命中即判红。
+  - **踩到并修掉**：① 首版把八字案例指向 `bazi_cases.json`（那是机械因子 regression，
+    holdout 段为空）→ 改指 `bazi_classical_cases.json` 并按 `cases[].split` 过滤；
+    ② 八字输入在 `pillars.datetime` 子对象里，首版 `vao` 只捞到 gender → 补嵌套取值。
+  - **负例自证**：禁出字段／白名单外字段／零用例三类均判红（实跑已证）。
+  - 已挂 `ci_fast`（`holdout_vectors` 步，`--check` dry-run 不写盘）。
+- **P2-4 ai-eval 小集：按实登记不实现**——量化「LLM 心算 vs 挂工具」需要真实调用模型、
+  按题声明口径并消耗额度，属需 owner 拍板并计费的评测，本轮不动。登记为待办。
+- **P2-1 外部基线差分：仍暂缓**——前置是外部历法库的许可审计与准入快照，
+  报告 §6 已定「先历法／旬空锚点、外部库过许可审计、不回填 expected」；本轮不启。
+- **P2-2 来源校勘语义层试点：仍暂缓**——需先选定一本底本并保证字节零改动，
+  属阅读流水线的独立批次，不与本批混做。
+- **判据／实测**：`export_holdout_vectors.py --check` rc=0（310 例）、`--selftest` rc=0；
+  两科 `check.py --fast` rc=0；`pytest` 172 passed；`ci_fast` 步数 6（新增 2 步）。
+
+## 2026-12-14 · 第八百三十三批（DSH 插件重建：只留 DSH 一个宿主＋校验修复批的连带收口）
+
+> 承接本轮「校验当前版本」的三处真缺陷修复与插件重建。**不触推演判据与评分**
+> （六爻侧同批见第九百六十批）；两科 golden 零漂移。
+
+- **校验修复（本批主因）**：根 `scripts/ci_full.py` 首跑 46 步中 3 步红，逐项查明
+  均非引擎回归：
+  1. `three_layers` rc=1：两处都指向 **958 批删档前的陈旧产物**——L3 安装副本
+     `workspace/skills/liuyao/data/rules/rule_candidates.json` 与 dist 包内同件仍在盘。
+     `bin/yi-init.py --rebuild` **不清理已从源码删除的历史产物**（只覆盖/补齐），
+     故重建后依旧残留。删两处残留后三层门 rc=0。**根因登记**：重建器缺「包内孤儿件」清理，
+     属已知限制（未改构建器，避免动发布面语义）。
+  2. `ledger` rc=1：947–959 十三条孤儿——2026-12-13/14 系列批的提交信息用语义化标题、
+     不带「第N批」字面量（延续 f4ff803 checkpoint 的用户口径），机械正则匹配不到。
+     逐条 `git log -S` 定位真实提交后结案入 `SETTLED_ORPHANS`；「在册」行期望保持 54
+     （它计**总**孤儿数，不是结案数），结案说明记在「未结案」行理由里——**首改把两行
+     职责搞反了，实跑打脸后归正**（§六.2）。
+  3. `book_coverage_reconcile` rc=1：台账「扫描 539 份」对不上现场 540 份——本轮新增的
+     `docs/GITHUB-BENCHMARK-2026-12-14.md` 与 `devkit/check_dsh_plugin.py` 使源码/数据文件 +1。
+     按 `--write` 重写台账（唯一写入口，不手改数字）。
+- **DSH 插件重建（833 批）**：`plugins/dsh/` 全新落地，只保留 DSH 一个宿主。
+  claude/codex/gemini/yan 四家适配器与旧 `plugins/` 共享层已在 497／557 批删除，
+  本次**不复活**；历史 `dsh-plugin/`（549 批形态）只作参考，不整体回滚——
+  其 `engines.dsh` 钉在 0.2.1-rc.2，与当前运行版本 0.3.0-rc.2 不符，且技能 provider
+  接口已变为 `registerProvider(create)`。
+  - 结构：`src/index.js`（四工具＋技能 provider＋系统提示段）／`locale/{zh,en}.json`／
+    `icon.svg`／`docs/DETAIL.md`／`scripts/{build,selftest}.mjs`；
+    `engine/` 与 `skills/` 为产物、gitignore。
+  - `engine/` 与 L3 workspace **同形**（`bin/yi.py`＋`config/`＋`skills/<科>/`＋`out/`＋`logs/`），
+    由 `build.mjs` 从 `runtime_template/` 与 `dist/<科>-skill` 复制——**不在插件里另存引擎真源**。
+  - 四工具实测通过：`yi_bazi`（庚午 辛巳 乙酉 壬午／日主乙／偏弱）、
+    `yi_liuyao`（丰→随／坎宫水／旬空子丑／吉／应期候选）、`yi_kb`（用神命中 4 条 references）、
+    `yi_report`（html 落盘）。
+  - 踩到并修掉的真缺陷（逐条有复现）：① `skills` 未在 inject → 整条插件 `did not activate`
+    （改为 `ctx.get('skills')` 可选访问，少一个通道好过整条不激活）；② 技能 provider 签名
+    旧形态 → 按 `registerProvider(create)` 重写；③ `systemPrompt.section.order` 是数字不是
+    字符串 `'tools'`；④ 六爻参数表带 `gender` → 引擎 rc=2 拒绝跨科旗标（删该键，
+    引擎侧兜底不动）；⑤ `analyze.conclusion` 键是中文（吉凶／说明／应期）→ 按真实键面渲染，
+    不猜英文别名；⑥ 知识库路径少了 `skills/` 一段 → 检索恒空；⑦ `files` 写 `locale`
+    而门要求 `locale/*.json`。
+- **新门**：`devkit/check_dsh_plugin.py`（挂 `ci_fast`，第八段）——壳齐备性＋`engines.dsh`／
+  exports／files 断言＋转调 `selftest.mjs` 五段（产物／案例隔离／口径措辞／引擎真跑／负例），
+  自带 `--selftest` 负例（改坏壳路径必须判红，实跑已证）。措辞段判「以肯定语气使用」，
+  **禁令原文豁免**——否则这道门会逼人删掉口径声明本身（同 §四.8 负例落点纪律）。
+- **判据／实测**（2026-12-14 本机）：`ci_full` **46 步全绿**（含本批修复的三步）；
+  `python -m pytest` 172 passed；两科 `check.py` rc=0；`check_dsh_plugin.py` 与
+  `--selftest` 均 rc=0；`bin/yi-init.py --check` rc=0；插件在 desktop profile
+  `application: applied`，系统提示段与 `yi-divination` 技能均已生效。
+- **不做**：不改评分权重、expected、split、判词文案；不动 `engine/`；不改发布构建器
+  （包内孤儿件清理只登记为已知限制）。
+
 ## 2026-12-14 · 第八百三十二批（对标 P0/P1 执行：公开面对账＋引文报因登记＋阅读契约补两节）
 
 > 承接 `docs/GITHUB-BENCHMARK-2026-12-14.md`（830 批随批入库）最小可采纳集的 P0/P1 项。
@@ -487,23 +565,6 @@
 - **判据／可比性**：评分权重、expected、split、N/A 口径、对齐分与门判据一律未动；本批只改调度与测试面。
 - **已知遗留**：声明式 CI（`ci_common.py`／`ci_fast.py`／`ci_full.py`／`ci.yml`）在第九百四十五批引入（未提交），本批只补其结构测试对齐与 bazi 门并行，不改其编排逻辑。
 
-## 2026-12-12 · 第八百一十九批（门控吞吐优化；六爻侧同批见第九百四十五批）
-
-- 与六爻同批的吞吐优化：CI 编排加有界并行与内容寻址缓存；缓存键纳入 `git diff --binary HEAD`
-  与工作树/untracked 摘要，改动 tracked 文件必定 miss；缓存异常 fail-open 重跑，不成为事实源。
-- `devkit/shared/check_cli_encoding.py` 的 `--help` 探针有界并行（4 workers、保序），两科产物经
-  `sync_devkit.py --write` 重生成；判据/豁免/负例自证未放宽。实测八字 CLI 编码门 25.81→11.41s。
-- `bazi/eval/evaluate.py` 的逐例 `chart→analyze` 改 spawn 进程池有界并行（≤4，≤1 例串行），
-  输出 cases/errors 顺序与结构不变；3 例新旧逐字段对拍一致。未改 expected、评分口径或案例数据。
-- 冷启动全量目标为 2–4×；100× 仅在输入未变的 warm 重复验证且 >99% 步骤缓存命中时成立，
-  不得转述为现实预测能力或古籍对齐分提升。
-
-## 2026-12-12 · 第八百一十八批（共享门扩展；六爻侧同批见第九百四十四批）
-
-- 共享门禁 `check_case_isolation.py` 增「交付路径不得依赖 dev_tools/」禁边：发布构建器
-  明确排除 `dev_tools/`，两科 `scripts/**` 不得从该目录取运行时实现；负例自证同步扩面。
-  本科无受影响交付入口（回归全绿），产物由 `devkit/sync_devkit.py --write` 重生成。
-
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 
 - **账台回挂**（共享账台 `liuyao/dev_tools/readout_ledger.py`，跨科只读）：规则链修复批金标
@@ -822,20 +883,3 @@
 - **实测**：L3 重装后七场景实跑（普通公历／农历闰月显式成功／农历缺闰月标志 rc=2 不落盘／
   真太阳时缺偏移／缺经度 rc=2／真太阳时跨时辰／近子时 warning 在位／农历→民用→真太阳时组合），
   读数见回执 `scratch/batch-integration-2026-11-23.md`。
-
-## 2026-11-23 · checkpoint（干净克隆可复现性：gitignore 派生物引用豁免面对齐）
-
-> 配合本地 checkpoint 提交；本轮无编排批次号。
-
-- **改了什么**：
-  - `devkit/shared/check_doc_refs.py`（同步两科 `dev_tools/` 产物）：运行时目录豁免补
-    `workspace/`（L3 运行区，由 `runtime_template/` 初始化生成）；生成物豁免由
-    `data/(cases|cache)/eval_*.json` 扩到全部 `data/cache/**.json`，并补裸文件名形态的
-    缓存／快照件（`eval_*.json`／`source_coverage.json`／`golden_*_before.json`）。
-  - 八字 `check_source_readings.py` 变体：声明底本缺失时，抓取原始件（`.wikitext.txt`／
-    `.meta.json`／`*_diff.json`，.gitignore 不入库）记 NOTE 跳过，不当悬空声明判红。
-  - `bazi/tests/skill_routing_test.py`：README 使用者路径里的 `workspace/bin/yi.py`
-    运行区入口，按 gitignore 运行区口径豁免存在性检查（负例④幽灵入口仍判红）。
-- **判据／可比性**：只对齐 .gitignore 已声明的可重生产物／抓取原始件的引用面；入库源码、
-  已提交底本、expected／案例书载真值／评分基线一律未动；三门 `--selftest` 负例自证全过。
-- **实测**：主仓两科 `check.py --fast` rc=0；根 `pytest -q` rc=0（170 全过）。

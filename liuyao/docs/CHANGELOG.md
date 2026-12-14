@@ -1,3 +1,41 @@
+## 2026-12-14 第九百六十一批（P2 推进（六爻侧）：holdout 共享向量导出器＋P2 余项登记）
+
+> 承接第九百六十批（八字侧同批见第八百三十四批）。**不触推演判据与评分**；golden 零漂移。
+
+- **P2-3 落地**：根 `devkit/export_holdout_vectors.py` 导出 `vao`/`ra` 双列共享向量；
+  六爻侧取 `classical_cases.json` 的 cases 按 `case_splits.json` 的 holdout 名单过滤，
+  实测 **12 例**（HO001–HO012）。`ra` 只含 `use_god`／`use_god_branch`／`yingqi_branches`／
+  `empty_branches`／`world_line`／`response_line` 六个机械维度；吉凶判定与应期结论不导。
+- **红线**：产物落 `data/cache/vectors/`（gitignore）；`source_quote`/`basis`/`verdict` 等
+  引文与断语字段在 `FORBIDDEN_FIELDS` 里显式禁出，命中即判红（`--selftest` 三类负例已证）。
+- **P2-1／P2-2／P2-4 按实登记不实现**：外部基线差分需外部库许可审计与准入快照；
+  校勘语义层试点需独立选本并保证字节零改动；ai-eval 小集需真实调用模型、按题声明口径
+  并消耗额度——三者均属需 owner 拍板的独立批次，本轮不动。
+- **门**：`holdout_vectors` 步挂 `ci_fast`（`--check` dry-run）。
+- **实测**：`export_holdout_vectors.py --check` rc=0；`--selftest` rc=0；`check.py --fast` rc=0。
+
+## 2026-12-14 第九百六十批（DSH 插件重建（六爻侧）：四工具实测＋插件门接线＋账台孤儿结案）
+
+> 承接第八百三十三批（八字侧同批）。**不触推演判据与评分**；golden 零漂移。
+
+- **插件形态**：`plugins/dsh/` 只保留 DSH 一个宿主（claude/codex/gemini/yan 已于 497 批删除、
+  不复活）；`engine/` 与 L3 workspace 同形，由 `build.mjs` 从 `dist/liuyao-skill` 复制，
+  不另存引擎真源。
+- **六爻工具实测**：`yi_liuyao`（manual `7,8,9,7,6,8`）→ 丰（震上离下）→ 随／坎宫水／
+  旬空子丑／判定吉／应期候选四条；`yi_kb`（用神）→ 命中 `references/api_spec.md:170` 等 4 条；
+  `yi_report`（html）→ 落盘 `liuyao_report.html`。
+- **跨科旗标**：六爻参数表移除 `gender`（引擎 rc=2 拒绝跨科旗标，参数层不提供错误入口）；
+  引擎侧拒绝逻辑不动——那是兜底，不是可绕过的建议。
+- **账台孤儿结案**：947–959 十三条（含六爻 955–959 五条）逐条 `git log -S` 定位真实提交后
+  入 `SETTLED_ORPHANS`；「在册」行期望保持 54（计总数），结案说明记「未结案」行。
+  首改把两行职责搞反，实跑打脸后归正（§六.2）。
+- **陈旧产物清理**：`workspace/skills/liuyao/data/rules/rule_candidates.json`（958 批删档前的
+  L3 安装残留）与 dist 包内同件已删——`yi-init --rebuild` 不清理已从源码删除的历史产物，
+  该限制已登记。
+- **新门**：`devkit/check_dsh_plugin.py` 挂 `ci_fast`；其 `selftest.mjs` 第 2 段逐文件扫包内
+  案例库残留（铁律二在插件面同样成立）。
+- **实测**：`ci_full` 46 步全绿；`pytest` 172 passed；`check.py` rc=0；插件 `application: applied`。
+
 ## 2026-12-14 第九百五十九批（对标 P0/P1 执行（六爻侧）：报因细分登记＋契约补两节＋报告复核补记）
 
 > 承接根 `docs/GITHUB-BENCHMARK-2026-12-14.md` 最小可采纳集（八字侧同批见第八百三十二批）。
@@ -334,48 +372,6 @@
 - **已知遗留**：`_eval_predicate` 的键面抽取依赖 `key == "..."` 的写法；若改写成别的比较
   形态，抽取数会低于下限并**报错**（不是静默放行），须同批更新抽取口径。
 
-## 2026-12-12 第九百四十六批（六爻门控并行化＋分析血缘磁盘缓存；八字侧同批见第八百二十批）
-
-> 编排批次；八字侧同批见第八百二十批（八字门控并行化＋CI 结构测试对齐）。承接第九百四十五批门控吞吐优化，本批在六爻侧基础设施落地，
-> 判据/评分/expected/案例库/评分口径一律未动。
-
-- **改了什么**：
-  - `liuyao/scripts/lineage.py`：版本血缘（rule_set_version／sources_revision／engine_revision）由每例重算改为
-    进程级缓存＋跨进程磁盘缓存。磁盘缓存落 gitignore 的 `data/cache/lineage_cache.json`，按 data/rules、
-    data/sources 逐文件 mtime_ns+size 快速判段，命中即跳过全量 sha256 与 git 子进程；写用进程唯一 tmp＋原子
-    replace，写失败 fail-open 重算。剖析显示血缘三项占单例 analyze 耗时约 89%（git 子进程冷起＋全量重哈希）。
-  - `liuyao/dev_tools/check.py`：main() 各独立门由顺序子进程改为线程池有界并行（每门是独立子进程、互不依赖）；
-    注册组 34 个 --selftest 门内部并行；写盘门 edition_register（--recompute 非原子写 data/sources/edition_register.json）
-    单独串行先跑，避免与并发读门（如 [53] 两次哈希 data/sources）的 TOCTOU 竞态。判据、--only 选择器、
-    --fast/--raise 语义、负例自证、crash 兜底全部保留。
-  - `liuyao/eval/evaluate.py`：引擎输出加**内容寻址缓存**（与八字侧同构）——键＝git 状态（HEAD＋diff＋status）＋ids＋verbose，任何改动即失效、绝不返回陈旧分；只缓存 engine_out（打分每次重算），落 `data/cache/engine_cache/`（整目录 gitignore、清掉即重生）。命中时跳过整轮起卦→分析（holdout 0.9→0.5s）。
-- **判据／读数**（2026-12-12 本机实跑）：
-  - 单例 liuyao analyze 热路径 34.12 ms/例 → 3.42 ms/例（约 10×），冷首例 49.0→41.5 ms；50× build_lineage 2.93 s → 0.000 s。
-    推演输出与 golden 指纹逐字节不变。
-  - liuyao/dev_tools/check.py：--fast 110.73 s → 15.9 s（约 7×），完整（含 tune/holdout 与全部外部集）约 115 s → 18 s（约 6×）；
-    连跑 3 次全绿稳定。串行 vs 并行判据行多重集（归一化随机 temp/pid 后）逐条一致（130=130）；--only（含注册组内单门）与坏名 rc=2 均正确。
-- **判据／可比性**：评分权重、expected、split、维度 N/A 口径、金标准指纹（机械 bd64dffe1092bfff／措辞 1da56f36c9dff8f5）
-  与基线一致；tune/holdout 对齐分 97.2%／93.6% 未动（读数不变属预期，本批只改基础设施）。分数仍是古籍案例对齐分，不代表现实预测命中率（AGENTS.md §一.3）。
-- **已知遗留**：八字侧 lineage 未动（其 819 批已有进程缓存；`bazi/tests/write_sites_test.py` 写点逐行登记，新增磁盘写会引入未登记写点，故不动）；八字侧 `check.py` 并行化见第八百二十批；`data/cache/lineage_cache.json` 为可重生派生物。
-
-## 2026-12-12 第九百四十五批（门控吞吐优化；八字侧同批见第八百一十九批）
-
-- **目标澄清**：在不增硬件、不删门、不改判据的前提下提升门控/批量评测吞吐。依据 Amdahl 定律，
-  冷启动全量目标为 2–4×；“100×”只适用于代码/规则/案例/文档全部未变的 warm 重复验证，
-  且必须 >99% 时间命中内容寻址缓存；T2/T3 能力口径不变（T3 仍不可测、不声称）。
-- **实测基线**：六爻 `check.py --fast` 120.6/165.4s、八字 93.55s；CLI 编码门六爻 23.39s、
-  八字 25.81–26.75s；六爻 doc_refs 14.87s；八字 run_all_tests 44.82s。
-- **CI 编排**：`scripts/ci_common.py` 的 Step 增 `parallel_group`/`cacheable`，同组只读门有界并行、
-  按声明顺序汇总；缓存键含 git HEAD、`git diff --binary HEAD`、工作树状态、untracked 文件哈希、
-  Python/平台/环境变量，缓存损坏 fail-open 重跑。`ci_fast.py`/`ci_full.py` 与 `.github/workflows/ci.yml`
-  改走统一入口；快档删除两科 CLI 编码门的重复独立复跑（check.py 内仍跑）。
-- **CLI 编码门**：`devkit/shared/check_cli_encoding.py` 的 `--help` 行为探针改为 4 workers 有界并行，
-  `pool.map` 保序；负例自证串行，判据不变。实测 `--selftest` 六爻 23.39→6.66s、八字 25.81→11.41s。
-- **评测并行**：`liuyao/eval/case_runner.py` 与 `bazi/eval/evaluate.py` 的逐例 `chart→analyze`
-  改 spawn 进程池有界并行（≤4 workers，≤1 例串行），输出顺序与错误结构不变；3 例新旧逐字段对拍一致。
-- **禁区未动**：目录同步、分层契约、golden、negative self-test、source provenance、case isolation
-  均未删除或放宽；chart→analyze→render 单报告强依赖链未拆。
-
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 
 - **账台**：`readout_ledger.py` 三项期望值随八字规则链修复批重捕结果回挂——八字金标
@@ -634,13 +630,3 @@
   未改 expected／案例库／评分口径／split；未读案例库作解读佐证。
 - **已知遗留**：新门未接进 `check.py`／`ci.yml`／devkit 门禁链；B 类保留词条的所本依据登记在
   门内 RETAINED 表；账台 `governance` 八字计数一项由并发八字代理在其科内处理，不在本批边界。
-
-## 2026-11-23 · checkpoint（干净克隆可复现性：共享死链门豁免面对齐）
-
-> 配合本地 checkpoint 提交；本轮无编排批次号。八字条目见 `bazi/docs/CHANGELOG.md` 同日段。
-
-- **改了什么**：随 `devkit/shared/check_doc_refs.py` 同步本科学产物——运行时目录豁免补
-  `workspace/`；生成物豁免扩到全部 `data/cache/**.json`，并补裸文件名缓存／快照件
-  （`eval_*.json`／`source_coverage.json`／`golden_*_before.json`）。只对齐 .gitignore
-  已声明的派生物引用面，入库源码与判据阈值未动。
-- **实测**：主仓 `liuyao/dev_tools/check.py --fast` rc=0；共享门 `--selftest` rc=0。

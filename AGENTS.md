@@ -78,6 +78,9 @@ Yi/
 │   ├── eval/            # 评测层（359 批起）：评测器实现；入口统一走 eval/，scripts/ 无兼容 shim
 │   ├── scripts/ data/ references/ dev_tools/ docs/ tests/   # tests/ 335 批补建（smoke+regression）
 │   └── README.md  SKILL.md
+├── plugins/dsh/         # **对外插件形态（833 批）**：DSH 插件壳（src/locale/docs/icon 入库；
+│                        #   engine/ 与 skills/ 是 build.mjs 产物、gitignore）；只保留 DSH 一个宿主，
+│                        #   claude/codex/gemini/yan 四家适配器已于 497 批删除、不复活
 ```
 
 依赖方向单向（**`engine/` 仅六爻有；八字推演逻辑在 `bazi/scripts/`，无 `engine/` 目录**）：
