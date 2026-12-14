@@ -44,7 +44,7 @@
 | analyze | 0.26s | 0.29s |
 | render | 0.11s | 0.17s |
 
-L3 全链（`bin/yi.py` 跑 3 个子进程）≈0.5–0.7s；纯标准库、0 第三方运行时依赖；
+L3 全链（运行区入口 `workspace/bin/yi.py`，跑 3 个子进程）≈0.5–0.7s；纯标准库、0 第三方运行时依赖；
 门控并行化＋内容寻址缓存已在 946/820 批落地（`scratch/PENDING_COMMIT_946_820.md`：
 ci_fast warm 0.6s cache hit）。**结论：推演侧性能已经足够好，瓶颈不在引擎。**
 
@@ -246,7 +246,7 @@ workspace/
 | scratch 滚动 | ≤30 天 / ≤5,000 件 | R0 清理后基线 |
 | 运行时第三方依赖 | 0（tzdata 随包） | 维持 |
 
-- `--inproc`：`bin/yi.py` 加旗标，chart/analyze/render 以模块调用替代子进程
+- `--inproc`：运行区入口 `workspace/bin/yi.py` 加旗标，chart/analyze/render 以模块调用替代子进程
   （四段边界仍由 JSON 信封传递，不合并进程内状态——契约不因性能而破）。
 - 阅读引擎逐章流式处理（整书不进内存）；规则表沿用既有惰性装载。
 - 保留既有：门控并行化、评测内容寻址缓存、readout 血缘磁盘缓存。
@@ -255,7 +255,7 @@ workspace/
 
 - **L2 发布面扩为三种包**：`<科>-skill`（现状）＋ `library-pack`（书证＋卡片，可选分发，
   复活归档设计 OPTIONAL-SOURCE-PACK-DESIGN 的四档思路）＋ `protocol-pack`（agent 契约）。
-- **L3 多端入口**：CLI 不变；新增 `bin/yi.py --serve` 本机只读 HTTP（零依赖
+- **L3 多端入口**：CLI 不变；新增 `workspace/bin/yi.py --serve` 本机只读 HTTP（零依赖
   `http.server`：浏览 out/ 报告、library 卡片、账台读数；不写盘、只绑 127.0.0.1）；
   HTML 报告窄屏适配已实证（mobile-shots），继续走「投影器」产 md/html；
   Obsidian vault 投影列为可选投影器（不进核心路径）。

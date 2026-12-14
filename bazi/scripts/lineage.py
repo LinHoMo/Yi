@@ -109,6 +109,16 @@ def sources_revision() -> tuple[str, str | None]:
     """返回 ``(sources_revision, 告警码或 None)``；取不到时记 ``unknown:<原因>``。"""
     global _sources_cache
     if _sources_cache is None:
+        # 发布包按设计不含 data/sources（`devkit/build_release.py` 的排除面：
+        # 「古籍底本原始件，运行链不直接读取」）。**目录整体缺席是正常形态**，
+        # 不是故障——但旧口径把它与「目录在却读不了」混成同一条 unknown 告警，
+        # 于是每一份 L3 报告尾部都印着「书源版本 unknown」+ 一条 notice，
+        # 读者会以为软件坏了（2026-12-14 实测）。两者必须分开：
+        #   · 缺席 → `not-shipped`（无告警；版本号如实说「本包未随附底本」）
+        #   · 存在但读不了 → 仍记 unknown 并发告警（那是真故障）
+        if not SOURCES_DIR.is_dir():
+            _sources_cache = ("%s.sources@not-shipped" % DISCIPLINE, None)
+            return _sources_cache
         try:
             lines = _dir_file_digest_lines(SOURCES_DIR, "*")
             _sources_cache = ("%s.sources@%s" % (DISCIPLINE, _combined_hash12(lines)), None)

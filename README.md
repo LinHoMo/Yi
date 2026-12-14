@@ -27,6 +27,14 @@
 环境：Python 3.12–3.14（CI 快档在 3.12 与 3.14 上各跑一遍；本机实测 3.14.7），克隆后离线运行；
 除 `pytest`（仅开发跑测试用）外无第三方依赖。
 
+**先初始化（只需一次）**：`workspace/` 与 `dist/` 都是可从源码重建的生成物、不入库，
+所以全新克隆后必须先跑一次初始化，它会把模板复制成运行区、构建发布面、安装两科技能包：
+
+```bash
+python bin/yi-init.py          # 幂等：可反复跑；已有配置与产物不覆盖
+python bin/yi-init.py --check  # 只体检，不写盘
+```
+
 普通使用者只走运行区入口 `workspace/bin/yi.py`，产物只落 `workspace/out/` 与
 `workspace/logs/`，不回写源码树：
 

@@ -127,6 +127,10 @@ L2084→ZD214、L2431→ZD222）／非单点 3／不升 3／待回原文 3／新
 
 ## 参考文档
 
+**先按「问什么」查主题索引**（11 簇，每簇标权威件）：`references/liuyao_doc_index.md`。
+下表只留最常被问到的几份；全量 24 份的归属与权威件以索引为准（机器门
+`tests/doc_topic_index_test.py` 保证每份恰好出现一次）。
+
 | 文件 | 内容 |
 |---|---|
 | `references/najia_rules.md` | 纳甲装卦完整规则（八宫次序、纳支口诀、世应定位、六亲六神推演、旬空、十二长生） |
@@ -134,6 +138,24 @@ L2084→ZD214、L2431→ZD222）／非单点 3／不升 3／待回原文 3／新
 | `references/pattern_reference.md` | 十二大经典格局速查 |
 | `references/classical_synthesis.md` | 六爻四大经典综合 |
 | `references/source_ledger.md` | 在库书源实测状态（可得性 / 哈希 / 行数） |
+| `references/liuyao_doc_index.md` | **主题索引**（11 簇）：按「问什么」找，不按文件名找 |
+| `references/liuyao_yingqi_rules.md` | 应期规则（支层取用、冲合填实、值日值月、旬空出空） |
+| `references/liuyao_use_god_two_present.md` | 用神两现取舍 |
+| `references/liuyao_yuanshen_jishen_khyu.md` | 元神／忌神四款表逐款对账（626 批） |
+| `references/liuyao_school_profiles.md` | 流派注册面与异说台账 |
+| `references/liuyao_open_conflicts_for_decision.md` | **待裁清单**：必须由人拍板的口径冲突 |
+| `references/liuyao_baseline_amendments.md` | 基准修正案（**待裁**状态，须用户拍板） |
+| `references/liuyao_readout_alignment.md` | 读数校准清单（偏差条目、改动面、风险） |
+| `references/liuyao_closed_levers.md` | 已封死的改进面（负结果台账，防重复踩坑） |
+| `references/liuyao_oc008_dedupe_shadow.md` | OC008 去重影子：三套政策与真实分母 |
+| `references/odd_questions.md` | 奇问杂占读法（该不该用卦回答） |
+| `references/practice_lessons.md` | 实践箴言六条＋注意事项六条 |
+| `references/responsibility_boundary.md` | 代码与 LLM 的分工正面清单 |
+| `references/case_isolation.md` | 案例库隔离协议 |
+| `references/delivery_checklist.md` | 六项交付验收清单 |
+| `references/report_template.md` | 报告模板 |
+| `references/api_spec.md` | 四段契约对外键面 |
+| `references/cli_usage.md` | 四段命令入口与一键闭环 |
 | `references/liuyao_yingqi_rules.md` | **应期取舍判据表**（576 批）：《增删卜易》应期总注章 18 条逐字＋与引擎规则族对照（缺 3 条）＋远近错位机制的否证 |
 | `references/liuyao_use_god_two_present.md` | **用神两现取舍对账**（577 批）：《卜筮正宗》第十七问／《增删卜易》两现章逐字＋六例逐案表＋「世先于应」为何不接线 |
 | `references/api_spec.md` | chart / analyze / narrate / render 四段契约 API（含 analyze `--profile` 口径选择面与 rc=2 拒绝语义） |

@@ -200,9 +200,17 @@ def sources_revision() -> tuple[str, str | None]:
     打包件（`build_release.py` 的依赖闭包）**默认排除 `data/sources/`**，故运行区里该目录
     可能不存在。缺目录/不可读必须回退到 ``unknown:`` 并随附 ``SOURCES_REVISION_UNKNOWN``
     告警（文档契约），绝不抛异常——否则 `analyze` 在发布包自检里会崩。
+
+    **2026-12-14 修正**：把「目录整体缺席」与「目录在却读不了」分开。前者是发布包的
+    **正常形态**（底本按设计不进包），记 ``not-shipped`` 且**不发告警**；后者才是真故障，
+    仍记 ``unknown:`` ＋ ``SOURCES_REVISION_UNKNOWN``。旧口径把两者混成一条，于是每份
+    L3 报告尾部都印「书源版本 unknown」＋一条 notice，读者会以为软件坏了。
     """
     global _sources_cache
     if _sources_cache is None:
+        if not SOURCES_DIR.is_dir():
+            _sources_cache = ("%s.sources@not-shipped" % DISCIPLINE, None)
+            return _sources_cache
         try:
             stat_lines = _dir_stat_lines(SOURCES_DIR, "*")
             cache = _load_disk_cache()

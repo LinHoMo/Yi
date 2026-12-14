@@ -1,3 +1,58 @@
+## 2026-12-14 · 第八百二十六批（好用化五条：一键初始化／缺性别告警／摘要视图／六爻文档门／版本与旗标）
+
+> 仓级可用性批，**不触推演判据与评分**（六爻侧同批见第九百五十二批）。两科金标准指纹
+> 零漂移（机械 `7f00f74111c91424`／措辞 `36c6207f753d6128`；六爻 `bd64dffe1092bfff`／
+> `1da56f36c9dff8f5`）。本批全部来自 2026-12-14 对「能用→好用」差距的实测，逐条有复现。
+
+- **① 全新克隆跑不起来（P0）**：实测 `git clone` 后跑 README 首屏第一条命令必然
+  `No such file or directory`——`workspace/` 被 `/workspace/` 锚定忽略（`git ls-files
+  workspace` 为 0 条），`dist/` 同样不入库，而初始化步骤只写在 `runtime_template/README.md`
+  里、主 README 一字未提，全仓也没有任何 init/install 脚本。
+  - 新增 **`bin/yi-init.py`**：模板→workspace（已有文件不覆盖、用户配置保留）＋构建
+    dist/＋原子安装两科技能包；`--check` 只体检、`--rebuild` 强制重建、`--selftest` 五类
+    负例（骨架／幂等／配置保留／技能包缺失／空 dist）。
+  - **顺带修掉一个幂等性缺陷**：初版「dist 已完整则跳过构建」只看文件在不在，改了源码后
+    重跑 `yi-init` 仍跳过构建 → 装进 L3 的还是旧代码（实测 `_brief_basis` 改了不生效，
+    排查会误以为改错文件）。新增 `dist_is_stale()`：任一进包文件比 dist 同名件新即判 stale
+    并重建，`--check` 也报。**幂等 ≠ 陈旧也跳过**。
+  - README 首屏加「先初始化」一节；`docs/DESIGN-2026-12-RESTRUCTURE.md` 里两处
+    `bin/yi.py` 的死路径改回 `workspace/bin/yi.py`（根 docs 活引用门当场抓到）。
+- **② 缺性别 → 大运静默消失（P0）**：实测不给 `--gender` 时 `dayun` 为 0 条，而
+  `warnings` 里只有一条与性别无关的书源告警，报告正文完全没提——读者会以为此人无大运。
+  这违反本仓「未知输入不伪造、按受限读法标注」的同一条纪律。
+  - 新告警码 `DAYUN_SKIPPED_NO_GENDER`（severity=caution，登记 `data/rules/warnings.json`），
+    `analyze` 在 `dayun` 为空且无性别时发出；
+  - `narrate` 正文同步说明「本次未排大运」＋原因＋「四柱/十神/强弱/格局/调候/流年不受影响」
+    ＋「补 `--gender` 重跑即得」——JSON 给机器、正文给读者，同一判据两处呈现。
+- **③ 摘要视图比默认视图还长（P1）**：实测 summary 4078B > default 1947B。原因是
+  summary 把 `verdicts[].basis` 整串照抄，而 basis 常含上百字古籍原文引证。
+  - 新增 `_brief_basis()`：切掉书证引证段（`——《`/`——「` 起）、取首句、超 42 字截断；
+    summary 降到 2063B。长引文归 evidence 视图（9301B）。
+  - **格局主次显式化**：同一盘 summary 里「格局：伤官格」与「从官杀·真从」并列，读者
+    不知信哪个。改用既有 `_pattern_layers()`：正格为主、从格/化格标「备参」或
+    「（引擎标为未定论，按正格论）」。
+  - 缺性别时 summary 的「大运」行由「不可用」改为「**未排**（缺性别…补 `--gender` 即得）」。
+- **④ L3 报告每份都印「书源版本 unknown」（P2）**：发布包按设计不含 `data/sources`
+  （`build_release.py` 排除面：「古籍底本原始件，运行链不直接读取」），但旧口径把
+  「目录整体缺席」与「目录在却读不了」混成同一条 `unknown` 告警——于是每份报告尾部都写着
+  unknown 加一条 notice，读者以为软件坏了。
+  - `sources_revision()` 分开两态：**缺席 → `not-shipped`（无告警）**；存在但读不了 →
+    仍记 `unknown:` ＋ `SOURCES_REVISION_UNKNOWN`（真故障）。两科同改。
+  - 实测：L3 报告尾部变为 `liuyao.sources@not-shipped` 且零告警；源码环境仍算真哈希
+    （`bazi.sources@e9fda38cd54b`／`liuyao.sources@58d57be4b68a`）。
+- **⑤ 版本与旗标（P2）**：`--version` 此前 rc=2（argparse 无此参数）；跨科旗标静默接受
+  （`liuyao --gender 男` rc=0、旗标被丢弃）。
+  - `--version`：印 `dist/VERSION`＋技能包 revision＋规则集版本三个口径（只印一个会让人
+    以为三者同源）。
+  - 跨科旗标显式拒绝 rc=2 并列出旗标与用途；判据看**原始 argv**（`_flags_given`），
+    不看 argparse 解析结果——带默认值的 `--calendar`（默认 solar）按「值非 None」判会把
+    每个 liuyao 调用都误判成给了旗标（首版即踩到）。
+- **判据／读数**（2026-12-14 本机实跑）：`python -m pytest` **172 passed**；
+  `bin/yi-init.py --check` rc=0；全新克隆 → `yi-init` → 两科 rc=0；两科 `check.py --fast`
+  rc=0；两科 golden 零漂移；三层门 `--full`、根 docs 门（full）、scratch/仓库预算/
+  智能体契约/书证同步/kernel 同步/devkit 同步/发布闭包门全 rc=0。
+- **不做**：不改评分权重、expected、split、判词文案；不动 `engine/`。
+
 ## 2026-12-13 · 第八百二十五批（R3 尾项：入口文档瘦身＋设计稿入库）
 
 > 仓级文档批，**不触推演判据与评分**（六爻侧同批见第九百五十批）。
@@ -847,21 +902,3 @@
   本批所有分数仍是古籍案例对齐分（回归审计用），不代表现实预测命中率。
 - **已知遗留**：六爻 `scripts/lineage.py` 为零耦合独立副本，未同步本缓存优化；工作树仍有
   130+ 项未提交 WIP，上述读数只对本次实跑状态负责。
-
-## 2026-11-22 · 第八百一十一批（批次 818：open_conflict 五条裁决登记对齐 · 八字侧零改动）
-
-> 编排批次 818。六爻同批见 `liuyao/docs/CHANGELOG.md` 第九百四十一批。本批改动全在六爻侧，
-> 八字侧零改动，此处按滑窗连续口径登记一笔。
-
-- **改了什么**：六爻 `data/rules/open_conflict.json` 中 OC001／OC004／OC005／OC006／OC007 的
-  `decision` 文案对齐到六爻 `data/rules/divergences.json` 对应条目 `status`（`frozen_by_user` 三条、
-  `settled_by_engine` 两条）；原有不确定性说明保留，`id`／`category`／引文／`affected_fields` 未动。
-  OC003 保持 `部分实施（待确认）` 原样（指代二义无法在登记层二选一，Keep open）。
-- **判据／读数**（2026-11-22 本机实跑，六爻侧门）：`check_divergence_registry.py` rc=0、
-  `--selftest` rc=0（十条内存负例全红）；`build_school_index.py --check` rc=0；
-  `profile_selection_test.py` rc=0；`divergence_registry_test.py` 11 passed、rc=0。
-  对冲：`divergences.json` open=21／count=35／SHA256 不变；`open_conflict.json` count=7 不变，
-  SHA256 由 `B4210A98…7542AF` 变为 `3C7A68D8…55BAAE`（仅五条 decision 文案改写所致，属预期）。
-- **判据／可比性**：本次仅登记层文案对齐，未动引擎行为、起局排盘、评分与 expected；
-  读数口径未变，既有案例对齐分新旧可比。
-- **已知遗留**：OC003 仍 open；21 条 divergences open 未决沿用在册状态。

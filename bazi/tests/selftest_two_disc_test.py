@@ -39,7 +39,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 
 FLOOR_DEV = {"bazi": 33, "liuyao": 67}     # 只许增（702 批按"真注册"口径重算）
-EXACT_TESTS = {"bazi": 80, "liuyao": 1}      # 770 批：新增 bc016_evidence_test（80）
+EXACT_TESTS = {"bazi": 80, "liuyao": 3}      # 2026-12-14：六爻新增 doc_topic_index／
+                                             # references_index 两份自带 --selftest 的门
 ZERO_OK: dict[tuple[str, str], str] = {}     # 910 批起四个面都非零，不再有「0 的理由」
 
 # 702 批：字面量出现但**自己不注册**的 --selftest —— 它们只是调用别的脚本。登记后不再虚计。

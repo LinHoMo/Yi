@@ -387,6 +387,12 @@ def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
     pillars = result.get("pillars") or {}
     sp = strength_and_pattern(result)
     dayun = dayun_table(result)
+    # 缺性别 → 大运顺逆无法判定，dayun 为空。**必须显式告警**：
+    # 旧行为是静默产出空数组，用户拿到一份没有大运的报告却看不出为什么
+    # （2026-12-14 实测：dayun=0 条，warnings 里只有一条与性别无关的书源告警）。
+    # 这与「未知时间不伪造、按受限读法标注」同一条纪律：缺输入要说话。
+    if not dayun and not ((result.get("birth") or {}).get("gender") or ""):
+        warnings.append(make_warning("DAYUN_SKIPPED_NO_GENDER", evidence="dayun"))
     liunian = liunian_table(result, n=12)
     interactions = dayun_liunian_interactions(result, dayun=dayun, liunian=liunian)
     # 行运引动（#31②）：运↔本命四柱的结构标签，独立成列，不参与本命判档、不覆写任何本命结论

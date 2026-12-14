@@ -154,13 +154,27 @@ def render_summary(analyze_out: dict) -> str:
     # 核心结构
     dayun = analyze_out.get("dayun") or []
     if unknown or not dayun:
-        dayun_line = f"大运：{unavailable}"
+        # 缺性别时不是「不可用」而是「未排」——说清原因，别让读者以为此人无大运。
+        if not dayun and not ((analyze_out.get("birth") or {}).get("gender") or ""):
+            dayun_line = ("大运：**未排**（缺性别；顺逆＝年干阴阳×性别，缺一不可判。"
+                          "补 `--gender` 即得）")
+        else:
+            dayun_line = f"大运：{unavailable}"
     else:
         dayun_line = v["dayun_skeleton"].format(
             first=dayun[0].get("ganzhi") or "—", last=dayun[-1].get("ganzhi") or "—")
+
+    # 格局主次：正格是**主**，从格/化格只是**备参**（引擎未定论）。
+    # 旧写法把两者并列成「格局：伤官格」＋「从官杀·真从 —— …」，读者不知道信哪个。
+    layers = _pattern_layers(analyze_out)
+    pattern_line = f"- 格局：{unavailable if unknown else s.get('格局')}"
+    if not unknown and layers.get("backup"):
+        names = "、".join(b["label"] for b in layers["backup"])
+        pending = "（引擎标为未定论，按正格论）" if layers.get("pending") else "（备参）"
+        pattern_line += f"；另有从格/化格试探：{names}{pending}"
     lines += ["", f"## {v['sec_structure']}", "",
               f"- 强弱档：{unavailable if unknown else s.get('强弱')}",
-              f"- 格局：{unavailable if unknown else s.get('格局')}",
+              pattern_line,
               f"- 喜用：{unavailable if unknown else s.get('喜用')}",
               f"- {dayun_line}"]
 
@@ -169,15 +183,45 @@ def render_summary(analyze_out: dict) -> str:
     if unknown:
         lines.append(f"- {unavailable}：时辰未知，未作强弱／格局／喜用／命身宫推演。")
     else:
+        # 摘要视图只给「结论 + 一句依据」。旧写法把 basis 整串照抄，而 basis 里常含
+        # 上百字的古籍原文引证——实测 summary 4078B > default 1947B，"摘要"比"默认"
+        # 还长一倍。摘要层要的是可扫读，长引文属 evidence 视图的职责。
         for verdict in con.get("verdicts") or []:
             label = verdict.get("label") or ""
-            basis = verdict.get("basis") or ""
-            tag = _label(_classify_source(basis or label))
-            lines.append(f"- {label} —— {basis}〔{tag}〕")
+            basis = _brief_basis(verdict.get("basis") or "")
+            tag = _label(_classify_source(verdict.get("basis") or label))
+            lines.append(f"- {label} —— {basis}〔{tag}〕" if basis
+                         else f"- {label}〔{tag}〕")
 
     # 边界提醒
     lines += ["", f"## {v['sec_boundary']}", "", _VIEWS_TPL["boundary"]]
     return "\n".join(lines) + "\n"
+
+
+# 摘要层单条依据的字数上限（超出即截断并标「详见证据视图」）
+_BRIEF_BASIS_MAX = 42
+
+
+def _brief_basis(basis: str) -> str:
+    """把 basis 压成一句可扫读的短依据：切掉书证引文，只留判据主干。
+
+    规则（纯字符串，不做语义判断）：
+      1. 在第一个「——《」或「——『」之前截断（其后是书证原文引证）；
+      2. 再按「；」取第一句；
+      3. 仍超 _BRIEF_BASIS_MAX 字则截断加省略号。
+    """
+    s = (basis or "").strip()
+    if not s:
+        return ""
+    for sep in ("——《", "——「", "——《", "（《"):
+        idx = s.find(sep)
+        if idx > 0:
+            s = s[:idx]
+            break
+    s = s.split("；")[0].strip()
+    if len(s) > _BRIEF_BASIS_MAX:
+        s = s[:_BRIEF_BASIS_MAX].rstrip("，、, ") + "…"
+    return s
 
 
 def _evidence_table(columns: list[str]) -> list[str]:

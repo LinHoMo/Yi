@@ -392,6 +392,16 @@ def narrate(a: dict) -> str:
         if sui:
             lines.append(f"> 岁运所本（《滴天髓》歲運論）：{sui}")
         lines.append("")
+    elif not ((a.get("birth") or {}).get("gender") or ""):
+        # 缺性别 → 大运算不了。**正文必须说出来**，否则读者会以为此人无大运。
+        # 与 analyze 的 DAYUN_SKIPPED_NO_GENDER 告警同源（同一判据两处呈现：
+        # JSON 给机器、正文给读者）。
+        lines.append(_SECTION_LABELS["dayun"])
+        lines.append("- **本次未排大运**：未提供性别，而大运顺逆由「年干阴阳 × 性别」决定，"
+                     "缺其一无法判定，故不按任一方向硬算。")
+        lines.append("- 四柱、十神、藏干、强弱、格局、调候与流年**不受影响**；"
+                     "补 `--gender 男|女` 重跑即得 8 步大运。")
+        lines.append("")
     xs = con.get("dayun_liunian") or []
     if xs:
         lines.append(_SECTION_LABELS["dayun_liunian"])

@@ -30,6 +30,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[1]
+# dist/VERSION 在 L1 仓根（运行区是其子目录）；只读，不写回 L1。
+ROOT_DIST_VERSION = WORKSPACE.parent / "dist" / "VERSION"
 CONFIG_DIR = WORKSPACE / "config"
 LOCAL_CONFIG = CONFIG_DIR / "local.json"
 EXAMPLE_CONFIG = CONFIG_DIR / "local.example.json"
@@ -42,6 +44,21 @@ CHART_FLAGS: dict[str, tuple[str, ...]] = {
     "liuyao": ("--mode", "--yao", "--question", "--datetime",
                "--numbers", "--seed", "--longitude", "--hour", "--boundary",
                "--tz", "--utc-offset"),
+}
+# 只属于某一科的旗标：给另一科时显式拒绝（rc=2），不静默忽略。
+# 为什么：`liuyao --gender 男` 此前 rc=0、旗标被丢掉——用户以为传进去了，
+# 实际没生效，属 AGENTS §一.1「失败不得静默」的反例。
+SUBJECT_ONLY_FLAGS: dict[str, dict[str, str]] = {
+    "bazi": {
+        "--gender": "性别定大运顺逆", "--date": "只给日期（时辰未知）",
+        "--hour-branch": "十二支时辰", "--calendar": "历法（solar/lunar）",
+        "--lunar": "农历日期", "--leap": "闰月标记", "--period": "时段候选",
+        "--true-sun": "真太阳时校正",
+    },
+    "liuyao": {
+        "--mode": "起卦方式", "--yao": "六爻爻值", "--numbers": "数字起卦",
+        "--seed": "随机种子", "--hour": "时辰覆盖",
+    },
 }
 ANALYZE_FLAGS = ("--profile",)
 RENDER_VIEW_FLAG = "bazi"  # 仅八字 render 接受 --view
@@ -87,6 +104,64 @@ def run_step(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
         cmd, cwd=str(cwd), capture_output=True, text=True,
         encoding="utf-8", errors="replace", env=env,
     )
+
+
+def _flags_given(argv: list[str]) -> set[str]:
+    """从命令行原始 argv 里抽出用户**真正写过**的旗标（`--x` 或 `--x=v`）。
+
+    为什么不看 argparse 的解析结果：带默认值的旗标（`--calendar` 默认 `solar`、
+    `--mode` 默认 None）在未给时也有值，按「值非 None」判会把每个调用都误判成交了旗标。
+    看原始 argv 最直接：没写就是没给。
+    """
+    out: set[str] = set()
+    for tok in argv:
+        if not tok.startswith("--"):
+            continue
+        name = tok.split("=", 1)[0]
+        out.add(name)
+    return out
+
+
+def show_version(subject: str) -> int:
+    """打印版本：dist/VERSION（发布面）+ 已装技能包 revision + 本科规则集版本。
+
+    三个口径分别回答「发布面是哪次构建」「装的是哪个包」「规则册内容哈希是多少」——
+    只印其中一个会让人以为三者同源。
+    """
+    print(f"yi {subject}")
+    dist_version = ROOT_DIST_VERSION
+    if dist_version.is_file():
+        print(f"  dist/VERSION      : {dist_version.read_text(encoding='utf-8').strip()}")
+    else:
+        print(f"  dist/VERSION      : （缺失：先跑 python bin/yi-init.py）")
+
+    config, config_path = load_config()
+    if config is None or config_path is None:
+        print("  技能包            : （配置缺失，无法定位）")
+        return 0
+    skill, err = resolve_skill(subject, config, config_path)
+    if err is not None or skill is None:
+        print(f"  技能包            : （{err}）")
+        return 0
+    meta = skill / ".yi-package.json"
+    try:
+        data = json.loads(meta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        print("  技能包            : （元数据读不到）")
+        return 0
+    print(f"  技能包 revision   : {data.get('revision', '—')}")
+    print(f"  技能包路径        : {skill}")
+
+    # 规则集版本：跑一次本科 lineage（只读，不产盘面）
+    try:
+        proc = run_step([sys.executable, "-c",
+                         "import sys; sys.path[:0]=['scripts','core'];"
+                         "import lineage; print(lineage.rule_set_version())"], skill)
+        if proc.returncode == 0 and proc.stdout.strip():
+            print(f"  规则集版本        : {proc.stdout.strip()}")
+    except OSError:
+        pass
+    return 0
 
 
 def run_inproc(argv: list[str], skill: Path) -> tuple[int, str, str]:
@@ -189,6 +264,8 @@ def serve(out_root: Path, logs_dir: Path, port: int = 0) -> int:
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Yi 运行区入口（L3）")
     ap.add_argument("subject", choices=("bazi", "liuyao"), help="学科")
+    ap.add_argument("--version", action="store_true",
+                    help="打印引擎版本（读 dist/VERSION 与已装技能包 revision）后退出")
     # 八字 chart 旗标
     ap.add_argument("--datetime", help='出生/起卦公历 "YYYY-MM-DD HH:MM"')
     ap.add_argument("--date", help="出生日期公历 YYYY-MM-DD（时辰未知时只给日期）")
@@ -240,6 +317,23 @@ def main() -> int:
     _force_utf8_stdio()
     args = parse_args()
     subject = args.subject
+
+    if args.version:
+        return show_version(subject)
+
+    # 跨科旗标：显式拒绝，不静默忽略（AGENTS §一.1）。
+    # 只看**用户真给了**的旗标：带默认值的（--calendar 默认 solar、--view 默认 None）
+    # 不能按「值非 None」判，否则每个 liuyao 调用都会被误判成给了 --calendar。
+    # 判据改为「值非 None 且不是该旗标的默认值」，默认值从 parser 现取。
+    given = _flags_given(sys.argv[1:])
+    other = "liuyao" if subject == "bazi" else "bazi"
+    crossed = [f for f in SUBJECT_ONLY_FLAGS[other] if f in given]
+    if crossed:
+        detail = "、".join(f"{f}（{SUBJECT_ONLY_FLAGS[other][f]}）" for f in crossed)
+        print(f"× {subject} 不接受 {other} 专用旗标：{detail}", file=sys.stderr)
+        print(f"  这些旗标对 {subject} 无效；确认是否传错科目，或用 --help 看本科可用旗标",
+              file=sys.stderr)
+        return 2
 
     config, config_path = load_config()
     if config is None:

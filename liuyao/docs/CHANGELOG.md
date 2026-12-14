@@ -1,3 +1,30 @@
+## 2026-12-14 第九百五十二批（好用化：六爻文档门补齐＋书源版本口径＋旗标与版本）
+
+> 仓级可用性批（八字侧同批见第八百二十六批）。**不改评分权重、expected、split 与判词
+> 文案**；金标准指纹零漂移（机械 `bd64dffe1092bfff`／措辞 `1da56f36c9dff8f5`）。
+
+- **六爻文档门补齐（对齐八字 670/753 批范式）**：实测 24 份 references 里 README 只列
+  15 份、SKILL 只列 16 份，**6 份两边都没登记**（baseline_amendments／closed_levers／
+  oc008_dedupe_shadow／open_conflicts_for_decision／readout_alignment／
+  yuanshen_jishen_khyu）——写了等于没写。
+  - 新增 `references/liuyao_doc_index.md`：**11 簇主题索引**，每簇标权威件＋从属数，
+    覆盖全部 24 份（起卦装卦／断卦方法论／用神口径／应期／书证底本／评测读数／待裁决策／
+    边界责任／交付报告／案例库隔离／接口）。
+  - 新增 `tests/doc_topic_index_test.py`（完整性门）＋`tests/references_index_test.py`
+    （三向对账门），均原生 pytest 可收集＋自带 `--selftest` 四类负例。
+  - README 与 SKILL 补登记 6 份漏登记文档＋指向主题索引；SKILL 里一处跨科说明性引用
+    `bazi/references/bazi_time_input.md` 改为不带路径的表述（跨科死链，门当场抓到）。
+- **L3 报告「书源版本 unknown」误报**：发布包按设计不含 `data/sources`，旧口径把
+  「缺席」与「读不了」混成一条 `unknown` 告警，每份报告尾部都印 unknown 加 notice。
+  `sources_revision()` 分开两态：**缺席 → `not-shipped`（无告警）**、存在但读不了 →
+  仍 unknown ＋告警。实测报告尾部变为 `liuyao.sources@not-shipped` 且零告警。
+- **跨科旗标显式拒绝**：`liuyao --gender 男` 此前 rc=0、旗标被静默丢弃。现在 rc=2 并列出
+  旗标与用途；判据看原始 argv，避免带默认值的 `--calendar` 误判。
+- **`--version`**：印 `dist/VERSION`＋技能包 revision＋规则集版本三口径。
+- **登记**：`tests/selftest_two_disc_test.py` 的六爻 tests 自证数 1→3（新增两份门）。
+- **判据**：`python -m pytest` **172 passed**；两科 `check.py --fast` rc=0；
+  `doc_topic_index_test`／`references_index_test` 正例＋四负例全绿；golden 零漂移。
+
 ## 2026-12-13 第九百五十一批（R3 尾项：八字入口文档瘦身＋设计稿入库；六爻侧零改动）
 
 > 仓级文档批（八字侧同批见第八百二十五批）。**六爻侧代码与文档均未改**——
@@ -672,18 +699,3 @@
   （HEAD 无参 rc=0 静默回落当前时刻 → 现 rc=2 显式拒绝；旧依赖兜底的调用方式不可比）在八字 808 批
   登记；六爻无参仍默认 coin 起卦，本批未改该兜底。
 - **已知遗留**：新文件未入库。
-
-## 2026-11-21 第九百三十七批（发布包 references 闭包门＋三层门第 6 判据）
-
-> 编排批次 810。八字同批见 `bazi/docs/CHANGELOG.md` 第八百零七批。
-
-- **改了什么**：与八字侧共用 devkit 件——`devkit/check_release_closure.py` 闭包门、
-  `devkit/check_three_layers.py` 第 6 判据（L3↔L2 字节一致）、`docs/archive/2026-11/RELEASE-CLOSURE.md`
-  产物；两科零耦合，各自读本科发布面。
-- **判据／读数**（2026-11-21 本机实跑）：`python devkit/check_release_closure.py --check` rc=0——
-  六爻 in_package 43／excluded_by_design 55／**missing 0**（prose 披露 21）；`--selftest`
-  rc=0，六条负例全红。`python devkit/check_three_layers.py` rc=0（判据 1–6），六爻
-  mismatch 0／missing 0／extra 0；`--selftest` rc=0，十一条负例全红。
-- **判据／可比性**：判据未改（只验闭包与字节一致）；闭合计数随构建物变化，跨构建不可比；
-  本批无案例对齐分产出。
-- **已知遗留**：闭包表随 dist 重建刷新；新文件未入库。
