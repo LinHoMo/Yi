@@ -1,3 +1,19 @@
+## 2026-12-14 · 第八百三十五批（提交规程上提：提交信息必须带「第N批」＋孤儿结案 960/961）
+
+> 仓级规程批，**不触推演判据与评分**（六爻侧同批见第九百六十二批）。golden 零漂移。
+
+- **根因**：账台的「登记×提交」判据按 `第([零一二…]+)批` 正则匹配 CHANGELOG 标题与提交信息体。
+  本仓 9af670b 的提交信息写作「（833/960-961）」简写、不带「第N批」，导致 833／960／961
+  三批变成孤儿，需事后 `git log -S` 逐条定位并写进 `SETTLED_ORPHANS` 才消红。
+- **规程**：`AGENTS.md` 新增 §五之二「提交信息必须带批次号」——**新增提交一律带「第N批」**，
+  简写只允许出现在括号补充位置，不能替代批号。实踩两次：f4ff803（用户明确要求不带批号，
+  已结案 15 条）与 9af670b（本仓自己写的简写，本可避免的返工）。
+- **结案**：`readout_ledger.py` 的 `SETTLED_ORPHANS` 增 960／961 两条（随 9af670b 入库、
+  信息不带批号）；「在册」行期望保持 54（计**总**孤儿数，不是结案数），结案说明记
+  「未结案」行理由——这条职责划分此前搞反过一次，实跑打脸后归正（§六.2）。
+- **实测**：`readout_ledger.py` rc=0（在册 54＝54 结案＋0 未结）；`ci_full` 46 步中
+  ledger 一项复绿；`pytest` 172 passed。
+
 ## 2026-12-14 · 第八百三十四批（P2 推进：holdout 共享向量导出器落地＋其余三项按实登记）
 
 > 承接 832 批 §6 的 P2 四项。**不触推演判据与评分**（六爻侧同批见第九百六十一批）。
@@ -549,21 +565,6 @@
     `open_candidate_pools --verify` 均 rc=0；金标准与对齐分未动（本批不碰引擎判读）。
 - **已知遗留**：`data/lunar`／`data/solar_terms` 等历法底表不计入规则面（它们是历法数据、
   不是判词规则），其变更由 `sources_revision` 与历法金标门负责；本批不改该分工。
-
-## 2026-12-12 · 第八百二十批（八字门控并行化＋CI 结构测试对齐；六爻侧同批见第九百四十六批）
-
-> 编排批次；六爻侧同批见第九百四十六批（六爻门控并行化＋分析血缘磁盘缓存）。
-
-- **改了什么**：
-  - `bazi/dev_tools/check.py`：各只读 `--selftest`／`--check` 门由顺序子进程改为「守护线程异步预计算＋`run()` 记忆化」——先并发跑只读门子进程并缓存 `(rc,out)`，主流程推进到该门时命中缓存直接取；有依赖的 prelude（chart→analyze→narrate）、写盘门（[50] --recompute）、[8] 语料接线、[43] 四库重算、[46] 全测面保持原序。编码证人（ENC_WITNESS）仍在 `run()` 主线程原序计算，`_Tee`／`_crash_dump`／`STEP_TIMEOUTS`／`--fast`／`--full`／`--raise` 全部保留。设计为**纯优化缓存**：未命中回退现场起子进程，行为与串行逐字等价。
-  - 既有 CI 结构测试适配第九百四十五批声明式入口（`scripts/ci_fast.py`／`ci_full.py` 的 Step.argv）：`devtools_mount_test`／`ci_surface_test` 增读 Step 目标；`flag_registration_test` 增登并行化后不可静态追踪的调用（DYNAMIC 附理由）；`liuyao_guard_parity_test` 行数登记 1205→1298。
-  - 7 个 bazi main-style 测试补 UTF-8 stdout/stderr 守卫（cp936 下打印 `⇒` 等非 GBK 符号会崩，AGENTS §四.9）。
-  - `bazi/eval/evaluate.py`：引擎输出加**内容寻址缓存**（与六爻侧同构）——键＝git 状态（HEAD＋diff＋status）＋ids，任何改动即失效、绝不返回陈旧分；只缓存 engine_out（打分每次重算），落 `data/cache/engine_cache/`（整目录 gitignore、清掉即重生）。同批登记 `cache_artifacts_test` 的 `engine_cache` 子目录（ALLOWED_DIRS）与 `write_sites_test` 的 evaluate.py 新增写点（+2 行）。
-- **判据／读数**（2026-12-12 本机实跑）：
-  - bazi `check.py --fast` 46 s → ≈17 s（≈2.7×），完整 46→16 s（≈2.9×）；判据行多重集（归一化随机 temp/pid）与串行逐条一致；golden 机械 `7f00f74111c91424`／措辞 `36c6207f753d6128` 不变。
-  - `bazi/tests/write_sites_test.py` rc=0（45 写方／98 行写操作与登记逐项相符——重构仅改缩进/封装，写操作行 `strip()` 指纹不变）。
-- **判据／可比性**：评分权重、expected、split、N/A 口径、对齐分与门判据一律未动；本批只改调度与测试面。
-- **已知遗留**：声明式 CI（`ci_common.py`／`ci_fast.py`／`ci_full.py`／`ci.yml`）在第九百四十五批引入（未提交），本批只补其结构测试对齐与 bazi 门并行，不改其编排逻辑。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

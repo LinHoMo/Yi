@@ -1,3 +1,13 @@
+## 2026-12-14 第九百六十二批（提交规程上提（六爻侧）：提交信息必须带「第N批」）
+
+> 承接第八百三十五批。仓级规程批，**不触推演判据与评分**；golden 零漂移。
+
+- `AGENTS.md` §五之二 新增硬规程：提交信息必须含「第N批」字面量，简写（如「（833/960-961）」）
+  不能替代批号——账台按该正则匹配，简写会让整批变成孤儿。
+- 本仓实踩：9af670b 用简写提交，960／961 两批（六爻侧）成孤儿，已逐条结案入
+  `SETTLED_ORPHANS`；「在册」行计总孤儿数（54），结案说明记「未结案」行。
+- **实测**：`readout_ledger.py` rc=0；`check.py --fast` rc=0；`pytest` 172 passed。
+
 ## 2026-12-14 第九百六十一批（P2 推进（六爻侧）：holdout 共享向量导出器＋P2 余项登记）
 
 > 承接第九百六十批（八字侧同批见第八百三十四批）。**不触推演判据与评分**；golden 零漂移。
@@ -267,110 +277,6 @@
   - L3 新增 `workspace/projects/`（个人项目租户区）：`_index.json`（schema
     `yi-projects-index/1`）＋ README（四步处理流程）；外部仓与资料只登记锚点不搬迁原件。
 - **三层门** `--full` 复跑 rc=0；两科 `data/`、`engine/`、评分与 expected 未动。
-
-## 2026-12-12 第九百四十七批（全局审计整改一：规则键面校验、血缘覆盖规则册、时区口径入库）
-
-> 八字侧同批见第八百二十一批。本批**不改评分权重、expected、split 与判词文案**；
-> 金标准指纹零漂移。
-
-- **改了什么**：
-  - `rules/rule_engine.py`：新增 `RuleSchemaError` 与装载期键面校验 `_validate_registry()`。
-    旧口径把未知谓词键、未知覆写条件当「不命中」（`return False`），模板替换失败还原样
-    返回模板——`registry.json` 里一个拼错的键会让整条古籍规则永久失效而全仓无人报错
-    （AGENTS.md §一.1）。现在：① 装载即校验 `when`／`gates`／`rescue_any`／覆写 `when`／
-    `detail_tmpl` 占位；② 求值期遇未知键直接抛；③ 模板替换失败抛错不再印原模板。
-    键面真源仍是那两个 if 链本身（`_known_keys()` 从函数源码抽取，不另抄一份表），
-    抽取数低于下限即报错（0 结果 ≠ 通过）。两个装载器合并为 `_load_doc()`，校验只跑一次。
-  - `scripts/lineage.py`：① `rule_set_version` 扩面——新增 `RULE_GLOBS`
-    （`data/rules/**/*.json` ＋ `rules/registry.json`），此前改规则仲裁册的 cap／
-    verdict_overrides 不动版本号；② `engine_revision` 加 `-dirty`（源码面＝本科
-    scripts/engine/rules/core ＋ `kernel/`），脏净判不了记 unknown 并发告警；
-    ③ 磁盘缓存命中时校验 `hash12` 形态（12 位十六进制），坏缓存不采信、现场重算。
-  - `scripts/time_tz.py`：新增 `wall_fold_state()`，`resolve_wall_pair()` 带 `fold_state`；
-    `scripts/chart.py` 把 DST 切换处的钟面歧义写进 `divination_time.time_base.dst_fold`
-    并记 `notice=dst_wall_ambiguous`；`scripts/analyze.py` 提升为顶层 `warnings`
-    （新码已登记 `data/rules/warnings.json`，severity=caution）。柱位口径不变（fold=0）。
-  - 契约与文档同批：`data/rules/domain/layer_contract.json` 的 chart／analyze 增
-    `divination_time` 嵌套白名单（8 键，含 C1 批新增而此前未登记的
-    `time_basis`／`time_base`／`notice`），batch 号 947；根 `CONTRACT.md` §四 摘要表、
-    §四-quinqu、§四-sexies、§四-ter（**更正「时区条款仅约束八字」的过期表述**）；
-    `references/api_spec.md` 元数据面／`time_base`／`notice`／告警表同步。
-- **新增测试**（原生 pytest，不入桥接清单）：
-  - `tests/rule_registry_keys_test.py`（11 例）：真盘 21 条规则＋7 条覆写键面全认识；
-    逐类注入错键（谓词／门键／嵌套 any_of／救应爻键／模板占位／覆写条件）均判红；
-    求值期兜底三例。
-  - `tests/lineage_coverage_test.py`（8 例）：规则面含 registry.json、内容变化即换版本号、
-    坏缓存与 stat 失配都不采信、dirty／clean／判不了三态。
-  - `tests/time_tz_test.py`（9 例）：六爻时区双轴**首次入库回归**（此前只有 scratch 探针）——
-    默认单轴口径、`--tz` 双轴读数、DST 回拨告警提升、重复／不存在钟面告警与两候选、
-    固定偏移不回拨、`--tz` 与 `--utc-offset` 互斥、未知时区名拒绝。
-- **判据／读数**（2026-12-12 本机实跑）：
-  - `dev_tools/golden.py verify`：288 例，机械 `bd64dffe1092bfff`／措辞 `1da56f36c9dff8f5`，
-    **与基线一致，零漂移**。
-  - `eval/evaluate.py --split tune`：strict **97.2%**（n=20）、主应期 top-1 **64.7%**；
-    `--split holdout`：strict **93.6%**（n=12）、top-1 **50.0%**。四项与
-    `dev_tools/check.py` 的 `BASELINE` 逐项持平，无回归。
-  - `dev_tools/check.py --fast` rc=0；`check_layer_contract.py` rc=0（batch 947，
-    CONTRACT §四 摘要与两科 JSON 逐项同步）；`check_warnings_lineage.py` rc=0（码表 11 条）。
-- **口径可比性**：`rule_set_version`／`engine_revision` 取值口径已变，**新旧版本号不可比**
-  （AGENTS.md §四.4）；对齐分、权重、expected、判词与指纹口径未动。
-- **同批·第三批（报告移动端与可访问性，2026-12-12 续）**：
-  - `assets/report.css`：次要文字色 `--ink-light` #8c8271→**#6b6252**、`--gold` #96783a→**#7a5f28**
-    （对五种纸色底对比度均 ≥4.88:1，此前 3.08–3.99 不达 WCAG AA 小字 4.5）；
-    问句改用可换行的 `.meta-question`，窄屏 media 段取消 `.meta-item` 的 nowrap；
-    `.card`/`.svg-container`/`.info-row`/`.info-value` 补 `min-width:0`——**实测截图发现**
-    flex 子项默认 min-width:auto 会把卡片撑破视口，只加 overflow-x:auto 不够。
-  - `scripts/visualization.py`：重写为宽/窄两版卦盘。宽屏仍是并排 viewBox 700×240（爻位计算逐字不变）；
-    窄屏新增上下叠放 viewBox 340×470，标注字号 11px→12px、色改 #6b6252。两版都带
-    `role="img"` 与 `<title>/<desc>`，desc 逐爻给「六神/六亲/支/世应/旬空/动静」文字等价。
-    `scripts/render.py` 同时输出两版，由 CSS media 切换，**不引入 JS**。
-  - `scripts/render.py`：md 与 html 两路新增「口径与告警」节，显示 `lineage` 三版本与顶层
-    `warnings`（此前算出来了但报告不显示，版本取不到时读者看不到提示）。
-  - `kernel/yishu_core/common/report/html.py`（真源，已 `sync_kernel.py --write` 分发两科）：
-    markdown 标题此前用 `pat.sub` 原样插入捕获组，`<`/`&` 不转义；改为经 `_md_inline` 先转义。
-  - `runtime_template/bin/yi.py`（L3 入口）：新增 `--fmt md|html` 透传（六爻），报告文件名随格式变；
-    八字给 `--fmt html` **rc=2 拒绝**，不静默回落 md。运行区副本同批刷新。
-  - 新增 `tests/report_mobile_test.py`（11 例）：对比度按 WCAG 公式逐底算、问句可换行、
-    窄屏 media 覆写、卦盘最小宽度与窄屏叠放、SVG 读屏名称与逐爻 desc、viewport meta、
-    长问句用可换行类、告警与版本在 md/html 两路可见、markdown 标题转义。
-  - **浏览器实测**（headless Edge，iframe 固定 375 CSS px）：修复前整页横向溢出；
-    修复后 `innerWidth=375 scrollW=375 clientW=375`、逐元素扫描 0 处越界；
-    1200px 桌面版式并排卦盘无回归。截图留在 gitignore 的 `scratch/mobile-shots/`。
-- **同批·账台对账（readout_ledger，2026-12-12 续）**：
-  - `dev_tools/readout_ledger.py` 三项按 §六.2 立案回挂，**不静默改期望**：
-    ① `SKILL 合同路径` 23/23→**24/23**（api_spec 新增契约键 `dst_fold`，条件可见故可达数不变）；
-    ② `八字 api 合同键` 64/57→**66/57**（新增 `dst_fold`／`time_base.dst_fold` 两 token，
-       新告警码按约定写粗体不入 token 面）；
-    ③ `登记×提交 未结案孤儿` 4→**0**：943–946 四条属**既有欠账**（随 38955cc 入库，
-       该提交信息写作「（946）」不带「第…批」，机械匹配不到），已逐条结案入 `SETTLED_ORPHANS`
-       并写明定位方式（`git log -S`）。
-  - **修一处探针缺陷（既有，非本批引入）**：`c_bazi_ext` 只认「运行 N 例（external_holdout」，
-    而 820 批引擎缓存命中时打印的是「引擎缓存命中（…）：跳过 N 例」——于是**冷跑绿、热跑红**
-    （本批实测抓到）。现两种口径都认，N 同为该集例数。
-  - 性能：`engine_revision` 由「rev-parse ＋ diff --quiet」两次子进程合并为一次
-    `git status --porcelain=v2 --branch -uno -- <引擎路径>`，实测 96ms→33ms；
-    六爻侧同批删除因此不再被调用的 `_git_head()`（不留半接代码）。
-- **既有欠账已结（原「只登记待拍板」条，2026-12-13 已真实修复）**：完整 CI 候选池组曾有
-  **5 步红**（`cand_mine_shenfeng`／`cand_verify_shenfeng`／`cand_open_bazi`／
-  `cand_verify_yingqi`／`cand_open_yingqi`），在 HEAD 干净 worktree 上同样判红，属既有欠账。
-  根因两条：① 三个旧复验器拿**现场引擎重算**比历史开卷记录，引擎演进即误判「判卷被改写」；
-  ② 神峰池 6 案在开卷后被正式入册，旧口径要求「零同四柱」与「冻结成员」互相打架。
-  **现已按 542/546 批范式统一为痕迹自洽复验＋重叠具名登记**，5 步全部 rc=0，
-  判卷记录与 result_sha 逐字节未动；逐条做法见本批「应期候选池判卷复验口径归正」与
-  `bazi/docs/CHANGELOG.md` 第八百二十一批「候选池 5 项红转绿」。
-- **同批·应期候选池判卷复验口径归正（2026-12-13）**：
-  - `dev_tools/open_bushi_yingqi_candidates.py` 与 `dev_tools/verify_bushi_yingqi_candidates.py`
-    旧实现拿现场引擎重算比历史开卷记录，引擎演进即判红。现统一为 542/546 批范式：
-    校验**痕迹自洽**（`result_sha` 覆盖记录行、ID/顺序对齐、指标未改、n<30 无率值、状态同步），
-    现场差异由新增 `drift_notes()` 作 NOTE 归因（开卷 commit=359df22 ↔ 现场 HEAD，12 例），
-    不判红、不回写记录。开卷器 selftest 重写为 8 项（原 3 项里那条「篡改判卷行」负例
-    是**假负例**——它拿篡改后的行重建记录再比自身，恒自洽；现改为篡改记录行但不改 sha，
-    并补删记录／二次开卷／伪造率值／偷换指标／状态不符五条负例，另加一条正例：
-    引擎演进致现场读数不同但痕迹自洽须放行）。
-  - 判据/读数：`verify_bushi_yingqi_candidates`（4 项自证：1 正例＋3 负例）与 `open_bushi_yingqi_candidates
-    --verify/--selftest` 均 rc=0；判卷记录与 `result_sha` 未动。
-- **已知遗留**：`_eval_predicate` 的键面抽取依赖 `key == "..."` 的写法；若改写成别的比较
-  形态，抽取数会低于下限并**报错**（不是静默放行），须同批更新抽取口径。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 
