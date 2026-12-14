@@ -1,3 +1,30 @@
+## 2026-12-14 · 第八百二十七批（发布面新鲜度判据升级：闭包清单 sha256）
+
+> 承接 826 批的 `bin/yi-init.py`。**不改推演判据与评分**（六爻侧同批见第九百五十三批）。
+
+- **问题**：826 批的 `dist_is_stale()` 用「源码 mtime 比包内件新」判陈旧。能测出改动，
+  但两个洞：① git checkout／换机器后 mtime 全变，会全量误报；② 包内**该有而缺**的
+  文件测不出（只在包内已有同名件时才比）。
+- **升级**：改用 `dist/manifest.json` 的闭包清单（1499 条 `{arc, path, sha256}`）判，
+  三件事分开：
+  - **包自身完整**：dist 里文件 sha 必须等于清单 sha → 抓「包被手改／装坏」；
+  - **包内该有而缺**：清单有、盘上没有 → 抓「装漏」；
+  - **源码已改**：按 mtime 比（见下条为何不能比 sha）。
+- **一个关键口径错误（首版即踩）**：拿「源码 sha」直接对「清单 sha」会**全量误报**
+  （实测 21 处）。根因是 `build_release.collect_subject` 对 `.md` 件跑
+  `prune_package_markdown`（裁掉包内视图用不到的链接）——**包内字节与源树字节本就
+  不相等**（实测 `api_spec.md` 源 20741B／包内 20751B）。清单 sha 是裁剪后字节，
+  与源码不同源，故源码改动只能用 mtime 判。已在代码注释里写明，防下次再踩。
+- **另一处**：`_sha_file` 起初做了 CRLF→LF 归一化（照 `sync_kernel` 的产物比对口径），
+  但发布面清单用**原始字节**，归一化让每个含 CRLF 的件都误报「内容与清单不符」（77 处）。
+- **判据／读数**（2026-12-14 本机实跑）：三条判据逐条负例自证——
+  改源码 mtime → 报「比包内新（源码已改）」；改包内文件 → 报「内容与清单不符（包被改过）」；
+  删包内文件 → 报「包内缺」。还原后 `--check` rc=0。
+  `python -m pytest` 全绿；两科 golden 零漂移；三层／根 docs／scratch／发布闭包／
+  docs_artifacts 门全 rc=0。
+- **登记**：`bridge_untracked_ledger_test` 把 7d20af2 入库的两份六爻门由 PENDING 回挂
+  SHIPPED（登记回挂，不是放宽期望）。
+
 ## 2026-12-14 · 第八百二十六批（好用化五条：一键初始化／缺性别告警／摘要视图／六爻文档门／版本与旗标）
 
 > 仓级可用性批，**不触推演判据与评分**（六爻侧同批见第九百五十二批）。两科金标准指纹
@@ -867,38 +894,3 @@
   不代表现实世界预测命中率。
 - **已知遗留**：`bazi/references/api_spec.md` render `--view` 枚举滞后未含 default／full
   （先前批次遗留，是否补登记主控定夺）；新文件未入库，commit 前跟踪类门保持红。
-
-## 2026-11-22 · 第八百一十二批（批次 819：entry_docs 并发超时修复 · lineage 进程级缓存）
-
-> 编排批次 819。本批修 `bazi/tests/entry_docs_test.py` 在 16 路并发下撞 120s 单测帽
-> （rc=124）的红；另对账两条并发 WIP 漂移（见下"范围外对账"）。
-
-- **改了什么**：
-  - `bazi/scripts/lineage.py`：`rule_set_version()`／`sources_revision()`／`engine_revision()`
-    三个纯函数加进程生命周期缓存。版本号是静态树的内容哈希／git HEAD，同进程内树不变；
-    旧版每例 `analyze()` 都重跑一遍（再起一次 git 子进程、全量重哈希规则/底本文件），
-    剖面占单例 analyze 约 138ms/142ms。缓存只在本进程存活期有效，跨进程确定性对拍不受影响。
-  - `bazi/tests/entry_docs_test.py`：4 路 `evaluate.py` 子进程评测合并为进程内一批真跑——
-    `run_ids` 真起 chart→analyze、`run_eval` 真打分，函数与 CLI 入口同源；消除 359 例次
-    重复 `all` 重跑与 3 次多余解释器冷启动／JSON 重装载；集合结构改为 id 级 `tune∩holdout=∅`、
-    `tune∪holdout=all` 校验；`all_set_ok`／`external_ok` 纯谓词原样保留。负例⑤靶子字面量
-    随 README 现行格同步（`cong_ge` 19/20 95.0%，旧 17/18 94.4% 已不在盘，旧 replace 空转）。
-- **判据／读数**（2026-11-22 本机实跑）：
-  - standalone 3 次 min/median/max＝**1.69／1.69／1.71s**（修复前整测 125.87s、并发 rc=124）；
-    并发余量 120s/1.71s≈70×。
-  - `run_all_tests.py` 16 路并发 **171/171 rc=0**（70.17s）；`check.py --fast` rc=0（67.38s）；
-    `check.py --full` rc=0（145.11s，[46] 171/171）；根 pytest 连跑 2 遍均 **170 passed/0 failed**
-    （140.99s／143.56s）；`entry_docs_test.py --selftest` 12 负例全红 rc=0。
-  - Golden 指纹零漂移：机械 `e675a905c585dc0e`／措辞 `9f66938f8d610790`；评测下限
-    tune 100.0% n=61／holdout 100.0% n=298 未变。
-- **范围外对账**（并发 WIP 中间态与登记脱节，非本批改动引入；只同步登记/文档常数，未改判据）：
-  - `tests/single_source_candidates_test.py` 读者数按 5 文件静态扫描实测回补
-    （`chart_summary 10 / strength 18 / xunkong 3 / conclusion 9 / tai_yuan 3 / pillars 18`，
-    `ming_shen_gong 0` 不变）；归并结论未改。
-  - 根 `README.md` 补回六爻源码直跑 `cd liuyao` 命令块（`scripts/chart.py`，在盘实测 rc=0），
-    满足 `skill_routing_test.py` 路由可达性判据。
-- **判据／可比性**：未抬任何超时帽、未跳过/降级/缩面；未改 expected、评分权重、案例书载真值
-  与引文逐字串；评测为进程内真跑（非 mock、非缓存造绿）。读数口径未变，既有案例对齐分新旧可比。
-  本批所有分数仍是古籍案例对齐分（回归审计用），不代表现实预测命中率。
-- **已知遗留**：六爻 `scripts/lineage.py` 为零耦合独立副本，未同步本缓存优化；工作树仍有
-  130+ 项未提交 WIP，上述读数只对本次实跑状态负责。

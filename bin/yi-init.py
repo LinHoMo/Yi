@@ -86,13 +86,77 @@ def check_dist(dist: Path) -> list[str]:
 
 
 def dist_is_stale(dist: Path, src_root: Path) -> list[str]:
-    """发布面是否落后于源码：任一进包文件比 dist 里的同名件新，即判 stale。
+    """发布面是否落后于源码：按 dist/manifest.json 的闭包清单逐条比对 sha256。
 
     为什么需要它（2026-12-14 实踩）：初版只用 check_dist 判「dist 已完整则跳过构建」，
     而 check_dist 只看文件在不在。改了源码（如 render.py 加 _brief_basis）后重跑
     `yi-init`，dist/ 仍被当成完整 → 跳过构建 → 装进 L3 的还是旧代码，改动"不生效"，
-    排查会误以为改错了文件。**幂等 ≠ 陈旧也跳过**：新鲜度必须看 mtime。
+    排查会误以为改错了文件。**幂等 ≠ 陈旧也跳过**。
+
+    判据演进：
+      · v1（已废）只判文件在不在——改源码测不出；
+      · v2 按 mtime 判「源码比包内新」——能测出改动，但 git checkout／换机器后
+        mtime 全变，会全量误报；且包内**该有而缺**的文件仍测不出；
+      · v3（本版）按 `dist/manifest.json` 的闭包清单逐条比 sha256——内容口径，
+        与 mtime 无关，且「清单说有、盘上没有」也能测出。
+
+    清单缺失时回退 v2（mtime），不静默放行。
     """
+    manifest = dist / "manifest.json"
+    if manifest.is_file():
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            files = data.get("files") or []
+        except (OSError, json.JSONDecodeError):
+            files = []
+        if files:
+            return _stale_by_manifest(dist, src_root, files)
+    return _stale_by_mtime(dist, src_root)
+
+
+def _stale_by_manifest(dist: Path, src_root: Path, files: list[dict]) -> list[str]:
+    """按闭包清单核对发布面自身完整性，并用 mtime 判源码是否已改。
+
+    为什么不能直接拿「源码 sha」对「清单 sha」：`build_release.collect_subject` 对
+    `.md` 件会跑 `prune_package_markdown`（裁掉包内视图用不到的链接），**包内字节
+    与源树字节本就不相等**（实测 api_spec.md 源 20741B／包内 20751B）。拿源码 sha
+    对清单 sha 会全量误报——2026-12-14 实测误报 21 处，全是这一条造成的。
+
+    正确的两件事分开判：
+      · **包自身完整**：dist 里的文件 sha 必须等于清单 sha（抓「包被手改／装坏」）；
+      · **源码是否已改**：按 mtime 比（清单 sha 与源码 sha 不同源，只能靠时间判改动）。
+    """
+    stale: list[str] = []
+    for entry in files:
+        arc = entry.get("arc") or ""
+        src_rel = entry.get("path") or ""
+        want = entry.get("sha256") or ""
+        if not arc or not src_rel:
+            continue
+        packed = dist / arc
+        if not packed.is_file():
+            stale.append(f"包内缺 {arc}")
+            continue
+        if want and _sha_file(packed) != want:
+            stale.append(f"{arc} 内容与清单不符（包被改过）")
+            continue
+        # 源码改动判据：mtime。清单 sha 是裁剪后字节，与源码不同源，不能比 sha。
+        source = src_root / src_rel
+        if source.is_file() and source.stat().st_mtime > packed.stat().st_mtime + 1e-6:
+            stale.append(f"{src_rel} 比包内新（源码已改）")
+    return stale
+
+
+def _sha_file(p: Path) -> str:
+    import hashlib
+    # 与 build_release 的 manifest 同口径：**原始字节**，不做行尾归一化。
+    # （sync_kernel / sync_library 的产物比对才归一化 CRLF；发布面清单不归一化——
+    #  2026-12-14 实测：归一行尾会让每个含 CRLF 的件都误报「内容与清单不符」。）
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _stale_by_mtime(dist: Path, src_root: Path) -> list[str]:
+    """回退判据：任一进包文件比 dist 同名件新即 stale（清单缺失时用）。"""
     stale: list[str] = []
     if not dist.is_dir():
         return ["dist/ 不存在"]

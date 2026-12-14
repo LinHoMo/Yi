@@ -56,12 +56,7 @@ GIT_FALLBACK = Path("C:/Program Files/Git/cmd/git.exe")
 # R3 尾项（2026-12-13）：上一批（1dd6e47）已把这 8 份随提交入库，故本表清空、
 # 逐条移入下方 SHIPPED_AT_CHECKPOINT 登记回挂。**不是放宽期望**——判据仍是
 # 「登记面 ∪ 待入库 ＝ 盘上未入库」逐条相等，只是这些文件的真实状态变了。
-PENDING_UNTRACKED: dict[str, str] = {
-    "liuyao/tests/doc_topic_index_test.py":
-        "待随提交入库（六爻主题索引完整性门：11 簇、24 份各恰好一次）",
-    "liuyao/tests/references_index_test.py":
-        "待随提交入库（六爻 references 三向对账门：README∪SKILL∪索引＝实存）",
-}
+PENDING_UNTRACKED: dict[str, str] = {}
 
 # 2026-11-24 时间边界批：B-1 收口新增的 entry_passthrough_test.py 已随本批 commit 入库，
 # 按 2026-11-23 checkpoint 的同一口径从待入库面移入已登记面（条目保留不删，仍是登记回挂而非改小期望）。
@@ -89,6 +84,11 @@ SHIPPED_AT_CHECKPOINT: dict[str, str] = {
     "liuyao/tests/lineage_coverage_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
     "liuyao/tests/time_tz_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
     "liuyao/tests/report_mobile_test.py": "已随 1dd6e47 入库（登记回挂；原待入库面移入）",
+    # 2026-12-14 好用化批（7d20af2）：六爻两份新门随批入库，由 PENDING 回挂。
+    "liuyao/tests/doc_topic_index_test.py":
+        "已随 7d20af2 入库（登记回挂；六爻主题索引完整性门）",
+    "liuyao/tests/references_index_test.py":
+        "已随 7d20af2 入库（登记回挂；六爻 references 三向对账门）",
 }
 
 
