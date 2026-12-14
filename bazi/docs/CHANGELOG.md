@@ -1,3 +1,46 @@
+## 2026-12-14 · 第八百二十八批（阅读流水线第二本书＋结构置信度＋流水线门）
+
+> 承接 824 批的 R2 阅读流水线。**仓级资产批，不触两科推演判据与评分**（六爻侧同批见
+> 第九百五十五批）。两科 golden 零漂移。
+
+- **为什么**：824 批的 R2 试点只验了《增删卜易》一本书——「流水线只对一本书有效」
+  的嫌疑一直没排除，且 `prepare.py` 把书名写死在正文起点回退里（`^增删卜易卷之`），
+  这本身就是单书特化的证据。本批用第二本书证伪／证实。
+- **第二本书**：《卜筮正宗》`B002`。体例与《增删卜易》完全不同：十八论标题形态是
+  「用神分类定例第一」（体裁词＋序号），且**标题可与正文同行**
+  （`世应论用神第二 凡卦中世应二爻…`）。
+- **定界器 `prepare.py` 扩面与修正**：
+  - **删掉书名硬编码**：正文起点判据改为结构驱动（带前缀卷标记 → 积累足够散文行后
+    的第一个标题 → 第 100 行后首个标题），不再认具体书名。B001 回归：段数不变
+    （3365）；章数 127→129 是**修正**——旧正则漏识别两个「标题+正文同行」的章
+    （子占父动名章第六十七／求财章第六十八，此前被并入上一章），处置账已按
+    not_read 补登记并注明缘由。
+  - **放宽要有锚**：曾试 `^\S{2,16}第X$` 裸放宽，实测《增删卜易》命中 249 条
+    （TOC 每行一条，0 区分度）——即弃。最终三模式都带体裁锚（章第X／定例·论·传·
+    正传·问答＋第X／论＋宾语＋第X），并允许「标题＋空格＋正文尾巴」（尾巴进
+    parents，不丢字）。
+  - B002 切出 14 章 / 2507 段。
+- **结构置信度（诚实自报）**：B002 正文主体（分类占断）**不是章结构**——是「占某事」
+  短标题＋表格＋案例混排，只有十八论部分可切，切出的末章吞掉 2456/2507 段（98%）。
+  定界器现在自报 `structure_confidence: low` 并写 `structure_notes`，不假装切对了。
+- **试点资产 B002**：读十八论前四论（取用神的根本条文），6 条 rule 卡逐条带锚点＋
+  逐字引文；14 章处置完整（4 read_cited / 1 read_background / 8 not_read /
+  1 **read_excluded**——被排除的就是那个 98% 的定界失败章，理由里点名章标题）。
+  `verify.py` 全绿；真盘负例（改一字）当场判红。
+- **verify 门新增判据**：定界自报 low 的书，处置账必须**点名问题章**——否则就是
+  「切歪了还按全章处置冒充完整」。本判据首跑即命中 B002 的登记疏漏，当场修。
+  （判据实现错了两次：先要求复述整句、再误要求全部章标题都在理由里——最终定为
+  「末章标题必须出现」，只认这一章。）
+- **新门 `devkit/check_reading_pipeline.py`**（挂 CI 快档 `reading_pipeline` 步）：
+  ① 定界器重跑与登记 manifest 一致（章数/段数/正文起点/sha256）；② 每份试点过
+  verify 四门；③ low 置信度的书处置账必须点名问题章；④ 试点书数 ≥ 2（单本验不出
+  通用性）。三道负例自证＋真盘负例（临时改 B001 章数 rc=1）。
+- **判据／读数**（2026-12-14 本机实跑）：B001 129 章 / 3365 段全绿；B002 14 章 / 2507 段
+  全绿；新门正例＋三负例＋真盘负例全过；`scripts/ci_fast.py` 4 步全绿（62.5s）；
+  `python -m pytest` 全绿；两科 golden 零漂移。
+- **不做**：不给《卜筮正宗》正文主体硬造章结构（伪造定界）；不把 98% 的失败章标成
+  已读；不动两科 engine/ 与评分。
+
 ## 2026-12-14 · 第八百二十七批（发布面新鲜度判据升级：闭包清单 sha256）
 
 > 承接 826 批的 `bin/yi-init.py`。**不改推演判据与评分**（六爻侧同批见第九百五十三批）。
@@ -847,50 +890,3 @@
   不动评分口径；闭合计数随构建物变化，跨构建不可直接比大小；本批无案例对齐分产出。
 - **已知遗留**：被排除 references 件在包内不可回链（已知裁剪残留；SKILL 直引 bazi 21/21、
   liuyao 13/14 可解析）；新文件未入库。
-
-## 2026-11-22 · 第八百一十三批（批次 820：报告三档视图＋呈现缺陷修复 F1–F7/F10）
-
-> 编排批次 820。六爻同轮象层纠正见 `liuyao/docs/CHANGELOG.md` 第九百四十二批。
-
-- **改了什么**：
-  - **三档同源装配**：`bazi/scripts/render.py` 新增 default／full／evidence 三档同一 analyze
-    JSON 装配；legacy `render(a)` 与 summary／evidence／audit 三视图逐字节保留；分层文案外置
-    `data/narrative_templates.json#report_views.tiers`，代码只装配、不写断语字面量。格局分层＝
-    主判 `conclusion.pattern` ＋备参 `strength.from_kind／from_type／tentative_special`
-    （备参标注「备参（试探层，未改主格）」）。实测双格局命例：主判伤官格（破格）、备参从官杀·
-    真从；首屏 37 行／573 字，full 109 行／1,422 字，evidence 202 行／3,315 字。
-  - **呈现缺陷修复（验收走查 F1–F7）**：
-    - F1 入口白名单：`runtime_template/bin/yi.py` 的 `--view` choices 补 default／full，
-      入口五档（summary／evidence／audit／default／full）实跑 rc 均 0。
-    - F2 限制码／severity 中文映射：非 audit 视图警告行 severity 过 `severity_text` 映射
-      （low→低／medium→中／high→高），限制码过 `limits_text` 映射；audit 视图保留码列原样。
-    - F3 备参短摘不再截断成残句：短摘只剥 `——` 后书证与定位串，保留内联 `「…」` 条件短语，
-      另加悬空连接词兜底；原因文案仍取自引擎既有 `from_basis`，不二次计算。
-    - F4 交节信息透传：`bazi/scripts/chart.py` 新增 `_moment_info()`，把内核
-      `GanzhiMoment` 的 `month_of_jie`／`month_jie_instant`／`li_chun_instant`／
-      `day_of_jie`／`near_midnight`／`boundary` 只读透传进 `calendar_policy.moment`；
-      23:00 场景写「夜子时换日两说＋本报告采用口径」；instant（天文交节时刻精算）口径如实标注
-      未暴露；unknown（仅日期）与四柱直给路径 `moment=null`，不补造交节信息。
-    - F5 branch（仅时辰）档隐藏小数强弱得分：默认档 `show_score=False`，改定性档位＋精度受限
-      说明；分值与推导依据在 full／evidence 档完整保留；minute 精度不受影响。
-    - F7 首屏喜用行加「取法」标签：标签只从既有 `strength.useful_basis` 派生（从旺/从强→
-      顺势；流通→中和流通；扶抑→扶抑；不命中→—），不另造口径。
-  - **F10 三命通会胎元锚点逐字回验**：锚点登记底本 `sanming_tonghui_dz.dz.txt` L342
-    逐码点比对为逐字命中，**保留原文不降级**；走查当时误判，源于回查了四库渠道
-    （`sanming_tonghui_siku.dz.txt`／wikitext 繁体异文、行号不同）；未改 `dayun.py` 该行文案。
-- **判据／读数**（2026-11-22 本机实跑）：
-  - `python bazi/dev_tools/check.py --fast` rc=0；`--full` rc=1——[46] 全测面 171 个测试
-    170 通过／1 红，唯一红为 `ci_surface_test.py`（两科 `eval/tiered_eval.py` 未入库前置），
-    属既有脏树状态，非本批改动引入。
-  - `report_views_test.py`＋`report_views_default_test.py` 共 17 项 passed；legacy
-    `render()` md5 `fec6db475a4395d1af4c281ae34b6f62` 未漂移；audit 仍含 `zi_policy_explicit` 码列。
-  - `python bazi/dev_tools/golden.py` rc=0，40 例；机械指纹 `e675a905c585dc0e`、措辞
-    `9f66938f8d610790` 均未漂移，异常 0 条。
-  - 根 pytest 168 passed／2 failed：两红均为既有状态（`ci_surface_test` 同一前置；六爻子进程
-    金标指纹漂移，另一代理在改六爻）。
-- **判据／可比性**：未改 expected／案例库／评分权重／规则注册表；analyze／narrate 计算路径与
-  键面未改（analyze 顶层仍 32 键）；呈现层只动标签装配、文案映射与既有字段透传，未新增吉凶
-  断语。读数口径未变，既有案例对齐分新旧可比。本批所有分数仍是古籍案例对齐分（回归审计用），
-  不代表现实世界预测命中率。
-- **已知遗留**：`bazi/references/api_spec.md` render `--view` 枚举滞后未含 default／full
-  （先前批次遗留，是否补登记主控定夺）；新文件未入库，commit 前跟踪类门保持红。

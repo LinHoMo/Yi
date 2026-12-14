@@ -63,6 +63,15 @@ FAST_STEPS: list[Step] = [
         parallel_group="fast_readonly",
         cacheable=True,
     ),
+    Step(
+        id="reading_pipeline",
+        label="阅读流水线门（试点定界重跑一致＋资产四门全绿）",
+        argv=["-python-", "devkit/check_reading_pipeline.py"],
+        group="根文档门",
+        timeout=120,
+        parallel_group="fast_readonly",
+        cacheable=True,
+    ),
 ]
 
 

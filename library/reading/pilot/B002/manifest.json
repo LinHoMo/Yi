@@ -1,0 +1,129 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B002",
+  "source_file": "bushi_zhengzong_dz.dz.txt",
+  "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+  "source_bytes": 259295,
+  "total_lines": 3668,
+  "body_start_line": 1008,
+  "chapter_count": 14,
+  "paragraph_count": 2507,
+  "structure_confidence": "low",
+  "structure_notes": [
+    "末章「卦有验不验论第十八」吞掉 2456/2507 段（98%）——该底本可能有未识别的节标题形态，或正文主体本就不是章结构；逐章处置前须人工核对该书体例"
+  ],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "用神分类定例第一",
+      "volume": 0,
+      "start_line": 1008,
+      "end_line": 1012,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "世应论用神第二",
+      "volume": 0,
+      "start_line": 1013,
+      "end_line": 1014,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "用神问答第三",
+      "volume": 0,
+      "start_line": 1015,
+      "end_line": 1017,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "原忌仇神论第四",
+      "volume": 0,
+      "start_line": 1018,
+      "end_line": 1025,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "飞神正论第五",
+      "volume": 0,
+      "start_line": 1026,
+      "end_line": 1034,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "伏神正传第六",
+      "volume": 0,
+      "start_line": 1035,
+      "end_line": 1038,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "六兽评论第七",
+      "volume": 0,
+      "start_line": 1039,
+      "end_line": 1055,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "四生逐位论第六",
+      "volume": 0,
+      "start_line": 1056,
+      "end_line": 1061,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "月破论第九",
+      "volume": 0,
+      "start_line": 1062,
+      "end_line": 1064,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "旬空论第十",
+      "volume": 0,
+      "start_line": 1065,
+      "end_line": 1067,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "反吟卦定例第十一",
+      "volume": 0,
+      "start_line": 1068,
+      "end_line": 1075,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "绝处逄生克处逄生论第十六",
+      "volume": 0,
+      "start_line": 1076,
+      "end_line": 1084,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "变出进退神论第十七",
+      "volume": 0,
+      "start_line": 1085,
+      "end_line": 1088,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "卦有验不验论第十八",
+      "volume": 0,
+      "start_line": 1089,
+      "end_line": 3668,
+      "paragraph_count": 2456
+    }
+  ]
+}

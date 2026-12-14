@@ -1,0 +1,144 @@
+{
+  "schema": "yi-reading/1",
+  "book_id": "B002",
+  "source_file": "bushi_zhengzong_dz.dz.txt",
+  "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+  "reading_contract": {
+    "scope": "thematic",
+    "scope_note": "主题精读：只读「十八论」前四论（用神分类定例／世应论用神／用神问答／原忌仇神论）——取用神的根本条文。其余 10 章未读；正文主体因定界失败整章排除。",
+    "chapter_disposition_file": "disposition.json",
+    "source_manifest_sha256": "f967b8de90bf3c49c945e5f240e6f2ac98dca96a409923966256e109117a0f55",
+    "reading_mode": "fresh",
+    "target_chapters": [
+      "J00-C001",
+      "J00-C002",
+      "J00-C003",
+      "J00-C004"
+    ],
+    "target_themes": [
+      "取用神事类分配",
+      "世应分宾主",
+      "主仆占法"
+    ],
+    "citation_coverage": {
+      "chapters_with_text": 14,
+      "chapters_cited": 3,
+      "cited_ratio": 0.2143,
+      "uncited_chapters": [
+        "J00-C005",
+        "J00-C006",
+        "J00-C007",
+        "J00-C008",
+        "J00-C009",
+        "J00-C010",
+        "J00-C011",
+        "J00-C012",
+        "J00-C013",
+        "J00-C014"
+      ]
+    },
+    "reader_status": "engineering"
+  },
+  "claims": [
+    {
+      "claim_id": "B002-A01",
+      "statement_type": "原文主张",
+      "claim": "六爻取用神以「事类」定爻：凡占祖父母／父母／师长／宅舍／舟车／衣服／文章等抚养庇护我身之事，一律以父母爻为用神",
+      "source_refs": [
+        "B002#J00-C001-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C001-P0001",
+          "line": 1009,
+          "quote": "父母爻：凡占祖父母、父母、师长、家主、伯叔姑姨"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A02",
+      "statement_type": "原文主张",
+      "claim": "兄弟爻管同辈与结盟：兄弟、姊妹、妻之兄弟、世兄弟、结盟同寅、知交朋友",
+      "source_refs": [
+        "B002#J00-C001-P0002"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C001-P0002",
+          "line": 1010,
+          "quote": "兄弟爻：凡占兄弟、姊妹、姊妹丈、妻之兄弟"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A03",
+      "statement_type": "原文主张",
+      "claim": "妻财爻管事、财、器用与晴明：嫂、弟妇、妻妾、婢仆、物价钱财、仓库钱粮、什物器皿，以及问天时晴明",
+      "source_refs": [
+        "B002#J00-C001-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C001-P0003",
+          "line": 1011,
+          "quote": "妻财爻：凡占嫂、与弟妇、妻妾"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A04",
+      "statement_type": "原文主张",
+      "claim": "子孙爻管卑幼、技艺与解忧：儿女、孙、侄、女婿、门生、忠臣良将、药材、僧道、六畜、禽鸟、顺风、解忧避祸，以及问日月星斗",
+      "source_refs": [
+        "B002#J00-C001-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C001-P0004",
+          "line": 1012,
+          "quote": "子孙爻：凡占儿女、孙、侄、女婿、门生"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A05",
+      "statement_type": "原文主张",
+      "claim": "世应分宾主：世为自己、应作他人；世应相生相合则宾主相投，相克相冲则两情不睦。凡占自身损益以世爻为用神",
+      "source_refs": [
+        "B002#J00-C002-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C002-P0001",
+          "line": 1013,
+          "quote": "世为自己，应作他人"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A06",
+      "statement_type": "原文主张",
+      "claim": "主仆占法不对称：仆占主人取父母爻（抚养庇护我身者），主人占仆取财爻（驱使之类）；判据是「谁被谁养／谁被谁用」，不是身份名目",
+      "source_refs": [
+        "B002#J00-C003-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C003-P0001",
+          "line": 1016,
+          "quote": "一切抚养庇护我身者，以父母爻为用神"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "本试点验证流水线对**第二本书**的适用性，不是新增推演规则。取用神已在引擎 question_use_gods 实现，本资产只做书证回指。",
+    "结构置信度 manifest.structure_confidence=low——该底本正文主体非章结构，只有十八论部分可切。已写进 manifest.structure_notes，不隐藏。"
+  ]
+}

@@ -6,8 +6,10 @@
   "source_bytes": 414747,
   "total_lines": 3696,
   "body_start_line": 177,
-  "chapter_count": 127,
+  "chapter_count": 129,
   "paragraph_count": 3365,
+  "structure_confidence": "high",
+  "structure_notes": [],
   "chapters": [
     {
       "chapter_id": "J01-C001",
@@ -478,11 +480,27 @@
       "title": "在任吉凶章第五十七",
       "volume": 3,
       "start_line": 2881,
-      "end_line": 2919,
-      "paragraph_count": 38
+      "end_line": 2900,
+      "paragraph_count": 19
     },
     {
       "chapter_id": "J03-C024",
+      "title": "援例章第五十八",
+      "volume": 3,
+      "start_line": 2901,
+      "end_line": 2914,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J03-C025",
+      "title": "武试章第五十九",
+      "volume": 3,
+      "start_line": 2915,
+      "end_line": 2919,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J03-C026",
       "title": "投麾效用入武从军章第六十",
       "volume": 3,
       "start_line": 2920,
@@ -490,7 +508,7 @@
       "paragraph_count": 1
     },
     {
-      "chapter_id": "J03-C025",
+      "chapter_id": "J03-C027",
       "title": "署印谋差章第六十一",
       "volume": 3,
       "start_line": 2922,
@@ -498,7 +516,7 @@
       "paragraph_count": 2
     },
     {
-      "chapter_id": "J03-C026",
+      "chapter_id": "J03-C028",
       "title": "面圣上书、叩阉、献策、入条陈、劾奏章第六十二",
       "volume": 3,
       "start_line": 2925,
@@ -506,7 +524,7 @@
       "paragraph_count": 44
     },
     {
-      "chapter_id": "J03-C027",
+      "chapter_id": "J03-C029",
       "title": "养亲告病辞官章第六十三",
       "volume": 3,
       "start_line": 2970,
@@ -514,7 +532,7 @@
       "paragraph_count": 2
     },
     {
-      "chapter_id": "J03-C028",
+      "chapter_id": "J03-C030",
       "title": "修陵修河一切营造公务防患章第六十四",
       "volume": 3,
       "start_line": 2973,
@@ -522,7 +540,7 @@
       "paragraph_count": 4
     },
     {
-      "chapter_id": "J03-C029",
+      "chapter_id": "J03-C031",
       "title": "僧官道纪医官(杂)职阴阳寺官章第六十五",
       "volume": 3,
       "start_line": 2978,
@@ -530,7 +548,7 @@
       "paragraph_count": 2
     },
     {
-      "chapter_id": "J03-C030",
+      "chapter_id": "J03-C032",
       "title": "功名到何品级章第六十六",
       "volume": 3,
       "start_line": 2981,
@@ -538,7 +556,7 @@
       "paragraph_count": 17
     },
     {
-      "chapter_id": "J03-C031",
+      "chapter_id": "J03-C033",
       "title": "子占父动名章第六十七",
       "volume": 3,
       "start_line": 2999,
@@ -546,7 +564,7 @@
       "paragraph_count": 9
     },
     {
-      "chapter_id": "J03-C032",
+      "chapter_id": "J03-C034",
       "title": "求财章第六十八",
       "volume": 3,
       "start_line": 3009,

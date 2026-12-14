@@ -1,0 +1,87 @@
+{
+  "source_id": "B002",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "read_cited",
+      "cited_by": [
+        "B002-A01",
+        "B002-A02",
+        "B002-A03",
+        "B002-A04"
+      ],
+      "reason": "十八论前四论：取用神的根本条文，逐条引证"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "read_cited",
+      "cited_by": [
+        "B002-A05"
+      ],
+      "reason": "十八论前四论：取用神的根本条文，逐条引证"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "read_cited",
+      "cited_by": [
+        "B002-A06"
+      ],
+      "reason": "十八论前四论：取用神的根本条文，逐条引证"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "read_background",
+      "reason": "原忌仇神论第四：已通读，本轮未萃取引证主张（元神／忌神／仇神取法已在引擎实现，留待专项批逐条对账）"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读十八论前四论"
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "read_excluded",
+      "reason": "定界失败章「卦有验不验论第十八」：本章吞掉 2507 段中的 2456 段（98%），实际混入了正文主体「分类占断」全部内容（辟诸书之谬＋占事类）。该底本正文主体非章结构，须先人工核对该书体例再分章；本试点不对此章作任何阅读声明"
+    }
+  ]
+}

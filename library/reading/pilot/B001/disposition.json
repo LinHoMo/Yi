@@ -349,6 +349,16 @@
       "reason": "thematic 范围外：本次试点只读六神章第十八"
     },
     {
+      "chapter_id": "J03-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八（本章为定界器修正后新识别出的真实章节，此前被并入上一章）"
+    },
+    {
+      "chapter_id": "J03-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：本次试点只读六神章第十八（本章为定界器修正后新识别出的真实章节，此前被并入上一章）"
+    },
+    {
       "chapter_id": "J04-C001",
       "status": "not_read",
       "reason": "thematic 范围外：本次试点只读六神章第十八"

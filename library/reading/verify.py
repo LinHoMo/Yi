@@ -108,6 +108,33 @@ def check_disposition(asset: dict, manifest: dict, prep_dir: Path) -> list[str]:
     if not disp_rel:
         problems.append("[处置] reading_contract 缺 chapter_disposition_file")
         return problems
+
+    # 结构置信度（2026-12-14 新增）：定界器自报 low 时，处置账必须**显式**承认
+    # 该底本有一部分没切对（至少一章 read_excluded 且理由里写明），否则就是
+    # 「切歪了还装作用全章处置过」——本仓最忌讳的那类假绿。
+    conf = manifest.get("structure_confidence")
+    if conf == "low":
+        notes = manifest.get("structure_notes") or []
+        disp_text = ""
+        try:
+            disp_text = (prep_dir / disp_rel).read_text(encoding="utf-8")
+        except OSError:
+            pass
+        if "read_excluded" not in disp_text:
+            problems.append(
+                "[处置] 定界结构置信度为 low，但处置账里没有 read_excluded 章——"
+                "须显式排除未切对的章，不得按全章处置冒充完整")
+        elif notes:
+            # 判据：manifest 判为「吞掉过半正文」的那一章，其标题必须出现在处置账里。
+            # 只认这一章（notes 点的就是它），不要求所有章标题都复述。
+            chapters = manifest.get("chapters") or []
+            worst = chapters[-1] if chapters else None
+            if worst and worst["paragraph_count"] >= (
+                    0.5 * (manifest.get("paragraph_count") or 0)):
+                if worst["title"] not in disp_text:
+                    problems.append(
+                        f"[处置] 定界 low，但处置账未点名问题章"
+                        f"「{worst['title']}」——读者看不着哪一章没切对，等于没登记")
     disp_path = prep_dir / disp_rel
     if not disp_path.is_file():
         # 相对结果目录解析（asset 所在目录）
