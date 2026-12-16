@@ -1,3 +1,41 @@
+## 2026-12-16 · 第八百四十批（P0-2 落地：引文报因三档细分＋数字/词边界判据）
+
+> 兑现 832 批登记的 P0-2 待办。**不触推演判据与评分**；golden 零漂移。
+
+- **报因三档（对标 verbatim-citation-gate 的 misattributed 档）**：`evidence_problem` 原先
+  引文不命中时只报一句「引文不在所署行」——读者分不清是**引文错**、**锚点错**还是
+  **坐标错**，而这三者的处理完全不同。现拆成三档，**判红强度不变**，只把「该改哪里」说清：
+  - `NOT_FOUND`：该书全文都找不到这段引文 → 引文本身错（或底本不对）；
+  - `MISATTRIBUTED`：全文找得到、但不在所署行 → **引文对、锚点错**，报出实测行号
+    （最多列 3 处）供直接改正；
+  - `OUT_OF_RANGE`：所署行号越界 → 坐标错，与引文内容无关，报该底本实际行数。
+- **数字/词边界判据**：`in` 判定的老问题是引文「28」命中底本「28.5」——数字被截断却算
+  逐字命中。新增 `quote_boundary_ok`：
+  - **数字端**（引文以数字/小数点起止时启用）：紧邻字符仍是数字/小数点 → 这次出现不算；
+  - **词端**（仅 ≤4 字的短引文，且只看**右侧**）：右侧紧跟汉字 → 说明它只是更长词句的前段
+    （「二八」于「二八佳人」）→ 不算。
+  只查右侧不查左侧，是两次实踩换来的：查左侧会把从整句中间拆出的正常片段
+  （「季冬」于「戊土生于季冬」）全部误判成截断。
+- **负例自证（§四.8）**：新增 4 条报因负例（正例放行／MISATTRIBUTED／NOT_FOUND／
+  OUT_OF_RANGE，断言各自**报出对应的因**而不是只判红）＋ 7 条边界负例
+  （28 于 28.5 判否、28 于「28%」判是、二八于「二八佳人」判否、二八于「二八，」判是、
+  纯汉字长引文照旧命中）。实跑全部按期望。**首版两条边界判据都写错过**（汉字端查左侧、
+  夹具本身写错），由自检当场打脸后改正——这正是负例的价值。
+- **实测**（2026-12-16 本机）：`check_case_quotes.py` rc=0（真盘 1595 条路径引用全可达、
+  excluded 7／source_evidence 12／observations 14／cross_source 24 条逐字全过）；
+  `--selftest` rc=0（新增 11 条断言全过）；两科 `check.py --fast` rc=0。
+
+## 2026-12-16 · 第八百三十九批（账台在册总数回挂 50；只改判据不动 CHANGELOG）
+
+> 仓级账台批，**不触推演判据与评分**（六爻侧同批见第九百六十六批）。golden 零漂移。
+
+- **现象**：838 批提交后账台复红，实得 50、期望 52。
+- **归因**：838 批的提交同时改了 CHANGELOG（插新批＋滚出 823/950），HEAD 视野因此位移；
+  而期望值是在位移**之前**测的。这与 837 批是同一条坑的第二次——**改 CHANGELOG 与改期望
+  必须分开提交**：先提交 CHANGELOG 让视野定型，下一次只改期望值。
+- **处理**：期望按 HEAD 实测回挂 50；本次提交**只动 `readout_ledger.py`**。
+- **实测**：`readout_ledger.py` rc=0（在册 50＝50 结案＋0 未结）。
+
 ## 2026-12-16 · 第八百三十八批（发布器根治：重建不清理陈旧产物——上轮登记的限制已修）
 
 > 承接 833 批登记的那条已知限制（「重建器缺包内孤儿件清理」）。**不触推演判据与评分**
@@ -388,87 +426,6 @@
   rc=0；两科 golden 零漂移；三层门 `--full`、根 docs 门（full）、scratch/仓库预算/
   智能体契约/书证同步/kernel 同步/devkit 同步/发布闭包门全 rc=0。
 - **不做**：不改评分权重、expected、split、判词文案；不动 `engine/`。
-
-## 2026-12-13 · 第八百二十五批（R3 尾项：入口文档瘦身＋设计稿入库）
-
-> 仓级文档批，**不触推演判据与评分**（六爻侧同批见第九百五十批）。
-
-- **改了什么**：
-  - `bazi/README.md` **39,875 → 4,912 字节**（240 → 约 60 行）：179 行 references 逐条摘要
-    整表迁入 `bazi/docs/REFERENCES-CATALOG.md`（69KB）。README 只留**主题索引指针**＋
-    6 条最常问的入口（`api_spec`／`doc_index`／六亲宫位／疾病体质／前世验盘／判准可比性）。
-  - **为什么迁到 `docs/` 而不是 `references/`**：`check_source_readings` 扫
-    `references/*.md` 全文，会把摘要里的「源L」当成待回验引文——把目录表放进去等于
-    给书证门制造 179 行假靶子。`docs/` 是流程/记录区，不在该书证门扫描面。
-  - **判据同步改**（`tests/references_index_test.py`）：入口侧由「README ＝ 实存」改为
-    「README ∪ 目录文件 ＝ 实存」，并新增「目录文件必须贡献引用」一条（防目录被清空后
-    只剩 README 6 条还判绿）。负例①的取样改为「目录 − README 差集」，否则删掉一条
-    仍被 README 覆盖的行测不出东西——**首跑即踩到，已修**。
-  - `tests/bridge_untracked_ledger_test.py`：上一批（1dd6e47）入库的 8 份原生 pytest
-    由 `PENDING_UNTRACKED` 回挂到 `SHIPPED_AT_CHECKPOINT`（登记回挂，不是放宽期望）。
-- **设计稿入库**：`scratch/design-yi-restructure-2026-12.md` →
-  `docs/DESIGN-2026-12-RESTRUCTURE.md`，并把悬空引用（`library/dispositions/ledger.json`
-  尚未建、`mine_*/fetch_*` 尚未迁）按实改为「规划中」，删掉 R1 移动的重复表行。
-- **判据／读数**（2026-12-13 本机实跑）：`python -m pytest` 全绿；两科 `check.py --fast`
-  rc=0；`references_index_test` 正例＋四负例全绿；`docs_artifacts_test` 7 文件全入库；
-  `readme_reconcile` 21 项一致；`entry_docs_test` 真跑四 split 读数不变
-  （tune 95.1% n=61／holdout 98.9% n=298／all 98.3% n=359）。
-- **不做**：不动六爻 README（其 references 表仅 16 行、共 24 份，已足够精简，无可迁）；
-  不动 `bazi/SKILL.md`（753 批已改链式登记，只指向索引）。
-
-## 2026-12-13 · 第八百二十四批（R1 移动＋R2 阅读流水线＋R3 智能体门＋R4 性能多端）
-
-> 仓级架构批，**不触两科推演判据与评分**（六爻侧同批见第九百五十批）。承接 823 批
-> 的加法面，本批把「真源上收、阅读试点、智能体门、性能多端」四件事做完并全绿。
-
-- **R1 移动（真源上收）**：
-  - 81 份在册书证从两科 `data/sources/` **复制**上收 `library/books/<科>/`（字节一致，
-    含 9 份历史入库 wikitext 参照链＋provenance＋edition_register）；
-  - `library/sync_library.py` 改为**同步器**（同 `kernel/sync_kernel.py` 范式）：
-    `--write` 分发真源→两科 `data/sources/`、`--check` 字节比对（CRLF 归一化）、
-    `--selftest` 三类负例；实跑 81 件逐字节一致。
-  - `registry.json` 增 `truth_path` 字段；两科 `data/sources/` 自此为**生成物**，
-    手改即被判红。gitignore 抓取件（非在册 wikitext、meta.json、collation/）不在同步器
-    视野内——它们是原始抓取产物，不是真源分发件。
-  - **tzdata 刻意不去重**：`STANDALONE_DATA_DIRS` 要求两科各自可拷走运行，缺
-    `runtime_tz` 会静默降级到系统时区库；理由已登记 `library/README.md`。
-- **R2 阅读流水线（试点）**：
-  - `library/reading/prepare.py`：定界器——按卷/章切块，锚点 `Bxxx#Jxx-Cxx-Pxxxx`，
-    产 manifest＋parents.jsonl＋manifest.sha256 侧车；《增删卜易》实跑 127 章 / 3365 段
-    （正文起 L177，跳过 TOC）。
-  - `library/reading/schema/yi-reading.schema.json`：`yi-reading/1` 信封（与 FunnelRead 1.3
-    同名同义）；`library/reading/verify.py` 四门（锚点存在性/引文逐字/章节处置/案例隔离）
-    ＋骨架校验，六类负例自证。
-  - **试点资产** `library/reading/pilot/B001/`：读《增删卜易》六神章第十八（J01-C017），
-    6 条主张（含 2 条案例卡、1 条规则卡：六神不单独定吉凶），127 章处置完整
-    （1 read_cited ＋ 126 not_read 带理由）。`verify.py` 实跑全绿；
-    真盘负例（改一字「吉→祥」）被逐字门当场判红。
-- **R3 智能体解耦门**：`devkit/check_agents_contract.py`——AST 扫描对拍 `protocol/agents.json`
-  声明与实际行为：reader 不触案例库、engine 交付路径不触案例库、gate 不写 L1 真源、
-  声明面自洽、0 结果判红；五类负例自证＋真盘探针（塞 `bazi/data/cases/...` 字面量）
-  当场判红。
-- **R4 性能与多端**：
-  - `workspace/bin/yi.py --inproc`：四段在本进程内依次跑（四段仍只经 JSON 信封传递）；
-    实测 **0.83s → 0.41s（2.2×）**。
-    **落地位置更正**：`workspace/` 被根 `.gitignore` 锚定（`/workspace/`），故实现写在
-    **受跟踪的 `runtime_template/bin/yi.py`**（L3 骨架唯一真源）再复制到运行区；
-    直接改 `workspace/` 不会入库。
-  - `scripts/lineage.py`（六爻侧同批）：`engine_revision` 的 git 结果按「引擎面 stat
-    签名」跨进程缓存——签名不变即复用，省掉整条 git 子进程（实测 100–133ms → 1.5ms）；
-    签名变即重新问 git，不把旧脏净读数当新读数。
-  - `workspace/bin/yi.py --serve`：零依赖只读预览（127.0.0.1，`--port` 可指定）；
-    端到端实测三路由 200；**裸 socket 穿越探针**（绕过客户端 URL 规范化）
-    `/out/../../../AGENTS.md`、`/out/../../../../AGENTS.md`、`/logs/../config/local.json`
-    均 **403**。
-  - `workspace/bin/bench.py`＋`devkit/check_repo_budget.py`：体积/依赖/性能三判据门。
-    **性能预算按实测定标 0.45s**（原设计稿 0.35s 是未实测的估计值，实测达不到；
-    按 AGENTS §六.6 改为实测定标并写明构成：启动 0.05 ＋ 导入 0.16 ＋ 计算 0.20）。
-- **判据／读数**（2026-12-13 本机实跑）：`python -m pytest` **172 passed**；
-  两科 `check.py --fast` rc=0；三层门 `--full` rc=0；根 docs 门 rc=0；
-  发布闭包 `--check` rc=0；书证许可门 rc=0（40 份）；注册面门 rc=0；
-  新增四门（scratch 预算/仓库预算/智能体契约/书证同步）全绿。
-- **不做**：不改两科 `engine/`、评分权重、expected、split；不删 `data/sources/`
-  原件（本批是**复制上收**，原件保留为生成物基线）；tzdata 不去重（理由已登记）。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

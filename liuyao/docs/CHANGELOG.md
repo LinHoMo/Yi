@@ -1,3 +1,24 @@
+## 2026-12-16 第九百六十七批（P0-2 落地（六爻侧登记）：引文报因三档与边界判据的适用面）
+
+> 承接第八百四十批。**不触推演判据与评分**；golden 零漂移。
+
+- **本侧为何只登记不实现**：`check_case_quotes.py` 是**八字科独有门**（不在
+  `devkit/shared/` 的 16 个共享件里，`sync_devkit.py --check` 已证两科共享面零变化）。
+  六爻侧的引文回验走 `check_source_readings`／`check_rule_registry`，其报因面结构不同，
+  要改须先核该门自己的判据本体——不在本批顺手改（避免跨科臆测）。
+- **适用面判断**：三档报因与数字/词边界对六爻侧同样有意义（六爻案例引文也常带
+  干支数字与短词）。已按 §六.1 登记为六爻侧待办，前置是「先读 `check_source_readings`
+  的命中判定路径」。
+- **实测**：`check.py --fast` rc=0；`sync_devkit.py --check` rc=0（共享面未动）。
+
+## 2026-12-16 第九百六十六批（账台在册总数回挂 50（六爻侧））
+
+> 承接第八百三十九批。仓级账台批，**不触推演判据与评分**；golden 零漂移。
+
+- 同一条坑第二次：改 CHANGELOG 与改期望必须分开提交，否则 HEAD 视野位移会让期望追不上。
+- 期望按 HEAD 实测回挂 50（在册 50＝50 结案＋0 未结）。
+- **实测**：`readout_ledger.py` rc=0。
+
 ## 2026-12-16 第九百六十五批（发布器根治（六爻侧）：重建清陈旧产物＋负例⑬）
 
 > 承接第八百三十八批。**不触推演判据与评分**；golden 零漂移。
@@ -206,45 +227,6 @@
 - 三条判据逐条负例自证通过（改源码／改包内件／删包内件各报对应明细，还原后 rc=0）。
 - `bridge_untracked_ledger_test` 回挂 7d20af2 入库的两份六爻门。
 - **判据**：`python -m pytest` 全绿；两科 fast 门 rc=0；golden 零漂移。
-
-## 2026-12-14 第九百五十二批（好用化：六爻文档门补齐＋书源版本口径＋旗标与版本）
-
-> 仓级可用性批（八字侧同批见第八百二十六批）。**不改评分权重、expected、split 与判词
-> 文案**；金标准指纹零漂移（机械 `bd64dffe1092bfff`／措辞 `1da56f36c9dff8f5`）。
-
-- **六爻文档门补齐（对齐八字 670/753 批范式）**：实测 24 份 references 里 README 只列
-  15 份、SKILL 只列 16 份，**6 份两边都没登记**（baseline_amendments／closed_levers／
-  oc008_dedupe_shadow／open_conflicts_for_decision／readout_alignment／
-  yuanshen_jishen_khyu）——写了等于没写。
-  - 新增 `references/liuyao_doc_index.md`：**11 簇主题索引**，每簇标权威件＋从属数，
-    覆盖全部 24 份（起卦装卦／断卦方法论／用神口径／应期／书证底本／评测读数／待裁决策／
-    边界责任／交付报告／案例库隔离／接口）。
-  - 新增 `tests/doc_topic_index_test.py`（完整性门）＋`tests/references_index_test.py`
-    （三向对账门），均原生 pytest 可收集＋自带 `--selftest` 四类负例。
-  - README 与 SKILL 补登记 6 份漏登记文档＋指向主题索引；SKILL 里一处跨科说明性引用
-    `bazi/references/bazi_time_input.md` 改为不带路径的表述（跨科死链，门当场抓到）。
-- **L3 报告「书源版本 unknown」误报**：发布包按设计不含 `data/sources`，旧口径把
-  「缺席」与「读不了」混成一条 `unknown` 告警，每份报告尾部都印 unknown 加 notice。
-  `sources_revision()` 分开两态：**缺席 → `not-shipped`（无告警）**、存在但读不了 →
-  仍 unknown ＋告警。实测报告尾部变为 `liuyao.sources@not-shipped` 且零告警。
-- **跨科旗标显式拒绝**：`liuyao --gender 男` 此前 rc=0、旗标被静默丢弃。现在 rc=2 并列出
-  旗标与用途；判据看原始 argv，避免带默认值的 `--calendar` 误判。
-- **`--version`**：印 `dist/VERSION`＋技能包 revision＋规则集版本三口径。
-- **登记**：`tests/selftest_two_disc_test.py` 的六爻 tests 自证数 1→3（新增两份门）。
-- **判据**：`python -m pytest` **172 passed**；两科 `check.py --fast` rc=0；
-  `doc_topic_index_test`／`references_index_test` 正例＋四负例全绿；golden 零漂移。
-
-## 2026-12-13 第九百五十一批（R3 尾项：八字入口文档瘦身＋设计稿入库；六爻侧零改动）
-
-> 仓级文档批（八字侧同批见第八百二十五批）。**六爻侧代码与文档均未改**——
-> `liuyao/README.md` 的 references 表仅 16 行（共 24 份），已足够精简，无可迁内容；
-> `liuyao/SKILL.md` 不承担全量索引职责。
-
-- **八字侧**：`bazi/README.md` 39,875 → 4,912 字节，179 行目录表迁入
-  `bazi/docs/REFERENCES-CATALOG.md`；`references_index_test` 判据改为
-  「README ∪ 目录 ＝ 实存」并新增「目录必须贡献引用」负例防线。
-- **设计稿入库**：`docs/DESIGN-2026-12-RESTRUCTURE.md`（原 scratch 设计稿）。
-- **判据**：`python -m pytest` 全绿；两科 fast 门 rc=0；六爻侧无行为变更。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 

@@ -289,11 +289,69 @@ def norm_plain(text: str) -> str:
     return re.sub(r"\s+", "", PLAIN_MARK.sub("", str(text)))
 
 
+_DIGIT_RUN = re.compile(r"\d+(?:\.\d+)?")
+
+
+def quote_boundary_ok(quote_norm: str, line_norm: str) -> bool:
+    """引文是否在**词/数字边界**上成立（840 批，对标 P0-2）。
+
+    `in` 判定的老问题：引文「28」会命中底本的「28.5」——数字被截断却算逐字命中。
+    同类还有「二八」命中「二八佳人」——词被截断也算命中。
+    判据（两类，各自只在引文端点属该类时才启用）：
+      · 数字端：紧邻底本字符仍是数字/小数点 → 这次出现不算；
+      · 汉字端：紧邻底本字符仍是汉字 → 这次出现不算。
+    汉字端**不**一律启用：古籍引文常是整句的中间片段（「季冬，辛金并透」），
+    两端必然贴着汉字，若一律要求边界，正常引文会全被判红——所以只对
+    **短引文（≤4 字）** 启用汉字边界：短到可能是词的片段时才有截断风险。
+    """
+    if not quote_norm:
+        return False
+    need_left_num = bool(re.match(r"[\d.]", quote_norm[0]))
+    need_right_num = bool(re.match(r"[\d.]", quote_norm[-1]))
+    # 短引文才查汉字边界（长句是整句片段，两端贴汉字属正常）。
+    # 汉字端只查**右侧**：短引文后面紧跟汉字，说明它只是更长词句的**前段**
+    # （「二八」于「二八佳人」）。不查左侧——行首/标点左侧无从判断，
+    # 而「季冬」这种从整句中间拆出的片段左侧必然贴汉字，查左侧会把正常引文全判红。
+    short = len(quote_norm) <= 4
+    need_right_han = short and bool(re.match(r"[\u4e00-\u9fff]", quote_norm[-1]))
+    if not (need_left_num or need_right_num or need_right_han):
+        return quote_norm in line_norm
+    start = 0
+    while True:
+        i = line_norm.find(quote_norm, start)
+        if i < 0:
+            return False
+        ok = True
+        if need_left_num and i > 0 and re.match(r"[\d.]", line_norm[i - 1]):
+            ok = False
+        j = i + len(quote_norm)
+        if ok and need_right_num and j < len(line_norm) and re.match(r"[\d.]", line_norm[j]):
+            ok = False
+        if ok and need_right_han and j < len(line_norm) and re.match(r"[\u4e00-\u9fff]", line_norm[j]):
+            ok = False
+        if ok:
+            return True
+        start = i + 1
+
+
+def _line_has_quote(quote_norm: str, line_norm: str) -> bool:
+    """引文是否逐字出现在该行（带数字/词边界判据）。"""
+    return quote_boundary_ok(quote_norm, line_norm)
+
+
 def evidence_problem(rel: str, idx: int, e: dict, lines_of) -> str | None:
     """`source_evidence[]`：book＋corpus_line＋quote 三件套必须自洽（460 批）。
 
     `corpus_line` 就是在声称「引文在此行」，故按该行逐字核对（多底本时任一底本
     该行命中即可）；行号越界、书源未登记、引文不在该行 → 判红。
+
+    **报因细分（840 批，对标 P0-2）**：引文不命中时不再只报一句「不在所署行」，
+    而是分开三种，因为**处理方式不同**：
+      · `NOT_FOUND`      —— 该书全文都找不到这段引文 → 引文本身错了（或底本不对）；
+      · `MISATTRIBUTED`  —— 全文找得到，但不在所署行 → **引文对、锚点错**，
+        报出真实行号供改正（这是 verbatim-citation-gate 的 misattributed 档）；
+      · `OUT_OF_RANGE`   —— 所署行号越界 → 坐标错，与引文内容无关。
+    三种都判红（判据强度不变），但读者一眼能看出该改哪里。
     """
     book = str(e.get("book") or "").strip("《》 ")
     names = BOOK_SOURCES.get(book)
@@ -313,9 +371,29 @@ def evidence_problem(rel: str, idx: int, e: dict, lines_of) -> str | None:
         lines = lines_of(f)
         if not lines:
             continue
-        if 1 <= k <= len(lines) and nq in norm_plain(lines[k - 1]):
+        if 1 <= k <= len(lines) and _line_has_quote(nq, norm_plain(lines[k - 1])):
             return None
-    return (f"{rel}: source_evidence[{idx}] 引文不在所署行 L{k}（{names[0]}）→ {q[:60]!r}")
+
+    # 未命中：细分报因（判红强度不变，只是把「该改哪里」说清）。
+    hits: list[tuple[str, int]] = []
+    for f in names:
+        lines = lines_of(f) or []
+        for i, line in enumerate(lines, 1):
+            if nq and _line_has_quote(nq, norm_plain(line)):
+                hits.append((f, i))
+                if len(hits) >= 3:
+                    break
+        if len(hits) >= 3:
+            break
+    if not any(1 <= k <= len(lines_of(f) or []) for f in names):
+        return (f"{rel}: source_evidence[{idx}] OUT_OF_RANGE：所署行 L{k} 越界"
+                f"（{names[0]} 实有 {len(lines_of(names[0]) or [])} 行）→ {q[:60]!r}")
+    if hits:
+        where = "、".join(f"{Path(f).name}:L{i}" for f, i in hits)
+        return (f"{rel}: source_evidence[{idx}] MISATTRIBUTED：引文逐字存在，"
+                f"但不在所署行 L{k}，实测在 {where} → {q[:60]!r}")
+    return (f"{rel}: source_evidence[{idx}] NOT_FOUND：{book} 全文未检得该引文"
+            f"（所署 L{k}）→ {q[:60]!r}")
 
 
 def excluded_problem(rel: str, e: dict, body_of) -> str | None:
@@ -728,6 +806,54 @@ def selftest() -> int:
         if not ok:
             bad += 1
         print(f"  {'√' if ok else '×'} {why}（期望{'判红' if want_bad else '放行'}）")
+
+    # 840 批（对标 P0-2）：报因细分三档 + 数字边界判据。
+    # 三档都判红（强度不变），但必须**报出不同的因**——这是本批的全部价值。
+    reason_fixture = [
+        "戊土生于季冬，辛金并透通根坐下申金，旺而逢生",   # L1
+        "二十八宿分配十二宫，各有所属",                    # L2（含「28」与「二十八」）
+        "岁运并临，灾殃立至",                              # L3
+    ]
+    reason_cases = [
+        ({"book": "《滴天髓阐微》", "corpus_line": 1,
+          "quote": "戊土生于季冬，辛金并透"}, None,
+         "正例：所署行逐字命中，不判红"),
+        ({"book": "《滴天髓阐微》", "corpus_line": 2,
+          "quote": "戊土生于季冬，辛金并透"}, "MISATTRIBUTED",
+         "负例：引文对、锚点错 → 报 MISATTRIBUTED（并给出真实行号）"),
+        ({"book": "《滴天髓阐微》", "corpus_line": 1,
+          "quote": "书中并无此句的引文"}, "NOT_FOUND",
+         "负例：全书找不到 → 报 NOT_FOUND"),
+        ({"book": "《滴天髓阐微》", "corpus_line": 99,
+          "quote": "戊土生于季冬，辛金并透"}, "OUT_OF_RANGE",
+         "负例：所署行越界 → 报 OUT_OF_RANGE"),
+    ]
+    for ev, want, why in reason_cases:
+        got = evidence_problem("夹具", 0, ev, lambda _f: reason_fixture)
+        if want is None:
+            ok = got is None
+        else:
+            ok = bool(got) and want in got
+        if not ok:
+            bad += 1
+        print(f"  {'√' if ok else '×'} {why}（实得：{(got or '放行')[:70]}）")
+
+    # 数字/词边界：引文「28」不得命中「28.5」，引文「二八」不得命中「二八佳人」。
+    boundary_cases = [
+        ("28", "增长率 28.5%", False, "负例：引文 28 命中 28.5（数字被截断）"),
+        ("28", "增长率 28%", True, "正例：28 在 % 前是干净边界"),
+        ("28.5", "增长率 28.5%", True, "正例：完整数字 28.5"),
+        ("28", "共 28 例", True, "正例：28 两侧非数字"),
+        ("二八", "二八佳人", False, "负例：二八 命中 二八佳人（词被截断）"),
+        ("二八", "二八，宿分配", True, "正例：二八 后接标点＝干净边界"),
+        ("季冬", "戊土生于季冬", True, "正例：纯汉字引文照旧命中"),
+    ]
+    for q, line, want, why in boundary_cases:
+        got = quote_boundary_ok(norm_plain(q), norm_plain(line))
+        ok = got == want
+        if not ok:
+            bad += 1
+        print(f"  {'√' if ok else '×'} {why}（期望 {want}，实为 {got}）")
     ex_body = "戊土生于季冬，辛金并透通根坐下申金，旺而逢生"
     ex_cases = [
         ({"id": "F1", "provenance": {"file": "data/sources/__no_such__x.txt"},
