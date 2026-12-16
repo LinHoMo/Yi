@@ -174,7 +174,12 @@ SUBJECT_FULL_IDS = {"ly_full", "bz_full"}
 
 def _tag(s: Step) -> Step:
     if s.id in SUBJECT_FULL_IDS:
-        return replace(s, parallel_group="subject_full")
+        # 两科全量门**串行**（842 批）：它们各自跑 [46] 全测面（171 个 *_test.py）与
+        # [7] 对齐分下限，都写 `data/cache/` 与系统临时目录。并排跑会互相踩：
+        # 实测同批 ci_full 里 bz_full rc=1，而单独跑 `--only bz_full` 与
+        # `check.py --full` 都 rc=0——**并行竞争造成的假红**，与 828 批那条缓存缺陷同族。
+        # 各给独立组名 ⇒ 不同组不并发，两科依次执行。
+        return replace(s, parallel_group=f"subject_full_{s.id}")
     if s.id in CANDIDATE_IDS:
         return replace(s, parallel_group="candidates", cacheable=True)
     if s.id in BOOK_SOURCE_IDS:
