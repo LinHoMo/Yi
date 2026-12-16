@@ -159,6 +159,8 @@ FULL_STEPS: list[Step] = [
          ["-python-", "devkit/check_root_docs_refs.py", "--full"], "H 根面", 120),
     Step("root_pytest", "根 pytest 全量（bridge 主式桥接＋分科子进程 runner）",
          ["-python-", "-m", "pytest", "-q"], "H 根面", 900),
+    Step("ci_cache_selftest", "CI 缓存判据负例自证（失败结果不得进缓存）",
+         ["-python-", "scripts/ci_common.py", "--selftest"], "H 根面", 120),
 ]
 
 

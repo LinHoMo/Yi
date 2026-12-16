@@ -1,3 +1,32 @@
+## 2026-12-16 · 第八百四十二批（CI 缓存根治：失败结果不再入缓存——828 批登记的基建缺陷）
+
+> 兑现 828 批登记的那条待办（「缓存机制本身缓存了竞争态失败」）。**不触推演判据与评分**
+> （六爻侧同批见第九百六十九批）；golden 零漂移。
+
+- **缺陷本体**：`scripts/ci_common.py` 的 `_save_cache` 对 **rc≠0 的结果也写盘**。
+  于是并行竞争造出的**假失败**会被内容寻址永久回放：828 批实测——`check_house_conventions`
+  的负例自证临时建了 `probe_house_tmp.py`，并行的 [11] 文档门恰在夹具存活窗口扫到它、
+  记成死链判红；该 rc=1 连同缓存键写盘后，**缓存键没变，失败读数一直回放**，
+  而单独重跑该门永远全绿——「重跑也复现不了」的假红，排查成本极高。
+- **修复**：`_save_cache` 只缓存 rc=0。口径——**缓存是加速器，不是判据**：
+  失败可能来自环境、竞争、临时状态，只有当场复现才算数；成功结果才是幂等的。
+- **污染面清理**：本机 `data/cache/ci_runner/` 实测 401 条缓存中 **2 条是 rc=1**
+  （正是历史污染），已逐条删除；清理后非零缓存 0 条。
+- **负例自证（§四.8）**：`ci_common.py` 新增 `--selftest`——真造一个 rc=1 的 StepResult
+  写缓存，断言**文件不存在**；再造 rc=0 的，断言写盘且回放读回 rc=0。
+  只改系统临时目录与内存常量，不碰真缓存。实跑：负例①判红=True、正例①②=True。
+- **挂载**：`ci_full` 新增 `ci_cache_selftest` 步（H 根面），实测 rc=0。
+- **实测**（2026-12-16 本机）：`ci_common.py --selftest` rc=0；`ci_full --only ci_cache_selftest`
+  rc=0；`ci_full` 全量 47 步待跑（本批后）。
+
+## 2026-12-16 · 第八百四十一批（账台在册总数回挂 48；只改判据不动 CHANGELOG）
+
+> 仓级账台批，**不触推演判据与评分**（六爻侧同批见第九百六十八批）。golden 零漂移。
+
+- 840 批提交（P0-2 落地）同时改了 CHANGELOG，HEAD 视野再次位移；期望按实测回挂 48。
+- 这是同一条坑的第三次，规程已在 839 批写明：**改 CHANGELOG 与改期望必须分开提交**。
+- **实测**：`readout_ledger.py` rc=0（在册 48＝48 结案＋0 未结）。
+
 ## 2026-12-16 · 第八百四十批（P0-2 落地：引文报因三档细分＋数字/词边界判据）
 
 > 兑现 832 批登记的 P0-2 待办。**不触推演判据与评分**；golden 零漂移。
@@ -344,88 +373,6 @@
   `python -m pytest` 全绿；两科 golden 零漂移。
 - **不做**：不给《卜筮正宗》正文主体硬造章结构（伪造定界）；不把 98% 的失败章标成
   已读；不动两科 engine/ 与评分。
-
-## 2026-12-14 · 第八百二十七批（发布面新鲜度判据升级：闭包清单 sha256）
-
-> 承接 826 批的 `bin/yi-init.py`。**不改推演判据与评分**（六爻侧同批见第九百五十三批）。
-
-- **问题**：826 批的 `dist_is_stale()` 用「源码 mtime 比包内件新」判陈旧。能测出改动，
-  但两个洞：① git checkout／换机器后 mtime 全变，会全量误报；② 包内**该有而缺**的
-  文件测不出（只在包内已有同名件时才比）。
-- **升级**：改用 `dist/manifest.json` 的闭包清单（1499 条 `{arc, path, sha256}`）判，
-  三件事分开：
-  - **包自身完整**：dist 里文件 sha 必须等于清单 sha → 抓「包被手改／装坏」；
-  - **包内该有而缺**：清单有、盘上没有 → 抓「装漏」；
-  - **源码已改**：按 mtime 比（见下条为何不能比 sha）。
-- **一个关键口径错误（首版即踩）**：拿「源码 sha」直接对「清单 sha」会**全量误报**
-  （实测 21 处）。根因是 `build_release.collect_subject` 对 `.md` 件跑
-  `prune_package_markdown`（裁掉包内视图用不到的链接）——**包内字节与源树字节本就
-  不相等**（实测 `api_spec.md` 源 20741B／包内 20751B）。清单 sha 是裁剪后字节，
-  与源码不同源，故源码改动只能用 mtime 判。已在代码注释里写明，防下次再踩。
-- **另一处**：`_sha_file` 起初做了 CRLF→LF 归一化（照 `sync_kernel` 的产物比对口径），
-  但发布面清单用**原始字节**，归一化让每个含 CRLF 的件都误报「内容与清单不符」（77 处）。
-- **判据／读数**（2026-12-14 本机实跑）：三条判据逐条负例自证——
-  改源码 mtime → 报「比包内新（源码已改）」；改包内文件 → 报「内容与清单不符（包被改过）」；
-  删包内文件 → 报「包内缺」。还原后 `--check` rc=0。
-  `python -m pytest` 全绿；两科 golden 零漂移；三层／根 docs／scratch／发布闭包／
-  docs_artifacts 门全 rc=0。
-- **登记**：`bridge_untracked_ledger_test` 把 7d20af2 入库的两份六爻门由 PENDING 回挂
-  SHIPPED（登记回挂，不是放宽期望）。
-
-## 2026-12-14 · 第八百二十六批（好用化五条：一键初始化／缺性别告警／摘要视图／六爻文档门／版本与旗标）
-
-> 仓级可用性批，**不触推演判据与评分**（六爻侧同批见第九百五十二批）。两科金标准指纹
-> 零漂移（机械 `7f00f74111c91424`／措辞 `36c6207f753d6128`；六爻 `bd64dffe1092bfff`／
-> `1da56f36c9dff8f5`）。本批全部来自 2026-12-14 对「能用→好用」差距的实测，逐条有复现。
-
-- **① 全新克隆跑不起来（P0）**：实测 `git clone` 后跑 README 首屏第一条命令必然
-  `No such file or directory`——`workspace/` 被 `/workspace/` 锚定忽略（`git ls-files
-  workspace` 为 0 条），`dist/` 同样不入库，而初始化步骤只写在 `runtime_template/README.md`
-  里、主 README 一字未提，全仓也没有任何 init/install 脚本。
-  - 新增 **`bin/yi-init.py`**：模板→workspace（已有文件不覆盖、用户配置保留）＋构建
-    dist/＋原子安装两科技能包；`--check` 只体检、`--rebuild` 强制重建、`--selftest` 五类
-    负例（骨架／幂等／配置保留／技能包缺失／空 dist）。
-  - **顺带修掉一个幂等性缺陷**：初版「dist 已完整则跳过构建」只看文件在不在，改了源码后
-    重跑 `yi-init` 仍跳过构建 → 装进 L3 的还是旧代码（实测 `_brief_basis` 改了不生效，
-    排查会误以为改错文件）。新增 `dist_is_stale()`：任一进包文件比 dist 同名件新即判 stale
-    并重建，`--check` 也报。**幂等 ≠ 陈旧也跳过**。
-  - README 首屏加「先初始化」一节；`docs/DESIGN-2026-12-RESTRUCTURE.md` 里两处
-    `bin/yi.py` 的死路径改回 `workspace/bin/yi.py`（根 docs 活引用门当场抓到）。
-- **② 缺性别 → 大运静默消失（P0）**：实测不给 `--gender` 时 `dayun` 为 0 条，而
-  `warnings` 里只有一条与性别无关的书源告警，报告正文完全没提——读者会以为此人无大运。
-  这违反本仓「未知输入不伪造、按受限读法标注」的同一条纪律。
-  - 新告警码 `DAYUN_SKIPPED_NO_GENDER`（severity=caution，登记 `data/rules/warnings.json`），
-    `analyze` 在 `dayun` 为空且无性别时发出；
-  - `narrate` 正文同步说明「本次未排大运」＋原因＋「四柱/十神/强弱/格局/调候/流年不受影响」
-    ＋「补 `--gender` 重跑即得」——JSON 给机器、正文给读者，同一判据两处呈现。
-- **③ 摘要视图比默认视图还长（P1）**：实测 summary 4078B > default 1947B。原因是
-  summary 把 `verdicts[].basis` 整串照抄，而 basis 常含上百字古籍原文引证。
-  - 新增 `_brief_basis()`：切掉书证引证段（`——《`/`——「` 起）、取首句、超 42 字截断；
-    summary 降到 2063B。长引文归 evidence 视图（9301B）。
-  - **格局主次显式化**：同一盘 summary 里「格局：伤官格」与「从官杀·真从」并列，读者
-    不知信哪个。改用既有 `_pattern_layers()`：正格为主、从格/化格标「备参」或
-    「（引擎标为未定论，按正格论）」。
-  - 缺性别时 summary 的「大运」行由「不可用」改为「**未排**（缺性别…补 `--gender` 即得）」。
-- **④ L3 报告每份都印「书源版本 unknown」（P2）**：发布包按设计不含 `data/sources`
-  （`build_release.py` 排除面：「古籍底本原始件，运行链不直接读取」），但旧口径把
-  「目录整体缺席」与「目录在却读不了」混成同一条 `unknown` 告警——于是每份报告尾部都写着
-  unknown 加一条 notice，读者以为软件坏了。
-  - `sources_revision()` 分开两态：**缺席 → `not-shipped`（无告警）**；存在但读不了 →
-    仍记 `unknown:` ＋ `SOURCES_REVISION_UNKNOWN`（真故障）。两科同改。
-  - 实测：L3 报告尾部变为 `liuyao.sources@not-shipped` 且零告警；源码环境仍算真哈希
-    （`bazi.sources@e9fda38cd54b`／`liuyao.sources@58d57be4b68a`）。
-- **⑤ 版本与旗标（P2）**：`--version` 此前 rc=2（argparse 无此参数）；跨科旗标静默接受
-  （`liuyao --gender 男` rc=0、旗标被丢弃）。
-  - `--version`：印 `dist/VERSION`＋技能包 revision＋规则集版本三个口径（只印一个会让人
-    以为三者同源）。
-  - 跨科旗标显式拒绝 rc=2 并列出旗标与用途；判据看**原始 argv**（`_flags_given`），
-    不看 argparse 解析结果——带默认值的 `--calendar`（默认 solar）按「值非 None」判会把
-    每个 liuyao 调用都误判成给了旗标（首版即踩到）。
-- **判据／读数**（2026-12-14 本机实跑）：`python -m pytest` **172 passed**；
-  `bin/yi-init.py --check` rc=0；全新克隆 → `yi-init` → 两科 rc=0；两科 `check.py --fast`
-  rc=0；两科 golden 零漂移；三层门 `--full`、根 docs 门（full）、scratch/仓库预算/
-  智能体契约/书证同步/kernel 同步/devkit 同步/发布闭包门全 rc=0。
-- **不做**：不改评分权重、expected、split、判词文案；不动 `engine/`。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

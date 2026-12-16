@@ -143,6 +143,19 @@ def _load_cache(path: Path) -> dict | None:
 
 
 def _save_cache(path: Path, result: StepResult) -> None:
+    """只缓存**成功**结果（840 批修）。
+
+    原实现连 rc≠0 一起写盘，于是并行竞争产生的**假失败**会被内容寻址永久回放：
+    828 批实测——`check_house_conventions` 的负例自证临时建了 `probe_house_tmp.py`，
+    并行的 [11] 文档门恰在夹具存活窗口扫到它，记成死链判红；该 rc=1 连同缓存键写盘后，
+    之后缓存键没变，**失败读数一直回放**，而单独重跑该门永远全绿——「重跑也复现不了」
+    的假红，排查成本极高。
+
+    口径：缓存是**加速器**，不是**判据**。失败必须每次实跑（失败可能来自环境、竞争、
+    临时状态，只有当场复现才算数）。成功结果才是幂等的，可安全回放。
+    """
+    if result.rc != 0:
+        return
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -288,3 +301,56 @@ def parse_only(argv: list[str]) -> set[str] | None:
     i = argv.index("--only")
     raw = argv[i + 1] if i + 1 < len(argv) else ""
     return {tok.strip() for tok in raw.replace(",", " ").split() if tok.strip()}
+
+
+def selftest() -> int:
+    """负例自证（840 批）：**失败结果不得进缓存**。
+
+    828 批实踩：并行竞争造出的假红被内容寻址缓存永久回放，单独重跑却全绿——
+    「重跑也复现不了」的假失败。本自检只改内存与系统临时目录，不碰真缓存。
+    """
+    fails: list[str] = []
+    step = Step(id="probe", label="自检夹具", argv=["-python-", "-c", "raise SystemExit(1)"],
+                group="selftest", timeout=60, cacheable=True)
+    with tempfile.TemporaryDirectory(prefix="yi_ci_cache_st_") as td:
+        global CACHE_DIR
+        original = CACHE_DIR
+        CACHE_DIR = Path(td)
+        try:
+            failed = StepResult(step, 1, 0.01, "", "probe failure")
+            target = Path(td) / "probe.json"
+            _save_cache(target, failed)
+            neg1 = not target.exists()
+            ok_result = StepResult(step, 0, 0.01, "probe ok", "")
+            _save_cache(target, ok_result)
+            pos1 = target.exists() and _load_cache(target) is not None
+            loaded = _load_cache(target) or {}
+            pos2 = int(loaded.get("rc", 1)) == 0
+        finally:
+            CACHE_DIR = original
+    print(f"  负例①（rc=1 结果不写缓存）判红={neg1}")
+    print(f"  正例①（rc=0 结果正常写盘）通过={pos1}")
+    print(f"  正例②（回放读回 rc=0）通过={pos2}")
+    if not neg1:
+        fails.append("负例①未被抓到：失败结果仍被写进缓存（会永久回放假红）")
+    if not pos1:
+        fails.append("正例①失效：成功结果没写进缓存（缓存失效，CI 变慢但不致错）")
+    if not pos2:
+        fails.append("正例②失效：回放读不回 rc=0")
+    if fails:
+        for f in fails:
+            print("  ×", f)
+        return 1
+    print("√ ci_common 负例自证通过（失败不入缓存，成功可回放）")
+    return 0
+
+
+if __name__ == "__main__":
+    import argparse
+    _ap = argparse.ArgumentParser(description="CI 编排公共层（自检入口）")
+    _ap.add_argument("--selftest", action="store_true", help="缓存判据负例自证")
+    _args = _ap.parse_args()
+    if _args.selftest:
+        raise SystemExit(selftest())
+    print("本模块是 ci_fast/ci_full 的公共层；用 --selftest 跑负例自证，或直接调两者。")
+    raise SystemExit(0)
