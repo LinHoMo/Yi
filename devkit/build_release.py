@@ -36,6 +36,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -704,13 +705,44 @@ def validate_archive_members(zf: zipfile.ZipFile, target_dir: Path) -> list[str]
     return bad
 
 
-def safe_extractall(zip_path: Path, target_dir: Path) -> None:
-    """带应用层路径校验的解压；发现越界条目即拒绝解压并列出条目名。"""
-    target_dir.mkdir(parents=True, exist_ok=True)
+def safe_extractall(zip_path: Path, target_dir: Path,
+                    clean_dir: Path | None = None) -> None:
+    """带应用层路径校验的解压；发现越界条目即拒绝解压并列出条目名。
+
+    **解压前先清空该归档独占的顶层目录**（838 批）：`zipfile.extract` 只覆盖同名件、
+    不删旧件，上一轮构建过、本轮已从源码删除的文件会**留在发布面里**。实踩：958 批删掉
+    `liuyao/data/rules/rule_candidates.json` 后，`dist/liuyao-skill/` 内该件仍在盘，
+    三层门的「manifest.files 数 vs 包内实际数」与「L3 多出 L2 未登记件」双红，
+    而重建器每次都报成功——**「重建成功」不等于「产物只含本轮文件」**。
+
+    清空范围的口径（两次实踩换来的）：
+      · 不能清 `target_dir` 整层——发布面把 zip、`manifest.json` 与解压副本放在同一层，
+        清整层会把正在写的包一起删掉（首版：WinError 32）；
+      · 也不能默认清 `target_dir`——自检把两科归档依次解到**同一个**临时根，
+        清整层会让第二科把第一科删掉（次版：自检 NotADirectoryError）。
+      故清空对象 = `clean_dir`，缺省取「归档条目名的顶层目录」（`<科>-skill/`），
+      即本次解压独占、且只由本次归档填充的那一个子树。
+    清空发生在**校验之后**：越界归档一个字节都不落盘。
+    """
     with zipfile.ZipFile(zip_path) as zf:
         bad = validate_archive_members(zf, target_dir)
         if bad:
             raise UnsafeArchivePathError(bad)
+        if clean_dir is not None:
+            stale_root = clean_dir
+        else:
+            # 从条目名推顶层目录；两科归档都是 `<科>-skill/...` 单前缀形态。
+            tops = {n.replace("\\", "/").split("/", 1)[0]
+                    for n in zf.namelist() if n.strip("/\\")}
+            stale_root = (target_dir / tops.pop()) if len(tops) == 1 else None
+        # 校验通过后才动盘：删掉该子树下所有旧条目，避免历史残留冒充本轮产物。
+        if stale_root is not None and stale_root.is_dir():
+            for child in stale_root.iterdir():
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+        target_dir.mkdir(parents=True, exist_ok=True)
         for info in zf.infolist():
             zf.extract(info, target_dir)
 
@@ -1020,8 +1052,11 @@ def build(args: argparse.Namespace) -> int:
         packages.append({"subject": disc, "revision": rev_full,
                          "meta_arc": f"{disc}-skill/.yi-package.json"})
         # 解压目录：发布面同时提供解压即用副本（应用层路径校验通过后落盘）。
+        # ⚠ 只清 `out_dir/<disc>-skill/`，**不能清 out_dir 本身**——zip 与 manifest.json
+        # 就躺在同一层，清空会把正在写的包一起删掉（838 批实踩：WinError 32）。
+        skill_dir = out_dir / f"{disc}-skill"
         try:
-            safe_extractall(zip_path, out_dir)
+            safe_extractall(zip_path, out_dir, clean_dir=skill_dir)
         except UnsafeArchivePathError as exc:
             print(f"× 解压被拒（{zip_name}）：{', '.join(exc.bad)}")
             return 1
@@ -1205,6 +1240,34 @@ def selftest() -> int:
         print(f"负例⑤判红=True：穿越/盘符条目被拦截：{bad}")
     if "normal/inside.txt" in bad:
         fails.append("负例⑤补：正常条目被路径校验误伤")
+
+    # 负例⑬：上一轮残留件必须被解压清掉（838 批）。
+    # 判据：解压后目标子树里**只剩**本轮归档的条目——残留探针必须消失。
+    # 这是「重建成功 ≠ 产物只含本轮文件」那条实踩的机械守卫：只加 --check 报数不够，
+    # 必须真放一个假残留进去，看它是否被清。
+    with tempfile.TemporaryDirectory(prefix="yi_stale_probe_") as td:
+        root = Path(td)
+        stale_dir = root / "bazi-skill" / "data" / "rules"
+        stale_dir.mkdir(parents=True)
+        stale_file = stale_dir / "__stale_probe_838.json"
+        stale_file.write_text('{"stale": true}', encoding="utf-8")
+        # 造一个最小合法归档：单前缀 bazi-skill/，内容与新件无关。
+        arc_buf = io.BytesIO()
+        with zipfile.ZipFile(arc_buf, "w") as zf:
+            zf.writestr(_zip_info("bazi-skill/fresh.txt", EPOCH), b"fresh")
+        arc_path = root / "probe.zip"
+        arc_path.write_bytes(arc_buf.getvalue())
+        try:
+            safe_extractall(arc_path, root)
+        except UnsafeArchivePathError as exc:
+            fails.append(f"负例⑬前提失效：探针归档被判越界 {exc.bad}")
+        else:
+            if stale_file.exists():
+                fails.append("负例⑬：陈旧残留件未被清掉——重建后包内会混入已删文件")
+            elif not (root / "bazi-skill" / "fresh.txt").is_file():
+                fails.append("负例⑬补：清理误伤本轮新件（fresh.txt 不在盘）")
+            else:
+                print("负例⑬判红=True：陈旧残留件被清掉，本轮新件保留")
 
     # 负例⑫：交付路径重新从 dev_tools 取反馈实现，发布闭包自检必须判红。
     with tempfile.TemporaryDirectory(prefix="yi_fb_bad_") as td:

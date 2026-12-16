@@ -1,3 +1,42 @@
+## 2026-12-16 · 第八百三十八批（发布器根治：重建不清理陈旧产物——上轮登记的限制已修）
+
+> 承接 833 批登记的那条已知限制（「重建器缺包内孤儿件清理」）。**不触推演判据与评分**
+> （六爻侧同批见第九百六十五批）；golden 零漂移。
+
+- **缺陷本体**：`devkit/build_release.py` 的 `safe_extractall` 只 `mkdir` + `extract`，
+  而 `zipfile.extract` **只覆盖同名件、不删旧件**。于是「上一轮构建过、本轮已从源码删除」
+  的文件会留在 `dist/<科>-skill/` 里，而重建器每次都报成功——**「重建成功」不等于
+  「产物只含本轮文件」**。958 批删 `liuyao/data/rules/rule_candidates.json` 后三层门双红
+  （manifest.files 数 1498 vs 包内 1499、L3 多出 L2 未登记件）即由此而来；上轮只能手工删。
+- **修复**：解压前先清空**该归档独占的顶层子树**。清空范围的口径是两次实踩换来的：
+  1. 不能清 `target_dir` 整层——发布面把 zip、`manifest.json` 与解压副本放同一层，
+     清整层会把正在写的包一起删（首版实踩：`WinError 32`）；
+  2. 也不能默认清 `target_dir`——自检把两科归档依次解到**同一个**临时根，
+     清整层会让第二科把第一科删掉（次版实踩：自检 `NotADirectoryError`）；
+  3. 故清空对象 = `clean_dir`，缺省取**归档条目名的顶层目录**（两科都是 `<科>-skill/`），
+     即「本次解压独占、且只由本次归档填充」的那一个子树。
+  清空发生在**应用层路径校验之后**：越界归档一个字节都不落盘（原有 zip-slip 防线不动）。
+- **负例自证（§四.8）**：新增负例⑬——真放一个假残留 `bazi-skill/data/rules/__stale_probe_838.json`
+  进解压目录，再解一个只含 `fresh.txt` 的合法归档，断言「残留消失且新件保留」。
+  实跑判红=True。**只加 `--check` 报数不够，必须真放一个假残留看它是否被清。**
+- **实测**（2026-12-16 本机）：`build_release.py --subject both` rc=0（1498 件／排除面 31 条，
+  两 zip sha256 稳定）；`--selftest` rc=0（十二条负例＋新增⑬全判红，两次构建字节级一致）；
+  手工造残留探针后重建 → 探针消失；`bin/yi-init.py` 后 `check_three_layers.py --full` rc=0
+  （manifest 与包内一致、L3↔L2 字节一致、mismatch 0 / extra 0）。
+- **不做**：不改打包收录面、不改排除面、不动 manifest 结构；两科引擎与评分零改动。
+
+## 2026-12-14 · 第八百三十七批（账台在册总数回挂 52；只改判据不动 CHANGELOG，切断滚出-期望追跑循环）
+
+> 仓级账台批，**不触推演判据与评分**（六爻侧同批见第九百六十四批）。golden 零漂移。
+
+- **现象**：836 批把期望改到 53 并提交后，账台复跑仍红——实得 52。
+- **根因（本轮最值得记的一条）**：账台「登记×提交」读的是 **HEAD 版本**的两科 CHANGELOG
+  与历史索引。而我的做法是「改 CHANGELOG（插新批＋滚出）→ 提交 → 改期望值 → 再提交」，
+  第二次提交又改变了 HEAD 视野，期望值永远追不上**自己刚刚造成的位移**——这是循环。
+- **归正**：**只改期望值，不动 CHANGELOG**，一次提交把 HEAD 视野钉住。期望按 HEAD 实测回挂 52。
+  这条与 910 批「滑窗改视野」同源，但那次是一次性位移，本批是**自己制造的位移**。
+- **实测**：`readout_ledger.py` rc=0（在册 52＝52 结案＋0 未结）；`ci_full` 46 步全绿。
+
 ## 2026-12-14 · 第八百三十六批（账台在册总数按 HEAD 实测回挂 53；滚出视野变化登记）
 
 > 仓级账台批，**不触推演判据与评分**（六爻侧同批见第九百六十三批）。golden 零漂移。
@@ -430,56 +469,6 @@
   新增四门（scratch 预算/仓库预算/智能体契约/书证同步）全绿。
 - **不做**：不改两科 `engine/`、评分权重、expected、split；不删 `data/sources/`
   原件（本批是**复制上收**，原件保留为生成物基线）；tzdata 不去重（理由已登记）。
-
-## 2026-12-13 · 第八百二十三批（R1 加法：library/ 书证登记册＋对账门＋阅读契约＋protocol/ 智能体解耦面）
-
-> 仓级架构批，**不触两科代码与推演读数**（六爻侧同批见第九百四十九批）。本批立
-> library/ 第 4 真源区与 protocol/ 解耦声明面，**不移动**两科 `data/sources/` 真源
-> （移动批待 owner 确认，设计稿 §十.2）。重组总设计见 `scratch/design-yi-restructure-2026-12.md`。
-
-- **新增（仓级，全部加法）**：
-  - `library/books/registry.json`（schema `yi-library-books/1`）：从两科 `data/sources`
-    实扫生成，40 条底本（含 dz 校订件＋wikitext 参照链）逐条登记 sha256/bytes/subject/kind；
-    跨科重复件 `yiin_dz.dz.txt`/`yimao_dz.dz.txt` 实测字节一致，登记于
-    `cross_subject_duplicates`。真源仍在各科 `data/sources`，本册是对账登记面。
-  - `library/sync_library.py`（--check/--selftest）：登记册↔盘面逐字段对账＋跨科重复件
-    字节一致门；四类负例（sha篡改/幽灵/跨科漂移/空集）自证通过；实盘 rc=0。
-  - `CONTRACT-READING.md`（根文书）：阅读五步契约（定界/萃取/合并/分层/校验），
-    schema `yi-reading/1` 字段与 FunnelRead 1.3 对齐互认；六态章节处置；三级证据阶梯
-    （engineering/independent_model/external）；四类卡片（quote/rule/case/concept）。
-    R2 批阅读流水线的判据前置。
-  - `protocol/agents.json`（schema `yi-agents/1`）＋ `protocol/README.md`：四类 agent
-    （reader/engine/gate/review）能力清单（输入/输出/禁触/信封）；agent 间只经 JSON 信封/
-    门禁退出码/登记台账通信。R3 批落地 check_agents_contract 声明-行为一致门。
-  - `library/README.md`：第 4 真源区定位与三真源同范式说明。
-- **判据／读数**（2026-12-13 本机实跑）：三层门 `--full` rc=0；根 docs 门 rc=0；
-  scratch 预算门 rc=0；发布闭包门 `--check` rc=0（missing 0）；library 对账门 rc=0。
-- **不做**：不动两科 `data/`、`engine/`、评分与 expected；不移动 `data/sources`
-  （638 处引用面待 owner 确认移动批）；protocol/ 只立声明不接运行时。
-
-## 2026-12-13 · 第八百二十二批（R0 治理：scratch 7 天窗清扫＋滚动预算门＋个人项目租户区＋重组设计稿）
-
-> 仓级治理批，**不触两科代码与推演读数**（六爻侧同批见第九百四十八批）。本批把
-> 「scratch 是临时的」从纪律变成机器判据，并给个人项目立租户面。重组总设计见
-> `scratch/design-yi-restructure-2026-12.md`（R0–R4 分批路线）。
-
-- **改了什么（仓级）**：
-  - `scratch/` 按 7 天窗清扫：12,478 件 / 307.5MB 删除（含 venv 抓取件、探针、门禁日志、
-    批次工作区），快照与补记登记于 `workspace/archive/2026-12/scratch-sweep-2026-12-13.json`
-    与 `-NOTES.md`（补记如实登记 2 件非临时件误入窗口：`edition-2026-12/collation.json`
-    可由门 [50] `--recompute` 现场重生，`gen_register.py` 的产物已入库为真源，无数据损失）。
-    清扫后 scratch 余 15 件 / 0.65MB。
-  - 新门 `devkit/check_scratch_budget.py`（--selftest 负例自证通过）：件数 ≤200、字节
-    ≤10MB、年龄 ≤30 天三判据；实盘 rc=0。
-  - L3 新增 `workspace/projects/`（个人项目租户区）：`_index.json`（schema
-    `yi-projects-index/1`，登记 3 项——本重组工程、FunnelRead 外部仓锚点、桌面学习资料
-    索引；外部路径一律 `__user__` 占位）＋ README（四步处理流程与边界衔接）。
-    外部仓与资料只登记锚点不搬迁原件；与两科 `data/cases/` 隔离铁律互不影响。
-  - `workspace/archive/2026-12/` 增 `batch-notes/`（1 份批次工作脚本可逆归档）。
-- **为什么是问题**：scratch 实测 12,493 件 / 308MB（11 月批次残留混居），L1 被过程残留
-  污染；个人项目（外部精读仓、学习资料）此前无登记位。三层门 `--full` 复跑 rc=0。
-- **不做**：不动两科 `data/`、`engine/`、评分与 expected；design 稿属 gitignore 的
-  scratch，不入库（AGENTS §三「一次性脚本放 scratch/」），其结论以本条与后续批次登记为准。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

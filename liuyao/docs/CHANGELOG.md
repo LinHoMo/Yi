@@ -1,3 +1,25 @@
+## 2026-12-16 第九百六十五批（发布器根治（六爻侧）：重建清陈旧产物＋负例⑬）
+
+> 承接第八百三十八批。**不触推演判据与评分**；golden 零漂移。
+
+- **本侧受影响的正是 958 批删档**：`data/rules/rule_candidates.json` 删除后仍留在
+  `dist/liuyao-skill/` 与 L3 安装副本里，三层门因此双红（manifest 1498 vs 包内 1499、
+  L3 多出 L2 未登记件），上轮只能手工删。本批从构建器根治，不再依赖手工。
+- **修复**：`safe_extractall` 解压前清空该归档独占的顶层子树（`liuyao-skill/`）；
+  不能清发布面整层（会删掉正在写的 zip），也不能默认清临时根（自检两科共用）。
+- **负例⑬**：真放假残留 `__stale_probe_838.json` 断言被清、新件保留；实跑判红=True。
+- **实测**：`build_release.py --selftest` rc=0；`--subject both` rc=0；
+  `check_three_layers.py --full` rc=0（L3↔L2 mismatch 0 / extra 0）。
+
+## 2026-12-14 第九百六十四批（账台在册总数回挂 52（六爻侧）；切断滚出-期望追跑循环）
+
+> 承接第八百三十七批。仓级账台批，**不触推演判据与评分**；golden 零漂移。
+
+- 账台读 HEAD 版本；「改 CHANGELOG → 提交 → 改期望 → 再提交」会让期望永远追不上自己
+  造成的位移。归正：**只改期望值、不动 CHANGELOG**，一次提交钉住视野。
+- 期望按 HEAD 实测回挂 52（在册 52＝52 结案＋0 未结）。
+- **实测**：`readout_ledger.py` rc=0；`ci_full` 46 步全绿。
+
 ## 2026-12-14 第九百六十三批（账台在册总数回挂 53（六爻侧）；滚出视野变化登记）
 
 > 承接第八百三十六批。仓级账台批，**不触推演判据与评分**；golden 零漂移。
@@ -223,52 +245,6 @@
   「README ∪ 目录 ＝ 实存」并新增「目录必须贡献引用」负例防线。
 - **设计稿入库**：`docs/DESIGN-2026-12-RESTRUCTURE.md`（原 scratch 设计稿）。
 - **判据**：`python -m pytest` 全绿；两科 fast 门 rc=0；六爻侧无行为变更。
-
-## 2026-12-13 第九百五十批（R1 移动＋R2 阅读流水线＋R3 智能体门＋R4 性能多端）
-
-> 仓级架构批，**不触两科推演判据与评分**（八字侧同批见第八百二十四批）。承接 949 批
-> 的加法面，本批把「真源上收、阅读试点、智能体门、性能多端」四件事做完并全绿。
-
-- **R1 移动（真源上收）**：81 份在册书证复制上收 `library/books/<科>/`；
-  `library/sync_library.py` 改为同步器（`--write`/`--check`/`--selftest`，同 sync_kernel
-  范式），两科 `data/sources/` 自此为生成物。tzdata **刻意不去重**（理由登记
-  `library/README.md`：`STANDALONE_DATA_DIRS` 要求两科各自可拷走运行）。
-- **R2 阅读流水线**：`library/reading/prepare.py`（定界，锚点 `Bxxx#Jxx-Cxx-Pxxxx`）、
-  `schema/yi-reading.schema.json`（`yi-reading/1`，与 FunnelRead 1.3 互认）、
-  `verify.py`（锚点/逐字/处置/隔离四门＋骨架，六类负例自证）。
-  **试点**：读《增删卜易》六神章第十八（J01-C017），127 章处置完整、6 条主张
-  （2 案例卡＋1 规则卡「六神不单独定吉凶」），`verify.py` 全绿；改一字负例被判红。
-- **R3 智能体门**：`devkit/check_agents_contract.py`（AST 声明-行为对拍，五类负例＋
-  真盘探针判红）。
-- **R4 性能与多端**：
-  - **六爻 `scripts/lineage.py`**：`engine_revision` 的 git 结果按「引擎面 stat 签名」
-    跨进程缓存（签名不变即复用，变了重新问 git）——实测省掉 100–133ms 的 git 子进程，
-    降到 1.5ms；缓存块形态非法即视为未命中。
-  - `workspace/bin/yi.py --inproc`（四段同进程，实测 0.83s → 0.41s，2.2×）；
-    `--serve`（零依赖只读预览；端到端三路由 200；裸 socket 穿越探针三例均 403）；
-    `--port` 可指定端口。**实现写在受跟踪的 `runtime_template/bin/yi.py`**
-    （`workspace/` 被 `/workspace/` 锚定忽略，直接改运行区不会入库）。
-  - `workspace/bin/bench.py`＋`devkit/check_repo_budget.py`：体积/依赖/性能三门；
-    性能预算按实测定标 0.45s（设计稿 0.35s 为未实测估计，按 AGENTS §六.6 改实测定标）。
-- **判据**：`python -m pytest` **172 passed**；两科 fast 门 rc=0；三层门 `--full` rc=0；
-  根 docs/发布闭包/书证许可/注册面门 rc=0；新增四门全绿。
-
-## 2026-12-13 第九百四十九批（R1 加法：library/ 书证登记册＋对账门＋阅读契约＋protocol/ 智能体解耦面）
-
-> 仓级架构批，**不触两科代码与推演读数**（八字侧同批见第八百二十三批）。本批立
-> library/ 第 4 真源区与 protocol/ 解耦声明面，**不移动**两科 `data/sources/` 真源
-> （移动批待 owner 确认，设计稿 §十.2）。
-
-- **新增（仓级，全部加法）**：
-  - `library/books/registry.json`：40 条底本实扫登记（sha256/bytes/subject/kind）；
-    跨科重复件 yiin/yimao 字节一致登记。
-  - `library/sync_library.py`（--check/--selftest）：登记册↔盘面对账门，四类负例自证通过。
-  - `CONTRACT-READING.md`：阅读五步契约＋六态处置＋三级证据阶梯＋四类卡片；
-    schema `yi-reading/1` 与 FunnelRead 1.3 互认。
-  - `protocol/agents.json`＋README：四类 agent 能力清单与通信规则。
-  - `library/README.md`：第 4 真源区定位。
-- **判据**：三层门/根docs门/scratch门/发布闭包门/library对账门均 rc=0。
-- **不做**：不动两科代码与推演读数；不移动 data/sources；protocol 只立声明不接运行时。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 
