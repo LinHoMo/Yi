@@ -6,13 +6,14 @@
  *  1. 产物齐备（入口／配置／两科技能／对外技能正文）
  *  2. 案例库零泄漏（铁律二）：包内不得出现 data/cases 或 case_library.md
  *  3. 口径措辞（铁律三）：不得以肯定语气把对齐分说成预测率
- *  4. 引擎真跑：两科各跑一次，断言 rc=0 且产出报告文件
- *  5. 负例自证：移走一份产物 → 第 1 段必须判红（证明这段有齿）
+ *  4. 临时运行区并发调用两科工具，按原记录导出，核对前后盘面。
+ *  5. 临时缺件夹具和坏输入必须被拒绝。
  */
-import { existsSync, rmSync, readdirSync, readFileSync, renameSync } from 'node:fs'
-import { join, resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { runEngine, parseReportPath } from '../src/index.js'
+import assert from 'node:assert/strict'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join, resolve, dirname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG = resolve(HERE, '..')
@@ -34,7 +35,8 @@ function walk(dir, out = []) {
   return out
 }
 
-function checkArtifacts() {
+function checkArtifacts(PKG = resolve(HERE, '..')) {
+  const ENGINE = join(PKG, 'engine')
   const problems = []
   const need = [
     join(ENGINE, 'bin', 'yi.py'),
@@ -53,7 +55,7 @@ function checkArtifacts() {
 
 function checkCaseIsolation() {
   const problems = []
-  for (const f of walk(ENGINE)) {
+  for (const f of walk(join(ENGINE, 'skills'))) {
     const rel = f.replace(PKG, '').replace(/\\/g, '/')
     for (const marker of CASE_MARKERS) {
       if (rel.includes(marker)) problems.push(`案例库泄漏进包：${rel}`)
@@ -69,10 +71,10 @@ function checkCaseIsolation() {
  */
 function checkWording() {
   const problems = []
-  for (const f of walk(PKG)) {
+  for (const f of ['src', 'scripts', 'skills', 'docs', 'locale', 'README.md', 'package.json']
+    .flatMap(rel => rel.includes('.') ? [join(PKG, rel)] : walk(join(PKG, rel)))) {
     if (!/\.(md|js|mjs|json)$/.test(f)) continue
     if (f === SELF) continue
-    if (f.includes(`${join(PKG, 'engine')}`)) continue
     const text = readFileSync(f, 'utf8')
     for (const phrase of FORBIDDEN_PHRASES) {
       let idx = text.indexOf(phrase)
@@ -91,36 +93,81 @@ function checkWording() {
 }
 
 async function checkEngineRuns() {
-  const problems = []
-  const cases = [
-    ['bazi', ['bazi', '--datetime', '1990-05-20 12:00', '--gender', '男']],
-    ['liuyao', ['liuyao', '--mode', 'manual', '--yao', '7,8,9,7,6,8', '--question', '自检用占问']],
-  ]
-  for (const [label, argv] of cases) {
-    const r = await runEngine(argv)
-    if (!r.ok) {
-      problems.push(`${label} 引擎 rc=${r.code}：${(r.stderr || r.stdout).trim().slice(0, 300)}`)
-      continue
-    }
-    const report = parseReportPath(r.stdout)
-    if (!report || !existsSync(report)) {
-      problems.push(`${label} 未产出报告文件（stdout=${r.stdout.trim().slice(0, 200)}）`)
-    }
-  }
-  return problems
-}
-
-/** 负例自证：临时移走一份产物，产物段必须判红；无论成败都复原。 */
-function negativeProbe() {
-  const probe = join(ENGINE, 'config', 'local.example.json')
-  if (!existsSync(probe)) return false
-  const backup = probe + '.selftest-bak'
-  rmSync(backup, { force: true })
+  // 引擎会在技能目录写计算缓存。连同配置、报告、日志一起隔离到临时运行区。
+  const root = mkdtempSync(join(resolve(tmpdir()), 'yi-dsh-test-'))
   try {
-    renameSync(probe, backup)
-    return checkArtifacts().some((p) => p.includes('local.example.json'))
+    for (const rel of ['package.json', 'src', 'skills/yi-divination/SKILL.md', 'engine/bin/yi.py']) {
+      cpSync(join(PKG, rel), join(root, rel), { recursive: true })
+    }
+    assert(checkArtifacts(root).some(p => p.includes('local.example.json')), '缺件自检没有判红')
+    const skills = join(root, 'engine', 'skills')
+    cpSync(join(ENGINE, 'skills'), skills, {
+      recursive: true,
+      filter: path => !['cache', '__pycache__'].includes(basename(path)) && !/\.py[co]$/u.test(path),
+    })
+    const configDir = join(root, 'engine', 'config')
+    mkdirSync(configDir)
+    const config = JSON.parse(readFileSync(join(ENGINE, 'config', 'local.example.json')))
+    writeFileSync(join(configDir, 'local.json'), JSON.stringify({
+      ...config, skills_dir: skills, out_dir: 'out', logs_dir: 'logs',
+    }))
+    const { apply } = await import(pathToFileURL(join(root, 'src', 'index.js')))
+    const tools = new Map()
+    let provider
+    apply({
+      effect: register => register(),
+      tools: { register: tool => tools.set(tool.name, tool) },
+      get: () => ({ registerProvider: factory => { provider = factory() } }),
+    })
+    const [skill] = await provider.list()
+    assert.match((await provider.get(skill)).content, /yi_report.*run_id/u)
+    const call = (name, args) => tools.get('yi_' + name).execute(args)
+    const run = async (name, args) => {
+      const brief = await call(name, args)
+      const id = /^run_id：(.+)$/mu.exec(brief)?.[1]
+      assert(id, brief.slice(0, 300))
+      assert(!brief.includes('Traceback') && !brief.includes('[WARN]'))
+      const dir = join(root, 'engine', 'out', id)
+      assert(brief.includes(join(dir, name + '_report.md')))
+      const analysis = JSON.parse(readFileSync(join(dir, name + '_analyze.json')))
+      return { id, dir, brief, analysis }
+    }
+    const [year, unknown, manual, numbers] = await Promise.all([
+      run('bazi', { datetime: '1990-05-20 12:00', gender: '男', question: '1990年出生，2026年换工作如何' }),
+      run('bazi', { date: '1990-05-20' }),
+      run('liuyao', { datetime: '2026-12-10 15:00', question: '下周面试能收到录用通知吗', yao: '7，8，9，7，6，8' }),
+      run('liuyao', { datetime: '2026-12-18 08:43', question: '本周还有回款吗', numbers: '1,3,9' }),
+    ])
+    assert.equal(new Set([year.id, unknown.id, manual.id, numbers.id]).size, 4)
+    assert.deepEqual(year.analysis.conclusion.liunian.map(y => y.year), [2026])
+    assert.match(year.brief, /丙午/u)
+    assert.match(year.brief, /新旧岗位/u)
+    assert.match(await call('bazi', { datetime: '1990-05-20 12:00', question: '2026年换工作', year: 2025 }), /不一致/u)
+    assert.match(unknown.brief, /三柱/u)
+    const period = await call('bazi', { date: '1990-05-20', period: '上午' })
+    assert.match(period, /候选时支.*卯、辰、巳、午/u)
+    assert(!period.includes('run_id'))
+    assert.match(manual.brief, /求职|录用/u)
+    assert.match(numbers.brief, /款/u)
+    const original = () => ['chart.json', 'analyze.json', 'report.md'].map(s =>
+      readFileSync(join(manual.dir, 'liuyao_' + s), 'utf8'))
+    const before = original()
+    const params = { discipline: 'liuyao', run_id: manual.id, format: 'html' }
+    const html = join(manual.dir, 'liuyao_report.html')
+    assert.equal(await call('report', params), '报告：' + html)
+    assert.match(readFileSync(html, 'utf8'), /录用通知/u)
+    assert.deepEqual(original(), before)
+    assert.match(await call('report', { discipline: 'liuyao' }), /run_id/u)
+    assert.match(await call('report', { ...params, run_id: year.id }), /完整分析/u)
+    assert.match(await call('liuyao', { question: '明天会下雨吗', mode: 'time', seed: 1 }), /seed/u)
+    assert.match(await call('liuyao', { question: '明天会下雨吗', numbers: '3,5' }), /未完成/u)
+    return []
+  } catch (err) {
+    return [err.stack || err.message]
   } finally {
-    if (existsSync(backup)) renameSync(backup, probe)
+    if (dirname(root) === resolve(tmpdir()) && basename(root).startsWith('yi-dsh-test-')) {
+      rmSync(root, { recursive: true, force: true, maxRetries: 3 })
+    }
   }
 }
 
@@ -129,7 +176,7 @@ async function main() {
     ['产物齐备', checkArtifacts()],
     ['案例库隔离', checkCaseIsolation()],
     ['口径措辞', checkWording()],
-    ['引擎真跑', await checkEngineRuns()],
+    ['并发推演、原盘导出与负例', await checkEngineRuns()],
   ]
   let bad = 0
   for (const [label, problems] of sections) {
@@ -141,10 +188,6 @@ async function main() {
       console.log(`  √ ${label}`)
     }
   }
-
-  const negativeOk = negativeProbe()
-  console.log(`  ${negativeOk ? '√' : '×'} 负例自证（移走 local.example.json → 产物段判红）`)
-  if (!negativeOk) bad += 1
 
   if (bad) {
     console.log(`× 自检未过：${bad} 段红`)

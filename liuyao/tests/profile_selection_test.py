@@ -187,7 +187,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # narrate_drift_log 与 CHANGELOG 第九百四十二批。
     # Phase D（2026-11-23）：机械 bd64dffe1092bfff 仍不变；措辞 733e2f64b48995ff →
     # 1da56f36c9dff8f5（仅 narrate 层保留表述改写，新旧措辞不可比，评分/verdict 未变）。
-    assert digest["digest"] == "bd64dffe1092bfff"
-    assert digest["narrate_digest"] == "1da56f36c9dff8f5"
-    assert "bd64dffe1092bfff" in proc.stdout
-    assert "1da56f36c9dff8f5" in proc.stdout
+    # 第九百七十三批，校正题类复核、应期精度和解读，主判断不变。
+    assert digest["digest"] == "c0481dd062b6ccdd"
+    assert digest["narrate_digest"] == "f0a61f21f630f542"
+    assert "c0481dd062b6ccdd" in proc.stdout
+    assert "f0a61f21f630f542" in proc.stdout

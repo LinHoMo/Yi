@@ -83,7 +83,7 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.35rem 1.5rem;
-    font-size: 0.86rem;
+    font-size: 0.94rem;
     color: var(--ink-light);
     margin-bottom: 0.4rem;
 }
@@ -97,7 +97,7 @@ body {
 }
 .header-meta .meta-item:first-child { color: var(--ink); }
 .header-sub {
-    font-size: 0.8rem;
+    font-size: 0.94rem;
     color: var(--ink-light);
     margin-top: 0.25rem;
     letter-spacing: 0.05em;
@@ -280,7 +280,7 @@ mark {
 .yao-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.86rem;
+    font-size: 0.94rem;
 }
 .yao-table th {
     background: var(--card);
@@ -288,7 +288,7 @@ mark {
     padding: 0.5rem 0.75rem;
     text-align: left;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: 0.94rem;
     letter-spacing: 0.15em;
     border-bottom: 2px solid var(--line);
     white-space: nowrap;
@@ -306,7 +306,7 @@ mark {
     padding: 0.1rem 0.5rem;
     border: 1px solid var(--line);
     border-radius: 3px;
-    font-size: 0.76rem;
+    font-size: 0.94rem;
     font-weight: 600;
     background: var(--card);
 }
@@ -397,7 +397,7 @@ mark {
     color: #f9f2e4;
     padding: 0.1rem 0.5rem;
     border-radius: 3px;
-    font-size: 0.76rem;
+    font-size: 0.94rem;
     font-weight: 600;
     margin-right: 0.5rem;
 }
@@ -410,7 +410,7 @@ mark {
     background: #f6f2e7;
 }
 .disclaimer-text {
-    font-size: 0.82rem;
+    font-size: 0.94rem;
     color: var(--ink-light);
     line-height: 1.7;
 }
@@ -421,7 +421,7 @@ mark {
     padding: 0 1rem 2.2rem;
     text-align: center;
     color: var(--ink-light);
-    font-size: 0.76rem;
+    font-size: 0.94rem;
     line-height: 1.9;
 }
 .report-footer::before {
@@ -445,7 +445,7 @@ mark {
     .report-body { margin-top: 1rem; padding: 1.2rem 1rem; }
     .card { padding: 1rem; }
     .verdict-badge { font-size: 1.15rem; padding: 0.35rem 1.4rem; }
-    .yao-table { font-size: 0.78rem; }
+    .yao-table { font-size: 0.94rem; }
     .yao-table th, .yao-table td { padding: 0.3rem 0.4rem; }
     .factor-fallback li { flex-wrap: wrap; }
     .factor-fallback .freason { width: 100%; margin-top: 0.25rem; }
@@ -477,8 +477,8 @@ mark {
 .step-chain { border-left: 3px solid var(--indigo); padding-left: 16px; margin: 8px 0; }
 .step-chain .step-item { margin: 8px 0; padding: 10px; background: var(--card); border: 1px solid var(--hair); border-radius: 4px; }
 .step-item .step-title { font-weight: 600; color: var(--indigo); font-size: 0.9rem; }
-.footer { text-align: center; color: var(--ink-light); font-size: 0.78rem; margin-top: 40px; padding: 16px; }
-table.detail-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.footer { text-align: center; color: var(--ink-light); font-size: 0.94rem; margin-top: 40px; padding: 16px; }
+table.detail-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
 table.detail-table th, table.detail-table td {
         padding: 6px 10px; border: 1px solid var(--hair); text-align: center;
     }

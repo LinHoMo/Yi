@@ -17,6 +17,7 @@
 
 子命令：``bazi``／``liuyao``。参数透传给包内 ``scripts/chart.py``、
 ``analyze.py``、``render.py``；``-o`` 一律重定向到 ``out/<YYYY-MM-DD>/``。
+宿主可用 ``--save-run`` 独立保存每盘并返回 JSON，``--from-run 记录编号`` 只导出原盘。
 报告格式：``--fmt md|html``（六爻；缺省 md），八字只出 md，显式要 html 即 rc=2 拒绝。
 """
 from __future__ import annotations
@@ -24,10 +25,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 # dist/VERSION 在 L1 仓根（运行区是其子目录）；只读，不写回 L1。
@@ -53,14 +56,14 @@ SUBJECT_ONLY_FLAGS: dict[str, dict[str, str]] = {
         "--gender": "性别定大运顺逆", "--date": "只给日期（时辰未知）",
         "--hour-branch": "十二支时辰", "--calendar": "历法（solar/lunar）",
         "--lunar": "农历日期", "--leap": "闰月标记", "--period": "时段候选",
-        "--true-sun": "真太阳时校正",
+        "--true-sun": "真太阳时校正", "--year": "指定流年", "--view": "报告视图",
     },
     "liuyao": {
         "--mode": "起卦方式", "--yao": "六爻爻值", "--numbers": "数字起卦",
         "--seed": "随机种子", "--hour": "时辰覆盖",
     },
 }
-ANALYZE_FLAGS = ("--profile",)
+ANALYZE_FLAGS = ("--profile", "--year")
 RENDER_VIEW_FLAG = "bazi"  # 仅八字 render 接受 --view
 
 
@@ -262,7 +265,7 @@ def serve(out_root: Path, logs_dir: Path, port: int = 0) -> int:
 
 
 def parse_args() -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Yi 运行区入口（L3）")
+    ap = argparse.ArgumentParser(description="Yi 运行区入口（L3）", allow_abbrev=False)
     ap.add_argument("subject", choices=("bazi", "liuyao"), help="学科")
     ap.add_argument("--version", action="store_true",
                     help="打印引擎版本（读 dist/VERSION 与已装技能包 revision）后退出")
@@ -273,6 +276,10 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--gender", choices=("男", "女"), help="性别（八字）")
     ap.add_argument("--question", default=None, help="求测问题（一卦一事）")
     ap.add_argument("--period", default=None, help="八字时段候选")
+    ap.add_argument("--year", type=int, help="八字所问流年（从当年立春起）")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--save-run", action="store_true", help="独立保存本次结果，返回编号、报告路径和要点")
+    group.add_argument("--from-run", help="凭原记录编号导出报告，不重新排盘")
     ap.add_argument("--longitude", type=float, default=None,
                     help="记录经度；未开 --true-sun 时只记录、不参与排盘")
     ap.add_argument("--calendar", choices=("solar", "lunar"), default="solar",
@@ -310,7 +317,16 @@ def parse_args() -> argparse.Namespace:
                     help="本机只读预览服务（127.0.0.1）：浏览 out/ 报告与 logs/；不写盘")
     ap.add_argument("--port", type=int, default=0,
                     help="--serve 的端口（默认 0＝随机可用端口）")
-    return ap.parse_args()
+    args = ap.parse_args()
+    given = _flags_given(sys.argv[1:])
+    if args.from_run is not None:
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9a-f]{32}", args.from_run):
+            ap.error("记录编号格式不正确，请使用原工具返回的 run_id")
+        if given - {"--from-run", "--fmt", "--inproc"}:
+            ap.error("导出只接受原记录编号和报告格式，不能同时更改问题或排盘参数")
+    if args.save_run and given & {"--print-paths", "--serve", "--version"}:
+        ap.error("--save-run 与路径、预览或版本查询不兼容")
+    return args
 
 
 def main() -> int:
@@ -346,24 +362,43 @@ def main() -> int:
         print(f"× {err}", file=sys.stderr)
         return 2
 
-    out_dir = (WORKSPACE / config.get("out_dir", "out")
-               / datetime.now().strftime("%Y-%m-%d")).resolve()
-    logs_dir = (WORKSPACE / config.get("logs_dir", "logs")).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    logs_dir.mkdir(parents=True, exist_ok=True)
-
-    # 报告格式：六爻 render 支持 md/html；八字 render 只出 md，显式要 html 即拒绝，
-    # 不静默回落成 md（AGENTS.md §一.1：失败不得手动替代）。
     fmt = args.fmt or "md"
     if fmt != "md" and subject != "liuyao":
         print(f"× {subject} 的报告只支持 md；--fmt {fmt} 仅六爻可用", file=sys.stderr)
         return 2
+    root = (WORKSPACE / config.get("out_dir", "out")).resolve()
+    logs_dir = (WORKSPACE / config.get("logs_dir", "logs")).resolve()
+    if args.serve:
+        return serve(root, logs_dir, args.port)
 
+    today = datetime.now().strftime("%Y-%m-%d")
+    # 常规 CLI 保留按日文件名。宿主每次请求独立保存，导出只读指定结果。
+    run_id = args.from_run or (f"{today}/{uuid4().hex}" if args.save_run else None)
+    out_dir = (root / (run_id or today)).resolve()
+    if run_id and (out_dir != root / run_id or not out_dir.is_relative_to(root)):
+        print("× 记录目录与运行区不符", file=sys.stderr)
+        return 2
     chart_out = out_dir / f"{subject}_chart.json"
     analyze_out = out_dir / f"{subject}_analyze.json"
     report_out = out_dir / f"{subject}_report.{fmt}"
-    utc_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    log_path = logs_dir / f"run-{utc_stamp}.log"
+    if args.from_run:
+        try:
+            if any(p.resolve() != p for p in (analyze_out, report_out)):
+                raise ValueError("文件路径异常")
+            saved = json.loads(analyze_out.read_text(encoding="utf-8"))
+            if not isinstance(saved, dict) or not saved.get("chart_summary") or not saved.get("conclusion"):
+                raise ValueError("缺少分析结果")
+        except (OSError, ValueError):
+            print("× 找不到该科的完整分析，请核对原记录编号。", file=sys.stderr)
+            return 2
+        if report_out.is_file() and report_out.stat().st_size:
+            print(json.dumps({"run_id": run_id, "report_path": str(report_out)}, ensure_ascii=False))
+            return 0
+    else:
+        out_dir.mkdir(parents=True, exist_ok=not args.save_run)
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    utc_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    log_path = logs_dir / f"run-{utc_stamp}-{uuid4().hex[:8]}.log"
 
     if args.print_paths:
         print(f"skill_dir = {skill}")
@@ -374,82 +409,76 @@ def main() -> int:
         print(f"report    = {report_out}")
         print(f"log       = {log_path}")
 
-    if args.serve:
-        return serve(WORKSPACE / config.get("out_dir", "out"), logs_dir, args.port)
-
-    # chart 段：透传本科旗标，-o 落运行区 out/。
-    chart_argv = [sys.executable, "scripts/chart.py"]
-    for flag in CHART_FLAGS[subject]:
-        attr = flag.lstrip("-").replace("-", "_")
-        val = getattr(args, attr, None)
-        if isinstance(val, bool):
-            if val:
-                chart_argv.append(flag)
-        elif val is not None:
-            chart_argv += [flag, str(val)]
-    chart_argv += ["-o", str(chart_out)]
-
-    analyze_argv = [sys.executable, "scripts/analyze.py", str(chart_out),
-                    "-o", str(analyze_out)]
-    if args.profile is not None:
-        analyze_argv += ["--profile", args.profile]
+    steps = []
+    if not args.from_run:
+        chart_argv = [sys.executable, "scripts/chart.py"]
+        for flag in CHART_FLAGS[subject]:
+            val = getattr(args, flag[2:].replace("-", "_"))
+            if isinstance(val, bool):
+                if val:
+                    chart_argv.append(flag)
+            elif val is not None:
+                chart_argv.append(f"{flag}={val}")
+        chart_argv += ["-o", str(chart_out)]
+        analyze_argv = [sys.executable, "scripts/analyze.py", str(chart_out), "-o", str(analyze_out)]
+        for flag in ANALYZE_FLAGS:
+            val = getattr(args, flag[2:])
+            if val is not None:
+                analyze_argv.append(f"{flag}={val}")
+        steps.extend([("chart", chart_argv, chart_out), ("analyze", analyze_argv, analyze_out)])
 
     render_argv = [sys.executable, "scripts/render.py", str(analyze_out)]
     if subject == RENDER_VIEW_FLAG and args.view is not None:
         render_argv += ["--view", args.view]
     if subject == "liuyao" and args.fmt is not None:
         render_argv += ["--fmt", args.fmt]
+    if args.save_run:
+        render_argv.append("--print-brief")
     render_argv += ["-o", str(report_out)]
+    steps.append(("render", render_argv, report_out))
 
-    log_lines: list[str] = [
-        f"workspace = {WORKSPACE}",
-        f"skill_dir = {skill}",
-        f"out_dir = {out_dir}",
-        f"chart = {chart_out}",
-        f"analyze = {analyze_out}",
-        f"report = {report_out}",
-    ]
-    steps = [("chart", chart_argv), ("analyze", analyze_argv), ("render", render_argv)]
-    ok = True
-    fail_rc = 1
-    if args.inproc:
-        for label, argv in steps:
-            log_lines.append(f"\n[{label}] inproc argv={' '.join(argv)}")
+    log_lines = [f"workspace = {WORKSPACE}", f"skill_dir = {skill}", f"out_dir = {out_dir}",
+                 f"chart = {chart_out}", f"analyze = {analyze_out}", f"report = {report_out}"]
+    for label, argv, artifact in steps:
+        if args.inproc:
             rc, out, err = run_inproc(argv, skill)
-            log_lines.append(f"[{label}] rc={rc}")
+        else:
+            r = run_step(argv, skill)
+            rc, out, err = r.returncode, r.stdout, r.stderr
+        if not rc and (not artifact.is_file() or not artifact.stat().st_size):
+            rc, err = 2, f"缺少 {label} 产物"
+        if not rc and label == "render" and args.save_run and not out.strip():
+            rc, err = 2, "未读取到解读要点"
+        # 宿主日志不另存用户问句、出生时间或解读内容。
+        log_lines.append(f"[{label}] rc={rc}")
+        if not run_id:
+            log_lines.append("argv=" + " ".join(argv))
             if out.strip():
                 log_lines.append("[stdout] " + out.strip()[-500:])
             if err.strip():
                 log_lines.append("[stderr] " + err.strip()[-500:])
-            if rc != 0:
-                ok = False
-                fail_rc = rc
-                print(f"× [{label}] 失败 rc={rc}", file=sys.stderr)
-                print((err or out).strip()[-500:], file=sys.stderr)
-                break
-    else:
-        for label, argv in steps:
-            log_lines.append(f"\n[{label}] rc-pending argv={' '.join(argv)}")
-            r = run_step(argv, skill)
-            log_lines.append(f"[{label}] rc={r.returncode}")
-            if r.stdout.strip():
-                log_lines.append("[stdout] " + r.stdout.strip()[-500:])
-            if r.stderr.strip():
-                log_lines.append("[stderr] " + r.stderr.strip()[-500:])
-            if r.returncode != 0:
-                ok = False
-                fail_rc = r.returncode
-                print(f"× [{label}] 失败 rc={r.returncode}", file=sys.stderr)
-                print((r.stderr or r.stdout).strip()[-500:], file=sys.stderr)
-                break
+        if rc:
+            message = (err or out).strip()[-500:]
+            if label == "chart" and not message and chart_out.is_file():
+                try:
+                    error = json.loads(chart_out.read_text(encoding="utf-8")).get("error") or {}
+                    message = error.get("message") or ""
+                except (OSError, ValueError):
+                    pass
+            print(message or f"× [{label}] 失败 rc={rc}", file=sys.stderr)
+            break
 
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
-
-    if ok:
+    if rc:
+        return rc
+    if run_id:
+        response = {"run_id": run_id, "report_path": str(report_out)}
+        if args.save_run:
+            response["brief"] = out.strip()
+        print(json.dumps(response, ensure_ascii=False))
+    else:
         print(f"√ {subject} 完成：{report_out}")
-        return 0
-    # 透传失败步的退出码（入参拒绝 rc=2 不被压成 1）；包装层自身缺配置/缺包仍为 2。
-    return fail_rc
+    return 0
 
 
 if __name__ == "__main__":

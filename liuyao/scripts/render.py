@@ -24,22 +24,16 @@ _ks_d = os.path.dirname(os.path.abspath(__file__))
 if _ks_d not in sys.path:
     sys.path.insert(0, _ks_d)
 
-from kernel_path import ensure_kernel_on_path as _ks_ensure, disc_path, load_data_json  # noqa: E402
+from kernel_path import ensure_kernel_on_path as _ks_ensure, disc_path  # noqa: E402
 
 _ks_ensure(__file__)
 
-from narrate import narrate  # noqa: E402
-from advice_framework import ensure_section_advice  # noqa: E402  354 批：建议迁呈现层
+from narrate import brief, narrate  # noqa: E402
+from narrate_core import build_human_narrative  # noqa: E402
 
 _CSS_PATH = disc_path("assets", "report.css")
 # 章节序号汉字（报告按实际出现的可选节顺延编号）
 _CN = "一二三四五六七八九十"
-
-
-def _grade_note() -> str:
-    """结要里「结论」行的档位注记（措辞外置，缺表即抛错）。"""
-    shell = load_data_json("narrative_templates.json", required=("narrate_shell",))["narrate_shell"]
-    return shell.get("conclusion_grade_note") or ""
 
 
 def _profile_brief(a: dict) -> tuple[str, str]:
@@ -55,7 +49,8 @@ def _meta_facts(a: dict) -> tuple[list[tuple[str, str]], list[dict]]:
     版本取不到、口径有告警时读者看不到任何提示。呈现层只搬运，不新增判断。
     """
     lin = a.get("lineage") or {}
-    rows: list[tuple[str, str]] = []
+    pid, psrc = _profile_brief(a)
+    rows = [("口径", f"{pid}（来源：{psrc}）")]
     for label, key in (("引擎版本", "engine_revision"),
                        ("规则集版本", "rule_set_version"),
                        ("书源版本", "sources_revision")):
@@ -66,15 +61,12 @@ def _meta_facts(a: dict) -> tuple[list[tuple[str, str]], list[dict]]:
     return rows, warns
 
 
-def _summary_block(a: dict) -> list[str]:
-    con = a.get("conclusion") or {}
+def _summary_block(a: dict, narrative: dict) -> list[str]:
     s = a.get("divination_time") or {}
     oh = a.get("original_hexagram") or {}
     lines = []
     if a.get("question"):
         lines.append(f"- **问**：{a['question']}")
-    pid, psrc = _profile_brief(a)
-    lines.append(f"- **口径**：{pid}（来源：{psrc}）")
     if s.get("datetime"):
         lines.append(f"- **起卦时刻**：{s['datetime']}")
     if s.get("time_basis") and s["time_basis"] != "assumed_asia_shanghai":
@@ -85,12 +77,9 @@ def _summary_block(a: dict) -> list[str]:
     ch = a.get("changed_hexagram") or {}
     if ch.get("name"):
         lines.append(f"- **变卦**：{ch['name']}")
-    if con.get("方向"):
-        # 档位名（大吉/偏吉/平吉/凶/大凶…）是引擎的结构输出，不带注定含义；
-        # 同页口径句要求凶象只用「偏向／有…信号／结构上」讲，故此处显式标注档位性质。
-        lines.append(f"- **结论**：{con['方向']}{_grade_note()}")
-    if con.get("应期"):
-        lines.append("- **应期**：" + "、".join(map(str, con["应期"])))
+    lines.append(f"- **{narrative['reading_label']}**。{narrative['headline']}")
+    if narrative["timing_plain"]:
+        lines.append("- **应期**。" + narrative["timing_plain"])
     return lines
 
 
@@ -101,13 +90,17 @@ def render(a: dict, fmt: str = "md") -> str:
     con = a.get("conclusion") or {}
     lines = ["# 六爻纳甲占报告", ""]
     lines += ["## 一、结要", ""]
-    summary = _summary_block(a)
+    narrative = build_human_narrative(a)
+    summary = _summary_block(a, narrative)
     if summary:
         lines += summary
     else:
         lines.append("（结论见正文）")
     lines += ["", "## 二、正文", ""]
-    lines.append(narrate(a))
+    lines.append(narrate(a, narrative=narrative, details_only=True))
+    if narrative["advice"]:
+        lines += ["", "## 趋避建议", ""]
+        lines.extend("- " + adv for adv in narrative["advice"])
     if con.get("所本"):
         lines += ["", "## 三、判据所本", "", f"{con['所本']}。", ""]
     rows, warns = _meta_facts(a)
@@ -126,9 +119,6 @@ def render(a: dict, fmt: str = "md") -> str:
 
 def render_html(a: dict) -> str:
     """analyze JSON → 单文件 HTML 报告（render 段唯一 HTML 出口）。"""
-    # 354 批：analyze 不再产 section_advice；呈现层按同一 verdict/问题补出，
-    # 既保住 HTML 的「趋避建议」节，也让 check.py [25] 的 parity 断言有源。
-    ensure_section_advice(a)
     from yishu_core.report.html import render_page, escape, md_to_html
     from visualization import generate_hexagram_diagram
 
@@ -151,28 +141,27 @@ def render_html(a: dict) -> str:
     )
     empty = a.get("empty_branches") or []
     sub = (f'上{escape(oh.get("upper_trigram") or "")} 下{escape(oh.get("lower_trigram") or "")}'
-           + f" ｜ 旬{escape('、'.join(empty)) if empty else '无空'}"
+           + f" ｜ 旬空{escape('、'.join(empty)) if empty else '无'}"
            + (f" ｜ 动爻：{'、'.join(str(y.get('position')) for y in (oh.get('yao_lines') or []) if y.get('is_moving'))}"
               if any(y.get("is_moving") for y in (oh.get("yao_lines") or [])) else ""))
 
     # 结要卡
-    verdict = str(con.get("方向") or "待定")
+    narrative = build_human_narrative(a)
+    verdict = narrative["reading_label"]
     verdict_cls = {"吉": "verdict-auspicious", "平": "verdict-neutral"}.get(verdict, "verdict-inauspicious") \
         if verdict in ("吉", "平") else ("verdict-auspicious" if "吉" in verdict or "有利" in verdict
                                          else ("verdict-inauspicious" if "凶" in verdict else "verdict-neutral"))
     info_rows = []
-    for label, key in (("用神", "用神"), ("用神爻", "用神爻"), ("旺衰", "旺衰")):
+    show_god = not (a.get("thinking_chain") or {}).get("step2_use_god_identification", {}).get("use_god_policy")
+    for label, key in (("用神", "用神"), ("用神爻", "用神爻"), ("旺衰", "旺衰")) if show_god else ():
         v = (a.get("chart_summary") or {}).get(key) or con.get(key)
         if v:
             info_rows.append(f'<div class="info-row"><span class="info-label">{label}</span>'
                              f'<span class="info-value">{escape(v)}</span></div>')
-    pid, psrc = _profile_brief(a)
-    info_rows.append(f'<div class="info-row"><span class="info-label">口径</span>'
-                     f'<span class="info-value">{escape(pid)}（来源：{escape(psrc)}）</span></div>')
-    yingqi = con.get("应期") or []
+    yingqi = narrative["timing_plain"]
     timing_html = ""
     if yingqi:
-        items = "".join(f"<li>{escape(str(t))}</li>" for t in yingqi)
+        items = "<li>" + escape(yingqi) + "</li>"
         timing_html = (f'<div class="card card-timing"><h3>应期</h3><ul>{items}</ul></div>')
 
     body = (
@@ -195,7 +184,7 @@ def render_html(a: dict) -> str:
     <section class="card card-verdict">
         <h2>一、结要</h2>
         <div class="verdict-badge {verdict_cls}">{escape(verdict)}</div>
-        <div class="verdict-headline">{escape(str(con.get("说明") or ""))}</div>
+        <div class="verdict-headline">{escape(narrative["headline"])}</div>
         <div class="info-grid">{''.join(info_rows)}</div>
         {timing_html}
     </section>
@@ -210,15 +199,12 @@ def render_html(a: dict) -> str:
 
     <section class="card">
         <h2>三、正文</h2>
-        <div class="body-text">{md_to_html(narrate(a))}</div>
+        <div class="body-text">{md_to_html(narrate(a, narrative=narrative, details_only=True))}</div>
     </section>
 """
     )
-    # 趋避建议：analyze 层算出的 section_advice 此前只在文本报告与 narrate 里出现，
-    # HTML 完全没这一节（`assets/report.css` 的 `.advice-list` 自定义起无人引用即是旁证）——
-    # 属「算出来了但看不到」。节号按实际出现的可选节顺延，不硬编。
-    sec_no = 3  # 一、结要 / 二、卦盘 / 三、正文 已在上面模板里
-    adv = [str(x).strip() for x in (a.get("section_advice") or []) if str(x).strip()]
+    sec_no = 3
+    adv = narrative["advice"]
     if adv:
         sec_no += 1
         items = "".join(f"<li>{escape(t)}</li>" for t in adv)
@@ -227,7 +213,7 @@ def render_html(a: dict) -> str:
     # 方位层（#23）：advanced_analysis.fangwei 的候选方位必须可见。parity 门此前只盯
     # 趋避／应期／所本三节，advanced_analysis 的子节掉出 HTML 都查不到——属「算出来了但看不到」。
     fw = ((a.get("advanced_analysis") or {}).get("fangwei") or {})
-    if fw.get("applicable"):
+    if fw.get("applicable") and verdict not in ("健康问题", "寻人"):
         sec_no += 1
         rows = [f"{c.get('why') or ''}：{c.get('direction') or ''}"
                 f"（{c.get('branch') or ''}，{c.get('strength') or ''}）"
@@ -262,12 +248,7 @@ def render_html(a: dict) -> str:
             warn_html = f'<ul class="advice-list">{items}</ul>'
         body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、口径与告警</h2>'
                  f'<div class="info-grid">{rows_html}</div>{warn_html}</section>\n')
-    body += """</main>
-
-<footer class="report-footer">
-    本报告为象征推演与方向参考，非现实预测；医疗、法律、投资等重大决策请以专业意见为准。
-</footer>
-"""
+    body += "</main>\n"
     css = _CSS_PATH.read_text(encoding="utf-8") if _CSS_PATH.exists() else ""
     return render_page(
         title=f"六爻纳甲占报告 · {question}",
@@ -302,6 +283,7 @@ def main() -> int:
     ap.add_argument("analyze_json", nargs="?", help="analyze 输出的 JSON 文件（缺省跑演示）")
     ap.add_argument("-f", "--fmt", choices=["md", "html"], default="md", action=_OnceAction,
                     help="输出格式（缺省 md）")
+    ap.add_argument("--print-brief", action="store_true", help="写报告的同时把解读要点输出到终端")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction, help="写出报告文件")
     args = ap.parse_args()
 
@@ -325,6 +307,8 @@ def main() -> int:
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")
+            if args.print_brief:
+                print(brief(a))
         else:
             print(text)
     except OSError as exc:

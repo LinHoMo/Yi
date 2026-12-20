@@ -3,8 +3,8 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "7f00f74111c91424",
-  "narrate_digest": "36c6207f753d6128",
+  "digest": "7d23a565071e60e7",
+  "narrate_digest": "8ea58e95ec4c640f",
   "drift_log": [
     {
       "from": "1be8d5b579463a47",
@@ -125,6 +125,12 @@
       "to": "7f00f74111c91424",
       "date": "2026-11-25",
       "reason": "规则链修复批 B1/B2/B3：A=B3 dayun 记录新增 start_age_years_decimal/start_age_months/start_age_days/start_datetime 四键（旧键值逐项未变）；B1=MP116/MP118/MP212 立春前出生流年归属公历年前移一干支年；B2 化格专一性排除年干（金标 40 例内判定零变化，已逐字段 diff 归因 C=0）"
+    },
+    {
+      "from": "7f00f74111c91424",
+      "to": "7d23a565071e60e7",
+      "date": "2026-12-18",
+      "reason": "第八百四十六批。旧版逐字段对拍，40 例仅 dayun 交运时刻与余日、dayun_liunian 同期配对有变，四柱、格局、强弱、喜忌不变。日期按《命理探原》三日一岁、十年一易，正文保留时间精度。新旧指纹不可比。"
     }
   ],
   "narrate_drift_log": [
@@ -247,6 +253,12 @@
       "to": "36c6207f753d6128",
       "date": "2026-11-25",
       "reason": "规则链修复批 B1/B2/B3：A=B3 dayun 记录新增 start_age_years_decimal/start_age_months/start_age_days/start_datetime 四键（旧键值逐项未变）；B1=MP116/MP118/MP212 立春前出生流年归属公历年前移一干支年；B2 化格专一性排除年干（金标 40 例内判定零变化，已逐字段 diff 归因 C=0）"
+    },
+    {
+      "from": "36c6207f753d6128",
+      "to": "8ea58e95ec4c640f",
+      "date": "2026-12-18",
+      "reason": "第八百四十六批。旧版逐字段对拍，40 例仅 dayun 交运时刻与余日、dayun_liunian 同期配对有变，四柱、格局、强弱、喜忌不变。日期按《命理探原》三日一岁、十年一易，正文保留时间精度。新旧指纹不可比。"
     }
   ]
 }

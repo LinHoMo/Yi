@@ -521,6 +521,7 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
         
         yao_info = {
             "position": position,
+            "value": val,
             "name": yao_name,
             "nature": nature,
             "symbol": symbol,

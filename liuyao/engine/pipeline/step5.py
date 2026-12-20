@@ -271,6 +271,7 @@ def step5_synthesize(r: dict) -> dict:
                    + self_ke_adjustment
                    + classical_adj)
     final_score = round(final_score, 2)
+    score_before_overrides = final_score
 
     # ---------- 5.6a: 天气占主判短路（#23 第2步）----------
     # 通用旺衰／生克对天气无效，《黄金策》《卜筮全书》《增删卜易》皆以"父动主雨、
@@ -281,7 +282,7 @@ def step5_synthesize(r: dict) -> dict:
         _yl_w = safe_get(r, "original_hexagram", "yao_lines", default=[]) or []
         _ug_cat_w = (step2_data or {}).get("use_god_category") or ""
         _wf, _wn = _weather_verdict_score(_qclass_w, _yl_w, _ug_cat_w)
-        final_score = round(_wf, 2)
+        score_before_overrides = final_score = round(_wf, 2)
         classical_notes.append(f"天气占主判：{_wn}")
 
     # ---------- 5.7: 定性判断 ----------
@@ -305,7 +306,9 @@ def step5_synthesize(r: dict) -> dict:
 
     # ---------- 5.7 覆写链：强凶格局 / 从吉格局 / 随官入墓 ----------
     # 天气占已短路（_weather_override），不进通用覆写链，verdict 由书定。
+    initial_verdict = verdict
     if _weather_override:
+        verdict_desc = _wn
         ov = {"verdict": verdict, "verdict_desc": verdict_desc,
               "final_score": final_score, "fired": False,
               "officer_tomb_verdict_note": ""}
@@ -363,9 +366,9 @@ def step5_synthesize(r: dict) -> dict:
                                         if pattern_verdict_note else _cap_note)
         if _cap_fired:
             verdict = _capped
-            _dk = {"大凶": "score_da_xiong", "凶": "score_xiong",
-                   "平凶": "score_ping_xiong"}.get(verdict)
-            if _dk:
+            if verdict != _pre_cap_verdict:
+                _dk = {"大凶": "score_da_xiong", "凶": "score_xiong", "平凶": "score_ping_xiong",
+                       "平吉": "score_ping_ji", "吉": "score_ji", "大吉": "score_daji"}[verdict]
                 verdict_desc = vdesc(_dk)
             # 抬档带分（[10] 同档收口补洞）：若 5.7b 的 cap 把 verdict 从较低档抬到较高档
             # （救应抬吉，如六冲变合「竟以吉断」），final_score 须至少抬到新档下界；
@@ -379,6 +382,22 @@ def step5_synthesize(r: dict) -> dict:
                     final_score = round(_lift_floor, 2)
 
     # ---------- 5.8: 信号强度评估 ----------
+    # 先完成强凶锁定再生成应期、说明和各视图。不能只在 return 时替换三个键。
+    decision = None
+    locked = _verdict_locked and "凶" not in verdict
+    verdict = "凶" if locked else verdict
+    if locked:
+        verdict_desc = ov["locked_reason"]
+        final_score = ov["final_score"]
+        decision = {"kind": "locked", "reason": verdict_desc}
+    elif verdict != _pre_cap_verdict:
+        applied = next(c for c in dir_caps if c.get("cap") == verdict)
+        decision = {"kind": "cap", "reason": applied.get("detail") or note_text(applied["reason_key"]),
+                    "rule_id": applied["rule_id"]}
+    elif verdict != initial_verdict:
+        decision = {"kind": "override", "reason": verdict_desc}
+    if decision:
+        decision.update({"before": initial_verdict, "after": verdict})
     signal = _assess_signal_strength(step3_data, step4_data, final_score, strength_level)
     # 保留 confidence 作为向后兼容别名
     confidence = signal
@@ -456,7 +475,13 @@ def step5_synthesize(r: dict) -> dict:
         "bing_yao_reasons": bing_yao_reasons,
         "god_month_strength": str(safe_get(step3_data, "god_month_strength", default="") or ""),
         "ke_resolved": _ke_resolved,
+        "self_ke_adjustment": self_ke_adjustment,
+        "self_ke_note": self_ke_note,
     }, r)
+    if _weather_override:
+        # 天气占不走通用加和，不把通用旺衰因子伪装成主判依据。
+        factor_contributions = [{"name": "天气占", "factor": "weather", "score": final_score,
+                                 "reason": _wn, "polarity": 1 if verdict == "吉" else -1 if "凶" in verdict else 0}]
 
     return {
         "base_score": base_score,
@@ -470,11 +495,11 @@ def step5_synthesize(r: dict) -> dict:
         "pattern_adjustment": pattern_adjustment,
         "pattern_verdict_note": pattern_verdict_note,
         "final_score": final_score,
-        # 最终锁定：若强凶格局已触发，不再允许 verdict 被后续逻辑回退到 吉/平吉
-        "verdict": verdict if not (_verdict_locked and "凶" not in verdict) else "凶",
-        # T29 第一批：三段 verdict 新字段（旧 verdict 不变，新字段为附加；见 REFACTOR-PLAN §五.1）
-        "present_verdict": verdict if not (_verdict_locked and "凶" not in verdict) else "凶",
-        "rescue_verdict": verdict if not (_verdict_locked and "凶" not in verdict) else "凶",
+        "score_before_overrides": score_before_overrides,
+        "verdict_change": decision,
+        "verdict": verdict,
+        "present_verdict": verdict,
+        "rescue_verdict": verdict,
         "timing_speed": yingqi_dates.get("speed", "") if isinstance(yingqi_dates, dict) else "",
         "verdict_description": verdict_desc,
         # 古籍方向凶格上限的结构事实（供 narrate 与回归断言读取；判定见该模块）
@@ -503,42 +528,9 @@ def step5_synthesize(r: dict) -> dict:
         # 三传克制标记（未验证项：只报象、score 恒 0，不进 final_score）
         "sanchuan": sanchuan,
         "summary_text": _compose_synthesis_summary(
-            strength_level=strength_level,
-            base_score=base_score,
-            change_net_effect=change_net_effect,
-            hex_adjustment=hex_adjustment,
-            hex_adjustment_reason=hex_adjustment_reason,
-            spirit_adjustment=spirit_adjustment,
-            spirit_adjustment_reasons=spirit_adjustment_reasons,
-            hm_modifier=hm_modifier,
-            hm_reason=hm_reason,
-            greedy_score=greedy_score,
-            greedy_reason=greedy_reason,
-            tp_score=tp_score,
-            tp_reason=tp_reason,
-            dmb_adjustment=dmb_adjustment,
-            dmb_reason=dmb_reason,
-            sb_adjustment=sb_adjustment,
-            sb_reason=sb_reason,
-            combo_break_adjustment=combo_break_adjustment,
-            combo_break_reason=combo_break_reason,
-            fu_shen_adjustment=fu_shen_adjustment,
-            fu_shen_note=fu_shen_note,
-            officer_tomb_adjustment=officer_tomb_adjustment,
-            officer_tomb_reason=officer_tomb_reason,
-            special_pattern=special_pattern,
-            pattern_adjustment=pattern_adjustment,
-            final_score=final_score,
-            verdict=verdict,
-            verdict_desc=verdict_desc,
-            pattern_verdict_note=pattern_verdict_note,
-            officer_tomb_verdict_note=officer_tomb_verdict_note,
-            nayin_desc=nayin_desc,
-            confidence=confidence,
-            signal_strength=signal,
-            classical_quotes_text=classical_quotes_text,
+            verdict=verdict, verdict_desc=verdict_desc, decision=decision,
+            factors=factor_contributions,
         ),
-        # 卦身摘要（供整体摘要引用）
         "hexagram_body_note": _get_hexagram_body_summary_note(r),
         # 经典引文自动检索结果
         "classical_quotes": classical_quotes,
@@ -1557,7 +1549,8 @@ def apply_verdict_overrides(
             verdict_desc = vdesc(_a["reason_key"])
     _fired_reasons = {"travel_scattered", "partner_scattered",
                       "weak_use_net_negative", "xing_he_conflict"}
-    _fired = any(_a.get("reason_key") in _fired_reasons for _a in _ovr_actions)
+    _locked_key = next((a["reason_key"] for a in _ovr_actions
+                        if a.get("reason_key") in _fired_reasons), None)
 
     # 古籍通用口径：行人「用神生世/克世」主能归；兄弟持世求财主耗
     if classical_notes:
@@ -1601,6 +1594,8 @@ def apply_verdict_overrides(
                 verdict = "平吉" if verdict == "吉" else "凶"
                 if verdict == "平吉":
                     verdict_desc = vdesc("chronic_illness_care")
+                else:
+                    verdict_desc = vdesc("chronic_illness_tight")
             if verdict == "平吉" and any(k in _q_l for k in ("久病", "半年")):
                 verdict = "凶"
                 verdict_desc = vdesc("chronic_illness_tight")
@@ -1683,7 +1678,8 @@ def apply_verdict_overrides(
         "verdict": verdict,
         "verdict_desc": verdict_desc,
         "final_score": final_score,
-        "fired": _fired,
+        "fired": bool(_locked_key),
+        "locked_reason": vdesc(_locked_key) if _locked_key else "",
         "officer_tomb_verdict_note": officer_tomb_verdict_note,
     }
 
@@ -1765,55 +1761,18 @@ def _confidence_to_text(*args, **kwargs) -> str:
 
 
 def _compose_synthesis_summary(**kw) -> str:
-    """综合步骤：先说结论，再说依据，分数只作备查。"""
-    verdict = kw.get("verdict") or ""
-    vdesc = kw.get("verdict_desc") or ""
-    score = kw.get("final_score")
-    level = kw.get("strength_level") or ""
-    parts = [f"综合来看，断为{verdict}。"]
-    if vdesc:
-        parts.append(vdesc.rstrip("。") + "。")
-    supports = []
-    concerns = []
-    # 旺衰
-    lv_say = {
-        "极旺": FREASON["lv_ji_wang"]["text"], "旺": FREASON["lv_wang"]["text"], "相": FREASON["lv_xiang"]["text"],
-        "中和": FREASON["lv_zhonghe"]["text"], "中和偏旺": FREASON["lv_zhonghe_wang"]["text"], "中和偏弱": FREASON["lv_zhonghe_ru"]["text"],
-        "偏弱": FREASON["lv_pianruo"]["text"], "弱": FREASON["lv_ruo"]["text"], "极弱": FREASON["lv_jiruo"]["text"], "休囚": FREASON["lv_xiqiu"]["text"],
-    }.get(str(level), f"用神{level}")
-    supports.append(lv_say) if any(x in str(level) for x in ("旺", "相", "中和偏旺")) else concerns.append(lv_say)
-    # 动变
-    net = float(kw.get("change_net_effect") or 0)
-    if net > 0.3:
-        supports.append(FREASON["change_help"]["text"])
-    elif net < -0.3:
-        concerns.append(FREASON["change_drag"]["text"])
-    # 格局
-    sp = kw.get("special_pattern") if isinstance(kw.get("special_pattern"), dict) else {}
-    pat = str(sp.get("pattern") or "") if sp else ""
-    if pat:
-        if any(k in pat for k in ("逢合可解", "冲中逢合", "逢空即愈", "绝处逢生")):
-            supports.append(f"格局「{pat}」在化解阻力")
-        elif any(k in pat for k in ("逢冲", "逢合为凶", "随官", "反吟")):
-            concerns.append(f"格局「{pat}」添变数")
-        else:
-            supports.append(f"见「{pat}」之象")
-    if kw.get("pattern_verdict_note"):
-        concerns.append(str(kw["pattern_verdict_note"]).rstrip("。"))
-    if supports:
-        parts.append(FREASON["support_prefix"]["text"] + "，".join(supports) + "。")
-    if concerns:
-        parts.append(FREASON["concern_prefix"]["text"] + "，".join(str(c) for c in concerns if c) + "。")
-    if score is not None:
-        parts.append(f"（量化参考 {float(score):.2f}，信号强度 {kw.get('signal_strength', kw.get('confidence','—'))}）")
-    note_bits = [x for x in (
-        kw.get("officer_tomb_verdict_note"), kw.get("nayin_desc"),
-    ) if x]
-    if note_bits:
-        parts.append(" ".join(str(x) for x in note_bits))
-    qt = kw.get("classical_quotes_text") or ""
-    if qt:
-        parts.append(str(qt).replace("【经典引文与今译】", FREASON["quote_prefix"]["text"]))
+    """只说实际计入的证据。格局名称自身没有正负方向。"""
+    parts = [f"综合倾向为{kw.get('verdict')}。"]
+    if kw.get("verdict_desc"):
+        parts.append(kw["verdict_desc"].rstrip("。") + "。")
+    change = kw.get("decision") or {}
+    if change.get("reason") and change["reason"] != kw.get("verdict_desc"):
+        parts.append(change["reason"].rstrip("。") + "。")
+    for sign, key in ((1, "support_prefix"), (-1, "concern_prefix")):
+        labels = [f["name"] for f in kw.get("factors") or []
+                  if sign * f.get("polarity", f["score"]) > 0]
+        if labels:
+            parts.append(FREASON[key]["text"] + "、".join(labels[:3]) + "。")
     return "".join(parts)
 
 

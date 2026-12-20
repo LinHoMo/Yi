@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -65,6 +66,42 @@ def test_dayun_forward_jie_failure_propagates(monkeypatch):
     monkeypatch.setattr(dayun_mod, "next_jie_after", _boom)
     with pytest.raises(RuntimeError, match="注入"):
         dayun_mod.dayun_table(_sample_chart())
+
+
+def test_missing_jie_instant_cannot_be_treated_as_missing_birth(monkeypatch):
+    monkeypatch.setattr(dayun_mod, "next_jie_after", lambda _: {"precision": "table"})
+    with pytest.raises(ValueError, match="交节时刻"):
+        dayun_mod.dayun_table(_sample_chart())
+
+
+@pytest.mark.parametrize("gender,anchor,sign", [
+    ("男", "next_jie_after", 1), ("女", "prev_jie_before", -1),
+])
+@pytest.mark.parametrize("hours,first,months,days", [
+    (72, "1991-06-15 10:00", 0, 0),    # 三日为一岁
+    (74, "1991-06-25 10:00", 0, 10),   # 多一时，乃零一旬
+    (126, "1992-03-15 10:00", 9, 0),   # 五日三时，实历二十有一月
+])
+def test_first_start_and_decades(monkeypatch, gender, anchor, sign, hours, first, months, days):
+    """定义与算例来自《命理探原》L315、L317。交节从前取，交运仍往后推。"""
+    def term(dt):
+        return {"instant": dt + timedelta(hours=sign * hours), "precision": "table"}
+
+    monkeypatch.setattr(dayun_mod, anchor, term)
+    c = chart("交运", datetime_str="1990-06-15 10:00", gender=gender)
+    rows = dayun_mod.dayun_table(c)
+    start = datetime.fromisoformat(first)
+    assert len(rows) == 8
+    for i, row in enumerate(rows):
+        assert datetime.fromisoformat(row["start_datetime"]) == start.replace(year=start.year + 10 * i)
+        assert (row["start_age_months"], row["start_age_days"]) == (months, days)
+
+
+def test_dayun_start_clamps_only_the_target_month(monkeypatch):
+    monkeypatch.setattr(dayun_mod, "next_jie_after", lambda t: {"instant": t + timedelta(hours=6)})
+    c = chart("交运", datetime_str="2000-01-31 09:00", gender="女")
+    dates = [row["start_datetime"] for row in dayun_mod.dayun_table(c)]
+    assert dates[:3] == ["2000-02-29 09:00", "2010-02-28 09:00", "2020-02-29 09:00"]
 
 
 def test_dayun_backward_jie_failure_propagates(monkeypatch):

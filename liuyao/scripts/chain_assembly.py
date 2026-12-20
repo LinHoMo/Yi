@@ -42,33 +42,13 @@ from chain_verdicts import (  # noqa: E402
     resolve_marriage_interpretation,
 )
 from util import _pos_to_name  # noqa: E402
-from chain_tables import HEXAGRAM_LIUHE, HEXAGRAM_LIUCHONG  # noqa: E402
+from chain_tables import HEXAGRAM_LIUHE, HEXAGRAM_LIUCHONG, question_context, reading_context  # noqa: E402
 from yilin_buyi_maps import jianyao_role, waigua_direction  # noqa: E402
 
 
-_QUESTION_SCENARIO_KEYWORDS = {
-    "marriage": ["婚", "恋", "感情", "喜欢", "女朋友", "男朋友", "对象", "正缘", "伴侣", "相亲", "姻缘", "爱"],
-    "wealth": ["财", "投资", "求财", "赚钱", "收入", "利", "生意", "经营", "破财"],
-    "illness": ["病", "健康", "疾", "医", "症", "身体", "患", "康复", "瘤", "炎"],
-    "career": ["官", "升", "职", "事业", "工作", "仕", "考功", "升职", "提拔", "领导", "加薪"],
-    "exam": ["考", "试", "学业", "成绩", "中", "秀才", "举人", "文", "读书", "高考", "笔试", "面试"],
-    "lawsuit": ["讼", "官非", "法律", "诉讼", "被告", "原告", "起诉", "纠纷", "合同", "赔偿", "牢狱"],
-    "travel": ["行", "出远门", "出行", "去某地", "旅行", "出差", "搬家", "移", "归", "返程"],
-    "parents_illness": ["父病", "母病", "爸", "妈", "父亲", "母亲", "公公", "婆婆", "岳父", "岳母"],
-}
-# ────────────────────────────────────────────────────────────────
-# chain_narrate 部分：五步推演 / 应期 / 世应深化 / 格局匹配 / 推理链组装
-# ────────────────────────────────────────────────────────────────
-
 def _detect_question_scenario(question: str) -> str:
-    """从求测问题中检测占问情境（返回 SHI_YAO_INTERPRETATION 中对应的 key）。"""
-    if not question:
-        return ""
-    for scenario, keywords in _QUESTION_SCENARIO_KEYWORDS.items():
-        for kw in keywords:
-            if kw in question:
-                return scenario
-    return ""
+    """兼容只提供题面的调用。完整推演从 step2 取值。"""
+    return question_context(question)["scenario"]
 
 
 def _infer_use_god_category_fallback(result: dict) -> str:
@@ -112,8 +92,7 @@ def analyze_shi_yao_relation(result, use_god_category=None):
                     elif score <= 2.0:
                         strength_hint = "_weak"
 
-        question = result.get("question", "")
-        scenario = _detect_question_scenario(question)
+        scenario = reading_context(result)["scenario"]
         # 婚姻情境按用神（问测者性别视角）分流：男问女→用神妻财，子孙为原神，持世有利；
         # 女问男→用神官鬼，子孙克官，持世不利。Bug3 根因：原先只有女占模板，男占姻缘被误判为不利。
         if scenario == "marriage":
@@ -387,8 +366,7 @@ def find_classical_quotes(result):
     门类命中时才引；没有该字段的条目视为不分门类，照旧参与。
     """
     advanced = result.get("advanced_analysis", {})
-    qcls = str((result.get("question_class") or result.get("thinking_chain", {}).get(
-        "step2_use_god", {}).get("question_class") or ""))
+    qcls = str(result.get("question_class") or reading_context(result)["class"])
     quotes = []
 
     for entry in QUOTE_DATABASE:
@@ -478,7 +456,7 @@ def _get_hexagram_body_summary_note(r: dict) -> str:
     note = f"卦身在{pos_name}"
     if body_relation:
         note += f"（{body_relation}）"
-        scenario = _detect_question_scenario(r.get("question", ""))
+        scenario = reading_context(r)["scenario"]
         _meaning_map = body_relation_meaning.get(body_relation, {})
         _meaning = _meaning_map.get(scenario, _meaning_map.get("default", ""))
         if _meaning:

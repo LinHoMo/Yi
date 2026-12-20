@@ -156,11 +156,8 @@ _QUESTION_USE_GOD_MAP, _QUESTION_USE_GOD_BASIS, _USE_GOD_LAYER_CITATIONS = _load
 _QUESTION_CLASSES_PATH = data_path("rules", "domain", "question_classes.json")
 
 
-def _load_question_classes() -> tuple[list, dict, str]:
-    """装载问事归类映射表 → (优先级, {类目: 关键词表}, 未命中默认值)。
-
-    判类失效会让 step5/timing 门控静默全灭，故装载失败直接抛错。
-    """
+def _load_question_classes() -> dict:
+    """题类与下游语境必须成套。装载失败会让判定和应期分岔静默失效。"""
     try:
         data = json.loads(_QUESTION_CLASSES_PATH.read_text(encoding="utf-8"))
         priority = list(data["priority"])
@@ -168,7 +165,17 @@ def _load_question_classes() -> tuple[list, dict, str]:
         missing = [c for c in priority if c not in keywords]
         if missing:
             raise KeyError(f"priority 中的类目在 classes 里缺失: {missing}")
-        return priority, keywords, data.get("default", "其他")
+        topics = data["topics"]
+        for cls in [*priority, data["default"]]:
+            if data["class_topics"][cls] not in topics:
+                raise KeyError(cls)
+        for row in data["phrases"]:
+            if row["topic"] not in topics or not row["keywords"]:
+                raise ValueError(row)
+            if "use_key" in row and row["use_key"] not in _QUESTION_USE_GOD_MAP:
+                raise KeyError(row["use_key"])
+        data["keywords"] = keywords
+        return data
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise RuntimeError(
             f"问事归类映射表装载失败：{_QUESTION_CLASSES_PATH}（{exc}）。"
@@ -176,20 +183,65 @@ def _load_question_classes() -> tuple[list, dict, str]:
         ) from exc
 
 
-QUESTION_CLASS_PRIORITY, QUESTION_CLASS_KEYWORDS, QUESTION_CLASS_DEFAULT = _load_question_classes()
+_QUESTIONS = _load_question_classes()
+QUESTION_CLASS_PRIORITY = _QUESTIONS["priority"]
+QUESTION_CLASS_KEYWORDS = _QUESTIONS["keywords"]
+QUESTION_CLASS_DEFAULT = _QUESTIONS["default"]
+PARTNER_KEYS = _QUESTIONS["partner_keys"]
+TIME_WORDS = _QUESTIONS["time_words"]
+
+
+def question_context(text: str) -> dict:
+    """整词优先。传统题类驱动计分，主题分别投影到持世、判定、解读与建议。"""
+    from yishu_core.symbols import normalize_question_text
+    q = normalize_question_text(str(text or "")).casefold()
+
+    def hits(words):
+        return any(word and word in q for word in words)
+
+    cleaned = q
+    for word in _QUESTIONS["ignore_compounds"]:
+        cleaned = cleaned.replace(word, " ")
+    matches = [c for c in QUESTION_CLASS_PRIORITY
+               if any(k and k in cleaned for k in QUESTION_CLASS_KEYWORDS[c])]
+    # 时长只在另有病情语境时起作用。「半年没工作」不能触发久病规则。
+    chronic = "疾病·久病" in matches
+    if chronic and "疾病·近病" not in matches and not hits(_QUESTIONS["chronic_terms"]):
+        matches.remove("疾病·久病")
+    cls = matches[0] if matches else QUESTION_CLASS_DEFAULT
+    focus = _QUESTIONS["class_topics"][cls]
+    key = None
+    for row in _QUESTIONS["phrases"]:
+        if "when" in row and cls not in row["when"]:
+            continue
+        if row.get("fallback") and cls != QUESTION_CLASS_DEFAULT:
+            continue
+        if row.get("requires") and not hits(row["requires"]):
+            continue
+        if hits(row["keywords"]) and not hits(row.get("exclude", ())):
+            focus = row["topic"]
+            cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
+            key = row.get("use_key")
+            break
+    topic = _QUESTIONS["topics"][focus]
+    if chronic and topic.get("domain") == "疾病":
+        cls = "疾病·久病"
+    ask = ("地点" if hits(_QUESTIONS["location_words"]) and cls == "失物" else
+           "时间" if hits(TIME_WORDS) else "趋势")
+    return {"class": cls, "focus": focus, "ask": ask, "scenario": topic.get("scenario", ""),
+            "domain": topic.get("domain", ""), "advice": topic.get("advice", ""),
+            "use_key": key}
 
 
 def classify_question(text: str) -> str:
-    """归一（简繁）后按 priority 单点判类，返回 question_class 枚举值。
+    return question_context(text)["class"]
 
-    与取用神层同一 normalize_question_text 口径：繁体问法不再静默漏判。
-    """
-    from yishu_core.symbols import normalize_question_text
-    combined = normalize_question_text(str(text or ""))
-    for cls in QUESTION_CLASS_PRIORITY:
-        if any(kw and kw in combined for kw in QUESTION_CLASS_KEYWORDS[cls]):
-            return cls
-    return QUESTION_CLASS_DEFAULT
+
+def reading_context(result: dict) -> dict:
+    """推演中与序列化后均取 step2 已定的口径。老格式才回到原始问题。"""
+    tc = result.get("thinking_chain") or result
+    s2 = result.get("_step2_data") or tc.get("step2_use_god_identification") or {}
+    return s2.get("question_context") or question_context(result.get("question", ""))
 
 
 USE_GOD_RELATIONSHIPS = {

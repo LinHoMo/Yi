@@ -104,7 +104,7 @@ def run_thinking_chain(hex_result: dict) -> dict:
     adv = hex_result.get("advanced_analysis", {})
     if isinstance(adv, dict):
         adv["shi_yao_relation"] = analyze_shi_yao_relation(
-            hex_result, context["_step2_data"].get("use_god_category")
+            context, context["_step2_data"].get("use_god_category")
         )
         # 《火珠林》源L27 逐字「一看世上旁爻生财旺相，忌应爻克世；二看世下亲爻财官喜静」
         # 两看（第一百七十批）：同样要读 step2 的用神/世应，

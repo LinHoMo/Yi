@@ -31,31 +31,14 @@ from kernel_path import ensure_kernel_on_path as _ensure  # noqa: E402
 _ensure(__file__)
 
 from yishu_core.symbols import BRANCH_ELEMENTS  # noqa: E402  五行真值源，不在本模块复制
-from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE  # noqa: E402  六冲/六合卦表真值源
+from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE, question_context, reading_context  # noqa: E402  六冲/六合卦表真值源
 
 # 方向三态；置信三档。与 data/rules/judgment_table.json 的 axes 同义。
 DIRECTIONS = ("成", "滞", "不成")
 CONFIDENCES = ("高", "中", "低")
 
 # ── 题类覆盖层（v1）：书证 Z1–Z7 见 judgment_table.json.overlays ──
-DOMAIN_KW = {
-    "疾病": ("病", "疾", "沉疴", "痘", "症"),
-    "功名": ("功名", "考试", "科", "升迁", "求名", "乡试", "会试", "面圣", "官运", "编制", "面试"),
-    "求财": ("财", "利", "生意", "买卖", "开张", "索债", "借贷", "价"),
-    "行人": ("行人", "归", "回", "来否", "何日到", "在外"),
-    "合伙": ("合伙", "合伙做", "合作", "合资"),
-    # 323 批修：裸「讼」会命中卦名（巽之讼／天水讼），把行人/失物题误判成讼事题；
-    # 只留确实指打官司的词。
-    "讼事": ("词讼", "官司", "诉讼", "争讼", "打官司", "官非"),
-    "婚姻": ("婚姻", "嫁娶", "娶妻", "嫁女", "配偶", "夫妻", "婚"),
-    "失物": ("失银", "失物", "失脱", "失落", "遗失", "寻物", "丢东西"),
-}
-
-# 323 批：两个"轴不适用"判据（依据已签的 JT-D「时间题另表」＋ verdict_map 里
-# 「下跌」那条的注「义为价跌不是事败，不得直接映射」）
-TIME_KEYS = ("何日", "何时", "几时", "哪天", "何年月日", "几日", "何月")
-
-# 题类默认口径（题类在场而本类规则未命中时用）：每条都有书证
+# 题类从 step2 共用，避免「顺利」和「回复」分别触发求财、行人覆盖。
 DOMAIN_DEFAULT = {
     "功名": {"why": "功名只以官鬼持世为成，余者且待时", "cites": ["Z3"]},
     "求财": {"why": "求财以妻财持世为必得，余者未可定", "cites": ["Z4"]},
@@ -154,7 +137,7 @@ def facts(result: dict) -> dict:
     changed_liuhe = (result.get("changed_hexagram") or {}).get("name") in HEXAGRAM_LIUHE
 
     return {
-        "旺衰标签": level, "日辰生扶": day_mod > 1.0, "题类": domain_of(str(result.get("question") or "")),
+        "旺衰标签": level, "日辰生扶": day_mod > 1.0, "题类": reading_context(result)["domain"],
         "用神持世": holds, "用神生世": sheng_world,
         "世临兄弟": world_is_brother, "兄弟爻发动": brother_moving, "变卦六合": changed_liuhe,
         "世受克": (world_killed_by_god or world_killed_by_ji),
@@ -173,12 +156,8 @@ def facts(result: dict) -> dict:
 # 题类覆盖层（v1）
 # ─────────────────────────────────────────────────────────────────────────────
 def domain_of(question: str) -> str:
-    """题类分流：先按关键词定题类；定不出就返回空串（不猜）。"""
-    q = str(question or "")
-    for dom, kws in DOMAIN_KW.items():
-        if any(k in q for k in kws):
-            return dom
-    return ""
+    """独立调用与 step2 共享问事语境，不能推定题类时返回空串。"""
+    return question_context(question)["domain"]
 
 
 def _world_line(result: dict) -> dict:
@@ -192,7 +171,7 @@ def overlay(result: dict) -> dict | None:
     """四条题类规则（疾病/功名/求财/行人），条件全部来自书证，见 judgment_table.json.overlays。"""
     tc = result.get("thinking_chain") or result
     q = str(result.get("question") or "")
-    dom = domain_of(q)
+    dom = reading_context(result)["domain"]
     if not dom:
         return None
     s2, s3 = _s2(tc), _s3(tc)
@@ -222,6 +201,9 @@ def overlay(result: dict) -> dict | None:
         if (liuchong or void) and any(k in q for k in ("近病", "新病", "乍病", "病")):
             return rule("OV-D1", dom, "成", "中", "近病逢冲逢空，不药而愈", ["Z1", "Z2"])
     if dom == "功名":
+        # 学业、试卷取父母时，不能把“所取官鬼未持世”当作待时的依据。
+        if cat == "父母":
+            return None
         if holds and cat == "官鬼":
             return rule("OV-G1", dom, "成", "中", "官鬼持世即许成名", ["Z3"])
         if holds and cat == "子孙":
@@ -358,10 +340,17 @@ def axis_of(result: dict) -> tuple[str, str]:
     价势题问的是"价涨还是价跌"（verdict_map 注：下跌义为价跌不是事败，不得直接映射）。
     """
     q = str(result.get("question") or "")
-    dom = domain_of(q)
-    if dom == "求财" and any(k in q for k in PRICE_KEYS):
+    context = reading_context(result)
+    s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
+    if s2.get("use_god_policy"):
+        return "取用未定", "需确认取用关系，不作成败复核"
+    if context["advice"] in ("天气", "寻人", "胎产"):
+        return context["advice"], "本题不宜按一般成败复核"
+    if context["domain"] == "求财" and any(k in q for k in PRICE_KEYS):
         return "价势", "题问价势（涨落），方向轴是价不是事成败"
-    if any(k in q for k in TIME_KEYS):
+    if context.get("ask") == "地点":
+        return "地点", "问寻物方位，不按成败判定"
+    if context.get("ask") == "时间":
         return "时间", "题问时间（何日/何时），吉凶轴不判"
     return "吉凶", ""
 
@@ -378,15 +367,16 @@ def judge_with_overlay(result: dict) -> dict:
         out["confidence"] = None
         out["axis"] = axis
         out["why"] = why_axis
+        out["cites"] = []
         out["support"] = []
         out["dissent"] = []
         out["overlay"] = None
-        out["domain"] = domain_of(result.get("question") or "")
+        out["domain"] = reading_context(result)["domain"]
         return out
     base = judge(result)
     ov = overlay(result)
     if not ov:
-        base["domain"] = domain_of(result.get("question") or "")
+        base["domain"] = reading_context(result)["domain"]
         base["overlay"] = None
         base["base_cell"] = base["cell"]
         return base

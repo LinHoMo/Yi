@@ -34,6 +34,7 @@ for _sub in list(sys.modules):
 
 from chart import chart, chart_from_normalized  # noqa: E402
 from analyze import analyze  # noqa: E402
+from narrate import brief  # noqa: E402
 from render import render, render_view, validate_view  # noqa: E402
 from input_normalize import (  # noqa: E402
     PRECISION_UNKNOWN,
@@ -45,7 +46,8 @@ RENDER_PY = BAZI / "scripts" / "render.py"
 
 # 本批固定基线：1984-02-15 08:30 男，默认 render() 输出的 md5（阶段 B 完成后口径）。
 # 默认路径逐字节不变是阶段 C 硬约束；改默认正文必须同批改这个指纹并说明原因。
-_BASELINE_MD5 = "fec6db475a4395d1af4c281ae34b6f62"
+# 第八百四十六批：默认首段补原问题、时刻精度、主格依据及调候与扶抑异同。
+_BASELINE_MD5 = "0c4ff23167897fca9a4936ec2a990b87"
 
 
 def _minute() -> dict:
@@ -63,6 +65,120 @@ def _unknown() -> dict:
 
 
 # ------------------------------------------------------------ 默认路径零漂移
+def test_requested_year_uses_lichun_and_concurrent_decade_only():
+    from datetime import datetime
+    from yishu_core.ganzhi_calendar import ganzhi_pair, year_ganzhi_index
+
+    c = chart("2026 年行运和流月", datetime_str="1990-05-20 12:00", gender="男")
+    a = analyze(c, year=2026)
+    con = a["conclusion"]
+    midyear = year_ganzhi_index(datetime(2026, 7, 1), boundary="instant")
+    assert [(y["year"], y["ganzhi"]) for y in con["liunian"]] == [(2026, ganzhi_pair(midyear))]
+    assert a["liu_yue"][0]["ganzhi"] == "庚寅"
+    assert [x["dayun"] for x in con["dayun_liunian"]] == ["乙酉"]
+    for text in (brief(a), render(a)):
+        assert text.count("2026 流年") == 1 and "乙酉（自 2025-12-24 起）" in text
+        assert "大运起点" not in text and "大运壬午" not in text
+        assert "庚寅" in text
+    before_spring = chart("流年", datetime_str="1990-01-01 12:00", gender="男")
+    year = analyze(before_spring, year=2026)["conclusion"]["liunian"][0]
+    assert (year["age"], year["ganzhi"]) == (37, "丙午")
+
+
+def test_year_with_two_decades_and_years_outside_the_table():
+    import pytest
+
+    c = chart("岁运", datetime_str="1990-05-20 12:00", gender="男")
+    transition = analyze(c, year=2005)
+    assert [row["dayun"] for row in transition["conclusion"]["dayun_liunian"]] == ["壬午", "癸未"]
+    assert "中途交运" in brief(transition)
+    for year in (1990, 2076):
+        a = analyze(c, year=year)
+        assert not a["conclusion"]["dayun_liunian"]
+        assert "不在已排的大运区间" in brief(a)
+    for year in (1989, 9999):
+        with pytest.raises(ValueError, match="流年"):
+            analyze(c, year=year)
+
+
+def test_brief_distinguishes_unknown_boundary_and_missing_gender():
+    text = brief(_unknown())
+    assert "三柱" in text and "四柱：" not in text and "不判强弱" in text
+    a = analyze(chart("格局", datetime_str="2024-02-04 16:26", gender="女"))
+    for text in (brief(a), render(a)):
+        assert "年柱候选" in text and "月柱候选" in text
+        assert all(gz in text for gz in ("癸卯", "甲辰", "乙丑", "丙寅"))
+        assert not any(word in text for word in ("None", "{", "时辰未知", "主格为"))
+    text = brief(analyze(chart("2026年流年", datetime_str="1990-05-20 12:00"), year=2026))
+    assert "未提供性别" in text and "丙午" in text and "同期大运" not in text
+
+
+def test_brief_uses_the_asked_topic_and_keeps_competing_readings_separate():
+    def answer(q, when="1990-05-20 12:00"):
+        return brief(analyze(chart(q, datetime_str=when, gender="男")))
+    assert "日柱 乙酉" in answer("婚姻宫") and "子女宫" not in answer("婚姻宫")
+    assert "干十神=日主" in answer("十神藏干")
+    assert "主格为伤官格" in answer("格局") and "候选" in answer("格局")
+    conflict = answer("调候和扶抑", "1990-02-09 04:30")
+    assert "调候主神为丙" in conflict and "分歧" in conflict and "喜用印、比劫" in conflict
+    assert "调候主神与扶抑喜用一致" in answer("调候")
+
+
+def test_single_topic_report_preserves_question_and_focus():
+    import pytest
+
+    def birth(q):
+        return chart(q, datetime_str="1990-05-20 12:00", gender="男")
+
+    c = birth("1990年出生，求测2026年财运")
+    a = analyze(c)
+    assert [y["year"] for y in a["conclusion"]["liunian"]] == [2026]
+    for text in (brief(a), render(a)):
+        assert "月支藏戊为正财" in text and "乙酉（自 2025-12-24 起）" in text
+        assert "日主体性" not in text and "父母宫" not in text
+    with pytest.raises(ValueError, match="不一致"):
+        analyze(c, year=2025)
+    assert "主格" not in render(analyze(birth("我想看婚姻宫")))
+    assert "日主体性" in render(analyze(birth("完整命局和调候")))
+    assert "壬午运" not in render(analyze(birth("流年如何")))
+    assert "所问年份" in brief(analyze(birth("2024年和2026年流年")))
+
+
+def test_requested_year_distinguishes_events_birth_and_relative_dates():
+    from datetime import date
+    from input_normalize import question_years, requested_year
+
+    def ask(q, year=None):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"), year=year)
+
+    for question in ("我1990年生，2026年换工作", "2026 年能不能升职", "流年看2026年",
+                     "2024年换工作后，2026年跳槽如何", "2026年适合结婚吗"):
+        result = ask(question)
+        assert [item["year"] for item in result["conclusion"]["liunian"]] == [2026]
+        assert "2026 流年" in brief(result)
+    text = render(ask("2026年跳槽合适吗"))
+    assert "新旧岗位" in text and "能确定录用" not in text and "调候主神" not in text
+    assert "不能确定婚期" in brief(ask("2026年适合结婚吗"))
+    assert requested_year("1990年5月20日出生，想看看今年的工作", None) == date.today().year
+    assert requested_year("去年换了工作，明年能升职吗", None) == date.today().year + 1
+    assert requested_year("明年能升职吗", 2026) == 2026
+    for q in ("1990年生人婚姻怎么样", "我生于1990年", "月薪5000工作如何", "2024年换过工作"):
+        assert not question_years(q)
+    for q in ("2024年和2026年财运", "2024-2026年事业", "今年与明年能赚到钱吗"):
+        assert "分别指定所问年份" in brief(ask(q))
+        assert "本次只对照" in brief(ask(q, 2026))
+
+
+def test_related_evidence_is_selected_without_promising_an_outcome():
+    def answer(q):
+        return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))
+    assert "未见土" in answer("五行缺什么") and "不另计藏干" in answer("五行缺什么")
+    assert "夫妻宫" in answer("什么时候结婚") and "不能确定事件发生的时间" in answer("什么时候结婚")
+    assert "医生" in answer("健康如何") and "主格" not in answer("健康如何")
+    assert "性格定型" in answer("性格怎么样")
+    assert "不能替你选职业" in answer("适合创业还是考公")
+
+
 def test_default_render_matches_baseline_fingerprint():
     a = _minute()
     text = render(a)

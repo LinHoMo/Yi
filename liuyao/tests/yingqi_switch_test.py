@@ -5,10 +5,10 @@
 本测试只做「开关行为可分辨」一件事：同一夹具在同一进程里逐态重跑。
 不判分数、不判古籍口径（那些走 evaluate / regression_test）。
 
-两类断言：
-  · contain —— 开关只管「该支在不在池里」（BQS004、BZ0472）
-  · first   —— 开关只管「该支的位次」（YLB002：开档第 1 位、关档第 2 位；
-             658 改的正是「把已入池的值空支提到第 1 位」，候选集合不变）
+三类断言：
+  · contain —— 开关只管该支在不在池里。
+  · already_first —— 近病基础填实已居首，优先开关不应改变任何位次。
+  · first —— 另以冲空先列的手动静卦核对提首，不能新增候选或打乱其他位次。
 
 Usage:
     py -3.12 tests/yingqi_switch_test.py
@@ -26,7 +26,8 @@ if ROOT not in sys.path:
 FIXTURES = [
     ("BQS004", "YI_YONGSHEN_WANGRI", "子日", "contain", "用神旬空→出空后生旺之日"),
     ("BZ0472", "YI_GONGMING_CHANGSHENG", "寅日", "contain", "官遇长生（火长生在寅）"),
-    ("YLB002", "YI_JINBING_EMPTY", "亥日", "first", "近病用神旬空→值空支提首应"),
+    ("YLB002", "YI_JINBING_EMPTY", "亥日", "already_first", "近病基础填实已居首"),
+    ("手动静卦", "YI_JINBING_EMPTY", "子日", "first", "近病值空支从第二位提首"),
 ]
 
 
@@ -38,6 +39,11 @@ def _run(case_id: str, switch: str, switch_off: bool) -> list:
         os.environ.pop(switch, None)
     import eval.case_runner as cr
     importlib.reload(cr)
+    if case_id == "手动静卦":
+        from analyze import analyze
+        from chart import chart
+        fixed = chart("manual", "占近病", yao="7,7,7,8,7,7", datetime_str="2026-12-10 15:00")
+        return analyze(fixed)["thinking_chain"]["step5_synthesis"]["timing"]["key_branches"]
     case = next(x for x in cr.load_cases() if x["id"] == case_id)
     return cr.run_case(case)["yingqi_branches"]
 
@@ -61,14 +67,17 @@ def main() -> int:
         if kind == "contain":
             ok_off = token not in off
             detail = f"不含 {token}"
+        elif kind == "already_first":
+            ok_off = bool(off) and off[0] == token and off == on
+            detail = f"基础填实已使 {token} 居首，顺序不变"
         else:
-            ok_off = bool(off) and off[0] != token
-            detail = f"{token} 不在第 1 位"
+            ok_off = len(off) >= 2 and off[1] == token != off[0] and on == [token, off[0], *off[2:]]
+            detail = f"{token} 位于第 2 位，仅提首时移至第 1 位"
         if ok_off:
             passed += 1
-            print(f"[ok] 关档：{case_id} {detail}（规则确由 {switch} 控制）")
+            print(f"[ok] 关档：{case_id} {detail}（{switch}）")
         else:
-            print(f"[FAIL] 关档：{case_id} 仍{detail}，开关未生效或另有同源规则，实得 {off}")
+            print(f"[FAIL] 关档：{case_id} 应为{detail}，实得 {off}，开档 {on}")
         os.environ.pop(switch, None)
 
     importlib.reload(sys.modules["eval.case_runner"])

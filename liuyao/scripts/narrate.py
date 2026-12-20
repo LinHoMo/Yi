@@ -13,16 +13,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kernel_path import load_data_json
-
-# format_reading_output 已弃用：正文主体改由 human_narrative.build_human_narrative 生成
-
-
-_SHELL = load_data_json("narrative_templates.json", required=("narrate_shell",))["narrate_shell"]
-_BOUNDARY_TEXT = _SHELL.get("disclaimer") or ""
-
-
-
 
 def _filter_metric_exposure(text: str) -> str:
     """兜底过滤内部量化暴露——口径诚实（对齐 SKILL.md）。
@@ -51,212 +41,97 @@ def _filter_metric_exposure(text: str) -> str:
     return text
 
 
-def _spirit_narrative(chain: dict) -> str:
-    """六神临用：把 spirit_adjustment_reasons 转成自然句。
-
-    `spirit_adjustment_reasons` 已由 chain_step5.py 以人话化方式生成，
-    如"青龙临用，阳日力增，吉上添吉"。这里只做轻度清洗去量化因子标记。
-    """
-    reasons = (chain.get("step5_synthesis") or {}).get("spirit_adjustment_reasons") or []
-    if not reasons:
-        return ""
-    cleaned = []
-    for r in reasons:
-        # 去掉内部的 (x1.3) 量化因子，保留人话描述
-        r = re.sub(r"\(x[\d.]+\)", "", r).strip("，；、 ")
-        if r:
-            cleaned.append(r)
-    if not cleaned:
-        return ""
-    return "。".join(cleaned) + "。"
-
-
-def _shi_yao_narrative(a: dict) -> str:
-    """持世叙述：读 advanced_analysis 已有人话数据，融入正文叙事。
-
-    chain_narrate.analyze_shi_yao_relation 的 scenario_interpretation
-    已经自带"X持世——"前缀，general 字段则不带。这里检测避免重复。
-    """
-    adv = a.get("advanced_analysis") or {}
-    syr = adv.get("shi_yao_relation") or {}
-    relation = syr.get("relation") or ""
-    interp = syr.get("scenario_interpretation") or syr.get("general") or ""
-    poem = syr.get("poem") or ""
-    if not relation or not interp:
-        return ""
-    # scenario_interpretation 已以"X持世——"开头则直接用；否则加前缀
-    if interp.startswith(f"{relation}持世") or interp.startswith(f"{relation}者"):
-        parts = [interp]
-    else:
-        parts = [f"{relation}持世——{interp}"]
-    if poem:
-        parts.append(f"古歌诀有云：{poem}")
-    return "　　".join(parts)
-
-
-def _hexagram_body_narrative(chain: dict) -> str:
-    """卦身叙述：辅助判断信号。"""
-    chain.get("step5_synthesis") or {}
-    note = (chain.get("step5_synthesis") or {}).get("hexagram_body_note") or ""
-    return note.strip()
-
-
-def _use_god_basis_narrative(chain: dict) -> str:
-    """用神所本标注：推断/消歧/兜底类需如实说明出处。
-
-    已带《增刪卜易》前缀的不需标注（有逐字可回查出处）。
-    "推断""消歧""兜底""默认"等来源要在正文中点明"无古籍逐条出处"，
-    避免把问题词典推测伪装成古籍定论。
-    """
+def _basis(a: dict) -> str:
+    """说明本题是明确关系取用、现代类比、词典推断，还是取用未决。"""
+    chain = a.get("thinking_chain") or {}
     s2 = chain.get("step2_use_god_identification") or {}
     basis = s2.get("use_god_basis") or ""
-    if not basis:
+    if not basis or s2.get("use_god_policy"):
         return ""
-    if basis.startswith("《增刪卜易》"):
-        return ""  # 有古籍原文引文，不需额外标注推断
-    if any(kw in basis for kw in ("推断", "消歧", "兜底", "默认")):
-        return f"（推断所本：{basis}）"
-    return ""
+    context = s2.get("question_context") or {}
+    if "占父病" in basis and context.get("advice") != "疾病":
+        return "所问对象是长辈，按亲属关系取父母爻。"
+    if basis.startswith("覆盖规则「") and "无逐字引文" in basis:
+        return "取用依据为" + basis.split("「", 1)[1].split("」（消歧层", 1)[0] + "，属推断。"
+    if "问题词典推断" in basis:
+        focus = (s2.get("question_context") or {}).get("focus") or "题意"
+        return f"按{focus}取用，属词典推断，无古籍逐条出处。"
+    return "取用依据为" + basis.rstrip("。") + "。"
 
 
-def _use_god_policy_narrative(chain: dict) -> str:
-    """362 批：现代问法政策——用神落在薄底座层时，把「薄在哪、怎么办」说出来。
-
-    只陈述，不改判：用神取值与 verdict 一律不动（step2 的 policy 标记同为只标记）。
-    """
-    s2 = chain.get("step2_use_god_identification") or {}
-    pol = s2.get("use_god_policy") or {}
-    if not pol:
-        return ""
-    if pol.get("kind") == "fallback_shi_yao":
-        return f"用神口径提示：{pol.get('why','')}——{pol.get('advice','')}"
-    if pol.get("kind") == "thin_single_char_key":
-        return f"用神口径提示：{pol.get('why','')}——{pol.get('advice','')}"
-    return ""
-
-
-def _build_narrative_block(a: dict, chain: dict) -> str:
-    """构造正文的额外叙事段落，注入到数据展示之前给读者"读卦引导"。"""
-    parts = []
-
-    spir = _spirit_narrative(chain)
-    if spir:
-        parts.append(f"六神方面：{spir}")
-
-    shiy = _shi_yao_narrative(a)
-    if shiy:
-        parts.append(shiy)
-
-    body_note = _hexagram_body_narrative(chain)
-    if body_note:
-        parts.append(f"卦身信号：{body_note}")
-
-    use_basis = _use_god_basis_narrative(chain)
-    if use_basis:
-        parts.append(use_basis)
-
-    use_policy = _use_god_policy_narrative(chain)
-    if use_policy:
-        parts.append(use_policy)
-
-    if not parts:
-        return ""
-    return "\n".join(parts) + "\n"
-
-
-def narrate(a: dict) -> str:
-    """analyze JSON → 完整正文（师傅口吻，人话叙述，口径诚实）。
-
-    以 human_narrative 的叙事层为正文主体，替代 format_reading_output
-    的原始字段报表结构。保留 六神临用/持世/卦身 三个专项叙事段，
-    它们由 _build_narrative_block 生成，插入正文给读者"读卦引导"。
-
-    整体结构：
-      1. 专项叙事段（六神临用/持世/卦身/用神所本）
-      2. 正文段落（结论→旺衰→病药/星煞→动变→格局→综合）
-      3. 应期
-      4. 趋避建议
-      5. 经典引文
-      6. 象判边界声明
-
-    病药/星煞段由 human_narrative 从 analyze 的 bing_yao / shensha_panel
-    组装（文案在 data/narrative_templates.json），本层不新增象数结论。
-    """
-    chain = a.get("thinking_chain") or {}
-    # 注意：build_human_narrative 内部需要 reading 段字段与 thinking_chain，
-    # 这里传递完整的 a（包含 thinking_chain），避免 _ensure_thinking_chain 抛异常。
-    result = dict(a)
-
-    # 1. 构造结构化叙事（human_narrative 提供）
+def brief(a: dict) -> str:
+    """DSH 与技能共用的短答。只读本次分析，不起卦、不选另一组应期。"""
     from narrate_core import build_human_narrative
-    narrative = build_human_narrative(result)
+    n = build_human_narrative(a)
+    s = a.get("chart_summary") or {}
+    tc = a.get("thinking_chain") or {}
+    s2 = tc.get("step2_use_god_identification") or {}
+    lines = [f"问题：{' '.join(n['question'].split())}", f"{n['reading_label']}。{n['headline']}"]
+    ctx = s2.get("question_context") or {}
+    window = (a.get("conclusion") or {}).get("应期窗口") or {}
+    if n["timing_plain"] and (ctx.get("ask") == "时间" or window.get("所问时段")):
+        lines.append(n["timing_plain"])
+    if ctx.get("advice") not in ("寻人", "疾病", "胎产"):
+        lines.append(n["use_god"]["strength_plain"])
+    if not n["limited"]:
+        lines.append(n["explain_summary"])
+    lines.extend(n["advice"][:1])
+    hexagram = s.get("卦名") or n["hexagram"]
+    if s.get("变卦"):
+        hexagram += "变" + s["变卦"]
+    moving = "、".join(map(str, s.get("动爻") or []))
+    movement = f"第{moving}爻动" if moving else "无明动"
+    hidden = (tc.get("step3_strength_analysis") or {}).get("hidden_movement")
+    if hidden:
+        movement += "，另见暗动"
+    values = [str(y["value"]) for y in (a.get("original_hexagram") or {}).get("yao_lines") or []
+              if y.get("value") is not None]
+    raw = f" 初至上爻为 {','.join(values)}。" if len(values) == 6 else ""
+    lines.append(f"{s.get('时间') or ''} {hexagram}，{movement}。{raw}".strip())
+    for warning in a.get("warnings") or []:
+        if warning.get("code") in {"ENGINE_REVISION_UNKNOWN", "SOURCES_REVISION_UNKNOWN"}:
+            continue  # 技术元数据留在报告附录。
+        if warning.get("message"):
+            lines.append(warning["message"])
+    return "\n".join(line for line in lines if line)
 
-    # 2. 专项叙事段：六神临用 / 持世 / 卦身 / 用神所本
-    narrative_block = _build_narrative_block(a, chain)
 
-    # 3. 正文段落（human_narrative 已按"结论→旺衰→动变→格局→综合"排列）
-    body_paragraphs = list(narrative.get("body") or [])
-    # 在结论段（p1）之后插入专项叙事段，让读者先知道核心辅助信号
-    if narrative_block and body_paragraphs:
-        body_paragraphs = [body_paragraphs[0], narrative_block] + body_paragraphs[1:]
-    elif narrative_block:
-        body_paragraphs = [narrative_block]
-
-    # 3.5 象段（362 批）：类象/卦爻辞/互体/六神象义/方位——素材型象分析。
-    # 与「断」分流：象段只呈现素材，不写吉凶判词，不进评分（CONTRACT §五-bis）。
-    # 象层装配失败（analyze 未产 xiang）时本段整体不出，不留空壳。
-    xiang_text = ""
-    try:
-        from xiang import format_xiang_text
-        xiang_text = format_xiang_text(a.get("xiang") or {})
-    except Exception:  # pragma: no cover - 象段缺失不得拖垮正文
-        xiang_text = ""
-
-    # 4. 应期段
-    timing_plain = narrative.get("timing_plain") or ""
-    timing_section = f"**时间上**：{timing_plain}" if timing_plain else ""
-
-    # 5. 趋避建议
-    advice_items = narrative.get("advice") or []
-    advice_lines = []
-    if advice_items:
-        advice_lines = ["**可以这样做**："]
-        for i, adv in enumerate(advice_items, 1):
-            advice_lines.append(f"{i}. {adv}")
-
-    # 6. 经典引文
-    quotes = narrative.get("classical_quotes") or []
-    quote_lines = []
-    if quotes:
-        # 引导句外置 narrative_templates.json#narrate_shell.quote_lead（与 narrate_core 同一出处）
-        quote_lines = [_SHELL.get("quote_lead") or "古人类似情境也说过："]
-        for q in quotes:
-            tag = "（今译）" if q.get("quote_kind") == "paraphrase" else ""
-            quote_lines.append(f"- （{q['source']}）{tag}{q['quote']}")
-
-    # 7. 象判边界
-    boundary = _BOUNDARY_TEXT
-
-    # 8. 汇总
+def narrate(a: dict, *, narrative: dict | None = None, details_only: bool = False) -> str:
+    """正文与短答共享同一份要点。分节报告已展示结要、应期和建议时只取依据。"""
+    from narrate_core import build_human_narrative
+    from xiang import format_xiang_text
+    from narrate_core import _pos_name
+    n = narrative or build_human_narrative(a)
+    chain = a.get("thinking_chain") or {}
+    s2 = chain.get("step2_use_god_identification") or {}
     parts = []
-    for p in body_paragraphs:
-        if p:
-            parts.append(p)
-    if xiang_text:
-        parts.append(xiang_text)
-    if timing_section:
-        parts.append(timing_section)
-    if advice_lines:
-        parts.append("\n".join(advice_lines))
-    if quote_lines:
-        parts.append("\n".join(quote_lines))
-    if boundary:
-        parts.append(boundary)
-
-    text = "\n\n".join(parts)
-
-    # 9. 防御性过滤：确保无内部评分/百分比泄漏到交付正文（SKILL.md）
-    return _filter_metric_exposure(text)
+    if not details_only:
+        parts.append(f"**{n['reading_label']}**。{n['headline']}")
+        if n["timing_plain"]:
+            parts.append("**应期**。" + n["timing_plain"])
+    parts.extend(n["body"][1:])
+    if not s2.get("use_god_policy") and (s2.get("question_context") or {}).get("advice") != "寻人":
+        parts.append(_basis(a))
+    if not n["limited"]:
+        adv = a.get("advanced_analysis") or {}
+        relation = (adv.get("shi_yao_relation") or {}).get("relation")
+        facts = [f"{relation}持世"] if relation else []
+        spirit = (((a.get("xiang") or {}).get("spirit") or {}).get("use_god") or {}).get("spirit")
+        if spirit:
+            facts.append(f"用神临{spirit}")
+        body = adv.get("hexagram_body") or {}
+        positions = "、".join(_pos_name(p) for p in body.get("body_positions") or [])
+        if positions:
+            facts.append(f"卦身{body.get('body_branch') or ''}在{positions}")
+        if facts:
+            parts.append("，".join(facts) + "。")
+        parts.append(format_xiang_text(a.get("xiang") or {}, compact=True))
+        for q in n.get("classical_quotes") or []:
+            kind = "今译" if q.get("quote_kind") == "paraphrase" else "原文"
+            parts.append(f"{q['source']}{kind}「{q['quote']}」")
+    if not details_only and n["advice"]:
+        parts.append("**可以这样做**\n\n" + "\n".join(f"- {adv}" for adv in n["advice"]))
+    return _filter_metric_exposure("\n\n".join(p for p in parts if p))
 
 
 class _OnceAction(argparse.Action):

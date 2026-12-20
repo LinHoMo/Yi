@@ -165,7 +165,8 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 from util import safe_get  # noqa: E402  通用工具（原 narrative_utils）
 from chain_verdicts import STEP5_YINGQI as YINGQI_TXT  # noqa: E402  断语装载（原 narrative_utils）
 
-from datetime import datetime  # noqa: E402
+from calendar import monthrange  # noqa: E402
+from datetime import datetime, timedelta  # noqa: E402
 import re  # noqa: E402
 
 _YD = load_data_json("narrative_templates.json", required=("yingqi_descriptions",))["yingqi_descriptions"]
@@ -223,6 +224,54 @@ def date_in_window(anchor: datetime, date_str: str, lo: int, hi: int) -> bool:
         return False
     delta = (dt - anchor).days
     return lo <= delta <= hi
+
+
+def requested_window(question: str, instant: str, *, time_question: bool = False) -> dict | None:
+    """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
+    # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
+    weekday = r"(?:本周|这周|下周|本星期|这个星期|下个星期|下星期|星期|周)[一二三四五六日天末]?"
+    period = (rf"今天|今日|今晚|明天|明日|明晚|后天|{weekday}|"
+              r"本月|这个月|下个月|下月|今年|明年|(?<!\d)\d{1,3}天内")
+    if time_question:
+        from chain_tables import TIME_WORDS
+        period = (f"(?:{period})" + r"(?=(?:内|里|的|大概|最早|最晚|具体|大约|\s)*(?:"
+                  + "|".join(map(re.escape, TIME_WORDS)) + "))")
+    words = [word for word in re.findall(period, question or "") if word not in ("周", "星期")]
+    if len(set(words)) != 1 or not instant:
+        return None
+    try:
+        anchor = datetime.fromisoformat(instant).date()
+    except ValueError:
+        return None
+    word = words[0]
+    lo = hi = anchor
+    if word in ("明天", "明日", "明晚", "后天"):
+        lo = hi = anchor + timedelta(days=2 if word == "后天" else 1)
+    elif re.fullmatch(weekday, word):
+        monday = anchor - timedelta(days=anchor.weekday())
+        if word.startswith("下"):
+            monday += timedelta(days=7)
+        hi = monday + timedelta(days=6)
+        lo = max(anchor, monday)
+        if word.endswith("末"):
+            lo = max(lo, monday + timedelta(days=5))
+        elif not word.endswith(("周", "星期")):
+            index = "一二三四五六日".index(word[-1].replace("天", "日"))
+            lo = hi = monday + timedelta(days=index)
+            if lo < anchor and word.startswith(("周", "星期")):
+                lo = hi = lo + timedelta(days=7)
+    elif word.endswith("月"):
+        hi = anchor.replace(day=monthrange(anchor.year, anchor.month)[1])
+        if word.startswith("下"):
+            lo = hi + timedelta(days=1)
+            hi = lo.replace(day=monthrange(lo.year, lo.month)[1])
+    elif word.endswith("年"):
+        if word == "明年":
+            lo = anchor.replace(year=anchor.year + 1, month=1, day=1)
+        hi = lo.replace(month=12, day=31)
+    elif word.endswith("天内"):
+        hi = anchor + timedelta(days=int(word[:-2]))
+    return {"原词": word, "起": lo.isoformat(), "止": hi.isoformat()}
 
 
 # ────────────────────────────────────────────────────────────────
@@ -657,6 +706,19 @@ def huatui_chong_branch(use_god_branch: str, changed_branch: str) -> str:
     return _chong(changed_branch)
 
 
+def _moving_use_line(yao_lines: list, step2: dict, branch: str) -> dict:
+    """只对实际选中的动爻论回头生克。同支、伏藏均不能借用其他爻的变化。"""
+    chosen = step2.get("selected_use_god") or {}
+    if not branch or step2.get("has_use_god_in_hexagram") is False:
+        return {}
+    pos = chosen.get("position")
+    matches = [row for row in yao_lines if isinstance(row, dict)
+               and row.get("earthly_branch") == branch and (not pos or row.get("position") == pos)]
+    if len(matches) != 1 or not matches[0].get("is_moving"):
+        return {}
+    return matches[0]
+
+
 def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strength_level: str,
                      is_empty, is_month_break, day_branch: str, month_branch: str,
                      step2_d: dict, speed: str) -> list:
@@ -664,17 +726,19 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     ranked: list[tuple[str, str]] = []
 
     yao_lines = ((r.get("original_hexagram") or {}).get("yao_lines")) or []
-    ug_moving = any(isinstance(y, dict) and y.get("earthly_branch") == use_god_branch
-                    and y.get("is_moving") for y in yao_lines)
+    moving_use = _moving_use_line(yao_lines, step2_d, use_god_branch)
+    ug_moving = bool(moving_use)
+    _chg_ug = moving_use.get("changed_earthly_branch") or moving_use.get("changed_branch") or ""
     changed_pairs = [(y.get("earthly_branch") or "",
                       y.get("changed_earthly_branch") or y.get("changed_branch") or "")
                      for y in yao_lines
                      if isinstance(y, dict) and y.get("is_moving")]
     changed_pairs = [(b, c) for b, c in changed_pairs if c]
     _gua_br = {y.get("earthly_branch") for y in yao_lines if isinstance(y, dict)}
-    # 动而化回头生：古籍以"生我之日"为应，且此则先于旬空——动爻得生则不作空论
-    hui_tou_sheng = [c for b, c in changed_pairs
-                     if SHENG_CYCLE.get(BRANCH_ELEMENTS.get(c, "")) == use_god_element]
+    # 《增删卜易》源L444「此谓之用神自动变出之爻能生克冲合用神也」。
+    hui_tou_sheng = [_chg_ug] if (
+        _chg_ug and SHENG_CYCLE.get(BRANCH_ELEMENTS.get(_chg_ug)) == use_god_element
+    ) else []
     fu_detail = step2_d.get("fu_cang_detail") or {}
     fu_res = (fu_detail.get("results") or [{}])[0] if isinstance(fu_detail, dict) else {}
     fu_shen = fu_res.get("fu_shen") or {}
@@ -712,8 +776,6 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     # 许寅年仍以原品起用」答的是**本爻值年**；源L1353「寅木一爻独发，化出丑父」「寅木一爻独发，化出丑父，
     # 乃应正月得见父灵」答的又是化出之父。本条只做"选哪一条化出支"的修正，
     # 不据此断言化出支一定优于本爻值——那需要按门类再分。
-    _chg_ug = next((c for (b0, c) in changed_pairs
-                    if b0 == use_god_branch and c), "")
     _chg0 = _chg_ug or (changed_pairs[0][1] if changed_pairs else "")
     # 用神化退神：《增删卜易》源L969 逐字「化退神、忌值忌冲：如酉化申，乃为退神」，同条又逐字
     # 「有应申月日者，有应寅日月者」——「值」（变出之支，已在上方化出之支档排）与「冲」并列两支，
@@ -783,7 +845,7 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
                     continue
                 _tok2 = f"{_pb}日"
                 if all(_tok2 != t for t, _ in ranked):
-                    _rank(ranked, _pb, "用神旬空，出空后生旺之日")
+                    _rank(ranked, _pb, YINGQI_TXT["after_void_peak"]["text"])
                     _j = next(i for i, (t, _) in enumerate(ranked) if t == _tok2)
                     if _j > 2:
                         ranked.insert(2, ranked.pop(_j))
@@ -859,10 +921,8 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     # 同名 token 由 _rank 去重，G6a 只在更早的则都不触发时补位。
     _ke_shen: list[str] = []
     _ug_lin_yue = bool(use_god_branch) and use_god_branch == month_branch
-    if _ug_lin_yue:
-        for _b, _c in changed_pairs:
-            if _b == use_god_branch and _c and KE_CYCLE.get(BRANCH_ELEMENTS.get(_c, "")) == use_god_element:
-                _ke_shen.append(_c)                    # ① 回头克（逢伤形）
+    if _ug_lin_yue and _chg_ug and KE_CYCLE.get(BRANCH_ELEMENTS.get(_chg_ug)) == use_god_element:
+        _ke_shen.append(_chg_ug)                       # ① 回头克（逢伤形）
     if use_god_branch and not ug_moving:
         for _y in yao_lines:
             if isinstance(_y, dict) and _y.get("is_moving"):
@@ -993,13 +1053,6 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
                         "水": "子亥"}.get(use_god_element or "", ""):
                 if _pb != PEAK_BRANCH.get(use_god_element or "", ""):
                     _rank(ranked, _pb, YINGQI_TXT["use_weak_wait_prosper"]["text"])
-        # 同五行的其余当旺之支（土四支、水亥子、木寅卯、火巳午、金申酉）
-        # 书证：《卜筮全书》源L4079「应在身财生旺日」、《断易天机》源L1606「以财爻生旺日到」
-        # ——「生旺日」是五行旺支的**整组**，旧实现每种五行只取一支（水只得亥、火只得巳）。
-        if _ks_os.environ.get("YI_YONGSHEN_WANGRI", "1") != "0":
-            for _pb in {"木": "卯寅", "火": "午巳", "土": "戌丑未", "金": "酉申",
-                        "水": "子亥"}.get(use_god_element or "", ""):
-                _rank(ranked, _pb, YINGQI_TXT["use_weak_wait_prosper"]["text"])
     # 独发之爻值日：《增删卜易·应期总注》源L958「动而逢合逢值：如主事爻临子水发动，
     # 后遇丑日子日而应之」＋《易冒》独发章源L438「然后以独发独静之爻定其时，则每有验」、
     # 源L439「独发独静可以定时日」。只在**仅一爻动**（独发，主事爻可机械判定）且该爻
@@ -1046,10 +1099,8 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
             _rank(ranked, _he(_wb), "世爻发动，逢合之日（世動逢合）")
     # G6a 化出之支回头克用神，冲去该支：《增删卜易》天时章「父母子水動被未土回頭克，
     # 丑日而雨。應丑日者，沖去未土合起父母」＋觉子按语「合住爻沖開之日時必晴」。
-    for _b, _c in changed_pairs:
-        _c_el = BRANCH_ELEMENTS.get(_c or "", "")
-        if _c_el and use_god_element and KE_CYCLE.get(_c_el) == use_god_element:
-            _rank(ranked, _chong(_c), f"化出{_c}克用，冲去之支（冲去{_c}）")
+    if _chg_ug and KE_CYCLE.get(BRANCH_ELEMENTS.get(_chg_ug)) == use_god_element:
+        _rank(ranked, _chong(_chg_ug), f"化出{_chg_ug}克用，冲去之支（冲去{_chg_ug}）")
 
     # 月级阶梯：《增刪卜易》「遠則應月﹐近則應日」（norm@79289）——同一套"解除障碍之期"
     # 在月单位上另排一遍。

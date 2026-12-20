@@ -27,21 +27,8 @@ ensure_kernel_on_path(__file__)
 
 
 def _summary(a: dict) -> list[str]:
-    con = a.get("conclusion") or {}
-    oh = a.get("original_hexagram") or {}
-    ch = a.get("changed_hexagram") or {}
-    lines = [f"问：{a.get('question') or ''}"]
-    if oh.get("name"):
-        lines.append(f"本卦：{oh['name']}"
-                     + (f"（{oh.get('palace') or ''}宫·{oh.get('generation') or ''}）"
-                        if oh.get("palace") else ""))
-    if ch.get("name"):
-        lines.append(f"变卦：{ch['name']}")
-    if con.get("方向"):
-        lines.append(f"结论：{con['方向']}")
-    if con.get("应期"):
-        lines.append("应期：" + "、".join(map(str, con["应期"])))
-    return lines
+    from narrate import brief
+    return brief(a).splitlines()
 
 
 def _collect_feedback(analyze_json: dict, report_path: Path) -> None:

@@ -24,13 +24,13 @@ YIN_GAP = 8  # 阴爻中间缺口宽度
 
 _SVG_STYLE = (
     '<style>'
-    '.hex-title{font:bold 14px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#332e26}'
-    '.hex-sub{font:12px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#6b6252}'
+    '.hex-title{font:bold 18px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#332e26}'
+    '.hex-sub{font:17px "Noto Serif SC","Songti SC","Microsoft YaHei",serif;fill:#6b6252}'
     '.yang-line{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
     '.yin-line-l,.yin-line-r{stroke:#332e26;stroke-width:6;stroke-linecap:round}'
     '.moving-marker{fill:#a8402f;font:bold 16px sans-serif}'
-    '.world-mark{fill:#a8402f;font:bold 12px sans-serif}'
-    '.response-mark{fill:#41586a;font:bold 12px sans-serif}'
+    '.world-mark{fill:#a8402f;font:bold 17px sans-serif}'
+    '.response-mark{fill:#41586a;font:bold 17px sans-serif}'
     '</style>'
 )
 
@@ -125,7 +125,9 @@ def generate_hexagram_diagram(result_data, width=700, height=240, layout="wide")
     orig_name = orig.get("name", "?")
     lines_l = list(reversed(orig.get("yao_lines", [])))
 
-    title_text = f"卦盘：本卦 {orig_name}" + (f"，变卦 {changed.get('name', '?')}" if changed else "（静卦无变）")
+    hidden = (result_data.get("thinking_chain") or {}).get("step3_strength_analysis", {}).get("hidden_movement")
+    still = "（无明动，另见暗动）" if hidden else "（静卦无变）"
+    title_text = f"卦盘：本卦 {orig_name}" + (f"，变卦 {changed.get('name', '?')}" if changed else still)
     desc_text = "；".join(_line_summary(y) for y in (orig.get("yao_lines", []) or [])) or "无爻线数据"
     if changed:
         desc_text += "。变爻位：" + ("、".join(str(p) for p in (changed.get("changed_lines") or [])) or "无")
@@ -143,6 +145,8 @@ def generate_hexagram_diagram(result_data, width=700, height=240, layout="wide")
     ]
 
     title_l = f"本卦：{orig_name}（{orig.get('palace', '?')}宫 {orig.get('generation', '?')}）"
+    if hidden and not changed:
+        title_l += " · 另见暗动"
     if narrow:
         parts.append(f'<text x="170" y="30" text-anchor="middle" class="hex-title">{html.escape(title_l)}</text>')
         _draw_lines(parts, lines_l, 40, 60, labels=True)

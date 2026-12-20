@@ -12,6 +12,7 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
+from input_normalize import question_years  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
 
@@ -235,6 +236,215 @@ def _limit_lines(limits: list[str]) -> list[str]:
     return out
 
 
+def boundary_lines(a: dict) -> list[str]:
+    """同一交节的年、月两组候选按先后并列，不能拼出一张确定盘。"""
+    rows = (a.get("conclusion") or {}).get("candidates") or []
+    lines = []
+    names = {"year": "年柱", "month": "月柱"}
+    for row in rows:
+        pair = row.get("candidates") or {}
+        before = (pair.get("before") or {}).get("ganzhi")
+        after = (pair.get("after") or {}).get("ganzhi")
+        if before and after:
+            label = names.get(row.get("kind"), "干支")
+            lines.append(f"{label}候选：{row.get('term')}前 {before}，交节后 {after}"
+                         f"（交节时刻 {row.get('instant')}，北京时）。")
+    return lines
+
+
+def _year_lines(a: dict) -> list[str]:
+    con = a.get("conclusion") or {}
+    years = con.get("liunian") or []
+    if len(years) != 1:
+        return []
+    y = years[0]
+    lines = [f"{y['year']} 流年（立春起）：{y['ganzhi']}，年干相对日主为{y['ten_god']}。"]
+    runs = {row["index"]: row for row in a.get("dayun") or []}
+    matches = con.get("dayun_liunian") or []
+    if runs and not matches:
+        lines.append("该流年不在已排的大运区间内。")
+    if len(matches) > 1:
+        lines.append("这一流年中途交运，需按交运日期分段看。")
+    for match in matches:
+        run = runs[match["dayun_index"]]
+        # 摘要中的十神一律以日主为参照。岁干相对运干的十神留在结构明细里。
+        facts = [r["text"].split("——")[0].replace("=", "为") for r in match["relations"]
+                 if r["kind"] != "ten_god_stem"]
+        relations = "、".join(facts[:2])
+        text = f"同期大运：{run['ganzhi']}（自 {run['start_datetime'][:10]} 起）"
+        lines.append(text + (f"，{relations}" if relations else "") + "。")
+    for item in a.get("liunian_ming_yindong") or []:
+        if item["year"] == y["year"] and item.get("relations"):
+            lines.append("对照命局：" + "、".join(r["text"] for r in item["relations"][:2]) + "。")
+    if matches:
+        lines.append("不能单凭一项相合或相克定吉凶。")
+    return lines
+
+
+def _topics(a: dict) -> set[str]:
+    q = a.get("question") or ""
+    topics = {
+        "run": "大运|起运|交运|行运|岁运",
+        "year": "流年|流月|岁运",
+        "pattern": "格局|取格|成格|破格|从格|化格|什么格|身强|身弱|强弱",
+        "use": "用神|调候|扶抑|喜忌|喜用|忌神",
+        "pillar": "十神|藏干|六亲",
+        "family": "宫位|六亲|父母|配偶|子女|婚姻|感情|夫妻|家庭|结婚|恋爱|伴侣|姻缘|正缘",
+        "work": "事业|工作|升职|职业|岗位|换岗|跳槽|创业|考公|求职|晋升",
+        "health": "治疗|病情|健康|手术|体质|疾病",
+        "elements": "五行|缺金|缺木|缺水|缺火|缺土|缺什么",
+        "character": "性格|性情|个性",
+        "empty": "空亡|旬空",
+        "money": "财运|财星|正财|偏财|收入|理财|投资|赚钱",
+    }
+    selected = {name for name, terms in topics.items() if re.search(terms, q)}
+    if len((a.get("conclusion") or {}).get("liunian") or []) == 1 or question_years(q):
+        selected.add("year")
+    return selected
+
+
+def brief(a: dict) -> str:
+    """只投影已算事实，供报告开头与宿主工具共用。"""
+    s, con, status = a["chart_summary"], a["conclusion"], _status(a)
+    pillars = s.get("四柱") or {}
+    q = " ".join((a.get("question") or "").split())
+    lines = [f"问题：{q}"] if q and q != "命局排盘" else []
+    precision = status.get("time_precision")
+    label = {"minute": "精确到分钟", "branch": "仅知时辰，按代表时刻估算",
+             "unknown": "时辰未知，只读年月日"}.get(precision, "按所给干支")
+    affected = status.get("boundary_fields") or []
+    fixed = [(name if affected else "") + pillars[k]
+             for k, name in (("year", "年柱 "), ("month", "月柱 "), ("day", "日柱 "), ("hour", "时柱 "))
+             if k not in affected and pillars.get(k)]
+    title = "已定各柱" if affected else ("四柱" if len(fixed) == 4 else "三柱")
+    lines.append(f"{title}：{' '.join(fixed)}。日主：{s['日主']}。输入精度：{label}。")
+    if affected:
+        lines.extend(boundary_lines(a))
+        lines.append("出生时间跨交节边界，强弱、格局、喜用与行运暂不定。请核对出生钟点和时区。")
+    elif precision == "unknown":
+        lines.append("缺时柱，不判强弱、格局、喜用与大运。可补充时辰，不用猜具体分钟。")
+    else:
+        sp = a.get("strength") or {}
+        year_lines = _year_lines(a)
+        lines.extend(year_lines)
+        topics = _topics(a)
+        overview = not topics
+        asks_pattern = "pattern" in topics
+        asks_use = "use" in topics
+        asks_work = "work" in topics
+        if "run" in topics and not year_lines and a.get("dayun"):
+            runs = a["dayun"]
+            if re.search("起运|几岁交运", q):
+                runs = runs[:1]
+            parts = []
+            for d in runs:
+                start = d.get("start_datetime")
+                date = f" {start[:10]}" if start else ""
+                parts.append(f"{d['ganzhi']} 约{d['start_age']}岁{date}")
+            lines.append("大运起点（折算，北京时）：" + " → ".join(parts))
+        if len(question_years(q)) > 1:
+            if year_lines:
+                lines.append("问题涉及多个年份，本次只对照上面这一年，不能据此比较其余年份。")
+            else:
+                lines.append("问题涉及多个年份。请分别指定所问年份，逐年核对流年和同期大运。")
+        elif re.search("流年|岁运|流月", q) and len(con.get("liunian") or []) > 1:
+            years = con["liunian"]
+            lines.append(f"流年表仅覆盖 {years[0]['year']} 至 {years[-1]['year']}，"
+                         "请指定所问年份再作对照。")
+        if year_lines and "流月" in q and a.get("liu_yue"):
+            lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
+        if "health" in topics:
+            lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
+        if "elements" in topics:
+            zf = (a.get("xiang") or {}).get("zangfu") or {}
+            counts = zf.get("counts") or {}
+            if counts:
+                lines.append("按四柱天干和地支本身计数，" + "、".join(f"{e}{n}" for e, n in counts.items()) + "。")
+                missing = "、".join(i["五行"] for i in zf.get("缺") or [])
+                lines.append((f"这一口径中未见{missing}。" if missing else "这一口径中五行齐全。")
+                             + "此处不另计藏干，数量也不能代替旺衰和喜忌。")
+        if "character" in topics:
+            images = (a.get("xiang") or {}).get("liugin") or {}
+            roles = [f"{cn}干{images[cn]['ten_god']}取象为{images[cn]['象意']}"
+                     for cn in ("年", "月", "时") if (images.get(cn) or {}).get("象意")]
+            if roles:
+                lines.append("、".join(roles[:2]) + "。")
+            lines.append("十神取象只能提供观察角度，不能据此给性格定型。")
+        if "family" in topics:
+            palaces = (a.get("xiang") or {}).get("gongwei") or {}
+            wanted = {"日": "配偶|婚姻|感情|夫妻|结婚|恋爱|伴侣|姻缘|正缘", "时": "子女", "年": "父母", "月": "父母"}
+            keys = [k for k, words in wanted.items() if re.search(words, q)]
+            for key, p in palaces.items():
+                if (not keys or key in keys) and isinstance(p, dict) and p.get("宫位"):
+                    lines.append(f"{key}柱 {p['ganzhi']}，{p['宫位']}。")
+            if year_lines and re.search("结婚|婚期|姻缘", q):
+                lines.append("夫妻宫和当年岁运不能确定婚期，是否结婚还要看双方意愿与安排。")
+            elif re.search("何时|什么时候|哪年|几岁|多久|哪一年|哪天", q):
+                lines.append("宫位不能确定事件发生的时间。若要对照某一年，请指定该年查看岁运关系。")
+            else:
+                lines.append("宫位只表示这段关系在命局中的位置，不能据此推断对方身份或意愿。")
+        if "pillar" in topics:
+            lines.extend(_pillar_detail(a)[1:])
+        if overview or asks_pattern or (asks_work and not year_lines):
+            basis = (sp.get("pattern_basis") or "月令取格").replace("=", "为")
+            lines.append(f"主格为{s['格局']}，依据是{basis}。")
+            if sp.get("tentative_special"):
+                lines.append(f"另有候选「{sp['tentative_special']}」，尚不足以替代主格。")
+        if asks_pattern:
+            if con.get("pattern_cheng_bai"):
+                lines.append(f"按主格论为{con['pattern_cheng_bai']}，只说明结构条件。")
+        if overview or asks_use or asks_pattern or (asks_work and not year_lines):
+            compare = con.get("tiaohou_fuyi_conflict") or {}
+            if compare.get("tiaohou_perspective"):
+                lines.append(compare["tiaohou_perspective"].replace("=", "为") + "。")
+            elif asks_use and not a.get("tiaohou"):
+                lines.append("本盘没有可列的调候条目。")
+            taboo = "、".join(con.get("taboo_gods") or []) or "未列"
+            lines.append(f"按扶抑看，日主{s['强弱']}，喜用{s['喜用']}，忌{taboo}。")
+            if compare.get("conflict"):
+                lines.append(f"两种取法有分歧（{compare['label']}）。调候看寒暖燥湿，扶抑看强弱，不能合成一个喜忌结论。")
+            elif compare.get("label") == "一致":
+                lines.append("调候主神与扶抑喜用一致。")
+        for topic, label, gods in (("work", "官杀", ("正官", "七杀")), ("money", "财星", ("正财", "偏财"))):
+            if topic not in topics:
+                continue
+            roles = []
+            for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
+                info = (a.get("factors") or {}).get(key) or {}
+                if key != "day" and info.get("stem_ten_god") in gods:
+                    roles.append(f"{cn}干{a['pillars'][key]['stem']}为{info['stem_ten_god']}")
+                for hidden in info.get("ten_gods") or []:
+                    if hidden["ten_god"] in gods:
+                        roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}")
+            lines.append(f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。")
+            if topic == "work":
+                if re.search("换工作|跳槽|换岗", q):
+                    lines.append("官杀可用来观察岗位职责，不能单凭岁运决定去留。换岗前可对照新旧岗位的职责、试用条件和书面待遇。")
+                elif re.search("还是|选择|创业|考公", q):
+                    lines.append("官杀只能说明命局中的职分关系，不能替你选职业。可分别核对准入要求、投入和退路。")
+                else:
+                    lines.append("这些结构不能确定录用或晋升结果，仍要核对岗位要求和实际评审。")
+            else:
+                lines.append("财星是十神关系，不能据其多寡判断收入或投资回报。")
+        if (overview or "empty" in topics) and s.get("空亡"):
+            lines.append("日柱旬空：" + "、".join(s["空亡"]) + "。")
+    if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):
+        lines.append("涉及医疗、法律、投资或重大决策，请以相应专业意见为准。")
+    seen = set()
+    for source in (status, a.get("time_input") or {}, a):
+        for w in source.get("warnings") or []:
+            code = w.get("code")
+            if code not in seen and code not in {"hour_unknown", "limited_reading", "time_approximate",
+                                                 "ENGINE_REVISION_UNKNOWN", "SOURCES_REVISION_UNKNOWN"}:
+                if code != "zi_policy_explicit" or status.get("hour_branch") == "子":
+                    if code == "DAYUN_SKIPPED_NO_GENDER":
+                        lines.append("未提供性别，无法定大运顺逆。可先看命局和流年。")
+                    else:
+                        lines.append("提示：" + (w.get("message") or code))
+                seen.add(code)
+    return "\n".join(lines)
+
+
 def _narrate_unknown(a: dict) -> str:
     """时辰未知缩限正文：只排年月日，不判强弱/喜用/命身宫（规格 §2.5）。"""
     s = a.get("chart_summary") or {}
@@ -255,20 +465,52 @@ def _narrate_unknown(a: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def narrate(a: dict) -> str:
+def _focused_details(a: dict, topics: set[str]) -> str:
+    """报告已给短答，只补本题所需的依据。整盘仍由 narrate 的完整路径提供。"""
+    con = a["conclusion"]
+    notes = []
+    if len(con.get("liunian") or []) == 1:
+        active = {m["dayun_index"] for m in con.get("dayun_liunian") or []}
+        for item in a.get("dayun_cheng_bai") or []:
+            if item["dayun_index"] in active and item.get("verdict"):
+                detail = item.get("detail") or ""
+                if item["verdict"] == ["守局"]:
+                    detail = "按本命格局看，这步运没有改变原有的成败判断"
+                notes.append(f"{item['dayun']}运：{'、'.join(item['verdict'])}"
+                             + (f"，{detail}" if detail else "") + "。")
+    if "run" in topics and a.get("dayun"):
+        notes.append("交运日期按北京时折算。顺行数到下一节，逆行数到上一节，三日折一年，十年一换运。")
+    if "pattern" in topics and con.get("pattern_cheng_bai_basis"):
+        notes.append("格局成败依据：" + con["pattern_cheng_bai_basis"].replace("=", "为") + "。")
+    if "use" in topics and (a.get("tiaohou") or {}).get("main"):
+        th, p = a["tiaohou"], a["pillars"]
+        assist = f"，佐{th['assist']}" if th.get("assist") else ""
+        notes.append(f"按《穷通宝鉴》查{p['month']['branch']}月{p['day']['stem']}日，"
+                     f"以{th['main']}为主{assist}。扶抑另按日主强弱取用。")
+    if "work" in topics and "pillar" not in topics and "year" not in topics:
+        notes.extend(_pillar_detail(a))
+    return "\n\n".join(["## 命局依据", *notes]) if notes else ""
+
+
+def narrate(a: dict, *, details_only: bool = False) -> str:
+    if _status(a).get("boundary_fields"):
+        return "# 交节候选\n\n" + brief(a).replace("\n", "\n\n") + "\n"
     if "hour_unknown" in _limits(a):
         return _narrate_unknown(a)
 
     s = a.get("chart_summary") or {}
     con = a.get("conclusion") or {}
+    if details_only and not re.search("全盘|完整|全面|综合|整体", a.get("question") or ""):
+        topics = _topics(a)
+        if topics:
+            return _focused_details(a, topics)
     pillars = s.get("四柱") or {}
     gz = " ".join(str(pillars.get(k) or "—") for k in ("year", "month", "day", "hour"))
     dayun = a.get("dayun") or con.get("dayun") or []
 
     lines = [
-        "# 命局因子说明",
-        "",
-        f"四柱：{gz}（年月日时）。日主：{s.get('日主') or '—'}。",
+        "# 命局因子说明", "",
+        *([] if details_only else _year_lines(a) + [f"四柱：{gz}（年月日时）。日主：{s.get('日主') or '—'}。"]),
         f"命宫：{_gong_text(s.get('命宫'))}；身宫：{_gong_text(s.get('身宫'))}。",
         "",
     ]
@@ -381,12 +623,17 @@ def narrate(a: dict) -> str:
     if xunkong:
         lines.append(f"**空亡**：{'、'.join(xunkong)}（日柱旬空）。")
         lines.append("")
-    if dayun:
+    single_year = len(con.get("liunian") or []) == 1
+    active = {row["dayun_index"] for row in con.get("dayun_liunian") or []}
+    if single_year:
+        dayun = [row for row in dayun if row["index"] in active]
+    if dayun and not single_year:
         lines.append(_SECTION_LABELS["dayun"])
         for d in dayun:
+            start = d.get("start_datetime")
             lines.append(
                 f"- {d.get('start_age')}–{d.get('end_age')} 岁　{d.get('ganzhi')}"
-                f"（{d.get('ten_god') or '—'}）"
+                f"（{d.get('ten_god') or '—'}）" + (f"　{start[:10]} 起" if start else "")
             )
         sui = _dts_verse("歲運論")
         if sui:
@@ -403,14 +650,14 @@ def narrate(a: dict) -> str:
                      "补 `--gender 男|女` 重跑即得 8 步大运。")
         lines.append("")
     xs = con.get("dayun_liunian") or []
-    if xs:
+    if xs and len(con.get("liunian") or []) > 1:
         lines.append(_SECTION_LABELS["dayun_liunian"])
         for x in xs[:4]:
             rel = "；".join(r.get("text", "") for r in (x.get("relations") or [])[:2])
             lines.append(f"- {x.get('year')}（{x.get('liunian')}）× 运{x.get('dayun')}：{rel or '—'}")
         lines.append("")
     liunian = con.get("liunian") or []
-    if liunian:
+    if len(liunian) > 1:
         head = "、".join(f"{x.get('year')}{x.get('ganzhi')}({x.get('ten_god') or '—'})" for x in liunian[:6])
         lines.append(f"**流年前六年**（干支×十神对照，不批吉凶）：{head}…")
         lines.append("")
@@ -436,6 +683,9 @@ def narrate(a: dict) -> str:
     yin = a.get("dayun_ming_yindong") or []
     sui = a.get("liunian_ming_yindong") or []
     cheng = a.get("dayun_cheng_bai") or []
+    if single_year:
+        yin = [h for h in yin if h.get("dayun_index") in active]
+        cheng = [h for h in cheng if h.get("dayun_index") in active]
     yin_map = {h.get("dayun"): h for h in yin}
     if yin or sui or cheng:
         lines.append(_SECTION_LABELS["yun_induce"])
@@ -564,10 +814,11 @@ def narrate(a: dict) -> str:
     ly = a.get("liu_yue") or []
     if ly:
         head = "、".join(f"{x.get('ganzhi')}({x.get('ten_god') or '—'})" for x in ly)
-        lines.append(f"**流月**（正月起五虎遁，干支×十神对照，不批吉凶）：{head}。")
+        base = str(liunian[0]["year"]) + " 年" if len(liunian) == 1 else "出生干支年"
+        lines.append(f"**流月**（{base}，寅月起五虎遁）：{head}。")
         lines.append("")
     xy = a.get("xiao_yun") or []
-    if xy:
+    if xy and not single_year:
         head = "、".join(f"{x.get('age')}岁{x.get('ganzhi')}" for x in xy[:6])
         lines.append(f"**小运**（自生时起，机械对照；通行起法，流派有别）：{head}…")
         lines.append("")

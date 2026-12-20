@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """命·报告（render 段）—— 薄层：因子表 + narrate 正文。
 
-阶段 C（790 批）：在默认报告（`render()`，输出与既有口径逐字节一致）之外，
+阶段 C（790 批）：在默认报告（`render()`）之外，
 新增同一 analyze JSON 的三视图 `summary`／`evidence`／`audit`。三视图只读既有
 结构事实，不调 analyze、不二次计算、不新增吉凶断语；四类标注（书源原句／引擎映射／
 解释／未知）由 `_classify_source` 按既有文案确定性归类，不另造事实。
@@ -28,7 +28,7 @@ _LABELS = _VIEWS_TPL["labels"]
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
-from narrate import narrate
+from narrate import boundary_lines, brief, narrate
 
 PRECISION_UNKNOWN = "unknown"
 PRECISION_BRANCH = "branch"
@@ -96,25 +96,21 @@ def _profile_decisions_count(analyze_out: dict) -> int:
     return len(prof.get("decisions") or [])
 
 
-# ---------------------------------------------------------------- 默认报告（既有口径，逐字节不变）
+# ---------------------------------------------------------------- 默认报告
 def render(analyze_out: dict) -> str:
-    s = analyze_out.get("chart_summary") or {}
-    limits = _limits(analyze_out)
-    lines = [narrate(analyze_out)]
-    if limits:
-        lines += ["", "## 输入限制", ""]
-        for code in limits:
-            lines.append(f"- {_STATUS_TPL['limits_text'].get(code, code)}")
-    lines += ["", "## 机械因子", "", "| 项 | 值 |", "|---|---|"]
-    for k, v in s.items():
-        lines.append(f"| {k} | {v if v is not None else '—'} |")
+    if _view_status(analyze_out).get("boundary_fields"):
+        return narrate(analyze_out)
+    lines = ["# 八字命局", "", brief(analyze_out).replace("\n", "\n\n"), ""]
+    if _view_status(analyze_out).get("time_precision") != PRECISION_UNKNOWN:
+        details = narrate(analyze_out, details_only=True)
+        if details:
+            lines.append(details.replace("# 命局因子说明", "## 命局依据", 1))
     pillars = analyze_out.get("pillars") or {}
-    lines += ["", "## 四柱", "", "| 柱 | 干支 | 纳音 |", "|---|---|---|"]
-    for k in ("year", "month", "day", "hour"):
+    lines += ["", "## 机械因子", "", "| 柱 | 干支 | 纳音 |", "|---|---|---|"]
+    for k, label in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
         p = pillars.get(k) or {}
-        lines.append(f"| {k} | {p.get('ganzhi') or '—'} | {p.get('nayin') or '—'} |")
-    lines += ["", "本报告为象征推演与方向参考，非现实预测；"
-              "医疗、法律、投资等重大决策请以专业意见为准。"]
+        if p:
+            lines.append(f"| {label} | {p.get('ganzhi') or '—'} | {p.get('nayin') or '—'} |")
     return "\n".join(lines) + "\n"
 
 
@@ -920,6 +916,13 @@ _VIEW_BUILDERS = {
 def render_view(analyze_out: dict, view: str) -> str:
     if view not in _VIEW_BUILDERS:
         raise ValueError(f"未知视图：{view}")
+    if _view_status(analyze_out).get("boundary_fields"):
+        if view in ("time", "audit"):
+            return _VIEW_BUILDERS[view](analyze_out) + "\n" + "\n\n".join(boundary_lines(analyze_out)) + "\n"
+        text = narrate(analyze_out)
+        if view == "evidence":
+            text += "\n| 字段 | 来源 |\n|---|---|\n| 交节候选 | 交节瞬间与出生时间精度窗口 |\n"
+        return text + "\n" + _profile_brief(analyze_out) + "\n"
     return _VIEW_BUILDERS[view](analyze_out)
 
 
@@ -974,7 +977,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="命·报告（render 段）")
     ap.add_argument("analyze_json", nargs="?")
     ap.add_argument("--view", choices=("summary", "audit", "default", "full", "evidence", "time"), default=None, action=_OnceAction,
-                    help="报告视图；不传则输出既有默认报告（逐字节口径不变）。default/full/evidence 为三档分层视图（结论→机械因子→证据）；time 为时间基准视图")
+                    help="报告视图；不传则输出正文报告。default/full/evidence 为三档分层视图（结论→机械因子→证据）；time 为时间基准视图")
+    ap.add_argument("--print-brief", action="store_true", help="写报告的同时把解读要点输出到终端")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
     args = ap.parse_args()
 
@@ -1000,6 +1004,8 @@ def main() -> int:
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")
+            if args.print_brief:
+                print(brief(a))
         else:
             print(text)
     except OSError as exc:

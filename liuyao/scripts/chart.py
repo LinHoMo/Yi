@@ -34,10 +34,10 @@ force_utf8_stdio()
 
 
 def _parse_yao_values(text: str) -> list[int]:
-    vals = [int(x.strip()) for x in text.split(",") if x.strip()]
-    if len(vals) != 6 or any(v not in (6, 7, 8, 9) for v in vals):
+    fields = [x.strip() for x in text.replace("，", ",").split(",")]
+    if len(fields) != 6 or any(x not in ("6", "7", "8", "9") for x in fields):
         raise ValueError("--yao 需要 6 个爻值（6=老阴动,7=少阳静,8=少阴静,9=老阳动），如 7,8,9,7,6,8")
-    return vals
+    return [int(x) for x in fields]
 
 
 def _resolve_moment(datetime_str: str | None, hour: int | None,
@@ -100,6 +100,10 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     # 不许裸抛 AttributeError（ValueError 落到 main → _fail rc=2）。
     if mode != "manual" and yao is not None:
         raise ValueError("--yao 只在 --mode manual 下生效；coin/time/number 模式请去掉 --yao")
+    if mode != "number" and numbers is not None:
+        raise ValueError("--numbers 只在 --mode number 下生效")
+    if mode != "coin" and seed is not None:
+        raise ValueError(f"--mode {mode} 不接受 --seed，随机种子仅用于 coin")
     if mode == "manual" and yao is None:
         raise ValueError('--mode manual 需要 --yao "v1,...,v6"（初爻至上爻）')
 
@@ -180,15 +184,14 @@ def chart(mode: str, question: str, *, datetime_str: str | None = None,
     elif mode == "time":
         # 四段契约 chart 段的时间起卦必须走梅花易数时间算法；早期实现里本分支缺失，
         # mode="time" 落到下面 coin 兜底，导致同一时刻两次起卦得不同卦（实测 小畜/谦）。
-        if seed is not None:
-            raise ValueError("--mode time 是确定性起卦，不接受 --seed")
         yao_values = engine.time_based_hexagram(yy, mm, dd, hh)
     elif mode == "number":
         if not numbers:
             raise ValueError("--mode number 需要 --numbers \"a,b,c\"")
-        parts = [int(x.strip()) for x in numbers.split(",") if x.strip()]
-        if len(parts) != 3:
-            raise ValueError("--numbers 需要三个数字")
+        fields = numbers.replace("，", ",").split(",")
+        if len(fields) != 3 or not all(x.strip().removeprefix("-").isdecimal() for x in fields):
+            raise ValueError("--numbers 需要三个数字，用逗号分隔")
+        parts = [int(x) for x in fields]
         if any(p <= 0 for p in parts):
             raise ValueError("--numbers 三个数字都须为正整数（不接受 0 或负数）")
         yao_values = engine.number_based_hexagram(*parts)

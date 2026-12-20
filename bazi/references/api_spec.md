@@ -119,6 +119,7 @@ same-day（23:00 后仍作当日），23:xx 已属当日晚段；代表时刻取
 |------|------|------|
 | chart_json | 路径 | chart 段输出 JSON（位置参数；缺省跑内置样例兜底） |
 | `-o` | 路径 | analyze JSON（缺省打印 stdout） |
+| `--year` | 整数 | 单查该年立春至次年立春的流年及流月。需要公历出生锚点。可识别原问指向的单一年份，明确的公历年与参数冲突时报错。去年、今年、明年、后年以运行地公历年为基准，复现时以显式参数为准。多年份逐年指定。 |
 | `--profile` | 字符串 | 流派口径 id，取值须在注册面 `data/rules/schools.json` 内；缺省取 default_profile |
 
 `profile` 块字段：
@@ -146,8 +147,10 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 - `strength` / `strength_score` / `pattern` / `useful_gods` / `taboo_gods`
 - `dayun`：8 步（干支、起止岁、**运干十神**、`approximate`）
-  - 起运岁三种表示：`start_age`（年·0.1 年取整，旧字段兼容）、`start_age_years_decimal`（年·十进制全精度）、`start_age_months`（整年之后的整月余数）、`start_age_days`（整月之后的日余数）；`start_datetime` 为该步**交运绝对时刻**（instant 轴·北京墙钟 `YYYY-MM-DD HH:MM`，时区语义随 `time_base`；缺出生时刻的盘为 `null` 且 `approximate=true`，不冒充实历时刻）。时辰折十天：四部底本无直接折算表述，未实现，输出不伪造时/日余数。
-- `liunian`：流年干支×十神对照（不批吉凶）
+  - `start_age` 按年保留一位小数，`start_age_years_decimal` 保留四位。`start_age_months` 和 `start_age_days` 分别为整年后的整月、整月后的余日。按三日一岁、一时辰十日折算，整月按公历推进，余量按每月三十日折算。
+  - `start_datetime` 是折算交运时刻（北京时，精确到分钟）。每步从首次交运时刻推进十个公历年。缺出生日期时不提供交运日期，估算值标为 `approximate=true`。
+- `dayun_liunian` 只列与该流年有交集的运段。年中换运有两条，不在已排运段内或缺日期则留空。
+- `liunian` 按指定年列一行，未指定时从出生所属干支年起列十二行。指定年时 `liu_yue` 也按该年年干起寅月。
   - `year`＝**归属公历年（按立春切）**：条目干支所属干支年对应的民用公历年；年号锚点与干支步进统一在同一干支年区间（以立春交节 instant 为界，立春前出生者归属上一公历年）。条目内 `year` 与 `ganzhi` 同锚，不允许互相矛盾。
 - `verdicts[]`：机械标签，各带 `basis`
 - `方向` 恒为空；`应期` 恒为空
@@ -155,11 +158,11 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 
 ## narrate / render
 
-因子正文与报告；结尾保留「非宿命论、重大决策以专业意见为准」。
+报告先回答原问题，再按所问内容列依据。交节不确定时并列候选，缺时柱时只读三柱。医疗、法律、投资及重大决策以专业意见为准。配合 `-o` 使用 `--print-brief` 可同时将简答写到终端。
 
-### 报告四视图（790 批三视图；816 批增 **time** 视图）
+### 报告视图
 
-`render.py` 新增 `--view`，取值 **summary**／**evidence**／**audit**／**time**；**不传 `--view` 时输出与既有默认报告字节级一致**。
+不传 `--view` 时按原问生成报告。需要完整因子正文可运行 `scripts/narrate.py`。专项视图可选 **summary**、**evidence**、**audit**、**time**，另有分档展示 **default** 和 **full**。
 各视图只读同一份 analyze JSON，不调 analyze、不二次计算、不新增吉凶断语。
 
 | 视图 | 要素 | 面向 |

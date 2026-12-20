@@ -1,48 +1,14 @@
-# 报告层「算了不印」审计：analyze 33 键中 29 键进读者面，question 零读取（636 批；790／803／808／816／817 批同步）
+# 报告字段与读取位置
 
-> 本批是**交付路径审计**，不涉古籍引文，故不声明底本（书证门按「非书证型文档」整篇不检视）。
-> 机器断言：`bazi/tests/report_layer_audit_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，4 组）。
-> **键数与读者数以 `python bazi/tests/report_layer_audit_test.py` 门内实跑为准**（§六.6：不拄快照）；
-> 下文表格是 636 批那张表的**读者面快照**（当时 analyze 29 键），后续批次只改判据与键面、未重排该表。
-> 现行键面真源是 `CONTRACT.md` §四 与 `bazi/data/rules/layer_contract.json`。
-> 817 批同步：816 批新增 `time_input` 后 analyze 33 键中 **29 键有交付读者、1 键零读取（question）、
-> 3 键工程元数据（warnings／rule_set_version／lineage）不进读者面**——这才是现行口径，旧标题「29 键里 1 键零读取」
-> 把「总量」与「读者面」混成一个数，已按实跑改正。
+字段范围以 `bazi/data/rules/layer_contract.json` 为判据。运行 `python bazi/tests/report_layer_audit_test.py` 可核对各字段的读取位置。消费方包括叙述、渲染、取象、格局与评测模块。字面量计数只反映引用位置，不能替代对实际报告的核对。
 
-## 一、读者面 29 键 × 五个消费者
+## 一、原问题进入交付
 
-按字面量计数（`narrate.py`／`render.py`／`xiang.py`／`pattern.py`／`eval/evaluate.py`），实跑：
+第八百四十六批起，`question` 用于选择简答与默认报告的依据。例如只问夫妻宫时保留日柱，单问指定流年时对照相关大运。日期、干支和主格均取自结构结果。透干与会支的研究候选不进入报告。
 
-| 键 | 计数 | 谁读（narrate／render／xiang／pattern／eval） |
-|---|---|---|
-| `pillars` | 16 | 2／3／1／0／10 |
-| `dayun` | 14 | 6／3／0／0／5 |
-| `strength` | 11 | 3／3／0／0／5 |
-| `tiaohou` | 10 | 1／2／0／0／7 |
-| `shensha` | 9 | 1／2／0／0／6 |
-| `chart_summary` | 9 | 6／3／0／0／0 |
-| `input_status` | 6 | 2／4／0／0／0（789 批新增三态输入警告键） |
-| `factors` | 6 | 1／2／2／0／1 |
-| `conclusion` | 5 | 1／4／0／0／0 |
-| `bing_yao` | 3 | 1／1／1／0／0 |
-| 其余 14 键（`dayun_ming_yindong`／`dayun_cheng_bai`／`female_fu_zi`／`liu_yue`／`liunian_ming_yindong`／`pillar_relations`／`san_hui`／`tai_yuan`／`ten_god_combos`／`tian_ke_di_chong`／`tong_guan`／`xiang`／`xiao_yun`／`xunkong`） | 各 2 | 多为 narrate 1／render 1 |
-| `birth` | 1 | 0／0／1／0／0 |
-| `calendar_policy` | 1 | 0／1／0／0／0（790 批审计视图读入版本信息段） |
-| `discipline` | 1 | 0／1／0／0／0（790 批审计视图读入版本信息段） |
-| `profile` | 2 | 0／2／0／0／0（803 批三视图读入：summary／audit 印 id+source，evidence 印 decisions 计数） |
-| **`question`** | **0** | 无 |
+## 二、工程元数据
 
-**28 键有读者，1 键交付路径零读取。**
-
-## 二、零读者键的性质
-
-### ① 元数据，不印属合理（现行只剩 `question`）
-
-| 键 | 取值（实证盘） | 用途 |
-|---|---|---|
-| `question` | `"命局排盘"` | 输入回显 |
-
-只为键面完整性与冒烟测试存在，没有交付读者是设计如此。
+`warnings`、`rule_set_version` 和 `lineage` 独立核对是否产出，不计入普通字段的读取次数。其余字段须有读取位置。
 
 > **790 批追记**：`calendar_policy`（`{"boundary": "day", "zi_hour": "same-day"}`，历法口径）与
 > `discipline`（`"bazi"`，学科名）原属本组零读者；790 批报告审计视图起由 `render.py` 读入版本信息段，
@@ -87,7 +53,7 @@ ming_shen_gong["shen_gong"] = {"branch": "卯", "ganzhi": "癸卯", "nayin": "�
 
 `bazi/tests/report_layer_audit_test.py` 四组：
 
-1. **读者面**：读者面白名单 29 键（analyze 33 键 − 3 个工程元数据 − `question`）；零读者键集恰为 `{question}`；`question` 必须仍是零读者且仍在输出（区分"没算"与"算了不印"）；
+1. **读者面**由契约白名单扣除工程元数据，非工程字段均须有读者。
 2. **profile 三视图读取（803 批）**：`profile` 必须仍被 analyze 生产；summary／audit 视图出现
    `口径：{id}（来源：{source}）`（id+source），evidence 视图出现 `口径决策：{decisions 条数} 条分歧登记`；
 3. **命身宫双源**：`chart_summary.命宫/身宫` 与 `ming_shen_gong.ming_gong/shen_gong` 的 `branch`／`ganzhi`／`nayin` 逐项相同；`narrate` 读的是 `chart_summary` 那份、**不得出现 `ming_shen_gong`**；
@@ -99,4 +65,4 @@ ming_shen_gong["shen_gong"] = {"branch": "卯", "ganzhi": "癸卯", "nayin": "�
 
 1. **`ming_shen_gong` 与 `chart_summary.命宫/身宫` 留哪个**：留后者（不动报告）、删前者；或反向；
 2. 若删顶层键，须按 §二 同步改 `layer_contract.json` 白名单与 CONTRACT.md 的键面描述；
-3. `question` 这个元数据键要不要在 `_meta`／契约注释里写明「仅供追溯、不进交付」。
+3. 原问题已用于报告选材，按正式输入核对。

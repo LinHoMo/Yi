@@ -41,7 +41,8 @@ from chain_tables import (
     _USE_GOD_LAYER_CITATIONS,
     JUE_MAP,
     USE_GOD_RELATIONSHIPS,
-    classify_question,
+    question_context,
+    PARTNER_KEYS,
 )
 
 
@@ -93,7 +94,7 @@ def step2_identify_use_god(r: dict) -> dict:
     # （858 批更正路径：旧注释写 data/rules/question_classes.json，该路径不存在。）
     # 下游唯一消费者：step5.compute_classical_adjustment 与 timing.
     # _rank_candidates——两处不再对问题自由文本做子串嗅探。
-    question_class = classify_question(f"{question_category} {question_text}")
+    context = question_context(_question_text(question_category, question_text))
 
     # 获取日月建信息
     div_time = safe_get(r, "divination_time", default={})
@@ -107,8 +108,19 @@ def step2_identify_use_god(r: dict) -> dict:
     empty = safe_get(r, "empty_branches", default=[])
 
     # ---------- 2.1: 确定用神类别 ----------
-    use_god_category = _determine_use_god_category(question_category, question_text)
-    use_god_basis = _use_god_basis(question_category, question_text, use_god_category)
+    decision = _decide_use_god(question_category, question_text, context=context)
+    use_god_category, meta = decision
+    use_god_basis = _use_god_basis(question_category, question_text, use_god_category, decision=decision)
+    policy = _use_god_policy(question_category, question_text, meta=meta)
+    if context["scenario"] == "marriage" and (
+        meta.get("label") == "婚恋称谓未明" or
+        (meta.get("source") == "词典" and not any(
+            w in question_text for w in ("妻", "夫", "嫁", "娶", "对象是男", "对象是女")))
+    ):
+        use_god_basis = "尚未明确所问关系，暂不指定婚恋双方的取用"
+        policy = {"kind": "relationship_unclear", "layer": "关系未明",
+                  "why": use_god_basis, "affects_score": False,
+                  "advice": "请说明是自己问伴侣还是代人问，以及对方的关系称谓。补充后沿用原卦。"}
 
     # ---------- 2.2: 定位用神在卦中的位置 ----------
     use_god_positions = _find_use_god_positions(
@@ -351,9 +363,10 @@ def step2_identify_use_god(r: dict) -> dict:
 
     return {
         "question_category": question_category,
-        "question_class": question_class,
+        "question_class": context["class"],
+        "question_context": context,
         # 362 批：现代问法政策标记（只标记不取值：不改用神、不进评分）
-        "use_god_policy": _use_god_policy(question_category, question_text),
+        "use_god_policy": policy,
         "use_god_category": use_god_category,
         "use_god_basis": use_god_basis,
         "use_god_element": use_god_element,
@@ -479,18 +492,19 @@ def _match_use_god_rule(text: str) -> dict | None:
     return _rule_on(base)
 
 
-def _use_god_basis(question_category: str, question_text: str, chosen: str) -> str:
+def _use_god_basis(question_category: str, question_text: str, chosen: str, *, decision=None) -> str:
     """用神所本：消费 _decide_use_god 的决策元信息，四层各说各的实话。
 
     法则与"词典·有引文族"报「《增刪卜易》：…」并带族标签；覆盖层报「覆盖规则「…」」；
     词典·推断族明说是推断；兜底保留原默认文案。不许把词典猜的说成古籍定论（铁律三）。
     """
-    got, meta = _decide_use_god(question_category, question_text)
+    got, meta = decision or _decide_use_god(question_category, question_text)
     if got != chosen:
         # 决策与调用方拿到的用神对不上时不编故事：退回最保守的默认说法。
         return "问题词典默认（无古籍逐条出处，未见过的问法会退化）"
     if meta["source"] == "法则":
-        return f"《增刪卜易》：{meta.get('citation', '')}"
+        book = "卜筮正宗" if "bushi_zhengzong" in meta.get("book", "") else "增刪卜易"
+        return f"《{book}》：{meta.get('citation', '')}"
     if meta["source"] == "覆盖":
         cite = meta.get("citation") or ""
         if cite:
@@ -507,7 +521,7 @@ def _use_god_basis(question_category: str, question_text: str, chosen: str) -> s
     return "问题词典默认（无古籍逐条出处，未见过的问法会退化）"
 
 
-def _use_god_policy(question_category: str, question_text: str) -> dict | None:
+def _use_god_policy(question_category: str, question_text: str, *, meta=None) -> dict | None:
     """362 批：现代问法政策标记——**只标记，不改取值、不进评分**。
 
     用神取法四层里，语义底座最薄的是两处（use_god_coverage.py 实测 219 条问法：
@@ -518,15 +532,15 @@ def _use_god_policy(question_category: str, question_text: str) -> dict | None:
     统计过它们占多少。本标记把「落在哪一层、薄在哪、该怎么办」写出来，
     **不改 use_god_category 的取值**，也不进任何评分项（改动即 [39] 门红）。
     """
-    _, meta = _decide_use_god(question_category, question_text)
+    if meta is None:
+        _, meta = _decide_use_god(question_category, question_text)
     src = meta.get("source")
     if src == "兜底":
         return {
             "kind": "fallback_shi_yao",
             "layer": "兜底",
             "why": "问法未命中法则／覆盖／词典三层的任何取用神定式，用神退到世爻（权宜口径）",
-            "advice": "建议转问：把问句压到古籍有定式的事类（求财／求官／疾病／失物／行人），"
-                      "或补出所问之「何人何物」再占",
+            "advice": "请补充所问的具体对象、双方关系和想确认的结果，沿用这次的爻值与起卦时间。",
             "affects_score": False,
         }
     if src == "词典":
@@ -538,7 +552,7 @@ def _use_god_policy(question_category: str, question_text: str) -> dict | None:
                 "layer": "词典·单字键",
                 "key": top,
                 "why": f"用神由问句里的单字「{top}」命中，语义底座薄于多字定式",
-                "advice": "可补出所问的具体事类再占，让用神落到法则／覆盖层",
+                "advice": "请确认这个字是否指所问对象，澄清后沿用原卦。",
                 "affects_score": False,
             }
     return None
@@ -551,14 +565,20 @@ def __check631() -> bool:
     return _os631.environ.get("YI_BING_SUBJECT", "1") != "0"
 
 
-def _decide_use_god(question_category: str, question_text: str) -> tuple[str, dict]:
+def _question_text(question_category: str, question_text: str) -> str:
+    """同一问句经两个字段传入时只匹配一次，且去掉末尾附带的卦名。"""
+    cat = (question_category or "").strip()
+    q = (question_text or "").strip()
+    return _strip_chart_tail(q if cat in q else f"{cat} {q}".strip())
+
+
+def _decide_use_god(question_category: str, question_text: str, *, context=None) -> tuple[str, dict]:
     """根据问题类型确定用神类别 — 使用打分制，避免顺序依赖。
 
     返回 (用神类别, 决策元信息 meta)：meta["source"] ∈ 法则|覆盖|词典|兜底，
     另带 label/citation/keys。`use_god_coverage` 的来源矩阵与 `_use_god_basis` 的
     所本文案都直接消费这份元信息，不再各自复刻判断（复刻过的那份把覆盖层命中的
-    问法误报成了"兜底"）。分层顺序与重构前逐字一致；`_determine_use_god_category`
-    取 [0] 供旧调用方，行为零漂移（金标准 288 例 + 三集分数核验）。
+    问法误报成了"兜底"）。`_determine_use_god_category` 只取类别供旧调用方。
     """
     from yishu_core.symbols import normalize_question_text
     layer_cite = _USE_GOD_LAYER_CITATIONS  # data 层装载的覆盖层展示引文（逐字核验过）
@@ -573,10 +593,13 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     # 下面「背景天气不夺所问天气」的剥离会失效：剥掉「占」前的「晴」后，「占」后仍留着
     # 拼接进来的第二份「因晴占何日雨」，互斥判据 pw & qw 非空 → 剥离不触发，
     # 于是「因晴占何日雨」仍按「晴」取子孙（WS025／WS027 实测）。同文只保留一份即可。
-    _cat = (question_category or "").strip()
-    _qtx = (question_text or "").strip()
-    _src = _qtx if (_cat and _qtx and (_cat == _qtx or _cat in _qtx)) else f"{_cat} {_qtx}"
-    combined = normalize_question_text(_src)
+    combined = normalize_question_text(_question_text(question_category, question_text))
+    context = context or question_context(combined)
+    # 女朋友不是泛称的「朋友」，也不是「占女」所指的晚辈。先分出名词，
+    # 仍让「女朋友的父亲」等关系法则先取问事对象，译词本身不作原书引文。
+    partner = next((k for k in PARTNER_KEYS if k in combined), None)
+    if partner:
+        combined = combined.replace(partner, "伴侣")
 
     # ── 「X卜Y」按「X占Y」读（第六八六批）──
     # 「卜」与「占」同义，但关系优先法则只认「占Y」句式（占者在前、所问对象在后）。
@@ -662,13 +685,31 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
                for _j in ("子", "女", "媳", "婿", "孙", "侄", "甥")):
             return _layer("X为晚辈→子孙", "子孙")
 
+    # 索还的是钱时，称谓说明欠款人，不能直接把问款项改成问亲友本人。
+    # 《增删卜易》源L3154「兄弟爻持世，索财不予」「应财生世，定怀忠」。
+    if context["focus"] == "款项收回" and context.get("use_key") == "讨债":
+        return _layer("索还款项→妻财", _QUESTION_USE_GOD_MAP["讨债"])
+
     # --- 原书明写的取用法则优先（带引文可核；《增刪卜易·用神章》"占父母弟兄取用神者
     #     皆在用神章內詳之"——关系定了用神就定了，不该由现代问法词典猜） ---
     rule = _match_use_god_rule(combined)
     if rule:
         return rule["use_god"], {"source": "法则", "label": "关系优先法则",
+                                 "book": rule.get("source") or "",
                                  "citation": rule.get("citation", ""),
                                  "keys": list(rule.get("trigger") or [])}
+
+    if partner:
+        key = PARTNER_KEYS[partner]
+        return _layer(f"现代关系称谓「{partner}」按「{key}」取用", _QUESTION_USE_GOD_MAP[key])
+    if context["scenario"] == "marriage":
+        # 《增刪卜易》男女两家取用不同。未交代所问对象的现代问法不能默认为男占。
+        if any(w in combined for w in ("女问", "女测", "女方问", "我是女", "女生问", "女占")):
+            return _layer("女问婚恋→官鬼", _QUESTION_USE_GOD_MAP["丈夫"])
+        if any(w in combined for w in ("男问", "男测", "男方问", "我是男", "男生问", "男占")):
+            return _layer("男问婚恋→妻财", _QUESTION_USE_GOD_MAP["女友"])
+        if any(w in combined for w in ("复合", "前任", "感情", "分手", "相亲", "表白", "挽回", "恋爱", "伴侣")):
+            return "世爻", {"source": "兜底", "label": "婚恋称谓未明", "keys": []}
 
     # --- 特殊优先级覆盖（高于 _QUESTION_USE_GOD_MAP 中的映射） ---
     # 提到具体人（父亲/母亲/儿子/女儿等）时，以该人为用神，优先级高于"出行→世"
@@ -702,7 +743,7 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     ):
         return _layer("自占病→世爻", "世爻")
     # 出行/行人占取世爻为用（仅当没有提到具体人时生效；出行章"世為出行人"见层引文表）
-    if any(k in combined for k in ("出行", "行人")):
+    if context["focus"] == "出行" or "行人" in combined:
         return _layer("出行行人→世爻", "世爻", "出行")
     # 633 批：交疏之人占以应爻为用——《卜筮正宗》源L2888 逐字
     # 「凡卜至交朋友，以兄弟用，今卜交疏之人当以应爻为用」。置于 category 精确匹配之前：
@@ -732,7 +773,8 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
 
     # 精确匹配优先
     if question_category in _QUESTION_USE_GOD_MAP:
-        return _QUESTION_USE_GOD_MAP[question_category],             {"source": "词典", "label": "", "citation": "", "keys": [question_category]}
+        return _QUESTION_USE_GOD_MAP[question_category], {
+            "source": "词典", "label": "", "citation": "", "keys": [question_category]}
 
     # 特殊复合语义（高优先级覆盖）：语境歧义消解
     # "见贵求财"：主体是"见贵"（求官）而非"求财" → 官鬼
@@ -744,7 +786,7 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     if "占子病" in combined or ("子病" in combined) or "痘" in combined:
         return _layer("占子病/痘症→子孙", "子孙", "占子")
     # 胎孕：以子孙为胎息，优先于句中「妻」
-    if any(k in combined for k in ("怀孕", "胎", "孕", "产", "怀")):
+    if context["focus"] == "胎产" or any(k in combined for k in ("孕", "胎儿", "胎息", "胎安", "分娩", "生产儿")):
         return _layer("胎孕→子孙", "子孙", "胎孕")
     # 久病/自身/自占病：以世爻为己身（自占病无主体判定已上移至覆盖层区，见前）
     if any(k in combined for k in ("久病", "自占病", "自身", "自测")) or (
@@ -802,6 +844,10 @@ def _decide_use_god(question_category: str, question_text: str) -> tuple[str, di
     # 定成子孙之误（《增删卜易》源L1953 逐字「占雨用父爻，占晴用子孙爻、财爻」，第七十二批）。
     _cited = [(k, rel) for k, rel in matched_pairs
               if (_QUESTION_USE_GOD_BASIS.get(k) or {}).get("kind") == "citation"]
+    # 明确的有据整词优先。只有宽泛单字、时间词或推断词时，才用问法补足语境。
+    key = context.get("use_key")
+    if key and key not in combined and not any(len(k) > 1 and k not in GENERIC_KEYWORDS for k, _ in _cited):
+        return _layer(f"现代问法「{context['focus']}」按「{key}」取用", _QUESTION_USE_GOD_MAP[key])
     if _cited:
         category_scores = {}
         category_first_pos = {}

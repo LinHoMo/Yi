@@ -23,6 +23,7 @@ _ks_setup(__file__)
 
 from datetime import datetime, timedelta
 
+from yishu_core.symbols import chu_xun_branch
 from util import safe_get
 from chain_tables import (
     _BRANCH_CLASH_MAP,
@@ -176,6 +177,8 @@ def calculate_yingqi(
                            YINGQI_TXT["use_alive_next_day"]["text"]))
 
     # MEDIUM: 用神动化进 → 逢值日（已由逢值规则覆盖）
+    # 月级候选独立保存，不能用公历 15 日冒充日级依据，或占用日级名额。
+    peak_months: list[str] = []
     # SLOW: 用神休囚 + 静 → 原神旺月/旺日
     if strength_level in ("偏弱", "弱", "极弱"):
         if yuan_shen_element:
@@ -185,15 +188,9 @@ def calculate_yingqi(
                     if ys_date and not any(_dates_overlap(ys_date, c[1]) for c in candidates):
                         candidates.append(("原神旺日(迟应)", ys_date, yb,
                                            f"用神休囚，待原神{yb}旺日"))
-        # 原神旺月 fallback
-        if yuan_shen_element:
-            peak_months = _ELEMENT_PEAK_MONTHS.get(yuan_shen_element, [])
-            for pm in peak_months:
-                d = datetime(base.year, pm, 15)
-                if d <= base:
-                    d = datetime(base.year + 1, pm, 15)
-                candidates.append(("原神旺月", d, "",
-                                   f"原神{yuan_shen_element}旺月（{pm}月）"))
+        for pm in _ELEMENT_PEAK_MONTHS.get(yuan_shen_element, []):
+            year = base.year + int(pm < base.month)
+            peak_months.append(f"{year:04d}-{pm:02d}")
 
     # ===== 阶梯接线（第七十九批「只增不换」＋第一百六十批用户裁「逐出改首条」）=====
     # 名次表按阶梯支首次出现建立。第七十九批实测过**逐出效应**（把阶梯支并进七条规则
@@ -215,6 +212,17 @@ def calculate_yingqi(
         _rank_of[_b] = _i
         _BRANCH_LADDER_RULE[_b] = str(_rule_txt or "")[:40]
 
+    def ladder_date(branch: str) -> datetime | None:
+        # 《卜筮正宗·旬空论第十》「不过待其出旬」。仅“出空后”规则有此前提，
+        # 冲空、原神值日等独立规则仍可落在本旬内。
+        start = base
+        if _BRANCH_LADDER_RULE[branch] == YINGQI_TXT["after_void_peak"]["text"]:
+            exit_branch = chu_xun_branch(step1.get("day_stem_branch", ""))
+            start = _next_date_with_day_branch(base, exit_branch)
+            if start is None:
+                return None
+        return _next_date_with_day_branch(start, branch)
+
     # ===== Deduplicate: if 逢值 == 填实 or 逢冲 == 冲空, keep more specific rule =====
     seen_dates: dict[str, tuple[str, datetime | None, str, str]] = {}
     for rule, dt, br, desc in candidates:
@@ -225,8 +233,7 @@ def calculate_yingqi(
         priority = {"飞神冲开": 6, "飞神值日(伏得出)": 5, "三合成局": 4,
                      "月破逢合": 4, "填实(实空)": 3, "冲空": 4, "逢值": 2,
                      "逢冲": 2, "原神值日": 2, "月破填实": 3,
-                     "速应(旺)": 1, "速应(次日)": 1, "原神旺日(迟应)": 1,
-                     "原神旺月": 0}
+                     "速应(旺)": 1, "速应(次日)": 1, "原神旺日(迟应)": 1}
         existing = seen_dates.get(key)
         if existing is None or priority.get(rule, 0) > priority.get(existing[0], 0):
             seen_dates[key] = (rule, dt, br, desc)
@@ -238,10 +245,12 @@ def calculate_yingqi(
     _covered = {x[2] for x in top5 if x[1]}
     _extra: list = []
     for _b, _i in sorted(_rank_of.items(), key=lambda kv: kv[1]):
-        if len(_extra) >= 2 or _b in _covered:
+        if len(_extra) >= 2:
+            break
+        if _b in _covered:
             continue
-        _d = _next_date_with_day_branch(base, _b)
-        if _d and all(_d != _x[1] for _x in top5 + _extra if _x[1]):
+        _d = ladder_date(_b)
+        if _d:
             _extra.append((_rank_of[_b], _BRANCH_LADDER_RULE.get(_b, f"应期阶梯第{_i + 1}"),
                            _d, _b, f"主应期阶梯名次 {_i + 1}（{_b}日）"))
     if _extra:
@@ -257,8 +266,8 @@ def calculate_yingqi(
         if _hit is not None:
             top5 = [_hit] + [x for x in top5 if x is not _hit]
         else:
-            _d = _next_date_with_day_branch(base, _top_b)
-            if _d and all(_d != _x[1] for _x in top5 if _x[1]):
+            _d = ladder_date(_top_b)
+            if _d:
                 top5 = [(_BRANCH_LADDER_RULE.get(_top_b, "应期阶梯第1"),
                          _d, _top_b,
                          f"主应期阶梯第 1（{_top_b}日）")] + top5[:4]
@@ -290,6 +299,7 @@ def calculate_yingqi(
 
     return {
         "dates": dates_list,
+        "peak_months": sorted(peak_months),
         "speed": speed,
         "summary_text": summary,
         "use_god_branch": use_god_branch,

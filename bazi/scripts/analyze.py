@@ -130,6 +130,7 @@ from bazi_factors import (  # noqa: E402
 from input_normalize import (  # noqa: E402
     PRECISION_UNKNOWN,
     default_status,
+    requested_year,
 )
 from lineage import build_lineage, make_warning  # noqa: E402
 
@@ -360,7 +361,8 @@ def female_fu_zi(chart_json: dict) -> dict | None:
     }
 
 
-def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
+def analyze(chart_json: dict, profile_id: str | None = None, *,
+            year: int | None = None) -> dict:
     """chart JSON → analyze JSON。产出机械标签，不产出命运吉凶。
 
     `profile_id`（第七百九十七批）：显式口径 id；缺省取注册面默认口径。
@@ -393,8 +395,12 @@ def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
     # 这与「未知时间不伪造、按受限读法标注」同一条纪律：缺输入要说话。
     if not dayun and not ((result.get("birth") or {}).get("gender") or ""):
         warnings.append(make_warning("DAYUN_SKIPPED_NO_GENDER", evidence="dayun"))
-    liunian = liunian_table(result, n=12)
-    interactions = dayun_liunian_interactions(result, dayun=dayun, liunian=liunian)
+    year = requested_year(result.get("question") or "", year)
+    liunian = liunian_table(result, year=year)
+    # 展示运年交互时只取时间上有交集的组合。没有出生日期的干支盘不能确定同期。
+    interactions = dayun_liunian_interactions(
+        result, dayun=dayun, liunian=liunian, concurrent=True
+    ) if dayun and dayun[0].get("start_datetime") else []
     # 行运引动（#31②）：运↔本命四柱的结构标签，独立成列，不参与本命判档、不覆写任何本命结论
     yindong = dayun_ming_yindong(result, dayun=dayun)
     sui_dong = liunian_ming_yindong(result, liunian=liunian)
@@ -412,7 +418,8 @@ def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
     san_hui = san_hui_present(pillars)
     pillar_rel = pillar_relations(result)
     tai = tai_yuan(month_gz)
-    liuyue = liuyue_table(year_stem, day_stem, 12)
+    month_year_stem = liunian[0]["ganzhi"][0] if year is not None else year_stem
+    liuyue = liuyue_table(month_year_stem, day_stem, 12)
     xiaoyun = xiao_yun_table(result, 12)
     tkdc = tian_ke_di_chong(result, dayun=dayun, liunian=liunian)
     combos = ten_god_combos(result, strength=sp.get("strength") or "")
@@ -598,7 +605,7 @@ def analyze(chart_json: dict, profile_id: str | None = None) -> dict:
             "taboo_gods": sp.get("taboo_gods") or [],
             "dayun": dayun,
             "liunian": liunian,
-            "dayun_liunian": interactions[:12],
+            "dayun_liunian": interactions,
             "san_hui": san_hui,
             "pillar_relations": [r["text"] for r in pillar_rel],
             "tai_yuan": (tai or {}).get("ganzhi"),
@@ -661,6 +668,8 @@ def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·因子推演（analyze 段）")
     ap.add_argument("chart_json", nargs="?", help="chart 段输出")
+    ap.add_argument("--year", type=int, action=_OnceAction,
+                    help="仅列所问流年（以该年立春至下年立春为界）与同期大运")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
     ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
                     help="流派口径 id（注册面 data/rules/schools.json）；缺省取默认口径；"
@@ -684,10 +693,12 @@ def main() -> int:
         data = _chart(datetime_str="1990-05-20 10:30", gender="男")
 
     try:
-        out = analyze(data, profile_id=args.profile)
+        out = analyze(data, profile_id=args.profile, year=args.year)
     except ProfileSelectionError as exc:
         print(f"× 口径选择失败：{exc}", file=sys.stderr)
         return 2
+    except ValueError as exc:
+        return _fail(f"推演失败：{exc}")
     text = json.dumps(out, ensure_ascii=False, indent=2, default=str)
     try:
         if args.out:

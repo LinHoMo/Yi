@@ -7,7 +7,7 @@
  *  3. `ctx.systemPrompt.section(...)` —— 告诉模型这套工具何时用、边界在哪。
  *
  * 设计约束（继承本仓 AGENTS.md，插件不得放宽）：
- *  · 机械运算归代码：node 半不含任何象数算法，全部委托给随包 Python 引擎。
+ *  · 机械运算归代码：Node 端不含任何象数算法，全部委托给随包 Python 引擎。
  *  · 口径诚实：工具描述与技能正文不得出现「预测准确率」一类表述。
  *  · 找不到 Python 时**不装作能用**：插件照常加载，工具如实报错并给出补救路径。
  */
@@ -95,7 +95,7 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
     let done = false
     const child = spawn(py.cmd, [...py.args, entry, ...argv], {
       cwd,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
       windowsHide: true,
     })
     const timer = setTimeout(() => {
@@ -104,8 +104,8 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
       try { child.kill() } catch { /* 已退出 */ }
       res({ ok: false, code: -2, stdout, stderr: stderr + `\n超时 ${timeoutMs}ms 被终止` })
     }, timeoutMs)
-    child.stdout.on('data', (b) => { stdout += b.toString('utf8') })
-    child.stderr.on('data', (b) => { stderr += b.toString('utf8') })
+    child.stdout.setEncoding('utf8').on('data', (b) => { stdout += b })
+    child.stderr.setEncoding('utf8').on('data', (b) => { stderr += b })
     child.on('error', (err) => {
       if (done) return
       done = true
@@ -129,13 +129,11 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
 }
 
 // ---------------------------------------------------------------------------
-// 输出解析：引擎把 JSON 落在 out 目录，stdout 只回一行「√ xx 完成：<报告路径>」
-// ---------------------------------------------------------------------------
-
-/** 从 stdout 里取报告路径。 */
+// 运行区默认 CLI 返回一行路径，独立记录返回 JSON。
 export function parseReportPath(stdout) {
-  const m = /完成：(.+\.(?:md|html))\s*$/mu.exec(stdout)
-  return m ? m[1].trim() : null
+  try { return JSON.parse(stdout)?.report_path ?? null } catch {
+    return /完成：(.+\.(?:md|html))\s*$/mu.exec(stdout)?.[1]?.trim() ?? null
+  }
 }
 
 /** 读引擎落盘的 JSON（chart / analyze）。读不到返回 null，不静默造空对象。 */
@@ -161,21 +159,26 @@ const LIUYAO_PARAMS = {
     mode: {
       type: 'string',
       enum: ['coin', 'time', 'number', 'manual'],
-      description: '起卦方式。manual 须同时给 yao；number 须给 numbers；coin/time 可给 seed 复现。',
+      description: '有爻值用 manual，有三数用 number，按时起卦用 time，默认 coin。',
     },
     datetime: { type: 'string', description: '起卦时刻，公历 "YYYY-MM-DD HH:MM"。省略则用当前时刻。' },
     yao: { type: 'string', description: `手动起卦的六个爻值。${YAO_HELP}` },
-    numbers: { type: 'string', description: '数字起卦的两个或三个数，逗号分隔（仅 mode=number）。' },
-    seed: { type: 'integer', description: '摇卦随机种子，给了即可复现同一卦（仅 coin/time）。' },
+    numbers: { type: 'string', description: '数字起卦需三个正整数，用逗号分隔。' },
+    seed: { type: 'integer', description: '仅 coin 可给随机种子用于复现。' },
     tz: { type: 'string', description: 'IANA 时区名（如 Asia/Shanghai）；按历史规则扣 DST。' },
     utc_offset: { type: 'integer', description: '标准时偏移（分钟，东经为正），不含 DST；不得与 tz 同给。' },
   },
+  additionalProperties: false,
   required: ['question'],
 }
 
 const BAZI_PARAMS = {
   type: 'object',
+  additionalProperties: false,
   properties: {
+    question: { type: 'string', description: '保留用户的原问题，说明关注格局、调候、行运等哪一项。' },
+    year: { type: 'integer', description: '单独查询的流年公历年份，从该年立春起，非出生年参数。' },
+    period: { type: 'string', enum: ['凌晨', '上午', '下午', '晚上'], description: '只能确定宽泛时段时与 date 一起传入，返回候选时辰。' },
     datetime: { type: 'string', description: '出生时刻，公历 "YYYY-MM-DD HH:MM"。' },
     date: { type: 'string', description: '只知日期时的公历 "YYYY-MM-DD"（时辰未知，按受限读法）。' },
     hour_branch: { type: 'string', description: '只知时辰时的十二支之一：子丑寅卯辰巳午未申酉戌亥。' },
@@ -186,168 +189,88 @@ const BAZI_PARAMS = {
     longitude: { type: 'number', description: '出生地经度（东经为正）；配合 true_sun 才参与校正。' },
     true_sun: { type: 'boolean', description: '启用真太阳时校正；须同时给 longitude 与 tz 或 utc_offset。' },
     tz: { type: 'string', description: 'IANA 时区名；按历史规则扣 DST 后归一标准时。' },
-    utc_offset: { type: 'number', description: '标准时偏移（小时，东经为正），不含 DST；不得与 tz 同给。' },
+    utc_offset: { type: 'number', description: '真太阳时校正用的标准时偏移（小时，东经为正），不含 DST，不与 tz 同给。' },
   },
   required: [],
 }
 
-/** 把参数对象转成引擎 argv（只收已给的值，不塞默认）。 */
-function toArgv(args, mapping) {
-  const out = []
-  for (const [key, flag] of Object.entries(mapping)) {
-    const v = args?.[key]
-    if (v === undefined || v === null || v === '') continue
-    if (v === true) { out.push(flag); continue }
-    if (v === false) continue
-    out.push(flag, String(v))
+/** 参数名与 Python CLI 一一对应。使用 --key=value 保留以短横线开头的问句。 */
+function toArgv(args, schema) {
+  const argv = []
+  for (const [key, value] of Object.entries(args)) {
+    if (!Object.hasOwn(schema.properties, key)) throw new Error(`不支持参数 ${key}，请按工具说明传入。`)
+    if (value == null || value === false) continue
+    const flag = '--' + key.replaceAll('_', '-')
+    if (value === true) argv.push(flag)
+    else argv.push(`${flag}=${String(value).trim()}`)
   }
-  return out
+  return argv
 }
 
-const LIUYAO_MAP = {
-  question: '--question', mode: '--mode', datetime: '--datetime', yao: '--yao',
-  numbers: '--numbers', seed: '--seed', tz: '--tz', utc_offset: '--utc-offset',
+const RUN_ID = /^\d{4}-\d{2}-\d{2}\/[0-9a-f]{32}$/u
+
+async function resultOf(subject, flags, runId) {
+  const r = await runEngine([subject, '--inproc', ...flags])
+  if (!r.ok) throw new Error((r.stderr || r.stdout || '引擎调用失败').trim().slice(-1200))
+  let data
+  try { data = JSON.parse(r.stdout) } catch { throw new Error('引擎未返回有效的记录，请检查插件构建。') }
+  if (!RUN_ID.test(data?.run_id) || (runId && data.run_id !== runId) ||
+      !data.report_path || !existsSync(data.report_path)) {
+    throw new Error('报告或记录编号缺失，无法确认本次结果。')
+  }
+  const dir = dirname(data.report_path)
+  const analysis = readJsonIfExists(join(dir, subject + '_analyze.json'))
+  if (!analysis?.chart_summary || !analysis?.conclusion || (!runId && !data.brief?.trim())) {
+    throw new Error('本次分析不完整，无法给出解读。')
+  }
+  return data
 }
 
-const BAZI_MAP = {
-  datetime: '--datetime', date: '--date', hour_branch: '--hour-branch', gender: '--gender',
-  calendar: '--calendar', lunar: '--lunar', leap: '--leap', longitude: '--longitude',
-  true_sun: '--true-sun', tz: '--tz', utc_offset: '--utc-offset',
-}
-
-/**
- * 统一执行：跑引擎 → 取报告路径 → 读 analyze.json → 返回有界结果。
- * 返回结构刻意小：正文（narrative）与结构化要点，不整份 JSON 塞回上下文。
- */
-async function runChart(subject, args, mapping, outNames) {
-  const argv = [subject, ...toArgv(args, mapping)]
-  const r = await runEngine(argv)
-  if (!r.ok) {
-    return {
-      ok: false,
-      error: (r.stderr || r.stdout || '引擎调用失败').trim().slice(0, 2000),
-      exit_code: r.code,
+async function runChart(subject, input = {}) {
+  const args = { ...input }
+  try {
+    const schema = subject === 'liuyao' ? LIUYAO_PARAMS : BAZI_PARAMS
+    if (subject === 'liuyao') {
+      if (!args.question?.trim()) return '请先说明具体想问的一件事。'
+      args.mode ??= args.yao != null ? 'manual' : args.numbers != null ? 'number' : 'coin'
+      if (args.numbers != null && args.mode !== 'number') return 'numbers 只用于数字起卦，不能与其他起卦方式混用。'
+      if (args.yao != null && args.mode !== 'manual') return 'yao 只用于手动起卦，不能与其他起卦方式混用。'
+      if (args.seed != null && args.mode !== 'coin') return 'seed 仅供铜钱起卦使用。'
+      for (const key of ['yao', 'numbers']) {
+        if (typeof args[key] === 'string') args[key] = args[key].replaceAll('，', ',')
+      }
+    } else if (args.lunar && !args.calendar) {
+      args.calendar = 'lunar'
     }
-  }
-  const reportPath = parseReportPath(r.stdout)
-  const outDir = reportPath ? dirname(reportPath) : null
-  const analyze = outDir ? readJsonIfExists(join(outDir, outNames.analyze)) : null
-  const chart = outDir ? readJsonIfExists(join(outDir, outNames.chart)) : null
-  return {
-    ok: true,
-    report_path: reportPath,
-    out_dir: outDir,
-    chart,
-    analyze,
-    warnings: analyze?.warnings ?? [],
-    rule_set_version: analyze?.rule_set_version ?? null,
-    lineage: analyze?.lineage ?? null,
+    const data = await resultOf(subject, ['--save-run', ...toArgv(args, schema)])
+    return [data.brief, `run_id：${data.run_id}`, `报告：${data.report_path}`].join('\n')
+  } catch (err) {
+    return `${subject === 'liuyao' ? '六爻' : '八字'}未完成。${err.message}`
   }
 }
 
-/**
- * 有界渲染：只取该科最要紧的字段，附产物路径供进一步读取。
- *
- * 六爻 analyze.conclusion 的键是中文（吉凶／verdict／说明／应期…）——按真实键面读取，
- * 不猜英文别名；缺键就跳过，不造值。
- */
-function renderLiuyao(res) {
-  if (!res.ok) return `六爻排盘失败：${res.error}`
-  const a = res.analyze ?? {}
-  const lines = []
-  if (a.question) lines.push(`问题：${a.question}`)
-  const orig = a.original_hexagram ?? {}
-  const chg = a.changed_hexagram ?? {}
-  if (orig.name) {
-    const tail = chg.name ? ` → 变卦：${chg.name}` : ''
-    const trig = orig.upper_trigram && orig.lower_trigram ? `（${orig.upper_trigram}上${orig.lower_trigram}下）` : ''
-    lines.push(`本卦：${orig.name}${trig}${tail}`)
+async function exportReport(args, enableBazi) {
+  const { discipline, run_id: runId, format = 'md' } = args ?? {}
+  if (!['bazi', 'liuyao'].includes(discipline) || (!enableBazi && discipline === 'bazi')) return '请指定已启用的科目。'
+  if (!RUN_ID.test(runId)) return '请提供原盘的 run_id，不能通过重新排盘导出。'
+  if (!['md', 'html'].includes(format) || (discipline === 'bazi' && format !== 'md')) return '八字支持 md，六爻支持 md 和 html。'
+  if (Object.keys(args).some(k => !['discipline', 'run_id', 'format'].includes(k))) {
+    return '导出只接受 discipline、run_id 和 format，请勿重复传入排盘参数。'
   }
-  if (orig.palace) lines.push(`卦宫：${orig.palace}${orig.palace_element ? `·${orig.palace_element}` : ''}`)
-  if (Array.isArray(a.empty_branches) && a.empty_branches.length) {
-    lines.push(`旬空：${a.empty_branches.join('、')}`)
+  try {
+    const data = await resultOf(discipline, ['--from-run', runId, '--fmt', format], runId)
+    return `报告：${data.report_path}`
+  } catch (err) {
+    return `报告导出失败。${err.message}`
   }
-  const concl = a.conclusion
-  if (concl && typeof concl === 'object') {
-    const verdict = concl['吉凶'] ?? concl.verdict
-    const why = concl['说明']
-    if (verdict) lines.push(`判定：${verdict}`)
-    if (why) lines.push(`说明：${String(why).slice(0, 500)}`)
-    const score = concl['综合得分']
-    if (score !== undefined) lines.push(`综合得分：${score}`)
-    const ying = concl['应期']
-    if (Array.isArray(ying) && ying.length) {
-      lines.push(`应期候选：${ying.slice(0, 4).join('；')}`)
-    }
-  }
-  if (Array.isArray(res.warnings) && res.warnings.length) {
-    lines.push(`告警：${res.warnings.map((w) => w.code ?? w).join('、')}`)
-  }
-  if (res.report_path) lines.push(`报告：${res.report_path}`)
-  lines.push('（分数口径：古籍案例对齐分，不是现实命中率。）')
-  return lines.join('\n')
 }
 
-/** 四柱：chart.pillars 是 {year,month,day,hour} 对象，每柱带 ganzhi／stem／branch／nayin／ten_god。 */
-function renderPillars(pillars) {
-  if (!pillars) return null
-  if (typeof pillars === 'string') return pillars
-  if (Array.isArray(pillars)) {
-    return pillars.map((p) => (typeof p === 'string' ? p : (p?.ganzhi ?? `${p?.stem ?? ''}${p?.branch ?? ''}`))).join(' ')
-  }
-  const order = ['year', 'month', 'day', 'hour']
-  const parts = order
-    .map((k) => pillars[k]?.ganzhi ?? (pillars[k] ? `${pillars[k].stem ?? ''}${pillars[k].branch ?? ''}` : ''))
-    .filter(Boolean)
-  return parts.length ? parts.join(' ') : null
-}
-
-function renderBazi(res) {
-  if (!res.ok) return `八字排盘失败：${res.error}`
-  const c = res.chart ?? {}
-  const a = res.analyze ?? {}
-  const lines = []
-  const txt = renderPillars(c.pillars ?? a.pillars)
-  if (txt) lines.push(`四柱：${txt}`)
-  const dayMaster = c.pillars?.day?.stem ?? c.day_master ?? a.day_master
-  if (dayMaster) lines.push(`日主：${dayMaster}`)
-  const dayGod = c.pillars?.day?.ten_god
-  if (dayGod) lines.push(`日柱十神：${dayGod}`)
-  if (c.xunkong) lines.push(`旬空：${Array.isArray(c.xunkong) ? c.xunkong.join('、') : c.xunkong}`)
-  if (a.strength?.strength) lines.push(`强弱：${a.strength.strength}`)
-  if (a.pattern?.name) lines.push(`格局：${a.pattern.name}`)
-  const status = c.input_status ?? a.input_status
-  if (status?.precision) lines.push(`输入精度：${status.precision}`)
-  if (Array.isArray(res.warnings) && res.warnings.length) {
-    lines.push(`告警：${res.warnings.map((w) => w.code ?? w).join('、')}`)
-  }
-  if (res.report_path) lines.push(`报告：${res.report_path}`)
-  lines.push('（分数口径：古籍案例对齐分，不是现实命中率。）')
-  return lines.join('\n')
-}
-
-const SECTION_TEXT = `## Yi（六爻 / 八字）
-
-本机装有一套确定性术数引擎，通过工具调用。**排盘与推演全部由内置 Python 代码完成，
-你不得自己心算或推算任何卦象、干支、纳甲、旺衰、应期。**
-
-- \`yi_liuyao\`：六爻纳甲。起卦（铜钱/时间/数字/手动）→ 装卦 → 断卦 → 出正文。
-- \`yi_bazi\`：八字四柱。排盘 → 十神/藏干/强弱/格局/大运流年 → 出正文。
-- \`yi_kb\`：判据知识库关键词检索（纳甲/用神/格局/应期等判据表），返回 文件:行 + 摘录。
-- \`yi_report\`：把某次结果另存为单文件报告，返回文件路径。
-
-使用要点：
-
-1. **先把人话变成可算输入**：问的是什么事、求测者性别与身份、起卦时刻。
-   占感情时性别会改变用神（男占婚取妻财、女占婚取官鬼），务必问清再起。
-2. **一卦一事**：同一问题不重复占卜（再三则渎）。用户换了实质角度（换用神、换层面、
-   假设未来、比较两人、测人心）时，提议**另起一卦**，不要在原卦里硬推。
-3. **照工具输出讲**：把结构化字段与引擎正文翻译成当事人听得懂的话，不要重写判据、
-   不要补工具没给的结论。
-4. **边界**：这是象征推演与方向参考，不是预言。凶象用「偏向／有…信号／结构上」，
-   不用「注定／一定／绝无可能」。医疗、法律、投资、重大决策一律提示以专业意见为准。
-5. **口径**：库内一切分数是「古籍案例对齐分」，不是现实命中率；不得声称预测能力。
-`
+const SECTION_TEXT = `## Yi 易学工具
+先确定用户所问的一件事。六爻调用 yi_liuyao，八字调用 yi_bazi，原问题写入 question。
+所问对象、关系或时间范围会影响判断时先澄清。八字单问流年要传 year，未知时辰用 date。
+先回答问题，再说支持与制约各一条。只用工具算出的盘面、取用、强弱、格局与应期，保留候选和分歧。
+一卦一事，禁止同问重摇。导出用 yi_report 和原 run_id。引擎异常不得心算替代，禁止用案例佐断。
+医疗、法律、投资及重大决策以专业意见为准。古籍对齐分不代表现实命中率。`
 
 /** 读 SKILL.md 的 frontmatter description（CRLF 归一）。 */
 function readSkillMeta() {
@@ -407,9 +330,7 @@ export function apply(ctx, config = {}) {
         description: '六爻纳甲排盘与推演：起卦、装卦、世应六亲六神、旬空伏藏、动变格局与应期。返回要点与报告路径。',
         parameters: LIUYAO_PARAMS,
       },
-      async (args) => renderLiuyao(await runChart('liuyao', args, LIUYAO_MAP, {
-        chart: 'liuyao_chart.json', analyze: 'liuyao_analyze.json',
-      })),
+      async (args) => runChart('liuyao', args),
     ),
   ]
 
@@ -420,9 +341,7 @@ export function apply(ctx, config = {}) {
         description: '八字四柱排盘与机械推演：四柱、藏干十神、空亡、强弱、格局、大运流年。返回要点与报告路径。',
         parameters: BAZI_PARAMS,
       },
-      async (args) => renderBazi(await runChart('bazi', args, BAZI_MAP, {
-        chart: 'bazi_chart.json', analyze: 'bazi_analyze.json',
-      })),
+      async (args) => runChart('bazi', args),
     ))
   }
 
@@ -434,45 +353,31 @@ export function apply(ctx, config = {}) {
         type: 'object',
         properties: {
           query: { type: 'string', description: '检索关键词（如 纳甲、用神、应期、调候）。' },
-          discipline: { type: 'string', enum: ['liuyao', 'bazi'], description: '限定科目；省略则两科都搜。' },
+          discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
           limit: { type: 'integer', description: '最多返回条数，默认 8。' },
         },
         required: ['query'],
       },
     },
-    async (args) => searchKnowledge(args),
+    async (args) => searchKnowledge(args, enableBazi),
   ))
 
   tools.push(make(
     {
       name: 'yi_report',
-      description: '对已算过的一盘另存报告文件（Markdown 或单文件 HTML），返回文件绝对路径。',
+      description: '用 yi_liuyao 或 yi_bazi 返回的 run_id 导出原盘。不会再起卦或重排。',
       parameters: {
         type: 'object',
+        additionalProperties: false,
         properties: {
-          discipline: { type: 'string', enum: ['liuyao', 'bazi'], description: '科目。' },
-          format: { type: 'string', enum: ['md', 'html'], description: '输出格式，默认 md。' },
-          datetime: { type: 'string', description: '公历 "YYYY-MM-DD HH:MM"。' },
-          question: { type: 'string', description: '六爻所问何事。' },
-          mode: { type: 'string', enum: ['coin', 'time', 'number', 'manual'], description: '六爻起卦方式。' },
-          yao: { type: 'string', description: `六爻值。${YAO_HELP}` },
-          numbers: { type: 'string', description: '数字起卦（仅 mode=number）。' },
-          seed: { type: 'integer', description: '摇卦种子，复现同一卦。' },
-          gender: { type: 'string', enum: ['男', '女'], description: '性别。' },
+          discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '原科目。' },
+          run_id: { type: 'string', description: '原工具返回的完整记录编号。' },
+          format: { type: 'string', enum: ['md', 'html'], description: '默认 md，html 仅六爻可用。' },
         },
-        required: ['discipline'],
+        required: ['discipline', 'run_id'],
       },
     },
-    async (args) => {
-      const subject = args.discipline === 'bazi' ? 'bazi' : 'liuyao'
-      const mapping = subject === 'bazi' ? BAZI_MAP : LIUYAO_MAP
-      const argv = [subject, ...toArgv(args, mapping)]
-      if (args.format === 'html') argv.push('--fmt', 'html')
-      const r = await runEngine(argv)
-      if (!r.ok) return `报告生成失败：${(r.stderr || r.stdout).trim().slice(0, 1500)}`
-      const p = parseReportPath(r.stdout)
-      return p ? `报告已生成：${p}` : `引擎已运行但未识别到报告路径：\n${r.stdout.slice(0, 800)}`
-    },
+    async (args) => exportReport(args, enableBazi),
   ))
 
   ctx.effect(() => {
@@ -523,11 +428,13 @@ export function apply(ctx, config = {}) {
 // 知识库检索
 // ---------------------------------------------------------------------------
 
-function searchKnowledge(args) {
+function searchKnowledge(args, enableBazi) {
   const query = String(args?.query ?? '').trim()
   if (!query) return '请给出检索关键词。'
   const limit = Math.max(1, Math.min(30, Number(args?.limit ?? 8) || 8))
-  const subjects = args?.discipline ? [args.discipline] : ['liuyao', 'bazi']
+  const enabled = enableBazi ? ['liuyao', 'bazi'] : ['liuyao']
+  if (args.discipline && !enabled.includes(args.discipline)) return '请指定已启用的科目。'
+  const subjects = args.discipline ? [args.discipline] : enabled
   const hits = []
   for (const subject of subjects) {
     // 随包布局：engine/skills/<科>/references（由 scripts/build.mjs 从 dist/<科>-skill 复制）
@@ -547,13 +454,13 @@ function searchKnowledge(args) {
     }
     if (hits.length >= limit) break
   }
-  if (!hits.length) return `未检索到「${query}」。可换更短的关键词，或省略 discipline 两科同搜。`
+  if (!hits.length) return `未检索到「${query}」。可换更短的关键词，或省略 discipline。`
   return hits.join('\n')
 }
 
 function listMd(dir) {
   try {
-    return readdirSync(dir).filter((f) => f.endsWith('.md')).sort()
+    return readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'case_library.md').sort()
   } catch {
     return []
   }

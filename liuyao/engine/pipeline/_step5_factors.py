@@ -22,13 +22,14 @@ _ks_setup(__file__)
 
 
 from chain_verdicts import strength_reason, strength_polarity, STEP5_FACTOR_REASONS as FREASON
-from step4 import _user_reason
+from step4 import _user_reason, net_effect_sign
 
 
 def build_factor_contributions(adj: dict, r: dict) -> list:
     """5.13 可解释性因子贡献（SHAP 风格）。adj 为各调整项的名→(分值, 理由)映射。"""
     base_score = adj.get("base_score", 0.0)
-    change_net_effect = adj.get("change_net_effect", 0.0)
+    # 克神待解已加进 step5 净效，逐项核算时按原始动变与解救量分别列一次。
+    change_net_effect = round(adj.get("change_net_effect", 0.0) - adj.get("ke_resolved", 0.0), 2)
     hex_adjustment = adj.get("hex_adjustment", 0.0)
     hex_adjustment_reason = adj.get("hex_adjustment_reason", "")
     spirit_adjustment = adj.get("spirit_adjustment", 0.0)
@@ -61,13 +62,15 @@ def build_factor_contributions(adj: dict, r: dict) -> list:
         "reason": strength_reason(strength_level),
         "polarity": strength_polarity(strength_level),
     })
+    change_sign = net_effect_sign(change_net_effect)
     factor_contributions.append({
         "name": "动变效应",
+        "polarity": {"positive": 1, "neutral": 0, "negative": -1}[change_sign],
         "factor": "change",
         "score": round(change_net_effect, 2),
         "reason": (
-            FREASON["change_sheng"]["text"] if change_net_effect > 0.3 else
-            FREASON["change_ke"]["text"] if change_net_effect < -0.3 else
+            FREASON["change_sheng"]["text"] if change_sign == "positive" else
+            FREASON["change_ke"]["text"] if change_sign == "negative" else
             FREASON["change_balance"]["text"]
         )
     })
@@ -158,28 +161,12 @@ def build_factor_contributions(adj: dict, r: dict) -> list:
             "score": round(classical_adj, 2),
             "reason": "；".join(_user_reason(n) for n in classical_notes[:2]) if classical_notes else FREASON["classical_fallback"]["text"]
         })
-    adv_shi = r.get("advanced_analysis", {}).get("shi_yao_relation") if isinstance(r, dict) else None
-    if isinstance(adv_shi, dict) and adv_shi.get("classical_rule"):
-        _sh_reason = adv_shi["classical_rule"]
-        if adv_shi.get("scenario_interpretation"):
-            _sh_reason = adv_shi["scenario_interpretation"]
-        _sh_relation = adv_shi.get("relation", "")
-        _sh_scenario = adv_shi.get("scenario", "")
-        _SHI_SCORE = {
-            ("官鬼", "career"): 1.0,
-            ("父母", "exam"): 1.0,
-            ("子孙", "career"): -0.8,
-            ("兄弟", "wealth"): -0.8,
-        }
-        _sh_score = _SHI_SCORE.get((_sh_relation, _sh_scenario), 0.0)
+    # 持世是推演上下文，若有加减已经进专门规则，不另配一套虚拟分数。
+    if adj.get("self_ke_adjustment"):
         factor_contributions.append({
-            "name": "六亲持世",
-            "factor": "shi_yao",
-            "score": _sh_score,
-            "reason": _sh_reason,
-            "classical_rule": adv_shi.get("classical_rule", ""),
-            "scenario": adv_shi.get("scenario", ""),
-            "scenario_interpretation": adv_shi.get("scenario_interpretation", ""),
+            "name": "世爻自克", "factor": "self_ke",
+            "score": round(adj["self_ke_adjustment"], 2),
+            "reason": _user_reason(adj["self_ke_note"]),
         })
     if bing_yao_adjustment != 0:
         factor_contributions.append({

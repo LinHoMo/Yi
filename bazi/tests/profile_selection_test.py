@@ -183,7 +183,8 @@ def test_default_path_golden_fingerprint_unchanged():
     digest = json.loads(DIGEST.read_text(encoding="utf-8"))
     # 2026-11-24 交节口径 day→instant 切换后金标重落基线；新旧口径不可比（见 CHANGELOG）。
     # 2026-11-25 规则链修复批重捕：B3 dayun 加四键＋B1 三条流年年号前移；B2 金标集内判定零变化。
-    assert digest["digest"] == "7f00f74111c91424"
-    assert digest["narrate_digest"] == "36c6207f753d6128"
-    assert "7f00f74111c91424" in proc.stdout
-    assert "36c6207f753d6128" in proc.stdout
+    # 第八百四十六批，交运时刻与岁运配对按同一时间轴校正。
+    assert digest["digest"] == "7d23a565071e60e7"
+    assert digest["narrate_digest"] == "8ea58e95ec4c640f"
+    assert "7d23a565071e60e7" in proc.stdout
+    assert "8ea58e95ec4c640f" in proc.stdout

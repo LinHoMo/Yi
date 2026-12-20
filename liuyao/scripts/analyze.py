@@ -140,10 +140,18 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
     # 不引入新事实、不改任何既有键；断言窗化的结构底座（181 批读数：支池 top-3 对
     # 书载应支覆盖 52.3%/47.6%，top-1 仅 27.3%/33.3%——信息在窗不在点）。
     # 本键是事实容器：无概率、无吉凶、无「必应」措辞（AGENTS.md §一.3 在结构层的落点）。
+    from timing import requested_window
+    context = (chain.get("step2_use_god_identification") or {}).get("question_context") or {}
+    limit = None
+    if context.get("ask") != "地点":
+        limit = requested_window(result.get("question"), (result.get("divination_time") or {}).get("datetime"),
+                                 time_question=context.get("ask") == "时间")
     win_dates: list[str] = []
     _seen_d = set()
     for _it in yingqi_items:
         _d = _it.get("date")
+        if limit and _d and not limit["起"] <= _d <= limit["止"]:
+            continue
         if _d and _d not in _seen_d:
             win_dates.append(_d)
             _seen_d.add(_d)
@@ -161,6 +169,18 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
               "起": min(win_dates) if win_dates else "",
               "止": max(win_dates) if win_dates else "",
               "跨日": _span}
+    if limit:
+        window["所问时段"] = limit
+    # 月级参考只在没有匹配日，且期限覆盖自然月时作补充，不反推具体日。
+    if not win_dates and isinstance(yingqi_dates, dict):
+        from calendar import monthrange
+        months = []
+        for month in yingqi_dates.get("peak_months") or []:
+            last = monthrange(*map(int, month.split("-")))[1]
+            if not limit or (limit["起"] <= month + "-01" and month + f"-{last}" <= limit["止"]):
+                months.append(month)
+        if months:
+            window["候选月"] = months
 
     return {
         "方向": verdict,
@@ -301,7 +321,8 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
         from xiang import resolve_xiang_category
         _step2 = chain.get("step2_use_god_identification") or {}
         _cat = resolve_xiang_category(
-            _step2.get("question_class", ""), result.get("question", ""))
+            _step2.get("question_class", ""), result.get("question", ""),
+            context=_step2.get("question_context"))
         from trigram_symbolism import build_trigram_interpretation
         result["trigram_interpretation"] = build_trigram_interpretation(
             result, category=_cat)

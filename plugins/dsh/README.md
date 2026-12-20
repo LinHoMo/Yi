@@ -15,7 +15,7 @@ plugins/dsh/
 ├── icon.svg              # 插件图标（36×36，六爻卦画）
 ├── docs/DETAIL.md        # 插件详情页
 ├── README.md
-├── scripts/build.mjs     # 构建：runtime_template + dist → engine/；两科 SKILL → skills/
+├── scripts/build.mjs     # 构建：运行区模板与新构建的发布包 → engine/，DETAIL.md → skills/
 ├── scripts/selftest.mjs  # 自检：产物／案例隔离／措辞／引擎真跑／负例自证
 ├── engine/               # 【产物】与 L3 workspace 同形的运行区
 │   ├── bin/yi.py  config/local.example.json  dist/VERSION
@@ -31,18 +31,21 @@ plugins/dsh/
 | `yi_liuyao` | 六爻纳甲：起卦 → 装卦（世应／六亲／六神／旬空／伏藏／动变）→ 断卦与应期 |
 | `yi_bazi` | 八字四柱：排盘 → 藏干十神、空亡、强弱、格局、大运流年 |
 | `yi_kb` | 判据知识库关键词检索（`engine/skills/<科>/references/*.md`），返回 `文件:行` + 摘录 |
-| `yi_report` | 把某次结果另存为 Markdown 或单文件 HTML，返回绝对路径 |
+| `yi_report` | 按 `discipline`、原 `run_id` 取回 Markdown，六爻也可用 `format=html` 导出原卦 |
 
 工具只回**有界要点 + 产物路径**，不把整份 JSON 灌进上下文；完整产物落在
-`engine/out/<日期>/`（`*_chart.json`／`*_analyze.json`／`*_report.md`）。
+`engine/out/<日期>/<记录号>/`（`*_chart.json`／`*_analyze.json`／`*_report.md`）。
 
 ## 构建、自检、安装
 
 ```bash
-node plugins/dsh/scripts/build.mjs      # 构建 engine/ 与 skills/
+node plugins/dsh/scripts/build.mjs --dry-run # 在临时目录构建、自检并列出差异
+node plugins/dsh/scripts/build.mjs      # 通过自检后只同步有变化的生成文件
 node plugins/dsh/scripts/selftest.mjs   # 五段自检（判红 exit≠0）
 node plugins/dsh/scripts/build.mjs --check   # 只校验产物是否齐备
 ```
+
+构建不清空运行区，已有报告、日志和本地配置均不参与同步。自检用临时运行区。使用方法见 [工具说明](docs/DETAIL.md)。
 
 安装走宿主官方通道（不要手写 profile 的 `package.json` 或 `cordis.patch.yml`）：
 

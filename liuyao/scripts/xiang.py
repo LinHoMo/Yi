@@ -46,7 +46,7 @@ _RENDER = _RULES["render"]
 # 一、事类 → 象类别
 # =============================================================================
 
-def resolve_xiang_category(question_class: str = "", question: str = "") -> str:
+def resolve_xiang_category(question_class: str = "", question: str = "", *, context=None) -> str:
     """把 step2 的 `question_class` 映射到象类别。
 
     映射表在 data/rules/xiang_layer.json#category_by_class；题类缺失或判为
@@ -54,6 +54,8 @@ def resolve_xiang_category(question_class: str = "", question: str = "") -> str:
     不冒充古籍定式）。都不中落 general。
     """
     qc = (question_class or "").strip()
+    if context and qc == "其他" and context.get("scenario") in _VALID_CATEGORIES:
+        return context["scenario"]
     mapped = _CATEGORY_BY_CLASS.get(qc)
     if mapped in _VALID_CATEGORIES:
         return mapped
@@ -261,7 +263,8 @@ def build_xiang(result: dict, chain: dict = None, category: str = "") -> dict:
     step2 = chain.get("step2_use_god_identification") or {}
     if not category:
         category = resolve_xiang_category(
-            step2.get("question_class", ""), result.get("question", ""))
+            step2.get("question_class", ""), result.get("question", ""),
+            context=step2.get("question_context"))
 
     xiang = {"category": category}
 
@@ -331,7 +334,7 @@ def build_xiang(result: dict, chain: dict = None, category: str = "") -> dict:
 # 七、正文【象】段（呈现层调用；文案骨架外置 xiang_layer.json#render）
 # =============================================================================
 
-def format_xiang_text(xiang: dict) -> str:
+def format_xiang_text(xiang: dict, *, compact: bool = False) -> str:
     """象层 → 正文一段。只读素材、不下判词；无素材返回空串。"""
     if not xiang:
         return ""
@@ -343,7 +346,7 @@ def format_xiang_text(xiang: dict) -> str:
     if trg.get("compound_name"):
         parts.append(f"{trg.get('compound_name')}——{trg.get('symbol_meaning', '')}".strip("——"))
 
-    ty = xiang.get("ti_yong") or {}
+    ty = {} if compact else (xiang.get("ti_yong") or {})
     if ty.get("body_use"):
         parts.append(ty["body_use"])
 
@@ -368,6 +371,9 @@ def format_xiang_text(xiang: dict) -> str:
     if yc_txt:
         parts.append("爻辞：" + sep.join(yc_txt))
 
+    if compact:
+        # 默认报告只引卦爻原文，不把体用吉凶与纳甲方向并列成两份结论。
+        return lead + sep.join(parts) if parts else ""
     sp = xiang.get("spirit") or {}
     sp_txt = []
     for label, key in (("世", "shi"), ("应", "ying"), ("用神", "use_god")):

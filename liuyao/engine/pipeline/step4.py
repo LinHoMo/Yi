@@ -99,6 +99,7 @@ def step4_analyze_changes(r: dict) -> dict:
     if not moving_lines and not hm_lines:
         return {
             "has_moving_lines": False,
+            "has_hidden_movement": False,
             "moving_count": 0,
             "details": [],
             "favorable_changes": [],
@@ -236,8 +237,6 @@ def step4_analyze_changes(r: dict) -> dict:
     # ---------- 4.3b: 贪合忘生克（日月合绊检查） ----------
     # 书源：《增删卜易》「動逢合而絆住：忌神動逢日月相合則不成凶，元神動逢日月合住則不濟事」
     # Also include 暗动 lines for greedy harmony check
-    step3_data_for_hm = safe_get(r, "_step3_data", default={})
-    hm_lines = step3_data_for_hm.get("hidden_movement", []) or []
     # Combine moving lines with hidden-moved lines (as virtual moving lines for harmony check)
     all_active_lines = list(moving_lines)
     for hm in hm_lines:
@@ -287,7 +286,8 @@ def step4_analyze_changes(r: dict) -> dict:
             greedy_harmony_summary = "日月合绊：" + "、".join(issue_descs) + "；"
 
     return {
-        "has_moving_lines": True,
+        "has_moving_lines": bool(moving_lines),
+        "has_hidden_movement": bool(hm_lines),
         "moving_count": len(moving_lines),
         "details": details,
         "favorable_changes": favorable_changes,
@@ -299,8 +299,8 @@ def step4_analyze_changes(r: dict) -> dict:
         "greedy_harmony_issues": greedy_harmony_issues,
         "greedy_harmony_score": greedy_harmony_score,
         "net_effect": net_effect,
-        "net_effect_description": net_description,
-        "summary_text": _compose_change_summary(
+        "net_effect_description": net_description if moving_lines else "无明动，另见暗动",
+        "summary_text": "无明动，另见暗动。" if not moving_lines else _compose_change_summary(
             moving_lines, favorable_changes, unfavorable_changes,
             tan_sheng_wan_ke, tan_he_wan_sheng_ke, greedy_harmony_summary,
             net_effect, net_description,
@@ -378,10 +378,10 @@ def _compose_change_summary(moving_lines, favorable_changes, unfavorable_changes
         parts.append("具体来看：" + "；".join(reasons[:4]) + "。")
     net_desc = str(net_description or "").replace("（动变总体有利）", "").replace("（动变总体不利）", "")
     net_desc = net_desc.replace("（动变利弊参半）", "").strip()
-    net_val = float(net_effect or 0)
-    if net_val > 0.3:
+    sign = net_effect_sign(net_effect)
+    if sign == "positive":
         parts.append("综合动变，对事情偏有利。")
-    elif net_val < -0.3:
+    elif sign == "negative":
         parts.append("综合动变，对事情偏不利。" + (f"（{net_desc}）" if net_desc and net_desc not in ("中性", "偏吉", "偏凶") else ""))
     else:
         parts.append("综合动变，利弊大致相抵。")

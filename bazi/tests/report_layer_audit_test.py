@@ -1,19 +1,8 @@
 # -*- coding: utf-8 -*-
-"""报告层「算了不印」审计：33 个 analyze 键各被谁读，1 键交付路径零读取（636 批立；803 批 profile 转有读者；808 批新增 3 个工程元数据键；816 批增 time_input）。
+"""报告层读者审计。按字面量核对 analyze 各键的生产与读取。
 
-一、33 键 × 读者（`narrate`／`render`／`xiang`／`pattern`／`eval` 五个消费者，按字面量计数）
-  · 808 批新增的 `warnings`／`rule_set_version`／`lineage` 属工程元数据，不进交付读者面——
-    其中 `warnings` 字面量会与 `input_status.warnings` 的嵌套读取相撞（字面量扫描无法区分层级），
-    故这三键只断言「被生产」，不计入读者计数与零读者集合。
-  · **28 键有读者**：chart_summary、pillars、factors、tiaohou、dayun、shensha、strength、
-    bing_yao、birth、conclusion、dayun_ming_yindong、dayun_cheng_bai、female_fu_zi、liu_yue、
-    liunian_ming_yindong、pillar_relations、san_hui、tai_yuan、ten_god_combos、tian_ke_di_chong、
-    tong_guan、xiang、xiao_yun、xunkong，外加 790 批审计视图读取的 calendar_policy／discipline，
-    以及 803 批起三视图读取的 profile（summary／audit 呈现 id+source，evidence 呈现 decisions 计数）。
-  · **1 键交付路径零读取**：`question`（输入回显）。
-
-二、零读者键的性质
-  · **`question`**：元数据，不印属合理——只为层间追溯与冒烟键面存在，没有交付读者是设计如此。
+第八百四十六批：短答以 question 选择问题相关的依据，并回显原问。
+除工程元数据外，交付与评测面不应再有无人读取的键。
   · `calendar_policy`／`discipline`：790 批起由 render 审计视图读入版本信息段
     （历法口径／学科名），不再是零读者。
   · `profile`：797 批立为口径选择元数据块（id/source/implemented/decisions）；803 批起
@@ -52,10 +41,8 @@ CONTRACT = BAZI / "data" / "rules" / "layer_contract.json"
 CONSUMERS = ["scripts/narrate.py", "scripts/render.py", "scripts/xiang.py",
              "scripts/pattern.py", "eval/evaluate.py"]
 N_KEYS = 33
-# 790 批：render 审计视图读取 calendar_policy（边界／子时口径）与 discipline（学科名）填版本信息段，
-# 二者不再是零读者；803 批：profile 由 render 三视图读取（summary/audit 印 id+source，
-# evidence 印 decisions 计数），也不再是零读者。零读者元键只剩 question（输入回显）。
-ZERO_READERS = {"question"}
+# 第八百四十六批：原问题用于选取报告内容。
+ZERO_READERS: set[str] = set()
 # 808 批：warnings／rule_set_version／lineage 为工程元数据，不进交付读者面（只断言被生产）。
 META_KEYS = {"question", "warnings", "rule_set_version", "lineage"}
 # 这三键的字面量会与 input_status.warnings 等嵌套读取相撞（扫描无法区分层级），读者计数时排除。
@@ -99,8 +86,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 报告层「算了不印」审计（638 后·808 批；816 批增 time_input）：analyze 33 键中 29 键有交付读者；"
-          "1 键零读取——question 属元数据（不印合理）；3 键工程元数据（warnings／rule_set_version／lineage）不进读者面；"
+    print("√ 交付字段均有读者，原问题由简答和报告读取，工程元数据独立核对。"
           "calendar_policy／discipline 由 790 批审计视图读入版本信息段；"
           "profile 由 803 批三视图读入（summary/audit 印 id+source，evidence 印 decisions 计数）；"
           "ming_shen_gong 已按 638 批从顶层删除（chart_summary 命身宫为唯一交付路径，"

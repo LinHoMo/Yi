@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -57,6 +58,48 @@ WARNING_CODES = (
     "boundary_day_no_source",
     "solar_term_precision_approx",
 )
+
+
+_RELATIVE_YEARS = {"去年": -1, "今年": 0, "明年": 1, "后年": 2}
+_YEAR_TOKEN = re.compile(r"(?<!\d)\d{4}(?!\d)年?|去年|今年|明年|后年")
+
+
+def question_years(question: str) -> set[str]:
+    """提取所问流年，保留比较中的多个年份，不把出生和履历日期当作目标。"""
+    text = re.sub(r"\s+", "", question or "")
+    found = set()
+    for match in _YEAR_TOKEN.finditer(text):
+        before, after = text[:match.start()], text[match.end():]
+        if (re.search(r"(?:出生|生于|生在|生日|生辰|生年|生的)(?:是|为|于|在|[:：])?$", before)
+                or re.match(r"出生|生(?:的|人|于|[，,。]|$)|[0-9一二三四五六七八九十]+月|[-/.]\d{1,2}(?!\d)", after)):
+            continue
+        if (match[0].isdigit() and not re.search(r"(?:流年|岁运|流月|大运|运势|看|[:：、~—-])$", before)
+                and not re.match(r"(?:到|至|和|与|[-—~、])\d{4}", after)):
+            continue
+        subject = re.sub(r"^(?:我|的|能不能|能否|可不可以|适不适合|适合|可以|是否|会不会|会|能|想|要|在)*", "", after)
+        if re.match(r"(?:换|升|跳|结|工作|入职|毕业|创业|结婚|离职|辞职|跳槽|换工作)(?:了|过|的|后|之后|以来)", subject):
+            continue
+        if (re.match(r"运势|流年|运程|行运|岁运|大运|流月|走哪|发展|事业|工作|换岗|换工作|跳槽|求职|"
+                     r"升职|晋升|创业|考公|财运|收入|赚钱|投资|婚姻|感情|结婚|恋爱|健康|如何|怎么样|有何|有什么", subject)
+                or re.search(r"(?:流年|岁运|流月|运势|行运|大运|事业|财运|工作|婚姻)(?:看|是|为|在|选|[:：])?$", before)
+                or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|今年|明年|去年|后年)", after)
+                or re.search(r"(?:\d{4}年?|今年|明年|去年|后年)(?:到|至|和|与|[-—~、])$", before)
+                or (not after.strip("？?。") and (match[0].endswith("年") or before.endswith("看")))):
+            found.add(match[0].rstrip("年") if match[0][0].isdigit() else match[0])
+    return found
+
+
+def requested_year(question: str, year: int | None) -> int | None:
+    targets = question_years(question)
+    if len(targets) != 1:
+        return year
+    target = targets.pop()
+    if target in _RELATIVE_YEARS:
+        # 仅在问题明确指向相对年份时读取运行地公历年。显式 year 可复现旧问。
+        return year if year is not None else date.today().year + _RELATIVE_YEARS[target]
+    if year is not None and year != int(target):
+        raise ValueError("所问流年与 year 参数不一致，请核对年份")
+    return int(target)
 
 
 class InputRejected(Exception):

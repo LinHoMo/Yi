@@ -72,6 +72,19 @@ def test_chart_number_entry_rejects_zero_negative() -> None:
     assert result["original_hexagram"] is not None
 
 
+def test_only_matching_mode_accepts_manual_numbers_and_seed():
+    for mode, params in [
+        ("coin", {"numbers": "1,2,3"}), ("manual", {"seed": 0, "yao": "7,8,9,7,6,8"}),
+        ("number", {"numbers": "1,2,3", "seed": 1}), ("number", {"numbers": "1,,2,3"}),
+        ("manual", {"yao": "7,8,9,,7,6,8"}),
+    ]:
+        try:
+            chart(mode, "校验", **params)
+        except ValueError:
+            continue
+        raise AssertionError((mode, params))
+
+
 def _run_all() -> int:
     names = [n for n in dir(sys.modules[__name__]) if n.startswith("test_")]
     passed, fails = 0, []

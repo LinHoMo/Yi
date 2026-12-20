@@ -18,7 +18,7 @@
 
 ## 通用约定
 
-- **四段单向流动**：`chart`（装卦排盘）→ `analyze`（结构化推演）→ `narrate`（正文叙述）→ `render`（三视图呈现）；下游只读上游 JSON，不回改。
+- **四段单向流动**：`chart`（装卦排盘）→ `analyze`（结构化推演）→ `narrate`（正文叙述）→ `render`（简答、Markdown 与 HTML呈现）；下游只读上游 JSON，不回改。
 - **机械运算归代码**：起卦、装卦、世应、六亲、六神、旬空、旺衰、动变、应期由代码完成；象数解读交叙述层。
 - 所有 JSON 中文 UTF-8、缩进 2；`-o` 缺省时打印 stdout。
 - 失败退出码：参数解析错误沿用 argparse 默认；口径选择拒绝为 **rc=2**（见 analyze 段）。
@@ -32,9 +32,9 @@
 | `--mode` | **coin**／**time**／**number**／**manual** | 起卦方式；缺省 **coin** |
 | `--question` | 字符串 | 求测问题（一卦一事，换角度请另起一卦） |
 | `--datetime` | `"YYYY-MM-DD HH:MM"` | 时间起卦指定时间 |
-| `--numbers` | `"a,b,c"` | 数字起卦三个数字 |
-| `--yao` | `"v1,...,v6"` | 手动指定六爻值 |
-| `--seed` | 整数 | 铜钱摇卦随机种子，可复现 |
+| `--numbers` | `"a,b,c"` | 仅 number 模式，三个正整数 |
+| `--yao` | `"v1,...,v6"` | 仅 manual 模式，从初爻到上爻六个值，各为 6、7、8 或 9 |
+| `--seed` | 整数 | 仅 coin 模式，固定种子可复现爻值 |
 | `--longitude` | 数值 | 可选经度；仅记录，**未做真太阳时校正**；未给 `--tz`／`--utc-offset` 时按 Asia/Shanghai 标准时解释（`time_basis=assumed_asia_shanghai`，notice=`assumed_tz_cn`） |
 | `--tz` | IANA 名（如 `Asia/Shanghai`、`America/New_York`） | 起卦时刻所在时区；按历史规则扣 DST 回拨标准时。年／月柱／月建按物理瞬间轴（折北京墙钟与节气表比较），日／时柱按当地标准时轴。与 `--utc-offset` 二选一，同给拒绝 rc=2 |
 | `--utc-offset` | 整数分钟（东经为正） | 标准时偏移（**不含 DST**）；与 `--tz` 二选一 |
@@ -68,7 +68,18 @@
 registered 状态与书证 ref；注册面缺失、默认口径不唯一或 default_profile 与 is_default 不一致。
 
 `--profile` 只影响 analyze 段；`chart`／`narrate`／`render` 的既有调用方式、旗标与 rc 语义不变，
-render 三视图只读同一份 analyze JSON、不受影响。
+render 简答、Markdown 与 HTML 只读同一份 analyze JSON、不受影响。
+
+### 按问题核对分析结果
+
+| 要核对什么 | 读取位置 | 使用方法 |
+|---|---|---|
+| 本人或代占对象 | `thinking_chain.step2_use_god_identification.selected_use_god` | 以实际选中的爻位核对 `original_hexagram.yao_lines[]`，同支的另一爻不能替它动变。 |
+| 交节与日期 | `calendar_policy.boundary_ambiguities`、`divination_time.month_stem_branch` | 先看有无边界候选，不能把不确定的月建写成已定。 |
+| 方向和分歧 | `thinking_chain.step5_synthesis.verdict`、`conclusion.judgment` | 前者是综合判断，后者按题类复核。先看复核是否适用，再解释不同意见。 |
+| 分项与改判 | `thinking_chain.step5_synthesis.factor_contributions[]`、`thinking_chain.step5_synthesis.score_before_overrides`、`thinking_chain.step5_synthesis.verdict_change` | 分项合计核对改判前得分，发生改判时说明生效的依据。 |
+| 日期与月份 | `thinking_chain.step5_synthesis.timing.candidates_all[]`、`thinking_chain.step5_synthesis.yingqi_dates.dates[]` | 这些是分析明细。答复用结论中的应期窗口，不能从明细另挑期外日期。 |
+| 追问卦理 | `advanced_analysis.advance_retreat`、`advanced_analysis.clash_harmony`、`advanced_analysis.hidden_spirit_analysis`、`advanced_analysis.six_spirit_analysis` | 对应进退、冲合、伏神与六神。只解释与所问对象有关的关系。 |
 
 ### 元数据面：`warnings`／`rule_set_version`／`lineage`（808 批）
 
@@ -135,13 +146,16 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 
 ## render
 
-输入 analyze JSON → 三视图报告（呈现层，不改推演结论）：
+输入 analyze JSON，按原问题输出简答、Markdown 或 HTML 报告。呈现层不改推演结论。
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
 | analyze_json | 路径 | analyze 段输出 JSON（位置参数；缺省跑演示兜底） |
 | `-f` | **md**／**html** | 输出格式；缺省 **md** |
 | `-o` | 路径 | 报告文件（缺省 stdout） |
+| `--print-brief` | 开关 | 与 `-o` 合用，另在终端输出本次简答 |
+
+题意、时间或地点取自 `thinking_chain.step2_use_god_identification.question_context`。有 `use_god_policy` 时先厘清对象。应期按 `conclusion.应期窗口` 的候选顺序读取，明确时限先过滤再取前三个日期。只剩整月线索时读候选月，月级判断不产生某月十五日的日级断语。题类复核未适用时不另断成败。
 
 **呈现口径（全局审计批次）**：
 

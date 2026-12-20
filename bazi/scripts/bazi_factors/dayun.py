@@ -3,6 +3,7 @@
 """
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -58,6 +59,13 @@ def _birth_instant_dt(chart_json: dict) -> datetime | None:
     return None
 
 
+def _add_months(dt: datetime, months: int) -> datetime:
+    """沿公历推整月，目标月没有同日时取月末。"""
+    year, month0 = divmod(dt.year * 12 + dt.month - 1 + months, 12)
+    month = month0 + 1
+    return dt.replace(year=year, month=month, day=min(dt.day, monthrange(year, month)[1]))
+
+
 def dayun_table(chart_json: dict) -> list[dict]:
     """大运 8 步（顺逆按年干阴阳×性别；起运岁按距节气日数折算）。"""
     pillars = chart_json.get("pillars") or {}
@@ -71,18 +79,17 @@ def dayun_table(chart_json: dict) -> list[dict]:
         return []
 
     # 折算常量（内核真源 ming_tables.bazi）：3 折算日 = 1 起运年；1 折算日 = 4 月。
-    # B3 起运岁精度：给三种表示——`start_age_years_decimal`（年·十进制全精度）、
-    # `start_age_months`（整年之后的整月余数）、`start_age_days`（整月之后的日余数）；
-    # 另给 `start_datetime`（交运绝对时刻，instant 轴·北京墙钟 naive，时区语义随
-    # `time_base`；缺出生时刻为 null 且标 approximate，不冒充实历时刻）。
-    # 时辰折十天：四部底本无直接折算表述，未实现（不伪造日/时余数），口径见 api_spec。
+    # 《命理探原》源 L315「三日为一岁」「十年一易」、L317「多一时，乃零一旬」。
+    # 先在三十日制折算整月与余日，再在北京墙钟上加实历月。逆行只改变取节方向。
     #
     # 3.0 只是**缺出生时刻**（bdt is None，受限读法）时的占位起运岁，并带 approximate
     # 标记。有出生时刻而求交节失败时，旧写法 `except Exception: years_decimal = 3.0`
     # 会把「算崩」伪装成同一条占位读数并照常输出 8 步大运——属静默替代（AGENTS.md
     # §一.1：失败不得手动替代），现改为直接向上抛，由 CLI 报错退出。
     years_decimal = 3.0
-    gap_days: float | None = None
+    first_start = None
+    whole_months = 0
+    rem_days_after = 0.0
     approximate = True
     bdt = _birth_instant_dt(chart_json)
     if bdt is not None:
@@ -92,20 +99,16 @@ def dayun_table(chart_json: dict) -> list[dict]:
         # 规格 §B：approximate 只在节气时刻回退 Meeus（approx_meeus）时为真；
         # 表内 table 瞬间折算的起运岁不标近似。
         approximate = jie_precision == "approx_meeus"
-        if isinstance(jie_dt, datetime):
-            gap_days = abs((jie_dt - bdt).total_seconds()) / 86400.0
-            years_decimal = gap_days / float(DAYS_PER_LUCK_YEAR)
-
-    # 整年之后的余数分解（以第一步起运岁为基准；各步只在年值上递进 10 年）
-    if gap_days is not None:
-        whole_years = int(years_decimal)
-        rem_days = gap_days - whole_years * DAYS_PER_LUCK_YEAR
-        rem_months = rem_days * MONTHS_PER_DAY
-        whole_months = int(rem_months)
-        rem_days_after = (rem_months - whole_months) / MONTHS_PER_DAY
-    else:
-        whole_months = 0
-        rem_days_after = 0.0
+        if not isinstance(jie_dt, datetime):
+            raise ValueError("起运所需的交节时刻缺失")
+        gap = abs(jie_dt - bdt)
+        years_decimal = gap / timedelta(days=DAYS_PER_LUCK_YEAR)
+        # 用 timedelta 整除，防止恰好满月被浮点截断成上月。
+        months, remainder = divmod(gap * MONTHS_PER_DAY, timedelta(days=1))
+        whole_months = months % 12
+        extra = remainder * 30
+        rem_days_after = extra / timedelta(days=1)
+        first_start = _add_months(bdt, months) + extra
 
     stems, branches = HEAVENLY_STEMS, EARTHLY_BRANCHES
     ms, mb = month_gz[0], month_gz[1]
@@ -124,9 +127,8 @@ def dayun_table(chart_json: dict) -> list[dict]:
         main_god = ten_god(day_stem, s) if day_stem else None
         step_years = years_decimal + i * 10
         a0 = round(step_years, 1)
-        if bdt is not None and gap_days is not None:
-            # 第 i 步交运时刻＝出生瞬间＋（起运折算日数＋i×10 起运年×3 折算日/年）
-            step_dt = bdt + timedelta(days=gap_days + i * 10 * DAYS_PER_LUCK_YEAR)
+        if first_start is not None:
+            step_dt = _add_months(first_start, i * 10 * 12)
             start_datetime = step_dt.strftime("%Y-%m-%d %H:%M")
         else:
             start_datetime = None
@@ -145,8 +147,8 @@ def dayun_table(chart_json: dict) -> list[dict]:
     return out
 
 
-def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
-    """流年干支×十神对照表（只机械对照，不批吉凶）。"""
+def liunian_table(chart_json: dict, n: int = 12, *, year: int | None = None) -> list[dict]:
+    """默认从出生干支年起列 n 行。指定 year 时只取该立春年。"""
     pillars = chart_json.get("pillars") or {}
     year_gz = (pillars.get("year") or {}).get("ganzhi") or ""
     day_stem = (pillars.get("day") or {}).get("stem") or ""
@@ -174,8 +176,14 @@ def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
     else:
         base_label = LIUNIAN_REF_YEAR
 
+    if year is not None:
+        if birth_instant is None:
+            raise ValueError("指定流年需要出生日期，不能从四柱占位纪元推算")
+        if not base_label <= year <= 9998:
+            raise ValueError(f"流年须从出生所属干支年 {base_label} 起，且能确定下一年立春")
+    offsets = range(int(n)) if year is None else (year - base_label,)
     out = []
-    for i in range(int(n)):
+    for i in offsets:
         s = stems[(yi + i) % 10]
         b = branches[(yb + i) % 12]
         gz = s + b
@@ -190,14 +198,24 @@ def liunian_table(chart_json: dict, n: int = 12) -> list[dict]:
 
 
 def dayun_liunian_interactions(chart_json: dict, dayun: list[dict] | None = None,
-                               liunian: list[dict] | None = None) -> list[dict]:
-    """大运×流年机械交互因子。"""
+                               liunian: list[dict] | None = None, *,
+                               concurrent: bool = False) -> list[dict]:
+    """默认可列组合关系。同期模式只列与各立春年实际相交的运段。"""
     pillars = chart_json.get("pillars") or {}
     day_stem = (pillars.get("day") or {}).get("stem") or ""
     if dayun is None:
         dayun = dayun_table(chart_json)
     if liunian is None:
         liunian = liunian_table(chart_json, n=12)
+    intervals = {}
+    if concurrent and dayun:
+        if not all(d.get("start_datetime") for d in dayun):
+            return []  # 纯干支输入无公历锚点，不能认定同期。
+        starts = [datetime.fromisoformat(d["start_datetime"]) for d in dayun]
+        stops = starts[1:] + [_add_months(starts[0], len(starts) * 120)]
+        intervals = {d["index"]: (lo, hi) for d, lo, hi in zip(dayun, starts, stops)}
+        terms = {y["year"] + offset for y in liunian for offset in (0, 1)}
+        spring = {year: qualified_term(year, "立春")["instant"] for year in terms}
 
     he_set = {frozenset(p) for p in HE_PAIRS}
     chong_set = {frozenset(p) for p in CHONG_PAIRS}
@@ -210,6 +228,10 @@ def dayun_liunian_interactions(chart_json: dict, dayun: list[dict] | None = None
             continue
         d_stem, d_branch = d_gz[0], d_gz[1]
         for y in liunian or []:
+            if concurrent:
+                lo, hi = intervals[d["index"]]
+                if lo >= spring[y["year"] + 1] or hi <= spring[y["year"]]:
+                    continue
             y_gz = y.get("ganzhi") or ""
             if len(y_gz) < 2:
                 continue
