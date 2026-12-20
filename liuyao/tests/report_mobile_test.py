@@ -276,6 +276,24 @@ def test_price_direction_questions_use_price_axis():
         assert "价势" in text and "不是涨跌方向" in text
 
 
+def test_life_domain_phrases_are_routed():
+    expected = {
+        "出国留学能顺利吗": ("考试学业", "父母"),
+        "保险能理赔吗": ("财务往来", "妻财"),
+        "今年能退休吗": ("工作变动", "官鬼"),
+        "能不能摇到号": ("摇号", "父母"),
+        "快递能送到吗": ("文书进度", "父母"),
+        "投诉有用吗": ("诉讼", "官鬼"),
+        "老板会拖欠工资吗": ("薪酬", "妻财"),
+        "今年能存下钱吗": ("财务往来", "妻财"),
+    }
+    for question, (focus, god) in expected.items():
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert (s2["question_context"]["focus"], s2["use_god_category"]) == (focus, god), question
+        assert s2["question_context"].get("advice") and "待补充" not in brief(a), question
+
+
 def test_generic_weather_asks_for_rain_or_clear_scope():
     for question in ("这周末天气如何", "占天时"):
         a = _reading(question)
