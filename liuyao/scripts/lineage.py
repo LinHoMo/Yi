@@ -20,10 +20,10 @@
   1. 进程级缓存：同一进程内版本号静态不变，只算一次，避免 analyze 逐例
      重复 rglob＋sha256 全量规则/底本文件及启 git 子进程（剖析显示此部分曾
      占单例 analyze 耗时约 89%）。
-  2. 跨进程磁盘缓存：落在 gitignore 的 ``data/cache/lineage_cache.json``，按文件
-     mtime_ns+size 快速判段，命中则跳过全量哈希；命中则跳过全量哈希；缓存写
-     失败不影响正确性（重算即可），不改推演、不碰 expected／评分。``engine`` 段
-     另存 HEAD token，提交或切分支后即使源码 mtime/size 未变也会失效重算。
+  2. 跨进程磁盘缓存：仅用于 ``engine`` 段（git HEAD／脏净结果，按源码 stat 签名
+     与 HEAD token 判段）。``rules``／``sources`` 每次现场哈希——全量规则面实测
+     仅十余毫秒，去掉这两段磁盘缓存可避免并发进程互相覆盖缓存造成的血缘不一致。
+     缓存写失败不影响正确性，不改推演、不碰 expected／评分。
 """
 from __future__ import annotations
 
@@ -177,21 +177,8 @@ def rule_set_version() -> str:
     """规则集版本：引擎实际消费的规则面内容哈希前 12 位（见 RULE_GLOBS）。"""
     global _rule_cache
     if _rule_cache is None:
-        stat_lines = _rule_face_lines(stat=True)
-        cache = _load_disk_cache()
-        hit = _cached_version(cache, "rules", stat_lines)
-        if hit is not None:
-            _rule_cache = "%s.rules@%s" % (DISCIPLINE, hit)
-        else:
-            digest_lines = _rule_face_lines(stat=False)
-            hash12 = _combined_hash12(digest_lines)
-            _rule_cache = "%s.rules@%s" % (DISCIPLINE, hash12)
-            cache["rules"] = {
-                "stat_lines": stat_lines,
-                "digest_lines": digest_lines,
-                "hash12": hash12,
-            }
-            _save_disk_cache(cache)
+        hash12 = _combined_hash12(_rule_face_lines(stat=False))
+        _rule_cache = "%s.rules@%s" % (DISCIPLINE, hash12)
     return _rule_cache
 
 
@@ -213,21 +200,8 @@ def sources_revision() -> tuple[str, str | None]:
             _sources_cache = ("%s.sources@not-shipped" % DISCIPLINE, None)
             return _sources_cache
         try:
-            stat_lines = _dir_stat_lines(SOURCES_DIR, "*")
-            cache = _load_disk_cache()
-            hit = _cached_version(cache, "sources", stat_lines)
-            if hit is not None:
-                _sources_cache = ("%s.sources@%s" % (DISCIPLINE, hit), None)
-            else:
-                digest_lines = _dir_file_digest_lines(SOURCES_DIR, "*")
-                hash12 = _combined_hash12(digest_lines)
-                _sources_cache = ("%s.sources@%s" % (DISCIPLINE, hash12), None)
-                cache["sources"] = {
-                    "stat_lines": stat_lines,
-                    "digest_lines": digest_lines,
-                    "hash12": hash12,
-                }
-                _save_disk_cache(cache)
+            hash12 = _combined_hash12(_dir_file_digest_lines(SOURCES_DIR, "*"))
+            _sources_cache = ("%s.sources@%s" % (DISCIPLINE, hash12), None)
         except OSError as exc:
             _sources_cache = ("unknown:sources-unreadable:%s" % type(exc).__name__,
                               "SOURCES_REVISION_UNKNOWN")
