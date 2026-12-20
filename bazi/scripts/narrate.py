@@ -296,6 +296,10 @@ def _topics(a: dict) -> set[str]:
         "character": "性格|性情|个性",
         "empty": "空亡|旬空",
         "money": "财运|财星|正财|偏财|收入|理财|投资|赚钱",
+        "shensha": "神煞|贵人|桃花|驿马|文昌|将星|华盖|羊刃|禄神|金舆",
+        "gong": "命宫|身宫",
+        "taiyuan": "胎元",
+        "nayin": "纳音",
     }
     selected = {name for name, terms in topics.items() if re.search(terms, q)}
     if (len((a.get("conclusion") or {}).get("liunian") or []) == 1
@@ -363,7 +367,7 @@ def brief(a: dict) -> str:
                 r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
                 r"(?:年)?(?:底|尾|初|中)", q):
             lines.append("流年以立春为界；问题提到具体月份或年内时段时，1 月可能仍属上一年干支年，需按月核对流月。")
-        if re.search(r"春节|中秋|端午|清明|元旦", q):
+        if re.search(r"春节|中秋|端午|清明", q):
             lines.append("涉及农历节日的期限，工具不按节日日期改算流年；请改用公历日期或另行核对节日当天。")
         if "health" in topics:
             lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
@@ -397,6 +401,27 @@ def brief(a: dict) -> str:
                 lines.append("宫位只表示这段关系在命局中的位置，不能据此推断对方身份或意愿。")
         if "pillar" in topics:
             lines.extend(_pillar_detail(a)[1:])
+        if "shensha" in topics:
+            items = []
+            for item in a.get("shensha") or []:
+                at = "、".join(item.get("at") or [])
+                basis = item.get("basis") or ""
+                items.append(f"{item.get('name', '')}{'@' + at if at else ''}"
+                             + (f"（{basis}起）" if basis else ""))
+            lines.append("神煞（机械安星，不批吉凶）：" + ("；".join(items) if items else "本盘未列神煞") + "。")
+        if "gong" in topics:
+            lines.append(f"命宫：{_gong_text(s.get('命宫'))}；身宫：{_gong_text(s.get('身宫'))}。")
+        if "taiyuan" in topics:
+            tai = a.get("tai_yuan") or {}
+            gz = tai.get("ganzhi") if isinstance(tai, dict) else str(tai or "")
+            lines.append(f"胎元：{gz or s.get('胎元') or '—'}。")
+        if "nayin" in topics:
+            items = []
+            for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
+                p = (a.get("pillars") or {}).get(key) or {}
+                if p.get("nayin"):
+                    items.append(f"{cn}柱{p.get('ganzhi') or ''}纳音{p['nayin']}")
+            lines.append("四柱纳音：" + ("、".join(items) or "未列") + "。")
         if overview or asks_pattern or (asks_work and not year_lines):
             basis = (sp.get("pattern_basis") or "月令取格").replace("=", "为")
             lines.append(f"主格为{s['格局']}，依据是{basis}。")

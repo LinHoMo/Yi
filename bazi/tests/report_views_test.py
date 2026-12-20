@@ -207,6 +207,25 @@ def test_year_suffixes_and_no_nian_forms_are_read_as_target_year():
     assert not question_years("2026年前途")
 
 
+def test_year_run_questions_and_reference_topics_are_answered():
+    def ask(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
+
+    for question in ("2026年交运", "2026年换大运", "2026年起运"):
+        result = ask(question)
+        assert [item["year"] for item in result["conclusion"]["liunian"]] == [2026]
+        text = brief(result)
+        assert "2026 流年" in text and "大运起点" not in text
+    shensha = brief(ask("神煞有哪些"))
+    assert "文昌贵人" in shensha and "不批吉凶" in shensha
+    assert "主格为" not in shensha
+    gong = brief(ask("我的命宫身宫"))
+    assert "命宫：壬午" in gong and "身宫：戊子" in gong
+    assert "胎元：壬申" in brief(ask("胎元是什么"))
+    nayin = brief(ask("纳音是什么"))
+    assert all(word in nayin for word in ("路旁土", "白蜡金", "泉中水", "杨柳木"))
+
+
 def test_related_evidence_is_selected_without_promising_an_outcome():
     def answer(q):
         return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))
