@@ -114,6 +114,8 @@ def step2_identify_use_god(r: dict) -> dict:
     policy = _use_god_policy(question_category, question_text, meta=meta)
     if context["scenario"] == "marriage" and (
         meta.get("label") == "婚恋称谓未明" or
+        # 婚恋题退到世爻（如「今年能脱单吗」）同样属称谓未明，不能直接按世爻断。
+        meta.get("source") == "兜底" or
         (meta.get("source") == "词典" and not any(
             w in question_text for w in ("妻", "夫", "嫁", "娶", "对象是男", "对象是女")))
     ):

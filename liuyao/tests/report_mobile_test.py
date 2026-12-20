@@ -225,6 +225,38 @@ def test_common_relationship_and_document_phrases_are_routed():
     assert "出资" in brief(partnership)
 
 
+def test_modern_application_and_draw_questions_are_routed():
+    expected = {
+        "能不能落户": ("文书进度", "父母", "受理回执"),
+        "摇号能中签吗": ("摇号", "父母", "受理回执"),
+        "车牌能拍到吗": ("摇号", "父母", "材料"),
+        "能不能通过政审": ("文书进度", "父母", "材料"),
+        "客户会不会续约": ("合作", "妻财", "出资"),
+        "能不能被保研": ("考试学业", "父母", "成绩"),
+        "孩子能不能考上重点": ("考试学业", "子孙", "成绩"),
+        "这次竞聘能成吗": ("求职录用", "官鬼", "招聘方"),
+        "能不能通过试用期": ("求职录用", "官鬼", "招聘方"),
+        "我会不会被优化": ("工作变动", "官鬼", "岗位要求"),
+        "能不能拿到融资": ("财务往来", "妻财", "金额"),
+    }
+    for question, (focus, god, advice_word) in expected.items():
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert (s2["question_context"]["focus"], s2["use_god_category"]) == (focus, god), question
+        assert advice_word in brief(a), question
+
+
+def test_unclear_marriage_partner_never_falls_back_to_world_line():
+    for question in ("今年能脱单吗", "能不能复合", "会不会离婚", "他会喜欢我吗"):
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert (s2.get("use_god_policy") or {}).get("kind") == "relationship_unclear", question
+        judgment = a["conclusion"]["judgment"]
+        assert judgment["cell"] == "不适用·取用未定" and judgment["direction"] is None, question
+        text = brief(a)
+        assert "待补充" in text and "候选日按" not in text
+
+
 def test_generic_weather_asks_for_rain_or_clear_scope():
     for question in ("这周末天气如何", "占天时"):
         a = _reading(question)
