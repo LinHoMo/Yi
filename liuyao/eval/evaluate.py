@@ -38,9 +38,11 @@ if _ed not in _sys.path:
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -61,6 +63,26 @@ import case_runner  # noqa: E402
 
 CASES = ROOT / "data" / "cases" / "classical_cases.json"
 OUT_DIR = ROOT / "data" / "cache"   # 337 批 A3-2：评测生成物统一落 cache/，不再混进案例源目录
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """先写进程唯一临时文件再替换，避免并发读到半截 JSON 或互相覆盖。"""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        for attempt in range(6):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    finally:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 DAY_CHARS = EARTHLY_BRANCHES
 # 进正则字符类前必须先 "".join：DAY_CHARS 是 core 的 list，直接插值会把 list 的
@@ -743,9 +765,10 @@ def main() -> int:
             if _cache_ok:
                 try:
                     _cache_path.parent.mkdir(parents=True, exist_ok=True)
-                    _cache_path.write_text(
+                    _atomic_write_text(
+                        _cache_path,
                         json.dumps({"key": _ckey, "ids": list(ids), "engine_output": engine_out},
-                                   ensure_ascii=False), encoding="utf-8")
+                                   ensure_ascii=False))
                 except OSError:
                     pass
 
@@ -809,8 +832,8 @@ def main() -> int:
     if args.save:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         out = OUT_DIR / f"eval_{label}.json"
-        out.write_text(json.dumps({"results": results, "engine_output": engine_out},
-                                  ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_text(out, json.dumps({"results": results, "engine_output": engine_out},
+                                           ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)
 
     errored = [e["id"] for e in engine_out.get("errors", [])]

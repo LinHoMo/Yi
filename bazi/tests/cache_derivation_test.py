@@ -12,12 +12,13 @@
 （`eval/evaluate.py --save` 覆盖写），所以缓存坏了不会悄悄改分，只会被重算盖回去；重算还是确定性的
 （字节级相同）。这条实测同时给了"21MB 生成物可删、可坏、可重生"的硬证据。
 
-但有一处要登记：`evaluate.py:675` 是 **`write_text` 直接写**（非原子），若某次跑到一半被杀，
-留下的半截 JSON 在**下一次重算前**被别的东西读到就是"坏数据"。所以本门钉三件事：
+原先 `evaluate.py` 的 `--save` 是 **`write_text` 直接写**（非原子），若某次跑到一半被杀，
+留下的半截 JSON 在**下一次重算前**被别的东西读到就是"坏数据"；第八百五十四批起改为
+进程唯一临时文件 + `os.replace`（带短暂占用重试）。所以本门钉三件事：
 
   ① 三份缓存在盘、可解析、结构键在位（`results` / `engine_output`）；
   ② 写方唯一：全仓只有 `bazi/eval/evaluate.py` 写 `eval_*.json`（新增写方即红）；
-  ③ 非原子写登记在册（带理由与触发线），新增一处即红。
+  ③ 直接写缓存登记在册（当前应为 0 处），新增一处即红。
 
 【跨科只读】只读源码文本与缓存文件，不执行、不写六爻目录。
 负例自证（`--selftest`，只改内存）：① 缓存键缺失；② 第二个写方；③ 未登记的非原子写；④ 扫描面清空。
@@ -39,11 +40,7 @@ SPLITS = ("eval_tune.json", "eval_holdout.json", "eval_all.json")
 WRITER = "bazi/eval/evaluate.py"
 
 # 非原子写：直接 write_text／json.dump，没有 tmp+os.replace
-KNOWN_NONATOMIC = {
-    ("bazi/eval/evaluate.py", "write_text"):
-        "`--save` 直接写 `data/cache/eval_*.json`；不改写法的理由是下次跑门必然重算覆盖"
-        "（712 实测：截断后重算字节相同），故只登记不修；若有人改走 tmp+os.replace，本门会红",
-}
+KNOWN_NONATOMIC = {}
 
 
 def cache_ok(paths: dict[str, bytes]) -> list[str]:
@@ -102,12 +99,12 @@ def main() -> int:
                 continue
             var = m.group(1)
             for j in range(i + 1, min(i + 4, len(lines))):
-                if re.search(rf"{var}\.write_text\(", lines[j]):
+                if re.search(rf"(?:{var}\.write_text\(|_atomic_write_text\(\s*{var}\b)", lines[j]):
                     srcs[rel] = True
     sites = {}
     for rel in (WRITER,):
         s = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
-        if "write_text" in s:
+        if re.search(r"(?:_cache_path|out)\.write_text\(", s):
             sites[(rel, "write_text")] = ""
 
     if "--selftest" in sys.argv:
@@ -118,7 +115,7 @@ def main() -> int:
                 print("  ", f)
             return 1
         print(f"  正例：{len(paths)} 份缓存可解析且键在位；写方唯一（{WRITER}）；"
-              f"非原子写 {len(sites)} 处在册")
+              f"直接写缓存 {len(sites)} 处在册")
         bad = json.dumps({"results": {}}).encode("utf-8")
         ok1 = any("缺结构键" in x for x in cache_ok({"x.json": bad}))
         ok2 = any("也在写" in x for x in writers({WRITER: True, "bazi/" + "other.py": True}))
@@ -136,8 +133,8 @@ def main() -> int:
         print("×", f)
     if fails:
         return 1
-    print(f"√ 评测缓存：{len(paths)} 份可解析、写方唯一、非原子写 1 条在册"
-          f"（712 实测：截断后重算字节相同，缓存可坏可重生）")
+    print(f"√ 评测缓存：{len(paths)} 份可解析、写方唯一、直接写缓存 {len(sites)} 处在册"
+          f"（原子写 tmp+os.replace；缓存可坏可重生）")
     return 0
 
 

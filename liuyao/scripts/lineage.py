@@ -22,7 +22,8 @@
      占单例 analyze 耗时约 89%）。
   2. 跨进程磁盘缓存：落在 gitignore 的 ``data/cache/lineage_cache.json``，按文件
      mtime_ns+size 快速判段，命中则跳过全量哈希；命中则跳过全量哈希；缓存写
-     失败不影响正确性（重算即可），不改推演、不碰 expected／评分。
+     失败不影响正确性（重算即可），不改推演、不碰 expected／评分。``engine`` 段
+     另存 HEAD token，提交或切分支后即使源码 mtime/size 未变也会失效重算。
 """
 from __future__ import annotations
 
@@ -289,6 +290,29 @@ def _engine_stat_sig() -> list[str]:
     return lines
 
 
+def _head_token() -> str:
+    """轻量读取当前 HEAD 指向的提交号；供引擎版本磁盘缓存随提交失效。"""
+    git_dir = DISC_ROOT.parent / ".git"
+    try:
+        head = (git_dir / "HEAD").read_text(encoding="utf-8").strip()
+        if not head.startswith("ref: "):
+            return head
+        ref = head[5:].strip()
+        ref_file = git_dir / ref
+        if ref_file.is_file():
+            return ref_file.read_text(encoding="utf-8").strip()
+        packed = git_dir / "packed-refs"
+        if packed.is_file():
+            for line in packed.read_text(encoding="utf-8").splitlines():
+                if line and not line.startswith(("#", "^")):
+                    oid, name = line.split(" ", 1)
+                    if name.strip() == ref:
+                        return oid.strip()
+    except OSError:
+        pass
+    return ""
+
+
 def engine_revision() -> tuple[str, str | None]:
     """返回 ``(engine_revision, 告警码或 None)``；取不到时记 ``unknown:<原因>``。
 
@@ -301,9 +325,11 @@ def engine_revision() -> tuple[str, str | None]:
     global _engine_cache
     if _engine_cache is None:
         sig = _engine_stat_sig()
+        head_token = _head_token()
         cache = _load_disk_cache()
         cached = cache.get("engine") if isinstance(cache.get("engine"), dict) else None
-        if cached and cached.get("stat_sig") == sig:
+        if (cached and head_token and cached.get("stat_sig") == sig
+                and cached.get("head_token") == head_token):
             rev_c = cached.get("rev")
             dirty_c = cached.get("dirty")
             reason_c = cached.get("reason")
@@ -319,6 +345,7 @@ def engine_revision() -> tuple[str, str | None]:
             _engine_cache = (rev + ("-dirty" if dirty else ""), None)
         cache["engine"] = {
             "stat_sig": sig,
+            "head_token": head_token,
             "rev": _engine_cache[0],
             "reason": _engine_cache[1],
         }

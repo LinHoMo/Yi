@@ -62,8 +62,10 @@ import concurrent.futures
 import hashlib
 import json
 import multiprocessing
+import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 DISC = Path(__file__).resolve().parents[1]
@@ -81,6 +83,26 @@ import chart as chart_mod  # noqa: E402
 CASES_PATH = DISC / "data" / "cases" / "bazi_classical_cases.json"
 EXTERNAL_PATH = DISC / "data" / "cases" / "bazi_external_cases.json"
 OUT_DIR = DISC / "data" / "cache"   # 337 批 A3-2：评测生成物统一落 cache/，不再混进案例源目录
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """先写进程唯一临时文件再替换，避免并发读到半截 JSON 或互相覆盖。"""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        for attempt in range(6):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    finally:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 WEIGHTS = {
     "pillars": 24,      # 四柱，每柱 6
@@ -655,9 +677,10 @@ def main() -> int:
             if _cache_ok:
                 try:
                     _cache_path.parent.mkdir(parents=True, exist_ok=True)
-                    _cache_path.write_text(
+                    _atomic_write_text(
+                        _cache_path,
                         json.dumps({"key": _ckey, "ids": list(ids), "engine_output": engine_out},
-                                   ensure_ascii=False), encoding="utf-8")
+                                   ensure_ascii=False))
                 except OSError:
                     pass
 
@@ -746,8 +769,8 @@ def main() -> int:
     if args.save:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         out = OUT_DIR / f"eval_{label}.json"
-        out.write_text(json.dumps({"results": res, "engine_output": engine_out},
-                                  ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_text(out, json.dumps({"results": res, "engine_output": engine_out},
+                                           ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)
     return 1 if errored else 0
 

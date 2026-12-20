@@ -104,6 +104,17 @@ def test_clean_worktree_not_marked(monkeypatch):
     assert lineage.engine_revision() == ("abc1234", None)
 
 
+def test_engine_cache_invalidated_when_head_changes(monkeypatch):
+    monkeypatch.setattr(lineage, "_engine_stat_sig", lambda: ["same:1:1"])
+    heads = iter(["head-a", "head-b"])
+    monkeypatch.setattr(lineage, "_head_token", lambda: next(heads))
+    revs = iter([("aaa1111", False, None), ("bbb2222", False, None)])
+    monkeypatch.setattr(lineage, "_git_head_and_dirty", lambda: next(revs))
+    assert lineage.engine_revision() == ("aaa1111", None)
+    lineage._engine_cache = None
+    assert lineage.engine_revision() == ("bbb2222", None)
+
+
 def test_unknown_worktree_state_warns(monkeypatch):
     monkeypatch.setattr(lineage.subprocess, "run", _fake_git(None))
     rev, warn = lineage.engine_revision()
