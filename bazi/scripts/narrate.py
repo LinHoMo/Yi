@@ -6,13 +6,14 @@ import argparse
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
-from input_normalize import question_year_range, question_years  # noqa: E402
+from input_normalize import question_year_range, question_years, requested_months  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
 
@@ -281,6 +282,11 @@ def _year_lines(a: dict) -> list[str]:
     return lines
 
 
+def _civil_month_ganzhi(year: int, month: int) -> str:
+    from yishu_core.ganzhi_calendar import ganzhi_of
+    return ganzhi_of(datetime(year, month, 15, 12)).month_ganzhi
+
+
 def _topics(a: dict) -> set[str]:
     q = a.get("question") or ""
     topics = {
@@ -361,8 +367,21 @@ def brief(a: dict) -> str:
             years = con["liunian"]
             lines.append(f"流年表仅覆盖 {years[0]['year']} 至 {years[-1]['year']}，"
                          "请指定所问年份再作对照。")
+        years = con.get("liunian") or []
+        asked_months = (requested_months(q, years[0]["year"])
+                        if year_lines and len(years) == 1 else [])
         if year_lines and "流月" in q and a.get("liu_yue"):
             lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
+        elif asked_months:
+            items = []
+            for month in asked_months:
+                try:
+                    gz = _civil_month_ganzhi(years[0]["year"], month)
+                except Exception:
+                    gz = ""
+                items.append(f"{month}月{gz}" if gz else f"{month}月—")
+            lines.append("所问月份按每月15日所在节令取月干支："
+                         + "、".join(items) + "；交节前后以具体日期为准。")
         elif year_lines and re.search(
                 r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
                 r"(?:年)?(?:底|尾|初|中)", q):

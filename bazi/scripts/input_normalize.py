@@ -152,6 +152,47 @@ def requested_year(question: str, year: int | None) -> int | None:
     return int(target)
 
 
+_CN_MONTHS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6,
+              "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
+
+
+def _month_number(token: str) -> int:
+    return int(token) if token.isdigit() else _CN_MONTHS.get(token, 0)
+
+
+def requested_months(question: str, year: int) -> list[int]:
+    """提取紧跟在目标年份后的公历月份/半年/季度；不把出生日期的月份算进来。"""
+    text = _normalized_question(question)
+    target_end = None
+    for match in _YEAR_TOKEN.finditer(text):
+        if _year_token_value(match.group(0)) == str(year):
+            target_end = match.end()
+            break
+    if target_end is None:
+        return []
+    tail = text[target_end:].lstrip("的")
+    half = re.match(r"^(上|下)半年", tail)
+    if half:
+        return list(range(1, 7)) if half.group(1) == "上" else list(range(7, 13))
+    quarter = re.match(r"^第?([一二三四1-4])季度", tail)
+    if quarter:
+        raw = quarter.group(1)
+        index = int(raw) if raw.isdigit() else "一二三四".index(raw) + 1
+        return [index * 3 - 2, index * 3 - 1, index * 3]
+    num = r"(\d{1,2}|[一二三四五六七八九十]{1,3})"
+    span = re.match(rf"^{num}月?(?:份)?(?:到|至|[-—~]){num}月", tail)
+    if span:
+        lo, hi = _month_number(span.group(1)), _month_number(span.group(2))
+        if 1 <= lo <= hi <= 12:
+            return list(range(lo, hi + 1))
+        return []
+    single = re.match(rf"^{num}月(?![\d一二三四五六七八九十]{{1,3}}[日号])", tail)
+    if single:
+        month = _month_number(single.group(1))
+        return [month] if 1 <= month <= 12 else []
+    return []
+
+
 class InputRejected(Exception):
     """入参被拒绝（退出码 2）。``payload`` 为待写盘/落 stdout 的结构化 JSON（可为 None）。"""
 

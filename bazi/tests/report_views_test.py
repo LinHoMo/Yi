@@ -179,7 +179,7 @@ def test_chinese_numeral_year_and_year_ranges_are_not_dropped():
         result = ask(question)
         assert [item["year"] for item in result["conclusion"]["liunian"]] == [2026]
         assert "2026 流年" in brief(result)
-    assert "流年以立春为界" in brief(ask("2026年1月到6月运势"))
+    assert "所问月份" in brief(ask("2026年1月到6月运势"))
     ranged = ask("2026年以前的事业运")
     assert "年份区间" in brief(ranged) and "2026 流年" not in brief(ranged)
     assert requested_year("二〇二六年运势", None) == 2026
@@ -224,6 +224,24 @@ def test_year_run_questions_and_reference_topics_are_answered():
     assert "胎元：壬申" in brief(ask("胎元是什么"))
     nayin = brief(ask("纳音是什么"))
     assert all(word in nayin for word in ("路旁土", "白蜡金", "泉中水", "杨柳木"))
+
+
+def test_requested_civil_months_get_core_month_ganzhi():
+    from input_normalize import requested_months
+
+    def ask(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
+
+    assert requested_months("2026年1月到6月运势", 2026) == [1, 2, 3, 4, 5, 6]
+    assert requested_months("2026年第一季度运势", 2026) == [1, 2, 3]
+    assert requested_months("2026年5月运势", 2026) == [5]
+    assert not requested_months("1990年5月20日出生，2026年运势", 2026)
+    text = brief(ask("2026年1月到6月运势"))
+    assert "所问月份" in text and "1月己丑" in text and "6月甲午" in text
+    assert "交节前后以具体日期为准" in text
+    assert "所问月份" not in brief(ask("2026年流月"))
+    single = brief(ask("2026年5月运势"))
+    assert "5月癸巳" in single and "1月己丑" not in single
 
 
 def test_related_evidence_is_selected_without_promising_an_outcome():
