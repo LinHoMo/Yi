@@ -231,6 +231,7 @@ _CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
 _SOLAR_HOLIDAYS = {"元旦": (1, 1), "五一": (5, 1), "劳动节": (5, 1), "国庆": (10, 1)}
 _WEEKDAY_TOKEN = r"(?:(?:本|这|下下个?|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
 _REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
+              r"今年年底|明年年底|本月末|这个月末|下个月末|下月末|"
               r"本月底|这个月底|下个月底|下月底|月底|月末|"
               r"本季度|这个季度|下个季度|下季度|"
               r"元旦|五一|劳动节|国庆|"
@@ -293,7 +294,8 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
         if target < anchor:
             target = date(anchor.year + 1, month, day)
         lo, hi = anchor, target
-    elif base in ("月底", "月末", "本月底", "这个月底", "下个月底", "下月底"):
+    elif base in ("月底", "月末", "本月底", "这个月底", "本月末", "这个月末",
+                  "下个月底", "下月底", "下个月末", "下月末"):
         if base.startswith(("下个月", "下月")):
             target = _add_months_date(anchor.replace(day=1), 1)
         else:
@@ -305,9 +307,9 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
     elif base in ("下个月", "下月"):
         lo = _add_months_date(anchor.replace(day=1), 1)
         hi = lo.replace(day=monthrange(lo.year, lo.month)[1])
-    elif base in ("今年", "今年底", "年底"):
+    elif base in ("今年", "今年底", "今年年底", "年底"):
         lo, hi = anchor, date(anchor.year, 12, 31)
-    elif base == "明年":
+    elif base in ("明年", "明年年底"):
         lo, hi = date(anchor.year + 1, 1, 1), date(anchor.year + 1, 12, 31)
     else:
         monday = anchor - timedelta(days=anchor.weekday())
