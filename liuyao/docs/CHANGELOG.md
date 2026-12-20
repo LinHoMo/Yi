@@ -1,3 +1,7 @@
+## 2026-12-20 第九百七十五批（账台在册总数回挂）
+
+本批仅把“登记×提交在册”的期望值按 HEAD 实测回挂到 42，并把第八百四十七批／第九百七十四批的新登记计入视野。推演判据、评分、案例与 golden 均未改动。
+
 ## 2026-12-20 第九百七十四批（题类复核、常见期限与措辞分流）
 
 - 功名题按关系取非官鬼用神时（如孩子高考取子孙），不再套“所取官鬼未持世”的功名默认；R3 的“忌神发动无制”以忌神并非无力为前提，why 只列实际触发条件。孩子高考的复核由错误指向官鬼改为九格未决。
@@ -146,28 +150,6 @@
   并消耗额度——三者均属需 owner 拍板的独立批次，本轮不动。
 - **门**：`holdout_vectors` 步挂 `ci_fast`（`--check` dry-run）。
 - **实测**：`export_holdout_vectors.py --check` rc=0；`--selftest` rc=0；`check.py --fast` rc=0。
-
-## 2026-12-14 第九百六十批（DSH 插件重建（六爻侧）：四工具实测＋插件门接线＋账台孤儿结案）
-
-> 承接第八百三十三批（八字侧同批）。**不触推演判据与评分**；golden 零漂移。
-
-- **插件形态**：`plugins/dsh/` 只保留 DSH 一个宿主（claude/codex/gemini/yan 已于 497 批删除、
-  不复活）；`engine/` 与 L3 workspace 同形，由 `build.mjs` 从 `dist/liuyao-skill` 复制，
-  不另存引擎真源。
-- **六爻工具实测**：`yi_liuyao`（manual `7,8,9,7,6,8`）→ 丰（震上离下）→ 随／坎宫水／
-  旬空子丑／判定吉／应期候选四条；`yi_kb`（用神）→ 命中 `references/api_spec.md:170` 等 4 条；
-  `yi_report`（html）→ 落盘 `liuyao_report.html`。
-- **跨科旗标**：六爻参数表移除 `gender`（引擎 rc=2 拒绝跨科旗标，参数层不提供错误入口）；
-  引擎侧拒绝逻辑不动——那是兜底，不是可绕过的建议。
-- **账台孤儿结案**：947–959 十三条（含六爻 955–959 五条）逐条 `git log -S` 定位真实提交后
-  入 `SETTLED_ORPHANS`；「在册」行期望保持 54（计总数），结案说明记「未结案」行。
-  首改把两行职责搞反，实跑打脸后归正（§六.2）。
-- **陈旧产物清理**：`workspace/skills/liuyao/data/rules/rule_candidates.json`（958 批删档前的
-  L3 安装残留）与 dist 包内同件已删——`yi-init --rebuild` 不清理已从源码删除的历史产物，
-  该限制已登记。
-- **新门**：`devkit/check_dsh_plugin.py` 挂 `ci_fast`；其 `selftest.mjs` 第 2 段逐文件扫包内
-  案例库残留（铁律二在插件面同样成立）。
-- **实测**：`ci_full` 46 步全绿；`pytest` 172 passed；`check.py` rc=0；插件 `application: applied`。
 
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 

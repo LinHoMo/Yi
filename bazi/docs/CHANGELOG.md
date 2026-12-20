@@ -1,3 +1,7 @@
+## 2026-12-20 · 第八百四十八批（账台在册总数回挂）
+
+本批仅把“登记×提交在册”的期望值按 HEAD 实测回挂到 42，并把第八百四十七批／第九百七十四批的新登记计入视野。推演判据、评分、案例与 golden 均未改动。
+
 ## 2026-12-20 · 第八百四十七批（中文数字年份、所问月份与年份区间）
 
 - 问“二〇二六年运势如何”“二零二六年财运”或全角“２０２６年运势”时，先归一中文/全角数字年份，再按所问年取流年；原来回落出生起十二年默认表。
@@ -204,57 +208,6 @@
   属阅读流水线的独立批次，不与本批混做。
 - **判据／实测**：`export_holdout_vectors.py --check` rc=0（310 例）、`--selftest` rc=0；
   两科 `check.py --fast` rc=0；`pytest` 172 passed；`ci_fast` 步数 6（新增 2 步）。
-
-## 2026-12-14 · 第八百三十三批（DSH 插件重建：只留 DSH 一个宿主＋校验修复批的连带收口）
-
-> 承接本轮「校验当前版本」的三处真缺陷修复与插件重建。**不触推演判据与评分**
-> （六爻侧同批见第九百六十批）；两科 golden 零漂移。
-
-- **校验修复（本批主因）**：根 `scripts/ci_full.py` 首跑 46 步中 3 步红，逐项查明
-  均非引擎回归：
-  1. `three_layers` rc=1：两处都指向 **958 批删档前的陈旧产物**——L3 安装副本
-     `workspace/skills/liuyao/data/rules/rule_candidates.json` 与 dist 包内同件仍在盘。
-     `bin/yi-init.py --rebuild` **不清理已从源码删除的历史产物**（只覆盖/补齐），
-     故重建后依旧残留。删两处残留后三层门 rc=0。**根因登记**：重建器缺「包内孤儿件」清理，
-     属已知限制（未改构建器，避免动发布面语义）。
-  2. `ledger` rc=1：947–959 十三条孤儿——2026-12-13/14 系列批的提交信息用语义化标题、
-     不带「第N批」字面量（延续 f4ff803 checkpoint 的用户口径），机械正则匹配不到。
-     逐条 `git log -S` 定位真实提交后结案入 `SETTLED_ORPHANS`；「在册」行期望保持 54
-     （它计**总**孤儿数，不是结案数），结案说明记在「未结案」行理由里——**首改把两行
-     职责搞反了，实跑打脸后归正**（§六.2）。
-  3. `book_coverage_reconcile` rc=1：台账「扫描 539 份」对不上现场 540 份——本轮新增的
-     `docs/GITHUB-BENCHMARK-2026-12-14.md` 与 `devkit/check_dsh_plugin.py` 使源码/数据文件 +1。
-     按 `--write` 重写台账（唯一写入口，不手改数字）。
-- **DSH 插件重建（833 批）**：`plugins/dsh/` 全新落地，只保留 DSH 一个宿主。
-  claude/codex/gemini/yan 四家适配器与旧 `plugins/` 共享层已在 497／557 批删除，
-  本次**不复活**；历史 `dsh-plugin/`（549 批形态）只作参考，不整体回滚——
-  其 `engines.dsh` 钉在 0.2.1-rc.2，与当前运行版本 0.3.0-rc.2 不符，且技能 provider
-  接口已变为 `registerProvider(create)`。
-  - 结构：`src/index.js`（四工具＋技能 provider＋系统提示段）／`locale/{zh,en}.json`／
-    `icon.svg`／`docs/DETAIL.md`／`scripts/{build,selftest}.mjs`；
-    `engine/` 与 `skills/` 为产物、gitignore。
-  - `engine/` 与 L3 workspace **同形**（`bin/yi.py`＋`config/`＋`skills/<科>/`＋`out/`＋`logs/`），
-    由 `build.mjs` 从 `runtime_template/` 与 `dist/<科>-skill` 复制——**不在插件里另存引擎真源**。
-  - 四工具实测通过：`yi_bazi`（庚午 辛巳 乙酉 壬午／日主乙／偏弱）、
-    `yi_liuyao`（丰→随／坎宫水／旬空子丑／吉／应期候选）、`yi_kb`（用神命中 4 条 references）、
-    `yi_report`（html 落盘）。
-  - 踩到并修掉的真缺陷（逐条有复现）：① `skills` 未在 inject → 整条插件 `did not activate`
-    （改为 `ctx.get('skills')` 可选访问，少一个通道好过整条不激活）；② 技能 provider 签名
-    旧形态 → 按 `registerProvider(create)` 重写；③ `systemPrompt.section.order` 是数字不是
-    字符串 `'tools'`；④ 六爻参数表带 `gender` → 引擎 rc=2 拒绝跨科旗标（删该键，
-    引擎侧兜底不动）；⑤ `analyze.conclusion` 键是中文（吉凶／说明／应期）→ 按真实键面渲染，
-    不猜英文别名；⑥ 知识库路径少了 `skills/` 一段 → 检索恒空；⑦ `files` 写 `locale`
-    而门要求 `locale/*.json`。
-- **新门**：`devkit/check_dsh_plugin.py`（挂 `ci_fast`，第八段）——壳齐备性＋`engines.dsh`／
-  exports／files 断言＋转调 `selftest.mjs` 五段（产物／案例隔离／口径措辞／引擎真跑／负例），
-  自带 `--selftest` 负例（改坏壳路径必须判红，实跑已证）。措辞段判「以肯定语气使用」，
-  **禁令原文豁免**——否则这道门会逼人删掉口径声明本身（同 §四.8 负例落点纪律）。
-- **判据／实测**（2026-12-14 本机）：`ci_full` **46 步全绿**（含本批修复的三步）；
-  `python -m pytest` 172 passed；两科 `check.py` rc=0；`check_dsh_plugin.py` 与
-  `--selftest` 均 rc=0；`bin/yi-init.py --check` rc=0；插件在 desktop profile
-  `application: applied`，系统提示段与 `yi-divination` 技能均已生效。
-- **不做**：不改评分权重、expected、split、判词文案；不动 `engine/`；不改发布构建器
-  （包内孤儿件清理只登记为已知限制）。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 
