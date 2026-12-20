@@ -152,8 +152,9 @@ def check_readers(errs: list[str]) -> None:
     # 判据仍是「引用数与在盘实测一致」，未改归并结论／未碰 expected 与评分）。
     # 第八百四十六批：原问题简答增加了主格、流年、藏干与同期运段的读取，不改变投影关系。
     # 第八百五十一批：简答新增胎元与四柱纳音专题，tai_yuan／pillars 各多一处只读引用。
+    # 第八百五十七批：十神专题再增一处 pillars（干支十神）；tai_yuan 不动。
     expect = {"chart_summary": 10, "strength": 19, "xunkong": 3, "ming_shen_gong": 0,
-              "conclusion": 14, "tai_yuan": 4, "pillars": 21}
+              "conclusion": 14, "tai_yuan": 4, "pillars": 22}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)
