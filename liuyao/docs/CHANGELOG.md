@@ -127,19 +127,6 @@
 - 期望按 HEAD 实测回挂 50（在册 50＝50 结案＋0 未结）。
 - **实测**：`readout_ledger.py` rc=0。
 
-## 2026-12-16 第九百六十五批（发布器根治（六爻侧）：重建清陈旧产物＋负例⑬）
-
-> 承接第八百三十八批。**不触推演判据与评分**；golden 零漂移。
-
-- **本侧受影响的正是 958 批删档**：`data/rules/rule_candidates.json` 删除后仍留在
-  `dist/liuyao-skill/` 与 L3 安装副本里，三层门因此双红（manifest 1498 vs 包内 1499、
-  L3 多出 L2 未登记件），上轮只能手工删。本批从构建器根治，不再依赖手工。
-- **修复**：`safe_extractall` 解压前清空该归档独占的顶层子树（`liuyao-skill/`）；
-  不能清发布面整层（会删掉正在写的 zip），也不能默认清临时根（自检两科共用）。
-- **负例⑬**：真放假残留 `__stale_probe_838.json` 断言被清、新件保留；实跑判红=True。
-- **实测**：`build_release.py --selftest` rc=0；`--subject both` rc=0；
-  `check_three_layers.py --full` rc=0（L3↔L2 mismatch 0 / extra 0）。
-
 ## 2026-11-25 · 共享账台登记回挂（八字金标指纹＋api 键面；非六爻行为变更）
 
 - **账台**：`readout_ledger.py` 三项期望值随八字规则链修复批重捕结果回挂——八字金标
