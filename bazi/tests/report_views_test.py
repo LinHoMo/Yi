@@ -227,6 +227,7 @@ def test_year_run_questions_and_reference_topics_are_answered():
 
 
 def test_requested_civil_months_get_core_month_ganzhi():
+    from datetime import date
     from input_normalize import requested_months
 
     def ask(q):
@@ -236,12 +237,18 @@ def test_requested_civil_months_get_core_month_ganzhi():
     assert requested_months("2026年第一季度运势", 2026) == [1, 2, 3]
     assert requested_months("2026年5月运势", 2026) == [5]
     assert not requested_months("1990年5月20日出生，2026年运势", 2026)
+    this = date.today().year
+    assert requested_months("今年1月到6月运势", this) == [1, 2, 3, 4, 5, 6]
+    assert requested_months("明年上半年运势", this + 1) == [1, 2, 3, 4, 5, 6]
+    assert requested_months("明年上半年运势", this) == [1, 2, 3, 4, 5, 6]
+    assert requested_months("去年换工作，明年上半年运势", this + 1) == [1, 2, 3, 4, 5, 6]
     text = brief(ask("2026年1月到6月运势"))
     assert "所问月份" in text and "1月己丑" in text and "6月甲午" in text
     assert "交节前后以具体日期为准" in text
     assert "所问月份" not in brief(ask("2026年流月"))
     single = brief(ask("2026年5月运势"))
     assert "5月癸巳" in single and "1月己丑" not in single
+    assert "所问月份" in brief(ask("今年1月到6月运势"))
 
 
 def test_related_evidence_is_selected_without_promising_an_outcome():

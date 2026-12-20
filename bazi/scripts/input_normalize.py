@@ -163,11 +163,21 @@ def _month_number(token: str) -> int:
 def requested_months(question: str, year: int) -> list[int]:
     """提取紧跟在目标年份后的公历月份/半年/季度；不把出生日期的月份算进来。"""
     text = _normalized_question(question)
+    tokens = [(match.group(0), _year_token_value(match.group(0)), match.end())
+              for match in _YEAR_TOKEN.finditer(text)]
     target_end = None
-    for match in _YEAR_TOKEN.finditer(text):
-        if _year_token_value(match.group(0)) == str(year):
-            target_end = match.end()
+    for raw, value, end in tokens:
+        if value == str(year):
+            target_end = end
             break
+    if target_end is None:
+        for raw, value, end in tokens:
+            if raw in _RELATIVE_YEARS and date.today().year + _RELATIVE_YEARS[raw] == year:
+                target_end = end
+                break
+    if target_end is None and len(tokens) == 1 and tokens[0][0] in _RELATIVE_YEARS:
+        # 显式 year 覆盖相对年份时（如“明年上半年”配 year=2026），仍按这一个年份解析月份。
+        target_end = tokens[0][2]
     if target_end is None:
         return []
     tail = text[target_end:].lstrip("的")
