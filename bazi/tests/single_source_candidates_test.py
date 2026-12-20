@@ -151,8 +151,9 @@ def check_readers(errs: list[str]) -> None:
     # 818 批补测：render 三视图扩面后读者数再按 5 文件静态扫描实测回补（只同步登记常数，
     # 判据仍是「引用数与在盘实测一致」，未改归并结论／未碰 expected 与评分）。
     # 第八百四十六批：原问题简答增加了主格、流年、藏干与同期运段的读取，不改变投影关系。
+    # 第八百五十一批：简答新增胎元与四柱纳音专题，tai_yuan／pillars 各多一处只读引用。
     expect = {"chart_summary": 10, "strength": 19, "xunkong": 3, "ming_shen_gong": 0,
-              "conclusion": 14, "tai_yuan": 3, "pillars": 20}
+              "conclusion": 14, "tai_yuan": 4, "pillars": 21}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)
