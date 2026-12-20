@@ -190,6 +190,38 @@ def test_common_deadlines_bound_the_whole_candidate_list():
     assert "所问明天为 2026-12-11" in brief(_reading("明天签合同要注意什么"))
 
 
+def test_week_and_month_variants_keep_the_deadline():
+    cases = {
+        "下下周能回款吗": ("下下周", "2026-12-21", "2026-12-27"),
+        "一个星期内能回款吗": ("一个星期内", "2026-12-10", "2026-12-17"),
+        "月末能回款吗": ("月末", "2026-12-10", "2026-12-31"),
+    }
+    for question, (word, start, end) in cases.items():
+        window = _reading(question)["conclusion"]["应期窗口"]
+        assert window["所问时段"] == {"原词": word, "起": start, "止": end}
+        assert all(start <= day <= end for day in window["候选"])
+
+
+def test_common_relationship_and_document_phrases_are_routed():
+    expected = {
+        "老公出差什么时候回来": ("行人归期", "官鬼", "行人"),
+        "老人走失了能找到吗": ("失联寻人", "父母", "报警"),
+        "评职称能过吗": ("工作变动", "官鬼", "岗位要求"),
+        "签证能办下来吗": ("文书进度", "父母", "受理回执"),
+        "发票什么时候能开出来": ("文书进度", "父母", "材料"),
+        "下周适合搬家吗": ("房屋", "父母", "房屋情况"),
+        "身份证丢了能补办吗": ("文书进度", "父母", "材料"),
+    }
+    for question, (focus, god, advice_word) in expected.items():
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert (s2["question_context"]["focus"], s2["use_god_category"]) == (focus, god), question
+        assert advice_word in brief(a), question
+    partnership = _reading("跟朋友合伙做生意能成吗")
+    assert partnership["thinking_chain"]["step2_use_god_identification"]["question_context"]["advice"] == "合作"
+    assert "出资" in brief(partnership)
+
+
 def test_classical_phrases_and_borrowed_money_are_routed():
     pregnancy = _reading("占胎产")
     assert pregnancy["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] == "胎产"

@@ -188,6 +188,25 @@ def test_chinese_numeral_year_and_year_ranges_are_not_dropped():
     assert not question_years("1990年5月20日出生")
 
 
+def test_year_suffixes_and_no_nian_forms_are_read_as_target_year():
+    from input_normalize import question_year_range, question_years, requested_year
+
+    def ask(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
+
+    for question in ("2026年底运势", "2026年度运势", "2026年尾运势",
+                     "2026年上半年运势", "2026年第一季度运势", "二〇二六运势"):
+        result = ask(question)
+        assert [item["year"] for item in result["conclusion"]["liunian"]] == [2026]
+        assert "2026 流年" in brief(result)
+    assert requested_year("2026年前运势", None) is None
+    assert question_year_range("2026年前运势")
+    assert requested_year("从2026年开始的运势", None) is None
+    assert question_year_range("从2026年开始的运势")
+    assert "农历节日" in brief(ask("2026年春节前运势"))
+    assert not question_years("2026年前途")
+
+
 def test_related_evidence_is_selected_without_promising_an_outcome():
     def answer(q):
         return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))

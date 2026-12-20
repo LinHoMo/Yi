@@ -228,12 +228,12 @@ def date_in_window(anchor: datetime, date_str: str, lo: int, hi: int) -> bool:
 
 _CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
            "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
-_WEEKDAY_TOKEN = r"(?:(?:本|这|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
+_WEEKDAY_TOKEN = r"(?:(?:本|这|下下个?|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
 _REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
-              r"本月底|这个月底|下个月底|下月底|月底|"
+              r"本月底|这个月底|下个月底|下月底|月底|月末|"
               r"本月|这个月|下个月|下月|今年底|年底|明年|今年|"
               + _WEEKDAY_TOKEN + r")")
-_DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:天|日|周|星期|礼拜|个月|月|年)"
+_DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(?:天|日|周|星期|礼拜|月|年)"
 _WINDOW_TOKEN = re.compile(
     rf"(?:(?P<dur>{_DURATION_TOKEN})(?:之内|以内|内)|(?P<rel>{_REL_TOKEN})(?:之前|以前|以内|内|前)?)"
 )
@@ -270,7 +270,7 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
         lo = hi = anchor + timedelta(days=1)
     elif base in ("后天", "大后天"):
         lo = hi = anchor + timedelta(days=3 if base == "大后天" else 2)
-    elif base in ("月底", "本月底", "这个月底", "下个月底", "下月底"):
+    elif base in ("月底", "月末", "本月底", "这个月底", "下个月底", "下月底"):
         if base.startswith(("下个月", "下月")):
             target = _add_months_date(anchor.replace(day=1), 1)
         else:
@@ -290,7 +290,9 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
         monday = anchor - timedelta(days=anchor.weekday())
         explicit_week = base.startswith(("本", "这"))
         next_week = base.startswith("下")
-        if next_week:
+        if base.startswith("下下"):
+            monday += timedelta(days=14)
+        elif next_week:
             monday += timedelta(days=7)
         if base.endswith("末"):
             lo = max(anchor, monday + timedelta(days=5))
@@ -341,7 +343,7 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
     if not is_duration:
         return _relative_period_window(base, token, anchor)
     # 时长：N 天/周/月/年（含半个月、三个月）。窗口从起卦日到截止日，含首尾。
-    m = re.match(r"^(\d{1,3}|[一二两三四五六七八九十]+|半)(天|日|周|星期|礼拜|个月|月|年)$", base)
+    m = re.match(r"^(\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(天|日|周|星期|礼拜|月|年)$", base)
     if not m:
         return None
     n = _parse_count(m.group(1))
@@ -350,7 +352,7 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
         hi = anchor + timedelta(days=n)
     elif unit in ("周", "星期", "礼拜"):
         hi = anchor + timedelta(days=7 * n)
-    elif unit in ("个月", "月"):
+    elif unit == "月":
         if n == 0.5:
             hi = anchor + timedelta(days=15)
         elif float(n).is_integer():

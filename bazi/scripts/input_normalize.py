@@ -69,8 +69,12 @@ _CN_YEAR_DIGITS = {
 _FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
 _YEAR_TOKEN = re.compile(
     r"(?<!\d)\d{4}(?!\d)年?"
-    r"|(?<![〇零○一二三四五六七八九])[〇零○一二三四五六七八九]{4}年"
+    r"|(?<![〇零○一二三四五六七八九])[〇零○一二三四五六七八九]{4}年?"
     r"|去年|今年|明年|后年"
+)
+_YEAR_RANGE_SUFFIX = re.compile(
+    r"^(?:年)?(?:以前|之前|以后|之后|以来|开始|起|"
+    r"前(?=[的运事财走发看，,。？?\s]|$)|后(?=[的运事财走发看，,。？?\s]|$))"
 )
 
 
@@ -89,7 +93,7 @@ def question_year_range(question: str) -> bool:
     """问某年以前/以后/以来，而不是单独一个流年。"""
     text = _normalized_question(question)
     for match in _YEAR_TOKEN.finditer(text):
-        if re.match(r"^(?:年)?(?:以前|之前|以后|之后|以来)", text[match.end():]):
+        if _YEAR_RANGE_SUFFIX.match(text[match.end():]):
             return True
     return False
 
@@ -121,8 +125,13 @@ def question_years(question: str) -> set[str]:
                 or re.search(r"(?:流年|岁运|流月|运势|行运|大运|事业|财运|工作|婚姻)(?:看|是|为|在|选|[:：])?$", before)
                 or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|后年)", after)
                 or re.search(r"(?:\d{4}年?|[〇零○一二三四五六七八九]{4}年|今年|明年|去年|后年)(?:到|至|和|与|[-—~、])$", before)
-                or re.match(r"^(?:年)?(?:以前|之前|以后|之后|以来)", after)
+                or _YEAR_RANGE_SUFFIX.match(after)
+                or re.match(r"^(?:度|底|尾|初|内|末|中)", after)
+                or re.match(r"^(?:上|下)?半年", after)
+                or re.match(r"^(?:第[一二三四1-4]季度|季度)", after)
+                or re.match(r"^春节前", after)
                 or re.match(r"^(?:的)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月", after)
+                or before.endswith(("从", "自"))
                 or (not after.strip("？?。") and (raw.endswith("年") or before.endswith("看")))):
             found.add(_year_token_value(raw))
     return found

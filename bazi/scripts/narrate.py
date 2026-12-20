@@ -359,8 +359,12 @@ def brief(a: dict) -> str:
                          "请指定所问年份再作对照。")
         if year_lines and "流月" in q and a.get("liu_yue"):
             lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
-        elif year_lines and re.search(r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月", q):
-            lines.append("流年以立春为界；问题提到具体月份时，1 月可能仍属上一年干支年，需按月核对流月。")
+        elif year_lines and re.search(
+                r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
+                r"(?:年)?(?:底|尾|初|中)", q):
+            lines.append("流年以立春为界；问题提到具体月份或年内时段时，1 月可能仍属上一年干支年，需按月核对流月。")
+        if re.search(r"春节|中秋|端午|清明|元旦", q):
+            lines.append("涉及农历节日的期限，工具不按节日日期改算流年；请改用公历日期或另行核对节日当天。")
         if "health" in topics:
             lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
         if "elements" in topics:

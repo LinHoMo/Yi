@@ -713,7 +713,8 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
 
     # --- 特殊优先级覆盖（高于 _QUESTION_USE_GOD_MAP 中的映射） ---
     # 提到具体人（父亲/母亲/儿子/女儿等）时，以该人为用神，优先级高于"出行→世"
-    if any(k in combined for k in ("父亲", "母亲", "爸爸", "妈妈", "爹", "娘", "祖父", "祖母", "岳父", "岳母", "公公", "婆婆")):
+    if any(k in combined for k in ("父亲", "母亲", "爸爸", "妈妈", "爹", "娘", "祖父", "祖母", "岳父", "岳母", "公公", "婆婆",
+                                    "老人", "长辈", "长者", "老汉", "老太太")):
         return _layer("尊长称谓→父母", "父母")
     if any(k in combined for k in ("儿子", "女儿", "孩子", "孙子", "孙女", "儿媳", "女婿")):
         return _layer("晚辈称谓→子孙", "子孙")
