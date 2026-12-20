@@ -121,6 +121,13 @@ def step2_identify_use_god(r: dict) -> dict:
         policy = {"kind": "relationship_unclear", "layer": "关系未明",
                   "why": use_god_basis, "affects_score": False,
                   "advice": "请说明是自己问伴侣还是代人问，以及对方的关系称谓。补充后沿用原卦。"}
+    # 泛问天气而未分雨晴时，不能按普通成败题退到世爻；先请用户补明所问天气。
+    if context.get("focus") == "天气" and not any(
+            k in question_text for k in ("雨", "晴", "雪", "风", "雾", "霾", "雷", "云")):
+        use_god_basis = "问天气但未分雨晴"
+        policy = {"kind": "weather_unclear", "layer": "天气未分",
+                  "why": use_god_basis, "affects_score": False,
+                  "advice": "请说明想看下雨、放晴还是出行天气（例如明天会下雨吗），补充后沿用原卦。"}
 
     # ---------- 2.2: 定位用神在卦中的位置 ----------
     use_god_positions = _find_use_god_positions(

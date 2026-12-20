@@ -228,9 +228,12 @@ def date_in_window(anchor: datetime, date_str: str, lo: int, hi: int) -> bool:
 
 _CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
            "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_SOLAR_HOLIDAYS = {"元旦": (1, 1), "五一": (5, 1), "劳动节": (5, 1), "国庆": (10, 1)}
 _WEEKDAY_TOKEN = r"(?:(?:本|这|下下个?|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
 _REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
               r"本月底|这个月底|下个月底|下月底|月底|月末|"
+              r"本季度|这个季度|下个季度|下季度|"
+              r"元旦|五一|劳动节|国庆|"
               r"本月|这个月|下个月|下月|今年底|年底|明年|今年|"
               + _WEEKDAY_TOKEN + r")")
 _DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(?:天|日|周|星期|礼拜|月|年)"
@@ -261,6 +264,17 @@ def _add_months_date(day: date, months: int) -> date:
     return day.replace(year=year, month=month, day=min(day.day, monthrange(year, month)[1]))
 
 
+def _quarter_bounds(day: date, offset: int) -> tuple[date, date]:
+    quarter = (day.month - 1) // 3 + offset
+    year = day.year + quarter // 4
+    quarter %= 4
+    start = date(year, quarter * 3 + 1, 1)
+    next_start = (date(year, quarter * 3 + 4, 1) if quarter < 3
+                  else date(year + 1, 1, 1))
+    end = next_start - timedelta(days=1)
+    return start, end
+
+
 def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
     suffix = token[len(base):]
     lo = hi = anchor
@@ -270,6 +284,15 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
         lo = hi = anchor + timedelta(days=1)
     elif base in ("后天", "大后天"):
         lo = hi = anchor + timedelta(days=3 if base == "大后天" else 2)
+    elif base in ("本季度", "这个季度", "下个季度", "下季度"):
+        start, end = _quarter_bounds(anchor, 0 if base.startswith(("本", "这")) else 1)
+        lo, hi = (anchor if start <= anchor else start), end
+    elif base in _SOLAR_HOLIDAYS:
+        month, day = _SOLAR_HOLIDAYS[base]
+        target = date(anchor.year, month, day)
+        if target < anchor:
+            target = date(anchor.year + 1, month, day)
+        lo, hi = anchor, target
     elif base in ("月底", "月末", "本月底", "这个月底", "下个月底", "下月底"):
         if base.startswith(("下个月", "下月")):
             target = _add_months_date(anchor.replace(day=1), 1)
@@ -318,6 +341,9 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
     """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
     # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
     text = question or ""
+    # 农历节日（春节/中秋/端午/清明）不能由公历直接定位；不拿宽泛年份冒充节日期限。
+    if re.search(r"春节|中秋|端午|清明", text):
+        return None
     from chain_tables import TIME_WORDS
     found = []
     for match in _WINDOW_TOKEN.finditer(text):

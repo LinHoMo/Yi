@@ -52,6 +52,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if context.get("advice") in ("疾病", "胎产"):
         return "健康问题", tpl["health"]
     if policy:
+        if policy.get("kind") == "weather_unclear":
+            return "需明确天气", tpl["weather_unclear"]
         if policy.get("key"):
             return "取用待确认", tpl["weak"].format(key=policy["key"])
         return "待补充", tpl["limited"]
@@ -59,6 +61,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
         image = (result.get("xiang") or {}).get("class_image") or {}
         direction = image.get("search_direction")
         return "寻物线索", tpl["location"] + (tpl["direction"].format(direction=direction) if direction else "")
+    if re.search(r"春节|中秋|端午|清明", str(result.get("question") or "")) and not window.get("所问时段"):
+        return "期限待换算", tpl["lunar_holiday"]
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
     if window.get("所问时段") and not window.get("候选"):
@@ -88,7 +92,10 @@ def _strength_sentence(s2: dict, s3: dict) -> str:
     sel = s2.get("selected_use_god") or {}
     cat = s2.get("use_god_category") or "用神"
     if s2.get("use_god_policy"):
-        return "用神未定，先核实双方关系。" if s2["use_god_policy"].get("kind") == "relationship_unclear" else f"暂取{cat}，需先确认取用是否合题。"
+        kind = s2["use_god_policy"].get("kind")
+        if kind == "weather_unclear":
+            return ""
+        return "用神未定，先核实双方关系。" if kind == "relationship_unclear" else f"暂取{cat}，需先确认取用是否合题。"
     if not sel:
         return f"取{cat}为用，未定位到具体用爻。"
     where = sel.get("name") or _pos_name(sel.get("position"))

@@ -222,6 +222,39 @@ def test_common_relationship_and_document_phrases_are_routed():
     assert "出资" in brief(partnership)
 
 
+def test_generic_weather_asks_for_rain_or_clear_scope():
+    for question in ("这周末天气如何", "占天时"):
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert s2["question_context"]["focus"] == "天气"
+        assert (s2.get("use_god_policy") or {}).get("kind") == "weather_unclear"
+        text = brief(a)
+        assert "需明确天气" in text and "下雨、放晴" in text
+        assert "暂取世爻" not in text and "候选日按" not in text
+    rain = _reading("这周末会下雨吗")
+    s2 = rain["thinking_chain"]["step2_use_god_identification"]
+    assert not s2.get("use_god_policy") and s2["use_god_category"] == "父母"
+    assert "按天气取象" in brief(rain)
+
+
+def test_quarter_solar_holiday_and_lunar_boundaries():
+    expected = {
+        "这个季度能回款吗": ("这个季度", "2026-12-10", "2026-12-31"),
+        "本季度能回款吗": ("本季度", "2026-12-10", "2026-12-31"),
+        "下季度能回款吗": ("下季度", "2027-01-01", "2027-03-31"),
+        "国庆前能回款吗": ("国庆前", "2026-12-10", "2027-10-01"),
+        "元旦前能回款吗": ("元旦前", "2026-12-10", "2027-01-01"),
+    }
+    for question, (word, start, end) in expected.items():
+        window = _reading(question)["conclusion"]["应期窗口"]
+        assert window["所问时段"] == {"原词": word, "起": start, "止": end}
+        assert all(start <= day <= end for day in window["候选"])
+    lunar = _reading("明年春节前能回款吗")
+    assert "所问时段" not in lunar["conclusion"]["应期窗口"]
+    text = brief(lunar)
+    assert "期限待换算" in text and "农历节日" in text and "2027-12-31" not in text
+
+
 def test_classical_phrases_and_borrowed_money_are_routed():
     pregnancy = _reading("占胎产")
     assert pregnancy["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] == "胎产"
