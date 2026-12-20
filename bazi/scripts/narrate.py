@@ -12,7 +12,7 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
-from input_normalize import question_years  # noqa: E402
+from input_normalize import question_year_range, question_years  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
 
@@ -298,7 +298,8 @@ def _topics(a: dict) -> set[str]:
         "money": "财运|财星|正财|偏财|收入|理财|投资|赚钱",
     }
     selected = {name for name, terms in topics.items() if re.search(terms, q)}
-    if len((a.get("conclusion") or {}).get("liunian") or []) == 1 or question_years(q):
+    if (len((a.get("conclusion") or {}).get("liunian") or []) == 1
+            or question_years(q) or question_year_range(q)):
         selected.add("year")
     return selected
 
@@ -342,7 +343,12 @@ def brief(a: dict) -> str:
                 date = f" {start[:10]}" if start else ""
                 parts.append(f"{d['ganzhi']} 约{d['start_age']}岁{date}")
             lines.append("大运起点（折算，北京时）：" + " → ".join(parts))
-        if len(question_years(q)) > 1:
+        if question_year_range(q):
+            if year_lines:
+                lines.append("问题涉及年份区间，本次只对照上面这一年，不能据此概括整个区间。")
+            else:
+                lines.append("问题涉及年份区间，不能只按一个流年回答。请指定具体年份后逐年核对。")
+        elif len(question_years(q)) > 1:
             if year_lines:
                 lines.append("问题涉及多个年份，本次只对照上面这一年，不能据此比较其余年份。")
             else:
@@ -353,6 +359,8 @@ def brief(a: dict) -> str:
                          "请指定所问年份再作对照。")
         if year_lines and "流月" in q and a.get("liu_yue"):
             lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
+        elif year_lines and re.search(r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月", q):
+            lines.append("流年以立春为界；问题提到具体月份时，1 月可能仍属上一年干支年，需按月核对流月。")
         if "health" in topics:
             lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
         if "elements" in topics:

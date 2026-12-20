@@ -94,7 +94,8 @@ def test_location_time_and_insufficient_information_do_not_default_to_success():
         assert "应期参考" in text and text.count(window["候选"][0]) == 1
     rain = _reading("明晚会下雨吗")
     assert rain["conclusion"]["应期窗口"]["所问时段"]["止"] == "2026-12-11"
-    assert "时段未定" in brief(rain) and "2026-12-17" not in brief(rain)
+    assert "期内无候选" in brief(rain) and "时段未定" not in brief(rain)
+    assert "2026-12-17" not in brief(rain)
 
 
 def test_date_precision_and_exit_from_void_are_consistent():
@@ -164,6 +165,50 @@ def test_questions_distinguish_searching_for_work_and_waiting_for_news():
     assert "简历" in brief(_reading("我在找工作，现在应该做什么"))
     assert "正式通知" in brief(_reading("找工作面试能通过吗"))
     assert "取妻财为用" in brief(_reading("今年我能赚到钱吗"))
+
+
+def test_common_deadlines_bound_the_whole_candidate_list():
+    expected = {
+        "月底前能回款吗": ("月底前", "2026-12-10", "2026-12-31"),
+        "年底前能回款吗": ("年底前", "2026-12-10", "2026-12-31"),
+        "三个月内能回款吗": ("三个月内", "2026-12-10", "2027-03-10"),
+        "半个月内能回款吗": ("半个月内", "2026-12-10", "2026-12-25"),
+        "一个月内能回款吗": ("一个月内", "2026-12-10", "2027-01-10"),
+        "周五前能回款吗": ("周五前", "2026-12-10", "2026-12-11"),
+        "下周三前能回款吗": ("下周三前", "2026-12-10", "2026-12-16"),
+    }
+    for question, (word, start, end) in expected.items():
+        result = _reading(question)
+        window = result["conclusion"]["应期窗口"]
+        assert window["所问时段"] == {"原词": word, "起": start, "止": end}
+        assert all(start <= day <= end for day in window["候选"])
+        text = brief(result)
+        assert f"所问{word}为 {start}" in text
+        assert all(start <= day <= end for day in window["候选"])
+    single = _reading("下周三能回款吗")["conclusion"]["应期窗口"]["所问时段"]
+    assert (single["起"], single["止"]) == ("2026-12-16", "2026-12-16")
+    assert "所问明天为 2026-12-11" in brief(_reading("明天签合同要注意什么"))
+
+
+def test_classical_phrases_and_borrowed_money_are_routed():
+    pregnancy = _reading("占胎产")
+    assert pregnancy["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] == "胎产"
+    assert "产科" in brief(pregnancy)
+    borrowed = _reading("他借我的钱什么时候还")
+    s2 = borrowed["thinking_chain"]["step2_use_god_identification"]
+    assert (s2["question_context"]["focus"], s2["use_god_category"]) == ("款项收回", "妻财")
+    assert "付款" in brief(borrowed)
+
+
+def test_child_exam_review_uses_the_selected_use_god():
+    a = _reading("孩子高考能考好吗")
+    s2 = a["thinking_chain"]["step2_use_god_identification"]
+    assert s2["use_god_category"] == "子孙"
+    judgment = a["conclusion"]["judgment"]
+    text = brief(a)
+    assert "所取官鬼未持世" not in text
+    assert "用神不现" not in judgment["why"]
+    assert not (judgment["direction"] == "不成" and "忌神发动无制" in judgment["why"])
 
 
 def _lum(hex_color: str) -> float:

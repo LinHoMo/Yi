@@ -293,9 +293,9 @@ def checks():
     # 本项继续当哨兵——再冒出词汇表外的状态名仍会判红。
     add("liuyao.adjud 状态词汇漂移(空)", "304批→309批改期望", lambda t: _adjud_unknown(), ("",))
     # 逐次变动原因保留在各科 data/golden/digest.json 及 CHANGELOG。
-    add("liuyao.golden", "第九百七十三批，统一题类复核、应期与解读。新旧指纹不可比。",
+    add("liuyao.golden", "第九百七十四批，修正非官鬼功名复核与 R3 无制前提；仅 18 例判定块变，主判与得分不变。新旧指纹不可比。",
         lambda t: _golden("liuyao"),
-        ("c0481dd062b6ccdd", "f0a61f21f630f542"))
+        ("982a57985096218b", "f0a61f21f630f542"))
     add("bazi.golden", "第八百四十六批，交运折算与同期配对。跨科只读，不写八字目录。",
         lambda t: _golden("bazi"),
         ("7d23a565071e60e7", "8ea58e95ec4c640f"))

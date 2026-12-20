@@ -61,20 +61,57 @@ WARNING_CODES = (
 
 
 _RELATIVE_YEARS = {"去年": -1, "今年": 0, "明年": 1, "后年": 2}
-_YEAR_TOKEN = re.compile(r"(?<!\d)\d{4}(?!\d)年?|去年|今年|明年|后年")
+_CN_YEAR_DIGITS = {
+    "〇": "0", "零": "0", "○": "0", "Ｏ": "0", "O": "0", "o": "0",
+    "一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
+    "六": "6", "七": "7", "八": "8", "九": "9",
+}
+_FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+_YEAR_TOKEN = re.compile(
+    r"(?<!\d)\d{4}(?!\d)年?"
+    r"|(?<![〇零○一二三四五六七八九])[〇零○一二三四五六七八九]{4}年"
+    r"|去年|今年|明年|后年"
+)
+
+
+def _normalized_question(question: str) -> str:
+    return re.sub(r"\s+", "", (question or "").translate(_FULLWIDTH_DIGITS))
+
+
+def _year_token_value(raw: str) -> str:
+    """阿拉伯/全角/中文数字年份统一成四位数字；相对年份原样返回。"""
+    if raw and raw[0] in _CN_YEAR_DIGITS:
+        return "".join(_CN_YEAR_DIGITS[ch] for ch in raw.rstrip("年"))
+    return raw.rstrip("年") if raw and raw[0].isdigit() else raw
+
+
+def question_year_range(question: str) -> bool:
+    """问某年以前/以后/以来，而不是单独一个流年。"""
+    text = _normalized_question(question)
+    for match in _YEAR_TOKEN.finditer(text):
+        if re.match(r"^(?:年)?(?:以前|之前|以后|之后|以来)", text[match.end():]):
+            return True
+    return False
 
 
 def question_years(question: str) -> set[str]:
     """提取所问流年，保留比较中的多个年份，不把出生和履历日期当作目标。"""
-    text = re.sub(r"\s+", "", question or "")
+    text = _normalized_question(question)
     found = set()
     for match in _YEAR_TOKEN.finditer(text):
+        raw = match.group(0)
         before, after = text[:match.start()], text[match.end():]
         if (re.search(r"(?:出生|生于|生在|生日|生辰|生年|生的)(?:是|为|于|在|[:：])?$", before)
-                or re.match(r"出生|生(?:的|人|于|[，,。]|$)|[0-9一二三四五六七八九十]+月|[-/.]\d{1,2}(?!\d)", after)):
+                or re.match(r"出生|生(?:的|人|于|[，,。]|$)", after)
+                # 只排除带出生语义或完整日号的日期；不能把「2026年1月到6月」的所问月份一起吞掉。
+                or re.match(
+                    r"(?:是|为|在|于)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月"
+                    r"(?:\d{1,2}[日号]|[一二三四五六七八九十]{1,3}[日号])?"
+                    r"(?:出生|生的|生人|生|的人|[，,。]|$)", after)
+                or re.match(r"[-/.]\d{1,2}(?!\d)", after)):
             continue
-        if (match[0].isdigit() and not re.search(r"(?:流年|岁运|流月|大运|运势|看|[:：、~—-])$", before)
-                and not re.match(r"(?:到|至|和|与|[-—~、])\d{4}", after)):
+        if (raw.isdigit() and not re.search(r"(?:流年|岁运|流月|大运|运势|看|[:：、~—-])$", before)
+                and not re.match(r"(?:到|至|和|与|[-—~、])(?:\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|后年)", after)):
             continue
         subject = re.sub(r"^(?:我|的|能不能|能否|可不可以|适不适合|适合|可以|是否|会不会|会|能|想|要|在)*", "", after)
         if re.match(r"(?:换|升|跳|结|工作|入职|毕业|创业|结婚|离职|辞职|跳槽|换工作)(?:了|过|的|后|之后|以来)", subject):
@@ -82,14 +119,18 @@ def question_years(question: str) -> set[str]:
         if (re.match(r"运势|流年|运程|行运|岁运|大运|流月|走哪|发展|事业|工作|换岗|换工作|跳槽|求职|"
                      r"升职|晋升|创业|考公|财运|收入|赚钱|投资|婚姻|感情|结婚|恋爱|健康|如何|怎么样|有何|有什么", subject)
                 or re.search(r"(?:流年|岁运|流月|运势|行运|大运|事业|财运|工作|婚姻)(?:看|是|为|在|选|[:：])?$", before)
-                or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|今年|明年|去年|后年)", after)
-                or re.search(r"(?:\d{4}年?|今年|明年|去年|后年)(?:到|至|和|与|[-—~、])$", before)
-                or (not after.strip("？?。") and (match[0].endswith("年") or before.endswith("看")))):
-            found.add(match[0].rstrip("年") if match[0][0].isdigit() else match[0])
+                or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|后年)", after)
+                or re.search(r"(?:\d{4}年?|[〇零○一二三四五六七八九]{4}年|今年|明年|去年|后年)(?:到|至|和|与|[-—~、])$", before)
+                or re.match(r"^(?:年)?(?:以前|之前|以后|之后|以来)", after)
+                or re.match(r"^(?:的)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月", after)
+                or (not after.strip("？?。") and (raw.endswith("年") or before.endswith("看")))):
+            found.add(_year_token_value(raw))
     return found
 
 
 def requested_year(question: str, year: int | None) -> int | None:
+    if question_year_range(question):
+        return year
     targets = question_years(question)
     if len(targets) != 1:
         return year

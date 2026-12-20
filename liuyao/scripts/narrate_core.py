@@ -62,7 +62,7 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
     if window.get("所问时段") and not window.get("候选"):
-        return "时段未定", tpl["no_match"]
+        return "期内无候选", tpl["no_match"]
     if context.get("ask") == "时间":
         return "应期参考", tpl["time"].format(focus=focus)
     if context.get("advice") == "天气":

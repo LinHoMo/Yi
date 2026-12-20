@@ -166,7 +166,7 @@ from util import safe_get  # noqa: E402  通用工具（原 narrative_utils）
 from chain_verdicts import STEP5_YINGQI as YINGQI_TXT  # noqa: E402  断语装载（原 narrative_utils）
 
 from calendar import monthrange  # noqa: E402
-from datetime import datetime, timedelta  # noqa: E402
+from datetime import date, datetime, timedelta  # noqa: E402
 import re  # noqa: E402
 
 _YD = load_data_json("narrative_templates.json", required=("yingqi_descriptions",))["yingqi_descriptions"]
@@ -226,52 +226,142 @@ def date_in_window(anchor: datetime, date_str: str, lo: int, hi: int) -> bool:
     return lo <= delta <= hi
 
 
+_CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+           "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_WEEKDAY_TOKEN = r"(?:(?:本|这|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
+_REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
+              r"本月底|这个月底|下个月底|下月底|月底|"
+              r"本月|这个月|下个月|下月|今年底|年底|明年|今年|"
+              + _WEEKDAY_TOKEN + r")")
+_DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:天|日|周|星期|礼拜|个月|月|年)"
+_WINDOW_TOKEN = re.compile(
+    rf"(?:(?P<dur>{_DURATION_TOKEN})(?:之内|以内|内)|(?P<rel>{_REL_TOKEN})(?:之前|以前|以内|内|前)?)"
+)
+
+
+def _parse_count(text: str) -> float:
+    if text == "半":
+        return 0.5
+    if text.isdigit():
+        return int(text)
+    if "十" in text:
+        left, _, right = text.partition("十")
+        tens = _CN_NUM.get(left, 1) if left else 1
+        ones = _CN_NUM.get(right, 0) if right else 0
+        return tens * 10 + ones
+    value = 0
+    for ch in text:
+        value = value * 10 + _CN_NUM.get(ch, 0)
+    return value
+
+
+def _add_months_date(day: date, months: int) -> date:
+    year, month0 = divmod(day.year * 12 + day.month - 1 + months, 12)
+    month = month0 + 1
+    return day.replace(year=year, month=month, day=min(day.day, monthrange(year, month)[1]))
+
+
+def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
+    suffix = token[len(base):]
+    lo = hi = anchor
+    if base in ("今天", "今日", "今晚"):
+        pass
+    elif base in ("明天", "明日", "明晚"):
+        lo = hi = anchor + timedelta(days=1)
+    elif base in ("后天", "大后天"):
+        lo = hi = anchor + timedelta(days=3 if base == "大后天" else 2)
+    elif base in ("月底", "本月底", "这个月底", "下个月底", "下月底"):
+        if base.startswith(("下个月", "下月")):
+            target = _add_months_date(anchor.replace(day=1), 1)
+        else:
+            target = anchor
+        lo, hi = anchor, target.replace(day=monthrange(target.year, target.month)[1])
+    elif base in ("本月", "这个月"):
+        lo = anchor
+        hi = anchor.replace(day=monthrange(anchor.year, anchor.month)[1])
+    elif base in ("下个月", "下月"):
+        lo = _add_months_date(anchor.replace(day=1), 1)
+        hi = lo.replace(day=monthrange(lo.year, lo.month)[1])
+    elif base in ("今年", "今年底", "年底"):
+        lo, hi = anchor, date(anchor.year, 12, 31)
+    elif base == "明年":
+        lo, hi = date(anchor.year + 1, 1, 1), date(anchor.year + 1, 12, 31)
+    else:
+        monday = anchor - timedelta(days=anchor.weekday())
+        explicit_week = base.startswith(("本", "这"))
+        next_week = base.startswith("下")
+        if next_week:
+            monday += timedelta(days=7)
+        if base.endswith("末"):
+            lo = max(anchor, monday + timedelta(days=5))
+            hi = monday + timedelta(days=6)
+        elif base.endswith(("周", "星期", "礼拜")):
+            lo = max(anchor, monday)
+            hi = monday + timedelta(days=6)
+        else:
+            index = "一二三四五六日".index(base[-1].replace("天", "日"))
+            target = monday + timedelta(days=index)
+            if not next_week and not explicit_week and target < anchor:
+                target += timedelta(days=7)
+            if target < anchor:
+                return None
+            if suffix:
+                lo, hi = anchor, target
+            else:
+                lo = hi = target
+    return {"原词": token, "起": lo.isoformat(), "止": hi.isoformat()}
+
+
 def requested_window(question: str, instant: str, *, time_question: bool = False) -> dict | None:
     """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
     # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
-    weekday = r"(?:本周|这周|下周|本星期|这个星期|下个星期|下星期|星期|周)[一二三四五六日天末]?"
-    period = (rf"今天|今日|今晚|明天|明日|明晚|后天|{weekday}|"
-              r"本月|这个月|下个月|下月|今年|明年|(?<!\d)\d{1,3}天内")
-    if time_question:
-        from chain_tables import TIME_WORDS
-        period = (f"(?:{period})" + r"(?=(?:内|里|的|大概|最早|最晚|具体|大约|\s)*(?:"
-                  + "|".join(map(re.escape, TIME_WORDS)) + "))")
-    words = [word for word in re.findall(period, question or "") if word not in ("周", "星期")]
-    if len(set(words)) != 1 or not instant:
+    text = question or ""
+    from chain_tables import TIME_WORDS
+    found = []
+    for match in _WINDOW_TOKEN.finditer(text):
+        token = match.group(0)
+        base = match.group("dur") or match.group("rel")
+        if base in ("周", "星期", "礼拜"):
+            continue
+        if time_question:
+            tail = text[match.end():]
+            if not re.match(
+                r"^(?:内|里|的|大概|最早|最晚|具体|大约|\s)*(?:"
+                + "|".join(map(re.escape, TIME_WORDS)) + ")", tail
+            ):
+                continue
+        found.append((base, token, bool(match.group("dur"))))
+    if len({item[1] for item in found}) != 1 or not instant:
         return None
     try:
         anchor = datetime.fromisoformat(instant).date()
     except ValueError:
         return None
-    word = words[0]
-    lo = hi = anchor
-    if word in ("明天", "明日", "明晚", "后天"):
-        lo = hi = anchor + timedelta(days=2 if word == "后天" else 1)
-    elif re.fullmatch(weekday, word):
-        monday = anchor - timedelta(days=anchor.weekday())
-        if word.startswith("下"):
-            monday += timedelta(days=7)
-        hi = monday + timedelta(days=6)
-        lo = max(anchor, monday)
-        if word.endswith("末"):
-            lo = max(lo, monday + timedelta(days=5))
-        elif not word.endswith(("周", "星期")):
-            index = "一二三四五六日".index(word[-1].replace("天", "日"))
-            lo = hi = monday + timedelta(days=index)
-            if lo < anchor and word.startswith(("周", "星期")):
-                lo = hi = lo + timedelta(days=7)
-    elif word.endswith("月"):
-        hi = anchor.replace(day=monthrange(anchor.year, anchor.month)[1])
-        if word.startswith("下"):
-            lo = hi + timedelta(days=1)
-            hi = lo.replace(day=monthrange(lo.year, lo.month)[1])
-    elif word.endswith("年"):
-        if word == "明年":
-            lo = anchor.replace(year=anchor.year + 1, month=1, day=1)
-        hi = lo.replace(month=12, day=31)
-    elif word.endswith("天内"):
-        hi = anchor + timedelta(days=int(word[:-2]))
-    return {"原词": word, "起": lo.isoformat(), "止": hi.isoformat()}
+    base, token, is_duration = found[0]
+    if not is_duration:
+        return _relative_period_window(base, token, anchor)
+    # 时长：N 天/周/月/年（含半个月、三个月）。窗口从起卦日到截止日，含首尾。
+    m = re.match(r"^(\d{1,3}|[一二两三四五六七八九十]+|半)(天|日|周|星期|礼拜|个月|月|年)$", base)
+    if not m:
+        return None
+    n = _parse_count(m.group(1))
+    unit = m.group(2)
+    if unit in ("天", "日"):
+        hi = anchor + timedelta(days=n)
+    elif unit in ("周", "星期", "礼拜"):
+        hi = anchor + timedelta(days=7 * n)
+    elif unit in ("个月", "月"):
+        if n == 0.5:
+            hi = anchor + timedelta(days=15)
+        elif float(n).is_integer():
+            hi = _add_months_date(anchor, int(n))
+        else:
+            return None
+    elif unit == "年":
+        hi = _add_months_date(anchor, int(n * 12))
+    else:
+        return None
+    return {"原词": token, "起": anchor.isoformat(), "止": hi.isoformat()}
 
 
 # ────────────────────────────────────────────────────────────────

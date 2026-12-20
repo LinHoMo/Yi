@@ -201,13 +201,13 @@ def overlay(result: dict) -> dict | None:
         if (liuchong or void) and any(k in q for k in ("近病", "新病", "乍病", "病")):
             return rule("OV-D1", dom, "成", "中", "近病逢冲逢空，不药而愈", ["Z1", "Z2"])
     if dom == "功名":
-        # 学业、试卷取父母时，不能把“所取官鬼未持世”当作待时的依据。
-        if cat == "父母":
-            return None
         if holds and cat == "官鬼":
             return rule("OV-G1", dom, "成", "中", "官鬼持世即许成名", ["Z3"])
         if holds and cat == "子孙":
             return rule("OV-G2", dom, "不成", "中", "子孙持世，功名且待时", ["Z3"])
+        # 父母占学业、子孙代占考试等非官鬼用神，不能套“所取官鬼未持世”。
+        if cat != "官鬼":
+            return None
     if dom == "求财":
         if holds and cat == "妻财":
             return rule("OV-C1", dom, "成", "中", "妻财持世者必得", ["Z4"])
@@ -311,8 +311,15 @@ def judge(result: dict) -> dict:
     if f["用神月破"] and not f["用神发动"]:
         return cell("不成", "中", "用神月破而静、无发动自救", ["F1", "F2"])
     # ── R3 不成·低：忌神发动无制，或用神不现 ──
-    if f["忌神发动"] or not f["用神现"]:
-        return cell("不成", "低", "忌神发动无制／用神不现（关键事实缺）", ["E1", "B2"])
+    # “无制”须以忌神并非无力为前提；同动受制时不能一边列“忌神无力”一边按无制压凶。
+    if (f["忌神发动"] and not f["忌神无力"]) or not f["用神现"]:
+        if f["忌神发动"] and not f["忌神无力"] and not f["用神现"]:
+            why = "忌神发动无制／用神不现（关键事实缺）"
+        elif f["忌神发动"] and not f["忌神无力"]:
+            why = "忌神发动无制"
+        else:
+            why = "用神不现（关键事实缺）"
+        return cell("不成", "低", why, ["E1", "B2"])
     # ── R4 成·高：有根 + 净效不逆 + 无合冲 ──
     if f["用神有根"] and f["动变净效"] >= 0 and not f["合处逢冲"] and not f["用神真空"]:
         return cell("成", "高", "用神旺相有根，动变不逆，无合冲", ["E1", "F4"])

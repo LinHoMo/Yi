@@ -155,7 +155,7 @@ chart 段顶层 `calendar_policy` 块（输入回显类元数据，不进断语�
 | `-o` | 路径 | 报告文件（缺省 stdout） |
 | `--print-brief` | 开关 | 与 `-o` 合用，另在终端输出本次简答 |
 
-题意、时间或地点取自 `thinking_chain.step2_use_god_identification.question_context`。有 `use_god_policy` 时先厘清对象。应期按 `conclusion.应期窗口` 的候选顺序读取，明确时限先过滤再取前三个日期。只剩整月线索时读候选月，月级判断不产生某月十五日的日级断语。题类复核未适用时不另断成败。
+题意、时间或地点取自 `thinking_chain.step2_use_god_identification.question_context`。有 `use_god_policy` 时先厘清对象。应期按 `conclusion.应期窗口` 的候选顺序读取，明确时限（如本周、月底前、N 天内/月内、周几前）先过滤再取前三个日期。只剩整月线索时读候选月，月级判断不产生某月十五日的日级断语。题类复核未适用时不另断成败。
 
 **呈现口径（全局审计批次）**：
 

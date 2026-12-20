@@ -169,6 +169,25 @@ def test_requested_year_distinguishes_events_birth_and_relative_dates():
         assert "本次只对照" in brief(ask(q, 2026))
 
 
+def test_chinese_numeral_year_and_year_ranges_are_not_dropped():
+    from input_normalize import question_year_range, question_years, requested_year
+
+    def ask(q, year=None):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"), year=year)
+
+    for question in ("二〇二六年运势如何", "二零二六年财运", "２０２６年运势", "2026年1月到6月运势"):
+        result = ask(question)
+        assert [item["year"] for item in result["conclusion"]["liunian"]] == [2026]
+        assert "2026 流年" in brief(result)
+    assert "流年以立春为界" in brief(ask("2026年1月到6月运势"))
+    ranged = ask("2026年以前的事业运")
+    assert "年份区间" in brief(ranged) and "2026 流年" not in brief(ranged)
+    assert requested_year("二〇二六年运势", None) == 2026
+    assert requested_year("2026年以前的事业运", None) is None
+    assert question_year_range("2026年以前的事业运")
+    assert not question_years("1990年5月20日出生")
+
+
 def test_related_evidence_is_selected_without_promising_an_outcome():
     def answer(q):
         return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))
