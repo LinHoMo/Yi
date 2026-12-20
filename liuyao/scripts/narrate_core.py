@@ -47,6 +47,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     policy = s2.get("use_god_policy") or {}
     window = con.get("应期窗口") or {}
     tpl = _NARRATIVE_TPL["reading"]
+    if "价势" in str((con.get("judgment") or {}).get("cell") or ""):
+        return "价势", tpl["price_axis"].format(focus=focus, verdict=verdict)
     if context.get("advice") == "寻人":
         return "寻人", tpl["missing_person"]
     if context.get("advice") in ("疾病", "胎产"):

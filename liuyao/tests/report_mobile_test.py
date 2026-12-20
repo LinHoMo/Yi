@@ -267,6 +267,15 @@ def test_unclear_marriage_partner_never_falls_back_to_world_line():
         assert "待补充" in text and "候选日按" not in text
 
 
+def test_price_direction_questions_use_price_axis():
+    for question in ("股票会涨吗", "股票会跌吗", "这只股票能涨吗", "股票走势如何"):
+        a = _reading(question)
+        judgment = a["conclusion"]["judgment"]
+        assert judgment["cell"] == "不适用·价势", question
+        text = brief(a)
+        assert "价势" in text and "不是涨跌方向" in text
+
+
 def test_generic_weather_asks_for_rain_or_clear_scope():
     for question in ("这周末天气如何", "占天时"):
         a = _reading(question)
