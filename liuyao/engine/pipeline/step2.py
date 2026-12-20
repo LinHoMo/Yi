@@ -121,8 +121,14 @@ def step2_identify_use_god(r: dict) -> dict:
         policy = {"kind": "relationship_unclear", "layer": "关系未明",
                   "why": use_god_basis, "affects_score": False,
                   "advice": "请说明是自己问伴侣还是代人问，以及对方的关系称谓。补充后沿用原卦。"}
-    # 泛问天气而未分雨晴时，不能按普通成败题退到世爻；先请用户补明所问天气。
-    if context.get("focus") == "天气" and not any(
+    # 气温冷暖不属卦象可确定项；泛问天气未分雨晴时则先请用户补明所问天气。
+    if context.get("focus") == "天气" and any(
+            k in question_text for k in ("冷", "热", "降温", "升温", "气温", "寒潮", "炎热", "酷暑")):
+        use_god_basis = "气温冷暖不按卦象判断"
+        policy = {"kind": "weather_temperature", "layer": "天气边界",
+                  "why": use_god_basis, "affects_score": False,
+                  "advice": "气温冷暖请查看当地气象预报；卦象不用于判断具体温度或寒潮。"}
+    elif context.get("focus") == "天气" and not any(
             k in question_text for k in ("雨", "晴", "雪", "风", "雾", "霾", "雷", "云")):
         use_god_basis = "问天气但未分雨晴"
         policy = {"kind": "weather_unclear", "layer": "天气未分",

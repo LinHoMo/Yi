@@ -237,6 +237,17 @@ def test_generic_weather_asks_for_rain_or_clear_scope():
     assert "按天气取象" in brief(rain)
 
 
+def test_temperature_weather_questions_have_a_clear_boundary():
+    for question in ("今年冬天会冷吗", "下周会降温吗", "明天会热吗"):
+        a = _reading(question)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert s2["question_context"]["focus"] == "天气"
+        assert (s2.get("use_god_policy") or {}).get("kind") == "weather_temperature"
+        text = brief(a)
+        assert "天气边界" in text and "气象预报" in text
+        assert "暂取世爻" not in text and "候选日按" not in text
+
+
 def test_quarter_solar_holiday_and_lunar_boundaries():
     expected = {
         "这个季度能回款吗": ("这个季度", "2026-12-10", "2026-12-31"),

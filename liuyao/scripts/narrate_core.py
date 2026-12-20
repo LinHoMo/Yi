@@ -54,6 +54,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if policy:
         if policy.get("kind") == "weather_unclear":
             return "需明确天气", tpl["weather_unclear"]
+        if policy.get("kind") == "weather_temperature":
+            return "天气边界", tpl["weather_temperature"]
         if policy.get("key"):
             return "取用待确认", tpl["weak"].format(key=policy["key"])
         return "待补充", tpl["limited"]
@@ -93,7 +95,7 @@ def _strength_sentence(s2: dict, s3: dict) -> str:
     cat = s2.get("use_god_category") or "用神"
     if s2.get("use_god_policy"):
         kind = s2["use_god_policy"].get("kind")
-        if kind == "weather_unclear":
+        if kind in ("weather_unclear", "weather_temperature"):
             return ""
         return "用神未定，先核实双方关系。" if kind == "relationship_unclear" else f"暂取{cat}，需先确认取用是否合题。"
     if not sel:
