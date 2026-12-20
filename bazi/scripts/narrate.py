@@ -324,6 +324,7 @@ def _topics(a: dict) -> set[str]:
         "character": "性格|性情|个性",
         "empty": "空亡|旬空",
         "money": "财运|财星|正财|偏财|收入|理财|投资|赚钱",
+        "ten_god": "印星|印绶|正印|偏印|官杀|官星|七杀|正官|食神|伤官|食伤|比肩|劫财|比劫",
         "shensha": "神煞|贵人|桃花|驿马|文昌|将星|华盖|羊刃|禄神|金舆",
         "gong": "命宫|身宫",
         "taiyuan": "胎元",
@@ -514,6 +515,24 @@ def brief(a: dict) -> str:
                     lines.append("这些结构不能确定录用或晋升结果，仍要核对岗位要求和实际评审。")
             else:
                 lines.append("财星是十神关系，不能据其多寡判断收入或投资回报。")
+        if "ten_god" in topics:
+            for label, gods, pattern in (
+                    ("印星", ("正印", "偏印"), r"印星|印绶|正印|偏印"),
+                    ("官杀", ("正官", "七杀"), r"官杀|官星|正官|七杀"),
+                    ("食伤", ("食神", "伤官"), r"食伤|食神|伤官"),
+                    ("比劫", ("比肩", "劫财"), r"比劫|比肩|劫财")):
+                if not re.search(pattern, q):
+                    continue
+                roles = []
+                for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
+                    info = (a.get("factors") or {}).get(key) or {}
+                    if key != "day" and info.get("stem_ten_god") in gods:
+                        roles.append(f"{cn}干{a['pillars'][key]['stem']}为{info['stem_ten_god']}")
+                    for hidden in info.get("ten_gods") or []:
+                        if hidden["ten_god"] in gods:
+                            roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}")
+                lines.append(f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。")
+                lines.append(f"{label}是十神关系，不能单凭其多少判断吉凶或结果。")
         if (overview or "empty" in topics) and s.get("空亡"):
             lines.append("日柱旬空：" + "、".join(s["空亡"]) + "。")
     if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):

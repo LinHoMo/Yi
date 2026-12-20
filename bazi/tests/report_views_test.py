@@ -263,6 +263,20 @@ def test_lunar_and_qingming_festival_dates_are_converted():
     assert "中秋按农历表换算为" in relative and "公历" in relative
 
 
+def test_ten_god_topics_list_the_roles_mechanically():
+    def ask(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
+
+    yin = brief(ask("我的印星怎么样"))
+    assert "命局中的印星" in yin and "时干壬为正印" in yin and "十神关系" in yin
+    guan = brief(ask("我的官杀怎么样"))
+    assert "年干庚为正官" in guan and "月干辛为七杀" in guan
+    shi = brief(ask("我的食伤怎么样"))
+    assert "年支藏丁为食神" in shi and "月支藏丙为伤官" in shi
+    bi = brief(ask("我的比劫怎么样"))
+    assert "命局中的比劫" in bi and "均未见" in bi
+
+
 def test_related_evidence_is_selected_without_promising_an_outcome():
     def answer(q):
         return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))
