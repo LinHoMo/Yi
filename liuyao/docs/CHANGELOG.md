@@ -8,6 +8,7 @@
 
 - 修复 `scripts/lineage.py` 的引擎版本磁盘缓存只看源码 stat 签名、不看 git HEAD 的盲区：`engine` 缓存段新增 HEAD token，提交或切分支后即使源码 mtime/size 未变也会重算，避免脏净版本在连续 analyze 间偶发不一致。
 - 规则面与来源清单改为每次现场哈希（实测规则面约十余毫秒），不再经跨进程磁盘缓存；磁盘缓存只保留 engine 段，避免并发进程互相覆盖缓存导致 `rule_set_version`／`lineage` 偶发不一致。
+- 规则面哈希排除文档门自检夹具 `_selftest_*.json`（该夹具会短暂写进真实 `data/rules/`，此前被并发算进规则面，造成偶发血缘漂移）；两科同口径。
 - `liuyao/eval/evaluate.py` 的引擎缓存与 `--save` 明细同样改为进程唯一临时文件 + `os.replace`，短暂占用时重试；与八字侧同口径。
 - 新增回归测试覆盖“HEAD 变化但 stat 不变时缓存失效”。不触推演判据、案例与计分口径；288 盘金标准指纹未漂移；tune 20 例 strict 97.2%、holdout 12 例 93.6% 持平，外部集读数不变。不代表现实预测命中率。
 

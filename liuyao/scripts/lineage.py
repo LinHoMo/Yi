@@ -162,6 +162,10 @@ def _rule_face_lines(stat: bool) -> list[str]:
         for p in sorted(walker):
             if not p.is_file():
                 continue
+            # 文档门自检会短暂把 `_selftest_deadref.json` 写进真实 rules 目录；它不是规则表，
+            # 不参与规则面哈希，否则并发跑门时会把正常的血缘算成漂移。
+            if p.name.startswith("_selftest_"):
+                continue
             rel = p.relative_to(DISC_ROOT).as_posix()
             if stat:
                 st = p.stat()
