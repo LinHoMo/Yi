@@ -148,7 +148,7 @@ WRITE_LINES: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/scan_siku_gaps.py": ('6361b127a101', 'bc3b1e6a9c85'),
     "bazi/dev_tools/sync_tiaohou_engine.py": ('f8f3a2c0d5f0',),
     "bazi/dev_tools/verdict_audit.py": ('753b0f8ac6b0',),
-    "bazi/eval/evaluate.py": ('28b118414c1f', 'af348035bccd', 'ceae32f14b3a', 'daa1928cde33'),
+    "bazi/eval/evaluate.py": ('28b118414c1f', '827a6d785285', '83db85ab6aa9', 'a84defc52815', 'b6d9e92992cd', 'ceae32f14b3a'),
     "bazi/scripts/analyze.py": ('6a7217e20646', '7379358bcdf1'),
     "bazi/scripts/chart.py": ('b82ed9219257', 'd347bf7085e7'),
     "bazi/scripts/narrate.py": ('6a7217e20646', '7379358bcdf1'),

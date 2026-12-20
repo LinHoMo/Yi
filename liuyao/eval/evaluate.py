@@ -70,14 +70,14 @@ def _atomic_write_text(path: Path, text: str) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     tmp.write_text(text, encoding="utf-8")
     try:
-        for attempt in range(6):
+        for attempt in range(40):
             try:
                 os.replace(tmp, path)
                 return
             except PermissionError:
-                if attempt == 5:
+                if attempt == 39:
                     raise
-                time.sleep(0.05 * (attempt + 1))
+                time.sleep(0.1)
     finally:
         try:
             tmp.unlink(missing_ok=True)
