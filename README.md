@@ -111,7 +111,9 @@ cd ..
 
 - **农历换算**：`--calendar lunar --lunar "农历YYYY-M-D"`，闰月另给 `--leap`；离线年表
   `bazi/data/lunar/lunar_table.json` 覆盖 **农历 1901-01-01 … 2099-12-31**（表来源 MIT
-  许可，见同目录 `ATTRIBUTION.md` 与 `LICENSE-cnlunar-MIT`）。
+  许可，见同目录 `ATTRIBUTION.md` 与 `LICENSE-cnlunar-MIT`）。六爻的 `liuyao/data/lunar/`
+  为同一 MIT 年表的独立副本，只用于把春节／元宵／端午／七夕／中元／中秋／重阳／腊八／除夕
+  等节日期限换算成公历日期；不参与四柱排盘。
   - 拒绝情形（一律 **rc=2、不落盘**）：月/日格式非法、年份超出 1901–2099、当日在该月不存在、
     `--leap` 标在非闰月、该年该月有闰月而未给闰月标志（歧义拒绝，不猜平月/闰月）。
 - **真太阳时校正**：`--true-sun` 须与 `--longitude`（东经为正，[−180, 180]）、

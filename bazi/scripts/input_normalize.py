@@ -130,6 +130,7 @@ def question_years(question: str) -> set[str]:
                 or re.match(r"^(?:上|下)?半年", after)
                 or re.match(r"^(?:第[一二三四1-4]季度|季度)", after)
                 or re.match(r"^春节前", after)
+                or re.match(r"^(?:春节|除夕|元宵|端午|七夕|中元|中秋|重阳|腊八|清明)", after)
                 or re.match(r"^(?:的)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月", after)
                 or before.endswith(("从", "自"))
                 or (not after.strip("？?。") and (raw.endswith("年") or before.endswith("看")))):

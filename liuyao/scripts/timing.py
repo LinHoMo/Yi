@@ -229,17 +229,27 @@ def date_in_window(anchor: datetime, date_str: str, lo: int, hi: int) -> bool:
 _CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
            "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 _SOLAR_HOLIDAYS = {"元旦": (1, 1), "五一": (5, 1), "劳动节": (5, 1), "国庆": (10, 1)}
+#: 农历节日 → (月, 日)。固定取平月（传统节日不按闰月过），除夕按腊月最后一天另算。
+_LUNAR_HOLIDAYS = {"春节": (1, 1), "元宵": (1, 15), "端午": (5, 5), "七夕": (7, 7),
+                   "中元": (7, 15), "中秋": (8, 15), "重阳": (9, 9), "腊八": (12, 8)}
+_LUNAR_HOLIDAY_TOKEN = "|".join([*_LUNAR_HOLIDAYS, "除夕", "清明"])
 _WEEKDAY_TOKEN = r"(?:(?:本|这|下下个?|下个?|下)?(?:周|星期|礼拜)[一二三四五六日天末]?)"
 _REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
               r"今年年底|明年年底|本月末|这个月末|下个月末|下月末|"
               r"本月底|这个月底|下个月底|下月底|月底|月末|"
               r"本季度|这个季度|下个季度|下季度|"
               r"元旦|五一|劳动节|国庆|"
+              rf"{_LUNAR_HOLIDAY_TOKEN}|"
               r"本月|这个月|下个月|下月|今年底|年底|明年|今年|"
               + _WEEKDAY_TOKEN + r")")
 _DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(?:天|日|周|星期|礼拜|月|年)"
 _WINDOW_TOKEN = re.compile(
     rf"(?:(?P<dur>{_DURATION_TOKEN})(?:之内|以内|内)|(?P<rel>{_REL_TOKEN})(?:之前|以前|以内|内|前)?)"
+)
+#: 「明年春节」「今年中秋」这类“年份限定 + 农历节日”：年份词只用来选节日所在农历年。
+_YEAR_QUALIFIED_LUNAR = re.compile(
+    rf"(?:(?P<year>今年|明年|去年|后年)|(?P<numyear>\d{{4}})年?)"
+    rf"(?P<name>{_LUNAR_HOLIDAY_TOKEN})(?:之前|以前|前)?"
 )
 
 
@@ -276,6 +286,20 @@ def _quarter_bounds(day: date, offset: int) -> tuple[date, date]:
     return start, end
 
 
+def lunar_holiday_date(name: str, year: int) -> date:
+    """农历节日／清明在指定年份对应的公历日期；农历走年表，清明走节气表。"""
+    from datetime import date as _date
+    if name == "清明":
+        from yishu_core.ganzhi_calendar import qualified_term
+        return qualified_term(year, "清明")["instant"].date()
+    from lunar_calendar import convert_lunar_to_solar
+    if name == "除夕":
+        new_year = convert_lunar_to_solar(year, 1, 1)
+        return new_year - timedelta(days=1)
+    month, day = _LUNAR_HOLIDAYS[name]
+    return convert_lunar_to_solar(year, month, day, allow_plain_in_leap_month=True)
+
+
 def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
     suffix = token[len(base):]
     lo = hi = anchor
@@ -293,6 +317,11 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
         target = date(anchor.year, month, day)
         if target < anchor:
             target = date(anchor.year + 1, month, day)
+        lo, hi = anchor, target
+    elif base in _LUNAR_HOLIDAYS or base in ("除夕", "清明"):
+        target = lunar_holiday_date(base, anchor.year)
+        if target < anchor:
+            target = lunar_holiday_date(base, anchor.year + 1)
         lo, hi = anchor, target
     elif base in ("月底", "月末", "本月底", "这个月底", "本月末", "这个月末",
                   "下个月底", "下月底", "下个月末", "下月末"):
@@ -343,9 +372,27 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
     """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
     # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
     text = question or ""
-    # 农历节日（春节/中秋/端午/清明）不能由公历直接定位；不拿宽泛年份冒充节日期限。
-    if re.search(r"春节|中秋|端午|清明", text):
-        return None
+    # 「明年春节前」：年份词只定位农历年，不能被当成两个独立时段（旧实现直接放弃）。
+    qualified = _YEAR_QUALIFIED_LUNAR.search(text)
+    if qualified:
+        if not instant:
+            return None
+        try:
+            anchor = datetime.fromisoformat(instant).date()
+        except ValueError:
+            return None
+        if qualified.group("numyear"):
+            target_year = int(qualified.group("numyear"))
+        else:
+            offset = {"去年": -1, "今年": 0, "明年": 1, "后年": 2}[qualified.group("year")]
+            target_year = anchor.year + offset
+        try:
+            target = lunar_holiday_date(qualified.group("name"), target_year)
+        except Exception:  # 年表越界：不猜日期，交上层提示改用公历
+            return None
+        if target < anchor:
+            return None
+        return {"原词": qualified.group(0), "起": anchor.isoformat(), "止": target.isoformat()}
     from chain_tables import TIME_WORDS
     found = []
     for match in _WINDOW_TOKEN.finditer(text):

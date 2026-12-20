@@ -203,7 +203,7 @@ def test_year_suffixes_and_no_nian_forms_are_read_as_target_year():
     assert question_year_range("2026年前运势")
     assert requested_year("从2026年开始的运势", None) is None
     assert question_year_range("从2026年开始的运势")
-    assert "农历节日" in brief(ask("2026年春节前运势"))
+    assert "2026-02-17" in brief(ask("2026年春节前运势"))
     assert not question_years("2026年前途")
 
 
@@ -249,6 +249,18 @@ def test_requested_civil_months_get_core_month_ganzhi():
     single = brief(ask("2026年5月运势"))
     assert "5月癸巳" in single and "1月己丑" not in single
     assert "所问月份" in brief(ask("今年1月到6月运势"))
+
+
+def test_lunar_and_qingming_festival_dates_are_converted():
+    def ask(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
+
+    assert "2026-02-17" in brief(ask("2026年春节前运势"))
+    assert "2027-02-06" in brief(ask("2027年春节前运势"))
+    assert "2028-05-28" in brief(ask("2028年端午前运势"))
+    assert "2026-04-05" in brief(ask("2026年清明前运势"))
+    relative = brief(ask("今年中秋前运势"))
+    assert "中秋按农历表换算为" in relative and "公历" in relative
 
 
 def test_related_evidence_is_selected_without_promising_an_outcome():

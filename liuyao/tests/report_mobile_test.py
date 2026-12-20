@@ -263,10 +263,23 @@ def test_quarter_solar_holiday_and_lunar_boundaries():
         window = _reading(question)["conclusion"]["应期窗口"]
         assert window["所问时段"] == {"原词": word, "起": start, "止": end}
         assert all(start <= day <= end for day in window["候选"])
-    lunar = _reading("明年春节前能回款吗")
-    assert "所问时段" not in lunar["conclusion"]["应期窗口"]
-    text = brief(lunar)
-    assert "期限待换算" in text and "农历节日" in text and "2027-12-31" not in text
+def test_lunar_and_qingming_holidays_convert_to_solar_windows():
+    expected = {
+        "春节前能回款吗": ("春节前", "2026-12-10", "2027-02-06"),
+        "明年春节前能回款吗": ("明年春节前", "2026-12-10", "2027-02-06"),
+        "中秋前能回款吗": ("中秋前", "2026-12-10", "2027-09-15"),
+        "端午前能回款吗": ("端午前", "2026-12-10", "2027-06-09"),
+        "除夕前能回款吗": ("除夕前", "2026-12-10", "2027-02-05"),
+        "2028年端午前能回款吗": ("2028年端午前", "2026-12-10", "2028-05-28"),
+        "清明前能回款吗": ("清明前", "2026-12-10", "2027-04-05"),
+    }
+    for question, (word, start, end) in expected.items():
+        window = _reading(question)["conclusion"]["应期窗口"]
+        assert window["所问时段"] == {"原词": word, "起": start, "止": end}, question
+        assert all(start <= day <= end for day in window["候选"])
+    past = _reading("今年中秋前能回款吗")
+    assert "所问时段" not in past["conclusion"]["应期窗口"]
+    assert "期限待换算" in brief(past)
 
 
 def test_classical_phrases_and_borrowed_money_are_routed():

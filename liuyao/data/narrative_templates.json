@@ -288,7 +288,7 @@
       "weather": "按天气取象，{signal}。这只是卦象，不能据此确定实际天气。",
       "weather_unclear": "问天气但未分雨晴。",
       "weather_temperature": "气温冷暖不按卦象判断。",
-      "lunar_holiday": "问及农历节日期限，当前只按公历日期推算；请改用具体公历日期，或另行核对节日当天。",
+      "lunar_holiday": "这条问法里的节日期限未能换算（已经过去或超出年表范围）；请改用具体公历日期。",
       "disagreement": "{focus}的综合倾向为「{verdict}」，按题类复核为「{direction}」{why}。不能据此直接断成败。",
     "overlay_reasons": {
       "OV-功名-DEF": "所取官鬼未持世",

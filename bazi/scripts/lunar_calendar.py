@@ -88,10 +88,13 @@ def _ordered_months(year: int, leap_month: int) -> list[tuple[int, bool]]:
     return order
 
 
-def convert_lunar_to_solar(year: int, month: int, day: int, leap: bool = False) -> date:
+def convert_lunar_to_solar(year: int, month: int, day: int, leap: bool = False,
+                           *, allow_plain_in_leap_month: bool = False) -> date:
     """农历日期 → 民用公历日期（纯日期；时刻由上层另行装配）。
 
     仅做历法换算，不校验时辰/性别；非法输入抛 :class:`LunarInputError`。
+    传统节日固定取平月（如五月初五）；``allow_plain_in_leap_month=True`` 仅供这类
+    已知取平月的调用方使用，避免把闰月歧义误套到节日上。
     """
     if not (1 <= month <= 12):
         raise LunarInputError("LUNAR_MALFORMED", f"农历月份应在 1..12，收到 {month}")
@@ -107,7 +110,7 @@ def convert_lunar_to_solar(year: int, month: int, day: int, leap: bool = False) 
             f"农历 {year} 年的闰月是闰{month_cn(leap_month)}，不是闰{month_cn(month)}；"
             "请核对闰月标志",
         )
-    if (not leap) and leap_month == month:
+    if (not leap) and leap_month == month and not allow_plain_in_leap_month:
         raise LunarInputError(
             "LUNAR_AMBIGUOUS",
             f"农历 {year} 年闰{month_cn(month)}：平月与闰月同名，必须用 --leap 明示闰月；"

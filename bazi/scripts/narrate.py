@@ -6,7 +6,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core"
@@ -16,6 +16,28 @@ if str(CORE) not in sys.path:
 from input_normalize import question_year_range, question_years, requested_months  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
+
+#: 农历节日 → (月, 日)：与六爻同表；除夕按腊月末另算。只做日期换算，不判吉凶。
+_LUNAR_HOLIDAYS = {"春节": (1, 1), "元宵": (1, 15), "端午": (5, 5), "七夕": (7, 7),
+                   "中元": (7, 15), "中秋": (8, 15), "重阳": (9, 9), "腊八": (12, 8)}
+
+
+def _lunar_holiday_solar(name: str, year: int) -> str:
+    """农历节日在指定农历年的公历日期；越界或换算失败返回空串（不猜）。"""
+    if name == "清明":
+        try:
+            from yishu_core.ganzhi_calendar import qualified_term
+            return qualified_term(year, "清明")["instant"].date().isoformat()
+        except Exception:
+            return ""
+    from lunar_calendar import LunarInputError, convert_lunar_to_solar
+    try:
+        if name == "除夕":
+            return (convert_lunar_to_solar(year, 1, 1) - timedelta(days=1)).isoformat()
+        month, day = _LUNAR_HOLIDAYS[name]
+        return convert_lunar_to_solar(year, month, day, allow_plain_in_leap_month=True).isoformat()
+    except (LunarInputError, ValueError):
+        return ""
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 # 第五百三十九批：交付边界声明外置到 data/*.json（AGENTS.md §一.1 / §三），
@@ -386,8 +408,18 @@ def brief(a: dict) -> str:
                 r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
                 r"(?:年)?(?:底|尾|初|中)", q):
             lines.append("流年以立春为界；问题提到具体月份或年内时段时，1 月可能仍属上一年干支年，需按月核对流月。")
-        if re.search(r"春节|中秋|端午|清明", q):
-            lines.append("涉及农历节日的期限，工具不按节日日期改算流年；请改用公历日期或另行核对节日当天。")
+        holiday = re.search(r"春节|除夕|元宵|端午|七夕|中元|中秋|重阳|腊八|清明", q)
+        if holiday:
+            name = holiday.group(0)
+            year = years[0]["year"] if len(years) == 1 else None
+            solar = _lunar_holiday_solar(name, year) if year else ""
+            if solar:
+                basis = "节气表" if name == "清明" else "农历表"
+                lines.append(f"{name}按{basis}换算为 {solar}（公历，按 {year} 年）。"
+                             "流年仍以立春为界，节日只作现实期限参照。")
+            else:
+                lines.append(f"{name}未能换算成公历日期（缺所问年份或超出年表范围），"
+                             "请改用具体公历日期。")
         if "health" in topics:
             lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
         if "elements" in topics:

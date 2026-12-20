@@ -63,7 +63,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
         image = (result.get("xiang") or {}).get("class_image") or {}
         direction = image.get("search_direction")
         return "寻物线索", tpl["location"] + (tpl["direction"].format(direction=direction) if direction else "")
-    if re.search(r"春节|中秋|端午|清明", str(result.get("question") or "")) and not window.get("所问时段"):
+    if re.search(r"春节|中秋|端午|清明|除夕|元宵|七夕|中元|重阳|腊八",
+                 str(result.get("question") or "")) and not window.get("所问时段"):
         return "期限待换算", tpl["lunar_holiday"]
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
