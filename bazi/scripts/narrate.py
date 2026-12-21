@@ -325,6 +325,7 @@ def _topics(a: dict) -> set[str]:
         "empty": "空亡|旬空",
         "money": "财运|财星|正财|偏财|收入|理财|投资|赚钱",
         "ten_god": "印星|印绶|正印|偏印|官杀|官星|七杀|正官|食神|伤官|食伤|比肩|劫财|比劫",
+        "xiaoyun": "小运",
         "shensha": "神煞|贵人|桃花|驿马|文昌|将星|华盖|羊刃|禄神|金舆",
         "gong": "命宫|身宫",
         "taiyuan": "胎元",
@@ -533,6 +534,12 @@ def brief(a: dict) -> str:
                             roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}")
                 lines.append(f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。")
                 lines.append(f"{label}是十神关系，不能单凭其多少判断吉凶或结果。")
+        if "xiaoyun" in topics:
+            xys = a.get("xiao_yun") or []
+            if xys:
+                lines.append("小运（1–%d岁）：" % len(xys)
+                             + "、".join(f"{x['age']}岁{x['ganzhi']}（{x['ten_god']}）" for x in xys)
+                             + "。小运只作参考，不参与格局成败。")
         if (overview or "empty" in topics) and s.get("空亡"):
             lines.append("日柱旬空：" + "、".join(s["空亡"]) + "。")
     if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):

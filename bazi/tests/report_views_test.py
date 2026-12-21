@@ -277,6 +277,13 @@ def test_ten_god_topics_list_the_roles_mechanically():
     assert "命局中的比劫" in bi and "均未见" in bi
 
 
+def test_xiaoyun_topic_lists_ages_and_ten_gods():
+    text = brief(analyze(chart("我的小运", datetime_str="1990-05-20 12:00", gender="男")))
+    assert "小运（1–12岁）" in text
+    assert "1岁癸未（偏印）" in text and "12岁甲午（劫财）" in text
+    assert "小运只作参考" in text
+
+
 def test_related_evidence_is_selected_without_promising_an_outcome():
     def answer(q):
         return brief(analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男")))
