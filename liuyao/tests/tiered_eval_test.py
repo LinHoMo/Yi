@@ -5,6 +5,8 @@ from copy import deepcopy
 from pathlib import Path
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from liuyao.eval.tiered_eval import build_spec
@@ -56,3 +58,9 @@ def test_question_quotes_do_not_hide_generated_assertions():
         ("reasoning_chain[0]", "一定"), ("human_markdown", "必"),
         ("body", "一定"), ("body", "必"),
     ]
+
+
+if __name__ == "__main__":
+    test_summary_rephrases_patterns_without_changing_mechanical_advice()
+    test_question_quotes_do_not_hide_generated_assertions()
+    print("√ 六爻摘要措辞与题面转述回归通过")

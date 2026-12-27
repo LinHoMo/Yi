@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -61,7 +62,7 @@ def tracked(subject: str) -> list[str]:
     return [l.strip() for l in r.stdout.splitlines() if l.strip()]
 
 
-def check(subject: str, files: list[str]):
+def check(subject: str, files: list[str], *, root: Path = ROOT):
     bad = []
     for f in files:
         name = f.rsplit("/", 1)[-1]
@@ -74,7 +75,7 @@ def check(subject: str, files: list[str]):
     for f in files:
         if not f.endswith(".py"):
             continue
-        p = ROOT / f
+        p = root / f
         # 本器源码自带反例串（负例夹具）——与 [11] 对 NEGATIVE 的豁免同类：门不咬自己的齿。
         if p.resolve() == Path(__file__).resolve():
             continue
@@ -104,21 +105,21 @@ def selftest() -> int:
     # 假路径夹具按 §三/§四.8 口径拼接：完整带扩展名的斜杠串会被 [11] 当路径声明
     neg = ["liuyao/scratch/" + "x_v2.py", "liuyao/scripts/" + "run_blind_v5.py",
            "liuyao/data/" + "out.html"]
-    bad = check("liuyao", neg)
-    for tag in "ACD":
-        if not any(b.startswith(tag) for b in bad):
-            fails.append(tag + " 集成负例未抓")
     sub = str(DISC.name)
-    inj = ROOT / sub / "scripts" / "probe_house_tmp.py"
-    try:
+    # 负例与并行组包隔离，四项判据都在同一临时树中测试。
+    with tempfile.TemporaryDirectory(prefix="yi-house-") as tmp:
+        root = Path(tmp)
+        bad = check("liuyao", neg, root=root)
+        for tag in "ACD":
+            if not any(b.startswith(tag) for b in bad):
+                fails.append(tag + " 集成负例未抓")
+        relative = sub + "/scripts/" + "probe_house_tmp.py"
+        inj = root / relative
+        inj.parent.mkdir(parents=True)
         inj.write_text('P = r"C:\\Users\\someone\\f"\n', encoding="utf-8")
-        # 注入文件未 tracked——按判据语义显式并入清单，验 B 在真文件面有牙
-        rows = check(sub, tracked(sub) + [sub + "/scripts/probe_house_tmp.py"])
+        rows = check(sub, [relative], root=root)
         if not any(r.startswith("B 绝对路径：") and "probe_house_tmp" in r for r in rows):
             fails.append("B 注入负例未抓（门在路径面失明）")
-    finally:
-        if inj.exists():
-            inj.unlink()
     rows_real = check(sub, tracked(sub))
     if rows_real:
         fails.append("本科真实违规 %d 处：%r" % (len(rows_real), rows_real[:3]))

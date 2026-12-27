@@ -129,7 +129,7 @@ WRITE_LINES: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/check_dim_lock.py": ('528996aa8e30',),
     "bazi/dev_tools/check_doc_refs.py": ('3b00bff71882', '89f19d2289e6', 'cb55c2977e8e', 'ef252af84436', 'ef5e171ccf6b'),
     "bazi/dev_tools/check_edition_register.py": ('816b6d22eeba', 'cc3390a22920'),
-    "bazi/dev_tools/check_house_conventions.py": ('7a0045f6d285',),
+    "bazi/dev_tools/check_house_conventions.py": ('018f610a5a3a', '7a0045f6d285'),
     "bazi/dev_tools/check_layer_contract.py": ('477b35cbf0af',),
     "bazi/dev_tools/check_regex_lists.py": ('0fd1e569fd9a', '10143c961e77', 'e7a1d2fbcd9a'),
     "bazi/dev_tools/check_source_provenance.py": ('087a81baa228', '0c2628a36a9f', '1751a97f3307', '3c25abd88300', '41309926cc71', '45d42512afcb', '45d42512afcb', '6a5727a2cb28', '6ef73b6b3f2a', '76f725dec86b', 'f93d1ec30279'),
