@@ -30,6 +30,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -48,8 +49,7 @@ GLOBS = ("scripts/**/*.py", "core/**/*.py", "engine/**/*.py", "references/**/*.m
          # 原先不扫这一层，等于**测试文件里写的书证没有任何东西会拦**——
          # 第二十/二十一给 fixture 补的引文当时是自证过的假象：门根本没读到它们。
          "tests/**/*.py")
-# "_selftest_"：各门自检的临时夹具（`check_doc_refs.py` 第四式会落
-# `data/rules/_selftest_deadref.json` 再删档）。它们是**别的门的负例样本**，
+# "_selftest_"：历史上其他自检会把临时夹具写到扫描目录。这些负例样本
 # 不是本仓的声明；若本器把它们 glob 进来而它们恰好已被撤档，就会 FileNotFoundError
 # 让本器"检视中断"并把 [14] 打成红——2026-10-13 两门并行跑时实踩过。
 # 与 NEGATIVE/病历口径同源：自测样本不作为回验对象。
@@ -391,11 +391,11 @@ def _bare(rel: str, lineno: int, txt: str, why: str,
 
 
 def verify_file(path: Path, corpora: dict[str, dict], problems: list[str],
-                notes: list[str]) -> tuple[int, int, int]:
+                notes: list[str], *, root: Path = DISC) -> tuple[int, int, int]:
     """返回 (可验条数, 逐字命中条数, 范围内行号指针总数)。"""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
-    rel = path.relative_to(DISC).as_posix()
+    rel = path.relative_to(root).as_posix()
     cache: dict[str, list[str]] = {}
     checked = passed = refs_in_scope = 0
     for i, ln in enumerate(lines):
@@ -531,6 +531,11 @@ def _find_in_other_corpora(quote: str, corpora: dict[str, dict],
 
 
 def selftest(problems: list[str]) -> None:
+    with tempfile.TemporaryDirectory(prefix="yi-liuyao-quotes-") as td:
+        _verify_probes(problems, Path(td))
+
+
+def _verify_probes(problems: list[str], folder: Path) -> None:
     """负例四件：错引必须判红、**书名张冠李戴**必须判红、**裸指针**必须判红、
     真引文必须放行（防假阳性），且已自声明非逐字的三条不得被硬门误伤。"""
     zg = SRC_DIR / "bushi_zhengzong_dz.dz.txt"
@@ -540,7 +545,7 @@ def selftest(problems: list[str]) -> None:
         return
     good = "此等旬空到底有用，不过待其出旬"   # 真句，在卜筮正宗 L1066
     ell = "飞不冲开亦枉然…须宜月建日辰冲开飞神"  # 真句的**省写**引用，在增删卜易 L1535
-    tmp = DISC / "scripts" / "_selftest_fake_source_refs.py"
+    tmp = folder / "_selftest_fake_source_refs.py"
     tmp.write_text(
         "# -*- coding: utf-8 -*-\n"
         f"# 真引文（《卜筮正宗》源L1066 逐字）：「{good}」\n"
@@ -561,7 +566,7 @@ def selftest(problems: list[str]) -> None:
     try:
         sub_p: list[str] = []
         sub_n: list[str] = []
-        checked, passed, _ = verify_file(tmp, load_corpora(), sub_p, sub_n)
+        checked, passed, _ = verify_file(tmp, load_corpora(), sub_p, sub_n, root=folder)
         if checked != 9:
             problems.append(f"负例自证：只验到 {checked} 条（应 9 条：真/假/张冠李戴/省写/"
                             "后置/连排两条/后置竞争/续锚），样本无效")

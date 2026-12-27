@@ -90,8 +90,7 @@ def _rule_digest_lines() -> list[str]:
             raise FileNotFoundError("目录不存在：%s" % root)
         for p in sorted(root.rglob(pat) if rel_dir == "data/rules" else root.glob(pat)):
             if p.is_file():
-                # 文档门自检会短暂把 `_selftest_deadref.json` 写进真实 rules 目录；它不是规则表，
-                # 不参与规则面哈希，否则并发跑门时会把正常的血缘算成漂移。
+                # 旧版自检残留和评测专用文件按构建器的排除面处理。
                 if p.name.startswith(("_selftest_", "expected")):
                     continue
                 rel = p.relative_to(DISC_ROOT).as_posix()

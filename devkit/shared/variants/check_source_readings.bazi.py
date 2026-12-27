@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -339,8 +340,13 @@ def verify_doc(md: Path, problems: list[str], notes: list[str]) -> tuple[int, in
 
 
 def selftest(problems: list[str]) -> None:
+    with tempfile.TemporaryDirectory(prefix="yi-bazi-quotes-") as td:
+        _verify_probes(problems, Path(td))
+
+
+def _verify_probes(problems: list[str], folder: Path) -> None:
     """负例自证：把一段确实存在的引文换成不存在的字，本器必须报 MISMATCH。"""
-    tmp = REF_DIR / "_selftest_fake_reference.md"
+    tmp = folder / "_selftest_fake_reference.md"
     # 自动挑一份「声明了底本」的参考文档来借它的语料文件（两科同一实现，不硬编文件名）
     src_names = []
     for cand in sorted(REF_DIR.glob("*.md")):
@@ -417,7 +423,7 @@ def selftest(problems: list[str]) -> None:
     if not aux_good:
         problems.append(f"多底本自证无法执行：《{aux_book}》找不到够长的行")
         return
-    tmp2 = REF_DIR / "_selftest_multi_source.md"
+    tmp2 = folder / "_selftest_multi_source.md"
     fake_no = aux_no + 40 if aux_no + 40 <= len(aux_lines) else max(1, aux_no - 1)
     tmp2.write_text(
         f"书源：data/sources/{real.name}\n"
@@ -465,7 +471,7 @@ def selftest(problems: list[str]) -> None:
     if not wx_good:
         problems.append(f"wikitext 自证无法执行：《{wx_book}》找不到够长的行")
         return
-    tmp3 = REF_DIR / "_selftest_wikitext_source.md"
+    tmp3 = folder / "_selftest_wikitext_source.md"
     tmp3.write_text(
         f"书源：data/sources/{real.name}\n"
         f"附底本：data/sources/{wx_name}\n\n"
@@ -497,7 +503,7 @@ def selftest(problems: list[str]) -> None:
         problems.append("省略号分段自证无法执行：主底本里找不到够长的行")
         return
     ell_txt = norm(real.read_text(encoding="utf-8", errors="replace").splitlines()[ell_line - 1])
-    tmp4 = REF_DIR / "_selftest_ellipsis_quote.md"
+    tmp4 = folder / "_selftest_ellipsis_quote.md"
     tmp4.write_text(
         f"书源：data/sources/{real.name}\n\n"
         f"省略号引文（源L{ell_line} 逐字）：`{ell_txt[:14]}……{ell_txt[-14:]}`\n\n"

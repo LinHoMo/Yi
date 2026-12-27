@@ -153,19 +153,19 @@ def bare_names() -> set[str]:
     return _BARE_NAMES
 
 
-def scan() -> tuple[list[str], int]:
+def scan(root: pathlib.Path = DISC) -> tuple[list[str], int]:
     problems: list[str] = []
     examined = 0
     # examined 是"本次扫描"的局部量，SKIPPED_HISTORY 却是模块级——不每轮清空的话，
     # --selftest 里连着调三次 scan() 会把跳过数报成三倍（实测 57 vs 真值 21）。
     SKIPPED_HISTORY.clear()
-    for p in sorted(DISC.rglob("*")):
+    for p in sorted(root.rglob("*")):
         if not p.is_file() or p.suffix not in (".md", ".py", ".json"):
             continue
         parts = set(p.parts)
         if "__pycache__" in parts:
             continue
-        rel_to_disc = str(p.relative_to(DISC)).replace("\\", "/")
+        rel_to_disc = str(p.relative_to(root)).replace("\\", "/")
         if any(rel_to_disc.startswith(s) for s in SKIP_ROOTS):
             continue      # 一次性工作脚本所在目录：其中的路径字符串不是对仓库的声明
         if any(rel_to_disc.endswith(e) for e in EXEMPT) or rel_to_disc == SELF:
@@ -244,16 +244,7 @@ def scan() -> tuple[list[str], int]:
 
 
 def selftest(problems: list[str]) -> None:
-    """负例自证：造一个含死引用的临时文件，本器必须抓到。
-
-    541 批补「历史残留自清」：本器把夹具写进**学科目录**（scan 只认学科目录，
-    不能用系统临时目录），靠 finally 清理。若上一轮进程被中断／超时，残留留在盘上，
-    下一次**真盘扫描**会把它读成死引用并判红——541 批实证：预埋残留时
-    `--selftest` rc=1，报的正是夹具自己的死指针；跑完 finally 又把它清掉，
-    于是表现为「偶发一次 FAIL、复跑即绿」，极易被当成抖动放过。此处在造夹具前
-    先删同名残留，让门对历史中断免疫；末尾原有的复扫仍守「本次清理干净」。
-    """
-    tmp = DISC / "references" / "_selftest_deadref.md"
+    """只扫描临时树内的负例文档。引用的真实目标仍按学科及仓库根解析。"""
     real_md = sorted((DISC / "references").glob("*.md"))
     real_py = sorted((DISC / "scripts").glob("*.py"))
     if not real_md or not real_py:
@@ -261,32 +252,31 @@ def selftest(problems: list[str]) -> None:
         return
     ok_a = "references/" + real_md[0].name
     ok_b = "scripts/" + real_py[0].name
-    # 第四式（照八字科第一百六十六批·同步判据不同文字）：**JSON 数据文件里**的死指针
-    # 同样必抓——本器旧版只走 .md/.py，rule_registry.json 的 HANDOFF 幽灵指针就是这么漏的。
-    # D2 分区：六爻 data/rules/ 下已分 domain/legacy；自检临时文件落在 domain/（若存在），
-    # 否则落扁平根（八字）。两科同一份代码（AGENTS.md §二 复制分发）。
-    _rules_dir = (DISC / "data" / "rules" / "domain"
-                  if (DISC / "data" / "rules" / "domain").exists()
-                  else DISC / "data" / "rules")
-    tmp_json = _rules_dir / "_selftest_deadref.json"
-    for stale in (tmp, tmp_json):
-        stale.unlink(missing_ok=True)
-    tmp.write_text("见 `docs/zz_probe_deadref_a.md` 与 `dev_tools/zz_probe_deadref_b.py`。\n"
-                   "裸路径也要抓（docs/zz_probe_deadref_c.md 无反引号）。\n"
-                   "tools 目录也要抓（tools/zz_probe_deadref_tool.py）。\n"
-                   "曾记 tests/zz_probe_deadref_t.py 是旧样本（历史词不得吞活 tests 指针）。\n"
-                   "显式病史行不判：该测试文件 tests/test_ghost_hist.py 从未存在。\n"
-                   "裸文件名旧件也要抓：见 HANDOFF 的旧表。\n"
-                   "病史行不判：原 TECH-DEBT 已删，改见现行 CHANGELOG。\n"
-                   "裸文件名靶子：见 `zz_probe_bare_ghost.py`。\n"
-                   f"真裸名不误报：`{real_py[0].name}` 在盘。\n"
-                   f"真路径不得误报：{ok_a} 与 {ok_b} 都在。\n",
-                   encoding="utf-8")
-    tmp_json.write_text(json.dumps(
-        {"coverage": "见 `docs/zz_probe_deadref_d.md`；真路径不误报 " + ok_a},
-        ensure_ascii=False) + "\n", encoding="utf-8")
-    try:
-        got, n = scan()
+    with tempfile.TemporaryDirectory(prefix="yi-doc-refs-") as td:
+        root = pathlib.Path(td)
+        refs = root / "references"
+        rules = root / "data" / "rules"
+        if (DISC / "data" / "rules" / "domain").is_dir():
+            rules = rules / "domain"
+        for directory in (refs, rules):
+            directory.mkdir(parents=True)
+        tmp = refs / "_selftest_deadref.md"
+        tmp_json = rules / "_selftest_deadref.json"
+        tmp.write_text("见 `docs/zz_probe_deadref_a.md` 与 `dev_tools/zz_probe_deadref_b.py`。\n"
+                       "裸路径也要抓（docs/zz_probe_deadref_c.md 无反引号）。\n"
+                       "tools 目录也要抓（tools/zz_probe_deadref_tool.py）。\n"
+                       "曾记 tests/zz_probe_deadref_t.py 是旧样本（历史词不得吞活 tests 指针）。\n"
+                       "显式病史行不判：该测试文件 tests/test_ghost_hist.py 从未存在。\n"
+                       "裸文件名旧件也要抓：见 HANDOFF 的旧表。\n"
+                       "病史行不判：原 TECH-DEBT 已删，改见现行 CHANGELOG。\n"
+                       "裸文件名靶子：见 `zz_probe_bare_ghost.py`。\n"
+                       f"真裸名不误报：`{real_py[0].name}` 在盘。\n"
+                       f"真路径不得误报：{ok_a} 与 {ok_b} 都在。\n",
+                       encoding="utf-8")
+        tmp_json.write_text(json.dumps(
+            {"coverage": "见 `docs/zz_probe_deadref_d.md`；真路径不误报 " + ok_a},
+            ensure_ascii=False) + "\n", encoding="utf-8")
+        got, _ = scan(root)
         hits = [g for g in got if "_selftest_deadref.md" in g]
         if len(hits) < 6:
             problems.append(f"负例自证失效：造的 6 条死引用（含裸路径、裸文件名、已删除 tools/、"
@@ -307,13 +297,6 @@ def selftest(problems: list[str]) -> None:
             problems.append("负例自证失效：活的裸文件名 HANDOFF 没被抓到")
         if any("_selftest_deadref.md" in g and "TECH-DEBT" in g for g in got):
             problems.append("负例假阳性：病史行「原 TECH-DEBT 已删」被误判成活引用")
-    finally:
-        tmp.unlink(missing_ok=True)
-        tmp_json.unlink(missing_ok=True)
-    # 复扫：临时文件删掉后不应留下痕迹（防自测污染）
-    got2, _ = scan()
-    if any("_selftest_deadref" in g for g in got2):
-        problems.append("负例样本未清理干净")
 
 
 GATE_RANGE = re.compile(r"\[\d{1,2}\]\s*[～~\-–—]\s*\[\d{1,2}\]")
@@ -358,27 +341,10 @@ def range_selftest(problems: list[str]) -> None:
         problems.append("负例自证假阳性：逐条列号的合法写法被误判")
 
 
-def _purge_stale_selftest_artifacts() -> None:
-    """541 批：仅在 `--selftest` 模式下、真盘扫描**之前**清掉历史残留夹具。
-
-    夹具必须落在学科目录（scan 只认学科目录），靠 finally 清理；上一轮进程被
-    中断／超时就会留下同名文件，下一次 `main()` 第 346 行的真盘 scan 会把它读成
-    死引用并判红。自检模式本来就写这两个文件，提前自清是同一生命周期的一部分；
-    **裸门不清**（只读门不产生副作用，残留该被如实报出来交人工定性）。
-    """
-    rules = (DISC / "data" / "rules" / "domain"
-             if (DISC / "data" / "rules" / "domain").exists()
-             else DISC / "data" / "rules")
-    for p in (DISC / "references" / "_selftest_deadref.md",
-              rules / "_selftest_deadref.json"):
-        p.unlink(missing_ok=True)
-
-
 def main() -> int:
     ap = argparse_flags()
-    if ap:
-        _purge_stale_selftest_artifacts()
     problems, examined = scan()
+    skipped = len(SKIPPED_HISTORY)
     for x in range_claims():
         problems.append("门禁区间写死（会随增补变假话）：" + x)
     if ap:
@@ -386,7 +352,7 @@ def main() -> int:
         range_selftest(problems)
         print("  [selftest] 负例已跑（死路径必被抓／JSON 载体死指针必被抓 / 写死的门禁区间必被抓 / 病历与逐条列号不误伤）")
     print(f"合计：检视 {examined} 条路径引用，{len(problems)} 条指向不存在的文件"
-          f"（另有 {len(SKIPPED_HISTORY)} 条按「病历/负例」口径未判）")
+          f"（另有 {skipped} 条按「病历/负例」口径未判）")
     if examined == 0:
         print("× 0 条被检视——本器等于没跑，不判通过")
         return 1

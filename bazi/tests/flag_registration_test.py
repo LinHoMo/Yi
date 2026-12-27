@@ -23,8 +23,7 @@
 外加：只认真正的子进程调用（`run`／`subprocess.*`／`Popen`／`system`…），
 `ap.add_argument("--selftest", …)`（注册自己）与 `re.compile("…--selftest…")`（正则文本）不算。
 
-`DYNAMIC`：目标来自运行时登记表、静态解析不到的调用，必须逐条登记理由。当前 1 条
-（`sweep_selftests.py` 遍历 `declared_files()`）。将来谁把目标改回字面量、或删了那段，
+目标来自运行时登记表的调用在 `DYNAMIC` 逐条登记理由。目标改回字面量或删除后，
 登记会红（要求同批改账）。
 
 【跨科只读】只读源码文本做 AST 判定，不执行、不写六爻目录。
@@ -57,7 +56,7 @@ DYNAMIC = {
         "遍历 `declared_files()` 返回的登记表，目标不在字面量里；覆盖面由该脚本自身的 sweep 保证",
     ("bazi/tests/selftest_face_test.py", 127):
         "`--deep` 分支遍历本门刚扫出的 `with_st` 列表（都是自己注册了旗标的那批），目标不在字面量里",
-    ("liuyao/dev_tools/check.py", 1080):
+    ("liuyao/dev_tools/check.py", 1083):
         "门控并行化后，注册组闭包 `_one(_k,_title,_script)` 的目标 `_script` 来自 `_items` 元组表"
         "（静态解析落在 for 循环源之外）；覆盖面由 34 个 --selftest 门各自的 selftest 保证",
 }
