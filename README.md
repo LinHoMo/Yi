@@ -27,8 +27,7 @@
 
 ## 使用者路径（首次成功）
 
-环境：Python 3.12–3.14（CI 快档覆盖 3.12、3.13 和 3.14），克隆后离线运行；
-除 `pytest`（仅开发跑测试用）外无第三方依赖。
+本地排盘、推演与报告导出使用 Python 3.12–3.14 标准库，可以离线运行。
 
 **先初始化（只需一次）**：`workspace/` 与 `dist/` 都是可从源码重建的生成物、不入库，
 所以全新克隆后必须先跑一次初始化，它会把模板复制成运行区、构建发布面、安装两科技能包：
@@ -68,13 +67,17 @@ python workspace/bin/yi.py bazi --print-paths
 
 ## 源码开发路径（贡献者）
 
+校勘两种转录本时按登记口径折简，使用 zhconv 1.4.3。完整回归还需要 pytest 与 Node.js 22 或以上版本。新克隆先按上节运行初始化，建立待验的技能包与运行区。
+
 改规则、契约、门禁或内核时，在仓库根与两科目录内工作；开发临时件与评测缓存落 gitignore 的
 `scratch/`、`data/cache/`——这是开发路径，不是使用者运行路径。
 
 ```bash
+python -m pip install pytest zhconv==1.4.3
 python bazi/dev_tools/check.py --fast     # 八字质量门
 python liuyao/dev_tools/check.py --fast  # 六爻质量门
 python -m pytest -q                       # 全仓测试（桥接＋分科子进程隔离，见 AGENTS.md §二）
+python scripts/ci_full.py --no-cache      # 完整回归，含根测试
 ```
 
 六爻源码直跑须先切到 `liuyao/` 目录（本科脚本按科目根解析路径）：

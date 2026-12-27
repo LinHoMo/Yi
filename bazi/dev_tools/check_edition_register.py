@@ -66,10 +66,14 @@ def _subject() -> str:
 
 def _load(t2s_path: Path | None = None):
     sys.path.insert(0, str(HERE))
-    from collate_editions import collate  # noqa: E402
+    from collate_editions import collate, to_hans  # noqa: E402
+    if to_hans("繁體") != "繁体":
+        raise RuntimeError("校勘需要繁简转换，请运行 python -m pip install zhconv==1.4.3 后重算")
     t2s = None
     p = t2s_path or T2S
-    if p.exists():
+    if _subject() == "bazi" or t2s_path is not None:
+        if not p.is_file():
+            raise RuntimeError(f"校勘缺少登记的繁简补字表 {p.name}")
         t2s = json.loads(p.read_text(encoding="utf-8"))
     return collate, t2s
 
@@ -213,7 +217,10 @@ def check(register_path: Path = REGISTER, recompute: bool = False) -> list[str]:
         problems.append(f"{name} 在盘但没登记（有底本没人择优）")
 
     if recompute and not problems:
-        collate, t2s = _load()
+        try:
+            collate, t2s = _load()
+        except RuntimeError as exc:
+            return [str(exc)]
         for w in works:
             if w.get("chain") not in ("dual", "fragment"):
                 continue
@@ -231,7 +238,11 @@ def check(register_path: Path = REGISTER, recompute: bool = False) -> list[str]:
 def emit(register_path: Path = REGISTER) -> int:
     """按在盘事实重写 dual 作品的 collation 数值；policy/note 一字不动。"""
     reg = json.loads(register_path.read_text(encoding="utf-8"))
-    collate, t2s = _load()
+    try:
+        collate, t2s = _load()
+    except RuntimeError as exc:
+        print(f"× 未写入：{exc}")
+        return 1
     changed = 0
     for w in reg.get("works") or []:
         live = _measure(w, collate, t2s)

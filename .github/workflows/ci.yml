@@ -49,6 +49,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: 安装古籍校勘依赖
+        run: python -m pip install -q zhconv==1.4.3
       - name: 快档统一入口（两科快档＋根文档；有界并行，失败即停）
         run: python scripts/ci_fast.py --stop-on-error
 
@@ -70,8 +72,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 安装 pytest
-        run: python -m pip install -q pytest
+      - name: 安装测试与古籍校勘依赖
+        run: python -m pip install -q pytest zhconv==1.4.3
       - name: 构建离线运行代
         run: python bin/yi-init.py
       - name: 完整档统一入口（全部门；有界并行，失败即停）

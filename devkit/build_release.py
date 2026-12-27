@@ -685,7 +685,8 @@ def run_sync_check(cmd: list[str]) -> dict:
 
 def _zip_info(path: str, date_time: tuple[int, int, int, int, int, int]) -> zipfile.ZipInfo:
     info = zipfile.ZipInfo(path, date_time=date_time)
-    info.compress_type = zipfile.ZIP_DEFLATED
+    # 直接存储，避免不同 Python 发行版的 zlib 与 zlib-ng 产生不同的压缩流。
+    info.compress_type = zipfile.ZIP_STORED
     info.external_attr = (0o644 & 0xFFFF) << 16  # 权限归一 0644
     info.create_system = 0
     return info
@@ -695,7 +696,7 @@ def archive_bytes(records: list[dict], date_time: tuple = EPOCH,
                   order: list[dict] | None = None) -> bytes:
     """内存归档：条目排序、固定时间戳、固定权限。供可复现对拍与自检负例使用。"""
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    with zipfile.ZipFile(buf, "w") as zf:
         for rec in (order if order is not None else records):
             zf.writestr(_zip_info(rec["arc"], date_time), rec["data"])
     return buf.getvalue()
@@ -715,7 +716,7 @@ def package_meta(disc: str, rev_full: str) -> dict:
 def write_zip(records: list[dict], meta: dict, out_path: Path,
               date_time: tuple[int, int, int, int, int, int]) -> str:
     data = io.BytesIO()
-    with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    with zipfile.ZipFile(data, "w") as zf:
         for rec in records:
             zf.writestr(_zip_info(rec["arc"], date_time), rec["data"])
         meta_arc = f"{meta['subject']}-skill/.yi-package.json"

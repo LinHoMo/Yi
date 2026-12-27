@@ -10,7 +10,7 @@
     ],
     "collation_tool": "dev_tools/check_edition_register.py",
     "k": 20,
-    "normalizer": "zhconv(zh-hans) 折简 → t2s_table.json(1308 条) 补漏；标点/爻画/标题标记不计入正文",
+    "normalizer": "zhconv(zh-hans) 折简，保留卦名用字乾，标点、爻画及标题标记不计入正文",
     "thresholds": {
       "same": 0.95,
       "partial": 0.85,
