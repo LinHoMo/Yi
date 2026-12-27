@@ -2,6 +2,7 @@
 """自检夹具落点。跨科只读，两科及共享门的负例须隔离，源码目录不留历史夹具。"""
 from __future__ import annotations
 
+import argparse
 import ast
 import sys
 from pathlib import Path
@@ -53,13 +54,18 @@ def check(root: Path) -> list[str]:
         if folder == "devkit/shared":
             for subject in ("bazi", "liuyao"):
                 variant = path / "variants" / f"check_source_readings.{subject}.py"
-                if not variant.is_file():
-                    problems.append(f"缺少扫描目标 {variant.name}")
+                try:
+                    code = variant.read_text(encoding="utf-8")
+                except OSError as exc:
+                    problems.append(f"无法读取扫描目标 {variant.relative_to(root)} {exc}")
                     continue
-                code = variant.read_text(encoding="utf-8")
                 problems.extend(f"{variant.name} {error}" for error in inspect_module(code, "check_source_readings.py"))
         for module in path.glob("*.py"):
-            source = module.read_text(encoding="utf-8")
+            try:
+                source = module.read_text(encoding="utf-8")
+            except OSError as exc:
+                problems.append(f"无法读取扫描目标 {module.relative_to(root)} {exc}")
+                continue
             if module.name in GATES or "_selftest_" in source:
                 problems.extend(f"{folder}/{module.name} {error}" for error in inspect_module(source, module.name))
     for subject in ("bazi", "liuyao"):
@@ -74,7 +80,9 @@ def selftest() -> None:
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
-        assert any("缺少扫描目标" in p for p in check(root))
+        missing = check(root)
+        assert any("缺少扫描目标" in p for p in missing)
+        assert any("无法读取扫描目标" in p and "check_source_readings.bazi.py" in p for p in missing)
         folder = root / "bazi" / "core"
         folder.mkdir(parents=True)
         (folder / "_selftest_isolation_core_leak.py").touch()
@@ -86,7 +94,9 @@ def selftest() -> None:
 
 
 def main() -> int:
-    if "--selftest" in sys.argv:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--selftest", action="store_true", help="先验证缺件、残留与目录写入负例")
+    if parser.parse_args().selftest:
         selftest()
     problems = check(ROOT)
     for item in problems:
