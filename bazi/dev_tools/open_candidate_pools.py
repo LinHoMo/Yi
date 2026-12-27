@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """八字候选池一次性开卷（568 批，用户授权「开卷吧」后落地）。
 
-开卷对象：`dts_candidates.json`（565 批《滴天髓闡微》机器认定 15 案）与
-`shenfeng_candidates.json`（566 批《神峰通考》命例 157 案）。两池此前均**未开卷**
+开卷对象：`dts_candidates.json`（565 批《滴天髓闡微》机器认定 15 案）、
+`shenfeng_candidates.json`（566 批《神峰通考》命例 157 案）与
+`qianli_candidates.json`（859 批《千里命稿》命例 74 案）。前三池此前均**未开卷**
 （`open_result: null`），预注册见各池 `preregistration`。
 
 **冻结主指标（开卷前定，开卷后不得改）**：引擎 `strength.strength`（偏弱／偏旺／中和）
@@ -10,6 +11,9 @@
   · 滴天髓池：取池内 `category`（565 批建池时由判语关键词机械映射，未手改）；
   · 神峰池：取池内 `labels` 中的强弱词（身弱／身衰／衰弱／衰极／从弱／日主本衰／此衰极从弱之理
     →偏弱；身旺／旺极矣／强旺极矣／太旺 →偏旺；中和／中和纯粹／中和之象／中和之气 →中和）。
+  · 千里命稿池：取池内 `labels` 中显式指日主强弱的词；相对强弱档（最强／中强／次强→偏旺，
+    最弱／中弱／次弱／官重身轻／财重身轻／财多身弱／财强身弱／杀重身轻／身弱／日主虚弱／
+    母旺子虚／母多子病→偏弱）；形态词（化水／化木等）不映射，记不适用。
 **判准缺失**（书载无强弱词、或四柱不可还原为真实时刻）一律记「不适用」，不硬判。
 
 **只报逐例红绿**：可判 n < 30 时 `aggregate` 恒 null、结构里不出现率值字段、不作任何能力声称
@@ -47,8 +51,14 @@ POOLS = (
     (DISC / "data" / "cases" / "dts_candidates.json", "滴天髓闡微·机器认定池"),
     (DISC / "data" / "cases" / "shenfeng_candidates.json", "神峰通考·命例池"),
     (DISC / "data" / "cases" / "dts_manual_candidates.json", "滴天髓闡微·人工认定池"),
+    (DISC / "data" / "cases" / "qianli_candidates.json", "千里命稿·命例池"),
 )
 STATUS_OPEN = "已开卷一次·逐例红绿·无率值"
+QIANLI_STRENGTH_WORDS = {
+    "偏弱": ("最弱", "中弱", "次弱", "身弱", "日主虚弱", "官重身轻", "财重身轻",
+             "财多身弱", "财强身弱", "杀重身轻", "母旺子虚", "母多子病"),
+    "偏旺": ("最强", "中强", "次强", "身强", "身旺", "强旺", "日主自强"),
+}
 STRENGTH_WORDS = {
     "偏弱": ("身弱", "身衰", "衰弱", "衰极", "从弱", "日主本衰", "此衰极从弱之理"),
     "偏旺": ("身旺", "旺极矣", "强旺极矣", "太旺"),
@@ -65,6 +75,12 @@ def book_strength(pool_path: Path, case: dict) -> str | None:
     if pool_path.name.startswith("dts_"):
         cat = case.get("category")
         return cat if cat in ("偏弱", "偏旺", "中和") else None
+    if pool_path.name.startswith("qianli_"):
+        labels = case.get("labels") or []
+        for cat, words in QIANLI_STRENGTH_WORDS.items():
+            if any(w in labels for w in words):
+                return cat
+        return None
     labels = case.get("labels") or []
     for cat, words in STRENGTH_WORDS.items():
         if any(w in labels for w in words):
