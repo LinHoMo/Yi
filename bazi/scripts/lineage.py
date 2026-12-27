@@ -97,7 +97,9 @@ def _rule_digest_lines() -> list[str]:
                 rel = p.relative_to(DISC_ROOT).as_posix()
                 if rel in ("data/rules/pattern_book_cases.json", "data/rules/case_quote_exempt.json"):
                     continue
-                lines.append("%s:%s" % (rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+                # 规则按发布包的 LF 口径比对，底本仍对原始字节取摘要。
+                data = p.read_bytes().replace(b"\r\n", b"\n")
+                lines.append("%s:%s" % (rel, hashlib.sha256(data).hexdigest()))
     if not lines:
         raise FileNotFoundError("规则面为空：0 份文件不得当作「已哈希」")
     return sorted(lines)

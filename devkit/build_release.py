@@ -199,6 +199,7 @@ def prune_package_markdown(disc: str, text: str) -> str:
     return text
 
 EXPECTED_REASON = "expected 基准/生存线夹具（门禁专用），不进用户发布包"
+SELFTEST_REASON = "自检专用临时负例，禁止随包交付"
 DOTGIT_REASON = "git 元数据（.git*），不进发布包"
 NOISE_REASON = "运行缓存/字节码（__pycache__、*.pyc），不进发布包"
 
@@ -363,6 +364,8 @@ def exclusion_reason(disc: str, rel: str) -> str | None:
     name = Path(rel).name
     if name.startswith("expected"):
         return EXPECTED_REASON
+    if name.startswith("_selftest_"):
+        return SELFTEST_REASON
     if name.startswith(".git"):
         return DOTGIT_REASON
     if any(part in NOISE_DIRS for part in rel.split("/")):
@@ -381,11 +384,20 @@ def excluded_declaration(disc: str) -> list[dict]:
             out.append({"path": f"{d}/{rel}", "reason": reason})
     out.append({"path": f"{disc}/references/", "reason": REFERENCES_ALLOWLIST_REASON})
     out.append({"path": f"{disc}/expected*", "reason": EXPECTED_REASON})
+    out.append({"path": f"{disc}/_selftest_*", "reason": SELFTEST_REASON})
     out.append({"path": f"{disc}/.git*", "reason": DOTGIT_REASON})
     out.append({"path": f"{disc}/__pycache__/", "reason": NOISE_REASON})
     out.append({"path": f"{disc}/*.pyc", "reason": NOISE_REASON})
     out.sort(key=lambda r: r["path"])
     return out
+
+
+def package_bytes(path: Path) -> bytes:
+    """按仓库 LF 约定读取交付文本，使旧工作树与新检出使用相同字节。"""
+    data = path.read_bytes()
+    if path.suffix.lower() in TEXT_SUFFIX:
+        return data.replace(b"\r\n", b"\n")
+    return data
 
 
 def collect_subject(disc: str) -> list[dict]:
@@ -403,7 +415,7 @@ def collect_subject(disc: str) -> list[dict]:
         rel = p.relative_to(src).as_posix()
         if exclusion_reason(disc, rel):
             return
-        data = p.read_bytes()
+        data = package_bytes(p)
         if p.suffix.lower() == ".md":
             # 包内视图链接裁剪：仅作用于打包副本字节，源树文件保持原样。
             text = data.decode("utf-8", errors="replace")
@@ -1235,6 +1247,17 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
 
 def selftest() -> int:
     fails: list[str] = []
+
+    with tempfile.TemporaryDirectory(prefix="yi-eol-") as temp:
+        for name in ("probe.py", "probe.json", "probe.md", "probe.bin"):
+            path = Path(temp) / name
+            path.write_bytes(b"a\r\nb\n")
+            expected = b"a\r\nb\n" if name.endswith(".bin") else b"a\nb\n"
+            if package_bytes(path) != expected:
+                fails.append(f"交付换行处理错误：{name}")
+    for directory in ("scripts", "core", "data/rules"):
+        if exclusion_reason("bazi", directory + "/_selftest_probe.py") != SELFTEST_REASON:
+            fails.append(f"误收门禁夹具：{directory}")
 
     records = collect_subject("bazi")
     if not records:

@@ -358,7 +358,7 @@ export function apply(ctx, config = {}) {
           discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
           limit: { type: 'integer', description: '最多返回条数，默认 8。' },
         },
-        anyOf: [{ required: ['query'] }, { required: ['rule_id'] }],
+        additionalProperties: false,
       },
     },
     async (args) => searchKnowledge(args, enableBazi),

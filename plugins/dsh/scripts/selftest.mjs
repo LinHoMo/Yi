@@ -140,6 +140,12 @@ async function checkEngineRuns() {
     const [skill] = await provider.list()
     assert.match((await provider.get(skill)).content, /yi_report.*run_id/u)
     const call = (name, args) => tools.get('yi_' + name).execute(args)
+    for (const { parameters } of tools.values()) {
+      assert.equal(parameters.type, 'object')
+      assert.equal(parameters.additionalProperties, false)
+      assert(!Object.hasOwn(parameters, 'anyOf'), 'DSH 对象参数不支持 anyOf')
+    }
+    assert.match(await call('kb', {}), /检索关键词或规则编号/u)
     const run = async (name, args) => {
       const brief = await call(name, args)
       const id = /^run_id：(.+)$/mu.exec(brief)?.[1]

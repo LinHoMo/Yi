@@ -51,15 +51,15 @@
   },
   {
     "target": "plugins/dsh/src/index.js",
-    "sha256": "bd2d11aa6dd65713ca711481e4b5a90e2ad36c9ce2e34bb123d68099629f2105",
+    "sha256": "35f2addbad5c70ddf38f2c56700c727e69653c4214a6934e54c1c90bdad2ca50",
     "author_id": "/root",
     "reviewer_id": "/root/dsh_docs",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "usage_only",
-    "warrant": "复核对象为对外工具描述、参数帮助、提示和返回信息。第 144–193 行的爻值、立春、性别、时区及偏移分别描述具体输入项。六爻 10 个与八字 16 个工具参数转为命令行选项后，全部能在 runtime_template/bin/yi.py 找到。偏移量单位分别为分钟和小时。\n第 26–51、266–274、299–430 行在内存模拟宿主实测。默认注册四个工具，enableBazi=false 时只注册 yi_liuyao、yi_kb、yi_report。系统提示、技能说明和正文都去掉八字调用，导出科目只余 liuyao。解释器选择在模拟 Windows 上优先指定文件，缺省 python。\n第 227–264、349–383、437–466 行核验错误输入、导出和检索。非 coin 传 seed、六爻传 gender、导出编号格式错误及空检索均被拒绝。检索以 review_status、kind、摘要格式和书源位置等字段筛选，按 rule_id 精确匹配或按 query 检索。",
+    "warrant": "复核对象为宿主工具描述、参数说明、提示与返回信息。第 144–193 行的爻值、立春、性别及偏移单位是本工具的参数约定。六爻 10 项与八字 16 项均有对应命令行参数。两科 utc_offset 分别用分钟与小时。\n在独立进程用本机 Node 24、Cordis 4.2.1 和 DSH 0.3.0-rc.5 的真实服务，从 desktop-web 链接加载 Yi。系统提示组装、原生工具注册、技能发现和读取、卸载后撤销注册均通过。四个工具的入参声明均通过 assertObjectJsonSchema。第 361 行已采用 additionalProperties=false，第 440 行仍要求 query 或 rule_id。\n使用临时运行区及合成输入，经 tools.execute 调用全部四个工具。两科 compare_profile 返回指定口径，yi_kb 按 ming.strength、liuyao.wealth_use 检索均带原书行号。yi_report 按两科原编号导出 HTML 后，原盘、分析和 Markdown 均逐字节一致。此前另以模拟宿主验证禁用八字时撤去相关工具、技能段和系统提示。",
     "pending": [
-      "真实宿主的依赖注入和已安装包运行情况未实机验证。"
+      "实测为独立 Cordis 进程加载本地链接。插件侧无法直接解析可选的 dsh-tools 模块，使用原始 ToolDefinition 注册。在线桌面会话、界面和模型实际选用工具的行为未验证。"
     ],
     "claims": {}
   },

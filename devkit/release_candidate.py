@@ -80,7 +80,7 @@ def rule_inventory(subject: str, registry: dict, entries: list[dict]) -> tuple[d
         impl = {}
         for row in rows:
             rel = row.get("impl", "rules/rule_engine.py").split(":")[0].removeprefix(subject + "/")
-            impl[rel] = builder._sha256_file(ROOT / subject / rel)
+            impl[rel] = builder._sha256_bytes(builder.package_bytes(ROOT / subject / rel))
         hashes[key] = digest({"rules": rows, "implementation": impl})
     return hashes, bound
 

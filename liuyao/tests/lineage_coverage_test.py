@@ -48,10 +48,13 @@ def test_rule_version_changes_with_registry_content(tmp_path, monkeypatch):
     (tmp_path / "data" / "rules" / "a.json").write_text('{"k": 1}', encoding="utf-8")
     (tmp_path / "rules").mkdir()
     reg = tmp_path / "rules" / "registry.json"
-    reg.write_text('{"rules": []}', encoding="utf-8")
+    reg.write_bytes(b'{"rules": []}\r\n')
     monkeypatch.setattr(lineage, "DISC_ROOT", tmp_path)
     monkeypatch.setattr(lineage, "DISCIPLINE", "liuyao")
     first = lineage.rule_set_version()
+    reg.write_bytes(b'{"rules": []}\n')
+    lineage._rule_cache = None
+    assert lineage.rule_set_version() == first
     reg.write_text('{"rules": [{"rule_id": "x"}]}', encoding="utf-8")
     lineage._rule_cache = None
     lineage._disk_cache = None

@@ -52,11 +52,15 @@ def test_rule_version_changes_with_rule_content(tmp_path, monkeypatch):
     (tmp_path / "data" / "rules").mkdir(parents=True)
     (tmp_path / "data" / "rules" / "a.json").write_text('{"k": 1}', encoding="utf-8")
     (tmp_path / "data").mkdir(exist_ok=True)
-    (tmp_path / "data" / "verdicts.json").write_text('{"v": 1}', encoding="utf-8")
+    table = tmp_path / "data" / "verdicts.json"
+    table.write_bytes(b'{"v": 1}\r\n')
     monkeypatch.setattr(lineage, "DISC_ROOT", tmp_path)
     monkeypatch.setattr(lineage, "DISCIPLINE", "bazi")
     first = lineage.rule_set_version()
-    (tmp_path / "data" / "verdicts.json").write_text('{"v": 2}', encoding="utf-8")
+    table.write_bytes(b'{"v": 1}\n')
+    lineage._rule_cache = None
+    assert lineage.rule_set_version() == first
+    table.write_bytes(b'{"v": 2}\n')
     lineage._rule_cache = None
     assert lineage.rule_set_version() != first
 

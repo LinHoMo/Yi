@@ -222,9 +222,16 @@ def canonicalize(disc: str, tok: str, is_link: bool) -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 
 def _wildcard_entry_match(ep: str, canon: str) -> bool:
+    subject, separator, pattern = ep.partition("/")
+    if separator and subject in SUBJECTS:
+        if not canon.startswith(subject + "/"):
+            return False
+        ep = pattern
     name = canon.rsplit("/", 1)[-1]
     if ep == "expected*":
         return name.startswith("expected")
+    if ep == "_selftest_*":
+        return name.startswith("_selftest_")
     if ep == ".git*":
         return name.startswith(".git")
     if ep == "*.pyc":
@@ -240,7 +247,7 @@ def match_manifest_excluded(canon: str, excluded: list[dict]) -> dict | None:
         ep = e.get("path", "")
         if not ep:
             continue
-        if ep.endswith("*"):
+        if "*" in ep or ep.endswith("/__pycache__/"):
             if _wildcard_entry_match(ep, canon):
                 return e
         elif canon == ep.rstrip("/") or canon.startswith(ep.rstrip("/") + "/"):
@@ -588,6 +595,15 @@ def selftest() -> int:
     manifest = load_manifest()
     if len(manifest.get("files") or []) < 10:
         fails.append("正例前提失效：manifest.files 过少（路径解析错了？）")
+
+    for pattern, path in (("_selftest_*", "scripts/_selftest_probe.py"),
+                          ("expected*", "data/rules/expected_probe.json"),
+                          ("*.pyc", "scripts/chart.pyc")):
+        excluded = [{"path": "bazi/" + pattern}]
+        if not match_manifest_excluded("bazi/" + path, excluded):
+            fails.append(f"排除项未覆盖本科嵌套文件：{pattern}")
+        if match_manifest_excluded("liuyao/" + path, excluded):
+            fails.append(f"跨科误用排除项：{pattern}")
 
     # 负例①：包内存在但清单未登记 → 篡改/漏登必须判红。
     fake_zip = {"bazi": {"bazi-skill/scripts/ghost.py": b"x"}}
