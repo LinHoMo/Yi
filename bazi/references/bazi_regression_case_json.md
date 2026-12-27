@@ -15,8 +15,8 @@
 | 删除 | 0 份 |
 | 改动 | **4 份，且 4 份的 sha256 全都没变**（只有 mtime 变） |
 
-四份分别是 `bazi/data/cases/bazi_cases.json` 与 `bazi/scratch/` 下的 `chart.json`／`analyze.json`／
-`corpus_reports.txt`。后三份是 `check.py` 的冒烟夹具（685 批已登记其落点在 `scratch/`，本批不新账）；
+四份分别是 `bazi/data/cases/bazi_cases.json` 与 `bazi/scratch/` 下的 `scratch/chart.json`／`scratch/analyze.json`／
+`scratch/corpus_reports.txt`。后三份是 `check.py` 的冒烟夹具（685 批已登记其落点在 `scratch/`，本批不新账）；
 **第一份是受 git 管的案例目录里的文件**——这是本批抓到的真缺陷。
 
 分命令复测把责任钉死：`sweep_selftests --selftest` 跑完四份**全不动**；`--with-bazi` 跑完四份**全变**。

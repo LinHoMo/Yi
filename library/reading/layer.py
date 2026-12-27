@@ -34,7 +34,7 @@ def public_summary(summary: str, original: str) -> bool:
 
 
 def eligible(card: dict, registry: dict, divergences: dict) -> bool:
-    if not card.get("review") or card.get("card_kind") not in ("concept", "quote", "rule"):
+    if (card.get("review") or {}).get("decision") != "accepted" or card.get("card_kind") not in ("concept", "quote", "rule"):
         return False
     for issue in card.get("divergence_ids", []):
         if divergences.get(issue) not in ("settled_by_engine", "settled_by_source"):
@@ -43,7 +43,7 @@ def eligible(card: dict, registry: dict, divergences: dict) -> bool:
         return not card.get("rule_id")
     rule = card.get("rule") or {}
     target = registry.get(card.get("rule_id"))
-    if not target or target.get("claim_id", card["claim_id"]) != card["claim_id"]:
+    if not target or target.get("claim_id") != card["claim_id"]:
         return False
     if target.get("publication") == "research_only" or target.get("status") in (
             "open", "frozen_by_user", "registered_not_implemented"):

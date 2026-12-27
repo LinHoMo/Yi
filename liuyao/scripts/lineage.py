@@ -5,7 +5,7 @@
 只在此处计算一份：analyze 与门禁共同调用，不在多个模块各算一份。
 
 - ``rule_set_version``：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——
-  ``data/rules/`` 全部 ``*.json`` ＋ ``rules/registry.json``（规则仲裁层真正读取的
+  ``data/rules/`` 排除封卷登记后的 JSON ＋ ``rules/registry.json``（规则仲裁层真正读取的
   cap／verdict_overrides 册）；格式 ``<科>.rules@<hash12>``。
 - ``sources_revision``：``data/sources/`` 清单逐文件 sha256 再哈希前 12 位；
   取不到时记 ``unknown:<原因>`` 并随附告警码。
@@ -61,7 +61,7 @@ else:
     CACHE_DIR = DISC_ROOT / "data" / "cache"
 CACHE_PATH = CACHE_DIR / "lineage_cache.json"
 
-DISCIPLINE = DISC_ROOT.name  # "liuyao"
+DISCIPLINE = "liuyao"
 SEVERITY_LEVELS = ("info", "notice", "caution")
 
 
@@ -170,9 +170,11 @@ def _rule_face_lines(stat: bool) -> list[str]:
                 continue
             # 文档门自检会短暂把 `_selftest_deadref.json` 写进真实 rules 目录；它不是规则表，
             # 不参与规则面哈希，否则并发跑门时会把正常的血缘算成漂移。
-            if p.name.startswith("_selftest_"):
+            if p.name.startswith(("_selftest_", "expected")):
                 continue
             rel = p.relative_to(DISC_ROOT).as_posix()
+            if rel == "data/rules/domain/test_seal.json":
+                continue
             if stat:
                 st = p.stat()
                 lines.append("%s:%d:%d" % (rel, st.st_mtime_ns, st.st_size))
@@ -308,6 +310,10 @@ def engine_revision() -> tuple[str, str | None]:
     """
     global _engine_cache
     if _engine_cache is None:
+        if (DISC_ROOT / ".yi-package.json").is_file():
+            from yishu_core.runtime import package_revision
+            _engine_cache = package_revision(DISC_ROOT, DISCIPLINE)
+            return _engine_cache
         sig = _engine_stat_sig()
         head_token = _head_token()
         cache = _load_disk_cache()

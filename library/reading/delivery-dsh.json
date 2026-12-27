@@ -1,0 +1,78 @@
+[
+  {
+    "target": "plugins/dsh/README.md",
+    "sha256": "b0e90f63227d58ca01877ecc009c33d41b3af4c74b9336121ee6bead9c3c2f52",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "第 13、18–23 行与 src/index.js:299–430、scripts/build.mjs:38–81 一致。默认注册四工具，技能服务可选。技能由元数据和详情正文生成。\n第 30–38 行核对 src/index.js:60–61、227–264、437–466，runtime_template/bin/yi.py:80–102、396–438、529–533。排盘成功返回简答、编号与报告路径，待补参时返回提示。确认默认运行区、环境覆盖、配置优先级和旧编号导出。\n第 43–49、55–65 行核对 scripts/build.mjs:21–40、43–109、111–129、146–199、219–260 和 scripts/selftest.mjs:40–118、153–204、216–238。临时构建先跑自检，预览只列差异，实际同步受清单约束，--check 比对文件及 SHA-256。自检包含案例隔离、措辞、临时运行区的推演与导出及错误输入。\n第 51 行的 dsh plugin --profile <profile> add 参数结构由本机 dsh --help 和 dsh plugin --help 确认，后续参数原样转发 pnpm。",
+    "pending": [
+      "CLI 帮助未展示 link: 的具体解析行为。实际安装、重启和启用状态未实测。受限定阅读范围约束，图标尺寸、历史批号和离线运行区初始化脚本未逐一复证。"
+    ],
+    "claims": {}
+  },
+  {
+    "target": "plugins/dsh/docs/DETAIL.md",
+    "sha256": "100799617da9e792dcab7315a8b0a6412121db8c14eb2dbac0a1460de3089855",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "第 7–11 行的爻值名称明确限定为参数编码。与 src/index.js:144–169、231–239 和 liuyao/scripts/chart.py:36–39、98–108、178–201 对照，四种起卦模式均用合成输入运行成功，非 coin 传 seed 被宿主拒绝。失败恢复操作要求保留原爻值和时刻。\n第 15–18 行分别实跑 lunar 加 date、lunar 加 datetime，均返回 rc=2。单独 date 成功，date 加 period=上午 得到 pending_supplement 与候选时支。按 runtime_template/bin/yi.py:505–533，失败请求无成功报告和编号返回。\n第 17 行把区间和性别限定为本工具 year、gender 的用途。bazi/scripts/analyze.py:419–437、712–713 支持相应范围，调用 requested_year 证实单独问今年和明年取运行地当年和下一年。\n第 22–26 行为交互规范及操作引导。排盘口径与知识检索参数已区分。yi_report 要求 discipline、run_id，默认 md，可选 html，runtime_template/bin/yi.py:425–483 导出路径复用原分析。",
+    "pending": [],
+    "claims": {}
+  },
+  {
+    "target": "plugins/dsh/locale/en.json",
+    "sha256": "f220d12698cedbc493574d0b75c35c06fe8293029dd74470db1f9ef60d3862c9",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "实测 JSON 可解析且 meta.detail 指向 docs/DETAIL.md。random coin tosses、numbers、time、existing lines 分别对应 coin、number、time、manual。Markdown、HTML 对应两科 render.py 的 --fmt 选项。随包 Python 入口与 src/index.js:54–57、68–90 一致。",
+    "pending": [],
+    "claims": {}
+  },
+  {
+    "target": "plugins/dsh/locale/zh.json",
+    "sha256": "2d58e427f8e84e6b826952a41ad4c21c2aff57adb6bd0becf0f4aa3e5fdf61cb",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "实测 JSON 可解析且详情路径有效。随机摇钱、报数、按时、录入爻值与四种起卦模式对应。排盘和规则推演委托随包 Python，两科支持 Markdown 与 HTML，与英文元数据及运行区入口相符。",
+    "pending": [],
+    "claims": {}
+  },
+  {
+    "target": "plugins/dsh/src/index.js",
+    "sha256": "bd2d11aa6dd65713ca711481e4b5a90e2ad36c9ce2e34bb123d68099629f2105",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "复核对象为对外工具描述、参数帮助、提示和返回信息。第 144–193 行的爻值、立春、性别、时区及偏移分别描述具体输入项。六爻 10 个与八字 16 个工具参数转为命令行选项后，全部能在 runtime_template/bin/yi.py 找到。偏移量单位分别为分钟和小时。\n第 26–51、266–274、299–430 行在内存模拟宿主实测。默认注册四个工具，enableBazi=false 时只注册 yi_liuyao、yi_kb、yi_report。系统提示、技能说明和正文都去掉八字调用，导出科目只余 liuyao。解释器选择在模拟 Windows 上优先指定文件，缺省 python。\n第 227–264、349–383、437–466 行核验错误输入、导出和检索。非 coin 传 seed、六爻传 gender、导出编号格式错误及空检索均被拒绝。检索以 review_status、kind、摘要格式和书源位置等字段筛选，按 rule_id 精确匹配或按 query 检索。",
+    "pending": [
+      "真实宿主的依赖注入和已安装包运行情况未实机验证。"
+    ],
+    "claims": {}
+  },
+  {
+    "target": "plugins/dsh/skills/yi-divination/SKILL.md",
+    "sha256": "b66b13b2fa1d9e5210737544da465cd004bcee21ded0353724485859b79b3c6a",
+    "author_id": "/root",
+    "reviewer_id": "/root/dsh_docs",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "usage_only",
+    "warrant": "scripts/build.mjs:38–40、75–76、203–205 中 --print-skill 和写包调用同一生成函数。输出由 188 字节的技能头和分隔行、3106 字节的详情正文组成，正文与 docs/DETAIL.md 逐字节一致。\n技能名 yi-divination 与宿主一致。头部只介绍使用范围。正文的原卦恢复、参数约定、补充时辰、排盘口径、知识检索与导出均按详情页同一接口复核。模拟 provider 在默认和禁用八字两种配置下均正常交付对应技能。",
+    "pending": [],
+    "claims": {}
+  }
+]

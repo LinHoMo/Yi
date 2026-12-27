@@ -23,7 +23,8 @@ const SELF = fileURLToPath(import.meta.url)
 
 const FORBIDDEN_PHRASES = ['预测准确率', '断事如神', '预测率 99', '命中率 99']
 const NEGATION_MARKERS = ['不得', '禁止', '不是', '不声称', '不要', '勿', '禁', '不做', '不输出', '严禁', 'FORBIDDEN']
-const CASE_MARKERS = ['case_library.md', 'data/cases', 'data\\cases']
+const CASE_MARKERS = ['case_library.md', 'data/cases', 'data\\cases', 'case_quote_exempt.json',
+  'pattern_book_cases.json', 'test_seal.json']
 
 function walk(dir, out = []) {
   let entries = []
@@ -116,6 +117,19 @@ async function checkEngineRuns() {
       ...config, skills_dir: skills, out_dir: 'out', logs_dir: 'logs',
     }))
     const { apply } = await import(pathToFileURL(join(root, 'src', 'index.js')))
+    const restricted = []
+    let prompt, limited
+    apply({
+      effect: register => register(),
+      tools: { register: tool => restricted.push(tool.name) },
+      systemPrompt: { section: section => { prompt = section.text } },
+      get: () => ({ registerProvider: factory => { limited = factory() } }),
+    }, { enableBazi: false })
+    assert.deepEqual(restricted, ['yi_liuyao', 'yi_kb', 'yi_report'])
+    const [candidate] = await limited.list()
+    const guide = (await limited.get(candidate)).content
+    assert.match(guide, /yi_report.*run_id/u)
+    assert.doesNotMatch(prompt + candidate.description + guide, /yi_bazi|八字/u)
     const tools = new Map()
     let provider
     apply({
@@ -151,6 +165,7 @@ async function checkEngineRuns() {
     const period = await call('bazi', { date: '1990-05-20', period: '上午' })
     assert.match(period, /候选时支.*卯、辰、巳、午/u)
     assert(!period.includes('run_id'))
+    assert.match(await call('bazi', { date: '1990-05-20', lunar: '2024-1-1' }), /只能选一项/u)
     assert.match(manual.brief, /求职|录用/u)
     assert.match(numbers.brief, /款/u)
     assert.equal(year.analysis.profile.source, 'explicit')
@@ -166,7 +181,9 @@ async function checkEngineRuns() {
     const legacy = join(root, 'engine', 'out', year.id)
     cpSync(year.dir, legacy, { recursive: true })
     const htmlBazi = { discipline: 'bazi', run_id: year.id, format: 'html' }
-    assert.equal(await call('report', htmlBazi), '报告：' + join(year.dir, 'bazi_report.html'))
+    const exports = await Promise.all([call('report', htmlBazi), call('report', htmlBazi)])
+    for (const result of exports) assert.equal(result, '报告：' + join(year.dir, 'bazi_report.html'))
+    assert(!readdirSync(year.dir).some(name => name.startsWith('.bazi_')))
     assert.match(readFileSync(join(year.dir, 'bazi_report.html'), 'utf8'), /2026/u)
     process.env.YI_DSH_WORKSPACE = join(root, 'fresh')
     assert.equal(await call('report', htmlBazi), '报告：' + join(legacy, 'bazi_report.html'))

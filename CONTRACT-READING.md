@@ -114,6 +114,8 @@
 
 ## §八 逐条复核和对外索引
 
+分发时每张规则卡的 rule_id 与规则注册的 claim_id 要双向对应。注册项的 claim_scope 说明该卡仅支持的具体条件。原理、适用范围和例外经复核后仍需对照实际执行代码。整条规则和交付文本的核验记录按 devkit/RELEASE.md 登记。
+
 同一底本在两科重复登记时，资产用 subject 指定所属学科。原文主张的 source_refs 逐一对应 evidence 中的段落，背景阅读记在处置账。全书模式需 completeness_check 记录缺卷、漏章与底本检查，背景和读后排除章逐一给出 reading_anchor。专题阅读只统计涉及章节，通读完成依 full_read 判定。
 
 运行 python library/reading/extract.py --book-id B009 --blind 取得题面，按需追加 --claim-id。独立会话只接收题面与对应原书，自行查找原文。复核结果保存在相应试点 reviews.json 数组，每项复制题面的 claim_id、source_sha256、content_sha256，另填 reviewer_id、review_status（independent_model 或 external）、independent_retrieval（独立检索确认）、decision（accepted、disputed 或 hold）。通过项须有独立白话 summary 与 evidence 数组，每条包含 1 起算的底本 line、逐字 quote 和语义支持说明 warrant。生成者 author_id 与复核者须不同。同书多位整理者按卡填 author_id，缺省继承资产登记。旧工程初标以 legacy 和原提交或试点编号标识其来源，未记录的个人身份保持未知。程序核验凭证、版本和证据对应，独立性与语义由实际评审者负责。改动主张或底本须重审，争议由人工裁决或搁置。

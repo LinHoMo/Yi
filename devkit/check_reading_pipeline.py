@@ -125,10 +125,19 @@ def selftest() -> int:
     item = {"claim_id": "B000-A01", "review": {"decision": "accepted"}, "card_kind": "concept"}
     if not layer.eligible(item, {}, {}):
         fails.append("审定概念卡正例误判")
-    for changes in ({"review": None}, {"card_kind": "case"}, {"divergence_ids": ["open"]},
+    for changes in ({"review": None}, {"review": {"decision": "disputed"}},
+                    {"card_kind": "case"}, {"divergence_ids": ["open"]},
                     {"card_kind": "rule", "rule_id": "__missing"}):
         if layer.eligible(dict(item, **changes), {}, {}):
             fails.append(f"分发泄漏 {changes}")
+    probe = dict(item, card_kind="rule", rule_id="example",
+                 rule={"judgment": "例", "book": "书", "conditions": ["条件"], "counter_examples": ["反例"]})
+    for claim in (None, "B000-A02", "B000-A01"):
+        target = {"rule_id": "example"}
+        if claim:
+            target["claim_id"] = claim
+        if layer.eligible(probe, {"example": target}, {}) != (claim == probe["claim_id"]):
+            fails.append(f"规则双向绑定失效 {claim}")
     if fails:
         print("× 负例自证失败：" + "；".join(fails))
         return 1

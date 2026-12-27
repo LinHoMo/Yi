@@ -35,6 +35,11 @@ function managedPath(base, rel) {
 const skip = new Set(['__pycache__', 'cases', 'cache', 'feedback', 'collation', 'scratch',
   'tests', 'dev_tools', 'eval', 'docs', 'expected', 'case_library.md'])
 
+function skillText(folder) {
+  const header = '---\nname: yi-divination\ndescription: 六爻纳甲起卦、占问、解卦与应期，八字四柱排盘、格局、调候、大运和流年。使用 Yi 工具解读并导出原盘。\n---\n\n'
+  return header + readFileSync(join(folder, 'docs', 'DETAIL.md'), 'utf8')
+}
+
 function stagePackage(root, archive = false) {
   const dist = join(root, 'dist')
   const pkg = join(root, 'package')
@@ -67,9 +72,8 @@ function stagePackage(root, archive = false) {
   }
   mkdirSync(join(pkg, 'engine', 'dist'), { recursive: true })
   writeFileSync(join(pkg, 'engine', 'dist', 'VERSION'), manifest.version + '\n')
-  const header = '---\nname: yi-divination\ndescription: 六爻纳甲起卦、占问、解卦与应期，八字四柱排盘、格局、调候、大运和流年。使用 Yi 工具解读并导出原盘。\n---\n\n'
   mkdirSync(join(pkg, 'skills', 'yi-divination'), { recursive: true })
-  writeFileSync(join(pkg, 'skills', 'yi-divination', 'SKILL.md'), header + readFileSync(join(pkg, 'docs', 'DETAIL.md'), 'utf8'))
+  writeFileSync(join(pkg, 'skills', 'yi-divination', 'SKILL.md'), skillText(pkg))
   files.push('skills/yi-divination/SKILL.md')
   manifest.generated_files = Object.fromEntries([...new Set(files)].sort().map(rel =>
     [rel, createHash('sha256').update(readFileSync(join(pkg, rel))).digest('hex')]))
@@ -196,6 +200,10 @@ function testUpgrade(pkg, root) {
 }
 
 function main() {
+  if (process.argv[2] === '--print-skill') {
+    process.stdout.write(skillText(PKG))
+    return
+  }
   if (process.argv.includes('--stage-selftest')) {
     const root = mkdtempSync(join(resolve(tmpdir()), 'yi-dsh-stage-'))
     try {

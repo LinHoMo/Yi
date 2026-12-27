@@ -30,7 +30,7 @@
    }
   },
   {
-   "rule_id": "ming.pattern",
+   "rule_id": "ming.pattern", "claim_id": "B007-A11", "claim_scope": "月令、支藏与透干相互配合的原理",
    "domain": "格局成败（pattern）",
    "impl": "scripts/bazi_factors/_common.py:PATTERN_CB_RULES（strength_and_pattern 成破救应分支；原记 scripts/pattern.py——该文件第一百六十七批已拆为薄 re-export 壳，而本常量未进 bazi_factors.__all__，故经壳不可达，实为死指针，按真实定义处更正。注：原写法把旧壳与本常量拼成一条指针，被本批新挂的 impl 回验门当场判红，故此处只写文件不拼符号）",
    "source": {
@@ -74,7 +74,7 @@
    }
   },
   {
-   "rule_id": "ming.dayun",
+   "rule_id": "ming.dayun", "claim_id": "B010-A01", "claim_scope": "顺逆取节及三日折岁",
    "domain": "大运（dayun）",
    "impl": "scripts/bazi_factors/dayun.py:dayun_table（8 步循环定义处；scripts/analyze.py 调它写 result['dayun']；起运折算常量 DAYS_PER_LUCK_YEAR/MONTHS_PER_DAY 与方向判据 dayun_direction 在 core/yishu_core/ming_tables.py。原记 scripts/pattern.py，该文件已拆为薄 re-export 壳，此处改指真实定义处）",
    "source": {
@@ -125,7 +125,7 @@
    }
   },
   {
-   "rule_id": "ming.dayun_yindong",
+   "rule_id": "ming.dayun_yindong", "claim_id": "B008-A08", "claim_scope": "岁运十神须依原局喜忌解释",
    "domain": "行运引动（dayun_ming_yindong / liunian_ming_yindong）",
    "impl": "bazi/scripts/bazi_factors/dayun.py:yindong_relations（**八条机制唯一实现**；枚举器 dayun_ming_yindong／liunian_ming_yindong 共用，analyze 顶层两键透出，narrate「行运引动」小节并列）",
    "source": {

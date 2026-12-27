@@ -154,13 +154,13 @@ def selftest(ch_text: str, ix_text: str) -> int:
             print("  ", f)
         return 1
     ch_lines = ch_text.splitlines()
-    i1 = next(i for i, l in enumerate(ch_lines) if l.startswith("## "))
+    headers = [i for i, line in enumerate(ch_lines) if line.startswith("## ") and BATCH.search(line)]
+    i1, i2 = headers[0], headers[-1]
     bad1 = list(ch_lines)
     m = BATCH.search(bad1[i1])
     bad1[i1] = bad1[i1].replace(m.group(0), "第" + int2cn(cn2int(m.group(1)) + 3) + "批")
     f1, _ = check("\n".join(bad1), ix_text)
     ok1 = any("跳跃" in x or "未登记" in x for x in f1)
-    i2 = max(i for i, l in enumerate(ch_lines) if l.startswith("## "))
     f2, _ = check("\n".join(ch_lines[:i2]), ix_text)
     ok2 = any("应为 15 条" in x for x in f2) and any("不紧邻" in x for x in f2)
     f3, _ = check(ch_text, ix_text + "\n" + "- " + ch_lines[i1][3:].strip() + "\n")

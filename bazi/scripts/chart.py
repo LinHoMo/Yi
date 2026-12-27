@@ -416,8 +416,8 @@ def _resolve_time_input(args) -> dict | None:
     if lunar_active:
         if not args.lunar:
             raise InputRejected("农历模式须给 --lunar YYYY-M-D（例 --lunar 2024-1-1）")
-        if args.datetime:
-            raise InputRejected("农历模式不得再给公历 --datetime；时刻用 --hour-branch 或 --date 口径")
+        if args.datetime is not None or args.date is not None:
+            raise InputRejected("农历 --lunar 与公历 --date、--datetime 只能选一项，时辰可用 --hour-branch")
         y, m, d = _parse_lunar_text(args.lunar)
         try:
             solar_date = convert_lunar_to_solar(y, m, d, leap=bool(args.leap))

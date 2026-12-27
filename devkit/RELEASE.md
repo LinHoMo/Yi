@@ -85,13 +85,12 @@ Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落�
 
 ## 升级关系
 
-新 tag → 构建新包 → 用新包覆盖安装 L3 的 `skills/<科>/`；
-`config/local.json`（本机偏好）、`out/`、`logs/`、`state/` 保持不动，不随包覆盖。
-回退即把旧包重新复制回 `skills/<科>/`。
+仓库运行区用 `python bin/yi-init.py --rebuild` 构建并校验新安装代，再切换当前代指针。运行 `python bin/yi-init.py --status` 查看当前代和可回退代，运行 `python bin/yi-init.py --rollback` 回到上一代。本机配置、历史报告、日志与运行状态在代目录之外独立保存。
 
 ## 排除面（默认不进包，理由见 manifest.excluded）
 
 - `data/cases/`：古籍案例库，评测/验盘专用，与预测过程物理隔离；
+- 规则目录中的格名见证、案例豁免与封卷登记仅供开发验收，按 `EXCLUDED_FILES` 逐件排除。
 - `data/cache/`：可重生的评测/构建生成物；
 - `data/feedback/`：真实应期反馈，永不参与调参；
 - `data/sources/`：古籍底本原始件，体积大、供书证回验，运行链不直接读取；
@@ -118,9 +117,15 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
 
 ## 开发包与发行前置检查
 
-执行 `python devkit/release_candidate.py --check` 查看正式发行的阻断项。按逐条凭证重建审定索引，评估第二口径、登记规则和仍需独立通读的随包文档。当前保守列出入包的旧参考文档、技能说明及叙述模板，逐件审查前一律计为待核。无缓存回归和支持环境验收另行执行。
+执行 `python devkit/release_candidate.py --check` 查看正式发行的阻断项。按逐条凭证重建审定索引，评估第二口径、规则登记、六爻执行表和随包材料。无缓存回归和支持环境验收另行执行。
+
+使用开发包 candidate.json 按科目的 review_targets 领取任务。文档按链接裁剪后的入包字节核对，插件技能按生成后的正文核对。规则目标以 rule/ 开头，摘要覆盖同编号各登记项和所指实现文件。复核者需检查原文上下文、适用范围、反例及执行条件，给出独立意见。逐件记录存放在 library/reading 下，文件名为 delivery-学科代号.json，代号取 bazi、liuyao 或 dsh。缺件按零条处理。
+
+文件为数组，每条记录包含 target、sha256、author_id、reviewer_id、review_status、decision、scope、warrant、claims。前两项取任务名与摘要。作者和复核者须为不同身份，审核方式为 independent_model 或 external。scope 说明核对范围，warrant 说明具体理由，只有 accepted 进入计数。独立取证后记录 independent_retrieval 为 true，claims 将每一项所据 claim_id 映射至当前已审卡的 review_sha256。执行规则须包含其反向绑定的主张。纯操作说明经逐件审阅确认后允许使用 usage_only 和空 claims。内容、实现或所据复核摘要改变时须重新审查。独立性和语义判断由实际复核者负责。
 
 执行 `python devkit/release_candidate.py --development` 从干净提交构建本机开发包。产物位于 `dist` 下以 dev 和提交短号命名的目录。插件、离线命令和两科技能取自同一轮构建。`manifest.json` 登记技能文件，`candidate.json` 登记插件文件、提交、审定覆盖和缺口。正式版本标识采用 `skill-vYYYY.MM.DD-提交短号`。
+
+候选口径的证据在 devkit/school_research.json 的 verified 字段分 sources、coverage、differences、validation 四组。每组按主干名指向本科 tests 目录下的凭据 JSON。相同主干用同一份文件，登记 subject、profile、module、rule_id、claim_id、review_sha256、impl、impl_sha256、test、test_sha256、holdout_ids。test 用从仓根起算的测试文件路径和双冒号后的函数名定位，同盘测试须断言命中规则及应相同和应不同的结果。候选的 scores 指向分集记录，含 subject、profile、evaluator_sha256、tune、holdout。两集各取严格口径的 label、model、n、avg 和 rows 中的 id、pct。索引工具静态核对，分科回归负责执行测试，样本独立性须另行核实。
 
 ## 离线安装和回滚
 

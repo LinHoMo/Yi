@@ -165,13 +165,13 @@ narrate／render 只读、不重算、不据它反推结论。
   两次运行该值逐字节相同。**口径变更（全局审计批次）**：此前只哈希 `data/rules/`，
   改判词表或规则仲裁册不动版本号，属血缘盲区；扩面后**新旧值不可比**。
 - **`lineage`**：三键块，键面固定：
-  - `engine_revision`：git HEAD 短哈希；**引擎源码面有未提交改动时加 `-dirty` 后缀**
+  - `engine_revision` 在技能、离线包和插件中取随包元数据的构建提交前七位。元数据须匹配本科、版本格式与构建时脏净状态，工作树构建带 `-dirty`，缺项发版本未知告警。科名固定，解压目录可改名。源码运行取 git HEAD 短哈希，**引擎源码面有未提交改动时加 `-dirty` 后缀**
     （源码面清单＝`lineage.ENGINE_PATHS`，只含该科 scripts/engine/rules/core 与 `kernel/`，
     文档改动不触发）；取不到、或脏净判不了时记 `unknown:<原因>`，并同步发
     `ENGINE_REVISION_UNKNOWN` 告警——不谎称干净；
-  - `rule_set_version`：与顶层 `rule_set_version` 同值；
+  - `rule_set_version` 与顶层同值。规则哈希与技能包同步排除两科 expected 前缀的评测门槛、八字格名见证及案例豁免、六爻封卷登记。与包含这些文件的旧哈希不可比。
   - `sources_revision`：`data/sources` 清单逐文件哈希，格式 `<科>.sources@<hash12>`；
-    取不到时记 `unknown:<原因>`，并同步发 `SOURCES_REVISION_UNKNOWN` 告警。
+    底本目录未随包分发时标注 `<科>.sources@not-shipped`。目录存在但读取失败时记 `unknown:<原因>`，并同步发 `SOURCES_REVISION_UNKNOWN` 告警。
 
 **只增不改约束**：本批只新增这三键与告警条目，既有键名／类型／语义不动；空值给空数组／空串，
 不用 `null` 冒充"无"；新增告警码必须先登记本科注册表（两科各一份，禁跨科共用单表）。

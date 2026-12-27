@@ -179,6 +179,13 @@ def test_lunar_mode_requires_lunar_date():
     assert "pillars" not in r.stdout
 
 
+@pytest.mark.parametrize("flag, value", [("--date", "1984-02-15"), ("--datetime", "1984-02-15 12:00")])
+def test_lunar_rejects_mixed_calendar_dates(flag, value):
+    result = _run_chart(flag, value, "--calendar", "lunar", "--lunar", "2024-1-1")
+    assert result.returncode == 2
+    assert flag in result.stdout + result.stderr and "pillars" not in result.stdout
+
+
 def test_lunar_conversion_carries_time_input():
     # 正例：农历 → 民用公历日期，time_input 回显原始农历与转换结果；日期归属 lunar。
     r = _run_chart("--calendar", "lunar", "--lunar", "2024-1-1", "--hour-branch", "午")

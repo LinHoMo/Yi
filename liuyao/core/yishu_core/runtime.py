@@ -6,8 +6,28 @@
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import sys
+from pathlib import Path
+
+
+def package_revision(root: Path, subject: str) -> tuple[str, str | None]:
+    """独立安装从包元数据取构建版本，避免误认安装目录外的 Git 仓库。"""
+    unknown = ("unknown:package-metadata", "ENGINE_REVISION_UNKNOWN")
+    try:
+        meta = json.loads((root / ".yi-package.json").read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return unknown
+    if (not isinstance(meta, dict) or meta.get("schema") != "yi-skill-package/1"
+            or meta.get("subject") != subject or meta.get("layer") != "skill"
+            or not isinstance(meta.get("dirty"), bool)):
+        return unknown
+    revision = meta.get("revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", revision):
+        return unknown
+    return revision[:7] + ("-dirty" if meta["dirty"] else ""), None
 
 
 def force_utf8_stdio() -> None:

@@ -63,9 +63,13 @@ def valid_line(n: int, meta: dict) -> bool:
 def provenance_files() -> dict[str, dict]:
     """provenance → 在盘底本（文件名为键，避免同名书双底本合并）。"""
     out: dict[str, dict] = {}
+    optional = set()
     for pf in sorted(SRC.glob("*.provenance.json")):
         d = json.loads(pf.read_text(encoding="utf-8"))
         f = (d.get("source_file") or "").split("/")[-1]
+        if d.get("optional_raw") is True:
+            optional.add(f)
+            continue
         p = SRC / f
         if not f or not p.exists():
             continue
@@ -74,7 +78,7 @@ def provenance_files() -> dict[str, dict]:
                   "nonempty": sum(1 for x in lines if x.strip())}
     # 在盘但无 provenance 的底本也要露面（0 结果 ≠ 没有书）
     for p in sorted(SRC.glob("*.txt")):
-        if p.name not in out and p.name.endswith((".dz.txt", ".wikitext.txt")):
+        if p.name not in optional and p.name not in out and p.name.endswith((".dz.txt", ".wikitext.txt")):
             lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
             out[p.name] = {"title": "(无 provenance)", "physical": len(lines),
                            "nonempty": sum(1 for x in lines if x.strip())}
@@ -179,7 +183,7 @@ def table_text(data: dict) -> str:
               f"{'、'.join(zero) or '（无）'}。低引（≤15 行）{len(low)} 份："
               f"{'、'.join(low) or '（无）'}。"
               f"未归属书名指针 {sum(data['unattributed'].values())} 处"
-              f"（{ '、'.join(list(data['unattributed'])[:4]) or '无' }）；"
+              f"（{ '、'.join(sorted(data['unattributed'])[:4]) or '无' }）；"
               f"未路由案例书 {sum(data['unrouted_books'].values())} 例。",
               "", TABLE_END]
     return "\n".join(lines)
@@ -234,7 +238,8 @@ def selftest() -> int:
         print("FAIL selftest：原始台账与现场实算本应一致，却判红")
         return 1
     # 2) 改一个数字 → 必判红
-    bad = text.replace("| 0 | 0/0 | 0.00% |", "| 99 | 0/0 | 0.00% |", 1)
+    first = data["rows"][0]
+    bad = text.replace(f"| {first['nonempty']} |", f"| {first['nonempty'] + 1} |", 1)
     if not reconcile(bad, data):
         print("FAIL selftest：篡改台账数字未被抓到")
         return 1

@@ -5,7 +5,7 @@
 只在此处计算一份：analyze 与门禁共同调用，不在多个模块各算一份。
 
 - ``rule_set_version``：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——
-  ``data/rules/`` 全部 ``*.json`` ＋ ``data/`` 顶层 ``*.json``（判词表／叙述模板／
+  ``data/rules/`` 排除案例见证与豁免后的 JSON ＋ ``data/`` 顶层 ``*.json``（判词表／叙述模板／
   取象表等，见 ``RULE_TOP_GLOBS``）；格式 ``<科>.rules@<hash12>``。
 - ``sources_revision``：``data/sources/`` 清单逐文件 sha256 再哈希前 12 位；
   取不到时记 ``unknown:<原因>`` 并随附告警码。
@@ -40,7 +40,7 @@ ENGINE_PATHS: tuple[str, ...] = (
     "%s/scripts" % DISC_ROOT.name, "%s/core" % DISC_ROOT.name, "kernel",
 )
 
-DISCIPLINE = DISC_ROOT.name  # "bazi"
+DISCIPLINE = "bazi"
 SEVERITY_LEVELS = ("info", "notice", "caution")
 
 
@@ -92,9 +92,11 @@ def _rule_digest_lines() -> list[str]:
             if p.is_file():
                 # 文档门自检会短暂把 `_selftest_deadref.json` 写进真实 rules 目录；它不是规则表，
                 # 不参与规则面哈希，否则并发跑门时会把正常的血缘算成漂移。
-                if p.name.startswith("_selftest_"):
+                if p.name.startswith(("_selftest_", "expected")):
                     continue
                 rel = p.relative_to(DISC_ROOT).as_posix()
+                if rel in ("data/rules/pattern_book_cases.json", "data/rules/case_quote_exempt.json"):
+                    continue
                 lines.append("%s:%s" % (rel, hashlib.sha256(p.read_bytes()).hexdigest()))
     if not lines:
         raise FileNotFoundError("规则面为空：0 份文件不得当作「已哈希」")
@@ -169,6 +171,10 @@ def engine_revision() -> tuple[str, str | None]:
     """
     global _engine_cache
     if _engine_cache is None:
+        if (DISC_ROOT / ".yi-package.json").is_file():
+            from yishu_core.runtime import package_revision
+            _engine_cache = package_revision(DISC_ROOT, DISCIPLINE)
+            return _engine_cache
         rev, dirty, reason = _git_head_and_dirty()
         if rev is None:
             _engine_cache = ("unknown:%s" % reason, "ENGINE_REVISION_UNKNOWN")

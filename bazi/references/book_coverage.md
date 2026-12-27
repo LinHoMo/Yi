@@ -1,7 +1,7 @@
 # 八字书源引用覆盖度台账（可复算）
 
 > **定位**：本科在盘底本的「被回指到多少行」实测台账（份数以 `book_coverage.py`
-> 现场取数为准；其中含一份无 provenance 的四库本 raw，台账已显式标注）。562 批曾手算过一次
+> 现场取数为准；排除 provenance 中标有 optional_raw 的本地抓取件，使用同册在库校订本）。562 批曾手算过一次
 > 覆盖度，但没有常设台账、也没有门守，数字会随引文增删悄悄过期（AGENTS.md §六.6）。
 > 本表**由 `bazi/dev_tools/book_coverage.py` 现场生成**，`--reconcile` 逐格对账守着，
 > **不要手改表内任何数字**；改口径改工具，改完跑 `--write` 再 `--reconcile`。
@@ -33,7 +33,6 @@
 | `sanming_zhimi_fu_dz.dz.txt` | 三命指迷赋 | 42 | 2 | 0/2 | 4.76% | 0 | — |
 | `sanming_tonghui_dz.dz.txt` | 三命通会 | 6561 | 65 | 25/62 | 0.99% | 0 | references/bazi_tonghui_gebiao.md(12), references/bazi_tonghui_guanhua.md(12) |
 | `sanming_tonghui_siku.dz.txt` | 三命通会（四库全书本） | 6715 | 1 | 0/1 | 0.01% | 0 | — |
-| `sanming_tonghui_siku.wikitext.txt` | 三命通會（四庫全書本·維基文庫轉錄） | 6604 | 0 | 0/0 | 0.00% | 0 | — |
 | `wuxing_dayi_dz.dz.txt` | 五行大义 | 135 | 4 | 3/4 | 2.96% | 0 | tests/wuxing_dayi_test.py(3) |
 | `wuxing_jingji_dz.dz.txt` | 五行精纪 | 4294 | 73 | 65/17 | 1.70% | 0 | core/yishu_core/ming_tables.py(67), data/nayin_quxiang.json(66) |
 | `lantai_miaoxuan_dz.dz.txt` | 兰台妙选 | 444 | 2 | 1/2 | 0.45% | 0 | tests/lantai_guan_test.py(4) |
@@ -55,7 +54,7 @@
 | `qiong-tong-bao-jian.wikitext.txt` | 穷通宝鉴 | 1296 | 25 | 5/20 | 1.93% | 293 | dev_tools/build_tiaohou.py(5) |
 | `qiong_tong_bao_jian_dz.dz.txt` | 穷通宝鉴 | 1143 | 29 | 17/20 | 2.54% | 0 | references/bazi_tiaohou_gaps.md(37), eval/evaluate.py(1) |
 
-**现场小结（本工具生成，勿手改）**：扫描 547 份源码/数据文件、底本 24 份；零引 1 份：sanming_tonghui_siku.wikitext.txt。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 192 处（滴天髓·從化論、滴天髓·從化論－真、滴天髓·從化論－假、滴天髓阐微·从象）；未路由案例书 7 例。
+**现场小结（本工具生成，勿手改）**：扫描 547 份源码/数据文件、底本 23 份；零引 0 份：（无）。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 192 处（不存在的书、千里明镜、命理探原、损益生长四药说类）；未路由案例书 7 例。
 
 <!-- COVERAGE-TABLE-END -->
 

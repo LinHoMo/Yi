@@ -51,6 +51,9 @@ def scan() -> tuple[dict, dict, set, list[str]]:
             text = p.read_text(encoding="utf-8")
         except Exception:
             continue
+        if rel == "scripts/lineage.py":
+            # 哈希过滤条件只比较路径名。保留其余代码供正常的生产读取检查。
+            text = re.sub(r'^ +if rel in \("data/rules/[^"\n]+", "data/rules/[^"\n]+"\):$', '', text, flags=re.M)
         for name in rules:
             if name in text:
                 consumers[name].append(rel)

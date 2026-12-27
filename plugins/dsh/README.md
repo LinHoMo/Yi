@@ -10,7 +10,7 @@
 plugins/dsh/
 ├── package.json          # dsh.bundle.patch 指向 cordis.patch.yml；engines.dsh 钉运行版本
 ├── cordis.patch.yml      # 补丁层：- insert: [{ id: yi, name: dsh-yi-divination }]
-├── src/index.js          # 宿主端入口：注册 4 个工具 + 技能 provider + 系统提示段
+├── src/index.js          # 默认注册四个工具与系统提示段，技能服务可用时注册技能
 ├── locale/{zh,en}.json   # 插件管理器显示元数据（title/description/detail）
 ├── icon.svg              # 插件图标（36×36，六爻卦画）
 ├── docs/DETAIL.md        # 插件详情页
@@ -20,7 +20,7 @@ plugins/dsh/
 ├── engine/               # 【产物】与 L3 workspace 同形的运行区
 │   ├── bin/yi.py  config/local.example.json  dist/VERSION
 │   └── skills/{liuyao,bazi}/   ← dist/<科>-skill
-└── skills/yi-divination/SKILL.md   # 【产物】两科 SKILL 合成的一份对外技能
+└── skills/yi-divination/SKILL.md   # 【产物】技能元数据与 docs/DETAIL.md 正文
 ```
 
 ## 四个工具
@@ -32,7 +32,7 @@ plugins/dsh/
 | `yi_kb` | 按 query 或 rule_id 检索已独立复核的释义和原书位置 |
 | `yi_report` | 按 `discipline`、原 `run_id` 取回 Markdown，两科均可用 `format=html` 导出原盘 |
 
-工具只回**有界要点 + 产物路径**，不把整份 JSON 灌进上下文；完整产物落在
+排盘成功后返回解读要点、记录编号与报告路径。大致时段跨多个时辰时先返回补充信息提示。完整产物默认落在
 `~/.yi/dsh/out/<日期>/<记录号>/`（`*_chart.json`／`*_analyze.json`／`*_report.md`）。
 
 新运行区可用 `YI_DSH_WORKSPACE` 指定。优先读取运行区本地配置，其次兼容旧插件配置及旧记录。传 `profile` 指定口径，`compare_profile` 在同一原盘上对照另一套已实现口径。
@@ -42,19 +42,13 @@ plugins/dsh/
 ```bash
 node plugins/dsh/scripts/build.mjs --dry-run # 在临时目录构建、自检并列出差异
 node plugins/dsh/scripts/build.mjs      # 通过自检后只同步有变化的生成文件
-node plugins/dsh/scripts/selftest.mjs   # 五段自检（判红 exit≠0）
-node plugins/dsh/scripts/build.mjs --check   # 只校验产物是否齐备
+node plugins/dsh/scripts/selftest.mjs   # 验产物、隔离、措辞与工具调用
+node plugins/dsh/scripts/build.mjs --check   # 按清单核对生成文件及 SHA-256
 ```
 
 构建不清空运行区，已有报告、日志和本地配置均不参与同步。自检用临时运行区。使用方法见 [工具说明](docs/DETAIL.md)。
 
-安装走宿主官方通道（不要手写 profile 的 `package.json` 或 `cordis.patch.yml`）：
-
-- DSH 内：`plugin_manager` `action: install_bundle`，`target` = 本目录绝对路径；
-- 或 CLI：`dsh plugin --profile <profile> add "link:<本目录绝对路径>"`。
-
-改过 `src/` 后要让运行中的宿主重新组合：对插件行调 `set_plugin`（`enabled: true`），
-或 `set_bundle`（`enabled: true`）——`install_bundle` 对已安装 spec 只回 `already-installed`。
+安装到所用的 DSH 配置时，执行 `dsh plugin --profile <profile> add "link:<本目录绝对路径>"`。使用安装包时目录指向解压出的 package。重新启动该配置的宿主后，检查插件管理器中的启用状态。
 
 ## 设计约束（继承根 AGENTS.md，插件不得放宽）
 
@@ -68,6 +62,4 @@ node plugins/dsh/scripts/build.mjs --check   # 只校验产物是否齐备
 
 ## 与发布面的关系
 
-`engine/` 的内容来自 `dist/`（`build_release.py` 的产物）与 `runtime_template/`，
-**不在插件里另存第二份引擎真源**。改两科引擎后：先 `python bin/yi-init.py` 重建 `dist/`，
-再 `node plugins/dsh/scripts/build.mjs`，然后 `selftest.mjs`。
+`node plugins/dsh/scripts/build.mjs` 在临时目录用 `build_release.py` 构建两科技能，连同 `runtime_template/` 入口完成自检后按清单同步。仓库自己的离线运行区另用 `python bin/yi-init.py` 更新。

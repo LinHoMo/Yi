@@ -10,11 +10,14 @@ import sys
 import tarfile
 import tempfile
 import zipfile
+from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import build_release as builder
 import check_reading_pipeline as reading
 from build_school_index import research_matrix
+from library.reading.review import digest
 
 ROOT = builder.ROOT
 if hasattr(sys.stdout, "reconfigure"):
@@ -25,22 +28,120 @@ def read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def plugin_shell() -> dict[str, str]:
+    root = ROOT / "plugins/dsh"
+    paths = [root / name for name in ("README.md", "cordis.patch.yml", "icon.svg", "package.json")]
+    for name in ("src", "locale", "docs"):
+        paths.extend(p for p in (root / name).rglob("*") if p.is_file())
+    shell = {p.relative_to(root).as_posix(): builder._sha256_file(p) for p in paths}
+    for name in ("LICENSE", "NOTICE.md"):
+        shell[name] = builder._sha256_file(ROOT / name)
+    for name in ("bin/yi.py", "config/local.example.json"):
+        shell["engine/" + name] = builder._sha256_file(ROOT / "runtime_template" / name)
+    version = read(root / "package.json")["version"]
+    shell["engine/dist/VERSION"] = builder._sha256_bytes((version + "\n").encode())
+    skill = subprocess.check_output(["node", "scripts/build.mjs", "--print-skill"], cwd=root)
+    shell["skills/yi-divination/SKILL.md"] = builder._sha256_bytes(skill)
+    return shell
+
+
+def delivery_texts(subject: str) -> dict[str, str]:
+    if subject == "dsh":
+        return {"plugins/dsh/" + name: sha for name, sha in plugin_shell().items()
+                if name.startswith(("docs/", "locale/", "skills/", "src/")) or name == "README.md"}
+    # 以裁剪后的入包字节为准。索引在 reading.check 单独重建，历表等机械数据走专门门禁。
+    skip = ("data/golden/", "data/lunar/", "data/solar_terms/", "data/runtime_tz/")
+    texts = {}
+    for item in builder.collect_subject(subject):
+        name = item["path"]
+        rel = name.removeprefix(subject + "/")
+        if rel == name or rel.startswith(skip) or rel == "data/rules/reviewed.json":
+            continue
+        if rel.endswith(("/layer_contract.json", "/test_seal.json")):
+            continue
+        if (rel.endswith((".md", ".json")) or rel.startswith(("scripts/narrat", "scripts/render"))
+                or (rel.endswith(".py") and "《".encode() in item["data"])):
+            texts[name] = item["sha256"]
+    return texts
+
+
+def rule_inventory(subject: str, registry: dict, entries: list[dict]) -> tuple[dict, dict]:
+    groups = defaultdict(list)
+    for row in registry["rules"] + registry.get("profile_rules", []):
+        groups[row["rule_id"]].append(row)
+    if subject == "liuyao":
+        active = read(ROOT / subject / "rules/registry.json")
+        for row in active["rules"] + active["verdict_overrides"]:
+            groups[row["rule_id"]].append(row)
+    bound = {e["rule_id"]: e["claim_id"] for e in entries if e["kind"] == "rule"}
+    hashes = {}
+    for key, rows in groups.items():
+        impl = {}
+        for row in rows:
+            rel = row.get("impl", "rules/rule_engine.py").split(":")[0].removeprefix(subject + "/")
+            impl[rel] = builder._sha256_file(ROOT / subject / rel)
+        hashes[key] = digest({"rules": rows, "implementation": impl})
+    return hashes, bound
+
+
+def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dict) -> set[str]:
+    """原理卡只支持该主张。整条规则、逐件文案另核内容、适用范围和例外。"""
+    if not isinstance(records, list):
+        raise ValueError("交付复核须为记录数组")
+    accepted, seen = set(), set()
+    for row in records:
+        if not isinstance(row, dict) or not isinstance(row.get("target"), str):
+            raise ValueError("交付复核缺目标")
+        name = row["target"]
+        if name in seen or name not in targets:
+            raise ValueError(f"交付复核目标重复或不在包内 {name}")
+        seen.add(name)
+        if row.get("decision") != "accepted" or row.get("sha256") != targets[name]:
+            continue
+        if (row.get("review_status") not in ("external", "independent_model")
+                or not all(isinstance(row.get(k), str) and row[k].strip()
+                           for k in ("author_id", "reviewer_id", "scope", "warrant"))
+                or row["author_id"].strip() == row["reviewer_id"].strip()):
+            continue
+        refs = row.get("claims")
+        if not isinstance(refs, dict) or any(cid not in evidence or evidence[cid] != sha for cid, sha in refs.items()):
+            continue
+        if name.startswith("rule/") and bindings.get(name[5:]) not in refs:
+            continue
+        if refs:
+            if row.get("independent_retrieval") is not True:
+                continue
+        elif row.get("scope") != "usage_only" or not (name.startswith("plugins/dsh/")
+                or name.endswith(("/README.md", "/SKILL.md", "/api_spec.md", "/cli_usage.md"))):
+            continue
+        accepted.add(name)
+    return accepted
+
+
 def inventory(subject: str) -> dict:
     rules = ROOT / subject / "data/rules"
     registry = read((rules / "legacy" if subject == "liuyao" else rules) / "rule_registry.json")
-    registered = registry["rules"] + registry.get("profile_rules", [])
     entries = read(rules / "reviewed.json")["entries"]
-    bound = {e["rule_id"] for e in entries if e["kind"] == "rule"}
+    registered, bound = rule_inventory(subject, registry, entries)
     profiles = read(rules / "schools.json")["profiles"]
     issues = read(rules / "divergences.json")["entries"]
     eligible = research_matrix(subject, profiles, issues, rankings_only=True)
-    # 旧版参考材料和术语未有覆盖整个交付文本的独立凭证。列出实际入包范围。
-    texts = [r["path"] for r in builder.collect_subject(subject)
-             if r["path"].startswith(subject + "/references/")
-             or r["path"].endswith(("/SKILL.md", "/data/narrative_templates.json"))]
+    texts = delivery_texts(subject)
+    targets = texts | {"rule/" + rid: sha for rid, sha in registered.items()}
+    done = review_coverage(subject, entries, targets, bound)
     return {"eligible_alternatives": [p for p, _ in eligible],
-            "rules_without_review": sorted(r["rule_id"] for r in registered if r["rule_id"] not in bound),
-            "reviewed_entries": len(entries), "legacy_texts_pending_review": texts}
+            "rules_without_review": sorted(registered.keys() - bound.keys()),
+            "rules_pending_full_review": sorted(rid for rid in bound if "rule/" + rid not in done),
+            "reviewed_entries": len(entries), "legacy_texts_pending_review": sorted(texts.keys() - done),
+            "review_targets": targets}
+
+
+def review_coverage(subject: str, entries: list[dict], targets: dict, bindings: dict) -> set[str]:
+    path = ROOT / "library/reading" / f"delivery-{subject}.json"
+    records = read(path) if path.is_file() else []
+    evidence = {e["claim_id"]: e["review_sha256"] for e in entries}
+    return reviewed_targets(records, targets, evidence, bindings)
 
 
 def blockers(info: dict) -> list[str]:
@@ -48,15 +149,22 @@ def blockers(info: dict) -> list[str]:
     if not info["eligible_alternatives"]:
         errors.append("缺少主干完整并通过审定的第二口径")
     for key, label in (("rules_without_review", "登记规则缺独立复核绑定"),
-                       ("legacy_texts_pending_review", "历史参考材料、技能与报告模板待逐件审定")):
+                       ("rules_pending_full_review", "已绑定主张，整条执行规则待核"),
+                       ("legacy_texts_pending_review", "随包文案与知识材料待逐件审定")):
         if info[key]:
             errors.append(f"{label} {len(info[key])} 项")
     return errors
 
 
+def check_plugin_files(actual: dict, expected: dict) -> None:
+    if actual != expected:
+        diff = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
+        raise ValueError(f"插件与源码或技能 ZIP 差异 {len(diff)} 件，首件 {diff[0]}")
+
+
 def verify_plugin(archive: Path, folder: Path) -> dict[str, str]:
     """对拍两科技能 ZIP 和 npm 实际归档的每一个文件，包括隐藏的包元数据。"""
-    hashes = {}
+    hashes, manifest = {}, None
     with tarfile.open(archive) as package:
         for member in package:
             if not member.isfile() or not member.name.startswith("package/"):
@@ -64,17 +172,23 @@ def verify_plugin(archive: Path, folder: Path) -> dict[str, str]:
             name = member.name.removeprefix("package/")
             if name in hashes or ".." in Path(name).parts or Path(name).is_absolute():
                 raise ValueError(f"重复或非法路径 {name}")
-            hashes[name] = hashlib.sha256(package.extractfile(member).read()).hexdigest()
-    expected = {}
+            data = package.extractfile(member).read()
+            hashes[name] = hashlib.sha256(data).hexdigest()
+            if name == "engine/build-manifest.json":
+                manifest = json.loads(data)
+    expected = plugin_shell().copy()
+    counts = {}
     for subject in builder.SUBJECTS:
         with zipfile.ZipFile(folder / f"{subject}-skill.zip") as skill:
+            counts[subject] = {"files": len(skill.infolist()), "from": "dist"}
             for item in skill.infolist():
                 path = item.filename.removeprefix(f"{subject}-skill/")
                 expected[f"engine/skills/{subject}/{path}"] = hashlib.sha256(skill.read(item)).hexdigest()
-    actual = {k: v for k, v in hashes.items() if k.startswith("engine/skills/")}
-    if actual != expected:
-        diff = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
-        raise ValueError(f"插件与技能 ZIP 差异 {len(diff)} 件，首件 {diff[0]}")
+    generated = {k: v for k, v in expected.items() if k.startswith(("engine/", "skills/"))}
+    if manifest != {"version": read(ROOT / "plugins/dsh/package.json")["version"],
+                    "subjects": counts, "generated_files": generated}:
+        raise ValueError("插件构建清单缺失或与实际发行内容不符")
+    check_plugin_files({k: v for k, v in hashes.items() if k != "engine/build-manifest.json"}, expected)
     return hashes
 
 
@@ -129,14 +243,35 @@ def main() -> int:
     action.add_argument("--selftest", action="store_true", help="漏证、未完成与缺口反例")
     args = parser.parse_args()
     if args.selftest:
-        sample = {"eligible_alternatives": ["example"], "rules_without_review": [], "legacy_texts_pending_review": []}
+        sample = {"eligible_alternatives": ["example"], "rules_without_review": [],
+                  "rules_pending_full_review": [], "legacy_texts_pending_review": []}
         if blockers(sample):
             return 1
         for key in sample:
             bad = {**sample, key: [] if sample[key] else ["__missing"]}
             if len(blockers(bad)) != 1:
                 return 1
-        print("√ 缺少第二口径、规则漏审、历史文本漏审分别判红")
+        target = "rule/example"
+        row = {"target": target, "sha256": "a" * 64, "decision": "accepted", "scope": "月破",
+               "author_id": "first", "reviewer_id": "second", "review_status": "independent_model",
+               "independent_retrieval": True, "warrant": "动静分判", "claims": {"C1": "b" * 64}}
+        def valid(record):
+            return reviewed_targets([record], {target: row["sha256"]}, row["claims"], {"example": "C1"})
+
+        if valid(row) != {target}:
+            return 1
+        for change in ({"reviewer_id": "first"}, {"decision": "hold"}, {"sha256": "x"},
+                       {"claims": {"C1": "old"}}, {"claims": {}, "scope": "usage_only"}):
+            if valid(row | change):
+                return 1
+        try:
+            check_plugin_files({"engine/skills/item": "a"}, {"engine/skills/item": "a", "src/index.js": "b"})
+        except ValueError as exc:
+            if "src/index.js" not in str(exc):
+                return 1
+        else:
+            return 1
+        print("√ 第二口径、规则与文本漏审、自评、失效凭证及归档漏件分别判红")
         return 0
     errors, _ = reading.check()
     if errors:
@@ -147,6 +282,12 @@ def main() -> int:
     report = {s: inventory(s) for s in builder.SUBJECTS}
     for name, info in report.items():
         errors.extend(f"{name} {msg}" for msg in blockers(info))
+    texts = delivery_texts("dsh")
+    entries = [e for s in builder.SUBJECTS for e in read(ROOT / s / "data/rules/reviewed.json")["entries"]]
+    pending = sorted(texts.keys() - review_coverage("dsh", entries, texts, {}))
+    report["dsh"] = {"legacy_texts_pending_review": pending, "review_targets": texts}
+    if pending:
+        errors.append(f"DSH 插件文案待逐件审定 {len(pending)} 项")
     for error in errors:
         print("正式发行阻断项 · " + error)
     if args.check:

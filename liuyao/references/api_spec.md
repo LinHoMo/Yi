@@ -88,8 +88,8 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 | 键 | 类型 | 说明 |
 |------|------|------|
 | `warnings` | 数组 | 结构化告警；无告警给 `[]`，不用 `null` 冒充"无"。元素四字段：**code**（稳定码，取自本科 `data/rules/warnings.json` 注册表，未登记的码不得出现）、**severity**（**info**／**notice**／**caution** 三档，是表述强度、非吉凶断语）、**message**（一句话说明，缺省取注册表含义）、**evidence**（指向受影响块／键，无定位依据给 `null`） |
-| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——`data/rules/**/*.json` ＋ `rules/registry.json`（规则仲裁层 cap／verdict_overrides 册）。清单真源＝`scripts/lineage.py` 的 `RULE_GLOBS`；可复现，同一输入两次运行逐字节相同。**口径已扩面，新旧值不可比**（全局审计批次） |
-| `lineage` | 块 | 三键：`engine_revision`（git HEAD 短哈希；引擎源码面有未提交改动时加 `-dirty`，源码面＝`lineage.ENGINE_PATHS`；取不到或脏净判不了记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
+| `rule_set_version` | 字符串 | `<科>.rules@<hash12>`：**引擎实际消费的规则面**逐文件 sha256 再哈希前 12 位——`data/rules/**/*.json` ＋ `rules/registry.json`（规则仲裁层 cap／verdict_overrides 册）。哈希和包内规则均排除 expected 前缀的评测门槛及封卷登记。清单真源＝`scripts/lineage.py` 的 `RULE_GLOBS`；可复现，同一输入两次运行逐字节相同。**口径已扩面，新旧值不可比**（全局审计批次） |
+| `lineage` | 块 | 三键：`engine_revision`（随包读取构建提交和脏净标记，科名固定，缺元数据字段时发版本未知告警。源码运行取 git HEAD 短哈希；引擎源码面有未提交改动时加 `-dirty`，源码面＝`lineage.ENGINE_PATHS`；取不到或脏净判不了记 `unknown:<原因>` 并发 `ENGINE_REVISION_UNKNOWN` 告警）、`rule_set_version`（与顶层同值）、`sources_revision`（`data/sources` 清单哈希 `<科>.sources@<hash12>`，未随包附底本标注 `<科>.sources@not-shipped`；取不到记 `unknown:<原因>` 并发 `SOURCES_REVISION_UNKNOWN` 告警） |
 
 ### 交节边界与不确定度（`calendar_policy`）
 

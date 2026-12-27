@@ -346,6 +346,19 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+def publish_report(target: Path, report: Path) -> None:
+    """同盘同格式可以并发渲染。首个完整成品发布后，其余调用核对内容即可。"""
+    try:
+        if report.is_file() and report.stat().st_size == 0:
+            target.replace(report)
+        else:
+            # Windows 的 rename 在已有目标时拒绝覆盖，避免替换正被读取的报告。
+            target.rename(report)
+    except (FileExistsError, PermissionError):
+        if not report.is_file() or report.resolve() != report or report.read_bytes() != target.read_bytes():
+            raise
+
+
 def main() -> int:
     _force_utf8_stdio()
     sys.dont_write_bytecode = True
@@ -381,12 +394,20 @@ def main() -> int:
         return 2
 
     fmt = args.fmt or "md"
-    root = (WORKSPACE / config.get("out_dir", "out")).resolve()
-    logs_dir = (WORKSPACE / config.get("logs_dir", "logs")).resolve()
+    root = WORKSPACE / config.get("out_dir", "out")
+    logs_dir = WORKSPACE / config.get("logs_dir", "logs")
+    if args.save_run:
+        # Windows 冷启动时，对其他进程正在创建的目录 resolve 可能得到不同的长路径前缀。
+        root.mkdir(parents=True, exist_ok=True)
+        logs_dir.mkdir(parents=True, exist_ok=True)
+    root = root.resolve()
+    logs_dir = logs_dir.resolve()
     if args.serve:
         return serve(root, logs_dir, args.port)
 
     today = datetime.now().strftime("%Y-%m-%d")
+    if args.save_run:
+        (root / today).mkdir(exist_ok=True)
     # 常规 CLI 保留按日文件名。宿主每次请求独立保存，导出只读指定结果。
     run_id = args.from_run or (f"{today}/{uuid4().hex}" if args.save_run else None)
     if args.from_run and os.environ.get("YI_DSH_WORKSPACE") and not (root / run_id).exists():
@@ -495,7 +516,11 @@ def main() -> int:
     if args.from_run:
         try:
             if rc == 0:
-                target.replace(report_out)
+                publish_report(target, report_out)
+        except OSError as exc:
+            rc = 2
+            log_lines.append(f"[publish] rc={rc} errno={exc.errno}")
+            print("× 报告保存失败，请核对文件权限或已有报告内容。", file=sys.stderr)
         finally:
             target.unlink(missing_ok=True)
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")

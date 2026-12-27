@@ -93,9 +93,12 @@ EXCLUDED_PREFIXES: tuple[tuple[str, str], ...] = (
     ("eval/", "评测层（案例装载/评分/门户），物理隔离，不进发布包"),
     ("docs/", "治理台账与变更记录（C6 历史层），不参与运行链，不进发布包"),
 )
-# references 下逐文件排除：案例库索引属案例隔离面。
+# 开发用见证、豁免和封卷记录也属于案例隔离面。
 EXCLUDED_FILES: dict[tuple[str, str], str] = {
     ("liuyao", "references/case_library.md"): "古籍案例库索引（案例隔离），不进发布包",
+    ("liuyao", "data/rules/domain/test_seal.json"): "封卷登记只用于开发验收",
+    ("bazi", "data/rules/pattern_book_cases.json"): "格名见证案例只用于回归测试",
+    ("bazi", "data/rules/case_quote_exempt.json"): "案例引文豁免只用于书证核查",
 }
 
 # references/ 发布白名单（数据驱动常量表）：只列使用者型、SKILL 渐进披露真正需要的件；
@@ -944,6 +947,16 @@ def minimal_selfcheck(extract_root: Path, subjects: list[str]) -> dict:
                 run["ok"] = False
                 ok_all = False
                 run["missing_analyze_keys"] = miss
+            else:
+                meta = json.loads((disc_dir / ".yi-package.json").read_text(encoding="utf-8"))
+                lineage = json.loads(analyze_out.read_text(encoding="utf-8")).get("lineage", {})
+                expected = meta["revision"][:7] + ("-dirty" if meta.get("dirty") else "")
+                if (lineage.get("engine_revision") != expected
+                        or not lineage.get("rule_set_version", "").startswith(f"{disc}.rules@")
+                        or lineage.get("sources_revision") != f"{disc}.sources@not-shipped"):
+                    run["ok"] = False
+                    ok_all = False
+                    run["unexpected_lineage"] = lineage
         runs.append(run)
 
     return {"ok": ok_all, "runs": runs}
@@ -1025,6 +1038,8 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
         built_at = snapshot_date or commit_date_iso(rev_full)
 
     subjects = list(SUBJECTS) if args.subject == "both" else [args.subject]
+    source = (source_identity(rev_full) if snapshot_date is None else
+              {"kind": "commit", "base_revision": rev_full, "dirty": False, "snapshot": "git-archive"})
 
     # 前置同步门：内核产物与门禁产物必须与真源逐字节一致，红则拒绝构建。
     kernel_check = run_sync_check([sys.executable, "kernel/sync_kernel.py", "--check"])
@@ -1065,7 +1080,7 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
         per_subject[disc] = included
         all_records += included
         all_excluded += excluded_declaration(disc)
-        per_meta[disc] = package_meta(disc, rev_full)
+        per_meta[disc] = dict(package_meta(disc, rev_full), dirty=source.get("dirty"))
 
     # 受保护书源扫描：登记表在册的 unknown/declared 转录本原文（文件名/哈希/片段
     # 任一命中）一律不进公开包；包内卫生面（工程目录段、本机绝对路径）同批拦截。
@@ -1176,11 +1191,10 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
         "zips": zips,
         "packages": packages,
     }
-    if snapshot_date is None:
-        manifest["source"] = source_identity(rev_full)
-    else:
-        manifest["source"] = {"kind": "commit", "base_revision": rev_full, "dirty": False,
-                              "snapshot": "git-archive"}
+    manifest["source"] = source
+    if snapshot_date is None and (resolve_revision(None) != rev_full or source_identity(rev_full) != source):
+        print("× 构建期间 Git 修订或工作树状态发生变化，请重新构建")
+        return 1
 
     problems = check_revision_integrity(manifest, rev_full)
     if problems:

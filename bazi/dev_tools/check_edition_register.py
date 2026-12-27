@@ -88,6 +88,15 @@ def _prov_for(fname: str) -> Path | None:
     return next((c for c in cands if c.exists()), None)
 
 
+def optional_raw(fname: str) -> bool:
+    """附属抓取件只按同文件的登记判断。校订底本和首参照本必须在盘。"""
+    prov = _prov_for(fname)
+    if not prov or not fname.endswith(".wikitext.txt"):
+        return False
+    data = json.loads(prov.read_text(encoding="utf-8"))
+    return data.get("optional_raw") is True and data.get("source_file") == f"data/sources/{fname}"
+
+
 def _prov_text(fname: str) -> str:
     """参照本的 provenance 自述全文（probe.verdict ＋ note）；读不到返回空串，由调用方判红。"""
     prov = _prov_for(fname)
@@ -152,8 +161,8 @@ def check(register_path: Path = REGISTER, recompute: bool = False) -> list[str]:
         prov = _prov_for(base)
         if prov is None:
             problems.append(f"{base} 缺同名 provenance（[42] 无从核对）")
-        for f in [base] + list(w.get("references") or []):
-            if f not in on_disk:
+        for index, f in enumerate([base] + list(w.get("references") or [])):
+            if f not in on_disk and not (index > 1 and optional_raw(f)):
                 problems.append(f"{w.get('work')} 引用 {f} 不在盘")
             if f in registered:
                 problems.append(f"{f} 同时登记在 {registered[f]} 与 {w.get('work')}（一份底本只能属于一部书）")
@@ -277,6 +286,8 @@ def _selftest() -> int:
         ("幽灵参照本", lambda r: [w["references"].__setitem__(0, "ghost_ref.txt")
                                     for w in r["works"] if w.get("chain") == "dual"],
          "不在盘"),
+        ("附属参照漏登记", lambda r: _first(r, "dual")["references"].append("_missing.wikitext.txt"),
+         "不在盘"),
         # ——第二链归因（覆盖率 0.0 既可能是上游未数字化，也可能是我们抓漏了）——
         ("第二链未归因", lambda r: [w.pop("ref_kind", None)
                                     for w in r["works"] if w.get("chain") == "dual"],
@@ -309,10 +320,8 @@ def _selftest() -> int:
     if bad:
         print(f"× edition_register selftest：{len(bad)} 类负例没抓住——" + "；".join(bad))
         return 1
-    print(f"√ edition_register selftest：{ok} 类负例全部按各自理由判红（底本不在盘/幽灵底本/"
-          "base 重复/chain 非法/dual 无参照/覆盖率越界/单链不写风险/准则不足/数量下限/"
-          "subject 不符/漏登记/幽灵参照本/第二链未归因/归因值非法/近乎空却标已数字化/"
-          "未数字化无凭据/节录不写凭据）")
+    labels = "/".join(label for label, _, _ in cases)
+    print(f"√ edition_register selftest：{ok} 类负例全部按各自理由判红（{labels}）")
     return 0
 
 

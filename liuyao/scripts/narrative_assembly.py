@@ -6,7 +6,7 @@
 narrate／呈现层：本模块只接收 analyze JSON（chart + `thinking_chain` 的 step1–5 事实），
 用 `chain_assembly` 的事实装配器重建同一串文本；**不 import `analyze.py`、不写
 analyze 的输出键**。`narrate_core` / `output.py` / `case_runner` / portal / refactor_guard
-在需要旧字段时调用本模块，保持产品文本不变。
+在需要旧字段时调用本模块。变爻格局的固定词条只在摘要中换成叙述用语。
 
 边界说明：`chain_assembly` 是事实装配库（step1–5 的摘要与格局标签），不是 analyze
 阶段入口；本模块消费它，但 narrative 层不回调 analyze 的输出。该方向在 CONTRACT §三
@@ -14,7 +14,20 @@ analyze 的输出键**。`narrate_core` / `output.py` / `case_runner` / portal /
 """
 from __future__ import annotations
 
+import re
+
 from chain_assembly import _build_overall_summary, _build_reasoning_chain
+from chart_tables import TRANSFORMATION_PATTERNS
+from kernel_path import load_data_json
+
+
+NARRATIVE_TEMPLATES = load_data_json(
+    "narrative_templates.json", required=("reading", "verdict_openings", "transformation_readings")
+)
+_READINGS_BY_ADVICE = {
+    TRANSFORMATION_PATTERNS[name]["advice"]: text
+    for name, text in NARRATIVE_TEMPLATES["transformation_readings"].items()
+}
 
 
 def context_from_result(result: dict) -> dict:
@@ -42,9 +55,17 @@ def build_reasoning_chain(result: dict) -> list[str]:
     )
 
 
+def _pattern_reading(match: re.Match) -> str:
+    prefix, advice = match.groups()
+    return prefix + "；".join(_READINGS_BY_ADVICE.get(item, item) for item in advice.split("；"))
+
+
 def build_summary(result: dict) -> str:
-    """按 analyze JSON 的 step 事实重建整体摘要（与 355 批前同源）。"""
-    return _build_overall_summary(context_from_result(result))
+    """新旧摘要共用同一套格局措辞，仅改写变爻格局下的整条断语。"""
+    saved = ((result or {}).get("thinking_chain") or {}).get("summary_text")
+    summary = saved or _build_overall_summary(context_from_result(result))
+    return re.sub(r"^(【变爻格局】[^\r\n]*\r?\n  断曰：)([^\r\n]*)",
+                  _pattern_reading, summary, flags=re.MULTILINE)
 
 
 def attach_narrative(result: dict) -> dict:
@@ -57,8 +78,7 @@ def attach_narrative(result: dict) -> dict:
     tc = dict(tc)
     if "reasoning_chain" not in tc:
         tc["reasoning_chain"] = build_reasoning_chain(result)
-    if "summary_text" not in tc:
-        tc["summary_text"] = build_summary(result)
+    tc["summary_text"] = build_summary(result)
     out = dict(result)
     out["thinking_chain"] = tc
     return out

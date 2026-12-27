@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Yi · Liu Yao and BaZi",
-    "description": "Deterministic six-line (Liu Yao) and four-pillars (BaZi) charts: casting, hexagram assembly, six relations and spirits, void branches, hidden lines and timing windows; pillars, ten gods, strength, pattern, and luck cycles. All charting runs in the bundled Python engine; the model only explains.",
+    "description": "Liu Yao and BaZi charts with Markdown and HTML reports. Use random coin tosses, numbers, time, or existing lines for Liu Yao. The bundled Python engine calculates the charts and applies the rules.",
     "detail": "docs/DETAIL.md"
   }
 }

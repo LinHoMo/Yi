@@ -61,11 +61,20 @@ REQUIRED_KEYS = (
 
 
 def build_spec() -> dict:
+    # 定用原文会被推理链、过程和 Markdown 转述。只登记完整题面所在的行首模板。
+    use_god = "问的是「{}」，用神取"
+    chain = ("[定用] " + use_god,)
     return {
         "required": list(REQUIRED_KEYS),
         "allowed": list(SCORING_SURFACE_KEYS),
         "profile_key": "profile",
         "source_pointer": ["classical_quotes", "time_source"],
+        "question_echoes": {
+            "reasoning_chain[]": chain,
+            "human_narrative.reasoning_chain[]": chain,
+            "human_narrative.process[].text": (use_god,),
+            "human_markdown": ("问：{}\n", "**定用**：" + use_god),
+        },
     }
 
 

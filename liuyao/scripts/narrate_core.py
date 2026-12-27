@@ -10,7 +10,7 @@ _ks_d = _ks_os.path.dirname(_ks_os.path.abspath(__file__))
 if _ks_d not in _ks_sys.path:
     _ks_sys.path.insert(0, _ks_d)
 
-from kernel_path import ensure_kernel_on_path as _ensure_kernel, load_data_json
+from kernel_path import ensure_kernel_on_path as _ensure_kernel
 
 _ensure_kernel(__file__)
 
@@ -24,9 +24,12 @@ try:
 except ImportError:
     from scripts.advice_framework import ensure_section_advice
 
-from narrative_assembly import build_reasoning_chain, build_summary  # noqa: E402  355 批 fact builder
+from narrative_assembly import (  # noqa: E402
+    NARRATIVE_TEMPLATES as _NARRATIVE_TPL,
+    build_reasoning_chain,
+    build_summary,
+)
 
-_NARRATIVE_TPL = load_data_json("narrative_templates.json", required=("reading", "verdict_openings"))
 
 def _pos_name(p) -> str:
     try:
@@ -453,7 +456,7 @@ def build_human_narrative(result: dict) -> dict:
 
     # 355 批：analyze 不再产叙述链/总摘要；从同一批 step 事实重建（旧 JSON 仍优先原键）
     rc_lines = tc.get("reasoning_chain") or build_reasoning_chain(result)
-    summary_text = tc.get("summary_text") or build_summary(result)
+    summary_text = build_summary(result)
 
     return {
         "title": title,

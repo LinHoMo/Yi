@@ -23,13 +23,7 @@ const ENGINE_DIR = join(PKG_ROOT, 'engine')
 
 export const name = 'yi'
 
-/**
- * 依赖注入。
- *
- * ⚠ `systemPrompt` / `skills` 必须写在 `inject` 里：Cordis 的服务属性只有在声明后
- * 才可读，未声明就访问会抛 `cannot get property "X" without inject`——整条插件
- * 会变成「did not activate」，而宿主**只打印一行 warning 就继续启动**。
- */
+/** 工具和提示服务由宿主注入，技能服务通过 ctx.get 按需取得。 */
 export const inject = ['tools', 'systemPrompt']
 
 const SKILL_NAME = 'yi-divination'
@@ -50,16 +44,11 @@ function loadDefineTool() {
 // Python 引擎调用
 // ---------------------------------------------------------------------------
 
-const PY_CANDIDATES = process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python']
-
-/**
- * 找可用解释器。返回 {cmd, args} 或 null。
- * 顺序：$DSH_PYTHON → 随包/宿主 python → PATH。
- */
+/** 优先使用指定的解释器文件，缺省按系统在 PATH 查找。 */
 export function resolvePython() {
   const explicit = process.env.DSH_PYTHON
   if (explicit && existsSync(explicit)) return { cmd: explicit, args: [] }
-  return { cmd: PY_CANDIDATES[0], args: [] }
+  return { cmd: process.platform === 'win32' ? 'python' : 'python3', args: [] }
 }
 
 /** 引擎入口：<pkg>/engine/bin/yi.py（构建产物，由 scripts/build.mjs 生成）。 */
@@ -274,12 +263,15 @@ async function exportReport(args, enableBazi) {
   }
 }
 
-const SECTION_TEXT = `## Yi 易学工具
-先确定用户所问的一件事。六爻调用 yi_liuyao，八字调用 yi_bazi，原问题写入 question。
-所问对象、关系或时间范围会影响判断时先澄清。八字单问流年要传 year，未知时辰用 date。
+function sectionText(enableBazi) {
+  const bazi = enableBazi ? '八字调用 yi_bazi，单问流年传 year，未知时辰用 date。' : ''
+  return `## Yi 易学工具
+先确定用户所问的一件事。六爻调用 yi_liuyao。` + bazi + `原问题写入 question。
+所问对象、关系或时间范围会影响判断时先澄清。
 先回答问题，再说支持与制约各一条。只用工具算出的盘面、取用、强弱、格局与应期，保留候选和分歧。
 一卦一事，禁止同问重摇。导出用 yi_report 和原 run_id。引擎异常不得心算替代，禁止用案例佐断。
 医疗、法律、投资及重大决策以专业意见为准。古籍对齐分不代表现实命中率。`
+}
 
 /** 读 SKILL.md 的 frontmatter description（CRLF 归一）。 */
 function readSkillMeta() {
@@ -375,7 +367,7 @@ export function apply(ctx, config = {}) {
   tools.push(make(
     {
       name: 'yi_report',
-      description: '用 yi_liuyao 或 yi_bazi 返回的 run_id 导出原盘。不会再起卦或重排。',
+      description: '用推演工具返回的 run_id 导出原盘。不会再起卦或重排。',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -403,6 +395,10 @@ export function apply(ctx, config = {}) {
   // 工具通道照常工作——「少一个通道」好过「整条插件静默不激活」。
   const skills = typeof ctx.get === 'function' ? ctx.get('skills') : undefined
   const meta = readSkillMeta()
+  if (meta && !enableBazi) {
+    meta.description = '六爻纳甲起卦、占问、解卦与应期。使用 Yi 工具解读并导出原盘。'
+    meta.body = meta.body.split(/(?=^## )/mu).filter(section => !section.startsWith('## 八字\n')).join('')
+  }
   if (skills && meta && meta.description && typeof skills.registerProvider === 'function') {
     ctx.effect(() => skills.registerProvider(() => ({
       name: PROVIDER_NAME,
@@ -429,7 +425,7 @@ export function apply(ctx, config = {}) {
     ctx.effect(() => ctx.systemPrompt.section({
       name: 'yi-divination',
       order: ctx.systemPrompt.getSectionOrder?.('tools') ?? 500,
-      text: SECTION_TEXT,
+      text: sectionText(enableBazi),
     }))
   }
 }

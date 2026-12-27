@@ -153,7 +153,7 @@
       }
     },
     {
-      "rule_id": "liuyao.jintui_shen",
+      "rule_id": "liuyao.jintui_shen", "claim_id": "B001-A16", "claim_scope": "进退与喜忌、旺衰空破的关系",
       "domain": "进退神",
       "impl": "engine/classical/classical_enhancements.py:analyze_advance_retreat(1390)；五行力量量化同文件(1395)",
       "source": {
@@ -201,7 +201,7 @@
       }
     },
     {
-      "rule_id": "liuyao.yingqi_rules",
+      "rule_id": "liuyao.yingqi_rules", "claim_id": "B001-A17", "claim_scope": "有用月破逢值逢合及远近取时",
       "domain": "应期",
       "impl": "scripts/timing.py:predict_timing_core(1152)；Rule 8(1015)/Rule 9(1080) 带书源引文",
       "source": {
@@ -269,7 +269,7 @@
       }
     },
     {
-      "rule_id": "liuyao.yuepo",
+      "rule_id": "liuyao.yuepo", "claim_id": "B001-A15", "claim_scope": "动破与无助静破的条件区别",
       "domain": "月破",
       "impl": "engine/classical/classical_enhancements.py:analyze_monthly_break(1276)（advanced_analysis.monthly_break）",
       "source": {

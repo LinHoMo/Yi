@@ -21,7 +21,7 @@ gitignore、可随手清（`AGENTS.md` §三 表的"调试脚本"行、`.gitigno
 | `bazi/dev_tools/check.py:444` | `scratch/analyze.json` | **同一段代码**上一行：`run(["scripts/analyze.py", "scratch/chart.json", "-o", "scratch/analyze.json"])` |
 | `liuyao/dev_tools/readout_ledger.py:781` | `scratch/_ledger_probe_a.json` | 它自己的自证分支现场写的探针件 |
 
-两处**都是"同一次运行里先写后读"**。实证：把 `chart.json`／`analyze.json` **删掉**再跑 `--fast` →
+两处**都是"同一次运行里先写后读"**。实证：把 `scratch/chart.json`／`scratch/analyze.json` **删掉**再跑 `--fast` →
 门绿，两份文件**现场重生**。所以"可以随手清"成立。
 
 两处排除项（`"scratch" not in p.parts`，`cross_disc_test.py`／`flag_registration_test.py`）不算读。

@@ -197,9 +197,17 @@ def l2_hygiene(case: dict, spec: dict) -> dict:
     """单例 L2 扫描：禁用词命中 + 来源指针观察。不产出好坏分。"""
     violations: list[dict] = []
     if isinstance(case, dict):
+        question = case.get("question")
+        echoes = spec.get("question_echoes") or {}
         strings = [(p, t) for p, t in _scan_strings(case, "", [])
                    if not _is_exempt_path(p)]
         for path, text in strings:
+            # 分句前仅遮蔽指定位置逐字引用的原题，保留同句其余断语供检查。
+            if echoes and isinstance(question, str) and question and question in text:
+                key = re.sub(r"\[\d+\]", "[]", path)
+                for template in echoes.get(key, ()):
+                    pattern = "^" + re.escape(template.format(question))
+                    text = re.sub(pattern, template.format("…"), text, count=1, flags=re.MULTILINE)
             for sent in re.split(r"(?<=[。！？\n；;])", text):
                 if any(mk in sent for mk in L2_HEDGE_MARKERS):
                     continue
