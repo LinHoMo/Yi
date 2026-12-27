@@ -1,0 +1,153 @@
+"""按本次确实执行的分支附上审定材料。领域名、关键词与书名都不能代替规则编号。"""
+from __future__ import annotations
+
+import json
+import re
+
+from kernel_path import data_path
+from thinking_chain import YIMAO_PROFILE
+
+
+def reviewed_rules() -> dict[str, list[dict]]:
+    path = data_path("rules", "reviewed.json")
+    try:
+        index = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if (not isinstance(index, dict) or index.get("schema") != "yi-reviewed/1"
+            or index.get("subject") != "liuyao" or not isinstance(index.get("entries"), list)):
+        return {}
+    by_rule = {}
+    for card in index["entries"]:
+        if not isinstance(card, dict) or card.get("kind") != "rule":
+            continue
+        if card.get("review_status") not in ("external", "independent_model"):
+            continue
+        if not all(isinstance(card.get(k), str) and card[k].strip()
+                   for k in ("rule_id", "claim_id", "summary", "book", "edition")):
+            continue
+        if not all(re.fullmatch("[0-9a-f]{64}", str(card.get(k))) for k in ("source_sha256", "review_sha256")):
+            continue
+        refs = card.get("locations")
+        if not isinstance(refs, list) or not refs or not all(
+                isinstance(loc, dict) and loc.get("anchor") and loc.get("chapter")
+                and isinstance(loc.get("line"), int) and loc["line"] > 0 for loc in refs):
+            continue
+        by_rule.setdefault(card["rule_id"], []).append(card)
+    return by_rule
+
+
+def _effect_label(row: dict) -> str:
+    text = row.get("effect_on_usegod") or "作用未定"
+    return re.sub(r"（大[吉凶]）|，大[吉凶]", "", text)
+
+
+def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
+    use = chain["step2_use_god_identification"]
+    strength = chain["step3_strength_analysis"]
+    changes = chain["step4_change_analysis"]
+    synth = chain["step5_synthesis"]
+    scene = chain["step1_situational_reading"]
+    context = use.get("question_context") or {}
+    sel = use.get("selected_use_god") or {}
+    policy = use.get("use_god_policy") or {}
+    alternate = profile_id == YIMAO_PROFILE
+    reviewed = reviewed_rules()
+    trace = []
+
+    def add(stage: str, condition: str, key: str = "", limit: str = "") -> None:
+        rid = "liuyao." + key if key else None
+        evidence = reviewed.get(rid, [])
+        if not evidence and rid:
+            limit = (limit + "。" if limit else "") + "本条无已审书证"
+        trace.append({"stage": stage, "rule_id": rid, "condition": condition,
+                      "limitation": limit, "evidence": evidence})
+
+    category = use.get("use_god_category") or "未定"
+    focus = context.get("focus") or "未分题"
+    rule = ""
+    if category == "妻财" and context.get("advice") in ("回款", "薪酬", "投资"):
+        rule = "yimao.wealth" if alternate else "wealth_use"
+    elif alternate and category != "未定" and focus in ("项目进展", "合同签署", "文书进度"):
+        rule = "yimao.plan"
+    where = f"，{sel['name']}{sel['earthly_branch']}" if sel.get("name") and sel.get("earthly_branch") else ""
+    add("取用", f"{focus}取{category}{where}", rule, "现代问法由程序归类")
+    if alternate and use.get("has_fu_cang") and use.get("candidates"):
+        add("取用", "本卦缺用，查本宫首卦伏爻", "yimao.hidden")
+    if policy or context.get("advice") in ("疾病", "寻人", "胎产") or context.get("ask") == "地点":
+        candidates = "、".join(f"第{o['position']}爻{o['earthly_branch']}" for o in use.get("candidates", []))
+        add("限制", candidates or focus, limit=policy.get("why") or "此问不以通占判词或日期作答")
+        return trace
+    if not alternate and (use.get("use_god_count") or 0) > 1:
+        add("取用", "用神多现，按默认口径选择", "use_god_multi", "两现异说仍待裁定")
+    if not alternate and sel.get("is_fu_cang"):
+        add("取用", "取伏神", "fucang")
+    if strength:
+        calendar = f"{scene.get('month_branch', '')}月{scene.get('day_branch', '')}日"
+        status = f"月{strength.get('god_month_strength') or '未定'}、日{strength.get('god_day_strength') or '未定'}"
+        if alternate and strength.get("use_god_branch") == scene.get("day_branch"):
+            status += "，用神临日"
+        add("旺衰", f"{calendar}，{status}，综合{strength.get('strength_level') or '未定'}",
+            "yimao.strength" if alternate else "")
+        if alternate and strength.get("raw_empty"):
+            add("旺衰", "旬空未解" if strength["is_empty"] else "旬空填实", "yimao.void")
+        if not alternate:
+            for k, label, rid in (("is_month_break", "月破", "yuepo"), ("is_an_dong", "暗动", "andong"),
+                                  ("is_empty", "旬空", "xunkong_zhenjia")):
+                if strength.get(k):
+                    add("旺衰", label, rid)
+    rows = changes.get("details") or []
+    if not rows:
+        add("动变", changes.get("net_effect_description") or "无明动")
+    for row in rows:
+        name = row.get("name") or ""
+        kind = row.get("change_type") or ""
+        rule = ""
+        if alternate and row.get("moving_day_clash"):
+            add("动变", name + "日冲，" + row["moving_day_clash"], "yimao.scatter")
+        if alternate and row.get("changed_branch"):
+            rule = "yimao.change"
+        elif not alternate and kind in ("化进神", "化退神"):
+            rule = "jintui_shen"
+        branches = row.get("original_branch") or ""
+        if row.get("changed_branch"):
+            branches += "变" + row["changed_branch"]
+        add("动变", f"{name}{branches}，{kind}，{_effect_label(row)}", rule)
+    if alternate and synth.get("priority"):
+        add("综合", synth["priority"] + "，" + synth["verdict_description"], "yimao.priority", "轻重分档属工程归并")
+    window = con["应期窗口"]
+    days = window.get("候选") or []
+    if not days:
+        add("应期", "没有匹配的候选日", limit="有月份线索" if window.get("候选月") else "暂缓定日")
+    for rank, day in enumerate(days, 1):
+        name = next((it["rule"] for it in con["应期明细"] if it["date"] == day), "")
+        key = ""
+        if alternate:
+            key = "yimao.timing" if category == "妻财" else "yimao.general_timing"
+        elif strength.get("is_month_break") and name.startswith(("月破逢值", "月破逢合")):
+            key = "yingqi_rules"
+        add("应期", f"候选{rank}，{name or '原记录缺少规则名'}", key)
+    return trace
+
+
+def _comparison_facts(result: dict) -> dict:
+    chain = result["thinking_chain"]
+    use = chain["step2_use_god_identification"]
+    sel = use.get("selected_use_god") or {}
+    changes = chain["step4_change_analysis"].get("details") or []
+    con = result["conclusion"]
+    limited = next((t["limitation"] for t in result["rule_trace"] if t["stage"] == "限制"), None)
+    return {
+        "取用": (use.get("use_god_category") or "未定") + (sel.get("name") or "") + (sel.get("earthly_branch") or ""),
+        "旺衰": result["chart_summary"].get("旺衰") or "未定",
+        "动变": "、".join(f"{r.get('name')} {_effect_label(r)}" for r in changes) or "无明动",
+        "判断": limited or con["方向"],
+        "应期": [] if limited else con["应期窗口"]["候选"],
+    }
+
+
+def compare_readings(primary: dict, other: dict) -> dict:
+    left, right = _comparison_facts(primary), _comparison_facts(other)
+    differences = [{"stage": k, "primary": v, "other": right[k]} for k, v in left.items() if v != right[k]]
+    return {k: other[k] for k in ("profile", "chart_summary", "conclusion", "rule_trace")} | {
+        "differences": differences}

@@ -8,6 +8,10 @@ expected 只含**书上明写的四柱**（客观标的）；「状元/词林/�
 **不入 expected**（docs/EVAL-PLAN.md §2.2 不可评清单：富贵层次无客观标的、不计分），逐字保留在 note 供回指。
 公历时刻由内核历法**反查**：穷举 1900–2100 逐日，找四柱与书面全同的真实时刻
 （确定性重建，不是猜；命例四柱在该窗口无解者如实跳过并计数）。
+2026-12-27（第八百六十四批）改走 **instant** 交节瞬间口径，并在目标时支内取
+首尾与中点候选人时刻：旧版按 day 口径在午时筛三柱、再直接取时支中点，会把
+交节前的时支硬配成新月／新年（5 例四柱错月）；instant 下同一四柱在不同甲子
+可落到合法时刻，故反查选项按连续日期枚举、存量同步时优先保留已合法者。
 """
 from __future__ import annotations
 
@@ -22,7 +26,7 @@ except Exception:
     pass
 
 import json
-import sys
+import argparse
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -34,7 +38,14 @@ for _p in (str(DISC / "scripts"), str(CORE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from yishu_core.ganzhi_calendar import EARTHLY_BRANCHES, HEAVENLY_STEMS, ganzhi_of  # noqa: E402
+from yishu_core.ganzhi_calendar import (  # noqa: E402
+    EARTHLY_BRANCHES,
+    HEAVENLY_STEMS,
+    day_ganzhi_of,
+    ganzhi_pair,
+    ganzhi_of,
+    year_ganzhi_index,
+)
 
 SRC = DISC / "data" / "sources" / "qiong-tong-bao-jian.wikitext.txt"
 CASES = DISC / "data" / "cases" / "bazi_classical_cases.json"
@@ -99,26 +110,104 @@ def parse_tables() -> list[dict]:
     return parsed
 
 
-def build_datetime_index(pillars_set: set[tuple]) -> dict[tuple, str]:
-    """穷举 1900–2100 逐日（午时），按 年/月/日 三柱过滤；命中日再定时辰。"""
-    found: dict[tuple, str] = {}
-    day = datetime(1900, 2, 20, 12, 0)
-    end = datetime(2100, 12, 31, 12, 0)
-    while day <= end:
-        m = ganzhi_of(day, boundary="day")
-        triple = (m.year_ganzhi, m.month_ganzhi, m.day_ganzhi)
-        matched = [t for t in pillars_set if t[:3] == triple]
-        for t in matched:
-            hb = t[3][1]
-            dt_hit = day.replace(hour=REPR_HOUR[hb], minute=30)
-            m2 = ganzhi_of(dt_hit, boundary="day")
-            if (m2.year_ganzhi, m2.month_ganzhi, m2.day_ganzhi, m2.hour_ganzhi) == t:
-                found[t] = dt_hit.strftime("%Y-%m-%d %H:%M")
-        day += timedelta(days=1)
+def candidate_clock_times(branch: str) -> list[tuple[int, int]]:
+    """同一日历日内时支为 branch 的候选钟面时刻（升序）。
+
+    子时跨日界：00:00–00:59 与 23:00–23:59 都按当日日柱起时（内核 same-day 口径）。
+    其余时支覆盖 [start, start+2h)，取两小时的中点（:30，同步时优先）与首尾
+    安全边（:05／:55）；交节落在时支内部时，前段仍可命中旧月、后段可命中新月。
+    """
+    if branch == "子":
+        return [(0, 5), (0, 30), (0, 55), (23, 5), (23, 30), (23, 55)]
+    h = REPR_HOUR[branch]  # 该时支起始钟点：丑=1、寅=3、…、亥=21
+    return [(h, 5), (h, 30), (h + 1, 30), (h + 1, 55)]
+
+
+def build_datetime_options(pillars_set: set[tuple]) -> dict[tuple, list[str]]:
+    """在 1900–2100 反查四柱全同的 instant 合法时刻（按日期/钟点升序）。
+
+    年柱每 60 年同值 → 先筛候选公历年；再以 `day_ganzhi_of`（纯日序，最廉）
+    筛日柱，命中日才对该目标时支试候选钟点并调用完整 `ganzhi_of`（instant）。
+    比较的是完整四柱，所以「交节前是旧月、交节后才是新月」不会再被时支中点掩盖。
+    """
+    years_by_gz: dict[str, list[int]] = {}
+    for y in range(1900, 2101):
+        ygz = ganzhi_pair(year_ganzhi_index(datetime(y, 7, 1), boundary="instant"))
+        years_by_gz.setdefault(ygz, []).append(y)
+
+    found: dict[tuple, list[str]] = {}
+    for t in sorted(pillars_set):
+        for y in years_by_gz.get(t[0], ()):
+            day = datetime(y, 1, 1)
+            end = datetime(y, 12, 31)
+            while day <= end:
+                if day_ganzhi_of(day.year, day.month, day.day) != t[2]:
+                    day += timedelta(days=1)
+                    continue
+                for hh, mm in candidate_clock_times(t[3][1]):
+                    dt_hit = day.replace(hour=hh, minute=mm)
+                    m = ganzhi_of(dt_hit, boundary="instant")
+                    if (m.year_ganzhi, m.month_ganzhi, m.day_ganzhi, m.hour_ganzhi) == t:
+                        found.setdefault(t, []).append(dt_hit.strftime("%Y-%m-%d %H:%M"))
+                day += timedelta(days=1)
     return found
 
 
+def build_datetime_index(pillars_set: set[tuple]) -> dict[tuple, str]:
+    """每个目标四柱取最早一枚 instant 合法时刻（供新增行使用）。"""
+    return {t: opts[0] for t, opts in build_datetime_options(pillars_set).items() if opts}
+
+
+def sync_existing_datetimes(store: dict, options: dict[tuple, list[str]]) -> int:
+    """把存量 MP 命例的 datetime 对齐到 instant 合法时刻。
+
+    已在合法候选内的 datetime 原样保留（最小改动）；不合法的取与旧值时间差
+    最小的一枚合法候选（同日可修者留在同日，60 年同甲子可修者移到最近甲子）。
+    只改 `pillars.datetime`，不碰 expected／source_quote／note／id。
+    """
+    updated = 0
+    for c in store.get("cases") or []:
+        if not str(c.get("id", "")).startswith("MP") or c.get("book") != "穷通宝鉴":
+            continue
+        expected = (c.get("expected") or {}).get("pillars") or {}
+        key = tuple(expected.get(k) for k in ("year", "month", "day", "hour"))
+        if not all(key):
+            continue
+        opts = options.get(key) or []
+        if not opts:
+            continue
+        pl = c.get("pillars") or {}
+        cur = pl.get("datetime")
+        anchors = [s for s in opts if s.endswith(":30")]
+        if cur in (anchors or opts):
+            continue
+        pool = anchors or opts
+        if not cur:
+            chosen = pool[0]
+        else:
+            base = datetime.strptime(cur, "%Y-%m-%d %H:%M")
+
+            def _distance(s: str) -> tuple[int, int]:
+                cand = datetime.strptime(s, "%Y-%m-%d %H:%M")
+                return (
+                    abs((cand.date() - base.date()).days),
+                    abs((cand.hour * 60 + cand.minute) - (base.hour * 60 + base.minute)),
+                )
+
+            chosen = min(
+                pool,
+                key=lambda s: (_distance(s), s),
+            )
+        pl["datetime"] = chosen
+        updated += 1
+    return updated
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser(description="《穷通宝鉴》四柱命例评测集构建器（instant 反查）")
+    ap.add_argument("--sync-only", action="store_true",
+                    help="只把存量 MP 命例的 datetime 对齐到 instant 合法时刻，不新增案例")
+    args = ap.parse_args()
     rows = parse_tables()
     print(f"表内命例行: {len(rows)}")
 
@@ -127,20 +216,29 @@ def main() -> int:
         p4 = r["pillars"]
         pending.append(((p4, r["duan"], r["section"], r["quote"], r["line_no"]),
                         (p4["year"], p4["month"], p4["day"], p4["hour"])))
-    dt_map = build_datetime_index({tuple(t[1]) for t in pending})
+    options = build_datetime_options({tuple(t[1]) for t in pending})
+    dt_map = {t: opts[0] for t, opts in options.items() if opts}
 
     store = json.loads(CASES.read_text(encoding="utf-8"))
+    synced = sync_existing_datetimes(store, options)
+    if args.sync_only:
+        CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"--sync-only：同步 instant 反查 datetime {synced} 例 → {CASES.name}")
+        return 0
     cases = store.get("cases", [])
-    existing = {c["id"] for c in cases}
+    existing_keys = {(c.get("book"), c.get("source_quote")) for c in cases}
+    next_seq = len(cases) + 1
     added = skipped = 0
     for (p4, duan, section, quote, line_no), _key in pending:
-        cid = f"MP{len(cases) + 1 + added:03d}"
-        if cid in existing:
+        content = ("穷通宝鉴", quote)
+        if content in existing_keys:
             continue
         dt = dt_map.get((p4["year"], p4["month"], p4["day"], p4["hour"]))
         if not dt:
             skipped += 1
             continue
+        cid = f"MP{next_seq:03d}"
+        next_seq += 1
         cases.append({
             "id": cid,
             "split": "holdout",
@@ -153,6 +251,7 @@ def main() -> int:
                     + (f"；书断语「{duan}」（富贵层次，按规则不计分）" if duan else ""),
             "expected": {"pillars": dict(p4)},
         })
+        existing_keys.add(content)
         added += 1
 
     store["cases"] = cases
@@ -169,7 +268,7 @@ def main() -> int:
         "不是对齐分泛化证据。构建器：dev_tools/build_bazili_cases.py。",
     ]
     CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"新增 {added} 例（反查无解跳过 {skipped}）→ holdout 合计 "
+    print(f"新增 {added} 例（反查无解跳过 {skipped}；同步存量 datetime {synced} 例）→ holdout 合计 "
           f"{len(store['splits']['holdout'])}")
     return 0
 

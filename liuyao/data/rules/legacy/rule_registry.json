@@ -981,6 +981,182 @@
         "dim": "",
         "note": "验收＝复现书自断：WSD014（乾宫六世、世戌土、子孙子水、四爻午火生世、巳月）唯一吉方为『南』，『北方』以判衰候选身份保留；延医三档还出『南』『西南』与第三档前件（申金动生妻爻水 ⇒ 该爻之方西南）；逐字书据另见 liuyao/scripts/fangwei_rules.py 模块头（[14] 实测 4/4 命中）；负例三式全部被抓。未参与对齐分，不得虚标 classical_holdout"
       }
+    },
+    {
+      "rule_id": "liuyao.wealth_use",
+      "claim_id": "B001-A14",
+      "domain": "财物取用",
+      "impl": "engine/pipeline/step2.py:step2_identify_use_god",
+      "source": {
+        "book": "《增删卜易》",
+        "locator": "zengshan_buyi_dz.dz.txt:454",
+        "verified": false
+      },
+      "applicability": "问的是货财或交易款项",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.wealth",
+      "claim_id": "B009-A01",
+      "domain": "易冒·索逋、营利、谋利等财项",
+      "impl": "scripts/yimao.py:_select",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:1290",
+        "verified": false
+      },
+      "applicability": "索逋、营利、谋利等财项",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.hidden",
+      "claim_id": "B009-A03",
+      "domain": "易冒·本卦缺少所问六亲",
+      "impl": "scripts/yimao.py:_hidden",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:228",
+        "verified": false
+      },
+      "applicability": "本卦缺少所问六亲",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.strength",
+      "claim_id": "B009-A04",
+      "domain": "易冒·取定用爻后辨日月强弱",
+      "impl": "scripts/yimao.py:_situation",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:688",
+        "verified": false
+      },
+      "applicability": "取定用爻后辨日月强弱",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.scatter",
+      "claim_id": "B009-A12",
+      "domain": "易冒·动爻受日冲",
+      "impl": "scripts/yimao.py:_situation",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:416",
+        "verified": false
+      },
+      "applicability": "动爻受日冲。临月建、动空免散，另辨破空和绝冲。原主张 A05 留争议，补订 A12 独立复核。",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.change",
+      "claim_id": "B009-A06",
+      "domain": "易冒·有明动爻和相应变爻",
+      "impl": "scripts/yimao.py:_changes",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:214",
+        "verified": false
+      },
+      "applicability": "有明动爻和相应变爻",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.timing",
+      "claim_id": "B009-A07",
+      "domain": "易冒·所占为求财，依财爻处境取候时条件",
+      "impl": "scripts/yimao.py:_dates",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:1314",
+        "verified": false
+      },
+      "applicability": "所占为求财，依财爻处境取候时条件",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.general_timing",
+      "claim_id": "B009-A08",
+      "domain": "易冒·主象已确定且可辨空旺绝衰",
+      "impl": "scripts/yimao.py:_dates",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:700",
+        "verified": false
+      },
+      "applicability": "主象已确定且可辨空旺绝衰",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.priority",
+      "claim_id": "B009-A09",
+      "domain": "易冒·日月与动变同参",
+      "impl": "scripts/yimao.py:_priority",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:698",
+        "verified": false
+      },
+      "applicability": "日月与动变同参",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.void",
+      "claim_id": "B009-A10",
+      "domain": "易冒·爻值旬空",
+      "impl": "scripts/yimao.py:_situation",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:692",
+        "verified": false
+      },
+      "applicability": "爻值旬空",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.plan",
+      "claim_id": "B009-A11",
+      "domain": "易冒·谋事的主体与对象明确",
+      "impl": "scripts/yimao.py:_select",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:1425",
+        "verified": false
+      },
+      "applicability": "谋事的主体与对象明确",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
     }
   ]
 }

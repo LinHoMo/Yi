@@ -323,7 +323,10 @@ def test_default_profile_unique_and_implemented():
     assert dp["status"] == "implemented"
     assert schools["default_profile"] == dp["id"]
     registered = [p for p in schools["profiles"] if p["status"] == "registered"]
-    assert len(registered) >= 4
+    assert {p["id"] for p in registered} == {
+        "liuyao.profile.huozhulin", "liuyao.profile.huangjince", "liuyao.profile.yiyin"}
+    assert {p["id"] for p in schools["profiles"] if p["status"] == "implemented"} == {
+        dp["id"], "liuyao.profile.yimao"}
 
 
 def test_adjudications_semantic_unchanged_after_patch():

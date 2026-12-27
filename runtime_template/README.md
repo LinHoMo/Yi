@@ -52,7 +52,9 @@ python bin/yi.py bazi --print-paths
 
 ## 边界与能力
 
-- 本运行区只读使用 L2 技能包；升级技能包 = 用新 L2 包覆盖安装 `skills/`，
-  `config/local.json`、`out/`、`logs/`、`state/` 保持不动。
-- 当前不支持农历输入，也不做真太阳时校正：经度仅作记录、不折算；读数为机械结构因子，
-  古籍对齐分不等于现实预测命中率，医疗、法律、投资与重大决策以专业意见为准。
+- 本运行区只读使用 L2 技能包；升级走仓库根 `python bin/yi-init.py`：校验发布清单后
+  整体装入新的不可变安装代并原子切换 `runtime/current.json`，`config/local.json`、
+  `out/`、`logs/`、`state/` 保持不动，旧代保留可用 `--rollback` 回滚。
+- 八字可用 --calendar lunar --lunar 输入农历，闰月加 --leap。真太阳时需 --true-sun、经度与时区或标准时差。六爻用公历起卦，农历节日可作问题期限。
+- 两科都支持 --fmt html、--profile 与同盘 --compare-profile。导出原始记录用 --from-run 搭配 --fmt。
+- 古籍对齐分不等于现实预测命中率，医疗、法律、投资与重大决策以专业意见为准。

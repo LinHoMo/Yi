@@ -79,6 +79,7 @@ from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 import analyze as analyze_mod  # noqa: E402
 import chart as chart_mod  # noqa: E402
+from lineage import rule_set_version  # noqa: E402
 
 CASES_PATH = DISC / "data" / "cases" / "bazi_classical_cases.json"
 EXTERNAL_PATH = DISC / "data" / "cases" / "bazi_external_cases.json"
@@ -155,9 +156,9 @@ def _pillars_to_datetime(pillars: dict) -> str | None:
     return pillars.get("datetime")
 
 
-def _run_one_bazi_case(item: tuple[str, dict | None, str]) -> tuple[str, dict]:
+def _run_one_bazi_case(item: tuple[str, dict | None, str, str | None]) -> tuple[str, dict]:
     """顶层 worker：单例 chart→analyze，供串行与 spawn 进程池共用。"""
-    cid, case, gender_default = item
+    cid, case, gender_default, profile_id = item
     if case is None:
         return "missing_case", {"id": cid, "error": "案例不存在"}
     dt = _pillars_to_datetime(case.get("pillars") or {})
@@ -180,7 +181,7 @@ def _run_one_bazi_case(item: tuple[str, dict | None, str]) -> tuple[str, dict]:
                     },
                 }
             ch = chart_mod.chart_from_pillars(gz, gender=gender)
-        an = dict(analyze_mod.analyze(ch))
+        an = dict(analyze_mod.analyze(ch, profile_id=profile_id))
         an["id"] = cid
         # 大运顺逆：analyze 未把它提到顶层，这里按同一内核口径补上（不新造判据）
         if not an.get("dayun_direction"):
@@ -195,7 +196,7 @@ def _run_one_bazi_case(item: tuple[str, dict | None, str]) -> tuple[str, dict]:
 
 
 def run_ids(ids: list[str], gender_default: str = "",
-            cases_by_id: dict | None = None) -> dict:
+            cases_by_id: dict | None = None, *, profile_id: str | None = None) -> dict:
     """逐例跑 chart→analyze，收集引擎输出；多例时有界并行，结果顺序不变。
 
     案例给公历 datetime → chart（干支历换算）；只给四柱 → chart_from_pillars
@@ -203,7 +204,7 @@ def run_ids(ids: list[str], gender_default: str = "",
     `cases_by_id` 供外部分片文件注入案例（缺省用主案例集）。
     """
     by_id = cases_by_id if cases_by_id is not None else {c["id"]: c for c in load_cases()}
-    items = [(cid, by_id.get(cid), gender_default) for cid in ids]
+    items = [(cid, by_id.get(cid), gender_default, profile_id) for cid in ids]
     if len(items) <= 1:
         results = [_run_one_bazi_case(item) for item in items]
     else:
@@ -593,7 +594,7 @@ def print_strength_reading(rows: list[dict]) -> None:
           "首批 太旺/旺极→偏旺、衰/太衰/衰极→偏弱；第二批 旺极/旺矣→偏旺、衰弱/虚弱/虚弱极→偏弱；第三批 中和纯粹/中和之象/中和之气→中和；第四批 身弱→偏弱、身旺→偏旺）。本集永不调参。")
 
 
-def _engine_git_key(ids) -> str:
+def _engine_git_key(ids, profile_id: str | None = None) -> str:
     """引擎输出缓存的键：git 状态（HEAD＋工作树 diff＋status）＋ ids。
 
     任何被跟踪文件改动或新增未忽略文件都会让键变→缓存失效，**绝不返回陈旧分数**；
@@ -606,6 +607,11 @@ def _engine_git_key(ids) -> str:
         except Exception:  # noqa: BLE001
             return b""
     h = hashlib.sha256()
+    h.update((profile_id or "default").encode())
+    h.update(rule_set_version().encode())
+    for module in sorted((DISC / "scripts").rglob("*.py")):
+        h.update(module.relative_to(DISC).as_posix().encode())
+        h.update(module.read_bytes())
     h.update(_git("rev-parse", "HEAD"))
     h.update(_git("diff", "--binary", "HEAD"))
     h.update(_git("status", "--porcelain"))
@@ -618,6 +624,7 @@ def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(
         description="八字科八字古籍案例对齐评分（非现实预测命中率；方法学见 docs/EVAL-PLAN.md）")
+    ap.add_argument("--profile", action=analyze_mod._OnceAction, help="独立评测指定口径")
     ap.add_argument("--split", choices=["tune", "holdout", "all", "external_holdout"],
                     default="all")
     ap.add_argument("--ids", nargs="*", help="指定案例 ID，优先于 --split")
@@ -629,6 +636,13 @@ def main() -> int:
     ap.add_argument("--save", action="store_true", help="写出 JSON 明细到 data/cache/")
     args = ap.parse_args()
 
+    try:
+        profile = analyze_mod.resolve_profile(args.profile)
+    except analyze_mod.ProfileSelectionError as exc:
+        ap.error(str(exc))
+    suffix = "_" + profile["id"] if args.profile else ""
+    if args.profile:
+        print("评测口径：" + profile["id"])
     if args.cases:
         CASES_PATH = args.cases.resolve()
 
@@ -656,11 +670,15 @@ def main() -> int:
     if args.stage == "score" and args.engine_file:
         loaded = json.loads(Path(args.engine_file).read_text(encoding="utf-8"))
         engine_out = loaded.get("engine_output", loaded)
+        for row in engine_out.get("cases", []):
+            saved = (row.get("profile") or {}).get("id")
+            if not row.get("error") and (saved or args.profile) and saved != profile["id"]:
+                ap.error("指定评测口径与引擎记录不符或记录缺少口径")
         label = f"{label}(cached)"
     else:
         _cache_ok = (not args.cases) and (not args.ids)
-        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}.json"
-        _ckey = _engine_git_key(ids) if _cache_ok else None
+        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}{suffix}.json"
+        _ckey = _engine_git_key(ids, args.profile) if _cache_ok else None
         engine_out = None
         if _cache_ok and _cache_path.exists():
             try:
@@ -673,7 +691,7 @@ def main() -> int:
         if engine_out is None:
             print(f"运行 {len(ids)} 例（{label}）…")
             cases_by_id = {c["id"]: c for c in ext_store.get("cases", [])} if external else None
-            engine_out = run_ids(ids, cases_by_id=cases_by_id)
+            engine_out = run_ids(ids, cases_by_id=cases_by_id, profile_id=args.profile)
             if _cache_ok:
                 try:
                     _cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -768,7 +786,7 @@ def main() -> int:
 
     if args.save:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        out = OUT_DIR / f"eval_{label}.json"
+        out = OUT_DIR / f"eval_{label}{suffix}.json"
         _atomic_write_text(out, json.dumps({"results": res, "engine_output": engine_out},
                                            ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)

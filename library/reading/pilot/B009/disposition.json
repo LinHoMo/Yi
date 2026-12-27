@@ -1,0 +1,484 @@
+{
+  "source_id": "B009",
+  "chapters": [
+    {
+      "chapter_id": "J01-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J01-C010",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C001",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A06",
+        "B009-A09"
+      ]
+    },
+    {
+      "chapter_id": "J02-C002",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A03"
+      ]
+    },
+    {
+      "chapter_id": "J02-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J02-C010",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C005",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A04"
+      ]
+    },
+    {
+      "chapter_id": "J03-C006",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A12"
+      ]
+    },
+    {
+      "chapter_id": "J03-C007",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A05",
+        "B009-A12"
+      ]
+    },
+    {
+      "chapter_id": "J03-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J03-C010",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A02"
+      ]
+    },
+    {
+      "chapter_id": "J04-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J04-C010",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C001",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A04",
+        "B009-A05",
+        "B009-A06",
+        "B009-A07",
+        "B009-A08",
+        "B009-A09",
+        "B009-A10",
+        "B009-A12"
+      ]
+    },
+    {
+      "chapter_id": "J05-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J05-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J06-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J07-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C001",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A01",
+        "B009-A07"
+      ]
+    },
+    {
+      "chapter_id": "J08-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C009",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J08-C010",
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A01",
+        "B009-A11"
+      ]
+    },
+    {
+      "chapter_id": "J09-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J09-C008",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C001",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C002",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C003",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C004",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C005",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C006",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    },
+    {
+      "chapter_id": "J10-C007",
+      "status": "not_read",
+      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+    }
+  ]
+}

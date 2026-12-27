@@ -1,0 +1,1160 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B003",
+  "source_file": "yilin_buyi_dz.dz.txt",
+  "source_sha256": "54b2f91975d2a8f5e23c2b8c6785b9394d2357a04f6039177824b3c24a45f23a",
+  "source_bytes": 343519,
+  "total_lines": 2411,
+  "body_start_line": 336,
+  "chapter_count": 143,
+  "paragraph_count": 1790,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "天时晴雨章第二",
+      "volume": 0,
+      "start_line": 336,
+      "end_line": 366,
+      "paragraph_count": 29
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "地理风水章第三",
+      "volume": 0,
+      "start_line": 367,
+      "end_line": 385,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "朝廷国事章第四",
+      "volume": 0,
+      "start_line": 386,
+      "end_line": 421,
+      "paragraph_count": 34
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "出师征伐章第五",
+      "volume": 0,
+      "start_line": 422,
+      "end_line": 496,
+      "paragraph_count": 73
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "年时丰歉章第六",
+      "volume": 0,
+      "start_line": 497,
+      "end_line": 517,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "身命造化章第七",
+      "volume": 0,
+      "start_line": 518,
+      "end_line": 574,
+      "paragraph_count": 55
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "六亲寿命章第八",
+      "volume": 0,
+      "start_line": 575,
+      "end_line": 588,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "倩媒说合章第九",
+      "volume": 0,
+      "start_line": 589,
+      "end_line": 597,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "婚姻嫁娶章第十",
+      "volume": 0,
+      "start_line": 598,
+      "end_line": 629,
+      "paragraph_count": 30
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "女卜男婚章第十一",
+      "volume": 0,
+      "start_line": 630,
+      "end_line": 638,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "女家择婿章第十二",
+      "volume": 0,
+      "start_line": 639,
+      "end_line": 645,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "后嗣有无章第十三",
+      "volume": 0,
+      "start_line": 646,
+      "end_line": 656,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "怀胎虚实章第十四",
+      "volume": 0,
+      "start_line": 657,
+      "end_line": 663,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "安护胎息章第十五",
+      "volume": 0,
+      "start_line": 664,
+      "end_line": 678,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "收生保产章第十六",
+      "volume": 0,
+      "start_line": 679,
+      "end_line": 687,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "六甲生产章第十七",
+      "volume": 0,
+      "start_line": 688,
+      "end_line": 698,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "选择乳母章第十八",
+      "volume": 0,
+      "start_line": 699,
+      "end_line": 707,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "婴童否泰章第十九",
+      "volume": 0,
+      "start_line": 708,
+      "end_line": 718,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "出继男女章第二十",
+      "volume": 0,
+      "start_line": 719,
+      "end_line": 725,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "承继绩嗣章第二十一",
+      "volume": 0,
+      "start_line": 726,
+      "end_line": 732,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "更名顶籍章第二十二",
+      "volume": 0,
+      "start_line": 733,
+      "end_line": 739,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "平生学艺章第二十三",
+      "volume": 0,
+      "start_line": 740,
+      "end_line": 754,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "五经定肄章第二十四",
+      "volume": 0,
+      "start_line": 755,
+      "end_line": 762,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "求师训迪章第二十五",
+      "volume": 0,
+      "start_line": 763,
+      "end_line": 778,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "求馆开设章第二十六",
+      "volume": 0,
+      "start_line": 779,
+      "end_line": 785,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "相资寓所章第二十七",
+      "volume": 0,
+      "start_line": 786,
+      "end_line": 799,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C027",
+      "title": "应举科名章第二十八",
+      "volume": 0,
+      "start_line": 800,
+      "end_line": 810,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C028",
+      "title": "仕宦升迁章第二十九",
+      "volume": 0,
+      "start_line": 811,
+      "end_line": 822,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C029",
+      "title": "袭求武弁章第三十",
+      "volume": 0,
+      "start_line": 823,
+      "end_line": 837,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C030",
+      "title": "援监纳吏章第三十一",
+      "volume": 0,
+      "start_line": 838,
+      "end_line": 846,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C031",
+      "title": "选缺参房章第三十二",
+      "volume": 0,
+      "start_line": 847,
+      "end_line": 855,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C032",
+      "title": "官员荐奖章第三十三",
+      "volume": 0,
+      "start_line": 856,
+      "end_line": 871,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C033",
+      "title": "上书咎奏章第三十四",
+      "volume": 0,
+      "start_line": 872,
+      "end_line": 878,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C034",
+      "title": "朝天面旨章第三十五",
+      "volume": 0,
+      "start_line": 879,
+      "end_line": 887,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C035",
+      "title": "恩封诰命章第三十六",
+      "volume": 0,
+      "start_line": 888,
+      "end_line": 896,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C036",
+      "title": "文书消息章第三十七",
+      "volume": 0,
+      "start_line": 897,
+      "end_line": 903,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C037",
+      "title": "趋谒贵人章第三十八",
+      "volume": 0,
+      "start_line": 904,
+      "end_line": 912,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C038",
+      "title": "谋望成事章第三十九",
+      "volume": 0,
+      "start_line": 913,
+      "end_line": 922,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C039",
+      "title": "谋役顶名章第四十",
+      "volume": 0,
+      "start_line": 923,
+      "end_line": 938,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C040",
+      "title": "扳人帮役章第四十二",
+      "volume": 0,
+      "start_line": 939,
+      "end_line": 945,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C041",
+      "title": "除名脱役章第四十三",
+      "volume": 0,
+      "start_line": 946,
+      "end_line": 954,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C042",
+      "title": "人宅六事章第四十四",
+      "volume": 0,
+      "start_line": 955,
+      "end_line": 1009,
+      "paragraph_count": 53
+    },
+    {
+      "chapter_id": "J00-C043",
+      "title": "创造宫室章第四十五",
+      "volume": 0,
+      "start_line": 1010,
+      "end_line": 1016,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C044",
+      "title": "修方动土章第四十六",
+      "volume": 0,
+      "start_line": 1017,
+      "end_line": 1025,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C045",
+      "title": "工匠巧拙章第四十七",
+      "volume": 0,
+      "start_line": 1026,
+      "end_line": 1034,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C046",
+      "title": "涓选日时章第四十八",
+      "volume": 0,
+      "start_line": 1035,
+      "end_line": 1045,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C047",
+      "title": "迁移居什章第四十九",
+      "volume": 0,
+      "start_line": 1046,
+      "end_line": 1056,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C048",
+      "title": "同居共寓章第五十",
+      "volume": 0,
+      "start_line": 1057,
+      "end_line": 1065,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C049",
+      "title": "置产立户章第五十一",
+      "volume": 0,
+      "start_line": 1066,
+      "end_line": 1074,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C050",
+      "title": "寄装丁产章第五十二",
+      "volume": 0,
+      "start_line": 1075,
+      "end_line": 1083,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C051",
+      "title": "治家分合章第五十三",
+      "volume": 0,
+      "start_line": 1084,
+      "end_line": 1094,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C052",
+      "title": "添丁纳使章第五十四",
+      "volume": 0,
+      "start_line": 1095,
+      "end_line": 1101,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C053",
+      "title": "雇请人工章第五十五",
+      "volume": 0,
+      "start_line": 1102,
+      "end_line": 1108,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C054",
+      "title": "布种田禾章第五十六",
+      "volume": 0,
+      "start_line": 1109,
+      "end_line": 1113,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C055",
+      "title": "浼妇育蚕章第五十七",
+      "volume": 0,
+      "start_line": 1114,
+      "end_line": 1122,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C056",
+      "title": "养蚕作茧章第五十八",
+      "volume": 0,
+      "start_line": 1123,
+      "end_line": 1137,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C057",
+      "title": "桑叶贵贱章第五十九",
+      "volume": 0,
+      "start_line": 1138,
+      "end_line": 1155,
+      "paragraph_count": 16
+    },
+    {
+      "chapter_id": "J00-C058",
+      "title": "六畜禽兽章第六十",
+      "volume": 0,
+      "start_line": 1156,
+      "end_line": 1170,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C059",
+      "title": "忧疑损害章第六十一",
+      "volume": 0,
+      "start_line": 1171,
+      "end_line": 1187,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C060",
+      "title": "防非避讼章第六十二",
+      "volume": 0,
+      "start_line": 1188,
+      "end_line": 1198,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C061",
+      "title": "防火避焰章第六十三",
+      "volume": 0,
+      "start_line": 1199,
+      "end_line": 1205,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C062",
+      "title": "提防盗贼章第六十四",
+      "volume": 0,
+      "start_line": 1206,
+      "end_line": 1212,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C063",
+      "title": "御避灾患章第六十五",
+      "volume": 0,
+      "start_line": 1213,
+      "end_line": 1219,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C064",
+      "title": "何处得病章第六十六",
+      "volume": 0,
+      "start_line": 1220,
+      "end_line": 1240,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C065",
+      "title": "痘疹起回章第六十七",
+      "volume": 0,
+      "start_line": 1241,
+      "end_line": 1247,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C066",
+      "title": "病源真假章第六十八",
+      "volume": 0,
+      "start_line": 1248,
+      "end_line": 1254,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C067",
+      "title": "疾病吉凶章第六十九",
+      "volume": 0,
+      "start_line": 1255,
+      "end_line": 1280,
+      "paragraph_count": 24
+    },
+    {
+      "chapter_id": "J00-C068",
+      "title": "灾病缠脱章第七十",
+      "volume": 0,
+      "start_line": 1281,
+      "end_line": 1287,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C069",
+      "title": "却避灾暑章第七十一",
+      "volume": 0,
+      "start_line": 1288,
+      "end_line": 1303,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C070",
+      "title": "求医疗病章第七十二",
+      "volume": 0,
+      "start_line": 1304,
+      "end_line": 1309,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C071",
+      "title": "医家治病章第七十三",
+      "volume": 0,
+      "start_line": 1310,
+      "end_line": 1318,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C072",
+      "title": "搜决神鬼章第七十四",
+      "volume": 0,
+      "start_line": 1319,
+      "end_line": 1424,
+      "paragraph_count": 104
+    },
+    {
+      "chapter_id": "J00-C073",
+      "title": "僧道贤愚章第七十五",
+      "volume": 0,
+      "start_line": 1425,
+      "end_line": 1443,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C074",
+      "title": "还赛解厄章第七十六",
+      "volume": 0,
+      "start_line": 1444,
+      "end_line": 1454,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C075",
+      "title": "奉安神位章第七十七",
+      "volume": 0,
+      "start_line": 1455,
+      "end_line": 1477,
+      "paragraph_count": 21
+    },
+    {
+      "chapter_id": "J00-C076",
+      "title": "停棺举殡章第七十八",
+      "volume": 0,
+      "start_line": 1478,
+      "end_line": 1486,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C077",
+      "title": "怪梦感应章第七十九",
+      "volume": 0,
+      "start_line": 1487,
+      "end_line": 1511,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C078",
+      "title": "报应雪冤章第八十",
+      "volume": 0,
+      "start_line": 1512,
+      "end_line": 1520,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C079",
+      "title": "察人喜怒章第八十一",
+      "volume": 0,
+      "start_line": 1521,
+      "end_line": 1529,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C080",
+      "title": "探人虚实章第八十二",
+      "volume": 0,
+      "start_line": 1530,
+      "end_line": 1536,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C081",
+      "title": "用人藏否章第八十三",
+      "volume": 0,
+      "start_line": 1537,
+      "end_line": 1545,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C082",
+      "title": "仗托人力章第八十四",
+      "volume": 0,
+      "start_line": 1546,
+      "end_line": 1556,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C083",
+      "title": "继身受产章第八十五",
+      "volume": 0,
+      "start_line": 1557,
+      "end_line": 1571,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C084",
+      "title": "防老膳终章第八十六",
+      "volume": 0,
+      "start_line": 1572,
+      "end_line": 1582,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C085",
+      "title": "养亲馆友章第八十七",
+      "volume": 0,
+      "start_line": 1583,
+      "end_line": 1597,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C086",
+      "title": "登舟涉水章第八十八",
+      "volume": 0,
+      "start_line": 1598,
+      "end_line": 1614,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C087",
+      "title": "风行顺逆章第八十九",
+      "volume": 0,
+      "start_line": 1615,
+      "end_line": 1623,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C088",
+      "title": "乘车驾马章第九十",
+      "volume": 0,
+      "start_line": 1624,
+      "end_line": 1636,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C089",
+      "title": "水陆出行章第九十一",
+      "volume": 0,
+      "start_line": 1637,
+      "end_line": 1651,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C090",
+      "title": "同行共处章第九十二",
+      "volume": 0,
+      "start_line": 1652,
+      "end_line": 1660,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C091",
+      "title": "关隘津渡章第九十三",
+      "volume": 0,
+      "start_line": 1661,
+      "end_line": 1671,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C092",
+      "title": "旅望行人章第九十四",
+      "volume": 0,
+      "start_line": 1672,
+      "end_line": 1687,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C093",
+      "title": "行人远回章第九十五",
+      "volume": 0,
+      "start_line": 1688,
+      "end_line": 1698,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C094",
+      "title": "音书远信章第九十六",
+      "volume": 0,
+      "start_line": 1699,
+      "end_line": 1709,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C095",
+      "title": "觅人访友章第九十七",
+      "volume": 0,
+      "start_line": 1710,
+      "end_line": 1716,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C096",
+      "title": "中途候客章第九十八",
+      "volume": 0,
+      "start_line": 1717,
+      "end_line": 1732,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C097",
+      "title": "招宾接客章第九十九",
+      "volume": 0,
+      "start_line": 1733,
+      "end_line": 1745,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C098",
+      "title": "陪宾优劣章第一百",
+      "volume": 0,
+      "start_line": 1746,
+      "end_line": 1756,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C099",
+      "title": "交朋结友章第一百一",
+      "volume": 0,
+      "start_line": 1757,
+      "end_line": 1769,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C100",
+      "title": "纠合夥伴章第一百二",
+      "volume": 0,
+      "start_line": 1770,
+      "end_line": 1782,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C101",
+      "title": "投行损益章第一百三",
+      "volume": 0,
+      "start_line": 1783,
+      "end_line": 1799,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C102",
+      "title": "求财觅利章第一百四",
+      "volume": 0,
+      "start_line": 1800,
+      "end_line": 1820,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C103",
+      "title": "开张店肆章第一百五",
+      "volume": 0,
+      "start_line": 1821,
+      "end_line": 1831,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C104",
+      "title": "收顿货物章第一百六",
+      "volume": 0,
+      "start_line": 1832,
+      "end_line": 1843,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C105",
+      "title": "托本求利章第一百七",
+      "volume": 0,
+      "start_line": 1844,
+      "end_line": 1856,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C106",
+      "title": "索取债利章第一百八",
+      "volume": 0,
+      "start_line": 1857,
+      "end_line": 1869,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C107",
+      "title": "借贷财物章第一百九",
+      "volume": 0,
+      "start_line": 1870,
+      "end_line": 1882,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C108",
+      "title": "摇会得失章第一百十",
+      "volume": 0,
+      "start_line": 1883,
+      "end_line": 1891,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C109",
+      "title": "变产求财章第一百十一",
+      "volume": 0,
+      "start_line": 1892,
+      "end_line": 1900,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C110",
+      "title": "博戏求财章第一百十二",
+      "volume": 0,
+      "start_line": 1901,
+      "end_line": 1911,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C111",
+      "title": "捕猎畋渔章第一百十三",
+      "volume": 0,
+      "start_line": 1912,
+      "end_line": 1920,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C112",
+      "title": "安寄财物章第一百十四",
+      "volume": 0,
+      "start_line": 1921,
+      "end_line": 1941,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C113",
+      "title": "取赎人产章第一百十五",
+      "volume": 0,
+      "start_line": 1942,
+      "end_line": 1950,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C114",
+      "title": "探物真伪章第一百十六",
+      "volume": 0,
+      "start_line": 1951,
+      "end_line": 1961,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C115",
+      "title": "卧床趋避章第一百十七",
+      "volume": 0,
+      "start_line": 1962,
+      "end_line": 1975,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C116",
+      "title": "寿木喜忌章第一百十八",
+      "volume": 0,
+      "start_line": 1976,
+      "end_line": 1992,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C117",
+      "title": "妻仆去留章第一百十九",
+      "volume": 0,
+      "start_line": 1993,
+      "end_line": 2003,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C118",
+      "title": "斗殴争竞章第一百二十",
+      "volume": 0,
+      "start_line": 2004,
+      "end_line": 2014,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C119",
+      "title": "兴词举讼章第一百二十一",
+      "volume": 0,
+      "start_line": 2015,
+      "end_line": 2023,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C120",
+      "title": "讼师美恶章第一百二十二",
+      "volume": 0,
+      "start_line": 2024,
+      "end_line": 2034,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C121",
+      "title": "保人强弱章第一百二十三",
+      "volume": 0,
+      "start_line": 2035,
+      "end_line": 2045,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C122",
+      "title": "公私见证章第一百二十四",
+      "volume": 0,
+      "start_line": 2046,
+      "end_line": 2058,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C123",
+      "title": "官司胜负章第一百二十五",
+      "volume": 0,
+      "start_line": 2059,
+      "end_line": 2077,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C124",
+      "title": "忧监虑禁章第一百二十六",
+      "volume": 0,
+      "start_line": 2078,
+      "end_line": 2088,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C125",
+      "title": "离枷出狱章第一百二十七",
+      "volume": 0,
+      "start_line": 2089,
+      "end_line": 2099,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C126",
+      "title": "关提人卷章第一百二十八",
+      "volume": 0,
+      "start_line": 2100,
+      "end_line": 2116,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C127",
+      "title": "回关塌讼章第一百二十九",
+      "volume": 0,
+      "start_line": 2117,
+      "end_line": 2140,
+      "paragraph_count": 22
+    },
+    {
+      "chapter_id": "J00-C128",
+      "title": "公私和息章第一百三十",
+      "volume": 0,
+      "start_line": 2141,
+      "end_line": 2155,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C129",
+      "title": "申详允驳章第一百三十一",
+      "volume": 0,
+      "start_line": 2156,
+      "end_line": 2177,
+      "paragraph_count": 20
+    },
+    {
+      "chapter_id": "J00-C130",
+      "title": "营为嘱托章第一百三十二",
+      "volume": 0,
+      "start_line": 2178,
+      "end_line": 2190,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C131",
+      "title": "送物受返章第一百三十三",
+      "volume": 0,
+      "start_line": 2191,
+      "end_line": 2203,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C132",
+      "title": "昧情隐事章第一百三十四",
+      "volume": 0,
+      "start_line": 2204,
+      "end_line": 2213,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C133",
+      "title": "遗迷失物章第一百三十五",
+      "volume": 0,
+      "start_line": 2214,
+      "end_line": 2224,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C134",
+      "title": "捕捉逃亡章第一百三十六",
+      "volume": 0,
+      "start_line": 2225,
+      "end_line": 2280,
+      "paragraph_count": 54
+    },
+    {
+      "chapter_id": "J00-C135",
+      "title": "潜身避难章第一百三十七",
+      "volume": 0,
+      "start_line": 2281,
+      "end_line": 2295,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C136",
+      "title": "鬻身投主章第一百三十八",
+      "volume": 0,
+      "start_line": 2296,
+      "end_line": 2314,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C137",
+      "title": "投充兵卒章第一百三十九",
+      "volume": 0,
+      "start_line": 2315,
+      "end_line": 2331,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C138",
+      "title": "出家修行章第一百四十",
+      "volume": 0,
+      "start_line": 2332,
+      "end_line": 2358,
+      "paragraph_count": 25
+    },
+    {
+      "chapter_id": "J00-C139",
+      "title": "修真炼性章第一百四十一",
+      "volume": 0,
+      "start_line": 2359,
+      "end_line": 2372,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C140",
+      "title": "坐关不语章第一百四十二",
+      "volume": 0,
+      "start_line": 2373,
+      "end_line": 2385,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C141",
+      "title": "持斋受戒章第一百四十三",
+      "volume": 0,
+      "start_line": 2386,
+      "end_line": 2398,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C142",
+      "title": "开斋破戒章第一百四十四",
+      "volume": 0,
+      "start_line": 2399,
+      "end_line": 2405,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C143",
+      "title": "归宗还俗章第一百四十五",
+      "volume": 0,
+      "start_line": 2406,
+      "end_line": 2411,
+      "paragraph_count": 5
+    }
+  ],
+  "parents_sha256": "4b8a8f6eea3c81553ecfcab901702da440660947ecc3d3dbc95faf000f5245ef"
+}

@@ -11,7 +11,7 @@
 是否已实现、所属 profile。
 
 纪律：
-  - 纯机械生成，条目排序与字段取值全部来自 `divergences.json` / `schools.json`，
+  - 从 `divergences.json` / `schools.json` 和研究区 `school_research.json` 生成，
     不手写断语；生成内容不得含案例库路径（`data/cases/`）或断语字面量。
   - 两次生成必须字节级一致（无时间戳、无随机序）。
 
@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -66,6 +67,10 @@ STATUS_LABEL = {
     "open": "未决",
 }
 CASE_PATH_MARK = "data/cases/"
+RESEARCH = ROOT / "devkit" / "school_research.json"
+MODULES = {"bazi": ("强弱", "格局", "喜用", "岁运"),
+           "liuyao": ("取用", "旺衰", "动变", "应期")}
+WEIGHTS = {"sources": 35, "coverage": 30, "differences": 20, "validation": 15}
 
 
 def _force_utf8_stdio() -> None:
@@ -110,6 +115,78 @@ def _profile_cell(entry: dict) -> str:
     return _cell(choice.get("profile") or "—")
 
 
+def rank_candidates(rows: list[dict]) -> list[tuple[str, float]]:
+    """只排合格候选。各维按有相应证据的主干组数占四组的比例计分。"""
+    ranked = []
+    for row in rows:
+        evidence = row.get("verified", {})
+        if row["blocked"] or row["gap"] or not row["complete"]:
+            continue
+        if any(len(evidence.get(key, [])) != 4 for key in ("sources", "coverage")):
+            continue
+        score = sum(weight * len(evidence.get(key, [])) / 4 for key, weight in WEIGHTS.items())
+        ranked.append((row["id"], score))
+    return sorted(ranked, key=lambda pair: (-pair[1], pair[0]))
+
+
+def research_matrix(subj: str, profiles: list[dict], entries: list[dict], *,
+                    rankings_only: bool = False) -> list[str] | list[tuple[str, float]]:
+    research = _load_json(RESEARCH)[subj]
+    candidates = {p["id"]: p for p in profiles if not p.get("is_default")}
+    if candidates.keys() != research.keys():
+        raise ValueError(f"{subj} 候选与研究登记不一致：{sorted(candidates.keys() ^ research.keys())}")
+    sources = _load_json(ROOT / "library/books/registry.json")["books"]
+    books = {s["file"]: s for s in sources if s["subject"] == subj and s["kind"] == "base"}
+    statuses = {e["id"]: e["status"] for e in entries}
+    modules = MODULES[subj]
+    result = ["### 第二口径候选研究", "",
+              "研究线索按底本物理行标记，包含专占、注解或例示。各组须另核适用条件与例外。",
+              "", "| 候选与底本 | " + " | ".join(modules) + " | 差异与验证 | 缺口 |",
+              "|---|---|---|---|---|---|---|"]
+    rows = []
+    for pid, profile in candidates.items():
+        item = research[pid]
+        book = books[item["edition"]]
+        source = (ROOT / book["truth_path"]).read_bytes()
+        if hashlib.sha256(source).hexdigest() != book["sha256"]:
+            raise ValueError(f"{pid} 登记底本摘要不符")
+        text = source.decode("utf-8").splitlines()
+        locations = []
+        for module, numbers in zip(modules, item["lines"], strict=True):
+            if not numbers or any(n < 1 or n > len(text) or not text[n-1].strip() for n in numbers):
+                raise ValueError(f"{pid} 的{module}定位无正文：{numbers}")
+            locations.append("、".join(map(str, numbers)))
+        issues = {d["divergence"] for d in profile["decisions"]} | set(item.get("dependencies", []))
+        blocked = [i for i in sorted(issues) if statuses[i] in ("open", "frozen_by_user")]
+        gap = item["gap"] + "".join(f" {STATUS_LABEL[statuses[i]]} `{i}`" for i in blocked)
+        detail = item["difference"]
+        if item.get("probe"):
+            path, name = item["probe"].split("::")
+            if f"def {name}(" not in (ROOT / path).read_text(encoding="utf-8"):
+                raise ValueError(f"{pid} 缺同盘测试 {name}")
+            detail += f" `{path}` 的 `{name}`"
+        verified = item.get("verified", {})
+        for key, by_module in verified.items():
+            if key not in WEIGHTS or not isinstance(by_module, dict) or set(by_module) - set(modules):
+                raise ValueError(f"{pid} 评分维度或主干名无效：{key}")
+            for ref in by_module.values():
+                if not ref or not (ROOT / ref).is_file():
+                    raise ValueError(f"{pid} 缺少验收凭据 {ref}")
+        complete = profile["status"] == "implemented" and profile.get("maturity") == "complete"
+        rows.append(dict(item, id=pid, blocked=blocked, complete=complete))
+        cells = [f"`{pid}` `{book['truth_path']}`", *locations, detail, gap]
+        result.append("| " + " | ".join(map(_cell, cells)) + " |")
+    ranked = rank_candidates(rows)
+    if rankings_only:
+        return ranked
+    result.extend(["", "书证、主干任一缺组，存在冻结、未决或实现缺口的候选暂缓排名。"
+                   "直接书证 35 分、主干覆盖 30 分、实质差异 20 分、可执行与独立验证 15 分。"
+                   "每项按有验收凭据的组数除以四计分，同分按口径编号升序排列。", "",
+                   "正式候选排序：" + ("、".join(f"`{pid}` {score:g} 分" for pid, score in ranked)
+                                      or "尚无符合条件的第二口径。"), ""])
+    return result
+
+
 def render_index(subj: str, div: dict, schools: dict) -> str:
     cfg = SUBJECTS[subj]
     entries = sorted(div.get("entries") or [], key=lambda e: e.get("id", ""))
@@ -136,7 +213,7 @@ def render_index(subj: str, div: dict, schools: dict) -> str:
     lines.append("")
     lines.append("> 本文件由 `devkit/build_school_index.py` 机械生成，勿手改；真源为 "
                  f"`{cfg['div'].relative_to(ROOT).as_posix()}` 与 "
-                 f"`{cfg['schools'].relative_to(ROOT).as_posix()}`。")
+                 f"`{cfg['schools'].relative_to(ROOT).as_posix()}`。候选线索见 `devkit/school_research.json`。")
     lines.append("> 索引只登记结构口径与书证位置；古籍案例对齐分不等于现实预测命中率，"
                  "医疗、法律、投资与重大决策以专业意见为准。")
     lines.append("")
@@ -173,10 +250,12 @@ def render_index(subj: str, div: dict, schools: dict) -> str:
         scope = "、".join(p.get("scope") or [])
         lines.append("| {id} | {name} | {status} | {default} | {decisions} | {scope} |".format(
             id=_cell(p.get("id")), name=_cell(p.get("name")),
-            status=_cell(p.get("status")),
+            status=_cell(p.get("status")) + ("（专题研究）" if p.get("maturity") == "research" else ""),
             default="是" if p.get("is_default") else "否",
             decisions=len(p.get("decisions") or []), scope=_cell(scope)))
     lines.append("")
+
+    lines.extend(research_matrix(subj, profiles, entries))
 
     # 异说清单：按 kind 分组
     lines.append("## 三、异说清单（按 kind 分组）")
@@ -296,6 +375,17 @@ def selftest() -> int:
     if not any("负例③" in f for f in fails):
         print("负例③判红=False（正例）：索引无案例库路径")
 
+    proof = {key: dict.fromkeys(MODULES["bazi"], "fixture") for key in WEIGHTS}
+    candidate = dict(id="B", complete=True, gap="", blocked=[], verified=proof)
+    reduced = dict(proof, differences={}, validation={"格局": "fixture"})
+    probes = [candidate, dict(candidate, id="A"), dict(candidate, id="C", verified=reduced),
+              dict(candidate, id="frozen", blocked=["frozen"]), dict(candidate, id="partial", complete=False),
+              dict(candidate, id="no_source", verified=dict(proof, sources={})),
+              dict(candidate, id="no_module", verified=dict(proof, coverage={}))]
+    if rank_candidates(probes) != [("A", 100), ("B", 100), ("C", 68.75)]:
+        fails.append("候选资格筛选、加权或同分排序错误")
+    else:
+        print("√ 缺书证、主干不全及冻结均排除，加权和同分排序通过")
     if fails:
         for f in fails:
             print(f"× selftest：{f}")

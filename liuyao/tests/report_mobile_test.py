@@ -43,6 +43,88 @@ def _reading(q, yao="7,8,9,7,6,8"):
     return analyze(chart("manual", q, yao=yao, datetime_str="2026-12-10 15:00"))
 
 
+def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatch):
+    from copy import deepcopy
+    import rule_trace
+    other = "liuyao.profile.yimao"
+    source = chart("manual", "货款月底前能否到账", yao="7,8,9,7,6,8", datetime_str="2026-12-10 15:00")
+    original = deepcopy(source)
+    a = analyze(source, compare_profile_id=other)
+    assert source == original
+    b = analyze(source, profile_id=other)
+    peer = a["profile_comparison"]
+    for key in ("chart_summary", "profile", "conclusion", "rule_trace"):
+        assert peer[key] == b[key]
+    assert "judgment" not in peer["conclusion"] and "advanced_analysis" not in b
+    assert a["chart_summary"]["用神爻"] == b["chart_summary"]["用神爻"] == 4
+    assert {x["stage"] for x in peer["differences"]} == {"旺衰", "动变", "判断", "应期"}
+    assert a["thinking_chain"]["step3_strength_analysis"]["is_month_break"]
+    assert not b["thinking_chain"]["step3_strength_analysis"]["is_month_break"]
+    assert {r["rule_id"] for r in a["rule_trace"] if r["rule_id"]} == {
+        "liuyao.wealth_use", "liuyao.yuepo", "liuyao.jintui_shen", "liuyao.yingqi_rules"}
+    assert not any(x in brief(a) for x in ("忌神", "妻财", "月破", "回头克", "旬空", "平吉"))
+    assert "月底前" in brief(a).splitlines()[1]
+    for text in (render(a), render_html(a)):
+        assert text.index("到账仍有变数") < text.index("付款日") < text.index("取妻财为用") < text.index("同盘对照")
+        assert "liuyao.yimao.timing" in text
+    old = deepcopy(a)
+    old.pop("rule_trace")
+    old.pop("profile_comparison")
+    assert "历史记录未保存" in render(old)
+    a["rule_trace"][0]["evidence"] = [{"summary": "失效内容"}]
+    monkeypatch.setattr(rule_trace, "reviewed_rules", lambda: {})
+    assert "失效内容" not in render(a) and "原复核凭证已失效" in render(a)
+
+
+def test_yimao_missing_and_frozen_use_do_not_fall_back():
+    for q, reason in (("合同能签吗", "multiple"), ("我的申请怎么办", "scope")):
+        src = chart("manual", q, yao="7,7,7,7,7,7", datetime_str="2026-12-10 15:00")
+        result = analyze(src, profile_id="liuyao.profile.yimao")
+        step = result["thinking_chain"]["step2_use_god_identification"]
+        assert step["use_god_policy"]["reason"] == reason
+        assert not step["selected_use_god"] and not result["conclusion"]["应期"]
+        assert "口径受限" in brief(result) and result["conclusion"]["方向"] == "未定"
+        if reason == "multiple":
+            assert len(step["candidates"]) == 2 and "第3爻辰、第6爻戌" in render(result)
+
+
+def test_yimao_moving_day_clash_month_exception():
+    from yimao import _situation
+    from yishu_core.symbols import BRANCH_ELEMENTS
+    scene = {"day_branch": "午", "month_branch": "亥", "month_element": BRANCH_ELEMENTS["亥"],
+             "empty_branches": []}
+    assert _situation("子", True, scene)["scattered"]
+    assert not _situation("子", False, scene)["scattered"]
+    scene["empty_branches"] = ["子", "丑"]
+    moving_void = _situation("子", True, scene)
+    assert not moving_void["scattered"] and not moving_void["is_empty"]
+    scene.update(month_branch="午", month_element=BRANCH_ELEMENTS["午"])
+    broken = _situation("子", True, scene)
+    assert broken["is_empty"] and broken["is_month_break"] and not broken["scattered"]
+    scene.update(day_branch="申", empty_branches=["寅", "卯"])
+    absolute = _situation("寅", True, scene)
+    assert absolute["is_empty"] and not absolute["scattered"]
+    scene.update(day_branch="午", empty_branches=[])
+    scene.update(month_branch="子", month_element=BRANCH_ELEMENTS["子"])
+    assert not _situation("子", True, scene)["scattered"]
+
+
+def test_specific_document_object_is_not_swallowed_by_study_domain():
+    """留学签证问的是文书交付，不能只因“留学”套成考试成绩题。"""
+    for question in ("孩子留学签证能办下来吗", "我的护照丢了能补办吗"):
+        a = _reading(question)
+        ctx = a["thinking_chain"]["step2_use_god_identification"]["question_context"]
+        assert ctx["focus"] == "文书进度"
+        assert ctx["advice"] == "文书"
+        assert "成绩" not in brief(a)
+    # 泛泛问留学申请是否成功仍属学业题，不因上面的排除词误伤。
+    apply = _reading("留学申请能成功吗")
+    assert apply["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] == "考试学业"
+    # 未命中文书交付词时不硬套学业；未知事项保留取用未定。
+    luggage = _reading("孩子留学行李什么时候寄到")
+    assert luggage["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] != "考试学业"
+
+
 @pytest.mark.parametrize("question,focus,god,advice", [
     ("这周面试能拿到 OFFER 吗", "求职录用", "官鬼", "招聘方"),
     ("学校面试能通过吗", "考试学业", "父母", "考试"),
@@ -108,7 +190,9 @@ def test_date_precision_and_exit_from_void_are_consistent():
     assert "2026-12-16" == exit_day < after == "2026-12-26"
     assert a["conclusion"]["应期窗口"]["候选"] == ["2026-12-17", exit_day]
     for text in (brief(a), render(a), render_html(a)):
-        assert "判断有分歧" in text and "所取官鬼未持世" in text and after not in text
+        assert "判断有分歧" in text and after not in text
+    assert "所取官鬼未持世" not in brief(a)
+    assert all("所取官鬼未持世" in text for text in (render(a), render_html(a)))
     assert a == original
     exam = _reading("学校面试能通过吗")
     assert not exam["conclusion"]["judgment"]["overlay"] and "所取官鬼" not in brief(exam)
@@ -126,7 +210,8 @@ def test_change_polarity_and_hidden_movement_are_not_reversed():
     tc = a["thinking_chain"]
     change = next(f for f in tc["step5_synthesis"]["factor_contributions"] if f["factor"] == "change")
     assert change["polarity"] == 1 and "偏有利" in tc["step4_change_analysis"]["summary_text"]
-    assert "仇神化回头克" in brief(a) and "动爻来生" not in brief(a)
+    assert "仇神化回头克" in render(a) and "动爻来生" not in brief(a)
+    assert "仇神化回头克" not in brief(a)
     assert "分歧" in brief(a)
     hidden = _reading("面试能通过吗", "7,7,7,7,7,7")
     change = hidden["thinking_chain"]["step4_change_analysis"]
@@ -146,8 +231,8 @@ def test_applied_verdict_keeps_reason_and_factor_sum_together():
         assert change["reason"] in s5["summary_text"]
         assert round(sum(f["score"] for f in s5["factor_contributions"]), 2) == s5["score_before_overrides"]
     assert "眼下不宜发力" not in money["conclusion"]["说明"]
-    assert "化出之支值日" in brief(money) and "回头生" not in brief(money)
-    assert "大凶" not in brief(locked) and "原神不济" in brief(locked)
+    assert "化出之支值日" in render(money) and "回头生" not in brief(money)
+    assert "大凶" not in brief(locked) and "原神不济" in render(locked)
 
 
 def test_use_line_and_timing_must_refer_to_the_same_position():
@@ -158,13 +243,13 @@ def test_use_line_and_timing_must_refer_to_the_same_position():
     assert _moving_use_line(rows, {"selected_use_god": {"position": 5}}, "申") == rows[1]
     assert not _moving_use_line(rows, {"has_use_god_in_hexagram": False}, "申")
     money = _reading("何时能收回货款")
-    assert "月破逢值" in brief(money) and "月破出月" not in brief(money)
+    assert "月破逢值" in render(money) and "月破" not in brief(money)
 
 
 def test_questions_distinguish_searching_for_work_and_waiting_for_news():
     assert "简历" in brief(_reading("我在找工作，现在应该做什么"))
     assert "正式通知" in brief(_reading("找工作面试能通过吗"))
-    assert "取妻财为用" in brief(_reading("今年我能赚到钱吗"))
+    assert "取妻财为用" in render(_reading("今年我能赚到钱吗"))
 
 
 def test_common_deadlines_bound_the_whole_candidate_list():

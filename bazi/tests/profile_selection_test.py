@@ -184,7 +184,25 @@ def test_default_path_golden_fingerprint_unchanged():
     # 2026-11-24 交节口径 day→instant 切换后金标重落基线；新旧口径不可比（见 CHANGELOG）。
     # 2026-11-25 规则链修复批重捕：B3 dayun 加四键＋B1 三条流年年号前移；B2 金标集内判定零变化。
     # 第八百四十六批，交运时刻与岁运配对按同一时间轴校正。
-    assert digest["digest"] == "7d23a565071e60e7"
+    # 第八百六十六批，四例强弱计算依据补列合局加项。
+    assert digest["digest"] == "213ddea1797c65c3"
     assert digest["narrate_digest"] == "8ea58e95ec4c640f"
-    assert "7d23a565071e60e7" in proc.stdout
+    assert "213ddea1797c65c3" in proc.stdout
     assert "8ea58e95ec4c640f" in proc.stdout
+
+
+def test_compare_cli_and_standalone_html(tmp_path):
+    source = _build_chart(tmp_path)
+    target = tmp_path / "analysis.json"
+    output = tmp_path / "report.html"
+    profile = "bazi.profile.qianli_minggao"
+    args = [sys.executable, "-X", "utf8", str(SCRIPTS / "analyze.py"), str(source), "--compare-profile", profile]
+    result = subprocess.run([*args, "--profile", profile], capture_output=True, encoding="utf-8")
+    assert result.returncode == 2 and not result.stdout
+    subprocess.run([*args, "-o", str(target)], check=True)
+    subprocess.run([sys.executable, "-X", "utf8", str(SCRIPTS / "render.py"), str(target),
+                    "--fmt", "html", "-o", str(output)], check=True)
+    html = output.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in html and 'name="viewport"' in html
+    assert "同盘对照" in html and "专题研究" in html and "<table>" in html
+    assert "<script" not in html and "<link" not in html

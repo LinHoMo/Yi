@@ -22,6 +22,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from functools import lru_cache
 
@@ -118,12 +119,23 @@ def _cache_key(step: Step, env: dict[str, str]) -> str | None:
         "argv": step.argv,
         "resolved_argv": _resolve_argv(step.argv),
         "python": sys.version,
+        "clock_date_utc": datetime.now(timezone.utc).date().isoformat(),
+        "node": _tool_version("node"),
         "platform": platform.platform(),
         "env": {key: env.get(key, "") for key in CACHE_ENV_KEYS},
         "repo": repo_digest,
     }
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True)
                           .encode("utf-8")).hexdigest()
+
+
+def _tool_version(name: str) -> str:
+    try:
+        proc = subprocess.run([name, "--version"], capture_output=True, text=True,
+                              timeout=10, encoding="utf-8", errors="replace")
+        return proc.stdout.strip() if proc.returncode == 0 else "unavailable"
+    except (OSError, subprocess.SubprocessError):
+        return "unavailable"
 
 
 def _cache_path(key: str) -> Path:

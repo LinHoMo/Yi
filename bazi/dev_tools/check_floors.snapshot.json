@@ -1,37 +1,37 @@
 {
  "schema": "yi-bazi-floors/1",
- "batch": "2026-11-24-time-boundary",
- "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。2026-11-24 交节口径 day→instant 切换：本快照由旧 day 口径读数重置为 instant 实测值，两套口径新旧不可比；旧 day 读数见 CHANGELOG 归档。",
+ "batch": "2026-12-27-mp-instant",
+ "_comment": "check.py 里的下限表快照。**只准前进**：本文件的值是已登记下限，`check.py` 现值必须 ≥ 它；改大要同批更新本文件，改小即判红；改口径同批登记 `bazi/docs/CHANGELOG.md`。2026-11-24 交节口径 day→instant 切换的读数见 CHANGELOG 归档。第八百六十三批（调候案例反查也改用 instant）后 BASELINE 100.0/99.5、tiaohou 60/51、FULL_CASES 61/292。第八百六十四批（穷通宝鉴命例反查也改用 instant，并同步 5 例 datetime）后按实测上抬：BASELINE holdout 99.5→100.0（一位小数，实际满分 297/298，ZC014 98.1）、holdout pillars 227→232、ten_gods/hidden_stems 208→213、FULL_CASES holdout 292→297；tune、样本量（61/298）与其余维度不变。",
  "floors": {
   "BASELINE": {
-   "tune": 95.1,
-   "holdout": 98.9
+   "tune": 100.0,
+   "holdout": 100.0
   },
   "BASELINE_N": {
    "tune": 61,
    "holdout": 298
   },
   "DIM_HITS": {
-   "tune": {
-    "tiaohou": 57,
+    "tune": {
+     "tiaohou": 60,
     "ten_gods": 1,
     "hidden_stems": 1,
     "cong_ge": 1,
     "pillars": 1
    },
-   "holdout": {
-    "pillars": 227,
-    "tiaohou": 48,
-    "pattern": 53,
-    "cong_ge": 19,
-    "ten_gods": 208,
-    "hidden_stems": 208,
+    "holdout": {
+     "pillars": 232,
+      "tiaohou": 51,
+     "pattern": 53,
+     "cong_ge": 19,
+     "ten_gods": 213,
+     "hidden_stems": 213,
     "shensha": 5
    }
   },
   "FULL_CASES": {
-   "tune": 58,
-   "holdout": 289
+   "tune": 61,
+   "holdout": 297
   },
   "AGENTS_TUNE_FLOOR": 95.0,
   "FLOOR_REFS": 173,

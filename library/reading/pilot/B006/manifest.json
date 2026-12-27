@@ -1,0 +1,224 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B006",
+  "source_file": "wenwang_jinqianke_dz.dz.txt",
+  "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+  "source_bytes": 15294,
+  "total_lines": 230,
+  "body_start_line": 49,
+  "chapter_count": 26,
+  "paragraph_count": 156,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "乾为天（困龙得水）",
+      "volume": 0,
+      "start_line": 49,
+      "end_line": 55,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "天风垢（地乡遇友）",
+      "volume": 0,
+      "start_line": 56,
+      "end_line": 62,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "天山 遁 （浓云蔽日）",
+      "volume": 0,
+      "start_line": 63,
+      "end_line": 69,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "天地否（虎落陷坑）",
+      "volume": 0,
+      "start_line": 70,
+      "end_line": 76,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "风地观（旱蓬逢河）",
+      "volume": 0,
+      "start_line": 77,
+      "end_line": 83,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "山地剥（鹰雀同林）",
+      "volume": 0,
+      "start_line": 84,
+      "end_line": 90,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "火地晋（锄地得金）",
+      "volume": 0,
+      "start_line": 91,
+      "end_line": 97,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "火天大有（砍树摸雀）",
+      "volume": 0,
+      "start_line": 98,
+      "end_line": 104,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "坎为水（水底捞月）",
+      "volume": 0,
+      "start_line": 105,
+      "end_line": 111,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "水泽节（斩将封神）",
+      "volume": 0,
+      "start_line": 112,
+      "end_line": 118,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "水雷屯（乱丝无头）",
+      "volume": 0,
+      "start_line": 119,
+      "end_line": 125,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "水火即济（金榜题名）",
+      "volume": 0,
+      "start_line": 126,
+      "end_line": 132,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "泽火革（旱苗得雨）",
+      "volume": 0,
+      "start_line": 133,
+      "end_line": 139,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "雷火丰（古镜重明）",
+      "volume": 0,
+      "start_line": 140,
+      "end_line": 146,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "地火明夷（过河折桥）",
+      "volume": 0,
+      "start_line": 147,
+      "end_line": 153,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "地水师（马到成功）",
+      "volume": 0,
+      "start_line": 154,
+      "end_line": 160,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "艮为山（矬巴勾枣）",
+      "volume": 0,
+      "start_line": 161,
+      "end_line": 167,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "山火喷（喜气盈门）",
+      "volume": 0,
+      "start_line": 168,
+      "end_line": 174,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "山天大畜（阵势得开）",
+      "volume": 0,
+      "start_line": 175,
+      "end_line": 181,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "山泽损（推车吊耳）",
+      "volume": 0,
+      "start_line": 182,
+      "end_line": 188,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "火泽暌（贩卖猪羊）",
+      "volume": 0,
+      "start_line": 189,
+      "end_line": 195,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "天泽覆（风鸣歧山）",
+      "volume": 0,
+      "start_line": 196,
+      "end_line": 202,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "风泽中孚（行走薄冰）",
+      "volume": 0,
+      "start_line": 203,
+      "end_line": 209,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "风山渐（骏马出笼）",
+      "volume": 0,
+      "start_line": 210,
+      "end_line": 216,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "震为雷（金钟夜憧）",
+      "volume": 0,
+      "start_line": 217,
+      "end_line": 223,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "雷地豫（青龙得位）",
+      "volume": 0,
+      "start_line": 224,
+      "end_line": 230,
+      "paragraph_count": 6
+    }
+  ],
+  "parents_sha256": "363ad3766482828c96330ff1df06a1e8812cc58821065da598c6ad42d9d2f305"
+}

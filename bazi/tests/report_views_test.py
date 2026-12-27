@@ -33,7 +33,7 @@ for _sub in list(sys.modules):
         sys.modules.pop(_sub, None)
 
 from chart import chart, chart_from_normalized  # noqa: E402
-from analyze import analyze  # noqa: E402
+from analyze import ProfileSelectionError, analyze  # noqa: E402
 from narrate import brief  # noqa: E402
 from render import render, render_view, validate_view  # noqa: E402
 from input_normalize import (  # noqa: E402
@@ -47,7 +47,8 @@ RENDER_PY = BAZI / "scripts" / "render.py"
 # 本批固定基线：1984-02-15 08:30 男，默认 render() 输出的 md5（阶段 B 完成后口径）。
 # 默认路径逐字节不变是阶段 C 硬约束；改默认正文必须同批改这个指纹并说明原因。
 # 第八百四十六批：默认首段补原问题、时刻精度、主格依据及调候与扶抑异同。
-_BASELINE_MD5 = "0c4ff23167897fca9a4936ec2a990b87"
+# 第八百六十六批：问题先答，按步骤列证。复核索引独立验证，纯排版基线用空证据。
+_BASELINE_MD5 = "7eb0f247351781feba40843092f099f4"
 
 
 def _minute() -> dict:
@@ -167,6 +168,20 @@ def test_requested_year_distinguishes_events_birth_and_relative_dates():
     for q in ("2024年和2026年财运", "2024-2026年事业", "今年与明年能赚到钱吗"):
         assert "分别指定所问年份" in brief(ask(q))
         assert "本次只对照" in brief(ask(q, 2026))
+
+
+def test_dahounian_is_not_read_as_hounian():
+    """大后年是 +3；不能因包含“后年”被截成 +2，显式目标年仍可复现。"""
+    from datetime import date
+    from input_normalize import requested_months, requested_year
+
+    assert requested_year("大后年财运如何", None) == date.today().year + 3
+    assert requested_year("大后年财运如何", 2030) == 2030
+    assert requested_months("大后年下半年事业", 2030) == [7, 8, 9, 10, 11, 12]
+    assert requested_year("后年财运如何", None) == date.today().year + 2
+    result = analyze(chart("大后年财运如何", datetime_str="1990-05-20 12:00", gender="男"), year=2030)
+    assert [item["year"] for item in result["conclusion"]["liunian"]] == [2030]
+    assert "2030 流年" in brief(result)
 
 
 def test_chinese_numeral_year_and_year_ranges_are_not_dropped():
@@ -296,6 +311,8 @@ def test_related_evidence_is_selected_without_promising_an_outcome():
 
 def test_default_render_matches_baseline_fingerprint():
     a = _minute()
+    for step in a["rule_trace"]:
+        step["evidence"] = []
     text = render(a)
     assert hashlib.md5(text.encode("utf-8")).hexdigest() == _BASELINE_MD5
 
@@ -424,3 +441,102 @@ def test_clean_outputs_have_no_problems():
     for view in ("summary", "evidence", "audit"):
         assert validate_view(view, render_view(minute, view), minute) == []
         assert validate_view(view, render_view(unknown, view), unknown) == []
+
+
+def test_weakness_first_and_fuyi_conditions_are_part_of_answer():
+    for question in ("我是身强还是身弱", "日元旺衰如何", "八字偏弱吗"):
+        a = analyze(chart(question, datetime_str="1990-02-09 04:30", gender="男"))
+        text = render(a)
+        assert text.index("偏弱") < text.index("四柱：")
+        assert "身体健康" in text and "交节" in text and "项目权重" in text
+        assert "主格为" not in text and "调候主神" not in text
+        assert "ming.strength" in text and "ming.pattern" not in text
+    assert "偏弱" not in render(_unknown())
+    a = _minute()
+    a.pop("rule_trace")
+    assert "旧记录未保存" in render(a)
+
+
+def test_profile_comparison_runs_each_branch_and_reports_limitations():
+    from copy import deepcopy
+    import pytest
+    from bazi_factors.qianli import PROFILE
+
+    c = chart("格局与2026年大运", datetime_str="1990-02-09 04:30", gender="男")
+    original = deepcopy(c)
+    a = analyze(c, compare_profile=PROFILE)
+    b = analyze(c, profile_id=PROFILE, compare_profile=a["profile"]["id"])
+    assert c == original
+    assert b["profile"]["maturity"] == "research"
+    assert b["rule_trace"] == a["profile_comparison"]["rule_trace"]
+    assert a["rule_trace"] == b["profile_comparison"]["rule_trace"]
+    steps = {step["step"]: step for step in a["profile_comparison"]["steps"]}
+    assert steps["四柱"]["status"] == steps["首运"]["status"] == "相同"
+    assert steps["取格"]["primary"] == "月刃格" and steps["取格"]["secondary"] == "正财格"
+    assert steps["交运时间"]["status"] == steps["见刃"]["status"] == "不同"
+    assert b["strength"]["strength"] == "未定" and not b["conclusion"]["useful_gods"]
+    assert b["tiaohou"] is None and not b.get("xiang")
+    assert "同盘对照" in render(a) and "专题研究" in render(b)
+    with pytest.raises(ProfileSelectionError, match="两套不同口径"):
+        analyze(c, profile_id=PROFILE, compare_profile=PROFILE)
+
+
+def test_qianli_rules_activate_only_under_their_conditions():
+    from bazi_factors.qianli import PROFILE
+    from chart import chart_from_pillars
+
+    def run(date):
+        return analyze(chart("用神与2027年流年", datetime_str=f"1985-{date} 04:30", gender="男"), PROFILE)
+
+    strong, weak = run("03-08"), run("02-09")
+    assert (strong["strength"]["grade"], strong["strength"]["pattern_use"]) == ("最强", ["财"])
+    assert (weak["strength"]["grade"], weak["strength"]["pattern_use"]) == ("最弱", ["印"])
+    assert weak["conclusion"]["liunian"][0]["use_hits"] == ["干"]
+    assert weak["conclusion"]["dayun_liunian"][0]["periods"][0]["weights"] == [7, 3]
+    assert run("01-03")["strength"]["pattern"] == "月刃格"
+    assert run("01-08")["strength"]["tentative_special"] == ""
+    assert run("02-08")["strength"]["tentative_special"] == "从杀待辨"
+    assert run("12-13")["strength"]["pattern_use"] == ["印"]
+    dates = ("01-01", "01-03", "01-08", "02-08", "02-09", "03-08", "03-10", "12-13")
+    active = {step["rule_id"] for date in dates for step in run(date)["rule_trace"]}
+    registry = json.loads((BAZI / "data/rules/rule_registry.json").read_text(encoding="utf-8"))
+    assert active == {row["rule_id"] for row in registry["profile_rules"] if row["profile"] == PROFILE} | {"ming.dayun"}
+    direct = chart_from_pillars(dict(year="壬子", month="壬辰", day="丁酉", hour="甲辰"), gender="男")
+    limited = analyze(direct, PROFILE)
+    assert limited["strength"]["season"] is None and not limited["dayun"]
+    assert "ming.dayun" not in {step["rule_id"] for step in limited["rule_trace"]}
+
+
+def test_qianli_official_does_not_infer_pair_break_from_zi_you():
+    from bazi_factors.qianli import PROFILE
+
+    a = analyze(chart("格局", datetime_str="1984-09-17 08:30", gender="男"), PROFILE)
+    assert a["pillars"]["year"]["branch"] == "子" and a["pillars"]["month"]["branch"] == "酉"
+    assert a["strength"]["pattern"] == "正官格"
+    assert "月支逢破" not in a["strength"]["pattern_cheng_bai_basis"]
+    assert "底本未列地支相破的配对" in render(a)
+
+
+def test_evidence_uses_reviewed_matching_rule_only(monkeypatch, tmp_path):
+    from bazi_factors import rule_trace
+
+    monkeypatch.setattr(rule_trace, "_MING_DATA", tmp_path)
+    folder = tmp_path / "rules"
+    folder.mkdir()
+    entry = {"kind": "rule", "rule_id": "ming.strength", "claim_id": "__verified",
+             "summary": "复核范围测试", "book": "__测试", "edition": "甲本", "source_sha256": "a" * 64,
+             "locations": [{"chapter": "首章", "line": 7, "anchor": "__ref"}],
+             "review_status": "external", "review_sha256": "b" * 64}
+    payload = {"schema": "yi-reviewed/1", "subject": "bazi", "entries": [entry,
+               dict(entry, claim_id="__pending", review_status="engineering"),
+               dict(entry, claim_id="__missing", review_sha256=""),
+               dict(entry, claim_id="__unused", rule_id="qianli.pattern")]}
+    (folder / "reviewed.json").write_text(json.dumps(payload), encoding="utf-8")
+    a = _minute()
+    text = render(a)
+    assert "__verified" in text and "第7行" in text
+    assert all(key not in text for key in ("__pending", "__missing", "__unused"))
+    for view in ("summary", "default", "full", "evidence", "audit"):
+        assert "源L" not in render_view(a, view)
+    monkeypatch.setattr(rule_trace, "_MING_DATA", tmp_path / "absent")
+    assert "__verified" not in render(a) and "原复核凭证已失效" in render(a)

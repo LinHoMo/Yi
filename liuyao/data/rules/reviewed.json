@@ -1,0 +1,632 @@
+{
+  "schema": "yi-reviewed/1",
+  "subject": "liuyao",
+  "entries": [
+    {
+      "claim_id": "B001-A01",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "野鹤说，许多旧书把龙当作喜兆、虎当作丧兆。他责备这些说法只认六神，连判断生死也略过了五行。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C017-P0008",
+          "chapter": "六神章第十八",
+          "line": 719
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "1144c6a860ec792d9da77d611a9102f500732e63de095047a5c2304aa961ab78"
+    },
+    {
+      "claim_id": "B001-A02",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "野鹤赞同《千金赋》的判断。白虎发动时若所遇有利，吉意仍在。青龙发动时若与凶象同现，凶意也保留。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C017-P0008",
+          "chapter": "六神章第十八",
+          "line": 719
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f2419eea2b39b6d9384c97bc99f47431b76063be5c50e344e3091d606e9eeea5"
+    },
+    {
+      "claim_id": "B001-A07",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "亲属中与父母同辈或辈分更高的人，以及教导自己的师长，可看父母爻。问到居所、车船、衣物或文契等，书中也按护持之意取这一爻。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C006-P0001",
+          "chapter": "用神章第八",
+          "line": 525
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "b1f5c776ccf616a354c7edd4b4a1e846b97f81372d4fd4369898b22727a3c364"
+    },
+    {
+      "claim_id": "B001-A08",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "问仕途或官署、雷霆或鬼神、妻子问丈夫，都可取官鬼。对作乱、行窃或邪祟造成的困扰，也从自身所受约束来取这一爻。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C006-P0002",
+          "chapter": "用神章第八",
+          "line": 526
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "6e63593602146b2bf833700c0931a9c297e78897911c2073e505384fe8178bc1"
+    },
+    {
+      "claim_id": "B001-A10",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "书中以妻财代表妻妾以及听命办事的人。问可供支配的财货时也用妻财，举例包括珠宝、货品和仓库。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C006-P0004",
+          "chapter": "用神章第八",
+          "line": 528
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0e532361e3d15e71869bc6f35bde24b68156d4d8ba3b460ce7788bee698a521e"
+    },
+    {
+      "claim_id": "B001-A11",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "问晚辈、将士、医药或出家人等，可用子孙爻。取其制鬼消忧时多以为喜，求仕却怕它损官。这是本章概说，问丈夫时也要留意子孙克官。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C006-P0005",
+          "chapter": "用神章第八",
+          "line": 529
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "3d3e6ebd7fe49bb48d23df455335c2bc7ce6f3db190340eb7df5f52135d9e683"
+    },
+    {
+      "claim_id": "B001-A12",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "确定用爻后，能生助它的称元神，克制它的称忌神。仇神要同时满足两层关系，既压制元神，又扶助忌神。名称说明关系，实际作用另看力量。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C007-P0001",
+          "chapter": "用神元神、忌神、仇神章第九",
+          "line": 531
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "daf74b834e9923bc170d135f92d8db92936733f17c53fa8f0f7e378f3aca6be2"
+    },
+    {
+      "claim_id": "B001-A14",
+      "rule_id": "liuyao.wealth_use",
+      "kind": "rule",
+      "summary": "要问的是钱款、货财或交易所得，就看妻财。把交易中的应收款归到这一类，是按所问对象作的现代解释。书里谈索债还看世应，若问具体牲畜则另有取法。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C001-P0271",
+          "chapter": "八卦章第一",
+          "line": 454
+        },
+        {
+          "anchor": "B001#J01-C006-P0004",
+          "chapter": "用神章第八",
+          "line": 528
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "b10f4b206af36ef1ea578a735a98e2910625efbb27c2b2b1eaae29ff761da21f"
+    },
+    {
+      "claim_id": "B001-A15",
+      "rule_id": "liuyao.yuepo",
+      "kind": "rule",
+      "summary": "月令所冲的爻称月破。野鹤允许破爻发动后仍产生影响，何时见效须看换月、当值或相合。静而又缺日辰和动爻扶持的情形，不能指望等待就恢复。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J02-C001-P0001",
+          "chapter": "月破章第二十七",
+          "line": 989
+        },
+        {
+          "anchor": "B001#J02-C001-P0003",
+          "chapter": "月破章第二十七",
+          "line": 991
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "9e1ac921dc7d9d73613f4bf42c288cbb1324259850dfe28e71a0e33801e6392b"
+    },
+    {
+      "claim_id": "B001-A16",
+      "rule_id": "liuyao.jintui_shen",
+      "kind": "rule",
+      "summary": "把发动前后的地支对照进退表，才知道是进还是退。助益所求的爻以进为宜，妨碍所求的反喜其退。至于何时进退，还得看旺衰和空破。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J02-C003-P0001",
+          "chapter": "进神退神章第二十九",
+          "line": 1118
+        },
+        {
+          "anchor": "B001#J02-C003-P0003",
+          "chapter": "进神退神章第二十九",
+          "line": 1120
+        },
+        {
+          "anchor": "B001#J02-C003-P0005",
+          "chapter": "进神退神章第二十九",
+          "line": 1122
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "8091d8caeb407be1adcdc6265ab68a52bcfcf864f61a1b12bd61896a41c140a0"
+    },
+    {
+      "claim_id": "B001-A17",
+      "rule_id": "liuyao.yingqi_rules",
+      "kind": "rule",
+      "summary": "主爻受月冲但仍有起用条件时，可以查本支当值和与它相合的日子。事情较远就把范围放到月或年。静爻又缺少日辰及动爻相助时，单凭日期不能推断它会恢复。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C028-P0007",
+          "chapter": "各门类应期总注章第又二十六",
+          "line": 963
+        },
+        {
+          "anchor": "B001#J02-C001-P0003",
+          "chapter": "月破章第二十七",
+          "line": 991
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "fde8abfe28be18c3bb24406d3d4ce9ac3abaea28971a363389d9c578e74b0d84"
+    },
+    {
+      "claim_id": "B001-A18",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "书中先按五行生克看卦的走向，再用六神补充。白虎发动时若有吉神相配，吉意仍在。青龙发动时若与凶曜同来，凶意也难消。单看龙、虎的名号就判好坏，会漏掉这些条件。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C017-P0008",
+          "chapter": "六神章第十八",
+          "line": 719
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f993954a37f18a9fa0da1a992a5a3884a05aeb356eaf6c3415fa9b0c73e285c7"
+    },
+    {
+      "claim_id": "B001-A19",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "照书中的画卦次序，表格最上方是第六爻，最下方是初爻。只读表底一排，甲、乙两日配青龙，丙、丁两日配朱雀，戊日配勾陈，己日配滕蛇，庚、辛两日配白虎，壬、癸两日配元武。章内所排的卦另有出入。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C017-P0001",
+          "chapter": "六神章第十八",
+          "line": 712
+        },
+        {
+          "anchor": "B001#J01-C017-P0007",
+          "chapter": "六神章第十八",
+          "line": 718
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "a6aafe069c840651abc58f5fb8a520ddfa9d0bcd3d236dc25e897673f068c94b"
+    },
+    {
+      "claim_id": "B001-A20",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "问到妹妹的丈夫，作者先把他归在兄弟这一类，段末又说看世爻，还提到曾有应验。两处写法并存，段中没有交代什么情形下该选哪一个。",
+      "book": "增删卜易",
+      "edition": "zengshan_buyi_dz.dz.txt",
+      "source_sha256": "81d73e4aaf29a1a591250db9e43bb5d815b5ef4a06555c42c1087e9a3f3a3fa7",
+      "locations": [
+        {
+          "anchor": "B001#J01-C006-P0003",
+          "chapter": "用神章第八",
+          "line": 527
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "5d72ff500a4321277e0700ae5e51e71c223d7f1563e791a9bb7f042a2e057076"
+    },
+    {
+      "claim_id": "B002-A13",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "飞神有六种说法。前三种分别说压在伏神上面的爻、六兽五类、别宫寄入本宫取六亲的五类。后面从同类爻的内外动静说，外动内静就向内飞，内动外静就向外飞，两边都动则叫飞去。",
+      "book": "卜筮正宗",
+      "edition": "bushi_zhengzong_dz.dz.txt",
+      "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+      "locations": [
+        {
+          "anchor": "B002#J00-C006-P0001",
+          "chapter": "飞神正论第五",
+          "line": 1027
+        },
+        {
+          "anchor": "B002#J00-C006-P0002",
+          "chapter": "飞神正论第五",
+          "line": 1028
+        },
+        {
+          "anchor": "B002#J00-C006-P0003",
+          "chapter": "飞神正论第五",
+          "line": 1029
+        },
+        {
+          "anchor": "B002#J00-C006-P0004",
+          "chapter": "飞神正论第五",
+          "line": 1030
+        },
+        {
+          "anchor": "B002#J00-C006-P0005",
+          "chapter": "飞神正论第五",
+          "line": 1031
+        },
+        {
+          "anchor": "B002#J00-C006-P0006",
+          "chapter": "飞神正论第五",
+          "line": 1032
+        },
+        {
+          "anchor": "B002#J00-C006-P0007",
+          "chapter": "飞神正论第五",
+          "line": 1033
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "7944262c8ae790a4e0f4572bf8fcdabcf53e2aecc9317389663981862cba9d1b"
+    },
+    {
+      "claim_id": "B002-A14",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "本卦找不到用爻时先查变爻，两处都没有才寻伏。用爻已经出现，就据其动静和生克查症结。空看临值，破看填补或遇合，伏看能否显露，冲后等合，合住则待冲开。真空、真破或伏而无援，还可能始终无用。",
+      "book": "卜筮正宗",
+      "edition": "bushi_zhengzong_dz.dz.txt",
+      "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+      "locations": [
+        {
+          "anchor": "B002#J00-C007-P0001",
+          "chapter": "伏神正传第六",
+          "line": 1036
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "22ee8bc3015a9853e5c48b96b1877997b2210e55d2a5aa8b9898b2b1714e1123"
+    },
+    {
+      "claim_id": "B002-A15",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "每宫开头的纯卦具备五类六亲。余下七卦如连变爻也找不到所需，就借同宫首卦的对应爻。乾宫例中，姤与遁借二爻的寅木，遁、否、观和晋借初爻的子水，观与剥借五爻的申金。",
+      "book": "卜筮正宗",
+      "edition": "bushi_zhengzong_dz.dz.txt",
+      "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
+      "locations": [
+        {
+          "anchor": "B002#J00-C007-P0001",
+          "chapter": "伏神正传第六",
+          "line": 1036
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0247787385b31ff7ddba250820853cc69070d18e891146a288a8b87a84b2afd6"
+    },
+    {
+      "claim_id": "B009-A01",
+      "rule_id": "liuyao.yimao.wealth",
+      "kind": "rule",
+      "summary": "问经营的收益或追索欠款，通常以妻财为主，追债还要兼顾对方。若想得到禽兽本身，就看子孙。求取衣物或舟车，则看父母。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J08-C001-P0002",
+          "chapter": "理财章第六十六",
+          "line": 1290
+        },
+        {
+          "anchor": "B009#J08-C001-P0014",
+          "chapter": "理财章第六十六",
+          "line": 1302
+        },
+        {
+          "anchor": "B009#J08-C010-P0004",
+          "chapter": "营谋章第七十五",
+          "line": 1425
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0ad8d4d2604eb975ff0db6b12fd56e5923affa0f6157f43ba24b75c3c74b841e"
+    },
+    {
+      "claim_id": "B009-A03",
+      "rule_id": "liuyao.yimao.hidden",
+      "kind": "rule",
+      "summary": "卦面找不到所需六亲时，依次查世位、发动处和静位下面的伏爻。还得判断它能否显用，尤其要区分自身空破、旺而暂空和恰逢日月当值。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J02-C002-P0001",
+          "chapter": "飞伏章第十二",
+          "line": 228
+        },
+        {
+          "anchor": "B009#J02-C002-P0015",
+          "chapter": "飞伏章第十二",
+          "line": 242
+        },
+        {
+          "anchor": "B009#J02-C002-P0013",
+          "chapter": "飞伏章第十二",
+          "line": 240
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "a40f0cefab55e3644e899553e475d13ab53367fe718bd2b3cced23f1f25c59ef"
+    },
+    {
+      "claim_id": "B009-A04",
+      "rule_id": "liuyao.yimao.strength",
+      "kind": "rule",
+      "summary": "看月令先辨旺相等五种状态，再参长生各阶段。看日辰则着重十二长生。爻受月冲后，普通生助难解其破，若地支恰逢当日则可填破。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J05-C001-P0017",
+          "chapter": "类总章第四十一",
+          "line": 688
+        },
+        {
+          "anchor": "B009#J03-C005-P0004",
+          "chapter": "月破章第二十五",
+          "line": 392
+        },
+        {
+          "anchor": "B009#J03-C005-P0005",
+          "chapter": "月破章第二十五",
+          "line": 393
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f5855e4f4c450875478342e10693196df52583e3dd03fcad7da82c0242c35ab2"
+    },
+    {
+      "claim_id": "B009-A06",
+      "rule_id": "liuyao.yimao.change",
+      "kind": "rule",
+      "summary": "哪一爻明动，就看它自身变成什么。变出之爻回生用神可助它，回克则使它受损。变爻落空、遭破或处于死绝时，生克失效。变爻的作用限于原位的动爻。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J02-C001-P0013",
+          "chapter": "变互章第十一",
+          "line": 214
+        },
+        {
+          "anchor": "B009#J02-C001-P0011",
+          "chapter": "变互章第十一",
+          "line": 212
+        },
+        {
+          "anchor": "B009#J05-C001-P0013",
+          "chapter": "类总章第四十一",
+          "line": 684
+        },
+        {
+          "anchor": "B009#J05-C001-P0014",
+          "chapter": "类总章第四十一",
+          "line": 685
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43"
+    },
+    {
+      "claim_id": "B009-A07",
+      "rule_id": "liuyao.yimao.timing",
+      "kind": "rule",
+      "summary": "求财问何时有结果，要看财爻缺什么。落空等填，遭破等补，旺的候入库，弱的候转旺。若财爻正借空躲开克制，填上后反可能受损。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J08-C001-P0026",
+          "chapter": "理财章第六十六",
+          "line": 1314
+        },
+        {
+          "anchor": "B009#J05-C001-P0030",
+          "chapter": "类总章第四十一",
+          "line": 701
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "979cbe37c1d0c20b02c8f07c2254d7ddae6cbcf09e5bef2c87ba60830c143bd8"
+    },
+    {
+      "claim_id": "B009-A08",
+      "rule_id": "liuyao.yimao.general_timing",
+      "kind": "rule",
+      "summary": "先认清本次要看的主爻，再找相应时机。逢空可候冲，旺时看入墓，处绝看何时再得生，衰时看何时有扶助。若空着恰能躲开忌爻，填上反有受克之虞。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J05-C001-P0029",
+          "chapter": "类总章第四十一",
+          "line": 700
+        },
+        {
+          "anchor": "B009#J05-C001-P0030",
+          "chapter": "类总章第四十一",
+          "line": 701
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "093a93db60bc5a336ac386dad4a48dbaea4c29da7a9f635645c219b07b3f0fc5"
+    },
+    {
+      "claim_id": "B009-A09",
+      "rule_id": "liuyao.yimao.priority",
+      "kind": "rule",
+      "summary": "日、月当值和得到它们的生扶各有等级。若一边克、一边生，书中称为有玷，只能按部分有利看。还须核对动变的助损，并把空、破、散分开判断。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J05-C001-P0027",
+          "chapter": "类总章第四十一",
+          "line": 698
+        },
+        {
+          "anchor": "B009#J02-C001-P0015",
+          "chapter": "变互章第十一",
+          "line": 216
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "2e33ab653789d0640c375b5057ae751b2f753d0e7fe61ae9624f4dc900f5c8a5"
+    },
+    {
+      "claim_id": "B009-A10",
+      "rule_id": "liuyao.yimao.void",
+      "kind": "rule",
+      "summary": "旬空的爻若正值月令、受日冲或自身发动，都有填空的可能。动而兼破仍难出力，冲到绝散也难填足，还须查它是得助还是受伤。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J05-C001-P0021",
+          "chapter": "类总章第四十一",
+          "line": 692
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "cfe3a881ff8853fda15b6b9798e228a35caa0c032da4d8e9d39ca86fd84a203e"
+    },
+    {
+      "claim_id": "B009-A11",
+      "rule_id": "liuyao.yimao.plan",
+      "kind": "rule",
+      "summary": "事情靠自己办就重世，靠别人办就重应。还要看谋的是什么，文书取父母，利益取妻财。只问托付是否可靠，侧重承办者。若兼问事情本身，承办者与所求都要考察。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J08-C010-P0004",
+          "chapter": "营谋章第七十五",
+          "line": 1425
+        },
+        {
+          "anchor": "B009#J08-C010-P0009",
+          "chapter": "营谋章第七十五",
+          "line": 1430
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "5d0f809977e7bcaba2119e1bb452d2b043d28dabe9fe6c91ac3e8df78ec38c29"
+    },
+    {
+      "claim_id": "B009-A12",
+      "rule_id": "liuyao.yimao.scatter",
+      "kind": "rule",
+      "summary": "日辰冲到已发动的爻，通常会冲散它。爻正值月建，受冲也能保持作用。若动爻恰在旬空，日冲反有机会把空处填起，使它恢复到全动。还得看月破和冲的种类。动空兼逢月破，发动也不起作用。空爻受到绝冲，即使当旺也不能按完全填实来算。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J03-C006-P0004",
+          "chapter": "旬空章第二十六",
+          "line": 400
+        },
+        {
+          "anchor": "B009#J03-C007-P0002",
+          "chapter": "日冲章第二十七",
+          "line": 416
+        },
+        {
+          "anchor": "B009#J03-C007-P0004",
+          "chapter": "日冲章第二十七",
+          "line": 418
+        },
+        {
+          "anchor": "B009#J05-C001-P0021",
+          "chapter": "类总章第四十一",
+          "line": 692
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "38acb32021f596467d63cd9cda40677e22109e27e735c7c382355deb6a22a729"
+    }
+  ]
+}

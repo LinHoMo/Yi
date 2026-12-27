@@ -18,7 +18,7 @@
 子命令：``bazi``／``liuyao``。参数透传给包内 ``scripts/chart.py``、
 ``analyze.py``、``render.py``；``-o`` 一律重定向到 ``out/<YYYY-MM-DD>/``。
 宿主可用 ``--save-run`` 独立保存每盘并返回 JSON，``--from-run 记录编号`` 只导出原盘。
-报告格式：``--fmt md|html``（六爻；缺省 md），八字只出 md，显式要 html 即 rc=2 拒绝。
+报告格式：``--fmt md|html``（两科；缺省 md）。
 """
 from __future__ import annotations
 
@@ -32,14 +32,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-WORKSPACE = Path(__file__).resolve().parents[1]
+_RUNTIME_WORKSPACE = os.environ.get("YI_RUNTIME_WORKSPACE")
+WORKSPACE = (Path(_RUNTIME_WORKSPACE).resolve() if _RUNTIME_WORKSPACE
+             else Path(__file__).resolve().parents[1])
+_RUNTIME_GENERATION = os.environ.get("YI_RUNTIME_GENERATION")
 # dist/VERSION 在 L1 仓根（运行区是其子目录）；只读，不写回 L1。
 ROOT_DIST_VERSION = WORKSPACE.parent / "dist" / "VERSION"
 CONFIG_DIR = WORKSPACE / "config"
 LOCAL_CONFIG = CONFIG_DIR / "local.json"
 EXAMPLE_CONFIG = CONFIG_DIR / "local.example.json"
 
-# 各科 chart 段透传旗标；analyze 段只接 --profile（第七百九十七批契约）。
+# 各科 chart 段透传旗标；analyze 段透传口径、同盘对照与流年。
 CHART_FLAGS: dict[str, tuple[str, ...]] = {
     "bazi": ("--datetime", "--date", "--hour-branch", "--gender",
              "--question", "--period", "--longitude", "--calendar", "--lunar",
@@ -63,7 +66,7 @@ SUBJECT_ONLY_FLAGS: dict[str, dict[str, str]] = {
         "--seed": "随机种子", "--hour": "时辰覆盖",
     },
 }
-ANALYZE_FLAGS = ("--profile", "--year")
+ANALYZE_FLAGS = ("--profile", "--compare-profile", "--year")
 RENDER_VIEW_FLAG = "bazi"  # 仅八字 render 接受 --view
 
 
@@ -75,15 +78,24 @@ def _force_utf8_stdio() -> None:
 
 
 def load_config() -> tuple[dict | None, Path | None]:
-    path = LOCAL_CONFIG if LOCAL_CONFIG.is_file() else EXAMPLE_CONFIG
-    if not path.is_file():
-        return None, None
-    return json.loads(path.read_text(encoding="utf-8")), path
+    paths = [LOCAL_CONFIG]
+    if os.environ.get("YI_DSH_WORKSPACE"):
+        bundled = Path(__file__).resolve().parents[1] / "config"
+        paths.extend([bundled / "local.json", bundled / "local.example.json"])
+    paths.append(EXAMPLE_CONFIG)
+    for path in paths:
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8")), path
+    return None, None
 
 
 def resolve_skill(subject: str, config: dict, config_path: Path) -> tuple[Path | None, str | None]:
     skills_dir_rel = config.get("skills_dir", "../skills")
-    skills_dir = (config_path.parent / skills_dir_rel).resolve()
+    # 受管安装只在使用默认 skills_dir 时接管；显式自定义目录始终归用户。
+    if _RUNTIME_GENERATION and skills_dir_rel == "../skills":
+        skills_dir = (Path(_RUNTIME_GENERATION) / "skills").resolve()
+    else:
+        skills_dir = (config_path.parent / skills_dir_rel).resolve()
     skill = skills_dir / subject
     if not skill.is_dir():
         return None, f"技能包目录不存在：{skill}"
@@ -103,6 +115,7 @@ def resolve_skill(subject: str, config: dict, config_path: Path) -> tuple[Path |
 def run_step(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
         cmd, cwd=str(cwd), capture_output=True, text=True,
         encoding="utf-8", errors="replace", env=env,
@@ -179,11 +192,13 @@ def run_inproc(argv: list[str], skill: Path) -> tuple[int, str, str]:
 
     script = argv[1]
     old_argv = sys.argv[:]
+    old_path = sys.path[:]
     old_cwd = Path.cwd()
     out, err = io.StringIO(), io.StringIO()
     rc = 0
     try:
         sys.argv = [script] + argv[2:]
+        sys.path.insert(0, str((skill / script).parent))
         os.chdir(skill)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
@@ -196,6 +211,7 @@ def run_inproc(argv: list[str], skill: Path) -> tuple[int, str, str]:
         rc = rc or 1
     finally:
         sys.argv = old_argv
+        sys.path[:] = old_path
         os.chdir(old_cwd)
     return rc, out.getvalue(), err.getvalue()
 
@@ -303,11 +319,12 @@ def parse_args() -> argparse.Namespace:
                     help="交节分柱口径（两科）：instant 默认按交节瞬间；day 整日切换无古籍明文")
     # 通用旗标
     ap.add_argument("--profile", default=None, help="口径 profile（显式传入才透传）")
+    ap.add_argument("--compare-profile", help="使用同一原盘对照另一套已实现口径")
     ap.add_argument("--view", choices=("summary", "evidence", "audit", "default", "full", "time"),
                     default=None,
                     help="报告视图（八字 render）；default/full/evidence 为三档分层视图，summary/audit 为兼容旧称，time 为时间基准视图")
     ap.add_argument("--fmt", choices=("md", "html"), default=None,
-                    help="报告格式（六爻 render）：md 默认；html 出单文件网页报告。八字 render 只出 md，给 html 会 rc=2 拒绝")
+                    help="两科均可选 md 默认报告或 html 单文件网页")
     ap.add_argument("--print-paths", action="store_true",
                     help="打印解析后的技能目录/产物/日志路径后照常运行")
     ap.add_argument("--inproc", action="store_true",
@@ -331,6 +348,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     _force_utf8_stdio()
+    sys.dont_write_bytecode = True
     args = parse_args()
     subject = args.subject
 
@@ -363,9 +381,6 @@ def main() -> int:
         return 2
 
     fmt = args.fmt or "md"
-    if fmt != "md" and subject != "liuyao":
-        print(f"× {subject} 的报告只支持 md；--fmt {fmt} 仅六爻可用", file=sys.stderr)
-        return 2
     root = (WORKSPACE / config.get("out_dir", "out")).resolve()
     logs_dir = (WORKSPACE / config.get("logs_dir", "logs")).resolve()
     if args.serve:
@@ -374,6 +389,12 @@ def main() -> int:
     today = datetime.now().strftime("%Y-%m-%d")
     # 常规 CLI 保留按日文件名。宿主每次请求独立保存，导出只读指定结果。
     run_id = args.from_run or (f"{today}/{uuid4().hex}" if args.save_run else None)
+    if args.from_run and os.environ.get("YI_DSH_WORKSPACE") and not (root / run_id).exists():
+        # 兼容旧插件按 engine/config/local.json 配置保存的原盘。仅在按编号导出时查询。
+        legacy = Path(__file__).resolve().parents[1]
+        old_config = legacy / "config" / "local.json"
+        old = json.loads(old_config.read_text(encoding="utf-8")) if old_config.is_file() else {}
+        root = (legacy / old.get("out_dir", "out")).resolve()
     out_dir = (root / (run_id or today)).resolve()
     if run_id and (out_dir != root / run_id or not out_dir.is_relative_to(root)):
         print("× 记录目录与运行区不符", file=sys.stderr)
@@ -422,7 +443,7 @@ def main() -> int:
         chart_argv += ["-o", str(chart_out)]
         analyze_argv = [sys.executable, "scripts/analyze.py", str(chart_out), "-o", str(analyze_out)]
         for flag in ANALYZE_FLAGS:
-            val = getattr(args, flag[2:])
+            val = getattr(args, flag[2:].replace("-", "_"))
             if val is not None:
                 analyze_argv.append(f"{flag}={val}")
         steps.extend([("chart", chart_argv, chart_out), ("analyze", analyze_argv, analyze_out)])
@@ -430,12 +451,15 @@ def main() -> int:
     render_argv = [sys.executable, "scripts/render.py", str(analyze_out)]
     if subject == RENDER_VIEW_FLAG and args.view is not None:
         render_argv += ["--view", args.view]
-    if subject == "liuyao" and args.fmt is not None:
+    if args.fmt is not None:
         render_argv += ["--fmt", args.fmt]
     if args.save_run:
         render_argv.append("--print-brief")
-    render_argv += ["-o", str(report_out)]
-    steps.append(("render", render_argv, report_out))
+    target = report_out
+    if args.from_run:
+        target = out_dir / f".{subject}_{uuid4().hex}.{fmt}"
+    render_argv += ["-o", str(target)]
+    steps.append(("render", render_argv, target))
 
     log_lines = [f"workspace = {WORKSPACE}", f"skill_dir = {skill}", f"out_dir = {out_dir}",
                  f"chart = {chart_out}", f"analyze = {analyze_out}", f"report = {report_out}"]
@@ -468,6 +492,12 @@ def main() -> int:
             print(message or f"× [{label}] 失败 rc={rc}", file=sys.stderr)
             break
 
+    if args.from_run:
+        try:
+            if rc == 0:
+                target.replace(report_out)
+        finally:
+            target.unlink(missing_ok=True)
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     if rc:
         return rc

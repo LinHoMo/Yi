@@ -78,6 +78,8 @@ def _checks():
     ledger 真值 = None 表示「存在性」检查（声称值非 None 即过）。"""
     ly = _read(LIUYAO_README)
     bz = _read(BAZI_README)
+    cap = _read(REPO / "CAPABILITY.md")
+    direction = _expect("liuyao.wiki_direction(")
     tune = _expect("liuyao.tune(")
     holdout = _expect("liuyao.holdout(")
     wiki = _expect("liuyao.wikisource(")
@@ -91,15 +93,21 @@ def _checks():
     n = {k: len(v) for k, v in splits.items() if isinstance(v, list)}
 
     return [
+        ("开发集方向", _num(_table_field(ly, "wikisource_direction（", 2), True), float(direction[0]), 0.0),
+        ("开发集方向 n", _num(_table_field(ly, "wikisource_direction（", 3)), float(n["wikisource_direction"]), 0.0),
+        ("tune top-1", _num(_table_field(ly, "tune（", 4), True), float(tune[1]), 0.0),
+        ("能力声明 wikisource", _num(_table_field(cap, "wikisource 对齐", 2), True), float(wiki[0]), 0.0),
+        ("能力声明 zengshan", _num(_table_field(cap, "zengshan_dz 对齐", 2), True), float(zengshan[0]), 0.0),
+        ("能力声明 bushi", _num(_table_field(cap, "bushi_zhengzong_dz 对齐", 2), True), float(bushi[0]), 0.0),
         # —— liuyao README：现在真实水平 + 外部集表（对齐分 / top-1 / n）——
-        ("liuyao 对齐分 tune",        _num(_table_field(ly, "tune（", 2), True),        float(tune[0]), 0.15),
-        ("liuyao 对齐分 holdout",     _num(_table_field(ly, "holdout（", 2), True),     float(holdout[0]), 0.15),
-        ("liuyao 对齐分 wikisource",  _num(_table_field(ly, "wikisource_holdout（", 2), True), float(wiki[0]), 0.15),
-        ("liuyao 对齐分 zengshan",    _num(_table_field(ly, "zengshan_dz_holdout（", 2), True), float(zengshan[0]), 0.15),
-        ("liuyao 对齐分 bushi",       _num(_table_field(ly, "bushi_zhengzong_holdout（", 2), True), float(bushi[0]), 0.15),
-        ("liuyao top-1 zengshan",     _num(_table_field(ly, "zengshan_dz_holdout（", 4), True), float(zengshan[1]), 0.15),
-        ("liuyao top-1 wikisource",   _num(_table_field(ly, "wikisource_holdout（", 4), True), float(wiki[1]), 0.15),
-        ("liuyao top-1 bushi",        _num(_table_field(ly, "bushi_zhengzong_holdout（", 4), True), float(bushi[1]), 0.15),
+        ("liuyao 对齐分 tune",        _num(_table_field(ly, "tune（", 2), True),        float(tune[0]), 0.0),
+        ("liuyao 对齐分 holdout",     _num(_table_field(ly, "holdout（", 2), True),     float(holdout[0]), 0.0),
+        ("liuyao 对齐分 wikisource",  _num(_table_field(ly, "wikisource_holdout（", 2), True), float(wiki[0]), 0.0),
+        ("liuyao 对齐分 zengshan",    _num(_table_field(ly, "zengshan_dz_holdout（", 2), True), float(zengshan[0]), 0.0),
+        ("liuyao 对齐分 bushi",       _num(_table_field(ly, "bushi_zhengzong_holdout（", 2), True), float(bushi[0]), 0.0),
+        ("liuyao top-1 zengshan",     _num(_table_field(ly, "zengshan_dz_holdout（", 4), True), float(zengshan[1]), 0.0),
+        ("liuyao top-1 wikisource",   _num(_table_field(ly, "wikisource_holdout（", 4), True), float(wiki[1]), 0.0),
+        ("liuyao top-1 bushi",        _num(_table_field(ly, "bushi_zhengzong_holdout（", 4), True), float(bushi[1]), 0.0),
         ("liuyao n tune",             _num(_table_field(ly, "tune（", 3)),            float(n["tune"]),   0.0),
         ("liuyao n holdout",          _num(_table_field(ly, "holdout（", 3)),         float(n["holdout"]),   0.0),
         ("liuyao n wikisource",       _num(_table_field(ly, "wikisource_holdout（", 3)), float(n["wikisource_holdout"]), 0.0),
@@ -111,8 +119,8 @@ def _checks():
         ("bazi n holdout(表格)",      _num(_table_field(bz, "| holdout |", 3)),        float(bazi_denoms[1]), 0.0),
         ("bazi n tune(命令注释)",     _regex_num(bz, r"split tune\s+#[^#]*?(\d+)\s*例"),  float(bazi_denoms[0]), 0.0),
         ("bazi n holdout(命令注释)",  _regex_num(bz, r"split holdout\s+#[^#]*?(\d+)\s*例"), float(bazi_denoms[1]), 0.0),
-        ("bazi holdout 对齐分",       _num(_table_field(bz, "| holdout |", 2), True),  float(bazi_holdout[0]), 0.15),
-        ("bazi holdout dims tiaohou " + bazi_dims[3], 1.0 if re.search(r"tiaohou`\s*" + re.escape(bazi_dims[3]), bz) else None, None, 0.0),
+        ("bazi holdout 对齐分",       _num(_table_field(bz, "| holdout |", 2), True),  float(bazi_holdout[0]), 0.0),
+        ("bazi holdout dims tiaohou " + bazi_dims[3], 1.0 if re.search(r"tiaohou`\s*(?:\*\*)?" + re.escape(bazi_dims[3]), bz) else None, None, 0.0),
         ("bazi holdout dims pattern " + bazi_dims[4],  1.0 if re.search(r"pattern`\s*" + re.escape(bazi_dims[4]), bz) else None,  None, 0.0),
         ("bazi holdout dims cong_ge " + bazi_dims[5],  1.0 if re.search(r"cong_ge`\s*\*\*" + re.escape(bazi_dims[5]), bz) else None, None, 0.0),
     ]

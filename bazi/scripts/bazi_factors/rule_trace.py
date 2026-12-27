@@ -1,0 +1,116 @@
+"""按执行步骤绑定规则。只取已发布且仍可核对的释义。"""
+from __future__ import annotations
+
+import json
+import re
+
+from ._common import _MING_DATA
+
+
+def reviewed_rules() -> dict:
+    source = _MING_DATA / "rules" / "reviewed.json"
+    try:
+        index = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if (not isinstance(index, dict) or index.get("schema") != "yi-reviewed/1"
+            or index.get("subject") != "bazi" or not isinstance(index.get("entries"), list)):
+        return {}
+    by_rule = {}
+    for card in index["entries"]:
+        if not isinstance(card, dict) or card.get("kind") != "rule":
+            continue
+        if card.get("review_status") not in ("external", "independent_model"):
+            continue
+        if not all(isinstance(card.get(k), str) and card[k].strip()
+                   for k in ("rule_id", "claim_id", "summary", "book", "edition")):
+            continue
+        if not all(re.fullmatch("[0-9a-f]{64}", str(card.get(k))) for k in ("source_sha256", "review_sha256")):
+            continue
+        refs = card.get("locations")
+        if not isinstance(refs, list) or not refs or not all(
+                isinstance(loc, dict) and loc.get("anchor") and loc.get("chapter")
+                and isinstance(loc.get("line"), int) and loc["line"] > 0 for loc in refs):
+            continue
+        by_rule.setdefault(card["rule_id"], []).append(card)
+    return by_rule
+
+
+def default_trace(out):
+    sp, con = out.get("strength") or {}, out["conclusion"]
+    if not sp.get("strength"):
+        return []
+    trace = []
+
+    def add(rule, domain, condition, result, limits):
+        trace.append({"rule_id": rule, "domain": domain, "condition": condition,
+                      "result": result, "limits": limits})
+
+    verdicts = {item["code"]: item for item in con.get("verdicts") or []}
+    add("ming.strength", "strength", verdicts["strength"]["basis"], sp["strength"],
+        "分值是项目权重，月令、通根和合局变化会影响分档")
+    if sp.get("pattern"):
+        matched = sp.get("pattern_tou_gan") or {}
+        stems = "、".join(row["stem"] for row in matched.get("透出") or [])
+        check = "，另核月支所藏透出" + (stems or "未见") if matched else ""
+        add("ming.pattern", "pattern", sp["pattern_basis"] + check, sp["pattern"],
+            "月令与透干互参，格局成败与救应另判")
+    if sp.get("from_kind") or sp.get("hua_kind"):
+        add("ming.cong_ge", "pattern", "另核从化条件", sp.get("from_kind") or sp["hua_kind"],
+            "外格线索与正格分列")
+    if sp.get("useful_gods"):
+        add("ming.strength", "use", sp["strength"] + "，按命局取喜忌", "、".join(sp["useful_gods"]),
+            "扶抑与调候分别讨论，格局所需仍须另核")
+    th = out.get("tiaohou") or {}
+    if th.get("main"):
+        p = out["pillars"]
+        add("ming.tiaohou", "use", f"{p['month']['branch']}月{p['day']['stem']}日",
+            "主取" + th["main"] + ("，佐" + th["assist"] if th.get("assist") else ""),
+            "月支或日干变化须重新查表")
+    runs = out.get("dayun") or []
+    if runs and runs[0].get("start_datetime"):
+        add("ming.dayun", "run", "按顺逆取节，三日折年", runs[0]["start_datetime"],
+            "北京时，余一日折四个公历月是本口径约定")
+    if out.get("dayun_ming_yindong"):
+        useful = sp.get("useful_gods") or []
+        linked = [item["dayun"] for item in out["dayun_ming_yindong"]
+                  if any(r.get("shishen_rel") in useful for r in item["relations"])]
+        result = "引动本局喜用类别的运为" + ("、".join(linked) or "未见")
+        add("ming.dayun_yindong", "run", "对照本局喜用" + ("、".join(useful) or "未定"), result,
+            "引动只表示结构关系，不能据十神单独定吉凶")
+    annual = con.get("liunian") or []
+    if len(annual) == 1 and out.get("liunian_ming_yindong"):
+        add("ming.dayun_yindong", "year", f"核{annual[0]['year']}年立春至下年立春",
+            f"{annual[0]['ganzhi']}，同期大运{len(con.get('dayun_liunian') or [])}步", "交运当年需分段核对")
+    return trace
+
+
+def _steps(out):
+    sp, con = out.get("strength") or {}, out["conclusion"]
+    runs, annual = out.get("dayun") or [], con.get("liunian") or []
+    return {
+        "四柱": " ".join(v for v in out["chart_summary"]["四柱"].values() if v),
+        "日主强弱": sp.get("strength"), "取格": con.get("pattern"),
+        "格局成败": con.get("pattern_cheng_bai"),
+        "扶抑喜用": "、".join(con.get("useful_gods") or []),
+        "格局用神": "、".join(sp.get("pattern_use") or []),
+        "调候主神": (out.get("tiaohou") or {}).get("main"),
+        "见刃": "、".join(b for s in out.get("shensha") or [] if "刃" in s["name"] for b in s["at"]) or ("未取" if sp.get("strength") else ""),
+        "首运": runs[0]["ganzhi"] if runs else None,
+        "交运时间": runs[0].get("start_datetime") if runs else None,
+        "所问流年": annual[0]["ganzhi"] if len(annual) == 1 else None,
+    }
+
+
+def compare(first, second):
+    steps = []
+    right = _steps(second)
+    for label, value in _steps(first).items():
+        other = right[label]
+        if not value and not other:
+            continue
+        status = "相同" if value == other else "不同"
+        if not value or not other or "未定" in (value, other):
+            status = "条件不足或未覆盖"
+        steps.append({"step": label, "primary": value, "secondary": other, "status": status})
+    return {"profile": second["profile"], "steps": steps, "rule_trace": second["rule_trace"]}

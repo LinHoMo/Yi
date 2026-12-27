@@ -88,7 +88,7 @@ def resolve_profile(explicit_id: str | None = None) -> dict:
         source = "explicit"
 
     implemented = selected.get("status") == "implemented"
-    if source == "explicit" and not implemented:
+    if not implemented:
         ev_lines = []
         for ev in selected.get("evidence") or []:
             book = ev.get("book") or ""
@@ -100,10 +100,14 @@ def resolve_profile(explicit_id: str | None = None) -> dict:
             + ("书证：" + "；".join(ev_lines) if ev_lines else "")
             + "。不得回落默认口径，亦不得与默认口径混用。")
 
+    if selected["id"] not in {"bazi.profile.engine_default", qianli.PROFILE}:
+        raise ProfileSelectionError(f"该口径没有实现分支：{selected['id']}")
     decisions = [d.get("divergence") for d in (selected.get("decisions") or [])
                  if isinstance(d, dict) and d.get("divergence")]
-    return {"id": selected["id"], "source": source,
-            "implemented": implemented, "decisions": decisions}
+    block = {"id": selected["id"], "source": source, "implemented": implemented, "decisions": decisions}
+    if selected.get("maturity"):
+        block["maturity"] = selected["maturity"]
+    return block
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.relations import LIUQIN_TO_SHISHEN  # noqa: E402  单源：官鬼=夫星、子孙=子星
@@ -127,10 +131,12 @@ from bazi_factors import (  # noqa: E402
     tong_guan,
     bing_yao,
 )
+from bazi_factors import qianli, rule_trace  # noqa: E402
 from input_normalize import (  # noqa: E402
     PRECISION_UNKNOWN,
     default_status,
     requested_year,
+    question_calendar,
 )
 from lineage import build_lineage, make_warning  # noqa: E402
 
@@ -362,20 +368,42 @@ def female_fu_zi(chart_json: dict) -> dict | None:
 
 
 def analyze(chart_json: dict, profile_id: str | None = None, *,
-            year: int | None = None) -> dict:
-    """chart JSON → analyze JSON。产出机械标签，不产出命运吉凶。
+            year: int | None = None, compare_profile: str | None = None) -> dict:
+    """同一原盘分别计算，两次推演均须通过正式口径校验。"""
+    primary = resolve_profile(profile_id)
+    other = resolve_profile(compare_profile) if compare_profile is not None else None
+    if other and other["id"] == primary["id"]:
+        raise ProfileSelectionError("同盘对照必须选择两套不同口径")
+    index = rule_trace.reviewed_rules()
 
-    `profile_id`（第七百九十七批）：显式口径 id；缺省取注册面默认口径。
-    未登记／登记未实现／注册面不一致由 `resolve_profile` 抛 `ProfileSelectionError`（CLI rc=2）。
-    """
-    profile_block = resolve_profile(profile_id)
-    # 第八百零八批：版本血缘 + 结构化告警；只增键，不改既有键面。
+    def run(profile):
+        result = _analyze_one(chart_json, profile, year)
+        annual = result["conclusion"].get("liunian") or []
+        target = annual[0]["year"] if len(annual) == 1 else None
+        result["question_calendar"] = question_calendar(result.get("question") or "", target)
+        if "rule_trace" not in result:
+            result["rule_trace"] = rule_trace.default_trace(result)
+        for step in result["rule_trace"]:
+            evidence = index.get(step["rule_id"], [])
+            sp = result.get("strength") or {}
+            if step["rule_id"] == "ming.pattern" and not sp.get("pattern_tou_gan"):
+                evidence = []
+            if step["rule_id"] == "ming.dayun_yindong" and (step["domain"] != "run" or not sp.get("useful_gods")):
+                evidence = []
+            step["evidence"] = evidence
+        return result
+
+    out = run(primary)
+    if other:
+        out["profile_comparison"] = rule_trace.compare(out, run(other))
+    return out
+
+
+def _analyze_one(chart_json: dict, profile_block: dict, year: int | None) -> dict:
     lineage_block, warnings = build_lineage()
-    if not profile_block["implemented"] and profile_block["source"] == "default":
-        warnings.append(make_warning(
-            "PROFILE_REGISTERED_NOT_IMPLEMENTED",
-            evidence="profile.id=%s" % profile_block["id"]))
     status = dict(chart_json.get("input_status") or default_status())
+    if profile_block["id"] == qianli.PROFILE:
+        chart_json = {**chart_json, "shensha": []}
     if status.get("time_precision") == PRECISION_UNKNOWN:
         return _analyze_unknown(chart_json, status, profile_block, lineage_block, warnings)
 
@@ -387,6 +415,16 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
 
     result = dict(chart_json)
     pillars = result.get("pillars") or {}
+    if profile_block["id"] == qianli.PROFILE:
+        year = requested_year(result.get("question") or "", year)
+        result.update(qianli.analyze_factors(chart_json, year))
+        result.pop("ming_shen_gong", None)
+        if not (result.get("birth") or {}).get("gender"):
+            warnings.append(make_warning("DAYUN_SKIPPED_NO_GENDER", evidence="dayun"))
+        status["unavailable_outputs"] = ["tiaohou", "xiao_yun", "ming_shen_gong", "xiang"]
+        result.update(profile=profile_block, input_status=status, warnings=warnings,
+                      lineage=lineage_block, rule_set_version=lineage_block["rule_set_version"])
+        return result
     sp = strength_and_pattern(result)
     dayun = dayun_table(result)
     # 缺性别 → 大运顺逆无法判定，dayun 为空。**必须显式告警**：
@@ -447,11 +485,14 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
         "胎元": (tai or {}).get("ganzhi"),
     }
 
+    # sheng_fu 在合局奖励之前取值，得令已计入生扶或克泄耗，不能再加一次。
+    bonus = (sp.get("ju_bonus") or {}).get("total")
+    bonus_term = f" + 合局{bonus}" if bonus else ""
     verdicts = [
         {
             "code": "strength",
             "label": sp.get("strength"),
-            "basis": f"生扶{sp.get('sheng_fu')} − 克泄耗{sp.get('ke_xie_hao')} = {sp.get('strength_score')}"
+            "basis": f"生扶{sp.get('sheng_fu')}{bonus_term} − 克泄耗{sp.get('ke_xie_hao')} = {sp.get('strength_score')}"
                      f"（得令加权 {sp.get('decree_bonus')}）",
         },
         {
@@ -671,6 +712,8 @@ def main() -> int:
     ap.add_argument("--year", type=int, action=_OnceAction,
                     help="仅列所问流年（以该年立春至下年立春为界）与同期大运")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
+    ap.add_argument("--compare-profile", metavar="<profile_id>", action=_OnceAction,
+                    help="以同一原盘独立计算第二套口径，列出异同与依据")
     ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
                     help="流派口径 id（注册面 data/rules/schools.json）；缺省取默认口径；"
                          "未登记或登记未实现的口径拒绝选用（rc=2，不回落默认）")
@@ -693,7 +736,7 @@ def main() -> int:
         data = _chart(datetime_str="1990-05-20 10:30", gender="男")
 
     try:
-        out = analyze(data, profile_id=args.profile, year=args.year)
+        out = analyze(data, profile_id=args.profile, year=args.year, compare_profile=args.compare_profile)
     except ProfileSelectionError as exc:
         print(f"× 口径选择失败：{exc}", file=sys.stderr)
         return 2

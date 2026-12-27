@@ -115,3 +115,24 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
   不收、不外延；六爻只按公历起卦，不做农历换算与真太阳时校正（`--longitude` 仅记录）。
 - 包内所有读数仍是机械结构因子；古籍案例对齐分不等于现实预测命中率，
   医疗、法律、投资与重大决策以专业意见为准。
+
+## 开发包与发行前置检查
+
+执行 `python devkit/release_candidate.py --check` 查看正式发行的阻断项。按逐条凭证重建审定索引，评估第二口径、登记规则和仍需独立通读的随包文档。当前保守列出入包的旧参考文档、技能说明及叙述模板，逐件审查前一律计为待核。无缓存回归和支持环境验收另行执行。
+
+执行 `python devkit/release_candidate.py --development` 从干净提交构建本机开发包。产物位于 `dist` 下以 dev 和提交短号命名的目录。插件、离线命令和两科技能取自同一轮构建。`manifest.json` 登记技能文件，`candidate.json` 登记插件文件、提交、审定覆盖和缺口。正式版本标识采用 `skill-vYYYY.MM.DD-提交短号`。
+
+## 离线安装和回滚
+
+开发版供本地验证。先用 SHA256SUMS 核对各文件，打开 CAPABILITY.md 了解适用范围。独立口径仍有未覆盖的条件。用户的实际判断应结合可查证的信息，医疗、法律、投资和其他重大决策以专业意见为准。
+
+使用 Python 3.12 至 3.14 将 yi-offline.zip 解压到新目录，进入解压后的目录，运行以下命令。无需登录或连接 AI。
+
+```powershell
+python bin/yi.py bazi --datetime "1990-02-09 04:30" --gender 男 --question "身强还是身弱，调候和扶抑有什么分歧？" --save-run
+python bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --datetime "2026-12-10 15:00" --question "货款月底前能否到账" --save-run
+```
+
+命令返回记录号和报告路径。将记录号传给同一科的 `--from-run`，追加 `--fmt html` 导出可独立打开的网页。默认使用当前目录内的配置模板，报告位于 out，日志位于 logs。新旧版本可并存。升级前将各版本的 config/local.example.json 复制为 config/local.json，分别将 out_dir 和 logs_dir 指向同一组自选绝对路径。回滚时使用旧目录入口读取共享记录。
+
+使用 AI 技能时分别解压 bazi-skill.zip 或 liuyao-skill.zip，按宿主方式加载包含 SKILL.md 的学科目录。使用 DSH 时将 tgz 解压至独立目录，在 Node.js 22 或更高版本、DSH 的插件管理器中安装解压出的 package 目录。切换版本时选取相应的安装目录，默认运行资料位于用户目录的 .yi/dsh 下。

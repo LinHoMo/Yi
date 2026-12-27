@@ -28,7 +28,9 @@ _LABELS = _VIEWS_TPL["labels"]
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
-from narrate import boundary_lines, brief, narrate
+from narrate import _topics, boundary_lines, brief, narrate
+from bazi_factors.rule_trace import reviewed_rules
+from yishu_core.report.html import report_page_from_markdown
 
 PRECISION_UNKNOWN = "unknown"
 PRECISION_BRANCH = "branch"
@@ -38,8 +40,6 @@ _PRECISION_LABEL = {
     "unknown": "unknown（仅日期，时辰未知）",
 }
 
-_BOOK_RE = re.compile(r"《[^》]+》")
-_BOOK_LOC_RE = re.compile(r"源L\d+|逐字")
 _ENGINE_RE = re.compile(
     r"core\.[a-z_]+|STEM_WUHE|symbols\.|relations\.|月令本气十神|core\.ming_tables|十神="
 )
@@ -54,6 +54,7 @@ _FIELD_SOURCE = {
     "ten_god_combos": "engine", "tong_guan": "engine", "bing_yao": "engine",
     "dayun_ming_yindong": "engine", "liunian_ming_yindong": "engine",
     "dayun_cheng_bai": "engine", "female_fu_zi": "engine", "strength": "engine",
+    "rule_trace": "engine", "question_calendar": "engine", "profile_comparison": "engine",
     "chart_summary": "interpretation", "conclusion": "interpretation",
     "xiang": "interpretation", "input_status": "engine", "time_input": "engine",
 }
@@ -64,14 +65,12 @@ def _limits(analyze_out: dict) -> list[str]:
 
 
 def _classify_source(text: object) -> str:
-    """把既有 basis／说明文案确定性归入四类标注；不生成新读数。"""
+    """机械、解释、未知三类标注，书证单独走审定索引。"""
     if text is None:
         return "unknown"
     t = str(text).strip()
     if not t or "未知" in t or "不可用" in t:
         return "unknown"
-    if _BOOK_RE.search(t) and _BOOK_LOC_RE.search(t):
-        return "book"
     if _INTERP_RE.search(t):
         return "interpretation"
     if _ENGINE_RE.search(t):
@@ -88,7 +87,8 @@ def _profile_brief(analyze_out: dict) -> str:
     prof = analyze_out.get("profile") or {}
     pid = prof.get("id") or "未携带"
     source = prof.get("source") or "未知"
-    return f"口径：{pid}（来源：{source}）"
+    scope = "。《千里命稿》专题研究，未覆盖的条件留空" if prof.get("maturity") == "research" else ""
+    return f"口径：{pid}（来源：{source}）{scope}"
 
 
 def _profile_decisions_count(analyze_out: dict) -> int:
@@ -97,6 +97,57 @@ def _profile_decisions_count(analyze_out: dict) -> int:
 
 
 # ---------------------------------------------------------------- 默认报告
+def _trace_lines(trace, topics=None):
+    if trace is None:
+        return ["旧记录未保存生效规则和独立复核定位。"]
+    lines = []
+    shown = set()
+    current = reviewed_rules()
+    for step in trace:
+        if topics and step["domain"] not in topics:
+            continue
+        explanation = step["condition"].replace("=", "为") if step["domain"] == "pattern" else step["condition"]
+        lines.append(f"- {step['rule_id']} · {explanation} → {step['result']}。")
+        if step.get("limits"):
+            lines.append("  " + step["limits"].rstrip("。") + "。")
+        if not step.get("evidence"):
+            lines.append("  暂无已复核书证。")
+        for entry in step.get("evidence") or []:
+            if entry not in current.get(step["rule_id"], []):
+                lines.append("  原复核凭证已失效或缺失。")
+                continue
+            if entry["claim_id"] in shown:
+                continue
+            shown.add(entry["claim_id"])
+            refs = "、".join(f"{loc['chapter']} 第{loc['line']}行（{loc['anchor']}）" for loc in entry["locations"])
+            method = "独立模型" if entry["review_status"] == "independent_model" else "外部"
+            lines.extend(["", f"{method}复核释义 {entry['claim_id']} · {entry['summary']}",
+                          f"{entry['book']}，{entry['edition']}，{refs}。", ""])
+    return lines
+
+
+def _research(analyze_out, *, focused=False):
+    topics = _topics(analyze_out) if focused else set()
+    if re.search("全盘|完整|全面|综合|整体", analyze_out.get("question") or ""):
+        topics = set()
+    if "use" in topics:
+        topics.add("strength")
+    comparison = analyze_out.get("profile_comparison")
+    if comparison:
+        topics = set()
+    rows = _trace_lines(analyze_out.get("rule_trace"), topics)
+    lines = ["", "## 规则与依据", "", _profile_brief(analyze_out), "", *rows] if rows else []
+    if comparison:
+        other = comparison["profile"]["id"]
+        scope = "（专题研究，未覆盖的条件留空）" if comparison["profile"].get("maturity") == "research" else ""
+        lines += ["", "## 同盘对照", "", f"对照口径：{other}{scope}", "",
+                  "| 判断步骤 | 本次 | 对照 | 结果 |", "|---|---|---|---|"]
+        for step in comparison["steps"]:
+            lines.append(f"| {step['step']} | {step['primary'] or '未列'} | {step['secondary'] or '未列'} | {step['status']} |")
+        lines += ["", "### 对照口径依据", "", *_trace_lines(comparison["rule_trace"])]
+    return lines
+
+
 def render(analyze_out: dict) -> str:
     if _view_status(analyze_out).get("boundary_fields"):
         return narrate(analyze_out)
@@ -111,6 +162,7 @@ def render(analyze_out: dict) -> str:
         p = pillars.get(k) or {}
         if p:
             lines.append(f"| {label} | {p.get('ganzhi') or '—'} | {p.get('nayin') or '—'} |")
+    lines += _research(analyze_out, focused=True)
     return "\n".join(lines) + "\n"
 
 
@@ -183,7 +235,7 @@ def render_summary(analyze_out: dict) -> str:
         # 上百字的古籍原文引证——实测 summary 4078B > default 1947B，"摘要"比"默认"
         # 还长一倍。摘要层要的是可扫读，长引文属 evidence 视图的职责。
         for verdict in con.get("verdicts") or []:
-            label = verdict.get("label") or ""
+            label = (verdict.get("label") or "").split("《", 1)[0].rstrip("（， ")
             basis = _brief_basis(verdict.get("basis") or "")
             tag = _label(_classify_source(verdict.get("basis") or label))
             lines.append(f"- {label} —— {basis}〔{tag}〕" if basis
@@ -209,11 +261,7 @@ def _brief_basis(basis: str) -> str:
     s = (basis or "").strip()
     if not s:
         return ""
-    for sep in ("——《", "——「", "——《", "（《"):
-        idx = s.find(sep)
-        if idx > 0:
-            s = s[:idx]
-            break
+    s = re.split(r"——《|——「|（《|《|源L|逐字", s, maxsplit=1)[0]
     s = s.split("；")[0].strip()
     if len(s) > _BRIEF_BASIS_MAX:
         s = s[:_BRIEF_BASIS_MAX].rstrip("，、, ") + "…"
@@ -269,6 +317,9 @@ def render_evidence(analyze_out: dict) -> str:
                           ("得令加权", "decree_bonus")):
             lines.append(f"| {item} | {sp.get(key) if sp.get(key) is not None else '—'} | {_label('engine')} |")
 
+        if sp.get("ju_bonus"):
+            lines.append(f"| 合局加项 | {sp['ju_bonus']['total']} | {_label('engine')} |")
+
     # 格局与成败
     con = analyze_out.get("conclusion") or {}
     lines += ["", f"## {v['sec_pattern']}", ""]
@@ -323,15 +374,8 @@ def render_evidence(analyze_out: dict) -> str:
         tag = _label(_classify_source(sh.get("basis")))
         lines.append(f"| {sh.get('name')} | {'、'.join(sh.get('at') or []) or '—'} | {tag} |")
 
-    # 书源依据：带书名与行号的书源原句类逐条列出
-    cited = [vd for vd in con.get("verdicts") or []
-             if _classify_source(vd.get("basis") or vd.get("label")) == "book"]
-    lines += ["", "## 书源依据", ""]
-    lines += _evidence_table([v["col_item"], v["col_value"], v["col_source"]])
-    if not cited:
-        lines.append(f"| — | 未识别到书源原句依据 | {_label('unknown')} |")
-    for vd in cited:
-        lines.append(f"| {vd.get('label')} | {vd.get('basis')} | {_label('book')} |")
+    lines += ["", "## 书源依据", "", "按执行规则列复核释义，书源原句请循定位查阅。"]
+    lines += _research(analyze_out)
 
     return "\n".join(lines) + "\n"
 
@@ -370,14 +414,7 @@ def render_audit(analyze_out: dict) -> str:
             fields = "、".join(w.get("affected_fields") or [])
             lines.append(f"| {w.get('code')} | {w.get('severity')} | {fields} | {w.get('message')} |")
 
-    # 引文位置（书源原句类依据）
-    lines += ["", f"## {v['sec_citations']}", ""]
-    cited = [vd for vd in con.get("verdicts") or []
-             if _classify_source(vd.get("basis") or vd.get("label")) == "book"]
-    if not cited:
-        lines.append("- 本盘依据中未识别到带书名与行号的书源原句。")
-    for vd in cited:
-        lines.append(f"- {vd.get('label')} —— {vd.get('basis')}")
+    lines += ["", f"## {v['sec_citations']}", "", *_trace_lines(analyze_out.get("rule_trace"))]
 
     # 字段来源
     lines += ["", f"## {v['sec_field_sources']}", ""]
@@ -459,6 +496,8 @@ def _useful_method(sp: dict) -> str:
         return "顺势（从旺/从强）"
     if "流通" in b:
         return "中和流通"
+    if "pattern_use" in sp:
+        return sp.get("useful_basis") or "未定"
     if "扶抑" in b:
         return "扶抑"
     return _VIEWS_TPL["tiers"]["na"]
@@ -617,6 +656,8 @@ def render_tier_default(analyze_out: dict, *, show_score: bool = True) -> str:
         score = sp.get("strength_score")
     if unknown or not strength:
         lines.append(f"日主：{dm}；强弱：{_VIEWS_TPL['unknown_marker']}（{t['unknown_hour_note']}）")
+    elif "strength_basis" in sp:
+        lines.append(f"日主：{dm}，强弱：{strength}。{sp['strength_basis']}。{sp['limits']}")
     elif hide_score:
         # branch 精度：只给定性档位 + 精度受限说明；小数得分与推导依据退到 full／evidence。
         lines.append(t["line_daymaster_branch"].format(daymaster=dm, strength=strength))
@@ -776,7 +817,9 @@ def _factor_lines(analyze_out: dict) -> list[str]:
                      f"药在局中：{'是' if bb.get('药在局中') else '否'}）")
     ffz = analyze_out.get("female_fu_zi") or con.get("female_fu_zi")
     if ffz:
-        lines.append(f"- 女命夫子星：{json.dumps(ffz, ensure_ascii=False)}")
+        for star in ("夫星", "子星"):
+            positions = [f"{item['柱']} {item['位']} {item['十神']}" for item in ffz.get(star) or []]
+            lines.append(f"- 女命{star}：" + ("、".join(positions) or "未见"))
     ly = analyze_out.get("liu_yue") or []
     if ly:
         lines.append(f"- 流月：{len(ly)} 步（首月 {ly[0].get('ganzhi') or '—'}）")
@@ -812,7 +855,7 @@ def render_tier_full(analyze_out: dict) -> str:
 
 
 def render_tier_evidence(analyze_out: dict) -> str:
-    """证据档：完整档 + 古籍逐字引文与逐条依据；复用经典证据视图的来源标注表。"""
+    """证据档：完整档加实际执行规则与复核释义。"""
     t = _VIEWS_TPL["tiers"]
     base_lines = render_tier_full(analyze_out).rstrip("\n").splitlines()
     base_lines[0] = f"# {t['title_evidence']}"
@@ -923,7 +966,10 @@ def render_view(analyze_out: dict, view: str) -> str:
         if view == "evidence":
             text += "\n| 字段 | 来源 |\n|---|---|\n| 交节候选 | 交节瞬间与出生时间精度窗口 |\n"
         return text + "\n" + _profile_brief(analyze_out) + "\n"
-    return _VIEW_BUILDERS[view](analyze_out)
+    text = _VIEW_BUILDERS[view](analyze_out)
+    if analyze_out.get("profile_comparison") and view != "evidence":
+        text += "\n".join(_research(analyze_out)) + "\n"
+    return text
 
 
 # ---------------------------------------------------------------- 校验（内存负例自证用）
@@ -976,6 +1022,8 @@ def main() -> int:
     force_utf8_stdio()
     ap = argparse.ArgumentParser(description="命·报告（render 段）")
     ap.add_argument("analyze_json", nargs="?")
+    ap.add_argument("--fmt", choices=("md", "html"), default="md", action=_OnceAction,
+                    help="报告格式，默认 Markdown，可导出独立 HTML")
     ap.add_argument("--view", choices=("summary", "audit", "default", "full", "evidence", "time"), default=None, action=_OnceAction,
                     help="报告视图；不传则输出正文报告。default/full/evidence 为三档分层视图（结论→机械因子→证据）；time 为时间基准视图")
     ap.add_argument("--print-brief", action="store_true", help="写报告的同时把解读要点输出到终端")
@@ -1000,6 +1048,9 @@ def main() -> int:
         a = _analyze(_chart(datetime_str="1990-05-20 10:30"))
 
     text = render_view(a, args.view) if args.view else render(a)
+    if args.fmt == "html":
+        title, _, body = text.partition("\n")
+        text = report_page_from_markdown(title=title.removeprefix("# "), markdown=body)
     try:
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)

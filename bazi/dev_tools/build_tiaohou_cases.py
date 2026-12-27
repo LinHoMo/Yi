@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import argparse
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -54,12 +55,18 @@ def content_key(c: dict) -> tuple:
 
 
 def find_datetimes() -> dict[tuple[str, str], str]:
-    """扫 1984–2003 年逐日，反查 (月支, 日干) → 首个真实公历时刻。"""
+    """扫 1984–2003 年逐日，反查 (月支, 日干) → 首个真实公历时刻。
+
+    2026-12-27 修正：一律走 **instant 边界**（交节瞬间分柱）。旧版走 day 边界，
+    造出的公历时刻落在交节当天 10:00，但引擎用 instant 时 10:00 仍属上月——
+    于是八例调候案例实际取了错误月令，tune tiaohou 60/60 里掉 3 格、holdout 掉 3 格。
+    本函数用 `ganzhi_of(..., boundary="instant")` 后，反查值与引擎口径一致。
+    """
     found: dict[tuple[str, str], str] = {}
     day = datetime(1984, 1, 1, 10, 0)
     end = datetime(2003, 12, 31, 10, 0)
     while day <= end:
-        m = ganzhi_of(day)
+        m = ganzhi_of(day, boundary="instant")
         key = (m.month_branch, m.day_ganzhi[0])
         if key not in found:
             found[key] = day.strftime("%Y-%m-%d %H:%M")
@@ -67,12 +74,57 @@ def find_datetimes() -> dict[tuple[str, str], str]:
     return found
 
 
+def sync_existing_datetimes(store: dict, dt_map: dict[tuple[str, str], str]) -> int:
+    """把存量「穷通宝鉴·调候」案例的 datetime 同步到 instant 反查结果。
+
+    只改 `pillars` 只含 `datetime` 的例（其余带书载四柱者不动），改的是构建器口径
+    修正，不改变 expected／source_quote／content_key。返回更新例数。
+    """
+    updated = 0
+    for c in store.get("cases") or []:
+        if c.get("book") != "穷通宝鉴":
+            continue
+        m = re.match(r"(\d+)月(.)日主调候", c.get("note") or "")
+        if not m:
+            continue
+        pl = c.get("pillars") or {}
+        if set(pl.keys()) != {"datetime"}:
+            continue
+        key = (MB[int(m.group(1))], m.group(2))
+        dt = dt_map.get(key)
+        if dt and pl.get("datetime") != dt:
+            pl["datetime"] = dt
+            updated += 1
+    return updated
+
+
 def main() -> int:
     force_utf8_stdio()
+    ap = argparse.ArgumentParser(description="调候评测案例集构建器（instant 反查）")
+    ap.add_argument("--sync-only", action="store_true",
+                    help="只把存量穷通宝鉴调候案例的 datetime 同步到 instant 反查值，不新增案例")
+    args = ap.parse_args()
     quotes = json.loads(QUOTES.read_text(encoding="utf-8"))
     dt_map = find_datetimes()
 
     store = json.loads(CASES.read_text(encoding="utf-8"))
+    synced = sync_existing_datetimes(store, dt_map)
+    if args.sync_only:
+        store["_comment"] = [
+            "八字科古籍案例集。规范见 bazi/docs/EVAL-PLAN.md：",
+            "1) expected 只填书上明写的量，未写的一律不出现（= N/A，从分母剔除）；",
+            "2) 每例必须能指回 book + location 的原文（source_quote 逐字抄录）；",
+            "3) 禁止用引擎输出反推 expected。",
+            "",
+            "2026-09-30f 调候批（《穷通宝鉴》）：每个「原文有明文」的月支×日主格一例，",
+            "expected 只有 tiaohou；公历时刻由内核历法反查（月支/日干为定值，其余任其自然）。",
+            "引擎查同一张内核表（ming_tables.TIAO_HOU，提取自同一原文）→ 本集是**表对表",
+            "回归 + 历法链路验证**，不是泛化证据；口径披露与随机基线见 eval/evaluate.py。",
+            "构建器：dev_tools/build_tiaohou.py（提取）+ dev_tools/build_tiaohou_cases.py（建例）。",
+        ]
+        CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"--sync-only：同步 instant 反查 datetime {synced} 例 → {CASES.name}")
+        return 0
     existing_keys = {content_key(c) for c in store.get("cases", [])}
 
     cells = sorted(
@@ -130,7 +182,7 @@ def main() -> int:
 
     n_tune = len(store["splits"]["tune"])
     n_hold = len(store["splits"]["holdout"])
-    print(f"新增 {added} 例（tune {n_tune} / holdout {n_hold}）→ {CASES.name}")
+    print(f"新增 {added} 例；同步 instant 反查 datetime {synced} 例（tune {n_tune} / holdout {n_hold}）→ {CASES.name}")
     return 0
 
 

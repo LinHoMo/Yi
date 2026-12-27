@@ -381,7 +381,7 @@ def prev_jie_before(dt: datetime) -> dict:
 
 def find_solar_date(day_ganzhi: str, month_branch: str | None = None,
                     around: datetime | None = None, horizon_days: int = 365 * 6,
-                    limit: int = 8) -> list[dict]:
+                    limit: int = 8, boundary: str = "day") -> list[dict]:
     """反查满足「日柱 = day_ganzhi（且月令 = month_branch）」的真实公历日期。
 
     古籍案例通常只记"巳月戊戌日占求财"，没有公历日期。旧评测管线于是把这类案例
@@ -390,6 +390,14 @@ def find_solar_date(day_ganzhi: str, month_branch: str | None = None,
 
     日柱 60 天一循环，叠加月令（约 30 天窗口）后在一个候选里唯一，故按距 `around`
     的远近返回前 `limit` 个候选，由调用者择一。
+
+    boundary="day"（默认）按整日切换月令；boundary="instant" 按交节瞬间切换，此时
+    在日柱相同的那一天内依次试 12/18/20/8/6/0 时，取第一个满足月令的时刻——
+    交节日（如 2022-11-07 18:45 立冬）正午仍属上月，须用 20 时才能同时满足
+    「甲子日＋亥月」，否则会被误还原成戌月（tune ZS003/ZS011 即此）。
+    仅交节「当天」允许试非 12 时，且只取能反映**新月令**的时刻（交节之后）；
+    0 时命中只说明交节尚未发生、仍属旧月令，不算数——否则会造出
+    「2024-01-06 00:00 属子月」这类假最优候选（旧月令在交节前成立）。
     """
     if not day_ganzhi or len(day_ganzhi) != 2:
         return []
@@ -409,12 +417,36 @@ def find_solar_date(day_ganzhi: str, month_branch: str | None = None,
     d = lo
     while d <= hi:
         if day_ganzhi_index(d) % 10 == want_day and day_ganzhi_index(d) % 12 == want_branch:
-            inst = datetime(d.year, d.month, d.day, 12, 0)
-            mb, jie, _, _ = month_branch_index(inst)
-            if want_mb is None or mb == want_mb:
-                hits.append({"date": d.isoformat(), "dt": inst, "jie": jie,
-                             "distance": abs((d - center.date()).days)})
+            if boundary == "instant" and _day_has_jie_transition(d):
+                for hour in (12, 18, 20, 8, 6, 0):
+                    inst = datetime(d.year, d.month, d.day, hour, 0)
+                    mb, jie, _, _ = month_branch_index(inst, boundary)
+                    if want_mb is None or mb == want_mb:
+                        if want_mb is not None and mb != month_branch_index(
+                                datetime(d.year, d.month, d.day, 23, 59), boundary)[0]:
+                            continue  # 该时点仍属旧月令（交节未到），不是有效命中
+                        hits.append({"date": d.isoformat(), "dt": inst, "jie": jie,
+                                     "distance": abs((d - center.date()).days)})
+                        break
+            else:
+                inst = datetime(d.year, d.month, d.day, 12, 0)
+                mb, jie, _, _ = month_branch_index(inst, boundary)
+                if want_mb is None or mb == want_mb:
+                    hits.append({"date": d.isoformat(), "dt": inst, "jie": jie,
+                                 "distance": abs((d - center.date()).days)})
         d += timedelta(days=1)
 
     hits.sort(key=lambda h: h["distance"])
     return hits[:limit]
+
+
+def _day_has_jie_transition(day) -> bool:
+    """该日（本地 0–24 时）内是否跨过一个「节」的交节瞬间。"""
+    lo = datetime(day.year, day.month, day.day, 0, 0)
+    hi = lo + timedelta(days=1)
+    terms = solar_terms_of_year(day.year)
+    if day.month == 12 and day.day >= 25:
+        terms += solar_terms_of_year(day.year + 1)
+    if day.month == 1 and day.day <= 7:
+        terms += solar_terms_of_year(day.year - 1)
+    return any(lo <= st["instant"] < hi for st in terms)

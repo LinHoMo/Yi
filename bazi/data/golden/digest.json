@@ -3,21 +3,9 @@
     "what": "八字科金标准指纹基线（conclusion 全字段哈希＋逐字段快照＋大运方向）",
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
-  "digest": "7d23a565071e60e7",
+  "digest": "213ddea1797c65c3",
   "narrate_digest": "8ea58e95ec4c640f",
   "drift_log": [
-    {
-      "from": "1be8d5b579463a47",
-      "to": "130d3e37155940ff",
-      "date": "2026-10-12",
-      "reason": "扩样 6→44（按 pattern×strength 分层＋从格＋外部集＋四柱直填路径）且机械层改含 conclusion 全字段哈希；非行为变更，覆盖面扩张"
-    },
-    {
-      "from": "130d3e37155940ff",
-      "to": "f8dfd70426708278",
-      "date": "2026-10-12",
-      "reason": "扩样 6→44（pattern×strength 分层＋从格＋外部集＋四柱直填路径）并补 dayun_len/direction/taboo_gods 具名字段；非行为变更，覆盖面扩张。conclusion 全字段哈希因 #40 跨进程非确定暂未纳入"
-    },
     {
       "from": "f8dfd70426708278",
       "to": "1b2c1236ea089c4f",
@@ -131,15 +119,15 @@
       "to": "7d23a565071e60e7",
       "date": "2026-12-18",
       "reason": "第八百四十六批。旧版逐字段对拍，40 例仅 dayun 交运时刻与余日、dayun_liunian 同期配对有变，四柱、格局、强弱、喜忌不变。日期按《命理探原》三日一岁、十年一易，正文保留时间精度。新旧指纹不可比。"
+    },
+    {
+      "from": "7d23a565071e60e7",
+      "to": "213ddea1797c65c3",
+      "date": "2026-12-27",
+      "reason": "第八百六十六批，MT478、MP066、MP070、QTBJ007 的 strength.basis 补列已计入强弱分的合局加权。四项独立按明细重算一致，结论其余字段无变动。"
     }
   ],
   "narrate_drift_log": [
-    {
-      "from": "0bb8f5821ed79eb1",
-      "to": "e3f064db5d3b4abf",
-      "date": "2026-10-30",
-      "reason": "383 批：新增化格维度（《滴天髓·從化論》真/假两章）——strength 段增 hua_kind/hua_type/hua_basis/hua_reason，narrate 在有化格时多一行「**化格**：化X·真化/假化（…）」与章句。只出结构名与依据，不判吉凶、不进任何维度（与 363 批 dayun_cheng_bai、373 批岁运五式同口径）。机械层零漂移（conclusion 未变）。"
-    },
     {
       "from": "e3f064db5d3b4abf",
       "to": "872bde611188a5e9",

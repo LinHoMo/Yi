@@ -236,9 +236,11 @@ def validate_schools(div: dict, schools: dict) -> list[str]:
             if p["status"] == "registered":
                 if d.get("choice") == engine_choice:
                     fails.append(f"{p['id']} registered 口径不得指向已实现分支：{did}")
-            else:
+            elif p.get("is_default"):
                 if d.get("choice") != engine_choice:
                     fails.append(f"{p['id']} 默认口径 decision {did} 与引擎现选不一致")
+            elif d.get("choice") not in ent.get("choices", []) or p["id"] not in ent.get("schools", []):
+                fails.append(f"{p['id']} 备选实现 {did} 的选项或流派归属未登记")
     return fails
 
 

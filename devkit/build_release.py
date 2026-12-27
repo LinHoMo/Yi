@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -39,6 +40,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import zipfile
 from datetime import datetime, timezone
@@ -233,15 +235,64 @@ def _sha256_file(path: Path) -> str:
 # ---------------------------------------------------------------------------
 
 def resolve_revision(explicit: str | None) -> str:
-    if explicit and explicit.strip():
-        return explicit.strip()
+    target = explicit.strip() + "^{commit}" if explicit and explicit.strip() else "HEAD"
     r = subprocess.run(
-        [_git_exe(), "rev-parse", "HEAD"], cwd=ROOT,
+        [_git_exe(), "rev-parse", "--verify", target], cwd=ROOT,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
-    if r.returncode != 0:
-        raise SystemExit(f"× 无法解析 revision（git rev-parse HEAD 失败）：{r.stderr.strip()}")
-    return r.stdout.strip()
+    rev = r.stdout.strip()
+    if r.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", rev):
+        raise SystemExit(f"× 无法解析 revision {target!r}（{r.stderr.strip()}）")
+    return rev
+
+
+def source_identity(rev_full: str) -> dict:
+    """明确区分提交快照与可能含未提交改动的工作树，不能把两者都叫 revision。"""
+    status = subprocess.run(
+        [_git_exe(), "status", "--porcelain=v1", "--untracked-files=all"], cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if status.returncode != 0:
+        return {"kind": "worktree", "base_revision": rev_full,
+                "status_sha256": None, "note": "git status 不可用，不声称对应干净提交"}
+    clean = not status.stdout.strip()
+    return {"kind": "commit" if clean else "worktree",
+            "base_revision": rev_full,
+            "status_sha256": _sha256_bytes(status.stdout.encode("utf-8")),
+            "dirty": not clean}
+
+
+def _build_from_commit_snapshot(args: argparse.Namespace, rev_full: str) -> int:
+    """显式修订从 git archive 的只读快照构建，不在当前工作树取文件。"""
+    out, problems = resolve_out_dir(args.out, args.allow_outside)
+    if problems:
+        raise SystemExit(problems[0])
+    with tempfile.TemporaryDirectory(prefix="yi-release-source-") as td:
+        snapshot = Path(td) / "source"
+        snapshot.mkdir()
+        archive = subprocess.run(
+            [_git_exe(), "archive", "--format=tar", rev_full], cwd=ROOT,
+            capture_output=True,
+        )
+        if archive.returncode != 0:
+            raise SystemExit("× git archive 失败：" + archive.stderr.decode("utf-8", "replace").strip())
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout), mode="r:") as tf:
+            members = tf.getmembers()
+            for member in members:
+                parts = Path(member.name).parts
+                if member.name.startswith(("/", "\\")) or ".." in parts or (parts and ":" in parts[0]):
+                    raise SystemExit(f"× 快照归档路径越界：{member.name}")
+            tf.extractall(snapshot, filter="data")
+        # 只传入已经由 Git 解析的对象与时间。旧版源码快照也由当前构建器读取，
+        # 临时目录既无 .git，也不应从父目录重新解析到别的版本。
+        spec = importlib.util.spec_from_file_location("yi_snapshot_builder", __file__)
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        builder.ROOT = snapshot
+        builder.LICENSE_REGISTRY = snapshot / "docs" / "SOURCE-LICENSES.md"
+        options = argparse.Namespace(subject=args.subject, out=out, allow_outside=True,
+                                     source_date=args.source_date, revision=rev_full)
+        return builder.build(options, snapshot_date=commit_date_iso(rev_full))
 
 
 def _git_exe() -> str:
@@ -966,12 +1017,12 @@ def dist_readme(rev_short: str, built_at: str, zips: list[dict]) -> str:
 # 构建主流程
 # ---------------------------------------------------------------------------
 
-def build(args: argparse.Namespace) -> int:
-    rev_full = resolve_revision(args.revision)
+def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
+    rev_full = args.revision if snapshot_date else resolve_revision(args.revision)
     rev_short = rev_full[:12]
     date_time, built_at = parse_source_date(args.source_date)
     if not args.source_date:
-        built_at = commit_date_iso(rev_full)
+        built_at = snapshot_date or commit_date_iso(rev_full)
 
     subjects = list(SUBJECTS) if args.subject == "both" else [args.subject]
 
@@ -986,6 +1037,14 @@ def build(args: argparse.Namespace) -> int:
         print("× 门禁同步门未绿，拒绝构建：")
         print(devkit_check["detail"])
         return 1
+
+    # 旧快照尚无复核索引。支持审定流程的版本须从同一底本重建，避免打包过期凭证。
+    if (ROOT / "library/reading/layer.py").is_file() or any(
+            (ROOT / s / "data/rules/reviewed.json").exists() for s in subjects):
+        reading = run_sync_check([sys.executable, "-B", "devkit/check_reading_pipeline.py"])
+        if not reading["ok"]:
+            print("× 审定索引或底本回验未通过：" + reading["detail"])
+            return 1
 
     all_records: list[dict] = []
     all_excluded: list[dict] = []
@@ -1117,6 +1176,11 @@ def build(args: argparse.Namespace) -> int:
         "zips": zips,
         "packages": packages,
     }
+    if snapshot_date is None:
+        manifest["source"] = source_identity(rev_full)
+    else:
+        manifest["source"] = {"kind": "commit", "base_revision": rev_full, "dirty": False,
+                              "snapshot": "git-archive"}
 
     problems = check_revision_integrity(manifest, rev_full)
     if problems:
@@ -1450,6 +1514,9 @@ def main() -> int:
 
     if args.selftest:
         return selftest()
+    if args.revision:
+        rev = resolve_revision(args.revision)
+        return _build_from_commit_snapshot(args, rev)
     return build(args)
 
 

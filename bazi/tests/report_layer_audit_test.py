@@ -40,7 +40,7 @@ if str(BAZI / "scripts") not in sys.path:
 CONTRACT = BAZI / "data" / "rules" / "layer_contract.json"
 CONSUMERS = ["scripts/narrate.py", "scripts/render.py", "scripts/xiang.py",
              "scripts/pattern.py", "eval/evaluate.py"]
-N_KEYS = 33
+N_KEYS = 36
 # 第八百四十六批：原问题用于选取报告内容。
 ZERO_READERS: set[str] = set()
 # 808 批：warnings／rule_set_version／lineage 为工程元数据，不进交付读者面（只断言被生产）。
@@ -94,7 +94,7 @@ def _report(errs: list[str]) -> int:
     return 0
 
 
-# ============================================================ ① 32 键读者面
+# ============================================================ ① 34 键读者面
 def check_readers(errs: list[str]) -> None:
     c = _counts()
     if len(c) != N_KEYS:

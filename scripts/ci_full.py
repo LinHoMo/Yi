@@ -30,8 +30,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ci_common import Step, parse_only, run_steps  # noqa: E402
+from ci_fast import FAST_STEPS  # noqa: E402
 
-FULL_STEPS: list[Step] = [
+# 完整档是快档真超集：共用同一组 Step 对象，避免两份清单各自漂移。
+FULL_STEPS: list[Step] = list(FAST_STEPS) + [
     # ── A. 两科全量门禁 ────────────────────────────────────────────────
     Step(
         id="ly_full",
@@ -70,6 +72,10 @@ FULL_STEPS: list[Step] = [
          ["-python-", "liuyao/dev_tools/open_yilin_candidates.py", "--verify"], "C 候选池复验", 300),
     Step("cand_open_bushi", "卜筮开放池复验",
          ["-python-", "liuyao/dev_tools/open_bushi_candidates.py", "--verify"], "C 候选池复验", 300),
+    Step("cand_mine_qianli", "千里命稿候选池对拍",
+         ["-python-", "bazi/dev_tools/mine_qianli_candidates.py", "--check"], "C 候选池复验", 300),
+    Step("cand_verify_qianli", "千里命稿候选池复验",
+         ["-python-", "bazi/dev_tools/verify_qianli_candidates.py"], "C 候选池复验", 300),
     Step("cand_mine_dts", "滴天髓候选挖掘 --check",
          ["-python-", "bazi/dev_tools/mine_dts_candidates.py", "--check"], "C 候选池复验", 300),
     Step("cand_verify_dts", "滴天髓候选复验",
@@ -125,6 +131,8 @@ FULL_STEPS: list[Step] = [
          ["-python-", "bazi/dev_tools/sync_nayin_engine.py", "--check", "--selftest"], "E 三层同步", 300),
 
     # ── F. 许可／闭包／分歧注册面／流派索引 ────────────────────────────
+    Step("release_candidate_selftest", "发行阻断项逐一复验",
+         ["-python-", "devkit/release_candidate.py", "--selftest"], "F 注册面", 120),
     Step("build_release_selftest", "发布构建器负例自证＋可复现构建（含交付闭包）",
          ["-python-", "devkit/build_release.py", "--selftest"], "F 注册面", 300),
     Step("licenses", "书证转录本许可登记面全量对拍",

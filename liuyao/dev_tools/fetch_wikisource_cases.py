@@ -397,7 +397,16 @@ def _first_clause(scan: str) -> tuple[str, int, int]:
     return fallback
 
 
-def outcome_of(text: str, verdict_zone: str = "") -> tuple[str | None, str | None, str, str]:
+WEATHER_TOPIC_MARKERS = ("雨", "晴", "雪")
+
+
+def _is_weather_topic(topic: str) -> bool:
+    """题面是否在问天气。晴雨雪是天气结果，不是人事吉凶，不能当 verdict。"""
+    return any(k in (topic or "") for k in WEATHER_TOPIC_MARKERS)
+
+
+def outcome_of(text: str, verdict_zone: str = "",
+               topic: str = "") -> tuple[str | None, str | None, str, str]:
     """取 (吉凶, 应验干支, 用神六亲, 原句)。
 
     应验只认验句里写明"（干）支 + 日/月/年"的期；"次日""次年""七月"这类相对
@@ -406,6 +415,8 @@ def outcome_of(text: str, verdict_zone: str = "") -> tuple[str | None, str | Non
     吉凶按验句里的 outcome 词判（愈／到／中試 对 死／敗／下獄）；
     两向词同现即判为不明，返回 None，调用方据此不入六维评分集。
     给了 verdict_zone 时只在区内扫描，避免判据来自案例正文之外。
+    2026-12-27（第九百九十二批）：题面为天气（雨／晴／雪）时 verdict 一律 None——
+    「晴」是天气结果而非人事吉凶；旧实现把 WS025/WS028 等 6 例的晴字误记为「吉」。
     """
     src = text
     if verdict_zone and verdict_zone in text:
@@ -417,7 +428,10 @@ def outcome_of(text: str, verdict_zone: str = "") -> tuple[str | None, str | Non
     yq = _yingqi_of(clause) or _yingqi_of(clause_s)
     good = _hits(clause, GOOD_WORDS)
     bad = _hits(clause, BAD_WORDS)
-    verdict = "吉" if good and not bad else ("凶" if bad and not good else None)
+    if _is_weather_topic(topic):
+        verdict = None
+    else:
+        verdict = "吉" if good and not bad else ("凶" if bad and not good else None)
     ug = USE_GOD.search(text) or USE_GOD_SHORT.search(text)
     use_god = ""
     if ug:
@@ -510,6 +524,13 @@ def run_selftest() -> int:
         got = outcome_of(text, verdict_zone=zone)
         if not must_hold(*got):
             bad.append(f"正例「{name}」未成立：{got} —— 修复把可用行为一起改坏了")
+    # 天气题：雨雪晴是天气结果，不是人事吉凶；应期仍要保留（2026-12-27 第九百九十二批）。
+    w1 = outcome_of("果於辰日天變﹐巳日大雨﹐故曰﹐晴之不久。", topic="因連日晴占何日雨")
+    if w1[0] is not None or w1[1] != "辰日":
+        bad.append(f"天气题「雨」被误当吉凶：{w1}")
+    w2 = outcome_of("果於次日晴還又雨。", topic="占何日晴")
+    if w2[0] is not None:
+        bad.append(f"天气题「晴」被误当吉凶：{w2}")
     print(f"抽取器自证：负例 {len(neg)} 条、正例 {len(pos)} 条")
     for name, *_ in neg:
         print(f"  · 负例 {name}")
@@ -711,7 +732,7 @@ def main() -> int:
         # 整段扫会一路读进卷首的纳甲诀，"占升遷"因此被抓成"父母"（正解官鬼）——
         # 基准错比基准缺更坏：它会把引擎判成"错"。
         duan = re.split(r"[。，,﹐]?果|其驗|後果", after)[0][:220]
-        verdict, yq, _ig, clause = outcome_of(m.group(0) + after)
+        verdict, yq, _ig, clause = outcome_of(m.group(0) + after, topic=q or "")
         # 方向与照录串只认**本案判定段**（爻图之后第一个非空行＝書源的斷曰整行）。
         # 宽窗留给应期抽取，但基准串不许取到后文通论：实测 18/82 案的 detail
         # 落在本案斷曰之外（WSD016 取到下一段「身入墓鄕…果然顚倒昏迷」），
@@ -725,7 +746,7 @@ def main() -> int:
                 judge = s
                 break
         if judge:
-            zv, _zy, _zu, zc = outcome_of(m.group(0) + after, verdict_zone=judge)
+            zv, _zy, _zu, zc = outcome_of(m.group(0) + after, verdict_zone=judge, topic=q or "")
             if zc:
                 verdict, clause = zv, zc
             else:
@@ -733,7 +754,7 @@ def main() -> int:
                 # detail 退回本案判定段本身。旧行为是留下宽窗里**最后**一条锚句，
                 # 等于拿别人的话当本例基准——基准错比基准缺更坏。
                 verdict, clause = None, judge[:160]
-        _, _, use_god, _ = outcome_of(duan, verdict_zone=duan)
+        _, _, use_god, _ = outcome_of(duan, verdict_zone=duan, topic=q or "")
         rel_yq = ""
         if not yq:
             # 无（干）支+单位期 → 退一步收**锚定相对期**（果於次日/當日/月餘/年內）。

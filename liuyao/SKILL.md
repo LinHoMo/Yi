@@ -23,6 +23,8 @@ description: 六爻占卜预测。使用中国传统易经六爻纳甲法进行�
 
 ### 流派口径（profile）
 
+- 可选 `--profile liuyao.profile.yimao` 运行《易冒》专题研究口径，或在默认口径下用 `--compare-profile liuyao.profile.yimao` 同盘对照。取用多现或题类超出范围时，说明限制并保留原盘。报告只引用本次 `rule_trace` 命中且复核有效的释义，候选日期按所问期限显示。
+
 - 异说与流派注册面说明：`references/liuyao_school_profiles.md`；异说台账真源 `data/rules/divergences.json`，profile 决策真源 `data/rules/schools.json`；分类索引见根 `docs/SCHOOL-INDEX.liuyao.md`。
 - 默认口径 id：liuyao.profile.zengshan_yelhe（`implemented`，输出于 analyze 产物的 `profile.id`）。`analyze --profile <id>` 仅可显式选已实现口径；`registered`（登记未实现）口径**不可选**：显式选用 rc=2，列出未实现状态与书证，不回落默认口径、不落盘产物。
 - `status=open` 的未决异说只作结构提示，不写成确定断语；所有分数仍是古籍案例对齐分，不代表现实预测命中率。

@@ -13,9 +13,9 @@
 | Profile ID | 书名/口径 | 状态 | 取向要点 |
 |---|---|---|---|
 | `liuyao.profile.zengshan_yelhe` | 本仓现行实现（《增删卜易》野鹤口径为主，多书合成） | implemented（默认） | 旬空采增删简化；冲散从旺相论；三合空破待填待冲；月破救法条件化；应期以用神取支为纲 |
-| `liuyao.profile.huozhulin` | 《火珠林》麻衣道者传统一系 | registered（未实现） | 三合遇空不取 |
+| `liuyao.profile.huozhulin` | 《火珠林》麻衣道者传统一系 | registered（未实现） | 行人归期取三合日的例外 |
 | `liuyao.profile.huangjince` | 《黄金策》口径 | registered（未实现） | 空亡为重、冲散为轻 |
-| `liuyao.profile.yimao` | 《易冒》口径 | registered（未实现） | 最重冲散 |
+| `liuyao.profile.yimao` | 《易冒》专题研究口径 | implemented（研究用） | 动爻受日冲，临月建与动空免散。动空另辨月破及绝冲 |
 | `liuyao.profile.yiyin` | 《易隐》曹九锡口径 | registered（未实现） | 占坟以官鬼为亡人 |
 
 ## 二、默认口径（implemented）所本
@@ -30,32 +30,32 @@
 | `liuyao.month_break_day_stem` | 月破救法条件化（临日建/日合/日辰生扶，忌神动伤用例外） | `data/sources/zengshan_buyi_dz.dz.txt#L708`，锚点「临日建而不破」 |
 | `liuyao.huaxtui_xingren_gui` | 行人归占化退归志层（双轨实装） | `data/sources/zengshan_buyi_dz.dz.txt#L1246`，锚点「兄动化退，已有归志」 |
 
-## 三、已登记未实现口径（registered）
+## 三、《易冒》专题研究口径
 
-下列四条仅作登记与未来选择位，**引擎当前行为不代表这些取向**；每条 decision 都指向
+用 `python scripts/analyze.py chart.json --compare-profile liuyao.profile.yimao` 对同一张原盘分别推演。单用研究口径可将参数换成 `--profile liuyao.profile.yimao`。评测器 `eval/evaluate.py` 接受相同的 `--profile`。
+
+共用装卦、历法、五行关系及现代问法归类。独立链路在 `scripts/yimao.py`，规则释义按触发编号从审定索引读取。研究范围为财项、文书、试文、仕途、主体明确的营谋。取用、伏藏、日月、动变、分档和刻期分别记录，日期只用于核实进度。多现取舍冻结，仅列候选。缺用时一至五世查本宫，其他伏法与缺少题类依据时停止主判。用爻状态归并、日期排序和现代职业类比属项目研究，发行资格须另验。
+
+## 四、已登记未实现口径（registered）
+
+下列口径供后续研究，每条 decision 都指向
 `data/rules/divergences.json` 中与默认分支不同的一侧。
 
 ### `liuyao.profile.huozhulin`（《火珠林》）
 
-- 分歧：`liuyao.sanhe_empty_break`——取向「遇空不取：三合遇空破即不成局」，与默认「待填/待冲」分支不同。
-- 书证：`data/sources/huozhulin_dz.dz.txt#L244`，锚点「遇空不取」。
+- `liuyao.sanhe_empty_break` 的该处依据限于行人归期取三合日，其他三合空破取法未定。定位见 `data/sources/huozhulin_dz.dz.txt#L244`。
 
 ### `liuyao.profile.huangjince`（《黄金策》）
 
 - 分歧：`liuyao.clash_scatter_weight`——取向「空亡为重、冲散为轻」，与默认「旺相冲不破」分支不同。
 - 书证：`data/sources/zengshan_buyi_dz.dz.txt#L852`，锚点「黄金策以空亡为重」（《增删》转述）。
 
-### `liuyao.profile.yimao`（《易冒》）
-
-- 分歧：`liuyao.clash_scatter_weight`——取向「最重冲散」，与默认「旺相冲不破」分支不同。
-- 书证：`data/sources/zengshan_buyi_dz.dz.txt#L852`，锚点「易冒最重冲散」（《增删》转述）。
-
 ### `liuyao.profile.yiyin`（《易隐》）
 
 - 分歧：`liuyao.oc005_grave_usegod`——取向「占坟以官鬼为亡人」，与现行覆盖层「世爻为穴」分支不同。
 - 书证：`data/sources/yiin_dz.dz.txt#L1513`，锚点「鬼为亡人」。
 
-## 四、异说分类口径
+## 五、异说分类口径
 
 `data/rules/divergences.json` 每条分歧标注 `kind` 与 `status`，定义见该表头部：
 
@@ -68,12 +68,12 @@
 状态映射：`settled_by_source`（书证可定，引擎按书证实现）、`settled_by_engine`（引擎已定且测试钉死）、
 `frozen_by_user`（owner 明确冻结/结案维持现状）、`open`（未决/待裁，不选边）。
 
-## 五、边界与未实装说明
+## 六、边界与未实装说明
 
 - 注册面只登记分歧与取向，**不新增断法、不改引擎**；未实装分支的书证缺口与框架级原因，
   逐条写在对应条目的 `decision_note` 与原裁决表 `note` 中。
 
-### 5.1 待补书证清单（批次 813 核对，均保持 open）
+### 6.1 待补书证清单（批次 813 核对，均保持 open）
 
 下列条目现有书证只够单案或概念源，缺通则性书证；缺口按「缺哪本书/哪一节/哪种版本」逐条登记，
 补到书前不机械化、不抬入候选、不写私有分支。断语字面量不进 `.py`，本清单仅为书证注记。

@@ -26,21 +26,24 @@
     `docs/CHANGELOG.md` 登记理由；**下调**基线只能改本文件里的字面量（进 git diff、
     进评审），本地覆盖文件一律**不得放宽**（见 `_effective_baseline`）。
   · §四.2「tune 均分无故跌破 95 即视为回归」落在**加权均分**口径上（现行 instant 口径
-    tune 95.1 / holdout 98.9，2026-11-24 实测；均 ≥95，AGENTS_TUNE_FLOOR 有机械断言兜着；
-    旧 day 口径 100.0/100.0 见 BASELINE_DAY_LEGACY，新旧不可比）。
+    tune 100.0 / holdout 100.0（一位小数；864 批实测，n=61/298，holdout 满分 297/298，
+    ZC014 98.1）；均 ≥95，AGENTS_TUNE_FLOOR 有机械断言兜着；旧 day 口径 100.0/100.0 见
+    BASELINE_DAY_LEGACY；863/864 批把调候与穷通宝鉴案例的 datetime 由 day 反查改为 instant
+    反查，此前 instant 读数 95.1/98.9→100.0/99.5 与之后不可比）。
   · **均分只在分母不变时可比（369 批 `BASELINE_N`）**：`BASELINE_N` 锁住登记时的 n，
     n 变小判红（删例凑绿）、n 变大则均分不作门槛（扩样按 §四.2 走绝对量）。
     不绑 n 的后果是**结构性禁止扩样**——均分顶到 100 之后，任何一例不过都会被当回归。
   · tune 旧 day 口径曾 **100.0% 满分饱和**（61/61；395 批入 QL001 后 60→61）；instant
-    口径下 95.1（2026-11-24）。按 AGENTS.md §三.4 自引口径，对齐分只作回归哨兵，
-    不得作为现实预测能力证据引用（308 批标注）。
+    口径经 863 批反查口径修正后同为 100.0%（61/61）；holdout 经 864 批命例反查修正后
+    均分一位小数为 100.0，但**并非满分饱和**（满分 297/298，ZC014 为 98.1）。按
+    AGENTS.md §三.4 自引口径，对齐分只作回归哨兵，不得作为现实预测能力证据引用（308 批标注）。
   · 维度层不用百分比当门槛，改用**绝对命中数**（`DIM_HITS` 与 368 批新增的 `FULL_CASES`）：
     当前 holdout 的 pattern 100.0%（53/53；187 批登记时 36/36）／cong_ge **95.0%**（19/20，
     368 批由 13→14、395 批 14→17、其后扩样到 19/20）
     是「满分例数/适用例数」的维度内比值（其余维 N/A 例数按维各异；适用+NA 必须等于 298），
     不是 §四.2 说的「均分」；把它当 95 分线是口径错配。
     `FULL_CASES` 数的是「pct==100 的例数」，专堵**均分四舍五入掩盖余量**：均分打印 100.0 时，
-    唯一还看得见余量的就是这一项（当前 holdout 297/298，未满分的是 ZC014 的从格真假）。
+    唯一还看得见余量的就是这一项（当前 holdout 297/298 满分，仅 ZC014 未满分：从格真假）。
     而百分比本身不能当回归门槛——新增案例只涨分母、必然压低百分比，拿它设线等于
     逼人调阈值或拒绝扩样。命中数则单调：引擎回归必压低它，扩案例不会。
 """
@@ -89,8 +92,9 @@ CASES_FILE = DISC / "data" / "cases" / "bazi_classical_cases.json"
 # 分柱）。两套口径读数**新旧不可比**；下表 BASELINE 是现行 instant 口径实测值，
 # BASELINE_DAY_LEGACY 保留旧 day 口径历史读数仅作归档，不参与现行判分。
 BASELINE = {
-    "tune": 95.1,         # n=61  instant 口径实测（2026-11-24；≥ AGENTS_TUNE_FLOOR 95.0）
-    "holdout": 98.9,      # n=298 instant 口径实测（2026-11-24；未参与调参）
+    "tune": 100.0,        # n=61  instant 口径实测（2026-12-27 第八百六十三批调候反查修正后）
+    "holdout": 100.0,     # n=298 instant 口径实测（2026-12-27 第八百六十四批命例反查修正后；
+                          #   一位小数 100.0，实际满分 297/298、ZC014 98.1，见 FULL_CASES）
 }
 # 旧 day 口径历史读数（整日切换，无古籍明文；§四.4 与 instant 不可比，仅归档不判分）。
 BASELINE_DAY_LEGACY = {"tune": 100.0, "holdout": 100.0}
@@ -112,10 +116,11 @@ DIM_HITS = {
     # 733 批：tune 侧 `pillars` 有适用例（满分 1/1）却一直没下限——`set(want) | seen` 会把它列出来
     # 但只打印「本次未设下限」，回落不判红。补下限＝实测值（§四.2 只准前进）。
     # `pattern`／`shensha`／`dayun` 在 tune 的适用例是 0，故不设（一有适用例，新门会抓）。
-    # instant 口径实测（2026-11-24）；旧 day 口径命中数见 CHANGELOG，两套不可比。
-    "tune": {"tiaohou": 57, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
-    "holdout": {"pillars": 227, "tiaohou": 48, "pattern": 53, "cong_ge": 19,
-                "ten_gods": 208, "hidden_stems": 208, "shensha": 5},
+    # instant 口径实测（2026-11-24；864 批命例反查修正后 holdout 的 pillars/ten_gods/
+    # hidden_stems 回到满 232/213/213）；旧 day 口径命中数见 CHANGELOG，两套不可比。
+    "tune": {"tiaohou": 60, "ten_gods": 1, "hidden_stems": 1, "cong_ge": 1, "pillars": 1},
+    "holdout": {"pillars": 232, "tiaohou": 51, "pattern": 53, "cong_ge": 19,
+                "ten_gods": 213, "hidden_stems": 213, "shensha": 5},
 }
 # 旧 day 口径（交节日整日切换）历史归档值——`metric_semantics=day/legacy`，取自 679fe07:
 # bazi/dev_tools/check.py 逐字抄录。**仅供历史对照，不参与现行判分**：与上表 instant 口径
@@ -132,8 +137,8 @@ DIM_HITS_DAY_LEGACY = {
 # 365 批一个恒真新维度静默长出，均分都是一位未动），故把「满分例数」也写成绝对量下限。
 # 只数 pct==100 的例：新增案例只涨分母、不会压低它（§四.2 同口径）。
 FULL_CASES = {
-    "tune": 58,
-    "holdout": 289,
+    "tune": 61,
+    "holdout": 297,
 }
 # 旧 day 口径（交节日整日切换）历史归档值——`metric_semantics=day/legacy`，取自 679fe07:
 # bazi/dev_tools/check.py 逐字抄录。**仅供历史对照，不参与现行判分**：与上表 instant 口径
@@ -204,6 +209,9 @@ ENC_WITNESS: list[str] = []
 # max×1.6~2.0 向上取整，依据见 scratch/batch-entry-817.md 步帽表。调用点显式传入的
 # timeout 优先于本表。
 STEP_TIMEOUTS: dict[str, int] = {
+    # 第九百八十七批：文档活引用自测 standalone 33s，并发编排争用下曾超 60s 判假红；
+    # 按 817 批同款口径放宽到 120s，不放宽任何门判据，只让结果不被超时误判。
+    "dev_tools/check_doc_refs.py": 120,
     # 805 批上调；817 安静机三次实测 max 23.28s（历史争用时曾 70~95.6s），维持 120s。
     "dev_tools/check_cli_encoding.py": 120,
     # --full 全测面 run_all_tests.py（直接调 run_step，帽在调用点；本表镜像登记备查）；

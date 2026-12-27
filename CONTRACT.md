@@ -100,8 +100,8 @@ core/yishu_core ←（唯一允许方向）— engine/**   推演：_core.py 装
 
 | 科 | chart 顶层键 | analyze 顶层键 | 嵌套白名单 |
 |---|---|---|---|
-| 六爻 | 8 | 20 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键／`calendar_policy` 6 键／`divination_time` 8 键 |
-| 八字 | 11 | 33 | `conclusion` 29 键／`xiang` 4 键／`lineage` 3 键／`time_input` 6 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
+| 六爻 | 8 | 22 | `trigram_interpretation` 35 键／`conclusion` 12 键／`xiang` 10 键／`thinking_chain` 7 键／`lineage` 3 键／`calendar_policy` 6 键／`divination_time` 8 键 |
+| 八字 | 11 | 36 | `conclusion` 29 键／`xiang` 4 键／`lineage` 3 键／`time_input` 6 键（另有 `dayun_cheng_bai` 分列读数层，不计入评判键） |
 
 现值以 `python <科>/dev_tools/check_layer_contract.py` 的实跑输出为准。
 
@@ -141,9 +141,9 @@ narrate／render 只读、不重算、不据它反推结论。
 3. **注册面本身缺失／默认不唯一**（`is_default` 非恰一条）／`default_profile` 字段与
    `is_default` 条目不一致：读到不一致即报错，不挑一条默认继续跑。
 
-`--profile` 只影响 analyze 段；`chart`／`narrate`／`render`／`xiang` 的既有调用方式、旗标与
-rc 语义不变，render 三视图只读同一份 analyze JSON、不受影响。新增本块与其它 analyze 键一样，
-按本节末「新增一个键 = 改契约」同批改 JSON、本表与 CHANGELOG。
+`--profile` 由 analyze 解析并选择计算路径。`--compare-profile` 要求另一套可用口径，以同一个 chart 分别分析，第二份判断、差异和限制只进 `profile_comparison`。同口径、未登记或尚未实装的请求应明确拒绝。评测须使用对应口径并隔离缓存。
+
+`rule_trace` 记录当次生效的步骤、条件、规则标识与受限原因。直接依据从本科 `data/rules/reviewed.json` 依规则标识关联。缺件和旧记录按证据不足展示，禁止由类别名补造出处。八字的 `question_calendar` 由 analyze 提供问及的公历月与节日换算，narrate 只读本段结果。render 支持 Markdown 和单文件 HTML，按原记录导出时只读保存的分析。
 
 ### §四-quinqu `warnings`／`rule_set_version`／`lineage` 元数据面（808 批）
 

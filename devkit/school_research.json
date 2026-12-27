@@ -1,0 +1,57 @@
+{
+  "bazi": {
+    "bazi.profile.qianli_minggao": {
+      "edition": "qianli_minggao_dz.dz.txt",
+      "lines": [[965, 968, 978, 989, 1014], [1379, 1380, 1512, 1746, 1795], [1596, 1597, 1650], [287, 1917, 1919]],
+      "difference": "1321、1322 行另分阴干见刃。同盘测试中四柱与首运相同，月刃格改取正财格，交运时刻有别。",
+      "probe": "bazi/tests/report_views_test.py::test_profile_comparison_runs_each_branch_and_reports_limitations",
+      "gap": "B010 限专题。中间强弱、调候、复合格局及正官以外成败仍缺完整规则，七字过半的分界须独立验证。"
+    },
+    "bazi.profile.yuanhai_ziping": {
+      "edition": "yuanhai_ziping_dz.dz.txt",
+      "lines": [[56, 1252], [1019, 1334], [164, 240], [84, 2445]],
+      "difference": "403 行举甲禄前取刃。阴干取刃方向仍须另证。",
+      "gap": "须查清阴干例证与各格用法的反例，逐组建立独立推演和验证。"
+    },
+    "bazi.profile.sanming_tonghui": {
+      "edition": "sanming_tonghui_dz.dz.txt",
+      "lines": [[254, 347], [1599, 1656, 1657], [347, 1600, 1601], [346, 347, 348]],
+      "difference": "359 行论征太岁。默认口径标结构，原书另有岁运条件与判断。",
+      "gap": "须区分征太岁、真太岁与运岁解救条件，逐组落实和独立验证。"
+    },
+    "bazi.profile.shenfeng_tongkao": {
+      "edition": "shenfeng_tongkao_dz.dz.txt",
+      "lines": [[41, 44, 45, 50], [1495, 1496, 1692], [39, 40], [1310, 1312]],
+      "difference": "25 行质疑日贵等说。默认口径仍列神煞。",
+      "gap": "病药、旺弱与格局的先后次序和例外待核，尚缺独立执行与反例验证。"
+    }
+  },
+  "liuyao": {
+    "liuyao.profile.yimao": {
+      "edition": "yimao_dz.dz.txt",
+      "lines": [[1290, 1425], [688, 692], [214, 400, 415, 416, 418, 684], [700, 1314]],
+      "difference": "同盘回款测试中主用爻一致，月破、动变、判断和应期有别。动空受冲仍需检查遭破及绝冲。",
+      "probe": "liuyao/tests/report_mobile_test.py::test_receipt_same_chart_separate_profiles_and_restricted_evidence",
+      "dependencies": ["liuyao.usegod_two_present"],
+      "gap": "B009 限专题。用神多现停判，伏藏法、题类和刻期排序尚缺完整依据及独立验证。"
+    },
+    "liuyao.profile.huozhulin": {
+      "edition": "huozhulin_dz.dz.txt",
+      "lines": [[19, 27], [19, 27], [27], [239, 244]],
+      "difference": "244 行的遇空取舍限行人归期，推广到一般三合空破缺据。",
+      "gap": "须补通占刻期、财官辅助和乱动取舍的完整条件，逐组落实和独立验证。"
+    },
+    "liuyao.profile.huangjince": {
+      "edition": "huangjince_dz.dz.txt",
+      "lines": [[29, 2371], [33, 109], [29, 50], [459, 2371]],
+      "difference": "空亡与冲散轻重的登记依据是他书转述。本版夹注另述旺空、避空。",
+      "gap": "须区分正文与夹注，晴雨、求财的专占时间条件待跨题核实，尚缺独立执行及验证。"
+    },
+    "liuyao.profile.yiyin": {
+      "edition": "yiin_dz.dz.txt",
+      "lines": [[1513], [140, 143], [143, 632], [1556, 2051]],
+      "difference": "1513 行占坟涉及官鬼与亡人，须区分穴位和亡人两种对象。",
+      "gap": "晴雨和行人的期日取法各有语境，通占依据、取用分歧与独立验证尚缺。"
+    }
+  }
+}

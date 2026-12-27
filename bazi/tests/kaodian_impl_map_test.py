@@ -176,8 +176,8 @@ def check_alt_channels(errs: list[str]) -> None:
 def check_contract(errs: list[str]) -> None:
     d = json.loads(_text(CONTRACT))
     allowed = set(d["stages"]["analyze"]["allowed"])
-    if len(allowed) != 33:
-        errs.append(f"analyze 白名单 {len(allowed)} 键 ≠ 33（808 批增 warnings／rule_set_version／lineage；816 批增 time_input）")
+    if len(allowed) != 36:
+        errs.append(f"analyze 白名单 {len(allowed)} 键 ≠ 36（808 批增 warnings／rule_set_version／lineage；816 批增 time_input；866 批增问题历法、规则轨迹与同盘对照）")
     miss = sorted(ENGINE_KEYS - allowed)
     if miss:
         errs.append(f"评分器要读的引擎键不在白名单：{miss}")

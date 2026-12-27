@@ -1,0 +1,832 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B004",
+  "source_file": "bushi_quanshu_dz.dz.txt",
+  "source_sha256": "ef0c0a169477ad33d2bc2f96b9ba38e0109616476aef07145d591200cfcec2cb",
+  "source_bytes": 770742,
+  "total_lines": 10462,
+  "body_start_line": 694,
+  "chapter_count": 102,
+  "paragraph_count": 6971,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J02-C001",
+      "title": "一、纳甲法",
+      "volume": 2,
+      "start_line": 700,
+      "end_line": 716,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C002",
+      "title": "二、逐卦爻辞",
+      "volume": 2,
+      "start_line": 717,
+      "end_line": 3055,
+      "paragraph_count": 1947
+    },
+    {
+      "chapter_id": "J02-C003",
+      "title": "一、无鬼无气",
+      "volume": 2,
+      "start_line": 3056,
+      "end_line": 3069,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C004",
+      "title": "二、绝处逢生",
+      "volume": 2,
+      "start_line": 3070,
+      "end_line": 3083,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C005",
+      "title": "三、合处逢冲",
+      "volume": 2,
+      "start_line": 3084,
+      "end_line": 3094,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J02-C006",
+      "title": "四、随官入墓",
+      "volume": 2,
+      "start_line": 3095,
+      "end_line": 3116,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J02-C007",
+      "title": "五、逢冲暗动",
+      "volume": 2,
+      "start_line": 3117,
+      "end_line": 3130,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C008",
+      "title": "六、助鬼伤身",
+      "volume": 2,
+      "start_line": 3131,
+      "end_line": 3143,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J02-C009",
+      "title": "七、六亲取用",
+      "volume": 2,
+      "start_line": 3144,
+      "end_line": 3161,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C010",
+      "title": "八、断易总论",
+      "volume": 2,
+      "start_line": 3162,
+      "end_line": 3200,
+      "paragraph_count": 29
+    },
+    {
+      "chapter_id": "J02-C011",
+      "title": "一、碎金赋",
+      "volume": 2,
+      "start_line": 3201,
+      "end_line": 3257,
+      "paragraph_count": 42
+    },
+    {
+      "chapter_id": "J02-C012",
+      "title": "二、断易通玄赋",
+      "volume": 2,
+      "start_line": 3258,
+      "end_line": 3303,
+      "paragraph_count": 41
+    },
+    {
+      "chapter_id": "J02-C013",
+      "title": "三、诸爻持世决",
+      "volume": 2,
+      "start_line": 3304,
+      "end_line": 3313,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J02-C014",
+      "title": "四、世应生克动静空亡决",
+      "volume": 2,
+      "start_line": 3314,
+      "end_line": 3321,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J02-C015",
+      "title": "五、世应间爻决",
+      "volume": 2,
+      "start_line": 3322,
+      "end_line": 3329,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J02-C016",
+      "title": "六、身爻喜忌决",
+      "volume": 2,
+      "start_line": 3330,
+      "end_line": 3336,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J02-C017",
+      "title": "七、飞伏生克吉凶歌",
+      "volume": 2,
+      "start_line": 3337,
+      "end_line": 3342,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J02-C018",
+      "title": "八、断易勿泥神杀歌",
+      "volume": 2,
+      "start_line": 3343,
+      "end_line": 3366,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J02-C019",
+      "title": "十二、六爻安静诀",
+      "volume": 2,
+      "start_line": 3367,
+      "end_line": 3372,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J02-C020",
+      "title": "十三、六爻乱动诀",
+      "volume": 2,
+      "start_line": 3373,
+      "end_line": 3377,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J02-C021",
+      "title": "十四、用爻不上卦或落空亡诀",
+      "volume": 2,
+      "start_line": 3378,
+      "end_line": 3383,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J02-C022",
+      "title": "十五、用爻伏藏诀",
+      "volume": 2,
+      "start_line": 3384,
+      "end_line": 3389,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J02-C023",
+      "title": "十六、用爻出现诀",
+      "volume": 2,
+      "start_line": 3390,
+      "end_line": 3395,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J02-C024",
+      "title": "十七、用爻空亡诀",
+      "volume": 2,
+      "start_line": 3396,
+      "end_line": 3400,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J02-C025",
+      "title": "十八、日辰诀",
+      "volume": 2,
+      "start_line": 3401,
+      "end_line": 3405,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J02-C026",
+      "title": "十九、六神空亡诀",
+      "volume": 2,
+      "start_line": 3406,
+      "end_line": 3412,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J02-C027",
+      "title": "二十、六神吉凶诀",
+      "volume": 2,
+      "start_line": 3413,
+      "end_line": 3419,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J02-C028",
+      "title": "二十一、六亲发动诀",
+      "volume": 2,
+      "start_line": 3420,
+      "end_line": 3433,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C029",
+      "title": "二十二、六亲持世歌",
+      "volume": 2,
+      "start_line": 3434,
+      "end_line": 3442,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J02-C030",
+      "title": "二十三、六亲变化歌",
+      "volume": 2,
+      "start_line": 3443,
+      "end_line": 3451,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J02-C031",
+      "title": "二十四、六神歌断",
+      "volume": 2,
+      "start_line": 3452,
+      "end_line": 3485,
+      "paragraph_count": 22
+    },
+    {
+      "chapter_id": "J02-C032",
+      "title": "二十八、神杀断例",
+      "volume": 2,
+      "start_line": 3486,
+      "end_line": 4044,
+      "paragraph_count": 459
+    },
+    {
+      "chapter_id": "J02-C033",
+      "title": "十五、僧道章",
+      "volume": 2,
+      "start_line": 4045,
+      "end_line": 4177,
+      "paragraph_count": 96
+    },
+    {
+      "chapter_id": "J02-C034",
+      "title": "十九、六畜章",
+      "volume": 2,
+      "start_line": 4178,
+      "end_line": 4220,
+      "paragraph_count": 35
+    },
+    {
+      "chapter_id": "J02-C035",
+      "title": "二十、蚕桑章",
+      "volume": 2,
+      "start_line": 4221,
+      "end_line": 4240,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J02-C036",
+      "title": "二十一、舟车章",
+      "volume": 2,
+      "start_line": 4241,
+      "end_line": 4245,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J02-C037",
+      "title": "二十二、疾病章",
+      "volume": 2,
+      "start_line": 4246,
+      "end_line": 4294,
+      "paragraph_count": 35
+    },
+    {
+      "chapter_id": "J02-C038",
+      "title": "二十三、医药章",
+      "volume": 2,
+      "start_line": 4295,
+      "end_line": 4311,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J02-C039",
+      "title": "二十四、词讼章",
+      "volume": 2,
+      "start_line": 4312,
+      "end_line": 4359,
+      "paragraph_count": 38
+    },
+    {
+      "chapter_id": "J02-C040",
+      "title": "二十五、盗贼章",
+      "volume": 2,
+      "start_line": 4360,
+      "end_line": 4388,
+      "paragraph_count": 21
+    },
+    {
+      "chapter_id": "J02-C041",
+      "title": "二十六、断易总诀",
+      "volume": 2,
+      "start_line": 4389,
+      "end_line": 4403,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J02-C042",
+      "title": "一、总论提纲",
+      "volume": 2,
+      "start_line": 4404,
+      "end_line": 4425,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J02-C043",
+      "title": "二、身命章",
+      "volume": 2,
+      "start_line": 4426,
+      "end_line": 4517,
+      "paragraph_count": 62
+    },
+    {
+      "chapter_id": "J02-C044",
+      "title": "三、伉俪章",
+      "volume": 2,
+      "start_line": 4518,
+      "end_line": 4613,
+      "paragraph_count": 63
+    },
+    {
+      "chapter_id": "J02-C045",
+      "title": "四、六甲章",
+      "volume": 2,
+      "start_line": 4614,
+      "end_line": 4660,
+      "paragraph_count": 29
+    },
+    {
+      "chapter_id": "J02-C046",
+      "title": "五、求仕章",
+      "volume": 2,
+      "start_line": 4661,
+      "end_line": 4726,
+      "paragraph_count": 42
+    },
+    {
+      "chapter_id": "J02-C047",
+      "title": "六、词讼章",
+      "volume": 2,
+      "start_line": 4727,
+      "end_line": 4772,
+      "paragraph_count": 29
+    },
+    {
+      "chapter_id": "J02-C048",
+      "title": "七、盗贼章",
+      "volume": 2,
+      "start_line": 4773,
+      "end_line": 4842,
+      "paragraph_count": 47
+    },
+    {
+      "chapter_id": "J02-C049",
+      "title": "八、求财章",
+      "volume": 2,
+      "start_line": 4843,
+      "end_line": 4888,
+      "paragraph_count": 31
+    },
+    {
+      "chapter_id": "J02-C050",
+      "title": "九、出行章",
+      "volume": 2,
+      "start_line": 4889,
+      "end_line": 4923,
+      "paragraph_count": 22
+    },
+    {
+      "chapter_id": "J02-C051",
+      "title": "十、行人章",
+      "volume": 2,
+      "start_line": 4924,
+      "end_line": 4974,
+      "paragraph_count": 28
+    },
+    {
+      "chapter_id": "J02-C052",
+      "title": "十一、家宅章",
+      "volume": 2,
+      "start_line": 4975,
+      "end_line": 5038,
+      "paragraph_count": 44
+    },
+    {
+      "chapter_id": "J02-C053",
+      "title": "十二、香火章",
+      "volume": 2,
+      "start_line": 5039,
+      "end_line": 5056,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J02-C054",
+      "title": "十三、六畜章",
+      "volume": 2,
+      "start_line": 5057,
+      "end_line": 5094,
+      "paragraph_count": 27
+    },
+    {
+      "chapter_id": "J02-C055",
+      "title": "十四、田蚕章",
+      "volume": 2,
+      "start_line": 5095,
+      "end_line": 5135,
+      "paragraph_count": 31
+    },
+    {
+      "chapter_id": "J02-C056",
+      "title": "十五、雨晴章",
+      "volume": 2,
+      "start_line": 5136,
+      "end_line": 5168,
+      "paragraph_count": 22
+    },
+    {
+      "chapter_id": "J02-C057",
+      "title": "十六、国朝章",
+      "volume": 2,
+      "start_line": 5169,
+      "end_line": 5234,
+      "paragraph_count": 50
+    },
+    {
+      "chapter_id": "J02-C058",
+      "title": "十七、疾病章",
+      "volume": 2,
+      "start_line": 5235,
+      "end_line": 5307,
+      "paragraph_count": 55
+    },
+    {
+      "chapter_id": "J02-C059",
+      "title": "十八、地理章",
+      "volume": 2,
+      "start_line": 5308,
+      "end_line": 5712,
+      "paragraph_count": 301
+    },
+    {
+      "chapter_id": "J02-C060",
+      "title": "一、天时",
+      "volume": 2,
+      "start_line": 5713,
+      "end_line": 5878,
+      "paragraph_count": 115
+    },
+    {
+      "chapter_id": "J02-C061",
+      "title": "二、年时",
+      "volume": 2,
+      "start_line": 5879,
+      "end_line": 6021,
+      "paragraph_count": 95
+    },
+    {
+      "chapter_id": "J02-C062",
+      "title": "三、国朝",
+      "volume": 2,
+      "start_line": 6022,
+      "end_line": 6100,
+      "paragraph_count": 51
+    },
+    {
+      "chapter_id": "J02-C063",
+      "title": "四、征战",
+      "volume": 2,
+      "start_line": 6101,
+      "end_line": 6470,
+      "paragraph_count": 246
+    },
+    {
+      "chapter_id": "J02-C064",
+      "title": "六、婚姻",
+      "volume": 2,
+      "start_line": 6471,
+      "end_line": 6795,
+      "paragraph_count": 221
+    },
+    {
+      "chapter_id": "J02-C065",
+      "title": "八、进人口",
+      "volume": 2,
+      "start_line": 6796,
+      "end_line": 6917,
+      "paragraph_count": 81
+    },
+    {
+      "chapter_id": "J02-C066",
+      "title": "九、疾病",
+      "volume": 2,
+      "start_line": 6918,
+      "end_line": 7024,
+      "paragraph_count": 72
+    },
+    {
+      "chapter_id": "J02-C067",
+      "title": "十、病体",
+      "volume": 2,
+      "start_line": 7025,
+      "end_line": 7241,
+      "paragraph_count": 148
+    },
+    {
+      "chapter_id": "J02-C068",
+      "title": "十二、鬼神",
+      "volume": 2,
+      "start_line": 7242,
+      "end_line": 7342,
+      "paragraph_count": 67
+    },
+    {
+      "chapter_id": "J02-C069",
+      "title": "十三、种作",
+      "volume": 2,
+      "start_line": 7343,
+      "end_line": 7451,
+      "paragraph_count": 75
+    },
+    {
+      "chapter_id": "J02-C070",
+      "title": "十四、蚕桑",
+      "volume": 2,
+      "start_line": 7452,
+      "end_line": 7532,
+      "paragraph_count": 56
+    },
+    {
+      "chapter_id": "J02-C071",
+      "title": "十五、六畜",
+      "volume": 2,
+      "start_line": 7533,
+      "end_line": 7650,
+      "paragraph_count": 77
+    },
+    {
+      "chapter_id": "J02-C072",
+      "title": "十六、求名",
+      "volume": 2,
+      "start_line": 7651,
+      "end_line": 7759,
+      "paragraph_count": 75
+    },
+    {
+      "chapter_id": "J02-C073",
+      "title": "十七、仕宦",
+      "volume": 2,
+      "start_line": 7760,
+      "end_line": 7857,
+      "paragraph_count": 65
+    },
+    {
+      "chapter_id": "J02-C074",
+      "title": "十八、求财",
+      "volume": 2,
+      "start_line": 7858,
+      "end_line": 8012,
+      "paragraph_count": 107
+    },
+    {
+      "chapter_id": "J02-C075",
+      "title": "十九、家宅",
+      "volume": 2,
+      "start_line": 8013,
+      "end_line": 8255,
+      "paragraph_count": 163
+    },
+    {
+      "chapter_id": "J02-C076",
+      "title": "二十、坟墓",
+      "volume": 2,
+      "start_line": 8256,
+      "end_line": 8488,
+      "paragraph_count": 154
+    },
+    {
+      "chapter_id": "J02-C077",
+      "title": "二十一、求师",
+      "volume": 2,
+      "start_line": 8489,
+      "end_line": 8738,
+      "paragraph_count": 182
+    },
+    {
+      "chapter_id": "J02-C078",
+      "title": "二十三、词讼",
+      "volume": 2,
+      "start_line": 8739,
+      "end_line": 9030,
+      "paragraph_count": 206
+    },
+    {
+      "chapter_id": "J02-C079",
+      "title": "二十五、逃亡",
+      "volume": 2,
+      "start_line": 9031,
+      "end_line": 9351,
+      "paragraph_count": 241
+    },
+    {
+      "chapter_id": "J02-C080",
+      "title": "二十七、出行",
+      "volume": 2,
+      "start_line": 9352,
+      "end_line": 9459,
+      "paragraph_count": 76
+    },
+    {
+      "chapter_id": "J02-C081",
+      "title": "二十八、行人",
+      "volume": 2,
+      "start_line": 9460,
+      "end_line": 9594,
+      "paragraph_count": 100
+    },
+    {
+      "chapter_id": "J02-C082",
+      "title": "二十九、舟船",
+      "volume": 2,
+      "start_line": 9595,
+      "end_line": 9627,
+      "paragraph_count": 21
+    },
+    {
+      "chapter_id": "J02-C083",
+      "title": "三十、娼家",
+      "volume": 2,
+      "start_line": 9628,
+      "end_line": 9708,
+      "paragraph_count": 55
+    },
+    {
+      "chapter_id": "J02-C084",
+      "title": "一、观人断法",
+      "volume": 2,
+      "start_line": 9709,
+      "end_line": 9717,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J02-C085",
+      "title": "二、六神情性赋",
+      "volume": 2,
+      "start_line": 9718,
+      "end_line": 9729,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J02-C086",
+      "title": "三、身命章",
+      "volume": 2,
+      "start_line": 9730,
+      "end_line": 9749,
+      "paragraph_count": 16
+    },
+    {
+      "chapter_id": "J02-C087",
+      "title": "四、家宅说",
+      "volume": 2,
+      "start_line": 9750,
+      "end_line": 9768,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J02-C088",
+      "title": "五、柳神经",
+      "volume": 2,
+      "start_line": 9769,
+      "end_line": 9798,
+      "paragraph_count": 26
+    },
+    {
+      "chapter_id": "J02-C089",
+      "title": "六、参玄赋",
+      "volume": 2,
+      "start_line": 9799,
+      "end_line": 9821,
+      "paragraph_count": 18
+    },
+    {
+      "chapter_id": "J02-C090",
+      "title": "七、家宅秘诀",
+      "volume": 2,
+      "start_line": 9822,
+      "end_line": 9852,
+      "paragraph_count": 26
+    },
+    {
+      "chapter_id": "J02-C091",
+      "title": "八、家宅六爻赋",
+      "volume": 2,
+      "start_line": 9853,
+      "end_line": 9867,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J02-C092",
+      "title": "九、搜精六爻",
+      "volume": 2,
+      "start_line": 9868,
+      "end_line": 9945,
+      "paragraph_count": 68
+    },
+    {
+      "chapter_id": "J02-C093",
+      "title": "十、船家宅",
+      "volume": 2,
+      "start_line": 9946,
+      "end_line": 9963,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J02-C094",
+      "title": "十一、疾病论",
+      "volume": 2,
+      "start_line": 9964,
+      "end_line": 10012,
+      "paragraph_count": 44
+    },
+    {
+      "chapter_id": "J02-C095",
+      "title": "十二、五行论病歌",
+      "volume": 2,
+      "start_line": 10013,
+      "end_line": 10021,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J02-C096",
+      "title": "十三、六神论神鬼心决",
+      "volume": 2,
+      "start_line": 10022,
+      "end_line": 10031,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J02-C097",
+      "title": "十四、六神论神崇决",
+      "volume": 2,
+      "start_line": 10032,
+      "end_line": 10041,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J02-C098",
+      "title": "十五、占风水要决",
+      "volume": 2,
+      "start_line": 10042,
+      "end_line": 10051,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J02-C099",
+      "title": "十六、何知章",
+      "volume": 2,
+      "start_line": 10052,
+      "end_line": 10127,
+      "paragraph_count": 70
+    },
+    {
+      "chapter_id": "J02-C100",
+      "title": "十七、妖孽赋",
+      "volume": 2,
+      "start_line": 10128,
+      "end_line": 10144,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J02-C101",
+      "title": "十八、搜鬼论",
+      "volume": 2,
+      "start_line": 10145,
+      "end_line": 10163,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J02-C102",
+      "title": "十九、参约爻、之卦、互卦例",
+      "volume": 2,
+      "start_line": 10164,
+      "end_line": 10173,
+      "paragraph_count": 4
+    }
+  ],
+  "parents_sha256": "d44ea97577892fc30bc91df787de4a239138e8d457f44b894d74c0e77fa7418b"
+}

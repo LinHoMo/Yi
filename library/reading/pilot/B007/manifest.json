@@ -1,0 +1,512 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B007",
+  "source_file": "ditian_sui_chanwei_dz.dz.txt",
+  "source_sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+  "source_bytes": 399446,
+  "total_lines": 7608,
+  "body_start_line": 69,
+  "chapter_count": 62,
+  "paragraph_count": 5687,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "一、天道",
+      "volume": 0,
+      "start_line": 69,
+      "end_line": 74,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "二、地道",
+      "volume": 0,
+      "start_line": 75,
+      "end_line": 79,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "三、人道",
+      "volume": 0,
+      "start_line": 80,
+      "end_line": 84,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "四、知命",
+      "volume": 0,
+      "start_line": 85,
+      "end_line": 174,
+      "paragraph_count": 76
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "五、理气",
+      "volume": 0,
+      "start_line": 175,
+      "end_line": 208,
+      "paragraph_count": 28
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "六、配合",
+      "volume": 0,
+      "start_line": 209,
+      "end_line": 240,
+      "paragraph_count": 28
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "七、天干",
+      "volume": 0,
+      "start_line": 241,
+      "end_line": 279,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "八、地支",
+      "volume": 0,
+      "start_line": 280,
+      "end_line": 464,
+      "paragraph_count": 148
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "九、干支总论",
+      "volume": 0,
+      "start_line": 465,
+      "end_line": 921,
+      "paragraph_count": 353
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "十、形象",
+      "volume": 0,
+      "start_line": 922,
+      "end_line": 1219,
+      "paragraph_count": 225
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "十一、方局",
+      "volume": 0,
+      "start_line": 1220,
+      "end_line": 1384,
+      "paragraph_count": 128
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "十二、八格",
+      "volume": 0,
+      "start_line": 1385,
+      "end_line": 1507,
+      "paragraph_count": 97
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "十三、体用",
+      "volume": 0,
+      "start_line": 1508,
+      "end_line": 1534,
+      "paragraph_count": 20
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "十四、精神",
+      "volume": 0,
+      "start_line": 1535,
+      "end_line": 1577,
+      "paragraph_count": 34
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "十五、月令",
+      "volume": 0,
+      "start_line": 1578,
+      "end_line": 1607,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "十六、生时",
+      "volume": 0,
+      "start_line": 1608,
+      "end_line": 1612,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "十七、衰旺",
+      "volume": 0,
+      "start_line": 1613,
+      "end_line": 1895,
+      "paragraph_count": 204
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "十八、中和",
+      "volume": 0,
+      "start_line": 1896,
+      "end_line": 1924,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "十九、源流",
+      "volume": 0,
+      "start_line": 1925,
+      "end_line": 1985,
+      "paragraph_count": 44
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "二十、通关",
+      "volume": 0,
+      "start_line": 1986,
+      "end_line": 2044,
+      "paragraph_count": 43
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "二十一、官杀",
+      "volume": 0,
+      "start_line": 2045,
+      "end_line": 2458,
+      "paragraph_count": 304
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "二十二、伤官",
+      "volume": 0,
+      "start_line": 2459,
+      "end_line": 2854,
+      "paragraph_count": 289
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "二十三、清气",
+      "volume": 0,
+      "start_line": 2855,
+      "end_line": 2899,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "二十四、浊气",
+      "volume": 0,
+      "start_line": 2900,
+      "end_line": 2942,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "二十五、真神",
+      "volume": 0,
+      "start_line": 2943,
+      "end_line": 2987,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "二十六、假神",
+      "volume": 0,
+      "start_line": 2988,
+      "end_line": 3029,
+      "paragraph_count": 34
+    },
+    {
+      "chapter_id": "J00-C027",
+      "title": "二十七、刚柔",
+      "volume": 0,
+      "start_line": 3030,
+      "end_line": 3085,
+      "paragraph_count": 44
+    },
+    {
+      "chapter_id": "J00-C028",
+      "title": "二十八、顺逆",
+      "volume": 0,
+      "start_line": 3086,
+      "end_line": 3127,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C029",
+      "title": "二十九、寒暖",
+      "volume": 0,
+      "start_line": 3128,
+      "end_line": 3184,
+      "paragraph_count": 43
+    },
+    {
+      "chapter_id": "J00-C030",
+      "title": "三十、燥湿",
+      "volume": 0,
+      "start_line": 3185,
+      "end_line": 3242,
+      "paragraph_count": 43
+    },
+    {
+      "chapter_id": "J00-C031",
+      "title": "三十一、隐显",
+      "volume": 0,
+      "start_line": 3243,
+      "end_line": 3273,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C032",
+      "title": "三十二、众寡",
+      "volume": 0,
+      "start_line": 3274,
+      "end_line": 3316,
+      "paragraph_count": 34
+    },
+    {
+      "chapter_id": "J00-C033",
+      "title": "三十三、震兑",
+      "volume": 0,
+      "start_line": 3317,
+      "end_line": 3391,
+      "paragraph_count": 54
+    },
+    {
+      "chapter_id": "J00-C034",
+      "title": "三十四、坎离",
+      "volume": 0,
+      "start_line": 3392,
+      "end_line": 3465,
+      "paragraph_count": 56
+    },
+    {
+      "chapter_id": "J00-C035",
+      "title": "一、夫妻",
+      "volume": 0,
+      "start_line": 3466,
+      "end_line": 3510,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C036",
+      "title": "二、子女",
+      "volume": 0,
+      "start_line": 3511,
+      "end_line": 3612,
+      "paragraph_count": 74
+    },
+    {
+      "chapter_id": "J00-C037",
+      "title": "三、父母",
+      "volume": 0,
+      "start_line": 3613,
+      "end_line": 3669,
+      "paragraph_count": 43
+    },
+    {
+      "chapter_id": "J00-C038",
+      "title": "四、兄弟",
+      "volume": 0,
+      "start_line": 3670,
+      "end_line": 3700,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C039",
+      "title": "五、何知章",
+      "volume": 0,
+      "start_line": 3701,
+      "end_line": 4132,
+      "paragraph_count": 333
+    },
+    {
+      "chapter_id": "J00-C040",
+      "title": "六、女命章",
+      "volume": 0,
+      "start_line": 4133,
+      "end_line": 4585,
+      "paragraph_count": 349
+    },
+    {
+      "chapter_id": "J00-C041",
+      "title": "七、小儿",
+      "volume": 0,
+      "start_line": 4586,
+      "end_line": 4678,
+      "paragraph_count": 73
+    },
+    {
+      "chapter_id": "J00-C042",
+      "title": "八、才德",
+      "volume": 0,
+      "start_line": 4679,
+      "end_line": 4719,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C043",
+      "title": "九、奋郁",
+      "volume": 0,
+      "start_line": 4720,
+      "end_line": 4774,
+      "paragraph_count": 43
+    },
+    {
+      "chapter_id": "J00-C044",
+      "title": "十、恩怨",
+      "volume": 0,
+      "start_line": 4775,
+      "end_line": 4816,
+      "paragraph_count": 33
+    },
+    {
+      "chapter_id": "J00-C045",
+      "title": "十一、闲神",
+      "volume": 0,
+      "start_line": 4817,
+      "end_line": 5048,
+      "paragraph_count": 178
+    },
+    {
+      "chapter_id": "J00-C046",
+      "title": "十三、化象",
+      "volume": 0,
+      "start_line": 5049,
+      "end_line": 5120,
+      "paragraph_count": 53
+    },
+    {
+      "chapter_id": "J00-C047",
+      "title": "十四、假从",
+      "volume": 0,
+      "start_line": 5121,
+      "end_line": 5192,
+      "paragraph_count": 53
+    },
+    {
+      "chapter_id": "J00-C048",
+      "title": "十五、假化",
+      "volume": 0,
+      "start_line": 5193,
+      "end_line": 5263,
+      "paragraph_count": 53
+    },
+    {
+      "chapter_id": "J00-C049",
+      "title": "十六、顺局",
+      "volume": 0,
+      "start_line": 5264,
+      "end_line": 5394,
+      "paragraph_count": 93
+    },
+    {
+      "chapter_id": "J00-C050",
+      "title": "十七、反局",
+      "volume": 0,
+      "start_line": 5395,
+      "end_line": 5643,
+      "paragraph_count": 184
+    },
+    {
+      "chapter_id": "J00-C051",
+      "title": "十八、战局",
+      "volume": 0,
+      "start_line": 5644,
+      "end_line": 5726,
+      "paragraph_count": 63
+    },
+    {
+      "chapter_id": "J00-C052",
+      "title": "十九、合局",
+      "volume": 0,
+      "start_line": 5727,
+      "end_line": 5825,
+      "paragraph_count": 73
+    },
+    {
+      "chapter_id": "J00-C053",
+      "title": "二十、君象",
+      "volume": 0,
+      "start_line": 5826,
+      "end_line": 5854,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C054",
+      "title": "二十一、臣象",
+      "volume": 0,
+      "start_line": 5855,
+      "end_line": 5910,
+      "paragraph_count": 42
+    },
+    {
+      "chapter_id": "J00-C055",
+      "title": "二十二、母象",
+      "volume": 0,
+      "start_line": 5911,
+      "end_line": 5940,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C056",
+      "title": "二十三、子象",
+      "volume": 0,
+      "start_line": 5941,
+      "end_line": 5970,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C057",
+      "title": "二十四、性情",
+      "volume": 0,
+      "start_line": 5971,
+      "end_line": 6480,
+      "paragraph_count": 384
+    },
+    {
+      "chapter_id": "J00-C058",
+      "title": "二十五、疾病",
+      "volume": 0,
+      "start_line": 6481,
+      "end_line": 6822,
+      "paragraph_count": 269
+    },
+    {
+      "chapter_id": "J00-C059",
+      "title": "二十六、出身",
+      "volume": 0,
+      "start_line": 6823,
+      "end_line": 7217,
+      "paragraph_count": 292
+    },
+    {
+      "chapter_id": "J00-C060",
+      "title": "二十七、地位",
+      "volume": 0,
+      "start_line": 7218,
+      "end_line": 7499,
+      "paragraph_count": 182
+    },
+    {
+      "chapter_id": "J00-C061",
+      "title": "二十八、岁运",
+      "volume": 0,
+      "start_line": 7500,
+      "end_line": 7600,
+      "paragraph_count": 80
+    },
+    {
+      "chapter_id": "J00-C062",
+      "title": "二十九、贞元",
+      "volume": 0,
+      "start_line": 7601,
+      "end_line": 7608,
+      "paragraph_count": 4
+    }
+  ],
+  "parents_sha256": "68175e13cae091294e137d62f072aff957c1cc61edf9c7f5593f3ee304f5e291"
+}

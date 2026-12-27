@@ -52,7 +52,13 @@ ENGINE_PATHS: tuple[str, ...] = (
     "%s/rules" % DISC_ROOT.name, "%s/core" % DISC_ROOT.name, "kernel",
 )
 # 版本血缘跨进程磁盘缓存：纯派生产物，清掉即由脚本现场重生（712 批口径）。
-CACHE_DIR = DISC_ROOT / "data" / "cache"
+# 受管 L3 运行代是不可变目录：运行期把缓存重定向到运行区可变面（state/），
+# 避免 analyze 把缓存写进安装代、破坏代完整性体检。未重定向时维持原位。
+if os.environ.get("YI_RUNTIME_GENERATION") and os.environ.get("YI_RUNTIME_WORKSPACE"):
+    CACHE_DIR = (Path(os.environ["YI_RUNTIME_WORKSPACE"]) / "state" / "lineage-cache"
+                 / DISC_ROOT.name)
+else:
+    CACHE_DIR = DISC_ROOT / "data" / "cache"
 CACHE_PATH = CACHE_DIR / "lineage_cache.json"
 
 DISCIPLINE = DISC_ROOT.name  # "liuyao"

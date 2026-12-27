@@ -6,38 +6,15 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
-from input_normalize import question_year_range, question_years, requested_months  # noqa: E402
+from input_normalize import question_year_range, question_years  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
-
-#: 农历节日 → (月, 日)：与六爻同表；除夕按腊月末另算。只做日期换算，不判吉凶。
-_LUNAR_HOLIDAYS = {"春节": (1, 1), "元宵": (1, 15), "端午": (5, 5), "七夕": (7, 7),
-                   "中元": (7, 15), "中秋": (8, 15), "重阳": (9, 9), "腊八": (12, 8)}
-
-
-def _lunar_holiday_solar(name: str, year: int) -> str:
-    """农历节日在指定农历年的公历日期；越界或换算失败返回空串（不猜）。"""
-    if name == "清明":
-        try:
-            from yishu_core.ganzhi_calendar import qualified_term
-            return qualified_term(year, "清明")["instant"].date().isoformat()
-        except Exception:
-            return ""
-    from lunar_calendar import LunarInputError, convert_lunar_to_solar
-    try:
-        if name == "除夕":
-            return (convert_lunar_to_solar(year, 1, 1) - timedelta(days=1)).isoformat()
-        month, day = _LUNAR_HOLIDAYS[name]
-        return convert_lunar_to_solar(year, month, day, allow_plain_in_leap_month=True).isoformat()
-    except (LunarInputError, ValueError):
-        return ""
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 # 第五百三十九批：交付边界声明外置到 data/*.json（AGENTS.md §一.1 / §三），
@@ -45,6 +22,7 @@ _DATA = Path(__file__).resolve().parent.parent / "data"
 # 本批是「字面量归位」不是「文案改写」，故 narrate 输出与 golden 措辞指纹不变。
 _NARRATIVE_TEMPLATES = json.loads(
     (_DATA / "narrative_templates.json").read_text(encoding="utf-8"))
+_ANSWER = _NARRATIVE_TEMPLATES["question_answer"]
 _BOUNDARY_LINES = _NARRATIVE_TEMPLATES["narrate_shell"]["boundary_lines"]
 _SECTION_LABELS = _NARRATIVE_TEMPLATES["section_labels"]  # 540 批：纯静态段落标签外置
 _STATUS_TPL = _NARRATIVE_TEMPLATES["input_status"]  # 阶段 B：输入限制/警告文案外置
@@ -304,17 +282,13 @@ def _year_lines(a: dict) -> list[str]:
     return lines
 
 
-def _civil_month_ganzhi(year: int, month: int) -> str:
-    from yishu_core.ganzhi_calendar import ganzhi_of
-    return ganzhi_of(datetime(year, month, 15, 12)).month_ganzhi
-
-
 def _topics(a: dict) -> set[str]:
     q = a.get("question") or ""
     topics = {
         "run": "大运|起运|交运|行运|岁运",
         "year": "流年|流月|岁运",
-        "pattern": "格局|取格|成格|破格|从格|化格|什么格|身强|身弱|强弱",
+        "pattern": "格局|取格|成格|破格|从格|化格|什么格",
+        "strength": "身强|身弱|身旺|强弱|日主.{0,4}[强弱旺衰]|日元.{0,4}[强弱旺衰]|八字.{0,4}[强弱旺衰]|旺衰|身.{0,2}偏[强弱旺]",
         "use": "用神|调候|扶抑|喜忌|喜用|忌神",
         "pillar": "十神|藏干|六亲",
         "family": "宫位|六亲|父母|配偶|子女|婚姻|感情|夫妻|家庭|结婚|恋爱|伴侣|姻缘|正缘",
@@ -352,21 +326,31 @@ def brief(a: dict) -> str:
              for k, name in (("year", "年柱 "), ("month", "月柱 "), ("day", "日柱 "), ("hour", "时柱 "))
              if k not in affected and pillars.get(k)]
     title = "已定各柱" if affected else ("四柱" if len(fixed) == 4 else "三柱")
-    lines.append(f"{title}：{' '.join(fixed)}。日主：{s['日主']}。输入精度：{label}。")
+    chart_line = f"{title}：{' '.join(fixed)}。日主：{s['日主']}。输入精度：{label}。"
     if affected:
-        lines.extend(boundary_lines(a))
         lines.append("出生时间跨交节边界，强弱、格局、喜用与行运暂不定。请核对出生钟点和时区。")
+        lines.extend(boundary_lines(a))
     elif precision == "unknown":
         lines.append("缺时柱，不判强弱、格局、喜用与大运。可补充时辰，不用猜具体分钟。")
     else:
         sp = a.get("strength") or {}
         year_lines = _year_lines(a)
-        lines.extend(year_lines)
         topics = _topics(a)
         overview = not topics
         asks_pattern = "pattern" in topics
         asks_use = "use" in topics
         asks_work = "work" in topics
+        if "strength" in topics or overview:
+            level = s["强弱"]
+            lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
+                         meaning=_ANSWER["meanings"].get(level, "")))
+            if "strength" in topics and not asks_use:
+                lines.append(_ANSWER["condition"])
+        lines.extend(year_lines)
+        if "pattern_use" in sp and topics.intersection({"xiaoyun", "gong", "taiyuan", "elements", "family", "character"}):
+            lines.append("所问的小运、宫位或取象内容超出本专题研究范围。")
+        if "run" in topics and not a.get("dayun") and not (a.get("birth") or {}).get("datetime"):
+            lines.append("缺少出生时刻，无法确定实际交运日期。")
         if "run" in topics and not year_lines and a.get("dayun"):
             runs = a["dayun"]
             if re.search("起运|几岁交运", q):
@@ -375,8 +359,9 @@ def brief(a: dict) -> str:
             for d in runs:
                 start = d.get("start_datetime")
                 date = f" {start[:10]}" if start else ""
-                parts.append(f"{d['ganzhi']} 约{d['start_age']}岁{date}")
-            lines.append("大运起点（折算，北京时）：" + " → ".join(parts))
+                parts.append(f"{d['ganzhi']} 约{d['start_age']}岁{date}" if date else d["ganzhi"])
+            prefix = "大运起点（折算，北京时）：" if runs[0].get("start_datetime") else "缺出生时刻，仅列运序："
+            lines.append(prefix + " → ".join(parts))
         if question_year_range(q):
             if year_lines:
                 lines.append("问题涉及年份区间，本次只对照上面这一年，不能据此概括整个区间。")
@@ -391,37 +376,30 @@ def brief(a: dict) -> str:
             years = con["liunian"]
             lines.append(f"流年表仅覆盖 {years[0]['year']} 至 {years[-1]['year']}，"
                          "请指定所问年份再作对照。")
-        years = con.get("liunian") or []
-        asked_months = (requested_months(q, years[0]["year"])
-                        if year_lines and len(years) == 1 else [])
+        calendar = a.get("question_calendar") or {}
+        asked_months = calendar.get("months") or []
         if year_lines and "流月" in q and a.get("liu_yue"):
             lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
         elif asked_months:
-            items = []
-            for month in asked_months:
-                try:
-                    gz = _civil_month_ganzhi(years[0]["year"], month)
-                except Exception:
-                    gz = ""
-                items.append(f"{month}月{gz}" if gz else f"{month}月—")
+            items = [f"{item['month']}月{item['ganzhi']}" for item in asked_months]
             lines.append("所问月份按每月15日所在节令取月干支："
                          + "、".join(items) + "；交节前后以具体日期为准。")
         elif year_lines and re.search(
                 r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
                 r"(?:年)?(?:底|尾|初|中)", q):
             lines.append("流年以立春为界；问题提到具体月份或年内时段时，1 月可能仍属上一年干支年，需按月核对流月。")
-        holiday = re.search(r"春节|除夕|元宵|端午|七夕|中元|中秋|重阳|腊八|清明", q)
+        holiday = calendar.get("holiday")
         if holiday:
-            name = holiday.group(0)
-            year = years[0]["year"] if len(years) == 1 else None
-            solar = _lunar_holiday_solar(name, year) if year else ""
+            name, solar, basis = holiday["name"], holiday["date"], holiday["basis"]
+            year = calendar.get("year")
             if solar:
-                basis = "节气表" if name == "清明" else "农历表"
                 lines.append(f"{name}按{basis}换算为 {solar}（公历，按 {year} 年）。"
                              "流年仍以立春为界，节日只作现实期限参照。")
             else:
                 lines.append(f"{name}未能换算成公历日期（缺所问年份或超出年表范围），"
                              "请改用具体公历日期。")
+        elif "question_calendar" not in a and "year" in topics:
+            lines.append("旧记录未保存所问月份或节日的历法换算结果。")
         if "health" in topics:
             lines.append("命盘不能确定身体状况、疾病风险或治疗方案。健康问题请以医生的专业意见为准。")
         if "elements" in topics:
@@ -458,7 +436,7 @@ def brief(a: dict) -> str:
             items = []
             for item in a.get("shensha") or []:
                 at = "、".join(item.get("at") or [])
-                basis = item.get("basis") or ""
+                basis = item.get("basis") if item.get("basis") in {"日干", "年干", "年支", "日支", "月支", "日干帝旺"} else ""
                 items.append(f"{item.get('name', '')}{'@' + at if at else ''}"
                              + (f"（{basis}起）" if basis else ""))
             lines.append("神煞（机械安星，不批吉凶）：" + ("；".join(items) if items else "本盘未列神煞") + "。")
@@ -477,7 +455,11 @@ def brief(a: dict) -> str:
             lines.append("四柱纳音：" + ("、".join(items) or "未列") + "。")
         if overview or asks_pattern or (asks_work and not year_lines):
             basis = (sp.get("pattern_basis") or "月令取格").replace("=", "为")
-            lines.append(f"主格为{s['格局']}，依据是{basis}。")
+            if s["格局"] == "未定":
+                candidates = "、".join(sp.get("candidates") or []) or "无可直接采用的八格"
+                lines.append(f"主格未定，{basis}。候选为{candidates}。")
+            else:
+                lines.append(f"主格为{s['格局']}，依据是{basis}。")
             if sp.get("tentative_special"):
                 lines.append(f"另有候选「{sp['tentative_special']}」，尚不足以替代主格。")
         if asks_pattern:
@@ -487,14 +469,30 @@ def brief(a: dict) -> str:
             compare = con.get("tiaohou_fuyi_conflict") or {}
             if compare.get("tiaohou_perspective"):
                 lines.append(compare["tiaohou_perspective"].replace("=", "为") + "。")
+            elif asks_use and "pattern_use" in sp:
+                lines.append("本口径没有单独核定调候用神。")
             elif asks_use and not a.get("tiaohou"):
                 lines.append("本盘没有可列的调候条目。")
             taboo = "、".join(con.get("taboo_gods") or []) or "未列"
-            lines.append(f"按扶抑看，日主{s['强弱']}，喜用{s['喜用']}，忌{taboo}。")
-            if compare.get("conflict"):
-                lines.append(f"两种取法有分歧（{compare['label']}）。调候看寒暖燥湿，扶抑看强弱，不能合成一个喜忌结论。")
+            if asks_use and "strength" not in topics:
+                level = s["强弱"]
+                lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
+                             meaning=_ANSWER["meanings"].get(level, "")))
+            if not con.get("useful_gods"):
+                lines.append(_ANSWER["use_withhold"])
+            elif sp.get("from_type") == "真从" and sp.get("from_kind") in ("从旺", "从强"):
+                lines.append(_ANSWER["use_follow"].format(kind=sp["from_kind"], useful=s["喜用"], taboo=taboo))
+            else:
+                lines.append(f"按扶抑看，日主{s['强弱']}，喜用{s['喜用']}，忌{taboo}。")
+            if "分歧" in (compare.get("label") or "") or compare.get("conflict"):
+                lines.append(_ANSWER["use_conflict"].format(label=compare["label"]))
             elif compare.get("label") == "一致":
                 lines.append("调候主神与扶抑喜用一致。")
+            if asks_use:
+                if "pattern_use" in sp:
+                    lines.append("格局用神：" + ("、".join(sp["pattern_use"]) or "所核举例条件不足，暂未定") + "。")
+                else:
+                    lines.append(_ANSWER["use_scope"])
         for topic, label, gods in (("work", "官杀", ("正官", "七杀")), ("money", "财星", ("正财", "偏财"))):
             if topic not in topics:
                 continue
@@ -544,6 +542,9 @@ def brief(a: dict) -> str:
             lines.append("日柱旬空：" + "、".join(s["空亡"]) + "。")
     if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):
         lines.append("涉及医疗、法律、投资或重大决策，请以相应专业意见为准。")
+    if (a.get("profile") or {}).get("maturity") == "research":
+        lines.append("《千里命稿》专题研究口径。强弱仅判同向的极端条件，成败仅核正官格，外格仅核从杀和丁壬化木的部分条件。")
+    lines.append(chart_line)
     seen = set()
     for source in (status, a.get("time_input") or {}, a):
         for w in source.get("warnings") or []:
@@ -583,7 +584,29 @@ def _focused_details(a: dict, topics: set[str]) -> str:
     """报告已给短答，只补本题所需的依据。整盘仍由 narrate 的完整路径提供。"""
     con = a["conclusion"]
     notes = []
+    sp = a.get("strength") or {}
+    if topics.intersection({"strength", "use"}):
+        if "strength_basis" in sp:
+            notes.append(sp["strength_basis"] + "。" + sp["limits"])
+        elif "decree_bonus" in sp:
+            reason = next((v["basis"] for v in con["verdicts"] if v["code"] == "strength"), "")
+            season = "月令给日主支持" if sp["decree_bonus"] > 0 else "月令增加对日主的牵制或消耗"
+            notes.append(_ANSWER["strength_calculation"].format(month=a["pillars"]["month"]["branch"],
+                         season=season, formula=reason))
+            details = sp.get("details") or []
+            names = {"year": "年", "month": "月", "day": "日", "hour": "时"}
+            roots = [names[d["pillar"]] + "支" + d["root_stage"] for d in details if d.get("root_stage")]
+            if roots:
+                notes.append("地支中与日主同类的支持，按通根阶段分别计入：" + "、".join(roots) + "。")
+        if "strength" in topics and "use" in topics:
+            notes.append(_ANSWER["condition"])
     if len(con.get("liunian") or []) == 1:
+        for match in con.get("dayun_liunian") or []:
+            for period in match.get("periods") or []:
+                stem, branch = period["weights"]
+                notes.append(f"{period['start']} 至 {period['stop']}，{match['dayun']}运干支分别看{stem}分、{branch}分。")
+        if "pattern_use" in sp and not sp["pattern_use"]:
+            notes.append("格局用神待定，仅列流年与原局、大运的干支关系。")
         active = {m["dayun_index"] for m in con.get("dayun_liunian") or []}
         for item in a.get("dayun_cheng_bai") or []:
             if item["dayun_index"] in active and item.get("verdict"):
@@ -599,14 +622,34 @@ def _focused_details(a: dict, topics: set[str]) -> str:
     if "use" in topics and (a.get("tiaohou") or {}).get("main"):
         th, p = a["tiaohou"], a["pillars"]
         assist = f"，佐{th['assist']}" if th.get("assist") else ""
-        notes.append(f"按《穷通宝鉴》查{p['month']['branch']}月{p['day']['stem']}日，"
+        notes.append(f"按调候表查{p['month']['branch']}月{p['day']['stem']}日，"
                      f"以{th['main']}为主{assist}。扶抑另按日主强弱取用。")
     if "work" in topics and "pillar" not in topics and "year" not in topics:
         notes.extend(_pillar_detail(a))
     return "\n\n".join(["## 命局依据", *notes]) if notes else ""
 
 
+def _report_details(a: dict) -> str:
+    """正式报告只投影机械字段，已核释义统一在规则轨迹中展示。"""
+    s, sp = a["chart_summary"], a.get("strength") or {}
+    notes = [_focused_details(a, {"strength", "pattern", "use", "run"}), "",
+             f"日主体性由日干{s['日主']}与其余干支的关系描述。", "", *_pillar_detail(a), ""]
+    if s.get("命宫"):
+        notes.append(f"命宫：{_gong_text(s['命宫'])}。身宫：{_gong_text(s.get('身宫'))}。")
+    if sp.get("tentative_special"):
+        notes.append(f"外格待辨：{sp['tentative_special']}。")
+    if a.get("dayun"):
+        notes.extend(["", "### 大运", "", "| 运 | 起点（北京时） | 起运岁数（约） |", "|---|---|---|"])
+        for run in a["dayun"]:
+            notes.append(f"| {run['ganzhi']} | {run.get('start_datetime') or '缺出生时刻'} | {run['start_age']} |")
+    annual = a["conclusion"].get("liunian") or []
+    if len(annual) > 1:
+        notes.extend(["", "### 流年", "", "、".join(f"{y['year']}年{y['ganzhi']}" for y in annual)])
+    return "\n".join(notes)
+
+
 def narrate(a: dict, *, details_only: bool = False) -> str:
+    """正式 CLI 与 render 使用 details_only。默认全文供历史研究与金标回验。"""
     if _status(a).get("boundary_fields"):
         return "# 交节候选\n\n" + brief(a).replace("\n", "\n\n") + "\n"
     if "hour_unknown" in _limits(a):
@@ -614,10 +657,11 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
 
     s = a.get("chart_summary") or {}
     con = a.get("conclusion") or {}
-    if details_only and not re.search("全盘|完整|全面|综合|整体", a.get("question") or ""):
+    if details_only or "pattern_use" in (a.get("strength") or {}):
         topics = _topics(a)
-        if topics:
+        if topics and not re.search("全盘|完整|全面|综合|整体", a.get("question") or ""):
             return _focused_details(a, topics)
+        return _report_details(a)
     pillars = s.get("四柱") or {}
     gz = " ".join(str(pillars.get(k) or "—") for k in ("year", "month", "day", "hour"))
     dayun = a.get("dayun") or con.get("dayun") or []
@@ -983,7 +1027,10 @@ def main() -> int:
         # 样例常量，非当前时刻（CLI 自测兜底，不回落到 now()）。
         a = _analyze(_chart(datetime_str="1990-05-20 10:30", gender="男"))
 
-    text = narrate(a)
+    if _status(a).get("boundary_fields") or "hour_unknown" in _limits(a):
+        text = narrate(a)
+    else:
+        text = brief(a) + "\n\n" + narrate(a, details_only=True) + "\n\n" + _BOUNDARY_LINES[0] + "\n"
     try:
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)

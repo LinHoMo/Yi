@@ -11,7 +11,8 @@
  *  · 口径诚实：工具描述与技能正文不得出现「预测准确率」一类表述。
  *  · 找不到 Python 时**不装作能用**：插件照常加载，工具如实报错并给出补救路径。
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -66,9 +67,9 @@ export function engineEntry() {
   return join(ENGINE_DIR, 'bin', 'yi.py')
 }
 
-/** 运行区根：<pkg>/engine（与 L3 workspace 同形：bin/ config/ skills/ out/ logs/）。 */
+/** 用户文件独立于 npm 安装目录，更新插件时可继续按原编号读取。 */
 export function engineWorkspace() {
-  return ENGINE_DIR
+  return resolve(process.env.YI_DSH_WORKSPACE || join(homedir(), '.yi', 'dsh'))
 }
 
 /**
@@ -95,7 +96,8 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
     let done = false
     const child = spawn(py.cmd, [...py.args, entry, ...argv], {
       cwd,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
+      env: { ...process.env, YI_DSH_WORKSPACE: engineWorkspace(), YI_RUNTIME_WORKSPACE: engineWorkspace(),
+        YI_RUNTIME_GENERATION: ENGINE_DIR, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
       windowsHide: true,
     })
     const timer = setTimeout(() => {
@@ -152,9 +154,15 @@ export function readJsonIfExists(path) {
 
 const YAO_HELP = '六爻值从初爻到上爻共 6 个，逗号分隔：6=老阴(动)、7=少阳、8=少阴、9=老阳(动)。'
 
+const PROFILE_PARAMS = {
+  profile: { type: 'string', description: '已实现的口径编号。省略使用学科默认口径。' },
+  compare_profile: { type: 'string', description: '同一原盘对照的另一已实现口径编号。' },
+}
+
 const LIUYAO_PARAMS = {
   type: 'object',
   properties: {
+    ...PROFILE_PARAMS,
     question: { type: 'string', description: '所问何事（一卦一事，写具体的一件事）。' },
     mode: {
       type: 'string',
@@ -176,6 +184,7 @@ const BAZI_PARAMS = {
   type: 'object',
   additionalProperties: false,
   properties: {
+    ...PROFILE_PARAMS,
     question: { type: 'string', description: '保留用户的原问题，说明关注格局、调候、行运等哪一项。' },
     year: { type: 'integer', description: '单独查询的流年公历年份，从该年立春起，非出生年参数。' },
     period: { type: 'string', enum: ['凌晨', '上午', '下午', '晚上'], description: '只能确定宽泛时段时与 date 一起传入，返回候选时辰。' },
@@ -253,7 +262,7 @@ async function exportReport(args, enableBazi) {
   const { discipline, run_id: runId, format = 'md' } = args ?? {}
   if (!['bazi', 'liuyao'].includes(discipline) || (!enableBazi && discipline === 'bazi')) return '请指定已启用的科目。'
   if (!RUN_ID.test(runId)) return '请提供原盘的 run_id，不能通过重新排盘导出。'
-  if (!['md', 'html'].includes(format) || (discipline === 'bazi' && format !== 'md')) return '八字支持 md，六爻支持 md 和 html。'
+  if (!['md', 'html'].includes(format)) return '两科均支持 md 和 html。'
   if (Object.keys(args).some(k => !['discipline', 'run_id', 'format'].includes(k))) {
     return '导出只接受 discipline、run_id 和 format，请勿重复传入排盘参数。'
   }
@@ -348,15 +357,16 @@ export function apply(ctx, config = {}) {
   tools.push(make(
     {
       name: 'yi_kb',
-      description: '在随包判据知识库中按关键词检索，返回 文件:行 与摘录，供进一步读取节段。',
+      description: '按关键词或规则编号检索独立复核的释义和出处。',
       parameters: {
         type: 'object',
         properties: {
+          rule_id: { type: 'string', description: '推演记录中的完整规则编号。' },
           query: { type: 'string', description: '检索关键词（如 纳甲、用神、应期、调候）。' },
           discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
           limit: { type: 'integer', description: '最多返回条数，默认 8。' },
         },
-        required: ['query'],
+        anyOf: [{ required: ['query'] }, { required: ['rule_id'] }],
       },
     },
     async (args) => searchKnowledge(args, enableBazi),
@@ -372,7 +382,7 @@ export function apply(ctx, config = {}) {
         properties: {
           discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '原科目。' },
           run_id: { type: 'string', description: '原工具返回的完整记录编号。' },
-          format: { type: 'string', enum: ['md', 'html'], description: '默认 md，html 仅六爻可用。' },
+          format: { type: 'string', enum: ['md', 'html'], description: '默认 md，可选 html 单文件报告。' },
         },
         required: ['discipline', 'run_id'],
       },
@@ -428,40 +438,33 @@ export function apply(ctx, config = {}) {
 // 知识库检索
 // ---------------------------------------------------------------------------
 
-function searchKnowledge(args, enableBazi) {
-  const query = String(args?.query ?? '').trim()
-  if (!query) return '请给出检索关键词。'
-  const limit = Math.max(1, Math.min(30, Number(args?.limit ?? 8) || 8))
+function searchKnowledge(args = {}, enableBazi) {
+  const query = String(args.query ?? '').trim()
+  const rule = String(args.rule_id ?? '').trim()
+  if (!query && !rule) return '请给出检索关键词或规则编号。'
+  const limit = Math.max(1, Math.min(30, Number(args.limit) || 8))
   const enabled = enableBazi ? ['liuyao', 'bazi'] : ['liuyao']
   if (args.discipline && !enabled.includes(args.discipline)) return '请指定已启用的科目。'
-  const subjects = args.discipline ? [args.discipline] : enabled
   const hits = []
-  for (const subject of subjects) {
-    // 随包布局：engine/skills/<科>/references（由 scripts/build.mjs 从 dist/<科>-skill 复制）
-    const refDir = join(ENGINE_DIR, 'skills', subject, 'references')
-    if (!existsSync(refDir)) continue
-    for (const f of listMd(refDir)) {
-      const rel = `${subject}/references/${f}`
-      const text = readFileSync(join(refDir, f), 'utf8')
-      const lines = text.split('\n')
-      for (let i = 0; i < lines.length; i += 1) {
-        if (lines[i].includes(query)) {
-          hits.push(`${rel}:${i + 1}\n  ${lines[i].trim().slice(0, 160)}`)
-          if (hits.length >= limit) break
-        }
-      }
-      if (hits.length >= limit) break
+  for (const subject of args.discipline ? [args.discipline] : enabled) {
+    const file = join(ENGINE_DIR, 'skills', subject, 'data', 'rules', 'reviewed.json')
+    const index = readJsonIfExists(file)
+    if (index?.schema !== 'yi-reviewed/1' || index.subject !== subject || !Array.isArray(index.entries)) continue
+    for (const entry of index.entries) {
+      if (!['independent_model', 'external'].includes(entry?.review_status)) continue
+      if (!['concept', 'quote', 'rule'].includes(entry.kind)) continue
+      if (!['source_sha256', 'review_sha256'].every(k => /^[0-9a-f]{64}$/u.test(entry[k]))) continue
+      if (!['claim_id', 'summary', 'book', 'edition'].every(k => typeof entry[k] === 'string' && entry[k].trim())) continue
+      if (!Array.isArray(entry.locations) || !entry.locations.length ||
+          !entry.locations.every(p => p?.anchor && p.chapter && Number.isInteger(p.line) && p.line > 0)) continue
+      if (rule && rule !== entry.rule_id) continue
+      const source = entry.locations.map(p => p.chapter + ' 第' + p.line + '行').join('、')
+      const label = [entry.rule_id, entry.claim_id].filter(Boolean).join(' · ')
+      const hit = [label, entry.summary, entry.book + ' ' + entry.edition + ' ' + source].join('\n')
+      if (!hit.includes(query)) continue
+      hits.push(hit)
+      if (hits.length >= limit) return hits.join('\n\n')
     }
-    if (hits.length >= limit) break
   }
-  if (!hits.length) return `未检索到「${query}」。可换更短的关键词，或省略 discipline。`
-  return hits.join('\n')
-}
-
-function listMd(dir) {
-  try {
-    return readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'case_library.md').sort()
-  } catch {
-    return []
-  }
+  return hits.join('\n\n') || '已复核的知识索引中没有匹配条目。'
 }

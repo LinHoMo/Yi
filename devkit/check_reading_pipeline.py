@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""阅读流水线门：两本试点书的定界与校验必须同时全绿。
+"""阅读流水线门：全部试点书的定界与校验必须同时全绿。
 
 为什么需要它（2026-12-14）：`library/reading/prepare.py` 与 `verify.py` 此前只有人手工跑，
 没有任何门保证「试点资产与底本仍然对得上」。改一次定界器（如扩标题模式）就可能让
@@ -9,8 +9,9 @@
   1. **定界器可重跑**：对每本试点书重跑 prepare 到临时目录，章数/段数/正文起点
      必须与已登记的 manifest 相同（防止「改了切法但试点没更新」）；
   2. **试点校验全绿**：每份试点资产过 verify 的四门；
-  3. **结构置信度诚实**：manifest 自报 low 的书，处置账必须点名问题章；
+  3. **结构置信度诚实**：manifest 自报 low 的书不准宣称通读；
   4. **计数非零**：试点书数 ≥ 2（只验一本书不算验证了通用性）。
+  5. **负例自证和分发**：定界、处置、复核、分科索引与实际底本及凭证一致。
 
 负例自证（`--selftest`，只改内存/临时目录）：
   ① 篡改 manifest 章数 → 判红（重跑不一致）；
@@ -22,7 +23,6 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -33,147 +33,107 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parents[1]
 READING = ROOT / "library" / "reading"
 PILOT = READING / "pilot"
-PREPARE = READING / "prepare.py"
-VERIFY = READING / "verify.py"
 BOOKS = ROOT / "library" / "books"
 MIN_PILOTS = 2
+sys.path.insert(0, str(ROOT))
+from library.reading import layer, merge, prepare, verify
 
 
 def pilots() -> list[Path]:
     return sorted(p for p in PILOT.glob("B*") if (p / "manifest.json").is_file())
 
 
-def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
-
-
-def source_of(manifest: dict) -> Path:
-    """定位底本：manifest 只存文件名，按两科目录找。"""
-    name = manifest.get("source_file") or ""
-    for subj in ("bazi", "liuyao"):
-        p = BOOKS / subj / name
-        if p.is_file():
-            return p
-    return BOOKS / "liuyao" / name
+def source_of(asset: dict) -> Path:
+    source = merge.provenance(asset)
+    return BOOKS / source["subject"] / source["edition"]
 
 
 def check(reprepare: bool = True) -> tuple[list[str], dict]:
     fails: list[str] = []
     ps = pilots()
-    info = {"pilots": len(ps), "claims": 0, "chapters": 0}
+    info = {"pilots": len(ps), "claims": 0, "chapters": 0, "accepted": 0, "published": 0}
     if len(ps) < MIN_PILOTS:
-        fails.append(f"试点书只有 {len(ps)} 本（应 ≥ {MIN_PILOTS}）——"
-                     f"单本验不出流水线的通用性")
-    tmp = Path(tempfile.mkdtemp(prefix="__yi_reading_gate_"))
-    try:
+        fails.append(f"试点书只有 {len(ps)} 本，应 ≥ {MIN_PILOTS}")
+    if prepare.selftest() or verify.selftest():
+        fails.append("定界或阅读校验负例自证未过")
+    if not reprepare:
         for p in ps:
-            man = json.loads((p / "manifest.json").read_text(encoding="utf-8"))
-            info["chapters"] += man.get("chapter_count") or 0
-            asset_path = p / "asset.json"
-            if not asset_path.is_file():
-                fails.append(f"{p.name}：缺 asset.json")
-                continue
-            asset = json.loads(asset_path.read_text(encoding="utf-8"))
-            info["claims"] += len(asset.get("claims") or [])
-
-            # 判据 2：试点校验
-            r = run([sys.executable, str(VERIFY), "--asset", str(asset_path),
-                     "--prepared", str(p)], ROOT)
-            if r.returncode != 0:
-                fails.append(f"{p.name}：verify 未过 → "
-                             f"{(r.stdout + r.stderr).strip().splitlines()[-1:]}")
-
-            # 判据 1：定界器重跑一致性
-            if reprepare:
-                src = source_of(man)
-                if not src.is_file():
-                    fails.append(f"{p.name}：底本不在盘 {src}")
-                    continue
-                out = tmp / p.name
-                r2 = run([sys.executable, str(PREPARE), str(src),
-                          "--book-id", man.get("book_id") or p.name,
-                          "--out", str(out)], ROOT)
-                if r2.returncode != 0:
-                    fails.append(f"{p.name}：定界器重跑失败 → "
-                                 f"{(r2.stdout + r2.stderr).strip()[-200:]}")
-                    continue
-                new = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-                for key in ("chapter_count", "paragraph_count", "body_start_line",
-                            "source_sha256"):
-                    if new.get(key) != man.get(key):
-                        fails.append(
-                            f"{p.name}：{key} 重跑为 {new.get(key)}，"
-                            f"登记为 {man.get(key)}——定界器改过但试点未更新")
-                if new.get("chapter_count") and len(new.get("chapters") or []) != \
-                        new["chapter_count"]:
-                    fails.append(f"{p.name}：chapters 数组长度与 chapter_count 不符")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+            try:
+                asset = merge.read_json(p / "asset.json")
+                manifest, parents = verify.load_prepared(p)
+                fails.extend(f"{p.name}：{e}" for e in verify.audit(asset, manifest, parents, p))
+                info["claims"] += len(asset["claims"])
+                info["chapters"] += manifest["chapter_count"]
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                fails.append(f"{p.name} 快速校验失败，请先从底本重建：{exc}")
+        return fails, info
+    try:
+        books = merge.merge()
+        for book in books:
+            for key in ("claims", "chapters", "accepted"):
+                info[key] += book["progress"][key]
+        for subject in ("bazi", "liuyao"):
+            expected = layer.index_for(subject, books)
+            info["published"] += len(expected["entries"])
+            path = ROOT / subject / "data" / "rules" / "reviewed.json"
+            if not path.is_file() or merge.read_json(path) != expected:
+                fails.append(f"{subject} 已审索引与独立凭证不一致，请由 layer.py 生成")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        fails.append(str(exc))
     return fails, info
 
 
 def selftest() -> int:
-    fails: list[str] = []
-    ps = pilots()
-    if not ps:
-        print("× 没有试点书，无法自证")
+    fails, _ = check()
+    if fails:
+        print("× 正例未过：" + "；".join(fails))
         return 1
-
-    base, _ = check(reprepare=False)
-    if base:
-        print("✗ 正例未过：")
-        for f in base:
-            print("  ", f)
-        return 1
-
-    victim = ps[0]
-    man = json.loads((victim / "manifest.json").read_text(encoding="utf-8"))
-
-    # 负例①：章数被篡改 → 重跑不一致
+    victim = pilots()[0]
+    asset = merge.read_json(victim / "asset.json")
+    # 测试样本在临时目录从底本重建，不依赖未纳入版本库的 parents.jsonl。
     with tempfile.TemporaryDirectory() as td:
         fake = Path(td) / victim.name
         shutil.copytree(victim, fake)
-        m2 = dict(man)
-        m2["chapter_count"] = (man.get("chapter_count") or 0) + 7
-        (fake / "manifest.json").write_text(
-            json.dumps(m2, ensure_ascii=False), encoding="utf-8")
-        src = source_of(man)
-        out = Path(td) / "out"
-        r = run([sys.executable, str(PREPARE), str(src),
-                 "--book-id", man.get("book_id") or victim.name, "--out", str(out)], ROOT)
-        ok1 = r.returncode == 0 and \
-            json.loads((out / "manifest.json").read_text(encoding="utf-8"))[
-                "chapter_count"] != m2["chapter_count"]
-
-    # 负例②：引文改一字 → verify 判红
-    with tempfile.TemporaryDirectory() as td:
-        fake = Path(td) / victim.name
-        shutil.copytree(victim, fake)
-        a = json.loads((fake / "asset.json").read_text(encoding="utf-8"))
-        ev = (a.get("claims") or [{}])[0].get("evidence") or [{}]
-        q = ev[0].get("quote") or ""
-        if q:
-            ev[0]["quote"] = q[:-1] + ("〇" if not q.endswith("〇") else "一")
-            (fake / "asset.json").write_text(
-                json.dumps(a, ensure_ascii=False), encoding="utf-8")
-            r = run([sys.executable, str(VERIFY), "--asset", str(fake / "asset.json"),
-                     "--prepared", str(fake)], ROOT)
-            ok2 = r.returncode != 0
+        prepare.prepare(source_of(asset), victim.name, fake)
+        manifest, parents = verify.load_prepared(fake)
+        ev = asset["claims"][0]["evidence"][0]
+        ev["quote"] += "__不存在的引文"
+        if not any("逐字" in e for e in verify.audit(asset, manifest, parents, fake)):
+            fails.append("改字未判红")
+        manifest["chapter_count"] += 7
+        (fake / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        try:
+            merge.extract_cards(fake)
+        except ValueError as exc:
+            if "清单" not in str(exc):
+                fails.append(str(exc))
         else:
-            ok2 = False
-
-    # 负例③：试点数不足 → 判红
-    fake_list = ps[:1]
-    ok3 = len(fake_list) < MIN_PILOTS
-
-    print(f"  负例①（篡改章数）重跑不一致={ok1}")
-    print(f"  负例②（引文改一字）verify 判红={ok2}")
-    print(f"  负例③（试点只剩 {len(fake_list)} 本）判红={ok3}")
-    if not (ok1 and ok2 and ok3):
-        fails.append("负例自证未过")
-    print(f"[selftest] {'√ 三个负例自证成立' if not fails else '× 自证失败'}")
-    return 0 if not fails else 1
+            fails.append("清单改章数未判红")
+    if len(pilots()[:1]) >= MIN_PILOTS:
+        fails.append("单本门槛失效")
+    if layer.public_summary("字字照录，原文仍在。", "字字照录原文仍在"):
+        fails.append("加标点照录未判红")
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        book = tmp / "__chapter.txt"
+        book.write_text("一、题名\n第一段正文。\n第二段正文。\n第三段正文。\n二、末章\n短句。\n", encoding="utf-8")
+        if prepare.prepare(book, "B000", tmp)["structure_confidence"] != "low":
+            fails.append("首章吞掉过半正文未判低置信")
+        book.write_text("1．甲乙\n说明。\n2．乙丙\n说明。\n3．丙丁\n说明。\n", encoding="utf-8")
+        if prepare.prepare(book, "B000", tmp)["chapter_count"] != 3:
+            fails.append("条目式底本未分章")
+    item = {"claim_id": "B000-A01", "review": {"decision": "accepted"}, "card_kind": "concept"}
+    if not layer.eligible(item, {}, {}):
+        fails.append("审定概念卡正例误判")
+    for changes in ({"review": None}, {"card_kind": "case"}, {"divergence_ids": ["open"]},
+                    {"card_kind": "rule", "rule_id": "__missing"}):
+        if layer.eligible(dict(item, **changes), {}, {}):
+            fails.append(f"分发泄漏 {changes}")
+    if fails:
+        print("× 负例自证失败：" + "；".join(fails))
+        return 1
+    print("√ 重建、逐字、试点数量、案例、未审和照录隔离负例通过")
+    return 0
 
 
 def main() -> int:
@@ -191,8 +151,9 @@ def main() -> int:
         for f in fails:
             print(f"  - {f}")
         return 1
+    detail = "使用本地定界缓存" if args.fast else f"独立通过 {info['accepted']}，入索引 {info['published']}"
     print(f"√ 阅读流水线门全绿：{info['pilots']} 本试点、"
-          f"{info['chapters']} 章、{info['claims']} 条主张；定界器重跑与登记一致")
+          f"{info['chapters']} 章、{info['claims']} 条主张。{detail}")
     return 0
 
 

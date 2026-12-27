@@ -5,7 +5,7 @@
 与 `advice_framework.generate_advice`，输出带 conclusion 的 analyze JSON：
 供 narrate/render 消费——本段是唯一产出 `conclusion` 的地方（CONTRACT §四）。
 
-不引入任何新断法：结论全部来自既有引擎推演。
+993 批起可在原盘上独立运行两种口径，输出逐步差异及实际触发的规则。
 
 797 批起顶层含 `profile` 口径元数据块（id/source/implemented/decisions）；`--profile`
 未登记或登记未实现一律 rc=2 拒绝，不回落默认、不混用。
@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 import sys
 # 第八十六批：本文件是门面入口，实测在 cp936（GBK）控制台上 `print(text)` 因正文里的
@@ -29,7 +30,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from thinking_chain import run_thinking_chain  # noqa: E402
+from thinking_chain import DEFAULT_PROFILE, YIMAO_PROFILE, run_thinking_chain  # noqa: E402
+from rule_trace import build_trace, compare_readings  # noqa: E402
 from bing_yao_shensha import evaluate_bing_yao, attach_shensha  # noqa: E402
 from lineage import build_lineage, make_warning  # noqa: E402
 
@@ -70,8 +72,9 @@ def resolve_profile(explicit_id: str | None = None) -> dict:
     by_id: dict[str, dict] = {}
     for prof in profiles:
         pid = prof.get("id")
-        if isinstance(pid, str):
-            by_id[pid] = prof
+        if not isinstance(pid, str) or not pid or pid in by_id:
+            raise ProfileSelectionError(f"口径注册表 id 缺失或重复：{pid!r}")
+        by_id[pid] = prof
     default_field = schools.get("default_profile")
     defaults = [p for p in profiles if p.get("is_default")]
     if len(defaults) != 1:
@@ -94,13 +97,14 @@ def resolve_profile(explicit_id: str | None = None) -> dict:
         source = "explicit"
 
     implemented = selected.get("status") == "implemented"
+    if selected["id"] not in (DEFAULT_PROFILE, YIMAO_PROFILE) and implemented:
+        raise ProfileSelectionError(f"口径缺少推演实现：{selected['id']}")
     if source == "explicit" and not implemented:
         ev_lines = []
         for ev in selected.get("evidence") or []:
             book = ev.get("book") or ""
             ref = ev.get("ref") or ""
-            anchor = ev.get("anchor") or ""
-            ev_lines.append(f"{book} {ref}（锚点：{anchor}）")
+            ev_lines.append(f"{book} {ref}")
         raise ProfileSelectionError(
             f"该口径尚未实现，不能选用：{explicit_id}（status=registered，未实现）。"
             + ("书证：" + "；".join(ev_lines) if ev_lines else "")
@@ -272,7 +276,7 @@ def _judgment_block(chain: dict, result: dict) -> dict:
 
 
 def analyze(chart_json: dict, judgment_enabled: bool = True,
-            profile_id: str | None = None) -> dict:
+            profile_id: str | None = None, compare_profile_id: str | None = None) -> dict:
     """chart JSON → analyze JSON（含 thinking_chain + conclusion）。
 
     `judgment_enabled`（第三百二十批）：是否在 `conclusion` 里附上**判定块**
@@ -285,13 +289,25 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
     未登记／登记未实现／注册面不一致由 `resolve_profile` 抛 `ProfileSelectionError`（CLI rc=2）。
     """
     profile_block = resolve_profile(profile_id)
+    second = resolve_profile(compare_profile_id) if compare_profile_id is not None else None
+    if second and second["id"] == profile_block["id"]:
+        raise ProfileSelectionError("同盘对照须指定两套不同口径")
+    primary = _analyze_one(chart_json, judgment_enabled, profile_block)
+    if second:
+        other = _analyze_one(chart_json, judgment_enabled, second)
+        primary["profile_comparison"] = compare_readings(primary, other)
+    return primary
+
+
+def _analyze_one(chart_json: dict, judgment_enabled: bool, profile_block: dict) -> dict:
     # 第八百零八批：版本血缘 + 结构化告警；只增键，不改既有键面。
     lineage_block, warnings = build_lineage()
     if not profile_block["implemented"] and profile_block["source"] == "default":
         warnings.append(make_warning(
             "PROFILE_REGISTERED_NOT_IMPLEMENTED",
             evidence="profile.id=%s" % profile_block["id"]))
-    result = dict(chart_json)
+    result = deepcopy(chart_json)
+    is_default_engine = profile_block["id"] == DEFAULT_PROFILE
     # 交节口径告警：day 口径无古籍明文；歧义时两候选并列、不静默取一边。
     _policy = result.get("calendar_policy") or {}
     if _policy.get("boundary") == "day":
@@ -309,7 +325,7 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
     if "dst_wall_ambiguous" in (_dt.get("notice") or []):
         warnings.append(make_warning(
             "dst_wall_ambiguous", evidence="divination_time.time_base.dst_fold"))
-    chain_full = run_thinking_chain(result)
+    chain_full = run_thinking_chain(result, profile_id=profile_block["id"])
     chain = chain_full.get("thinking_chain", chain_full)
 
     # 第三百五十批：chart 段不再产 `trigram_interpretation`（CONTRACT §六-1）；
@@ -351,16 +367,17 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
             if isinstance(v, dict) and "strength_level" in v:
                 step3 = v
                 break
-    bing_yao = evaluate_bing_yao(step2, step3, chain.get("step5_synthesis") or {})
-    shensha = attach_shensha(result, step3)
-    result["bing_yao"] = bing_yao
-    result["shensha_panel"] = shensha
+    if is_default_engine:
+        result["bing_yao"] = evaluate_bing_yao(step2, step3, chain.get("step5_synthesis") or {})
+        result["shensha_panel"] = attach_shensha(result, step3)
 
     # 354 批：`section_advice` 从 analyze 迁呈现层（render/output 用
     # advice_framework.ensure_section_advice 补出）；analyze 不再产这段成句。
 
     conclusion = _conclusion_from(chain, result)
-    if judgment_enabled:
+    if not is_default_engine:
+        conclusion["所本"] = "《易冒》专题研究口径，日月、动变、空破与刻期分层判读"
+    elif judgment_enabled:
         jb, jb_warn = _judgment_block_with_warn(chain, result)
         if jb_warn:
             warnings.append(make_warning(jb_warn, evidence="conclusion.judgment"))
@@ -372,6 +389,7 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
         "chart_summary": _chart_summary(result, chain),
         "conclusion": conclusion,
         "profile": profile_block,
+        "rule_trace": build_trace(chain, conclusion, profile_block["id"]),
         "warnings": warnings,
         "rule_set_version": lineage_block["rule_set_version"],
         "lineage": lineage_block,
@@ -407,6 +425,8 @@ def main() -> int:
     ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
                     help="流派口径 id（注册面 data/rules/schools.json）；缺省取默认口径；"
                          "未登记或登记未实现的口径拒绝选用（rc=2，不回落默认）")
+    ap.add_argument("--compare-profile", metavar="<profile_id>", action=_OnceAction,
+                    help="在同一原盘独立运行第二套口径，对照取用、旺衰、动变与结论")
     args = ap.parse_args()
 
     if args.chart_json:
@@ -425,7 +445,7 @@ def main() -> int:
 
     try:
         out = analyze(chart_data, judgment_enabled=not args.no_judgment,
-                      profile_id=args.profile)
+                      profile_id=args.profile, compare_profile_id=args.compare_profile)
     except ProfileSelectionError as exc:
         print(f"× 口径选择失败：{exc}", file=sys.stderr)
         return 2

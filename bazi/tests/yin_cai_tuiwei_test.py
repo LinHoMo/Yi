@@ -52,10 +52,11 @@ WANT_BOTH = {"MT017", "ZC003", "ZC015", "ZP009", "ZP012", "ZP020", "ZP031", "QL0
 # 2026-11-25 规则链修复批：实证盘 reason 串去掉误加的「合神不专一（两合相并）」（B2，
 # 年干五合不计入专一性计数）；假化标签、格局（伤官格）、强弱（偏弱 -4.7）均不变，
 # 仅 reason 文案与正文长度随串变化；甲日／庚日两盘指纹未动。
+# 866 批默认报告改为先回答、再列机械依据与规则轨迹。动态审定条目另测。
 WANT_FP = {
-    "实证盘": ("6253", "2a4f9a86524ab3dc", "6502", "5bb4bd734f93deb0"),
-    "甲日": ("6356", "c28582e069160ca8", "6560", "8761a3662045ae3f"),
-    "庚日": ("6130", "1666c916b1f8e4cf", "6340", "940af425232adda6"),
+    "实证盘": ("6253", "2a4f9a86524ab3dc", "1809", "2297ab356173ad0d"),
+    "甲日": ("6356", "c28582e069160ca8", "1774", "97f8e7f7b3c2ca5a"),
+    "庚日": ("6130", "1666c916b1f8e4cf", "1724", "f0f4996cd12a83ae"),
 }
 FP_CHARTS = {
     "实证盘": ({"year": "壬子", "month": "壬辰", "day": "丁酉", "hour": "甲辰"}, "男"),
@@ -118,8 +119,8 @@ def main() -> int:
         errs.append("`pattern_yin_cai` 出现在 analyze 顶层——应只在 strength 内")
     if "pattern_yin_cai" not in (a.get("strength") or {}):
         errs.append("`pattern_yin_cai` 未落在 strength 内")
-    if len(a) != 32:
-        errs.append(f"analyze 顶层键 {len(a)}，锁数 32（808 批增 warnings／rule_set_version／lineage 后）——本批不得改键面")
+    if len(a) != 34:
+        errs.append(f"analyze 顶层键 {len(a)}，锁数 34（866 批增 question_calendar、rule_trace 后）——本批不得改键面")
 
     # ------------------------------------------------ ④ 全库读数锁数
     both, ids = 0, set()
@@ -142,6 +143,8 @@ def main() -> int:
         ch["birth"] = {"gender": g, "datetime": "2000-04-16 10:00"}
         aa = analyze(ch)
         t = narrate(aa)
+        for step in aa["rule_trace"]:
+            step["evidence"] = []
         m = render(aa)
         want = WANT_FP[name]
         got = (str(len(t)), hashlib.sha256(t.encode()).hexdigest()[:16],

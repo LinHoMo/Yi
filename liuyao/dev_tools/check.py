@@ -156,7 +156,11 @@ ENC_WITNESS: list[str] = []
 # 817 批：步级超时查表（秒）。默认帽 60s（与八字同口径）；本表只覆盖实测需要放宽的步，
 # 帽 = standalone 三次实测 max×1.6~2.0 向上取整，依据见 scratch/batch-entry-817.md。
 # 817 安静机实测：六爻最慢步 cli_encoding max 12.85s、余量 4.67×，暂无步需要放宽。
-STEP_TIMEOUTS: dict[str, int] = {}
+STEP_TIMEOUTS: dict[str, int] = {
+    # 第九百八十七批：文档活引用自测 standalone 约 33s，并发编排争用下曾超 60s 判假红；
+    # 按 817 批同款口径放宽到 120s，不放宽任何门判据，只让结果不被超时误判。
+    "dev_tools/check_doc_refs.py": 120,
+}
 
 
 def run(cmd: list[str], timeout: float = 60) -> tuple[int, str]:
@@ -1025,7 +1029,7 @@ def main() -> int:
                 else:
                     print(f"  · {split}（{note}）对齐分 {ext['avg']}% (n={ext.get('n') or 0})，"
                           f"主应期命中 {ext.get('top1') or '—'}%，应支平均名次 {ext.get('rank') or '—'}")
-            print(f"    {len(_ext_splits)} 个集合都登记为**永不参与调参**的外部集；n 越小越只能当参照，"
+            print(f"    {len(_ext_splits)} 个登记集合分别报告。wikisource_holdout 及其方向子集属于历史调参开发数据。"
                   "别拿它当成绩，也别为过它写私有规则（扩样路线见 docs/CASE-LIBRARY-AUDIT.md「改走原本」一节与 references/source_ledger.md）")
 
         # [11]-[17] 引用完整性 / 书源指针 / 案例库隔离 / 引文逐字回验 / 应期信息量 / 基准与 fixture 自洽。

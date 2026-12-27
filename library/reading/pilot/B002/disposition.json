@@ -3,8 +3,8 @@
   "chapters": [
     {
       "chapter_id": "J00-C001",
-      "status": "read_excluded",
-      "reason": "大类目章（内含 40+ 类目与占验表格），本试点未读；类目小节已在 manifest.subsections 登记，专项批按类目逐节处置"
+      "status": "not_read",
+      "reason": "本专题未读此章，须另行核对类目分界。"
     },
     {
       "chapter_id": "J00-C002",
@@ -48,13 +48,18 @@
     },
     {
       "chapter_id": "J00-C006",
-      "status": "read_background",
-      "reason": "十八论：已通读，本批未产出引证主张"
+      "status": "read_cited",
+      "cited_by": [
+        "B002-A13"
+      ]
     },
     {
       "chapter_id": "J00-C007",
-      "status": "read_background",
-      "reason": "十八论：已通读，本批未产出引证主张"
+      "status": "read_cited",
+      "cited_by": [
+        "B002-A14",
+        "B002-A15"
+      ]
     },
     {
       "chapter_id": "J00-C008",
@@ -168,8 +173,8 @@
     },
     {
       "chapter_id": "J00-C030",
-      "status": "read_excluded",
-      "reason": "大类目章（内含 40+ 类目与占验表格），本试点未读；类目小节已在 manifest.subsections 登记，专项批按类目逐节处置"
+      "status": "not_read",
+      "reason": "本专题未读此章，须另行核对类目分界。"
     },
     {
       "chapter_id": "J00-C031",

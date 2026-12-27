@@ -146,8 +146,7 @@ def main() -> int:
         print("×", f)
     if fails:
         return 1
-    print(f"√ CI 直呼面：{info['ci']} 条全在盘（其中 {info['untracked_ci']} 条未入库＝登记值，"
-          f"克隆态 CI 在「书源对齐门」就断）；门内引用 {info['gates']} 条全在盘；pytest 步骤在")
+    print(f"√ CI 直呼面：{info['ci']} 条全在盘（其中 {info['untracked_ci']} 条未入库＝登记值）；门内引用 {info['gates']} 条全在盘；pytest 步骤在")
     return 0
 
 

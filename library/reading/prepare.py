@@ -3,14 +3,20 @@
 
 用法：
     python library/reading/prepare.py <底本.txt> --book-id B001 --out <输出目录>
+    python library/reading/prepare.py --selftest   # G/H/I 模式标题判据内存负例自证
 
 产出：
     manifest.json   — 书级清单（book_id/source_sha256/chapters 枚举）
     parents.jsonl   — 逐段锚点行（anchor/line/text/chapter_id）
 
 锚点格式：Bxxx#Jxx-Cxx-Pxxxx（书#卷-章-段），与 FunnelRead Sxxx#Cxxx-Pxxxx 同构。
-切块规则：正文中匹配「章第[中文数字]」或「卷之[中文数字]」的行为章/卷边界；
-TOC 区（正文前的目录）不切块，只登记为 frontmatter。
+切块规则：正文按多套带体裁锚的章标题切块（章第X、…论/传/问答第X、辟…之谬、
+总断…直解、问答附占验、第X问等）；若正文区完全没有这些既有形态标题，回退到
+「中文序号＋顿号」小节标题（NUM_SECTION_RE，排除句读以防正文序号句误切）。
+「卷之X」只更新卷号、不单独成章；TOC 区（正文前的目录）不切块。
+2026-12-27（第八百六十五批）加 I 模式《》章标题：锚为整行以《》圈起来的
+章名（可带全角空格，可选紧随的短说明尾巴，如《论五行生剋制化》各有所喜所害例）；
+排除《诗诀》★…、《甲》★…这类「短标题＋★＋正文」的歌诀行，避免正文误切。
 """
 from __future__ import annotations
 
@@ -40,7 +46,7 @@ if hasattr(sys.stdout, "reconfigure"):
 _CN = "[一二三四五六七八九十百又]+"
 CHAPTER_RES = (
     # A：章第X（《增删卜易》体例），可带同行正文尾巴
-    re.compile(rf"^(\S{{1,30}}章第{_CN})(?:[ \u3000]+(.+))?$"),
+    re.compile(rf"^(\S{{1,30}}章第{_CN}章?)(?:[ \u3000]+(.+))?$"),
     # B：《卜筮正宗》十八论体例——论名以这些体裁词收尾再接序号：
     #    定例／论／传／评论／正传／问答（「用神问答第三」此前漏在集合外）
     re.compile(rf"^(\S{{2,14}}(?:定例|论|传|正传|问答)第[一二三四五六七八九十]+)"
@@ -62,6 +68,24 @@ CHAPTER_RES = (
     #    散文里不会出现这个形态。
     re.compile(rf"^(第{_CN}问[:：])(?:[ \u3000\t]+(.+))?$"),
 )
+# G（2026-12-26 第四本《卜筮全书》）：「一、纳甲法：」「二十、蚕桑章：二首」这类
+# **序号＋顿号**的小节标题。仅当正文区**完全没有** A–F 形态的章标题时启用（fallback），
+# 已有章结构的书不受影响——这样既补上 0 章底本的切块面，又不冒裸「第X」那种
+# 零区分度的风险（序号用中文数字＋顿号，标题后可选冒号说明，如「三首」）。
+# 标题与冒号后说明均排除句读标点：实测《卜筮全书》正文有「一、动爻可以生克动爻；」
+# 「一、二、三世在内卦，故曰非遥；」这类**带序号的正文句**，若允许标点会被误切为章。
+NUM_SECTION_RE = re.compile(
+    rf"^([一二三四五六七八九十百]{{1,4}}、[^\s:：，。；;！？（）()]{{1,12}})"
+    rf"(?:[:：][^\s:：，。；;！？（）()]{{0,10}})?$"
+)
+# H（2026-12-27 第六本《文王金钱课》）：卦名＋四字吉凶象的课辞条目
+#   例「乾为天（困龙得水）」「天山 遁 （浓云蔽日）」。四字限制把「混天甲子（地支从下往上装）」
+#   这类前编说明排除；只在正文区既无 A–F 章标题、也无 G 序号小节时启用。
+HEXAGRAM_RE = re.compile(r"^([\u4e00-\u9fff\s]{2,8}（[\u4e00-\u9fff]{4}）)$")
+# I（2026-12-27 第八百六十五批《渊海子平》）：章名整体以《》圈起、可带全角空格，
+# 允许标题后紧随一个 ≤12 字的短说明（不含★）。《诗诀》★…／《甲》★…这类「短标题＋
+# ★＋正文」的歌诀行必须排除——★ 是书内诗诀正文标记，不是标题尾巴。
+BOOK_TITLE_RE = re.compile(r"^(《[一-鿿\s]{2,30}》)((?:(?!★).){0,12})$")
 VOLUME_RE = re.compile(r"^(?:[^\s]{1,8})?卷之([一二三四五六七八九十]+)\s*$")
 # 类目行（《卜筮正宗》黄金策直解内部的分类小节）：2–5 字、无标点、独立成行。
 # 「天时／年时／身命／婚姻／产育／病症／求财／家宅…」共 40+ 个。判据：
@@ -84,6 +108,32 @@ def _match_chapter(s: str) -> tuple[str, str, int] | None:
     return None
 
 
+def _match_numbered_section(s: str) -> tuple[str, str, int] | None:
+    """G 模式：序号＋顿号的小节标题。尾巴（冒号后如「三首」）不作为正文。"""
+    m = NUM_SECTION_RE.match(s)
+    if m:
+        return m.group(1), "", len(CHAPTER_RES)
+    return None
+
+
+def _match_hexagram_heading(s: str) -> tuple[str, str, int] | None:
+    """H 模式：卦名＋四字吉凶象（如「乾为天（困龙得水）」）。"""
+    m = HEXAGRAM_RE.match(s)
+    if m:
+        return m.group(1), "", len(CHAPTER_RES) + 1
+    return None
+
+
+def _match_bracketed_heading(s: str) -> tuple[str, str, int] | None:
+    """I 模式：《》章标题，可选紧随 ≤12 字且不含★的短说明；正文歌诀行不收。"""
+    m = BOOK_TITLE_RE.match(s)
+    if not m:
+        return None
+    title = re.sub(r"[\s\u3000]+", "", m.group(1))[1:-1]
+    tail = re.sub(r"[\s\u3000]+", "", m.group(2))
+    return (title + tail) if tail else title, "", len(CHAPTER_RES) + 2
+
+
 def cn2int(s: str) -> int:
     """简单中文数字转换（够用到 130）。"""
     if not s:
@@ -102,12 +152,82 @@ def cn2int(s: str) -> int:
     return total + cur
 
 
-def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
-    """切块并写 manifest + parents.jsonl；返回 manifest dict。"""
-    raw = src.read_bytes()
-    sha = hashlib.sha256(raw).hexdigest()
-    text = raw.decode("utf-8")
-    lines = text.splitlines()
+def _section_fallback(lines: list[str]) -> tuple[dict[int, tuple[str, str]], list[str]]:
+    """仅用于常规切分失效的底本，标题须能在原行定位。无标题时保留全文供核对。"""
+    body = {i: s.strip() for i, s in enumerate(lines) if s.strip()}
+    notes: list[str] = []
+    numbered = {i: m for i, s in body.items()
+                if (m := re.match(r"^([1-9]\d{0,2})[、．](.+)$", s))}
+    numbers = [int(m[1]) for m in numbered.values()]
+    if len(numbers) >= 3 and numbers == sorted(set(numbers)) and numbers[0] == 1:
+        if numbers[-1] != len(numbers):
+            notes.append("条目编号有缺口，需核对缺文或合并情况")
+        # 序号后紧跟正文且无分隔时，保留整段，不能猜测标题长度。
+        return {i: (body[i], "") if re.fullmatch(r"[一-鿿]{2,12}", m[2])
+                else (body[i][:m.start(2)], m[2]) for i, m in numbered.items()}, notes
+
+    volumes = {i: s for i, s in body.items()
+               if re.fullmatch(r"[㐀-鿿]{1,12}[卷巻]第?[首上中下一二三四五六七八九十]{1,3}", s)}
+    numbered_essays = {i: s for i, s in body.items()
+                       if re.fullmatch(rf"[一-鿿]{{1,8}}篇{_CN}", s)}
+    if len(numbered_essays) >= 3:
+        volumes.update(numbered_essays)
+        volumes = dict(sorted(volumes.items()))
+    if not volumes:
+        volumes = {i: s for i, s in body.items()
+                   if re.fullmatch(r"卷[一二三四五六七八九十]{1,3}\s+[一-鿿-]{1,20}", s)}
+    essays = {i: s for i, s in body.items()
+              if re.fullmatch(r"[一-鿿]{2,8}(?:篇|问答|序)", s) and not s.endswith("程序")}
+    if len(volumes) >= 3 or len(essays) >= 6:
+        headings = volumes if len(volumes) >= 3 else essays
+        # 目录和正文均有同一串标题。只跳过重复出现前的密集目录区。
+        seen: set[str] = set()
+        start = min(headings)
+        for i, title in headings.items():
+            if title in seen:
+                if len(seen) >= 3 and i - start <= 10 * len(seen):
+                    start = i
+                break
+            seen.add(title)
+        result = {}
+        previous = None
+        for i, title in headings.items():
+            if i < start:
+                continue
+            # 卷末重题不另起一卷。
+            label = re.split(r"[卷巻]", title)[-1] if headings is volumes else title
+            if label == previous:
+                continue
+            result[i] = (title, "")
+            previous = label
+        if len(result) >= 2:
+            if len(set(result.values())) != len(result):
+                notes.append("多处标题重复，须核对是否重复转录或多版本合订")
+            ordinals = [cn2int(m[1]) for title, _ in result.values()
+                        if (m := re.search(rf"[卷巻]第?({_CN})(?:\s|$)", title))]
+            if ordinals and ordinals != list(range(1, len(ordinals) + 1)):
+                notes.append("卷号不连续，须核对缺卷或漏标")
+            return result, notes
+
+    parts = {i: (s[:2], s[2:].strip()) for i, s in body.items()
+             if re.fullmatch(r"[上中下]篇(?:\s+.+)?", s)}
+    if len(parts) >= 2:
+        return parts, notes
+    topics = {i: (s, "") for i, s in body.items()
+              if re.fullmatch(r"[论論][一-鿿]{1,10}|[一-鿿]{2,12}(?:总论|格|类|说|篇)", s)}
+    if len(topics) >= 4:
+        return topics, notes
+    # 四库本短篇，题名在四库标识的下一行，可能带署名。
+    titles = {i: (s, "") for i, s in body.items()
+              if i and lines[i - 1].strip() in {"钦定四库全书", "欽定四庫全書"}
+              and re.fullmatch(r"[一-鿿]{2,12}(?:赋|经|卷[上中下])(?:\s+[一-鿿\s]+)?", s)}
+    if titles:
+        notes.append("短篇或合订底本，须核实起止和各篇归属")
+        return titles, notes
+    return {}, notes
+
+
+def _segment(lines: list[str], book_id: str, fallback=None):
 
     # 找正文起点：跳过 TOC。
     #
@@ -150,6 +270,65 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             if _match_chapter(line.strip()) and i > 100:
                 body_start = i
                 break
+
+    # G 模式（序号＋顿号小节）只在**正文区完全没有 A–F 形态章标题**时启用。
+    # 已有章结构的书（B001–B003）保持原判据，不因新增模式而重切。
+    body_has_chapter = any(_match_chapter(line.strip()) for line in lines[body_start:])
+    num_mode = not body_has_chapter
+    heading_mode = "A-F"
+    if num_mode:
+        has_num = any(_match_numbered_section(line.strip()) for line in lines[body_start:])
+        has_hex = any(_match_hexagram_heading(line.strip()) for line in lines[body_start:])
+        has_bracket = any(_match_bracketed_heading(line.strip()) for line in lines[body_start:])
+        heading_mode = ("G" if has_num else
+                        "H" if has_hex else
+                        "I" if has_bracket else "G")
+
+    def match_title(s: str) -> tuple[str, str, int] | None:
+        if heading_mode == "A-F":
+            return _match_chapter(s)
+        if heading_mode == "G":
+            return _match_numbered_section(s)
+        if heading_mode == "H":
+            return _match_hexagram_heading(s)
+        return _match_bracketed_heading(s)
+
+    if body_start == 0:
+        # 既无卷标也无 A–F 章结构时，正文起点按模式取：
+        #   H（卦名＋四字象）：第一个 H 标题（《文王金钱课》前编不入章）；
+        #   G（序号小节）：跳过目录区——第一个「下一非空行是长散文」的 G 标题。
+        # 《滴天髓阐微》正文前有 62 行「一、天道…二、地道…」目录，旧回退会把
+        # 它们全切成 0 段空章；用「下一行是长散文」判据取到真正的 L69 起始。
+        if heading_mode == "H":
+            for i, line in enumerate(lines):
+                if match_title(line.strip()):
+                    body_start = i
+                    break
+        elif heading_mode == "I":
+            for i, line in enumerate(lines):
+                if match_title(line.strip()):
+                    body_start = i
+                    break
+        else:
+            for i, line in enumerate(lines):
+                if not match_title(line.strip()):
+                    continue
+                nxt = ""
+                for j in range(i + 1, min(i + 4, len(lines))):
+                    if lines[j].strip():
+                        nxt = lines[j].strip()
+                        break
+                if nxt and len(nxt) > 14 and not match_title(nxt):
+                    body_start = i
+                    break
+            if body_start == 0:
+                for i, line in enumerate(lines):
+                    if match_title(line.strip()):
+                        body_start = i
+                        break
+
+    if fallback:
+        body_start = min(fallback)
 
     # 类目行检测**必须在 body_start 确定之后**：候选行只在正文区里数。
     # 2026-12-14 实测：B001 的 TOC 区（L4-112）有 10 个短行连续（序言＋卷标＋
@@ -219,7 +398,7 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
         if not line:
             continue
         vm = VOLUME_RE.match(line)
-        chap = _match_chapter(line)
+        chap = match_title(line)
         # TOC 双栏行：一条行里排两个标题（制表符/多空格分隔）。真节标题独占一行。
         # 判据：行内含「空白 + 之谬/直解」的二段形态（即分隔符后又出现一次标题尾）。
         if chap and re.search(r"[ \t\u3000]{2,}\S+[之谬]$", line):
@@ -233,7 +412,12 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
         # 区分。A（章第X）／B/C（论…第X）形态独特且带序号，TOC 与正文都可能合法
         # 相邻（如 B001 书末连续短章），做此检查会误杀真章（2026-12-14 实测
         # B001 掉回 127 章：天时章第三十五下一行是书名引文「增删《黄金策 》」）。
-        if chap and chap[2] >= 3:
+        # 2026-12-27 审计修正：后随散文验证适用于 D/E/F（索引 3–7；B002 的
+        # 「第九问：」「十八问答附占验」TOC 幻影靠它过滤），但**不适用于 G**
+        # （序号＋顿号小节，索引 8）——G 的下一行常是「1、父母：」「（一）」这类
+        # 短行，若误用本过滤会丢掉 16 个真小节标题（B004 86 章→102 章）；H 卦象条目
+        # （索引 9）的下一行是六亲表/爻支，同属短行，也不套本过滤。
+        if chap and 3 <= chap[2] < len(CHAPTER_RES):
             nxt = ""
             for j in range(i + 1, min(i + 4, len(lines))):
                 if lines[j].strip():
@@ -243,6 +427,9 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
                 chap = None
         is_cat = (cat_mode and CAT_HEAD_RE.match(line)
                   and cur_chapter_id and i > body_start)
+        if fallback:
+            vm = is_cat = None
+            chap = (*fallback[i], -1) if i in fallback else None
         if vm:
             flush_chapter(i)
             cur_vol = cn2int(vm.group(1))
@@ -274,6 +461,9 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             cur_chapter_id = f"J{cur_vol:02d}-C{cur_chap:03d}"
             chap_start = i
             cur_cat = line
+            # 2026-12-27 修：类目行开新章时漏清段号，导致 paragraph_count 逐章累加
+            # （《断易天机》旧读数末章「吞 1383/1383 段」即此假象，实际末章仅 4 段）。
+            para_idx = 0
             continue
         # 正文段落
         if cur_chapter_id:
@@ -287,28 +477,43 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
             })
 
     flush_chapter(len(lines))
+    return body_start, chapters, parents
+
+
+def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
+    """切块并写 manifest + parents.jsonl；返回 manifest dict。"""
+    raw = src.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    lines = raw.decode("utf-8").splitlines()
+    body_start, chapters, parents = _segment(lines, book_id)
+    notes: list[str] = []
+    biggest = max((c["paragraph_count"] for c in chapters), default=0)
+    if 2 * biggest >= len(parents):
+        fallback, notes = _section_fallback(lines)
+        if fallback:
+            body_start, chapters, parents = _segment(lines, book_id, fallback)
 
     # 结构置信度：切章是否可信，必须自报，不能让下游以为「切出来了就是对的」。
     # 2026-12-14 加第二本书时实测：《卜筮正宗》正文主体是按「占某事」短标题＋
     # 表格＋案例混排，没有统一的章标题形态，切出的最后一章会吞掉 2456 段。
-    # 判据纯结构：① 章数是否非零；② 是否「末章吞掉过半正文」（典型的切分失败）。
+    # 任一章均可吞掉大部正文，不能只看末章。
     body_paras = len(parents)
-    last_take = chapters[-1]["paragraph_count"] if chapters else 0
-    share = (last_take / body_paras) if body_paras else 0.0
-    confidence = "high"
-    notes: list[str] = []
-    if not chapters:
+    largest = max(chapters, key=lambda c: c["paragraph_count"], default=None)
+    size = largest["paragraph_count"] if largest else 0
+    share = size / body_paras if body_paras else 0.0
+    confidence = "low" if notes else "high"
+    if not body_paras:
         confidence = "low"
-        notes.append("未识别出任何章标题：该底本标题形态可能不在已知模式内")
-    elif body_paras and share >= 0.5:
+        notes.append("未识别出可定位的正文，请核对底本标题和章节")
+    elif share >= 0.5:
         confidence = "low"
         notes.append(
-            f"末章「{chapters[-1]['title']}」吞掉 {last_take}/{body_paras} 段"
+            f"{largest['chapter_id']}「{largest['title']}」占 {size}/{body_paras} 段"
             f"（{share:.0%}）——该底本可能有未识别的节标题形态，"
             f"或正文主体本就不是章结构；逐章处置前须人工核对该书体例")
-    elif body_paras and share >= 0.3:
+    elif share >= 0.3 and not notes:
         confidence = "medium"
-        notes.append(f"末章占 {share:.0%} 段，建议抽检该章切分是否合理")
+        notes.append(f"{largest['chapter_id']} 占 {share:.0%} 段，建议抽检该章切分是否合理")
 
     manifest = {
         "schema": "yi-reading-manifest/1",
@@ -326,24 +531,32 @@ def prepare(src: Path, book_id: str, out_dir: Path) -> dict:
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    parents_bytes = "".join(
+        json.dumps(p, ensure_ascii=False) + "\n" for p in parents
+    ).encode("utf-8")
+    # 父段文件的可复算摘要进入清单；清单侧车避开自引用。
+    # 校验器必须同时核对两者，不能只信清单里的计数。
+    manifest["parents_sha256"] = hashlib.sha256(parents_bytes).hexdigest()
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    (out_dir / "parents.jsonl").write_bytes(parents_bytes)
     (out_dir / "manifest.json").write_bytes(manifest_bytes)
-    # 侧车 sha：供 verify.py 对账 source_manifest_sha256（避免 manifest 自引用）
     manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
     (out_dir / "manifest.sha256").write_text(manifest_sha + "\n", encoding="utf-8")
-    with (out_dir / "parents.jsonl").open("w", encoding="utf-8") as f:
-        for p in parents:
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
     manifest["_manifest_sha256"] = manifest_sha
     return manifest
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="阅读定界器：底本→锚点切块")
-    ap.add_argument("source", help="底本 .txt 路径")
-    ap.add_argument("--book-id", required=True, help="书 id（如 B001）")
-    ap.add_argument("--out", required=True, help="输出目录")
+    ap.add_argument("source", nargs="?", help="底本 .txt 路径")
+    ap.add_argument("--book-id", help="书 id（如 B001）")
+    ap.add_argument("--out", help="输出目录")
+    ap.add_argument("--selftest", action="store_true", help="G/H/I 模式内存负例自证（不写盘）")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.source or not args.book_id or not args.out:
+        ap.error("source、--book-id、--out 必填（或使用 --selftest）")
     src = Path(args.source)
     if not src.is_file():
         print(f"× 底本不存在：{src}")
@@ -357,6 +570,42 @@ def main() -> int:
         print(f"{mark} 结构置信度：{conf}")
         for note in m.get("structure_notes") or []:
             print(f"  {note}")
+    return 0
+
+
+def selftest() -> int:
+    """G/H/I 模式标题判据的内存负例：标题收、正文序号句／歌诀行不收。"""
+    cases = [
+        ("墓绝章第十八章", True, _match_chapter),
+        ("墓绝章第十八章再论", False, _match_chapter),
+        ("一、纳甲法：", True, _match_numbered_section),
+        ("二十八、神杀断例", True, _match_numbered_section),
+        ("一、无鬼无气", True, _match_numbered_section),
+        ("四、移徒章：三首：", False, _match_numbered_section),      # 双冒号注文：当前不认
+        ("一、动爻可以生克动爻；", False, _match_numbered_section),  # 正文序号句不得误切为章
+        ("一、二、三世在内卦，故曰非遥；", False, _match_numbered_section),
+        ("1、父母：", False, _match_numbered_section),
+        ("乾为天（困龙得水）", True, _match_hexagram_heading),
+        ("天山 遁 （浓云蔽日）", True, _match_hexagram_heading),
+        ("混天甲子 （地支从下往上装）", False, _match_hexagram_heading),
+        ("《论　天　干　地　支　暗　藏　总　诀》", True, _match_bracketed_heading),
+        ("《论　五　行　生　剋　制　化》各有所喜所害例", True, _match_bracketed_heading),
+        ("《干　支　体　象》天　干", True, _match_bracketed_heading),
+        ("《诗诀》★伤官伤尽最为奇", False, _match_bracketed_heading),
+        ("《甲》★甲木天干作首排", False, _match_bracketed_heading),
+        ("《甲》", False, _match_bracketed_heading),
+    ]
+    bad = []
+    for line, want, matcher in cases:
+        got = matcher(line) is not None
+        if got != want:
+            bad.append((line, want, got))
+    for line, want, got in bad:
+        print(f"  × {line!r}：期望 {want}，实得 {got}")
+    if bad:
+        print(f"[prepare selftest] {len(bad)} 项不符")
+        return 1
+    print(f"[prepare selftest] √ {len(cases)} 条标题判据符合（标题收、正文序号句不收；不写盘）")
     return 0
 
 

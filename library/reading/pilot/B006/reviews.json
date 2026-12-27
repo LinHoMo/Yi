@@ -1,0 +1,213 @@
+[
+  {
+    "claim_id": "B006-A01",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "89b3242216f03d9be8950b3238e3a21cbb004f2c805909c909bf0a8a6235b7ad",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "乾卦借一条困住的龙重新得到水的形象，写所盼之事称心，往后的运势一步步好转。断语说官司以和为吉，病者可康复，功名有望取得，筹办事情也顺利。",
+    "evidence": [
+      {
+        "line": 53,
+        "quote": "困龙得水好运交，不由喜气上眉稍，一切谋望皆如意，向后时运渐渐高。",
+        "warrant": "《六十四卦·乾为天（困龙得水）》象辞将困龙得水、谋望遂意和日后运势渐升连在一起。"
+      },
+      {
+        "line": 55,
+        "quote": "词讼和吉，病人痊愈，功名有成，求谋大吉。",
+        "warrant": "《乾为天》断辞分列四事。功名原作“有成”，末尾“大吉”直接修饰求谋。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A02",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "9c9af2d637731050235832b47aa97e53d7bcfcf1064c211b21d6ddc305420746",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "天风垢的象辞写在外地碰到朋友，添了喜气和福运。断语分别说求名可成，家中安稳，遗失的东西能找到，问病也无大碍。",
+    "evidence": [
+      {
+        "line": 60,
+        "quote": "他乡遇友喜气欢，须知运气福重添",
+        "warrant": "《六十四卦·天风垢（地乡遇友）》象辞写“他乡”，与第56行小题的“地乡”有一字之别。题面保留了这一区别。"
+      },
+      {
+        "line": 62,
+        "quote": "功名有成，家宅平安，失物得见，占病无妨。",
+        "warrant": "《天风垢》断辞逐项对应功名、居家、失物和问病。无妨的语气比断为痊愈更轻。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A03",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "14fa5725d3d8ba4c27d2582f21748581603ec19fbd29e097013ed09ece969b3c",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "遁卦以厚云遮住阳光起兴，劝人暂缓远行，留心言语纷争，谈婚论财也欠顺利。断语说病中难安，诉讼要见官，求取功名得花较长时间。",
+    "evidence": [
+      {
+        "line": 67,
+        "quote": "浓云蔽日不光明，劝君切莫远出行，婚姻求财皆不吉，提防口舌到门庭。",
+        "warrant": "《六十四卦·天山遁（浓云蔽日）》象辞给出避远行、防口舌两项告诫，并将婚财并列为不利。"
+      },
+      {
+        "line": 69,
+        "quote": "占病不安，讼事见官，功名慢成，事不遂心。",
+        "warrant": "《天山遁》断辞分别说病、讼、名三事。功名是成得慢，另有末句概括心愿受阻。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A04",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "d3aa25202d79f47f9c76bfb63a4fc895dfea7eedff53b46f3ff21995775b4e88",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "independent_retrieval": true,
+    "summary": "否卦写虎掉进坑里。往前走容易，想退回去却难，盘算的事受阻，疾病和争执也来牵扯。断语仍说求财有望，贵人远去，自己不宜出门，各事要晚些才能办成。",
+    "evidence": [
+      {
+        "line": 74,
+        "quote": "虎落陷坑不堪言，进前容易退后难，谋望不遂自己便，疾病口舌是牵连。",
+        "warrant": "《六十四卦·天地否（虎落陷坑）》象辞明确说前进容易、后退艰难。题面把前进也说成困难，改变了原义。谋望与病、口舌两项有据。"
+      },
+      {
+        "line": 76,
+        "quote": "占财可成，贵人远行，出行不宜，事事晚成。",
+        "warrant": "《天地否》断辞对求财另给可成的判断，贵人远行与问者出行不宜分列。"
+      },
+      {
+        "line": 97,
+        "quote": "进退两难，不敢强辩，拨云见日，该你出现。",
+        "warrant": "《火地晋》断辞才有“进退两难”四字，可据此辨明两卦的措辞。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A05",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "bb7f0f003254d355f871c8f9256fce3ac995d75de69d697eedf102b83a937fab",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "观卦用久旱遇水来比喻际遇。象辞说经商获利较多，婚事也有人出力。断语说争讼占理，病可很快好转，所等的消息能见到，计划也合心意。",
+    "evidence": [
+      {
+        "line": 81,
+        "quote": "卦逢蓬花旱逢河，生意买卖利息多，婚姻自有人来助",
+        "warrant": "《六十四卦·风地观（旱蓬逢河）》象辞确有“旱逢河”三字，是题面取象的依据。第77行小题另有一“蓬”字。下文直接说买卖获利和婚事得助。"
+      },
+      {
+        "line": 83,
+        "quote": "占讼得理，占病即愈，占信得见，谋事得意。",
+        "warrant": "《风地观》断辞逐项列出讼、病、信和谋事，得理限于理据，并未明说赢得官司。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A06",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "ea01a1a0b760d1338c194735c2da98717aef7215c183087eee7b584a15d0b404",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "剥卦写鸟雀夜里投宿，林中已有鹰，同处反倒生出恶意，事情不可轻看。断语把眼下办事受阻和日后转机分开，等节令一过，才有由忧转喜的意思。",
+    "evidence": [
+      {
+        "line": 88,
+        "quote": "雀遇天晚宿林中，不知林内先有鹰，谁然同处心生恶，卦若逢之事非轻。",
+        "warrant": "《六十四卦·山地剥（鹰雀同林）》象辞先写鹰雀相遇，再说同处生恶、事态不轻。“谁然”依底本原字。"
+      },
+      {
+        "line": 89,
+        "quote": "鹰雀同林不相合",
+        "warrant": "《山地剥》诗句补明两者同处却不相容，印证象辞所写的恶意。"
+      },
+      {
+        "line": 90,
+        "quote": "先难后易，谋事不利，交过节令，忧愁变喜。",
+        "warrant": "《山地剥》断辞的转折有时间条件，不能把后段的喜意直接用到眼前。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A07",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "02eec697cf53d37b97629dd9cf315225680ebe24a90ee13913ab47ebe786f083",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "晋卦写锄草时意外挖到银子，以偶得之财表现交上好运。断语先说处境尴尬，进也难退也难，随后云开日出，到了可以出面的时机。",
+    "evidence": [
+      {
+        "line": 95,
+        "quote": "锄地锄去苗里草，谁想财锦将人找，一锄锄出银子来，这个运气也算好。",
+        "warrant": "《六十四卦·火地晋（锄地得金）》象辞的意外在“谁想”，实际写挖出银子，末句说运气好。"
+      },
+      {
+        "line": 96,
+        "quote": "谋望求事皆如意，运转时来处处合。",
+        "warrant": "《火地晋》诗句另有时来运转的意思，题面“转好”是对好运到来的概括。"
+      },
+      {
+        "line": 97,
+        "quote": "进退两难，不敢强辩，拨云见日，该你出现。",
+        "warrant": "《火地晋》断辞先说进退受困，随后才写云开见日，补足转折次序。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B006-A08",
+    "source_sha256": "81a817b94477d3935b4196089e5b347334568ae22715576de56e3d4552307613",
+    "content_sha256": "01d827ed20d1e5e354cb9b98f4c3d2bd87157521baa84a420f6e65ce883ee0f7",
+    "reviewer_id": "/root/review_quanshu",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "independent_retrieval": true,
+    "summary": "大有卦用伐树捉雀来形容做事有把握。象辞说争论会自己平息，问走失则还未逃掉。诗里又写得手很稳，旁人只能看着。",
+    "evidence": [
+      {
+        "line": 102,
+        "quote": "象曰：砍树摸雀做事牢",
+        "warrant": "《火天大有》象辞以砍树摸雀比喻办事牢靠，复现第98行题象。"
+      },
+      {
+        "line": 102,
+        "quote": "是非口舌自然消",
+        "warrant": "《火天大有》象辞第二句写言语纷争自行平息。"
+      },
+      {
+        "line": 102,
+        "quote": "若问走失未逃脱。",
+        "warrant": "《火天大有》象辞末句专指问走失，只说尚未逃脱，不能进一步认定已经寻回。"
+      },
+      {
+        "line": 103,
+        "quote": "诗曰：此卦占之好处多，砍树摸雀是稳妥，稳稳当当得到手，别人空看摸不着。",
+        "warrant": "《火天大有》诗句复述题象，以旁观者够不着反衬得手稳妥，直接支持题面末句。"
+      },
+      {
+        "line": 104,
+        "quote": "断曰：恍惚不做，那稳下手，君求名利，到处自有。",
+        "warrant": "《火天大有》断辞另说下手与求名利，原字作“那稳”。题面“稳当得到手”直接出自上一行诗意，不宜用断辞的异文改写诗句。"
+      }
+    ],
+    "chapter_heading": {
+      "line": 98,
+      "quote": "火天大有（砍树摸雀）",
+      "warrant": "《六十四卦》正文中这一条把卦名和题象配在一起。其后为本卦的六亲、地支和世应表，接着依次列象、诗、断。"
+    }
+  }
+]

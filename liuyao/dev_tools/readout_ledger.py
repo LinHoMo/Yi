@@ -97,8 +97,8 @@ def checks():
         return (grab(s, r"平均分 = ([0-9.]+)%.*n=20"),
                 grab(s, r"strict top-1 命中 ([0-9.]+)%"),
                 grab(s, r"平均排在第 ([0-9.]+) 位"))
-    add("liuyao.tune(97.2/64.7/1.53)", "README 表/172批；2026-11-24 时间边界批 instant 口径按实测重挂（旧 day 97.9 归档，新旧不可比）", c_tune,
-        ("97.2", "64.7", "1.53"))
+    add("liuyao.tune(98.1/70.6/1.47)", "README 表/172批；2026-11-24 时间边界批 instant 口径按实测重挂（旧 day 97.9 归档，新旧不可比）；**第九百八十七批应期动态排序开启**：tune 97.2/64.7/1.53 → 97.4/70.6/1.47；**第九百九十批交节还原口径**：案例时刻还原改走 instant 边界（ZS003/ZS011 交节日 12:00 月令仍属旧月，引擎派生 use_god_wangshuai/muku 与书载不符），tune 97.4 → 98.1（use_god_wangshuai/muku 14/16→16/16），新旧不可比", c_tune,
+        ("98.1", "70.6", "1.47"))
 
     def c_holdout(t):
         s = sh(["eval/evaluate.py", "--split", "holdout"])
@@ -109,6 +109,12 @@ def checks():
         ("93.6", "50.0", "1.6"))  # 639 批 90.2→93.4；893 批 → 93.6
 
     # --- 外部集 ---
+    def c_wiki_direction(t):
+        s = sh(["eval/evaluate.py", "--split", "wikisource_direction"])
+        return grab(s, r"平均分 = ([0-9.]+)%.*n=31")
+    add("liuyao.wiki_direction(78.6)", "第九百九十二批天气题只评有依据的维度，旧 80.6 不可比",
+        c_wiki_direction, ("78.6",))
+
     def c_wiki(t):
         s = sh(["eval/evaluate.py", "--split", "wikisource_holdout"])
         return (grab(s, r"平均分 = ([0-9.]+)%"), grab(s, r"strict top-1 命中 ([0-9.]+)%"),
@@ -117,19 +123,21 @@ def checks():
     # 315 只把 50 例切 dev/test，n 与标签都没变；真正原因是 1592923（易隐批）重生成
     # wikisource_cases.json 时清空了 292/297/298 批的 74 use_god／52 branch／32 note。
     # 344 批按 1592923^ 恢复字段后，同 HEAD 引擎逐位回到 308 读数（75.8/31.8/2.03）。
-    add("liuyao.wikisource(79.9/27.3/2.28)",
+    add("liuyao.wikisource(80.1/31.8/2.15)",
         "181批→308批；344批恢复被 1592923 清空的标签后实跑改回；**674 批按实值重挂**"
         "；2026-11-24 时间边界批 instant 口径按实测重挂（旧 day 80.3/29.5/2.24 归档，新旧不可比）"
         "（在隔离副本里把 `scripts/timing.py` 逐提交回放，22 个改动该文件的提交全部跑了 wikisource 分片，"
         "定位分界在 e0aa4bd＝615 批「化退应期补冲支」：该批之前的版本 top3 恒 59.1，该批之后恒 56.8；"
         "平均分与平均名次的差额同理来自 615–673 的历次应期规则（659 功名长生、662 日槽 5→6、"
-        "672 冲去元神、673 日槽 6→8），616 批起无人回改本账，属**登记过期**而非静默回退）",
-        c_wiki, ("79.9", "27.3", "2.28"))  # 893 批按实值重挂；2026-11-24 instant 口径按实测重挂
+        "672 冲去元神、673 日槽 6→8），616 批起无人回改本账，属**登记过期**而非静默回退）"
+        "；**第九百八十七批应期动态排序开启**：wikisource_holdout 80.1/29.5/2.19，排序层开启前为 79.9/27.3/2.28"
+        "；**第九百九十批交节还原口径**：同 tune，WS024/WS046/WS048 三个交节日案例的月令与月建还原由 day 转 instant，80.1/29.5/2.19 → 80.4/31.8/2.15，新旧不可比；第九百九十二批去掉天气题误标吉，均分 80.4→80.1，新旧不可比",
+        c_wiki, ("80.1", "31.8", "2.15"))  # 893 批按实值重挂；2026-11-24 instant 口径按实测重挂；987 批排序层重挂；990 批交节还原重挂
 
     def c_dz(t):
         s = sh(["eval/evaluate.py", "--split", "zengshan_dz_holdout"])
         return (grab(s, r"平均分 = ([0-9.]+)%"), grab(s, r"strict top-1 命中 ([0-9.]+)%"))
-    add("liuyao.zengshan_dz(88.3/44.8)",
+    add("liuyao.zengshan_dz(88.9/48.3)",
         "README 表→308批→402批改期望（dz 扩样 21→29；priority-anchor＋CASE_RE 之/单字题）；"
         "415 批多支基准口径修正（yingqi_branches 全纳入，原 60.3/37.9；新旧不可比）；"
         "419 批恢复 403 批清空的 18 例用神书证（use_god/branch/note）并补支式抽取，61.5→61.8（新旧不可比）；"
@@ -156,13 +164,13 @@ def checks():
         "；**673 批 86.5→86.7**（日槽预算 6→8：书多支期不再被 6 槽砍尾；案例集 297 例升4降0——"
         "WS045／YI003／YQ007 日级、ZD017 月级命中，七片中本片与本片 yiin 同动，金标准 2 行支列表追加）"
         "；**第九百七十三批**：题类归一后「乡试」归考试学业（use_key=考试→父母），ZD205 用神由世爻@卯改父母@巳、应期随之变；该案 strict 47.0→57.6（verdict 修好），其余 28 例逐例不变，整集 88.0→88.3、top-1 48.3→44.8（差 1 例，n=29）。ZD205 书证用神为官鬼、HO011 科举书证为父母，两说并存无通用规则可兼得，故按实登记不写私有分支；外部集只报数（§四.7），新旧不可比",
-        c_dz, ("88.3", "44.8"))  # 893 批按实值重挂（889 补题面后 87.9→88.0，本账未回改）
+        c_dz, ("88.9", "48.3"))  # 893 批按实值重挂（889 补题面后 87.9→88.0，本账未回改）；987 批排序层重挂
 
     def c_bushi(t):
         s = sh(["eval/evaluate.py", "--split", "bushi_zhengzong_holdout"])
         return (grab(s, r"平均分 = ([0-9.]+)%"), grab(s, r"strict top-1 命中 ([0-9.]+)%"))
     # 413 批：吉凶只取结果句强结果词（22/36 与引擎一致），strict 68.3→64.7（分母新增 verdict 维）。
-    add("liuyao.bushi_zhengzong(85.6/28.9)",
+    add("liuyao.bushi_zhengzong(85.8/31.6)",
         "408批首建→409通用确认句→410相对期→412用神→413吉凶结果句"
         "→414多单位自答（BZ0462 卯年→卯日；读数不动属预期）"
         "→417用神「为用」简写（6 例 N/A→明示；64.7→65.3，新旧不可比）"
@@ -173,7 +181,7 @@ def checks():
         "→647 批：应期补「用神旬空→出空后同五行生旺支」→79.3→79.7（BQS004 应期 0/11→6/11、BZ0411 32/43→38/43；全库 297 例升 2 降 0）"
         "→**628 批：补 16 例 expected.use_god（断语逐字回填）后 71.5→70.7，再补问题词典 10 键后回 74.1／top-1 26.3（n=38 不变，但 use_god 维分母变大——新旧不可比）**"
         "；**第九百七十三批**：题类归一与应期／解读统一后实跑 85.5→85.6、top-1 28.9 不变（逐例对拍，其余全同），外部集读数变动（§四.7），新旧不可比",
-        c_bushi, ("85.6", "28.9"))  # 893 批按实值重挂（712 批后实跑 85.5/28.9，登记停在 82.8）  # 706 批：BZ1041 补书证基准后暴露「家宅」书源双轨 81.8→81.3（新开 OC003）  # 703 批：BZ1012 应期 3→11 使 top-1 23.7→26.3  # 633 批：应爻类别接入后 77.3→79.0（BZ0632 取用归应爻）  # 631 批：自占病门补晚辈主体词后 74.2→76.1（BZ0962 用神归于孙）  # 630 批：「自伤仍持世」返世权后 74.1→74.2（BZ0402 用神支归位）  # 703 批：两现俱动加「化进神者优先」二级后 81.2→81.8（BZ0962 支 0→8、BZ1012 应期 3→11，全库升 2 降 0）
+        c_bushi, ("85.8", "31.6"))  # 893 批按实值重挂（712 批后实跑 85.5/28.9，登记停在 82.8）  # 706 批：BZ1041 补书证基准后暴露「家宅」书源双轨 81.8→81.3（新开 OC003）  # 703 批：BZ1012 应期 3→11 使 top-1 23.7→26.3  # 633 批：应爻类别接入后 77.3→79.0（BZ0632 取用归应爻）  # 631 批：自占病门补晚辈主体词后 74.2→76.1（BZ0962 用神归于孙）  # 630 批：「自伤仍持世」返世权后 74.1→74.2（BZ0402 用神支归位）  # 703 批：两现俱动加「化进神者优先」二级后 81.2→81.8（BZ0962 支 0→8、BZ1012 应期 3→11，全库升 2 降 0）  # 987 批排序层重挂
 
     def c_bqs(t):
         s = sh(["eval/evaluate.py", "--split", "bushi_quanshu_holdout"])
@@ -191,7 +199,7 @@ def checks():
                 grab(s, r"strict top-1 命中 ([0-9.]+)%"),
                 grab(s, r"平均排在第 ([0-9.]+) 位"),
                 grab(s, r"应期信息量体检（n=([0-9]+)"))
-    add("liuyao.yiin(85.6/18.2/3.11, n=11)",
+    add("liuyao.yiin(85.8/27.3/3.0, n=11)",
         "326批首建→423批补「果在日期后」式：YI029/031/034/044 由 claim 改实录，"
         "应期分母 7→11；43.9/28.6/2.25→44.6/18.2/2.43（新旧不可比）；**673 批 48.9/18.2/2.89→49.4/18.2/3.4**"
         "（应期日槽 6→8 后 YI003 由 0/11 改中，三指标同时变；新旧不可比）；"
@@ -205,7 +213,7 @@ def checks():
         "**689 批 59.4→73.0**（把 687 诊断出的 31 例「书与引擎类别一致」逐例核对支，补唯一解的 19 例："
         "子孙·戌／妻财·子·寅·亥·卯·午／官鬼·申·卯·寅·午·酉·巳·亥／父母·申·亥·午·子，"
         "两维 34/34 满命中；支不唯一的 8 例〔两重父母／多财／官有二爻〕留白，见 CHANGELOG）",
-        c_yiin, ("85.6", "18.2", "3.11", "11"))  # 893 批按实值重挂（689 批后实跑 85.6，登记停在 81.1）
+        c_yiin, ("85.8", "27.3", "3.0", "11"))  # 893 批按实值重挂（689 批后实跑 85.6，登记停在 81.1）；987 批排序层重挂
 
     # 690 批：这两片此前从未入账台（684 批对账才发现 use_god 缺 5/5、7/7，低分是数据缺口）。
     # 本轮补人工判定取用（bushi 3 例、yilin 4 例）后首次登记，期望值为补后实值。
@@ -234,11 +242,13 @@ def checks():
         t1 = re.search(r"^\s+1\s+(\d+)/(\d+) =\s*([\d.]+)%", blk, re.M)
         t3 = re.search(r"^\s+3\s+(\d+)/(\d+) =\s*([\d.]+)%", blk, re.M)
         return ((t1.group(3), t3.group(3)) if t1 and t3 else (None, None))
-    add("liuyao.wiki top1/top3(27.3/59.1)",
+    add("liuyao.wiki top1/top3(31.8/63.6)",
         "181/199批→308批；344批恢复标签后实跑改回；**674 批重挂**；2026-11-24 instant 口径按实测重挂（旧 day 29.5/61.4 归档，新旧不可比）；615 批「化退应期补冲支」新增一支"
         "插进支序，把某一案的书支由第 3 位顶到第 4 位（该批自身在案例集上为净增，属规则副作用而非回退；"
-        "定位方法同上：隔离副本逐提交回放，e0aa4bd 前 59.1、后 56.8，此后各提交恒 56.8）",
-        c_window2, ("27.3", "59.1"))  # 2026-11-24 instant 口径按实测重挂
+        "定位方法同上：隔离副本逐提交回放，e0aa4bd 前 59.1、后 56.8，此后各提交恒 56.8）"
+        "；**第九百八十七批应期动态排序开启**：top1 27.3→29.5、top3 59.1→61.4，排序层开启前值归档"
+        "；**第九百九十批交节还原口径**：同 tune，top1 29.5→31.8、top3 61.4→63.6，新旧不可比",
+        c_window2, ("31.8", "63.6"))  # 2026-11-24 instant 口径按实测重挂；987 批排序层重挂；990 批交节还原重挂
 
     def c_baselines(t):
         s = sh(["dev_tools/baselines.py"])
@@ -293,12 +303,12 @@ def checks():
     # 本项继续当哨兵——再冒出词汇表外的状态名仍会判红。
     add("liuyao.adjud 状态词汇漂移(空)", "304批→309批改期望", lambda t: _adjud_unknown(), ("",))
     # 逐次变动原因保留在各科 data/golden/digest.json 及 CHANGELOG。
-    add("liuyao.golden", "第九百七十四批，修正非官鬼功名复核与 R3 无制前提；仅 18 例判定块变，主判与得分不变。新旧指纹不可比。",
+    add("liuyao.golden", "第九百九十三批，简答顺序、日期候选及复核依据展示。",
         lambda t: _golden("liuyao"),
-        ("982a57985096218b", "f0a61f21f630f542"))
-    add("bazi.golden", "第八百四十六批，交运折算与同期配对。跨科只读，不写八字目录。",
+        ("065a201e590c86d1", "2df9c1bf20e44994"))
+    add("bazi.golden", "第八百六十六批，强弱分解补列合局加分。跨科只读，不写八字目录。",
         lambda t: _golden("bazi"),
-        ("7d23a565071e60e7", "8ea58e95ec4c640f"))
+        ("213ddea1797c65c3", "8ea58e95ec4c640f"))
 
     def _cap_expect():
         """期望值直接取两科 digest.json 实值，不在账台再抄一份指纹清单。"""
@@ -312,7 +322,7 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(104/68, blk 42/36)",
+    add("governance(104/70, blk 42/36)",
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -402,7 +412,7 @@ def checks():
         "（bazi [50]／liuyao [55]，blocking）与它的共享对勘内核 `collate_editions`（tool 档，无独立闸门）——"
         "两者都是 devkit/shared 分发件，落库即入 CURATED（511 批「未分类」教训）：liuyao 102→104、blk 41→42，"
         "bazi 66→68、blk 35→36；同批下线的是 499 批 `cross_version_collate` 的 40 字定步长尺子（文件名与 tier 未变，故不计数）",
-        lambda t: _gov_counts(), ("104", "68", "42", "36"))
+        lambda t: _gov_counts(), ("104", "70", "42", "36"))  # 859 批：八字新增 mine/verify_qianli 入 CURATED，68→70
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数
@@ -413,9 +423,9 @@ def checks():
                   "use_god_wangshuai", "use_god_muku", "use_god_six_spirit", "verdict")
         found = dict(re.findall(r"·\s+([A-Za-z_]+)\s+(\d+)/", s))
         return tuple(found.get(f, "") for f in fields)
-    add("liuyao.expected_coverage(78/55/3/32/3/3/3/58)",
-        "344批（恢复 1592923 清空的 292/297/298 批书证标签；门 [38]）",
-        c_expected_coverage, ("78", "55", "3", "32", "3", "3", "3", "58"))
+    add("liuyao.expected_coverage(78/55/3/32/3/3/3/52)",
+        "344批（恢复 1592923 清空的 292/297/298 批书证标签；门 [38]）；第九百九十二批扣除六条天气题误标的吉",
+        c_expected_coverage, ("78", "55", "3", "32", "3", "3", "3", "52"))
 
     # 422 批：prose 通道吉凶书证（门 [41]）。421 批只校验「引文在全库任意处」，
     # L2334 把 L2911（ZDP024）的句子记到 ZDP012 名下仍全绿；本项把册/案例/分片
@@ -433,10 +443,12 @@ def checks():
         return (str(len(cs)), str(len(rd)), str(nv),
                 str(len(sp["zengshan_dz_prose_direction"])),
                 grab(s1, r"平均分 = ([0-9.]+)%"), grab(s2, r"平均分 = ([0-9.]+)%"))
-    add("liuyao.prose(183/124/114/59, 70.2/70.5)",
+    add("liuyao.prose(183/124/114/59, 70.6/70.5)",
         "422 批（421 批 L2334 跨案引文修正＋11 例旧册非空吉凶补书证＋7 例书载明确结果入册；"
-        "direction n 12→19，新旧不可比；门 [41]）；2026-11-24 instant 口径按实测重挂（prose_holdout 旧 day 70.4 归档，新旧不可比）",
-        c_prose, ("183", "124", "114", "59", "70.2", "70.5"))  # 899 批按实值重挂；907 批：化空分忌神；2026-11-24 instant 重挂
+        "direction n 12→19，新旧不可比；门 [41]）；2026-11-24 instant 口径按实测重挂（prose_holdout 旧 day 70.4 归档，新旧不可比）"
+        "；**第九百八十七批应期动态排序**在 prose_holdout 侧实测 70.2→70.3"
+        "；**第九百九十批交节还原口径**：ZDP046/ZDP069/ZDP096/ZDP180/ZDP147/ZDP025 等交节日案例月令还原由 day 转 instant，prose_holdout 70.3→70.6，新旧不可比",
+        c_prose, ("183", "124", "114", "59", "70.6", "70.5"))  # 899 批按实值重挂；907 批：化空分忌神；2026-11-24 instant 重挂；987 批排序层重挂；990 批交节还原重挂
 
     # 案例分母（234 批）：账台钉率也钉分母——删/添一例而率恰不动时，分母行会红。
     def c_case_denoms(t):
@@ -471,23 +483,11 @@ def checks():
         "**765 批渊海 ZC028／ZC029 入 holdout → 291→293**（本账长期停在 279，属登记欠账）；**769 批神峰 SF001–SF005 入 holdout → 293→298**",
         c_bazi_denoms, ("61", "298", "69"))
 
-    # 头牌值在位性（235 批）：现状文档（README×2/CAPABILITY/GOVERNANCE）必须各含每个
-    # 主读数**至少一处**——文档被改回旧值（176 批 97.3 事故族）时现值消失即红。
-    # 不查"旧值不得出现"：更正记录合法引用旧值，absence 判据在该域机械不可分（235 探针实证）。
+    # 表行和字段由 README 对账器解析，历史注记不能替代现值。
     def c_headline_present(t):
-        # 归档批：清单里的根 `GOVERNANCE.md` 已随扁平化删除（本仓现只有两科 docs/GOVERNANCE-MAP.json），
-        # 读它必抛 `Errno 2`，本项于是长期报「取数异常」而不是判据。现值文档只留真实存在的三份。
-        docs = [(ROOT / x).read_text(encoding="utf-8") for x in
-                ("liuyao/README.md", "bazi/README.md", "CAPABILITY.md")]
-        # 235 批清单按当时现值；308 批 bazi holdout 97.6→99.5、368 批再→100.0，
-        # 97.6 只作历史注记（163 批），不再入「现值在位」清单；387 批换成 93.3；
-        # 395 批千里 3 造入 holdout 后 cong 14/15→17/18，按现状改为 94.4。
-        heads = ("97.9", "90.2", "62.4", "27.3", "33.3", "52.3", "94.4", "96.2", "80.6")
-        gone = [h for h in heads if not any(h in d for d in docs)]
-        return f"{len(heads) - len(gone)}/{len(heads)}" + ("" if not gone else " 缺:" + ",".join(gone))
-    add("头牌值在位(9/9)", "235批（176 事故族的正向断言）；387 批 97.6→93.3（97.6 是 308 前旧值）；"
-        "395 批 93.3→94.4（cong 14/15→17/18）",
-        c_headline_present, ("9/9",))
+        return sh(["dev_tools/readme_reconcile.py"]).splitlines()[0].split(" ")[0]
+    add("文档现值逐栏对账", "第九百九十二批，逐栏核 README 与 CAPABILITY",
+        c_headline_present, ("√",))
 
     # tracked×ignore 漂移（237 批）：任何已跟踪文件不得再命中 ignore 规则（产物规矩的存量面）。
     def c_ignore_drift(t):
@@ -806,8 +806,8 @@ def checks():
     # 368 批清例后再 → 100.0（n=276，满分 275/276、仍有 1 例不满分；打印值 99.99x 四舍五入）。
     # 2026-11-24 交节口径 day→instant 切换：holdout 实测 98.9（n=298），旧 day 口径 100.0 归档；
     # 两套口径不可比，回落来自 11 例交节日锚点的口径归属重判，不是判读层能力回退。
-    add("bazi.holdout(98.9)", "bazi README→308批→368批改期望；2026-11-24 instant 口径按实测 98.9 重挂",
-        c_bazi_holdout, ("98.9",))
+    add("bazi.holdout(100.0)", "bazi README→308批→368批改期望；2026-11-24 instant 口径按实测 98.9 重挂；**第八百六十三批调候案例 instant 反查修正**：构建器旧用 day 边界、八例调候案例的公历时刻落在交节当天 10:00，而引擎 instant 口径下仍属上月，导致 tiaohou 失真。改为 instant 反查并同步八例 datetime 后，tiaohou 60/60 与 51/51，holdout 98.9→99.5，新旧不可比；**第八百六十四批穷通宝鉴命例 instant 反查修正**：构建器旧按 day 边界的午时三柱反查、再直接取时支中点，5 例 MP 命例落在交节前时支却按新月/新年配柱；改 instant 反查并同步 5 例 datetime 后 pillars 227→232、ten_gods/hidden_stems 208→213，holdout 99.5→100.0（一位小数，满分 297/298，ZC014 98.1）",
+        c_bazi_holdout, ("100.0",))
 
     def c_bazi_dims(t):
         s = sh(["eval/evaluate.py", "--split", "holdout"], cwd=ROOT / "bazi")
@@ -816,13 +816,15 @@ def checks():
             m = re.search(r"^\s*%s\s+(\d+)/(\d+)\s+\d+\s+[\d.]+%%" % name, s, re.M)
             out.append((m.group(1) + "/" + m.group(2)) if m else None)
         return tuple(out)
-    add("bazi.holdout 分维(227/232 208/213×2 48/51 53/53 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
+    add("bazi.holdout 分维(232/232 213/213×2 51/51 53/53 19/20)", "bazi README 表/187批→308批→368批→395批→765批改期望"
         "（368 批 ZC015 收掉：cong 13/15→14/15；395 批千里 3 造入 holdout：cong 14/15→17/18；"
         "765 批 ZC028／ZC029 入册：pillars 225→227、pattern 46→48、cong 仍 19/20；769 批神峰 5 例：pillars 227→232、pattern 48→53）；"
         "**2026-11-24 交节口径 day→instant**：按 instant 实测重挂——pillars 227/232、ten_gods/hidden_stems 208/213、"
         "tiaohou 48/51、pattern 53/53、cong_ge 19/20；旧 day 口径 232/232、213/213×2、51/51 归档不判分，"
-        "两套口径新旧不可比（回落来自交节日锚点归属重判，非判读层能力回退）", c_bazi_dims,
-        ("227/232", "208/213", "208/213", "48/51", "53/53", "19/20"))
+        "两套口径新旧不可比（回落来自交节日锚点归属重判，非判读层能力回退）；**第八百六十三批调候案例 instant 反查修正**："
+        "八例调候案例 datetime 同步后 tiaohou 48/51→51/51，其余分维不变；**第八百六十四批穷通宝鉴命例 instant 反查修正**："
+        "五例 MP 命例 datetime 同步后 pillars 227/232→232/232、ten_gods/hidden_stems 208/213→213/213，其余分维不变",
+        c_bazi_dims, ("232/232", "213/213", "213/213", "51/51", "53/53", "19/20"))
 
     def c_dimlock(t):
         s = sh(["dev_tools/" + "check_dim" + "_lock.py"], cwd=ROOT / "bazi")  # 拼接防 [11] 当六爻路径声明；跨科只读调用非 import，零耦合不破
@@ -857,12 +859,13 @@ def checks():
         return vals + ((mb.group(1), mb.group(2)) if mb else (None, None))
     # 344 批：pattern 80.6 是 187 批旧值；308 批已实测 100.0（36/36，McNemar p=0.004），
     # 但账台行漏改。此处按 308 实测回填，不是新提升。
-    add("bazi(tiaohou94.1 pattern100.0 常数从100 b39c0)",
+    add("bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
         "187批→308批实测（344 批回填漏登）；368 批清例后 tiaohou 96.2→100.0（51/51）；"
         "**2026-11-24 交节口径 day→instant**：按 instant 实测重挂——tiaohou 48/51=94.1%、pattern 53/53=100.0%、"
         "先验定答从 20/20=100.0%、配对 b=39 c=0；旧 day 口径 tiaohou 100.0（51/51）、b=42 归档不判分，"
-        "新旧不可比", c_bazi_base,
-        ("94.1", "100.0", "100.0", "39", "0"))
+        "新旧不可比；**第八百六十三批调候案例 instant 反查修正**后 tiaohou 51/51=100.0、配对 b=42 c=0",
+        c_bazi_base,
+        ("100.0", "100.0", "100.0", "42", "0"))
 
     # --- 前瞻通道在册 0 ---
     # CAPABILITY.md 的结构性计数（第两百一十四批补齐：对外文书的每个数字都要有重放断言）
@@ -876,8 +879,8 @@ def checks():
         rg = re.search(r"机械回归通过 (\d+) 例", sh(["dev_tools/" + "regression.py"], cwd=ROOT / "bazi"))
         es = re.search(r"（(\d+) 个场景", sh(["dev_tools/" + "eval_selftest.py"], cwd=ROOT / "bazi"))
         return tuple((x.group(1) if x else None) for x in (g1, g2, hx, rg, es)) + (reg,)
-    add("CAPABILITY 结构计数(288/40/23/5/9/33)", "214批", c_struct_counts,
-        ("288", "40", "23", "5", "9", "33"))
+    add("CAPABILITY 结构计数(288/40/23/5/9/44)", "第九百九十三批，新增默认财爻及易冒十条规则", c_struct_counts,
+        ("288", "40", "23", "5", "9", "44"))
 
     add("prospective 在册 0 条", "177/178批", lambda t: (
         "0" if not (DISC / "data" / "feedback" / "predictions.jsonl").exists()
@@ -1161,10 +1164,10 @@ def _gov_counts():
     return ((l.group(1), b.group(1), l.group(2), b.group(2)) if l and b else (None,) * 4)
 
 
-QUICK_SKIP = {"liuyao.wiki top1/top3(27.3/59.1)", "liuyao.baselines 用神25.0/日辰4.5",
-              "bazi(tiaohou94.1 pattern100.0 常数从100 b39c0)",
+QUICK_SKIP = {"liuyao.wiki top1/top3(31.8/63.6)", "liuyao.baselines 用神25.0/日辰4.5",
+               "bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)",
               "liuyao.collate(卦面0/47 判词1/37)",
-              "bazi.holdout 分维(227/232 208/213×2 48/51 53/53 19/20)",
+              "bazi.holdout 分维(232/232 213/213×2 51/51 53/53 19/20)",
               "bazi.external(n69 强弱34/57 report-only)"}
 
 

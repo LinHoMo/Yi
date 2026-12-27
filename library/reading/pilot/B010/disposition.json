@@ -1,0 +1,153 @@
+{
+  "source_id": "B010",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A01",
+        "B010-A02",
+        "B010-A03"
+      ]
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A16"
+      ]
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A04",
+        "B010-A05",
+        "B010-A06"
+      ]
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A07"
+      ]
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A08",
+        "B010-A09",
+        "B010-A10",
+        "B010-A17",
+        "B010-A18"
+      ]
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A06",
+        "B010-A07",
+        "B010-A11",
+        "B010-A12",
+        "B010-A13"
+      ]
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A14"
+      ]
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "read_cited",
+      "cited_by": [
+        "B010-A15"
+      ]
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "本次聚焦四主干取法，此章未进入专题。"
+    }
+  ]
+}

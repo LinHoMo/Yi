@@ -384,6 +384,14 @@ def _path_literals(text: str) -> list[tuple[int, str, str]]:
                 if not _looks_regex(literal):
                     add(node.lineno, literal, "const")
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            # 识别启动器注入的运行区根，保留仓库根下同名路径的拦截。
+            anchor = node
+            while isinstance(anchor, ast.BinOp) and isinstance(anchor.op, ast.Div):
+                anchor = anchor.left
+            if (isinstance(anchor, ast.Call) and isinstance(anchor.func, ast.Name)
+                    and anchor.func.id == "Path" and len(anchor.args) == 1
+                    and ast.unparse(anchor.args[0]) == "os.environ['YI_RUNTIME_WORKSPACE']"):
+                continue
             parts = _div_chain_parts(node)
             if len(parts) >= 2:
                 add(node.lineno, "/".join(parts), "chain")
@@ -604,8 +612,23 @@ def check_l3_l2_consistency(root: Path) -> tuple[list[str], dict[str, dict], lis
     notes: list[str] = []
     stats: dict[str, dict] = {}
     t0_ns = time.time_ns()
+    ws = root / "workspace"
+    skills = ws / "skills"
+    pointer = ws / "runtime" / "current.json"
+    if pointer.exists():
+        try:
+            current = json.loads(pointer.read_text(encoding="utf-8"))
+            generation = current["generation"]
+            if current.get("schema") != "yi-runtime-current/1" or not re.fullmatch(r"[0-9a-f]{16,64}", generation):
+                raise ValueError("运行区代指针无效")
+            base = (pointer.parent / "generations").resolve()
+            skills = (base / generation / "skills").resolve()
+            if not skills.is_relative_to(base) or not skills.is_dir():
+                raise ValueError("当前代技能目录不存在或越界")
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            return [f"L3 当前代不可用：{exc}"], stats, notes
     for disc in SUBJECTS:
-        l3_dir = root / "workspace" / "skills" / disc
+        l3_dir = skills / disc
         l2 = _l2_zip_map(root / "dist" / f"{disc}-skill.zip")
 
         snap_a = _l3_snapshot(l3_dir)
@@ -735,6 +758,11 @@ def selftest() -> int:
         fails.append("负例④：根 outputs 跟踪文件未被判红")
     else:
         print("负例④判红=True：outputs/release/old.zip 跟踪命中被拦截")
+
+    probe = ' / "state" / "lineage-cache"'
+    runtime = 'Path(os.environ["YI_RUNTIME_WORKSPACE"])'
+    if scan_source_text(runtime + probe, "probe.py") or not scan_source_text("ROOT" + probe, "probe.py"):
+        fails.append("运行区环境根与仓库根的同名目录判别失败")
 
     # 负例⑤（判据 1c）：通配条目 dist* 命中 → 必须判红。
     fake_line = ".gitignore:8:dist*\tdist/"

@@ -54,6 +54,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if context.get("advice") in ("疾病", "胎产"):
         return "健康问题", tpl["health"]
     if policy:
+        if policy.get("kind") == "profile_limited":
+            return "口径受限", policy["why"]
         if policy.get("kind") == "weather_unclear":
             return "需明确天气", tpl["weather_unclear"]
         if policy.get("kind") == "weather_temperature":
@@ -68,11 +70,16 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if re.search(r"春节|中秋|端午|清明|除夕|元宵|七夕|中元|重阳|腊八",
                  str(result.get("question") or "")) and not window.get("所问时段"):
         return "期限待换算", tpl["lunar_holiday"]
+    receipt = context.get("advice") == "回款"
+    if receipt and context.get("payer"):
+        return "还款进度", tpl["receipt"]["payer"]
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
     if window.get("所问时段") and not window.get("候选"):
         return "期内无候选", tpl["no_match"]
     if context.get("ask") == "时间":
+        if receipt:
+            return "应期参考", tpl["receipt"]["time"] if window.get("候选") else tpl["no_dates"]
         return "应期参考", tpl["time"].format(focus=focus)
     if context.get("advice") == "天气":
         signal = con.get("说明") or (chain.get("step5_synthesis") or {}).get("verdict_description")
@@ -83,13 +90,17 @@ def _reading_status(result: dict) -> tuple[str, str]:
     # 判定表只供并行复核，不让其覆盖原 verdict（CONTRACT §四）。
     direction = (con.get("judgment") or {}).get("direction")
     if (direction in ("滞", "不成") and "吉" in verdict) or (direction == "成" and "凶" in verdict):
-        judgment = con["judgment"]
-        # 按实际命中的条件解释，不照搬古籍中的绝对断语。
-        why = tpl["overlay_reasons"].get(judgment.get("overlay"), "")
-        if not why:
-            why = (judgment.get("why") or "").removeprefix("题类覆盖：")
-        return "判断有分歧", tpl["disagreement"].format(
-            focus=focus, verdict=verdict, direction=direction, why=f"（{why}）" if why else "")
+        return "判断有分歧", tpl["conflict"].format(focus=focus)
+    if receipt:
+        period = (window.get("所问时段") or {}).get("原词") or ""
+        kind = "uncertain"
+        if verdict in ("大吉", "吉"):
+            kind = "favorable"
+        elif verdict == "平吉":
+            kind = "mixed"
+        elif "凶" in verdict or verdict == "平/不利":
+            kind = "unfavorable"
+        return "到账判断", tpl["receipt"][kind].format(period=period)
     return verdict, answer
 
 
@@ -98,7 +109,7 @@ def _strength_sentence(s2: dict, s3: dict) -> str:
     cat = s2.get("use_god_category") or "用神"
     if s2.get("use_god_policy"):
         kind = s2["use_god_policy"].get("kind")
-        if kind in ("weather_unclear", "weather_temperature"):
+        if kind in ("weather_unclear", "weather_temperature", "profile_limited"):
             return ""
         return "用神未定，先核实双方关系。" if kind == "relationship_unclear" else f"暂取{cat}，需先确认取用是否合题。"
     if not sel:
@@ -153,7 +164,7 @@ def _change_sentence(s4: dict) -> str:
 
 
 def timing_sentence(result: dict) -> str:
-    """只读 analyze 选出的候选日和对应规则，不在解读层另推日期。"""
+    """只读 analyze 选出的候选日。对应规则按同一次序列在研究层。"""
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     context = s2.get("question_context") or {}
     if context.get("advice") in ("疾病", "胎产"):
@@ -172,14 +183,7 @@ def timing_sentence(result: dict) -> str:
         if window.get("候选月"):
             return prefix + _NARRATIVE_TPL["reading"]["months"].format(items="、".join(window["候选月"]))
         return prefix or _NARRATIVE_TPL["reading"]["no_dates"]
-    rules = {}
-    for item in con.get("应期明细") or []:
-        rule = item.get("rule") or ""
-        # 旧规则名中的“实空”指填实动作，不是对本盘真空/假空的又一次判定。
-        if rule.startswith("出旬之日（"):
-            rule = "出旬之日"
-        rules.setdefault(item.get("date"), rule.replace("填实(实空)", "用神值日填实"))
-    items = "、".join(d + (f"（{rules[d]}）" if rules.get(d) else "") for d in dates)
+    items = "、".join(dates)
     return prefix + _NARRATIVE_TPL["reading"]["dates"].format(items=items)
 
 
@@ -210,53 +214,8 @@ def _build_explain_summary(factor_contribs: list, changes: list | None = None) -
                    for sign, label in ((1, "助力在于"), (-1, "阻力在于")) if sides[sign])
 
 
-def _special_sentence(special, s3, s2, question: str) -> str:
-    if not isinstance(special, dict):
-        return ""
-    tpl = _NARRATIVE_TPL.get("special_sentences") or {}
-    pat = str(special.get("pattern") or "")
-    desc = _strip_internal_scores(str(special.get("description") or ""))
-    focus = (s2.get("question_context") or {}).get("focus") or "所问之事"
-    empty = bool(s3.get("is_empty")) if s3 else False
-    strength = str((s3 or {}).get("strength_level") or "")
-
-    def _g(key: str, **kw) -> str:
-        return (tpl.get(key) or "").format(**kw)
-
-    if "近病逢空" in pat or "近病逢空" in desc:
-        return (_NARRATIVE_TPL.get("strength_phrases") or {}).get("near_illness_void") or ""
-    if "近病逢合" in pat:
-        return (_NARRATIVE_TPL.get("change_sentences") or {}).get("near_he") or ""
-    if "合处逢冲" in pat:
-        if "婚" in focus or "婚姻" in focus:
-            return _g("he_then_scatter_marriage")
-        return _g("he_then_scatter", focus=focus)
-    if "冲中逢合" in pat:
-        return _g("chong_then_he")
-    if "反吟" in pat:
-        return _g("fan_yin")
-    if "六冲" in pat:
-        return _g("liu_chong", focus=focus)
-    if "六合" in pat:
-        return _g("liu_he", focus=focus)
-    if "伏吟" in pat:
-        return _g("fu_yin", focus=focus)
-    if "游魂" in pat:
-        return _g("you_hun", focus=focus)
-    if "归魂" in pat:
-        return _g("gui_hun", focus=focus)
-    if "归禄" in pat or "禄" in pat:
-        return _g("lu", focus=focus)
-    if pat:
-        text = _g("other_pattern_desc", pat=pat, desc=desc) if desc else _g("other_pattern", pat=pat)
-        return text.rstrip("。") + "。" if text else ""
-    if empty and any(x in strength for x in ("旺", "相", "中和")):
-        return _g("void_but_rooted")
-    return ""
-
-
 def _resolve_bing_yao_shensha(result: dict) -> tuple[dict, dict]:
-    """取 analyze 已有 bing_yao / shensha_panel；缺失时从思维链机械补算。"""
+    """仅读取分析结果，历史记录缺失时省略。"""
     concl = result.get("conclusion") or {}
     bing = result.get("bing_yao") or {}
     if not bing and isinstance(concl.get("病药"), dict):
@@ -264,25 +223,6 @@ def _resolve_bing_yao_shensha(result: dict) -> tuple[dict, dict]:
     shen = result.get("shensha_panel") or {}
     if not shen and isinstance(concl.get("星煞"), dict):
         shen = concl["星煞"]
-    if bing and shen:
-        return bing, shen
-
-    tc = result.get("thinking_chain") or {}
-    s2 = tc.get("step2_use_god_identification") or {}
-    s3 = tc.get("step3_strength_analysis") or {}
-    if not s3:
-        for v in tc.values():
-            if isinstance(v, dict) and "strength_level" in v:
-                s3 = v
-                break
-    try:
-        from bing_yao_shensha import attach_shensha, evaluate_bing_yao
-        if not bing and (s2 or s3):
-            bing = evaluate_bing_yao(s2, s3, tc.get("step5_synthesis") or {})
-        if not shen and result.get("divination_time"):
-            shen = attach_shensha(result, s3)
-    except Exception:
-        pass
     return bing or {}, shen or {}
 
 
@@ -303,54 +243,6 @@ def _line_plain(line_name, tpl: dict) -> str:
         if key in s:
             return word
     return s
-
-
-def _jiazhai_paragraph(result: dict) -> str:
-    """家宅爻位取象短段（《黄金策·千金赋》家宅章）。
-
-    出处（逐字，行号=data/sources/huangjince_dz.dz.txt）：
-      L2533 夹注「凡内卦初爻为宅基，二爻为宅舍，三爻为门外，外卦四爻为父母，
-            五爻为兄弟，六爻为妻财。内卦宅生人吉，外卦宅克人凶。」
-      源L2536「合为门，冲为路，不论卦内之有无。」
-
-    口径（SKILL.md 铁律三）：只说「看哪个爻」，**不断宅吉凶**；
-    本段不进评分、不作吉凶断语来源（OPT-huangjince_dz-07）。
-    """
-    tpl = _NARRATIVE_TPL.get("jiazhai_take_image") or {}
-    if not tpl:
-        return ""
-    question = str(result.get("question") or result.get("topic") or "")
-    if not question:
-        return ""
-    if not any(k in question for k in (tpl.get("触发问法词") or [])):
-        return ""
-
-    yao_map = tpl.get("爻位取象_简") or tpl.get("爻位取象") or {}
-    hexa = result.get("original_hexagram") or {}
-    yao_lines = hexa.get("yao_lines") or []
-    if not yao_lines:
-        return ""
-    world_pos = None
-    for y in yao_lines:
-        if isinstance(y, dict) and y.get("is_world"):
-            world_pos = y.get("position")
-            break
-    try:
-        world_pos = int(world_pos)
-    except (TypeError, ValueError):
-        world_pos = None
-
-    pos_name = {1: "初爻", 2: "二爻", 3: "三爻", 4: "四爻", 5: "五爻", 6: "上爻"}
-    parts = []
-    for i in sorted(yao_map):
-        mark = "，今世爻正在此位" if world_pos == int(i) else ""
-        parts.append(f"{yao_map[i]}{mark}")
-    inner_outer = tpl.get("内外生克_叙述") or ""
-    door_road = tpl.get("门路取象_叙述") or ""
-    tpl_str = tpl.get("段落模板") or ""
-    if not tpl_str:
-        return ""
-    return tpl_str.format(yao_map="；".join(parts), inner_outer=inner_outer, door_road=door_road)
 
 
 def _bing_yao_paragraph(result: dict) -> str:
@@ -435,68 +327,6 @@ def _shensha_paragraph(result: dict, use_pos=None) -> str:
 # human_narrative 部分：解读正文编排与导出
 # ────────────────────────────────────────────────────────────────
 
-def _extract_pattern_tags(tc: dict) -> set:
-    """提取标准化格局标签集合（含所有「格局-」前缀 tag）。
-
-    第三百五十一批：优先读 analyze 产出的结构化 `thinking_chain.pattern_tags`
-    （CONTRACT §六-7 第一半）；只有旧输入没有该键时才回落正则解析
-    `reasoning_chain` 的 `[格局] A|B` 串（兼容历史 analyze JSON）。
-    """
-    tags: set = set()
-    structured = tc.get("pattern_tags")
-    if structured:
-        for token in structured:
-            t = str(token).strip()
-            if not t:
-                continue
-            tags.add(t)
-            if t.startswith("格局-"):
-                tags.add(t[3:])
-            else:
-                tags.add("格局-" + t)
-    else:
-        chain = tc.get("reasoning_chain") or []
-        for entry in chain:
-            s = str(entry)
-            if "[格局]" in s:
-                try:
-                    body = s.split("]", 1)[1].strip()
-                    for token in body.split("|"):
-                        t = token.strip()
-                        if not t:
-                            continue
-                        tags.add(t)
-                        if t.startswith("格局-"):
-                            tags.add(t[3:])
-                        else:
-                            tags.add("格局-" + t)
-                except Exception:
-                    continue
-            elif "[格局要点]" in s:
-                try:
-                    body = s.split("]", 1)[1].strip()
-                    for token in body.split("|"):
-                        t = token.strip()
-                        if t:
-                            tags.add(t)
-                except Exception:
-                    continue
-    sp = (tc.get("step5_synthesis") or {}).get("special_pattern") or {}
-    if isinstance(sp, dict) and sp.get("pattern"):
-        tags.add(str(sp["pattern"]))
-    return tags
-
-
-def _select_relevant_quotes(tc: dict) -> list:
-    """只列与本卦标签直接对应的一条。持世歌诀和单爻生克不作全卦结论。"""
-    tags = _extract_pattern_tags(tc)
-    for q in (tc.get("step5_synthesis") or {}).get("classical_quotes") or []:
-        tag = q.get("pattern") or ""
-        if q.get("quote") and tag in tags and "持世" not in tag and "回头" not in tag:
-            return [{k: q.get(k) for k in ("source", "quote", "quote_kind")}]
-    return []
-
-
 def _ensure_thinking_chain(result: dict) -> dict:
     """已停用——铁律一合规清理。"""
     raise RuntimeError(
@@ -578,12 +408,24 @@ def build_human_narrative(result: dict) -> dict:
     p2 = _strength_sentence(s2, s3)
     timing_plain = timing_sentence(result)
     advice = ensure_section_advice(dict(result))
+    plain_reason = ""
+    if context.get("payer"):
+        advice = [_NARRATIVE_TPL["reading"]["receipt"]["payer_action"]]
+    elif not limited and context.get("advice") == "回款":
+        plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]
     caveat = NARRATIVE_HINTS["disclaimer"]
     conf_note = ""
     body = [p1, scene, p2]
     explain_summary = ""
-    quotes = []
     if not limited:
+        if reading_label == "判断有分歧":
+            judgment = result["conclusion"]["judgment"]
+            tpl = _NARRATIVE_TPL["reading"]
+            why = tpl["overlay_reasons"].get(judgment.get("overlay"), "")
+            body.append(tpl["disagreement"].format(focus=focus, verdict=verdict,
+                        direction=judgment["direction"], why=f"（{why}）" if why else ""))
+        elif reading_label in ("到账判断", "应期参考"):
+            body.append(f"综合判词为「{verdict}」。")
         if rescue_verdict != present_verdict:
             body.append(f"当前为「{present_verdict}」，若救应条件成立，倾向可转为「{rescue_verdict}」。")
         explain_summary = _build_explain_summary(factor_contribs, s4.get("details"))
@@ -592,11 +434,10 @@ def build_human_narrative(result: dict) -> dict:
                 and reading_label in (verdict, "判断有分歧")):
             reason = _strip_internal_scores(change["reason"]).rstrip("。")
             explain_summary += f"由「{change['before']}」调到「{change['after']}」的依据是{reason}。"
-        detail = _special_sentence(special, s3, s2, question) if context.get("advice") not in ("疾病", "胎产") else ""
+        detail = _NARRATIVE_TPL["special_sentences"]["other_pattern"].format(pat=special_pat) if special_pat else ""
         body.extend(x for x in (_change_sentence(s4), detail,
-                                explain_summary, _bing_yao_paragraph(result), _jiazhai_paragraph(result),
+                                explain_summary, _bing_yao_paragraph(result),
                                 _shensha_paragraph(result, use_pos=use_pos)) if x)
-        quotes = _select_relevant_quotes(tc)
     lead = p1
 
     process = []
@@ -633,9 +474,10 @@ def build_human_narrative(result: dict) -> dict:
         "advice": list(advice)[:4],
         "caveat": caveat,
         "confidence_note": conf_note,
-        "classical_quotes": quotes,
+        "classical_quotes": [],
         "process": process,
         "plain_summary": body[0] if body else "",
+        "plain_reason": plain_reason,
         "what_it_means": explain_summary,
         "use_god": {
             "category": use_cat,
@@ -669,13 +511,6 @@ def render_human_markdown(narrative: dict) -> str:
         lines.append(f"{i}. {a}")
     if narrative.get("confidence_note"):
         lines += ["", narrative["confidence_note"]]
-    if narrative.get("classical_quotes"):
-        # 引导句外置 narrative_templates.json#narrate_shell.quote_lead（此前与 narrate.py
-        # 各内联一份字面量，语料审计判该键零消费——两处合一后单一出处）
-        lines += ["", _NARRATIVE_TPL.get("narrate_shell", {}).get("quote_lead", "古人类似情境也说过：")]
-        for q in narrative["classical_quotes"]:
-            tag = "（今译）" if q.get("quote_kind") == "paraphrase" else ""
-            lines.append(f"- （{q['source']}）{tag}{q['quote']}")
     process = narrative.get("process") or []
     if process:
         lines += ["", "---", "", "## 推演过程（备查）", ""]

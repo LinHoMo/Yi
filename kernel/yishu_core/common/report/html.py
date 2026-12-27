@@ -202,9 +202,8 @@ REPORT_CSS = """
   --paper: #f4f1ea;
   --card: #fffdf8;
   --ink: #2b2924;
-  --muted: #6f6a5e;
+  --muted: #484135;
   --accent: #9a3b2d;
-  --accent-soft: #b8675a;
   --line: #e2dccf;
   --pre-bg: #efece3;
 }
@@ -221,10 +220,10 @@ body {
   border-top: 4px solid var(--accent);
 }
 .report-header h1 { margin: 0 0 6px; font-size: 26px; color: var(--ink); }
-.report-header .meta { color: var(--muted); font-size: 14px; margin: 0; }
+.report-header .meta { color: var(--muted); font-size: 16px; margin: 0; }
 .report-body {
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-  padding: 32px 36px;
+  padding: 32px 36px; overflow-wrap: anywhere;
 }
 .report-body h1 { font-size: 23px; margin: 8px 0 18px; }
 .report-body h2 {
@@ -258,12 +257,14 @@ body {
   font-family: "Consolas", monospace; font-size: 14px;
 }
 .report-footer {
-  text-align: center; color: var(--muted); font-size: 13px;
+  text-align: center; color: var(--muted); font-size: 16px;
   margin-top: 22px; line-height: 1.7;
 }
 @media (max-width: 640px) {
   .report { padding: 20px 12px 40px; }
-  .report-header, .report-body { padding: 20px; }
+  .report-header, .report-body { padding: 16px; }
+  .report-body table { display: block; overflow-x: auto; overflow-wrap: normal; }
+  .report-body th, .report-body td { min-width: 5em; padding: 7px; }
 }
 """
 
@@ -279,16 +280,17 @@ def report_page_from_markdown(
 
     title    : 报告主标题（<h1> 与 <title>）
     markdown : 学科 render 产出的 Markdown 正文
-    meta     : 标题下的小字（如学科、求测信息、生成时间）
+    meta     : 补充信息（如学科、求测信息、生成时间）
     footer   : 页脚（口径说明 / 免责）
     """
     body_html = md_to_html(markdown)
+    footer_html = f'<div class="report-footer">{footer}</div>\n' if footer else ""
     meta_html = f'<p class="meta">{escape(meta)}</p>\n' if meta else ""
     body = (
         '<div class="report">\n'
         f'  <div class="report-header">\n    <h1>{escape(title)}</h1>\n{meta_html}  </div>\n'
         f'  <div class="report-body">\n{body_html}\n  </div>\n'
-        f'  <div class="report-footer">{footer}</div>\n'
+        f"{footer_html}"
         "</div>\n"
     )
     return render_page(

@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
@@ -60,7 +60,7 @@ WARNING_CODES = (
 )
 
 
-_RELATIVE_YEARS = {"去年": -1, "今年": 0, "明年": 1, "后年": 2}
+_RELATIVE_YEARS = {"去年": -1, "今年": 0, "明年": 1, "后年": 2, "大后年": 3}
 _CN_YEAR_DIGITS = {
     "〇": "0", "零": "0", "○": "0", "Ｏ": "0", "O": "0", "o": "0",
     "一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
@@ -70,7 +70,7 @@ _FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789"
 _YEAR_TOKEN = re.compile(
     r"(?<!\d)\d{4}(?!\d)年?"
     r"|(?<![〇零○一二三四五六七八九])[〇零○一二三四五六七八九]{4}年?"
-    r"|去年|今年|明年|后年"
+    r"|去年|今年|明年|大后年|后年"
 )
 _YEAR_RANGE_SUFFIX = re.compile(
     r"^(?:年)?(?:以前|之前|以后|之后|以来|开始|起(?!运)|"
@@ -115,7 +115,7 @@ def question_years(question: str) -> set[str]:
                 or re.match(r"[-/.]\d{1,2}(?!\d)", after)):
             continue
         if (raw.isdigit() and not re.search(r"(?:流年|岁运|流月|大运|运势|看|[:：、~—-])$", before)
-                and not re.match(r"(?:到|至|和|与|[-—~、])(?:\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|后年)", after)):
+                and not re.match(r"(?:到|至|和|与|[-—~、])(?:\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|大后年|后年)", after)):
             continue
         subject = re.sub(r"^(?:我|的|能不能|能否|可不可以|适不适合|适合|可以|是否|会不会|会|能|想|要|在)*", "", after)
         if re.match(r"(?:换|升|跳|结|工作|入职|毕业|创业|结婚|离职|辞职|跳槽|换工作)(?:了|过|的|后|之后|以来)", subject):
@@ -123,8 +123,8 @@ def question_years(question: str) -> set[str]:
         if (re.match(r"运势|流年|运程|行运|岁运|大运|交运|换大运|起运|流月|走哪|发展|事业|工作|换岗|换工作|跳槽|求职|"
                      r"升职|晋升|创业|考公|财运|收入|赚钱|投资|婚姻|感情|结婚|恋爱|健康|如何|怎么样|有何|有什么", subject)
                 or re.search(r"(?:流年|岁运|流月|运势|行运|大运|事业|财运|工作|婚姻)(?:看|是|为|在|选|[:：])?$", before)
-                or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|后年)", after)
-                or re.search(r"(?:\d{4}年?|[〇零○一二三四五六七八九]{4}年|今年|明年|去年|后年)(?:到|至|和|与|[-—~、])$", before)
+                or re.match(r"(?:到|至|和|与|[-—~、])(?=\d{4}|[〇零○一二三四五六七八九]{4}|今年|明年|去年|大后年|后年)", after)
+                or re.search(r"(?:\d{4}年?|[〇零○一二三四五六七八九]{4}年|今年|明年|去年|大后年|后年)(?:到|至|和|与|[-—~、])$", before)
                 or _YEAR_RANGE_SUFFIX.match(after)
                 or re.match(r"^(?:度|底|尾|初|内|末|中)", after)
                 or re.match(r"^(?:上|下)?半年", after)
@@ -202,6 +202,46 @@ def requested_months(question: str, year: int) -> list[int]:
         month = _month_number(single.group(1))
         return [month] if 1 <= month <= 12 else []
     return []
+
+
+#: 农历节日 → (月, 日)：与六爻同表；除夕按腊月末另算。只做日期换算，不判吉凶。
+_LUNAR_HOLIDAYS = {"春节": (1, 1), "元宵": (1, 15), "端午": (5, 5), "七夕": (7, 7),
+                   "中元": (7, 15), "中秋": (8, 15), "重阳": (9, 9), "腊八": (12, 8)}
+
+
+def _lunar_holiday_solar(name: str, year: int) -> str:
+    """农历节日在指定农历年的公历日期；越界或换算失败返回空串（不猜）。"""
+    if name == "清明":
+        try:
+            from yishu_core.ganzhi_calendar import qualified_term
+            return qualified_term(year, "清明")["instant"].date().isoformat()
+        except Exception:
+            return ""
+    from lunar_calendar import LunarInputError, convert_lunar_to_solar
+    try:
+        if name == "除夕":
+            return (convert_lunar_to_solar(year, 1, 1) - timedelta(days=1)).isoformat()
+        month, day = _LUNAR_HOLIDAYS[name]
+        return convert_lunar_to_solar(year, month, day, allow_plain_in_leap_month=True).isoformat()
+    except (LunarInputError, ValueError):
+        return ""
+
+def question_calendar(question: str, year: int | None) -> dict:
+    """仅对所问年份转换月中干支和节日，叙述层不重新起历。"""
+    from yishu_core.ganzhi_calendar import ganzhi_of
+
+    months = []
+    if year:
+        for month in requested_months(question, year):
+            gz = ganzhi_of(datetime(year, month, 15, 12)).month_ganzhi
+            months.append({"month": month, "ganzhi": gz})
+    holiday = None
+    match = re.search("|".join([*_LUNAR_HOLIDAYS, "除夕", "清明"]), question)
+    if match:
+        name = match.group()
+        holiday = {"name": name, "basis": "节气表" if name == "清明" else "农历表",
+                   "date": _lunar_holiday_solar(name, year) if year else ""}
+    return {"year": year, "months": months, "holiday": holiday}
 
 
 class InputRejected(Exception):

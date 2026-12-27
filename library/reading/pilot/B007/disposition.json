@@ -1,0 +1,337 @@
+{
+  "source_id": "B007",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「一、天道」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二、地道」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三、人道」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「四、知命」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「五、理气」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「六、配合」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「七、天干」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「八、地支」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「九、干支总论」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十、形象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十一、方局」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十二、八格」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "read_cited",
+      "cited_by": [
+        "B007-A01",
+        "B007-A02",
+        "B007-A03",
+        "B007-A04"
+      ],
+      "reason": "「十三、体用」属本试点体用精神月令生时中和主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "read_cited",
+      "cited_by": [
+        "B007-A05",
+        "B007-A06"
+      ],
+      "reason": "「十四、精神」属本试点体用精神月令生时中和主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "read_cited",
+      "cited_by": [
+        "B007-A07",
+        "B007-A08",
+        "B007-A11"
+      ],
+      "reason": "「十五、月令」属本试点体用精神月令生时中和主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "read_cited",
+      "cited_by": [
+        "B007-A09",
+        "B007-A12"
+      ],
+      "reason": "「十六、生时」属本试点体用精神月令生时中和主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十七、衰旺」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "read_cited",
+      "cited_by": [
+        "B007-A10"
+      ],
+      "reason": "「十八、中和」属本试点体用精神月令生时中和主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十九、源流」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十、通关」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十一、官杀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十二、伤官」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十三、清气」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十四、浊气」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十五、真神」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十六、假神」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十七、刚柔」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十八、顺逆」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十九、寒暖」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C030",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三十、燥湿」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三十一、隐显」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三十二、众寡」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三十三、震兑」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三十四、坎离」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C035",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「一、夫妻」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C036",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二、子女」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C037",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「三、父母」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C038",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「四、兄弟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C039",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「五、何知章」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C040",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「六、女命章」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C041",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「七、小儿」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C042",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「八、才德」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C043",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「九、奋郁」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C044",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十、恩怨」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C045",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十一、闲神」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C046",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十三、化象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C047",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十四、假从」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C048",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十五、假化」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C049",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十六、顺局」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C050",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十七、反局」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C051",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十八、战局」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C052",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十九、合局」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C053",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十、君象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C054",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十一、臣象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C055",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十二、母象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C056",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十三、子象」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C057",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十四、性情」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C058",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十五、疾病」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C059",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十六、出身」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C060",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十七、地位」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C061",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十八、岁运」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C062",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「二十九、贞元」未纳入本次精读范围"
+    }
+  ]
+}

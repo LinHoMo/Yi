@@ -195,5 +195,25 @@
    "why_not_registered": "定性完毕：历史上被当成『接线不足』的差额，绝大多数**不是缺陷**——调候 117 条未引全部落在 276 盘取不到的「月序+日干」格（可达 97/120）**部分接线容器 0 个**；纳音唯 己丑 带 `别称` 旁支（L262「己丑为天将之火」），narrate 按主性质名取，属设计内旁支字段；元数据/键名模板类共约 150 条本就面向工程师不进报告。**真可改进项**是节选深度：ditian_sui 有 17 个部分接线容器（歲運論 引1/未引18、體用論 1/10 等）、liushen_image 与 shi_shen_actions 每个十神只引 1–2 条提纲——引多深是产品裁定（报告可读性 vs 书文覆盖），不是 bug，故不擅自扩引；若要加深须同步测措辞基线与报告面，按 §四.4 另批登记",
    "next_step": "若裁定要加深岁运/体用引用：先在 narrate 对应段加引用位并跑 golden＋check＋只读外部集，再把本条从 _uncovered 摘掉（豁免表条目接上反而判红，防清单烂掉）"
   }
+ ],
+ "profile_rules": [
+  {"rule_id": "ming.strength", "claim_id": "B007-A02", "profile": "bazi.profile.engine_default", "domain": "强弱与扶抑原理（加权为工程约定）", "impl": "scripts/bazi_factors/strength.py:strength_and_pattern"},
+  {"rule_id": "qianli.direction", "claim_id": "B010-A02", "profile": "bazi.profile.qianli_minggao", "domain": "大运顺逆", "impl": "scripts/bazi_factors/qianli.py:decades"},
+  {"rule_id": "qianli.start", "claim_id": "B010-A03", "profile": "bazi.profile.qianli_minggao", "domain": "交运时距", "impl": "scripts/bazi_factors/qianli.py:decades"},
+  {"rule_id": "qianli.strength", "claim_id": "B010-A04", "profile": "bazi.profile.qianli_minggao", "domain": "日干强弱", "impl": "scripts/bazi_factors/qianli.py:strength"},
+  {"rule_id": "qianli.extremes", "claim_id": "B010-A05", "profile": "bazi.profile.qianli_minggao", "domain": "强弱极端条件", "impl": "scripts/bazi_factors/qianli.py:strength"},
+  {"rule_id": "qianli.fuyi", "claim_id": "B010-A06", "profile": "bazi.profile.qianli_minggao", "domain": "普通扶抑", "impl": "scripts/bazi_factors/qianli.py:useful"},
+  {"rule_id": "qianli.blade", "claim_id": "B010-A07", "profile": "bazi.profile.qianli_minggao", "domain": "见刃", "impl": "scripts/bazi_factors/qianli.py:blade"},
+  {"rule_id": "qianli.pattern", "claim_id": "B010-A08", "profile": "bazi.profile.qianli_minggao", "domain": "八格取法", "impl": "scripts/bazi_factors/qianli.py:pattern"},
+  {"rule_id": "qianli.official", "claim_id": "B010-A09", "profile": "bazi.profile.qianli_minggao", "domain": "正官成败", "impl": "scripts/bazi_factors/qianli.py:official"},
+  {"rule_id": "qianli.use", "claim_id": "B010-A10", "profile": "bazi.profile.qianli_minggao", "domain": "正官取用", "impl": "scripts/bazi_factors/qianli.py:useful"},
+  {"rule_id": "qianli.special", "claim_id": "B010-A11", "profile": "bazi.profile.qianli_minggao", "domain": "从杀条件", "impl": "scripts/bazi_factors/qianli.py:special"},
+  {"rule_id": "qianli.hua", "claim_id": "B010-A12", "profile": "bazi.profile.qianli_minggao", "domain": "合化条件", "impl": "scripts/bazi_factors/qianli.py:special"},
+  {"rule_id": "qianli.month_blade", "claim_id": "B010-A13", "profile": "bazi.profile.qianli_minggao", "domain": "月刃适用范围", "impl": "scripts/bazi_factors/qianli.py:pattern"},
+  {"rule_id": "qianli.decades", "claim_id": "B010-A14", "profile": "bazi.profile.qianli_minggao", "domain": "十年运分段", "impl": "scripts/bazi_factors/qianli.py:decades"},
+  {"rule_id": "qianli.years", "claim_id": "B010-A15", "profile": "bazi.profile.qianli_minggao", "domain": "流年干支并看", "impl": "scripts/bazi_factors/qianli.py:years"},
+  {"rule_id": "qianli.season", "claim_id": "B010-A16", "profile": "bazi.profile.qianli_minggao", "domain": "四立与支气", "impl": "scripts/bazi_factors/qianli.py:season"},
+  {"rule_id": "qianli.eight_use", "claim_id": "B010-A17", "profile": "bazi.profile.qianli_minggao", "domain": "身弱八格取用", "impl": "scripts/bazi_factors/qianli.py:useful"},
+  {"rule_id": "qianli.strong_use", "claim_id": "B010-A18", "profile": "bazi.profile.qianli_minggao", "domain": "身强八格取用", "impl": "scripts/bazi_factors/qianli.py:useful"}
  ]
 }

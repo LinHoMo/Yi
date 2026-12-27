@@ -1,0 +1,241 @@
+"""《易冒》专题研究口径。只复用装卦、题意归类及历法基元，规则见 B009。"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+
+from analysis_steps import step1_read_situation, _check_fu_cang
+from _step5_dates import _next_date_with_day_branch
+from chain_tables import question_context
+from judge import PRICE_KEYS
+from kernel_path import load_data_json
+from timing import requested_window, _chong
+from util import _is_chong, _pos_to_name, element_strength_in_month, get_twelve_growth_stage
+from yishu_core.symbols import BRANCH_ELEMENTS, KE_CYCLE, SHENG_CYCLE, TOMB_MAP, EARTHLY_BRANCHES
+
+RULES = load_data_json("rules", "domain", "yimao.json", required=("topics", "limits", "directions"))
+
+
+def _situation(branch: str, moving: bool, scene: dict) -> dict:
+    """L400、415–418、688–692。动空日冲免散，另辨月破与绝冲的限制。"""
+    day, month = scene["day_branch"], scene["month_branch"]
+    el = BRANCH_ELEMENTS[branch]
+    monthly = element_strength_in_month(el, scene["month_element"])
+    daily = get_twelve_growth_stage(el, day)[0]
+    clash = _is_chong(day, branch)
+    broken = _is_chong(month, branch) and branch != day
+    raw_empty = branch in scene["empty_branches"]
+    scatter = moving and clash and branch != month and not raw_empty
+    absolute = branch in ("寅", "申", "巳", "亥")
+    grave = branch in TOMB_MAP.values()
+    strong = monthly in ("旺", "相")
+    hidden_move = clash and not moving and not raw_empty and not absolute and (grave or strong)
+    filled = branch == month or (moving and not broken and not scatter) or (clash and not absolute and not scatter)
+    if (moving and broken) or (clash and absolute and branch != month):
+        filled = False
+    empty = raw_empty and not filled
+    day_break = clash and not moving and not raw_empty and not hidden_move and not absolute
+    if scatter or broken or empty or day_break:
+        strength = "衰"
+    elif branch in (month, day) or strong or hidden_move:
+        strength = "旺"
+    else:
+        strength = "衰"
+    return {"use_god_branch": branch, "use_god_element": el, "strength_level": strength,
+            "god_month_strength": monthly, "god_day_strength": daily,
+            "is_empty": empty, "raw_empty": raw_empty, "is_month_break": broken,
+            "is_an_dong": hidden_move, "day_break": day_break, "scattered": scatter,
+            "day_clash": clash, "on_calendar": branch in (month, day),
+            "summary_text": f"{branch}{el}月{monthly}、日{daily}，综合{strength}"}
+
+
+def _hidden(h: dict, scene: dict, category: str) -> tuple[list[dict], str]:
+    """L231–242。复用本宫首卦排伏，不用默认引擎的出伏结论。"""
+    if scene["generation"] not in ("一世", "二世", "三世", "四世", "五世"):
+        return [], "hidden"
+    matches = _check_fu_cang(h, category, scene["palace_element"])["results"]
+    options = []
+    for pair in matches:
+        fu, fei = pair["fu_shen"], pair["fei_shen"]
+        flying = next(y for y in h["original_hexagram"]["yao_lines"] if y["position"] == fu["position"])
+        state = _situation(fei["branch"], flying["is_moving"], scene)
+        hidden = _situation(fu["branch"], False, scene)
+        a, b = fu["element"], fei["element"]
+        blocked = (KE_CYCLE[b] == a or get_twelve_growth_stage(a, fei["branch"])[0] == "绝"
+                   or state["is_month_break"] or state["day_break"] or state["scattered"])
+        emerges = (a == b or SHENG_CYCLE[b] == a or KE_CYCLE[a] == b or state["is_empty"])
+        usable = (emerges and not blocked and not hidden["is_empty"] and not hidden["is_month_break"])
+        options.append({"position": fu["position"], "earthly_branch": fu["branch"], "is_fu_cang": True,
+                        "is_moving": False, "flying_branch": fei["branch"], "emerges": usable})
+    if len(options) == 1 and not options[0]["emerges"]:
+        return options, "blocked"
+    return options, "" if options else "hidden"
+
+
+def _select(h: dict, scene: dict) -> dict:
+    """题意映射是工程归类。L1290 求财、L1425 谋事、L1195 试文、L1213 仕途。"""
+    question = h.get("question") or ""
+    ctx = question_context(question)
+    focus = ctx["focus"]
+    category = RULES["topics"].get(focus)
+    if focus == "项目进展":
+        if any(key in question for key in ("托人", "委托", "请人", "托付")):
+            category = "应爻"
+        elif any(key in question for key in ("自办", "自己", "独自")):
+            category = "世爻"
+    if ctx.get("ask") == "地点" or (category == "妻财" and any(w in question for w in PRICE_KEYS)):
+        category = None
+    reason = ""
+    options = []
+    sought_hidden = False
+    lines = h["original_hexagram"]["yao_lines"]
+    if not category:
+        reason = "scope"
+    elif not scene.get("day_branch") or not scene.get("month_branch") or any(
+            y["is_moving"] and not y.get("changed_branch") for y in lines):
+        reason = "input"
+    else:
+        for y in lines:
+            if (category == y["six_relation"] or (category == "应爻" and y["is_response"])
+                    or (category == "世爻" and y["is_world"])):
+                options.append({k: y[k] for k in ("position", "earthly_branch", "is_moving")})
+        if not options:
+            sought_hidden = True
+            options, reason = _hidden(h, scene, category)
+        if len(options) > 1:
+            reason = "multiple"  # 冻结争点 liuyao.usegod_two_present，不按位置或动静代选。
+    sel = {} if reason else options[0].copy()
+    if sel:
+        sel.update(category=category, name=_pos_to_name(sel["position"]),
+                   element=BRANCH_ELEMENTS[sel["earthly_branch"]])
+    policy = {}
+    if reason:
+        policy = {"kind": "profile_limited", "reason": reason, "why": RULES["limits"][reason]}
+    return {"question_context": ctx, "question_class": ctx["class"], "use_god_category": category,
+            "use_god_element": sel.get("element"), "selected_use_god": sel, "use_god_policy": policy,
+            "use_god_count": len(options), "candidates": options, "has_fu_cang": sought_hidden,
+            "summary_text": policy.get("why") or f"{focus}取{category}，{sel['name']}{sel['earthly_branch']}"}
+
+
+def _effect(src: str, target: str) -> int:
+    if SHENG_CYCLE[src] == target:
+        return 1
+    if KE_CYCLE[src] == target:
+        return -1
+    return 0
+
+
+def _changes(lines: list[dict], scene: dict, sel: dict) -> dict:
+    """L212、214、416、684–685。先辨每爻，再看本动爻对主象的作用。"""
+    details = []
+    for y in lines:
+        branch = y["earthly_branch"]
+        pos = y["position"]
+        state = _situation(branch, y["is_moving"], scene)
+        main = pos == sel["position"] and not sel.get("is_fu_cang")
+        if not y["is_moving"] and not state["is_an_dong"]:
+            continue
+        el = BRANCH_ELEMENTS[branch]
+        changed = y.get("changed_branch") if y["is_moving"] else None
+        reverse = 0
+        change_type = "暗动"
+        if changed:
+            cs = _situation(changed, False, scene)
+            reverse = _effect(BRANCH_ELEMENTS[changed], el)
+            change_type = {1: "化回头生", -1: "化回头克", 0: "动变"}[reverse]
+            if cs["is_empty"] or cs["is_month_break"] or cs["god_day_strength"] in ("死", "绝"):
+                change_type = "变爻空破死绝，生克不及本爻"
+                reverse = 0
+        scattering = state["scattered"] or bool(changed and _is_chong(branch, changed))
+        effect = reverse if main else _effect(el, sel["element"])
+        if scattering:
+            effect, label = 0, "冲散"
+        elif not main and (reverse < 0 or ((state["is_month_break"] or state["is_empty"]) and reverse <= 0)):
+            effect, label = 0, "本爻受制，暂不传递生克"
+        else:
+            label = {1: "生用", -1: "克用", 0: "未直接生克用爻"}[effect]
+        day_effect = "冲散" if state["scattered"] else "临月建，日冲例外"
+        if state["raw_empty"] and state["day_clash"]:
+            day_effect = "动空日冲免散，空破或绝冲限制仍在" if state["is_empty"] else "动空日冲免散，填实"
+        details.append({"position": pos, "name": _pos_to_name(pos), "original_branch": branch,
+                        "original_relation": y["six_relation"], "changed_branch": changed,
+                        "line_role": "用神" if main else "旁爻", "change_type": change_type,
+                        "effect_score": effect, "effect_on_usegod": label, "scattered": scattering,
+                        "moving_day_clash": day_effect if y["is_moving"] and state["day_clash"] else ""})
+    signs = {d["effect_score"] for d in details} - {0}
+    desc = "生克并见" if len(signs) > 1 else "生用" if 1 in signs else "克用" if -1 in signs else "未见直接生克"
+    return {"has_moving_lines": bool(details), "details": details, "net_effect_description": desc,
+            "net_effect": sum(d["effect_score"] for d in details), "summary_text": desc}
+
+
+def _priority(scene: dict, strength: dict, changes: dict) -> str:
+    """L698 通占轻重的工程归并。不同来源的生克并存保留分歧，不折算为概率。"""
+    element = strength["use_god_element"]
+    influences = {_effect(scene[k], element) for k in ("month_element", "day_element")}
+    influences.update(d["effect_score"] for d in changes["details"])
+    if any(d["line_role"] == "用神" and d["scattered"] for d in changes["details"]):
+        return "散"
+    if strength["is_empty"] and -1 in influences:
+        return "克空"
+    if strength["is_empty"] or strength["is_month_break"] or strength["day_break"]:
+        return "空破"
+    if strength["on_calendar"]:
+        return "临建"
+    supported = 1 in influences or element in (scene["day_element"], scene["month_element"])
+    if -1 in influences:
+        return "有玷" if supported else "受克"
+    return "生扶" if supported else "待扶"
+
+
+def _dates(h: dict, step2: dict, strength: dict, branch_case: str) -> list[dict]:
+    """L700、1314 先择条件，再按历法找日期。单一条件下同类地支按就近排序。"""
+    when = h["divination_time"].get("datetime")
+    if not when or branch_case in ("散", "克空", "受克"):
+        return []
+    wealth = step2["use_god_category"] == "妻财"
+    branch, el = strength["use_god_branch"], strength["use_god_element"]
+    if strength["is_empty"]:
+        rule, targets = ("财空待填", [branch]) if wealth else ("主象空候冲", [_chong(branch)])
+    elif strength["is_month_break"]:
+        if not wealth:
+            return []
+        rule, targets = "财破待补", [branch]
+    elif strength["god_day_strength"] == "绝":
+        rule, targets = "绝待生", [b for b in EARTHLY_BRANCHES if SHENG_CYCLE[BRANCH_ELEMENTS[b]] == el]
+    elif strength["strength_level"] == "旺":
+        rule, targets = "旺待墓库", [TOMB_MAP[el]]
+    else:
+        rule, targets = "衰待扶", [b for b in EARTHLY_BRANCHES if BRANCH_ELEMENTS[b] == el]
+    start = datetime.fromisoformat(when)
+    limit = requested_window(h.get("question"), when, time_question=step2["question_context"]["ask"] == "时间")
+    if limit:
+        first = datetime.fromisoformat(limit["起"]).replace(tzinfo=start.tzinfo)
+        start = max(start, first - timedelta(days=1))
+    dates = []
+    for target in targets:
+        day = _next_date_with_day_branch(start, target)
+        if day and (not limit or day.date().isoformat() <= limit["止"]):
+            dates.append({"rule": rule, "date": day.date().isoformat(), "branch": target})
+    return sorted(dates, key=lambda d: d["date"])[:3]
+
+
+def study_chain(h: dict) -> dict:
+    scene = step1_read_situation(h)
+    use = _select(h, scene)
+    sel = use["selected_use_god"]
+    strength, changes, dates = {}, {}, []
+    branch_case, verdict = "", "未定"
+    description = use["use_god_policy"].get("why")
+    if sel:
+        strength = _situation(sel["earthly_branch"], sel["is_moving"], scene)
+        changes = _changes(h["original_hexagram"]["yao_lines"], scene, sel)
+        branch_case = _priority(scene, strength, changes)
+        verdict, description = RULES["directions"][branch_case]
+        dates = _dates(h, use, strength, branch_case)
+    timing = {"key_branches": [d["branch"] + "日" for d in dates],
+              "summary_text": "、".join(d["rule"] + d["branch"] + "日" for d in dates)}
+    synthesis = {"verdict": verdict, "verdict_description": description, "priority": branch_case,
+                 "final_score": None, "strength_level": strength.get("strength_level"),
+                 "timing": timing, "yingqi_dates": {"dates": dates}, "classical_quotes": []}
+    return {"step1_situational_reading": scene, "step2_use_god_identification": use,
+            "step3_strength_analysis": strength, "step4_change_analysis": changes,
+            "step5_synthesis": synthesis, "pattern_tags": [], "pattern_lines": []}

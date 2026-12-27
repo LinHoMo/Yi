@@ -152,7 +152,8 @@ def main() -> int:
             print("× 构建产物不齐——跑 node plugins/dsh/scripts/build.mjs")
         return 0 if code == 0 else 1
 
-    code, out = run_node(node, SELFTEST)
+    # 从当前源码在新临时包中构建并自检；干净的 CI 树不依赖历史生成物。
+    code, out = run_node(node, BUILD, "--stage-selftest", timeout=900)
     print(out.strip())
     if code != 0:
         print("× DSH 插件自检未过")

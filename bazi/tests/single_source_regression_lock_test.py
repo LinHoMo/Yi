@@ -44,7 +44,7 @@ DECL = BAZI / "data" / "rules" / "summary_projections.json"
 DTS = BAZI / "data" / "ditian_sui.json"
 BRIDGE = ROOT / "bridge_test.py"
 # 816 批：time_input 条件透传块，默认夹具盘不出现。
-OPTIONAL_KEYS = {"time_input"}
+OPTIONAL_KEYS = {"time_input", "profile_comparison"}
 
 LOCKS = ["bazi/tests/ming_shen_gong_single_source_test.py",
          "bazi/tests/summary_projection_test.py",
@@ -73,7 +73,7 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 单源化回归总锁：638（analyze 实跑 32 键·无 ming_shen_gong·白名单 33 含 time_input·CONTRACT 11|33）"
+    print("√ 单源化回归总锁：638（analyze 实跑 34 键·无 ming_shen_gong·白名单 36 含 time_input 与 profile_comparison·CONTRACT 11|36）"
           "／639（摘要九项与声明一一对应·kind 5/2/2·copy 等值·喜用为字符串·结论格同值）"
           "／640（天干論 五键无 stems·day_stem 十干齐·章节摊平＝十干摊平）三处全部在位，"
           "三个单点测试仍在 bridge 注册表；每条不变量均配内存变异自证")
@@ -85,12 +85,12 @@ def check_638(errs: list[str], out: dict | None = None) -> None:
     o = out or _analyze()
     if "ming_shen_gong" in o:
         errs.append("[638] analyze 顶层又出现 ming_shen_gong——删掉的副本回归了")
-    if len(o) != 32:
-        errs.append(f"[638] analyze 顶层 {len(o)} 键 ≠ 32")
+    if len(o) != 34:
+        errs.append(f"[638] analyze 顶层 {len(o)} 键 ≠ 34")
     d = json.loads(CONTRACT.read_text(encoding="utf-8"))
     allowed = set(d["stages"]["analyze"]["allowed"])
-    if len(allowed) != 33:
-        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 33")
+    if len(allowed) != 36:
+        errs.append(f"[638] 白名单 {len(allowed)} 键 ≠ 36")
     if "ming_shen_gong" in allowed:
         errs.append("[638] 白名单仍含 ming_shen_gong")
     if set(o) - allowed:
@@ -99,8 +99,8 @@ def check_638(errs: list[str], out: dict | None = None) -> None:
         errs.append(f"[638] 白名单多了非条件键：{sorted(allowed - set(o) - OPTIONAL_KEYS)}")
     if len(d["stages"]["chart"]["allowed"]) != 11 or "ming_shen_gong" not in d["stages"]["chart"]["allowed"]:
         errs.append("[638] chart 侧白名单被牵连（应仍是 11 键且含 ming_shen_gong）")
-    if re.search(r"\|\s*八字\s*\|\s*11\s*\|\s*33\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
-        errs.append("[638] CONTRACT.md §四 表缺「八字 | 11 | 33」")
+    if re.search(r"\|\s*八字\s*\|\s*11\s*\|\s*36\s*\|", CONTRACT_MD.read_text(encoding="utf-8")) is None:
+        errs.append("[638] CONTRACT.md §四 表缺「八字 | 11 | 36」")
 
 
 # ============================================================ 639 摘要投影

@@ -36,7 +36,7 @@ DSH 中优先调用 `yi_bazi`。已经有本次结果时沿用它，无需另跑
 
 ## 排盘与回答
 
-DSH 中将原问题传给 `question`。问指定流年时传 `year`，与出生年份分开。只说今年、明年等相对年份时，工具会按运行地公历年换算，回复中写明实际年份。比较多年的问题按年分别取数。工具返回简答、报告路径和 `run_id`。需要再次导出时用 `yi_report`，传 `discipline=bazi`、原编号和 `format=md`。
+DSH 中将原问题传给 `question`。问指定流年时传 `year`，与出生年份分开。只说今年、明年等相对年份时，工具会按运行地公历年换算，回复中写明实际年份。比较多年的问题按年分别取数。工具返回简答、报告路径和 `run_id`。需要再次导出时用 `yi_report`，传 `discipline=bazi`、原编号和 `format=md` 或 `format=html`。
 
 直接调用时在学科目录中执行，替换以下示例输入。将 `RUN` 指向本机运行区新建的本次独立目录。未指定年份时省略 `--year`。前一步失败时不要继续读旧文件。
 
@@ -68,6 +68,12 @@ python scripts/render.py "$RUN/analyze.json" --print-brief -o "$RUN/report.md"
 - 用户出生信息与成稿报告只落本机运行区 `Yi/workspace/`，不写回 `Yi/` 源码目录。
 - `dist/` 是生成物、不可手改；案例库与真实反馈记录不进发布包，包内副本可由发布面重生，不当真源。
 - 三层目录映射与永不公开清单见根 `docs/ARCHITECTURE-THREE-LAYERS.md`。
+
+## 导出与核对
+
+- 重新导出独立网页时，在同一条 render 命令中使用 --fmt html，输出文件名以 .html 结尾。DSH 的 yi_report 可传 format=html。
+- 问身强身弱时先解释日主受支持与受牵制的相对关系，并说明其与身体健康的区别。核对 rule_trace 中实际生效的规则，引用限于 evidence 所列复核释义与定位。旧报告缺少记录时如实告知。
+- 可在 analyze 命令中加 --compare-profile bazi.profile.qianli_minggao。同盘对照查看 profile_comparison，独立推演用 --profile。DSH 对应 profile 与 compare_profile。研究口径标记为 maturity=research，仅在专题范围内试用。强弱中间档、正官格以外的成败和调候没有明确裁定时，应保留未定。
 
 ## 流派口径（profile）
 

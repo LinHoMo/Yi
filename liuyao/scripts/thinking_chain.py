@@ -44,7 +44,11 @@ from chain_assembly import (  # noqa: E402  311 批自 narrate_core 搬回推演
     _collect_pattern_tags,
 )
 
-def run_thinking_chain(hex_result: dict) -> dict:
+DEFAULT_PROFILE = "liuyao.profile.zengshan_yelhe"
+YIMAO_PROFILE = "liuyao.profile.yimao"
+
+
+def run_thinking_chain(hex_result: dict, profile_id: str = DEFAULT_PROFILE) -> dict:
     """
     执行完整的五步六爻思维链分析。
 
@@ -67,6 +71,12 @@ def run_thinking_chain(hex_result: dict) -> dict:
         以及 pattern_tags / pattern_lines（结构化格局事实；reasoning_chain/summary_text
         由 narrate 用 narrative_assembly 重建，不再由 analyze 产出）。
     """
+    if profile_id == YIMAO_PROFILE:
+        from yimao import study_chain
+        hex_result["thinking_chain"] = study_chain(hex_result)
+        return hex_result
+    if profile_id != DEFAULT_PROFILE:
+        raise ValueError(f"该口径无推演实现：{profile_id}")
     # 创建内部引用字典，使各步骤可以互相引用
     context = dict(hex_result)  # 浅拷贝
 

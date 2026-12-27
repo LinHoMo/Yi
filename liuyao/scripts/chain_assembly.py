@@ -407,14 +407,17 @@ def _build_reasoning_chain(
         chain.append(f"[察变] {step4_data.get('summary_text', '')}")
 
     # ---- 格局标签注入（盲评对齐用）----
-    _inject_pattern_tags(chain, step3_data, step4_data, step5_data, context=context)
+    if "priority" not in step5_data:
+        _inject_pattern_tags(chain, step3_data, step4_data, step5_data, context=context)
 
     # 卦身（辅助深度解读）
     body_note = step5_data.get("hexagram_body_note", "")
     if body_note:
         chain.append(f"[卦身] {body_note}")
 
-    chain.append(f"[综合] {step5_data.get('verdict')} — 评分{step5_data.get('final_score'):.2f}")
+    score = step5_data.get("final_score")
+    suffix = f" — 评分{score:.2f}" if score is not None else ""
+    chain.append(f"[综合] {step5_data.get('verdict')}{suffix}")
 
     return chain
 

@@ -117,6 +117,10 @@ def resolve_case_time(case: dict) -> dict:
     inp = case.get("input") or {}
     notes: list[str] = []
     month_branch, day_ganzhi = parse_ganzhi_hint(inp.get("date", "") or case.get("question", ""))
+    # 还原口径与引擎现行口径一致（--boundary instant）：只按交节「当天」允许换时点，
+    # 其余日子 12:00 与整日同月令。旧 day 口径会把 2022-03-05（惊蛰交节日）算作卯月
+    # 整日，与 2026-11-24 起的 instant 主口径分家；本函数改走 instant，月令歧义日
+    # （交节日正午仍属旧月）由内核按交节后的安全时点解决。
 
     stated = None
     if all(case.get(k) for k in ("year", "month", "day")):
@@ -124,10 +128,10 @@ def resolve_case_time(case: dict) -> dict:
 
     if day_ganzhi:
         around = stated or datetime(2024, 6, 1, 12, 0)
-        hits = gc.find_solar_date(day_ganzhi, month_branch, around=around)
+        hits = gc.find_solar_date(day_ganzhi, month_branch, around=around, boundary="instant")
         if not hits and month_branch:
             notes.append(f"月令{month_branch}+日柱{day_ganzhi}无解，放宽月令约束")
-            hits = gc.find_solar_date(day_ganzhi, None, around=around)
+            hits = gc.find_solar_date(day_ganzhi, None, around=around, boundary="instant")
         if hits:
             dt = hits[0]["dt"]
             if stated:
@@ -135,7 +139,11 @@ def resolve_case_time(case: dict) -> dict:
                 if g_stated.day_ganzhi != day_ganzhi:
                     notes.append(f"案例自带公历 {stated.date()} 之日柱为 {g_stated.day_ganzhi}，"
                                  f"与原载 {day_ganzhi} 不合，以原载干支为准")
-            hour = (stated.hour if stated and case.get("hour") else 12)
+            # 无显式时辰时保留 find_solar_date 选出的交节安全时刻（如立冬日的 20:00），
+            # 不再一律压回 12:00——否则交节日正午月令仍是上月（ZS003/ZS011 旧错因）。
+            hour = stated.hour if stated and case.get("hour") else dt.hour
+            if not (stated and case.get("hour")) and dt.hour != 12:
+                notes.append(f"交节日按时令取 {dt.hour:02d}:00（默认时点 12:00 月令不匹配）")
             return {"dt": dt.replace(hour=hour), "source": "ganzhi_resolved",
                     "notes": notes, "hour_assumed": not bool(case.get("hour")),
                     "alternatives": [h["date"] for h in hits[1:4]]}
@@ -255,7 +263,7 @@ def _extra_element(branch: str) -> str:
     return BRANCH_ELEMENTS.get(branch, "")
 
 
-def run_case(case: dict, full: bool = False) -> dict:
+def run_case(case: dict, full: bool = False, profile_id: str | None = None) -> dict:
     """单例：还原时刻 → 排盘 → 五步思维链 → 抽取评分所需字段。
 
     full=True 时另挂 `_full`（analyze 全量产物），供判定器影子对拍用；
@@ -281,7 +289,10 @@ def run_case(case: dict, full: bool = False) -> dict:
     h = build_hexagram_result(yao, q, "manual", dt.year, dt.month, dt.day, dt.hour,
                               certainty=certainty)
     day_br = (h["divination_time"] or {}).get("day_stem_branch", "")[1:]
-    tc = run_thinking_chain(h)
+    from analyze import resolve_profile
+    profile = resolve_profile(profile_id)
+    tc = run_thinking_chain(h, profile_id=profile["id"])
+    tc["profile"] = profile
     thinking = tc.get("thinking_chain", tc)
     human = build_human_narrative(tc)
     tc["human_narrative"] = human
@@ -364,19 +375,23 @@ def run_case(case: dict, full: bool = False) -> dict:
     } | ({"_full": tc} if full else {})
 
 
-def run_ids(ids: list[str], verbose: bool = True) -> dict:
+def run_ids(ids: list[str], verbose: bool = True, profile_id: str | None = None) -> dict:
     """跑一批案例，返回可直接交给 evaluate.py 打分的结果结构。"""
+    from functools import partial
+    from analyze import resolve_profile
+    selected = resolve_profile(profile_id)["id"]
+    worker = partial(_run_one_liuyao_case, profile_id=selected)
     by_id = {c["id"]: c for c in load_cases()}
     results, errors = [], []
     cases = [by_id[cid] for cid in ids]
     if len(cases) <= 1:
-        outcomes = [_run_one_liuyao_case(case) for case in cases]
+        outcomes = [worker(case) for case in cases]
     else:
         workers = min(4, len(cases))
         ctx = multiprocessing.get_context("spawn")
         with concurrent.futures.ProcessPoolExecutor(
                 max_workers=workers, mp_context=ctx) as pool:
-            outcomes = list(pool.map(_run_one_liuyao_case, cases, chunksize=1))
+            outcomes = list(pool.map(worker, cases, chunksize=1))
     for cid, ok, payload, tb in outcomes:
         if ok:
             results.append(payload)
@@ -392,13 +407,13 @@ def run_ids(ids: list[str], verbose: bool = True) -> dict:
             errors.append({"id": cid, "error": str(exc)[:300]})
             results.append({"id": cid, "error": str(exc)[:200]})
     return {"split": "custom", "ids": ids, "total": len(ids),
-            "cases": results, "errors": errors}
+            "cases": results, "errors": errors, "profile_id": selected}
 
 
-def _run_one_liuyao_case(case: dict) -> tuple[str, bool, object, str]:
+def _run_one_liuyao_case(case: dict, profile_id=None) -> tuple[str, bool, object, str]:
     """顶层 worker：单例案例装配，供串行与 spawn 进程池共用。"""
     cid = case.get("id", "")
     try:
-        return cid, True, run_case(case), ""
+        return cid, True, run_case(case, profile_id=profile_id), ""
     except Exception as exc:
         return cid, False, str(exc), traceback.format_exc()

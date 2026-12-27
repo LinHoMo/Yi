@@ -28,7 +28,7 @@ from kernel_path import ensure_kernel_on_path as _ks_ensure, disc_path  # noqa: 
 
 _ks_ensure(__file__)
 
-from narrate import brief, narrate  # noqa: E402
+from narrate import brief, narrate, research, answer_line  # noqa: E402
 from narrate_core import build_human_narrative  # noqa: E402
 
 _CSS_PATH = disc_path("assets", "report.css")
@@ -67,6 +67,15 @@ def _summary_block(a: dict, narrative: dict) -> list[str]:
     lines = []
     if a.get("question"):
         lines.append(f"- **问**：{a['question']}")
+    lines.append(f"- **答**：{answer_line(narrative)}")
+    if narrative["plain_reason"]:
+        lines.append("- " + narrative["plain_reason"])
+    if narrative["timing_plain"]:
+        lines.append("- **应期**。" + narrative["timing_plain"])
+    if narrative["advice"]:
+        lines += ["", "## 趋避建议", ""]
+        lines.extend("- " + adv for adv in narrative["advice"])
+    lines += ["", "## 二、卦盘与推演", ""]
     if s.get("datetime"):
         lines.append(f"- **起卦时刻**：{s['datetime']}")
     if s.get("time_basis") and s["time_basis"] != "assumed_asia_shanghai":
@@ -77,9 +86,6 @@ def _summary_block(a: dict, narrative: dict) -> list[str]:
     ch = a.get("changed_hexagram") or {}
     if ch.get("name"):
         lines.append(f"- **变卦**：{ch['name']}")
-    lines.append(f"- **{narrative['reading_label']}**。{narrative['headline']}")
-    if narrative["timing_plain"]:
-        lines.append("- **应期**。" + narrative["timing_plain"])
     return lines
 
 
@@ -91,18 +97,13 @@ def render(a: dict, fmt: str = "md") -> str:
     lines = ["# 六爻纳甲占报告", ""]
     lines += ["## 一、结要", ""]
     narrative = build_human_narrative(a)
-    summary = _summary_block(a, narrative)
-    if summary:
-        lines += summary
-    else:
-        lines.append("（结论见正文）")
-    lines += ["", "## 二、正文", ""]
+    lines += _summary_block(a, narrative)
+    lines.append("")
     lines.append(narrate(a, narrative=narrative, details_only=True))
-    if narrative["advice"]:
-        lines += ["", "## 趋避建议", ""]
-        lines.extend("- " + adv for adv in narrative["advice"])
+    lines += ["", "## 三、判据所本", ""]
     if con.get("所本"):
-        lines += ["", "## 三、判据所本", "", f"{con['所本']}。", ""]
+        lines += [f"{con['所本']}。", ""]
+    lines.append(research(a))
     rows, warns = _meta_facts(a)
     if rows or warns:
         lines += ["", "## 附：口径与告警", ""]
@@ -148,9 +149,10 @@ def render_html(a: dict) -> str:
     # 结要卡
     narrative = build_human_narrative(a)
     verdict = narrative["reading_label"]
-    verdict_cls = {"吉": "verdict-auspicious", "平": "verdict-neutral"}.get(verdict, "verdict-inauspicious") \
-        if verdict in ("吉", "平") else ("verdict-auspicious" if "吉" in verdict or "有利" in verdict
-                                         else ("verdict-inauspicious" if "凶" in verdict else "verdict-neutral"))
+    advice_html = ""
+    if narrative["advice"]:
+        items = "".join(f"<li>{escape(t)}</li>" for t in narrative["advice"])
+        advice_html = f'<h3>趋避建议</h3><ul class="advice-list">{items}</ul>'
     info_rows = []
     show_god = not (a.get("thinking_chain") or {}).get("step2_use_god_identification", {}).get("use_god_policy")
     for label, key in (("用神", "用神"), ("用神爻", "用神爻"), ("旺衰", "旺衰")) if show_god else ():
@@ -172,9 +174,7 @@ def render_html(a: dict) -> str:
         <h1>六爻纳甲占报告</h1>
         <div class="header-meta">
             <span class="meta-item meta-question">问：{escape(question)}</span>
-            {''.join(meta)}
         </div>
-        <div class="header-sub">{sub}</div>
         <div class="header-rule"></div>
     </div>
 </header>
@@ -183,14 +183,17 @@ def render_html(a: dict) -> str:
 
     <section class="card card-verdict">
         <h2>一、结要</h2>
-        <div class="verdict-badge {verdict_cls}">{escape(verdict)}</div>
-        <div class="verdict-headline">{escape(narrative["headline"])}</div>
-        <div class="info-grid">{''.join(info_rows)}</div>
+        <div class="verdict-headline">{escape(answer_line(narrative))}</div>
+        <div class="body-text">{escape(narrative["plain_reason"])}</div>
         {timing_html}
+        {advice_html}
     </section>
 
     <section class="card hexagram-section">
         <h2>二、卦盘</h2>
+        <div class="header-meta">{''.join(meta)}</div>
+        <div class="header-sub">{sub}</div>
+        <div class="info-grid">{''.join(info_rows)}</div>
         <div class="svg-container">
             <div class="svg-wide">{generate_hexagram_diagram(a)}</div>
             <div class="svg-narrow">{generate_hexagram_diagram(a, layout="narrow")}</div>
@@ -198,18 +201,12 @@ def render_html(a: dict) -> str:
     </section>
 
     <section class="card">
-        <h2>三、正文</h2>
+        <h2>三、推演过程</h2>
         <div class="body-text">{md_to_html(narrate(a, narrative=narrative, details_only=True))}</div>
     </section>
 """
     )
     sec_no = 3
-    adv = narrative["advice"]
-    if adv:
-        sec_no += 1
-        items = "".join(f"<li>{escape(t)}</li>" for t in adv)
-        body += (f'    <section class="card"><h2>{_CN[sec_no - 1]}、趋避建议</h2>'
-                 f'<ul class="advice-list">{items}</ul></section>\n')
     # 方位层（#23）：advanced_analysis.fangwei 的候选方位必须可见。parity 门此前只盯
     # 趋避／应期／所本三节，advanced_analysis 的子节掉出 HTML 都查不到——属「算出来了但看不到」。
     fw = ((a.get("advanced_analysis") or {}).get("fangwei") or {})
@@ -227,12 +224,12 @@ def render_html(a: dict) -> str:
             rows.append(str(fw["yan_yi_note"]))
         lis = "".join(f"<li>{escape(r)}</li>" for r in rows)
         body += (f'    <section class="card"><h2>{_CN[sec_no - 1]}、方位参考</h2>'
-                 f'<ul class="advice-list">{lis}</ul>'
-                 f'<div class="judgment-text">{escape(str(fw.get("basis") or ""))}</div></section>\n')
-    if con.get("所本"):
-        sec_no += 1
-        body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、判据所本</h2>'
-                 f'<div class="judgment-text">{escape(con["所本"])}。</div></section>\n')
+                 f'<ul class="advice-list">{lis}</ul></section>\n')
+    sec_no += 1
+    basis = escape(con["所本"]) + "。" if con.get("所本") else ""
+    body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、判据所本</h2>'
+             f'<div class="judgment-text">{basis}</div>'
+             f'<div class="body-text">{md_to_html(research(a))}</div></section>\n')
     meta_rows, meta_warns = _meta_facts(a)
     if meta_rows or meta_warns:
         sec_no += 1

@@ -19,8 +19,7 @@ plugins/dsh/
 ├── scripts/selftest.mjs  # 自检：产物／案例隔离／措辞／引擎真跑／负例自证
 ├── engine/               # 【产物】与 L3 workspace 同形的运行区
 │   ├── bin/yi.py  config/local.example.json  dist/VERSION
-│   ├── skills/{liuyao,bazi}/   ← dist/<科>-skill
-│   └── out/ logs/
+│   └── skills/{liuyao,bazi}/   ← dist/<科>-skill
 └── skills/yi-divination/SKILL.md   # 【产物】两科 SKILL 合成的一份对外技能
 ```
 
@@ -30,11 +29,13 @@ plugins/dsh/
 |---|---|
 | `yi_liuyao` | 六爻纳甲：起卦 → 装卦（世应／六亲／六神／旬空／伏藏／动变）→ 断卦与应期 |
 | `yi_bazi` | 八字四柱：排盘 → 藏干十神、空亡、强弱、格局、大运流年 |
-| `yi_kb` | 判据知识库关键词检索（`engine/skills/<科>/references/*.md`），返回 `文件:行` + 摘录 |
-| `yi_report` | 按 `discipline`、原 `run_id` 取回 Markdown，六爻也可用 `format=html` 导出原卦 |
+| `yi_kb` | 按 query 或 rule_id 检索已独立复核的释义和原书位置 |
+| `yi_report` | 按 `discipline`、原 `run_id` 取回 Markdown，两科均可用 `format=html` 导出原盘 |
 
 工具只回**有界要点 + 产物路径**，不把整份 JSON 灌进上下文；完整产物落在
-`engine/out/<日期>/<记录号>/`（`*_chart.json`／`*_analyze.json`／`*_report.md`）。
+`~/.yi/dsh/out/<日期>/<记录号>/`（`*_chart.json`／`*_analyze.json`／`*_report.md`）。
+
+新运行区可用 `YI_DSH_WORKSPACE` 指定。优先读取运行区本地配置，其次兼容旧插件配置及旧记录。传 `profile` 指定口径，`compare_profile` 在同一原盘上对照另一套已实现口径。
 
 ## 构建、自检、安装
 

@@ -774,7 +774,7 @@ def _is_real_tomb(tomb_branch: str, day_branch: str, yao_lines: list,
 
 
 def _promote_value_first(ranked: list, ug_moving, is_empty, is_month_break,
-                         real_tomb: bool, strength_level: str) -> list:
+                         real_tomb: bool, strength_level: str, is_bound: bool = False) -> list:
     """静旺用神的「用神值日」提到阶梯首位（587 批；书据与边界见下）。
 
     《增删卜易》源L957 逐字「静而逢值逢冲：如主事爻临子水不动，后逢子日午日而应之，
@@ -786,9 +786,11 @@ def _promote_value_first(ranked: list, ug_moving, is_empty, is_month_break,
     俱喜冲开」仍以冲墓为先；② 用神空、月破时不动——空破由填实/冲空专条接手；
     ③ 用神发动时不动——动者书另立「动而逢合逢值」（源L958）。全库逐例 A/B（297 例）：
     仅 BZ0361 的应期由次应期(8/11)转为主应期(11/11)，无任何一例退化。
+    ④ 用神被日／月合住时不动——《增删卜易》源L962「遇六合亦宜相击……必待冲开之月日
+    应之」；被合者先论冲开，不能让「值日」越过合住（真例 BYQ014 书答卯日冲用神）。
     `YI_ZHI_FIRST=0` 关档即回到旧序。
     """
-    if ug_moving or is_empty or is_month_break or real_tomb:
+    if ug_moving or is_empty or is_month_break or real_tomb or is_bound:
         return ranked
     if strength_level not in ("极旺", "旺", "相"):
         return ranked
@@ -884,6 +886,97 @@ def _moving_use_line(yao_lines: list, step2: dict, branch: str) -> dict:
     if len(matches) != 1 or not matches[0].get("is_moving"):
         return {}
     return matches[0]
+
+
+def _dynamic_yingqi_order(ranked: list, *, yao_lines: list, use_god_branch: str,
+                          day_branch: str, month_branch: str, day_ganzhi: str,
+                          step2_d: dict, strength_level: str, is_empty: bool,
+                          is_month_break: bool, bound_by: str, ug_moving: bool,
+                          chg_ug: str, hui_tou_sheng, real_tomb: bool) -> list:
+    """按题类／卦结构／书证机制重排应期候选（打破静态阶序的动态层）。
+
+    所有规则只调整**既有候选**的名次（`_move_to_front` 命中不到 token 时原样返回），
+    不新增候选、不改动月／年阶梯，也不按案例 ID 分支。逐条书证与准入门：
+
+    R1 用神发动且临日辰 →「发动值日」提首。
+       《增删卜易》源L958「动而逢合逢值：如主事爻临子水发动，后遇丑日子日而应之」；
+       《易冒》源L437「一爻之动，不惟应于相值，尤应相合」。门：仅限用神本爻发动、
+       支＝日辰，且非化退（源L969「化退神、忌值忌冲」）、非月破、非真入墓。
+    R2 疾病类、仅一爻独发且该动爻为官鬼（非用神）→ 独发官鬼值日提首。
+       《易冒》源L1051「谓值独发甲寅鬼也」，总说见源L435「以上皆验于独发」。
+       门：只放疾病近病／久病，且必须全卦恰一爻动、六亲为官鬼。
+    R3 近病、用神旬空、出旬恰为次日且非用神本支 → 出旬值日提首。
+       《增删卜易》源L1573「卯木财空，次日出空而退灾」；《卜筮正宗》源L1066
+       「不过待其出旬」。门：仅疾病·近病、用神旬空、非回头生、出旬支≠用神。
+    R4 全卦安静、用神旺相被日月合住（不空、不临月建）→ 冲用神之日提首。
+       《易冒》源L1459「后应乙卯日到，乃静以冲来也」；《增删卜易》源L957「静而逢值逢冲」、源L962「遇六合亦宜相击……后逢午未日应之」。
+       门：全卦零动爻、用神静而旺相、被合、不空、不临月建。
+    R5 行人归期、用神静而上卦失气（极弱／弱／偏弱）→ 冲用神之日提首。
+       《易冒》源L437「一爻之静，不惟验于相值，亦验相冲」、源L1459「静以冲来也」；
+       旬空者冲空亦「旬空最爱填冲」（《增删卜易》源L964）。
+       门：仅行人题类、用神须在本卦为静爻（伏藏／变出不入）、须失气。
+
+    每条形同独立开关（`YI_DYN_*` 置 0 可关闭），总闸 `YI_YINGQI_DYN=0` 回到旧阶序。
+
+    开档会改变排盘行为指纹：`dev_tools/golden.py` 的机械／措辞指纹需要按新行为重录，
+    本批改动范围不含 golden 基线与既有回归测试，故只留总闸便于回退到已登记基线，
+    不在代码里做任何「专给 golden 提问不重排」的绕过。
+    """
+    if _ks_os.environ.get("YI_YINGQI_DYN", "1") == "0":
+        return ranked
+
+    def _move_to_front(items: list, token: str) -> list:
+        idx = next((i for i, (t, _r) in enumerate(items) if t == token), None)
+        if idx is None or idx == 0:
+            return items
+        return [items[idx]] + items[:idx] + items[idx + 1:]
+
+    qclass = str((step2_d or {}).get("question_class") or "")
+    chong_ug = _chong(use_god_branch) if use_god_branch else ""
+
+    # R1：用神发动临日辰 → 发动值日提首（只动日级既有 token）。
+    if (_ks_os.environ.get("YI_DYN_LINRI", "1") == "1"
+            and ug_moving and use_god_branch and use_god_branch == day_branch
+            and not is_month_break and not real_tomb
+            and RETREAT_PAIRS.get(use_god_branch) != chg_ug):
+        ranked = _move_to_front(ranked, f"{use_god_branch}日")
+
+    # R2：疾病类独发官鬼值日 → 提首。
+    if _ks_os.environ.get("YI_DYN_DUFA", "1") == "1" and qclass in ("疾病·近病", "疾病·久病"):
+        moving = [y for y in (yao_lines or []) if isinstance(y, dict) and y.get("is_moving")]
+        if len(moving) == 1:
+            m0 = moving[0]
+            mb = m0.get("earthly_branch") or ""
+            if mb and mb != use_god_branch and (m0.get("six_relation") or "") == "官鬼":
+                ranked = _move_to_front(ranked, f"{mb}日")
+
+    # R3：近病用神旬空、次日出空（且出旬支非用神本支）→ 出旬值日提首。
+    if (_ks_os.environ.get("YI_DYN_CHUXUN", "1") == "1"
+            and qclass == "疾病·近病" and is_empty and use_god_branch
+            and day_branch and day_ganzhi and not hui_tou_sheng):
+        cx = chu_xun_branch(day_ganzhi)
+        if cx and cx != use_god_branch and day_branch in BRANCH_ORDER:
+            nxt = BRANCH_ORDER[(BRANCH_ORDER.index(day_branch) + 1) % 12]
+            if nxt == cx:
+                ranked = _move_to_front(ranked, f"{cx}日")
+
+    # R4：全卦安静 + 用神旺相被合 + 不空 + 不临月建 → 冲用神之日提首。
+    if (_ks_os.environ.get("YI_DYN_JINGHE", "1") == "1"
+            and not ug_moving and strength_level in ("极旺", "旺", "相")
+            and bound_by and not is_empty and use_god_branch
+            and use_god_branch != month_branch
+            and not any(isinstance(y, dict) and y.get("is_moving") for y in (yao_lines or []))):
+        ranked = _move_to_front(ranked, f"{chong_ug}日")
+
+    # R5：行人归期 + 用神静而上卦失气 → 冲用神之日提首。
+    if (_ks_os.environ.get("YI_DYN_XINGREN", "1") == "1"
+            and qclass == "行人" and not ug_moving
+            and strength_level in ("极弱", "弱", "偏弱") and use_god_branch
+            and any(isinstance(y, dict) and not y.get("is_moving")
+                    and y.get("earthly_branch") == use_god_branch for y in (yao_lines or []))):
+        ranked = _move_to_front(ranked, f"{chong_ug}日")
+
+    return ranked
 
 
 def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strength_level: str,
@@ -1392,9 +1485,31 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
         _rank(ranked, peak, YINGQI_TXT["use_weak_prosper_year"]["text"], "年")
     # ── 587 批：静旺用神「逢值」先于「入墓冲墓」（书据见 `_promote_value_first` 注释）──
     _real_tomb = _is_real_tomb(tomb_branch, day_branch, yao_lines, changed_pairs)
+    ranked = _dynamic_yingqi_order(
+        ranked,
+        yao_lines=yao_lines,
+        use_god_branch=use_god_branch,
+        day_branch=day_branch,
+        month_branch=month_branch,
+        day_ganzhi=str(safe_get(r, "divination_time", "day_stem_branch", default="") or ""),
+        step2_d=step2_d,
+        strength_level=strength_level,
+        is_empty=bool(is_empty),
+        is_month_break=bool(is_month_break),
+        bound_by=bound_by,
+        ug_moving=ug_moving,
+        chg_ug=_chg_ug,
+        hui_tou_sheng=hui_tou_sheng,
+        real_tomb=_real_tomb,
+    )
     if _ks_os.environ.get("YI_ZHI_FIRST", "1") == "1":
+        _is_bound_gate = (
+            bool(bound_by)
+            and _ks_os.environ.get("YI_YINGQI_DYN", "1") != "0"
+            and _ks_os.environ.get("YI_DYN_JINGHE", "1") == "1"
+        )
         ranked = _promote_value_first(ranked, ug_moving, is_empty, is_month_break,
-                                      _real_tomb, strength_level)
+                                      _real_tomb, strength_level, is_bound=_is_bound_gate)
     return ranked
 
 

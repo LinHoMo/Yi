@@ -14,7 +14,7 @@ name: checks
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
+    tags: ["skill-v*", "v*"]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -31,9 +31,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 两端都验：3.12 是声明的最低支持版，3.14 是当前开发/本机实测版。
-        # 只钉一个版本时，README 的支持区间没有机器守着（全局审计批次）。
-        python-version: ["3.12", "3.14"]
+        python-version: ["3.12", "3.13", "3.14"]
+        include:
+          - python-version: "3.12"
+            node: 22
+          - python-version: "3.13"
+            node: 24
+          - python-version: "3.14"
+            node: 24
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +46,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
       - name: 快档统一入口（两科快档＋根文档；有界并行，失败即停）
         run: python scripts/ci_fast.py --stop-on-error
 
@@ -59,7 +67,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: 安装 pytest
         run: python -m pip install -q pytest
+      - name: 构建离线运行代
+        run: python bin/yi-init.py
       - name: 完整档统一入口（全部门；有界并行，失败即停）
-        run: python scripts/ci_full.py --stop-on-error
+        run: python scripts/ci_full.py --stop-on-error --no-cache

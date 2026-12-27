@@ -61,10 +61,8 @@ HOLDOUT_SPLITS = {"holdout", "external_holdout"}
 
 
 def is_holdout_split(split: str) -> bool:
-    """tune 为调参集；其余显式分片（holdout/*_holdout/*_direction）视为未参与调参。"""
-    if split in ("tune", "all", "custom"):
-        return False
-    return split in HOLDOUT_SPLITS or split.endswith("_holdout") or split.endswith("_direction")
+    """只认可明确登记的保留集。六爻外部开发集沿用历史名称，曾参与调参。"""
+    return split in HOLDOUT_SPLITS
 
 
 # ── L0 结构否决 ──────────────────────────────────────────────────────────────

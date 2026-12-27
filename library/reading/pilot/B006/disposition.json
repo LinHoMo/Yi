@@ -1,0 +1,159 @@
+{
+  "source_id": "B006",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A01"
+      ],
+      "reason": "「乾为天（困龙得水）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A02"
+      ],
+      "reason": "「天风垢（地乡遇友）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A03"
+      ],
+      "reason": "「天山 遁 （浓云蔽日）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A04"
+      ],
+      "reason": "「天地否（虎落陷坑）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A05"
+      ],
+      "reason": "「风地观（旱蓬逢河）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A06"
+      ],
+      "reason": "「山地剥（鹰雀同林）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A07"
+      ],
+      "reason": "「火地晋（锄地得金）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "read_cited",
+      "cited_by": [
+        "B006-A08"
+      ],
+      "reason": "「火天大有（砍树摸雀）」属本试点金钱课断辞八课，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「坎为水（水底捞月）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「水泽节（斩将封神）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「水雷屯（乱丝无头）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「水火即济（金榜题名）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「泽火革（旱苗得雨）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「雷火丰（古镜重明）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「地火明夷（过河折桥）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「地水师（马到成功）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「艮为山（矬巴勾枣）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「山火喷（喜气盈门）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「山天大畜（阵势得开）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「山泽损（推车吊耳）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「火泽暌（贩卖猪羊）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「天泽覆（风鸣歧山）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「风泽中孚（行走薄冰）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「风山渐（骏马出笼）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「震为雷（金钟夜憧）」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为乾为天至火天大有八课（J00-C001~J00-C008），本章「雷地豫（青龙得位）」未纳入本次精读范围"
+    }
+  ]
+}

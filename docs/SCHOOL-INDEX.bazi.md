@@ -1,12 +1,12 @@
 # 八字（bazi） 流派 / 异说分类索引
 
-> 本文件由 `devkit/build_school_index.py` 机械生成，勿手改；真源为 `bazi/data/rules/divergences.json` 与 `bazi/data/rules/schools.json`。
+> 本文件由 `devkit/build_school_index.py` 机械生成，勿手改；真源为 `bazi/data/rules/divergences.json` 与 `bazi/data/rules/schools.json`。候选线索见 `devkit/school_research.json`。
 > 索引只登记结构口径与书证位置；古籍案例对齐分不等于现实预测命中率，医疗、法律、投资与重大决策以专业意见为准。
 
 ## 默认口径与计数
 
 - 默认 profile：`bazi.profile.engine_default`
-- 注册 profile：5（已实现 1 / 登记待办 4）
+- 注册 profile：5（已实现 2 / 登记待办 3）
 - 异说条目：26（engine 已实现 23 / open 未决 9）
 - 按 kind 计数：流派之争 `school_dispute` 16，版本异文 `version_variance` 3，底本讹脱 `source_corruption` 1，措辞口径 `wording_variance` 6，未分类待裁 `unclassified` 0
 
@@ -28,10 +28,25 @@
 | profile | 名称 | 状态 | 默认 | 决策数 | 覆盖范围 |
 |---|---|---|---|---|---|
 | bazi.profile.engine_default | 本仓现行实现（多书合成，按 rule_registry 逐项取书） | implemented | 是 | 26 | 调候、格局成败、从格/化格、神煞、大运、行运引动、强弱扶抑 |
-| bazi.profile.qianli_minggao | 《千里命稿》口径（登记未实现） | registered | 否 | 2 | 神煞、从格/化格 |
+| bazi.profile.qianli_minggao | 《千里命稿》专题研究口径 | implemented（专题研究） | 否 | 1 | 强弱扶抑、月令取格、八格取用、从格/化格、神煞、大运、流年 |
 | bazi.profile.sanming_tonghui | 《三命通会》断语口径（登记未实现） | registered | 否 | 1 | 岁运吉凶 |
 | bazi.profile.shenfeng_tongkao | 《神峰通考》驳煞一路（登记未实现） | registered | 否 | 2 | 神煞 |
 | bazi.profile.yuanhai_ziping | 《渊海子平》口径（登记未实现） | registered | 否 | 1 | 神煞 |
+
+### 第二口径候选研究
+
+研究线索按底本物理行标记，包含专占、注解或例示。各组须另核适用条件与例外。
+
+| 候选与底本 | 强弱 | 格局 | 喜用 | 岁运 | 差异与验证 | 缺口 |
+|---|---|---|---|---|---|---|
+| `bazi.profile.qianli_minggao` `library/books/bazi/qianli_minggao_dz.dz.txt` | 965、968、978、989、1014 | 1379、1380、1512、1746、1795 | 1596、1597、1650 | 287、1917、1919 | 1321、1322 行另分阴干见刃。同盘测试中四柱与首运相同，月刃格改取正财格，交运时刻有别。 `bazi/tests/report_views_test.py` 的 `test_profile_comparison_runs_each_branch_and_reports_limitations` | B010 限专题。中间强弱、调候、复合格局及正官以外成败仍缺完整规则，七字过半的分界须独立验证。 |
+| `bazi.profile.sanming_tonghui` `library/books/bazi/sanming_tonghui_dz.dz.txt` | 254、347 | 1599、1656、1657 | 347、1600、1601 | 346、347、348 | 359 行论征太岁。默认口径标结构，原书另有岁运条件与判断。 | 须区分征太岁、真太岁与运岁解救条件，逐组落实和独立验证。 |
+| `bazi.profile.shenfeng_tongkao` `library/books/bazi/shenfeng_tongkao_dz.dz.txt` | 41、44、45、50 | 1495、1496、1692 | 39、40 | 1310、1312 | 25 行质疑日贵等说。默认口径仍列神煞。 | 病药、旺弱与格局的先后次序和例外待核，尚缺独立执行与反例验证。 |
+| `bazi.profile.yuanhai_ziping` `library/books/bazi/yuanhai_ziping_dz.dz.txt` | 56、1252 | 1019、1334 | 164、240 | 84、2445 | 403 行举甲禄前取刃。阴干取刃方向仍须另证。 | 须查清阴干例证与各格用法的反例，逐组建立独立推演和验证。 |
+
+书证、主干任一缺组，存在冻结、未决或实现缺口的候选暂缓排名。直接书证 35 分、主干覆盖 30 分、实质差异 20 分、可执行与独立验证 15 分。每项按有验收凭据的组数除以四计分，同分按口径编号升序排列。
+
+正式候选排序：尚无符合条件的第二口径。
 
 ## 三、异说清单（按 kind 分组）
 

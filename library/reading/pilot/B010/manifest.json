@@ -1,0 +1,208 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B010",
+  "source_file": "qianli_minggao_dz.dz.txt",
+  "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+  "source_bytes": 309951,
+  "total_lines": 4178,
+  "body_start_line": 143,
+  "chapter_count": 24,
+  "paragraph_count": 3806,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "杨叔和序",
+      "volume": 0,
+      "start_line": 143,
+      "end_line": 148,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "骆经畲序",
+      "volume": 0,
+      "start_line": 149,
+      "end_line": 154,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "顾乃平序",
+      "volume": 0,
+      "start_line": 155,
+      "end_line": 160,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "韦千里自序",
+      "volume": 0,
+      "start_line": 161,
+      "end_line": 165,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "起例问答",
+      "volume": 0,
+      "start_line": 166,
+      "end_line": 373,
+      "paragraph_count": 202
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "天干篇",
+      "volume": 0,
+      "start_line": 374,
+      "end_line": 553,
+      "paragraph_count": 179
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "地支篇",
+      "volume": 0,
+      "start_line": 554,
+      "end_line": 793,
+      "paragraph_count": 239
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "人元篇",
+      "volume": 0,
+      "start_line": 794,
+      "end_line": 814,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "五行篇",
+      "volume": 0,
+      "start_line": 815,
+      "end_line": 962,
+      "paragraph_count": 146
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "强弱篇",
+      "volume": 0,
+      "start_line": 963,
+      "end_line": 1014,
+      "paragraph_count": 50
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "六神篇",
+      "volume": 0,
+      "start_line": 1015,
+      "end_line": 1308,
+      "paragraph_count": 292
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "比劫禄刃篇",
+      "volume": 0,
+      "start_line": 1309,
+      "end_line": 1372,
+      "paragraph_count": 61
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "格局篇",
+      "volume": 0,
+      "start_line": 1373,
+      "end_line": 1651,
+      "paragraph_count": 276
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "外格篇",
+      "volume": 0,
+      "start_line": 1652,
+      "end_line": 1833,
+      "paragraph_count": 180
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "运限篇",
+      "volume": 0,
+      "start_line": 1834,
+      "end_line": 1980,
+      "paragraph_count": 145
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "流年篇",
+      "volume": 0,
+      "start_line": 1981,
+      "end_line": 2013,
+      "paragraph_count": 32
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "月建篇",
+      "volume": 0,
+      "start_line": 2014,
+      "end_line": 2042,
+      "paragraph_count": 27
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "六亲篇",
+      "volume": 0,
+      "start_line": 2043,
+      "end_line": 2186,
+      "paragraph_count": 143
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "女命篇",
+      "volume": 0,
+      "start_line": 2187,
+      "end_line": 2245,
+      "paragraph_count": 58
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "富贵吉寿篇",
+      "volume": 0,
+      "start_line": 2246,
+      "end_line": 2308,
+      "paragraph_count": 61
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "贫贱凶夭篇",
+      "volume": 0,
+      "start_line": 2309,
+      "end_line": 2375,
+      "paragraph_count": 66
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "补充篇",
+      "volume": 0,
+      "start_line": 2376,
+      "end_line": 2779,
+      "paragraph_count": 402
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "评断篇",
+      "volume": 0,
+      "start_line": 2780,
+      "end_line": 2893,
+      "paragraph_count": 108
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "应运篇",
+      "volume": 0,
+      "start_line": 2894,
+      "end_line": 4178,
+      "paragraph_count": 1112
+    }
+  ],
+  "parents_sha256": "f6f798d3ef3a3a4e3edaf8b1fd4ff0eb5255657880cc8cb7b529363693363175"
+}

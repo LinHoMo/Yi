@@ -230,7 +230,9 @@ def question_context(text: str) -> dict:
            "时间" if hits(TIME_WORDS) else "趋势")
     return {"class": cls, "focus": focus, "ask": ask, "scenario": topic.get("scenario", ""),
             "domain": topic.get("domain", ""), "advice": topic.get("advice", ""),
-            "use_key": key}
+            "use_key": key,
+            "payer": focus == "款项收回" and hits(("还清债", "我还款", "我还债", "还清贷款", "我欠的"))
+            and not hits(("欠我", "还给我", "借我的", "他还", "她还"))}
 
 
 def classify_question(text: str) -> str:

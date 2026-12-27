@@ -1,0 +1,875 @@
+{
+  "schema": "yi-reviewed/1",
+  "subject": "bazi",
+  "entries": [
+    {
+      "claim_id": "B007-A02",
+      "rule_id": "ming.strength",
+      "kind": "rule",
+      "summary": "任氏说，通常强的宜减力，弱的宜补助。若已经强到越压越激，便要顺着旺势去扶。若已弱到扶也无效，反而可以顺弱加以抑制。区分两者要看扶抑还能否奏效，书中未划数值界线。",
+      "book": "滴天髓阐微",
+      "edition": "ditian_sui_chanwei_dz.dz.txt",
+      "source_sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+      "locations": [
+        {
+          "anchor": "B007#J00-C013-P0003",
+          "chapter": "十三、体用",
+          "line": 1511
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f7ccfde51180488358ea7507c18918e90c98d71c77dd54b2d319df6f0579deec"
+    },
+    {
+      "claim_id": "B007-A11",
+      "rule_id": "ming.pattern",
+      "kind": "rule",
+      "summary": "任氏论月令，先辨出生那天月支里哪一股气当权，再看干支能否彼此接应。支中所藏要有天干引发和扶持。若选天干作取用的对象，得有支中当权之气配合。这股气还要显露出来，才谈得上扶持格局和用神。单列月支所藏的各干，还缺这几步核对。",
+      "book": "滴天髓阐微",
+      "edition": "ditian_sui_chanwei_dz.dz.txt",
+      "source_sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+      "locations": [
+        {
+          "anchor": "B007#J00-C015-P0003",
+          "chapter": "十五、月令",
+          "line": 1581
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "cfa66a150bee24706960dbcd861ee458ccbde30c17a8c1096a850ce49ba18037"
+    },
+    {
+      "claim_id": "B007-A12",
+      "rule_id": null,
+      "kind": "quote",
+      "summary": "任氏把出生时刻主事的气和当月当令的气合看。两者相应时，若日主喜这种配合，有利之处会更显著，若为日主所忌，不利也会加深。时刻拿不准，就很难细辨生克。时辰可靠时，即使略去时内分段，仍可判断大势。",
+      "book": "滴天髓阐微",
+      "edition": "ditian_sui_chanwei_dz.dz.txt",
+      "source_sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+      "locations": [
+        {
+          "anchor": "B007#J00-C016-P0003",
+          "chapter": "十六、生时",
+          "line": 1611
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "1f7592d1e35717466917005264042edc68c1f859d5ff843898ff0765f1ef2dac"
+    },
+    {
+      "claim_id": "B008-A07",
+      "rule_id": null,
+      "kind": "concept",
+      "summary": "看大运侧重地支，看流年侧重天干。这里把月令称为天元，排运以生月为起点，辨格先找月令里可取用的东西，再参看其余各支。交运好比嫁接树枝。书中举了干支交替和方位转折的例子，明确排除了气势连贯的交接。",
+      "book": "渊海子平",
+      "edition": "yuanhai_ziping_dz.dz.txt",
+      "source_sha256": "247dcf36bb948714abe3bf8a014267dddc6970bef0c35a47cb7f2becdab82af4",
+      "locations": [
+        {
+          "anchor": "B008#J00-C008-P0002",
+          "chapter": "论大运",
+          "line": 84
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "be574dcb11a6de471153c16c88d08c0ae566089b13b1c1bc56cce866e4874797"
+    },
+    {
+      "claim_id": "B008-A08",
+      "rule_id": "ming.dayun_yindong",
+      "kind": "rule",
+      "summary": "书里借甲乙行运举例，说明劫财、伤官、财、印等名称通常怎样解释。这些说法要回到原局，看格局需要什么、忌什么。仅凭运上十神的名字，推不出某件事必会发生。",
+      "book": "渊海子平",
+      "edition": "yuanhai_ziping_dz.dz.txt",
+      "source_sha256": "247dcf36bb948714abe3bf8a014267dddc6970bef0c35a47cb7f2becdab82af4",
+      "locations": [
+        {
+          "anchor": "B008#J00-C008-P0007",
+          "chapter": "论大运",
+          "line": 89
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "2f53c08479175cb60db5bbf793465967677ad4bbd0a0abc309871753bb590ca3"
+    },
+    {
+      "claim_id": "B010-A01",
+      "rule_id": "ming.dayun",
+      "kind": "rule",
+      "summary": "以出生的日时为起点。顺排取出生后头一个节，逆排取此前最后一个节，两端相差三天折作一岁。缺生时就算不准何时交运。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C005-P0120",
+          "chapter": "起例问答",
+          "line": 287
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0593cdc7931591d390f48d9ee1c0de67e250e1e211c8c00412b3dcc7c9d9bf87"
+    },
+    {
+      "claim_id": "B010-A02",
+      "rule_id": "qianli.direction",
+      "kind": "rule",
+      "summary": "四例都以出生月的干支为基准。按年干分阴阳，阳男和阴女往后排，阴男和阳女往前排。总述中的女命方向和例子有冲突。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C005-P0090",
+          "chapter": "起例问答",
+          "line": 257
+        },
+        {
+          "anchor": "B010#J00-C005-P0091",
+          "chapter": "起例问答",
+          "line": 258
+        },
+        {
+          "anchor": "B010#J00-C005-P0098",
+          "chapter": "起例问答",
+          "line": 265
+        },
+        {
+          "anchor": "B010#J00-C005-P0105",
+          "chapter": "起例问答",
+          "line": 272
+        },
+        {
+          "anchor": "B010#J00-C005-P0112",
+          "chapter": "起例问答",
+          "line": 279
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "8bc5a7093cca38f600a126a927b5c3c13e1d002b8c7bed357edfd1bf7a15f427"
+    },
+    {
+      "claim_id": "B010-A03",
+      "rule_id": "qianli.start",
+      "kind": "rule",
+      "summary": "顺排往后找节，逆排往前找节，按出生到交节的实际间隔计算。每够三天记一岁，余下的一天折一百二十天，一个时辰折十天，再把零数加到足岁上。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C005-P0120",
+          "chapter": "起例问答",
+          "line": 287
+        },
+        {
+          "anchor": "B010#J00-C005-P0141",
+          "chapter": "起例问答",
+          "line": 308
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "df6d93e965b8aaa7021ec1e226d808d01c4e25591ab792201d55536f965b44ef"
+    },
+    {
+      "claim_id": "B010-A04",
+      "rule_id": "qianli.strength",
+      "kind": "rule",
+      "summary": "书中以日柱的天干代表自身。看它在出生月旺还是衰，再核四柱中生助与克泄的多寡，以及年支、日支、时支上的气势。即使当令，克泄多也能归到中弱。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C010-P0001",
+          "chapter": "强弱篇",
+          "line": 965
+        },
+        {
+          "anchor": "B010#J00-C010-P0004",
+          "chapter": "强弱篇",
+          "line": 968
+        },
+        {
+          "anchor": "B010#J00-C010-P0005",
+          "chapter": "强弱篇",
+          "line": 969
+        },
+        {
+          "anchor": "B010#J00-C010-P0006",
+          "chapter": "强弱篇",
+          "line": 970
+        },
+        {
+          "anchor": "B010#J00-C010-P0032",
+          "chapter": "强弱篇",
+          "line": 996
+        },
+        {
+          "anchor": "B010#J00-C010-P0033",
+          "chapter": "强弱篇",
+          "line": 997
+        },
+        {
+          "anchor": "B010#J00-C010-P0034",
+          "chapter": "强弱篇",
+          "line": 998
+        },
+        {
+          "anchor": "B010#J00-C010-P0039",
+          "chapter": "强弱篇",
+          "line": 1003
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "1e5bc5730cc14e44fc4233d326c7126551ada3905816cd2685c308a29a61a28a"
+    },
+    {
+      "claim_id": "B010-A05",
+      "rule_id": "qianli.extremes",
+      "kind": "rule",
+      "summary": "日干得令又有许多助力，书中列到最强一档。失令并且克泄重，才归入最弱。得令但帮手少的列中强，得令却多受克泄的列中弱。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C010-P0008",
+          "chapter": "强弱篇",
+          "line": 972
+        },
+        {
+          "anchor": "B010#J00-C010-P0014",
+          "chapter": "强弱篇",
+          "line": 978
+        },
+        {
+          "anchor": "B010#J00-C010-P0036",
+          "chapter": "强弱篇",
+          "line": 1000
+        },
+        {
+          "anchor": "B010#J00-C010-P0039",
+          "chapter": "强弱篇",
+          "line": 1003
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "6405fcc2840b18878e8cea14d26ac023ce5fd2377f52cb585c590848727d2383"
+    },
+    {
+      "claim_id": "B010-A06",
+      "rule_id": "qianli.fuyi",
+      "kind": "rule",
+      "summary": "在通常的强弱判断中，日干偏强就宜减轻它的力量，偏弱则宜增加助力。若符合从旺格，书中改为顺着旺势，用比劫。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C010-P0021",
+          "chapter": "强弱篇",
+          "line": 985
+        },
+        {
+          "anchor": "B010#J00-C010-P0049",
+          "chapter": "强弱篇",
+          "line": 1013
+        },
+        {
+          "anchor": "B010#J00-C010-P0050",
+          "chapter": "强弱篇",
+          "line": 1014
+        },
+        {
+          "anchor": "B010#J00-C014-P0085",
+          "chapter": "外格篇",
+          "line": 1738
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "082707d2311fcb63a5060c65b10baf4d2213a2682c0e4abb5758f539c8545e05"
+    },
+    {
+      "claim_id": "B010-A07",
+      "rule_id": "qianli.blade",
+      "kind": "rule",
+      "summary": "查刃时先找日干的禄位，阴干沿反方向移一支。乙的刃是寅，辛的刃是申，癸的刃是亥。乙日遇寅月仍要从寅里另取格。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C012-P0011",
+          "chapter": "比劫禄刃篇",
+          "line": 1321
+        },
+        {
+          "anchor": "B010#J00-C012-P0012",
+          "chapter": "比劫禄刃篇",
+          "line": 1322
+        },
+        {
+          "anchor": "B010#J00-C014-P0164",
+          "chapter": "外格篇",
+          "line": 1817
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0ef6ea6d7e090faa684e868f9030281f4b2b502318c659e5632e099fb84be719"
+    },
+    {
+      "claim_id": "B010-A08",
+      "rule_id": "qianli.pattern",
+      "kind": "rule",
+      "summary": "取八格先找透出的月支本气。本气没透，再看其他藏干谁透出。若有两项同时透出，或月内藏干全未透出，就要比较力量，优先选未遭克合且有力的一项。比肩和劫财不能立格，禄和刃归到外格。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C013-P0005",
+          "chapter": "格局篇",
+          "line": 1379
+        },
+        {
+          "anchor": "B010#J00-C013-P0006",
+          "chapter": "格局篇",
+          "line": 1380
+        },
+        {
+          "anchor": "B010#J00-C013-P0007",
+          "chapter": "格局篇",
+          "line": 1381
+        },
+        {
+          "anchor": "B010#J00-C013-P0008",
+          "chapter": "格局篇",
+          "line": 1382
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "7f7122831b745373dabbce7ab6432e757d7df5e4bc9e0f79f0248c63aaff37d3"
+    },
+    {
+      "claim_id": "B010-A09",
+      "rule_id": "qianli.official",
+      "kind": "rule",
+      "summary": "定为正官格后，日主有力并得财星生官是书中所列的一种成格情形。查破格要看伤官出现时是否缺印，还要看刑、冲、破、害及七杀混入。有印时，第一项的条件就不齐。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C013-P0136",
+          "chapter": "格局篇",
+          "line": 1510
+        },
+        {
+          "anchor": "B010#J00-C013-P0137",
+          "chapter": "格局篇",
+          "line": 1511
+        },
+        {
+          "anchor": "B010#J00-C013-P0138",
+          "chapter": "格局篇",
+          "line": 1512
+        },
+        {
+          "anchor": "B010#J00-C013-P0139",
+          "chapter": "格局篇",
+          "line": 1513
+        },
+        {
+          "anchor": "B010#J00-C013-P0140",
+          "chapter": "格局篇",
+          "line": 1514
+        },
+        {
+          "anchor": "B010#J00-C013-P0163",
+          "chapter": "格局篇",
+          "line": 1537
+        },
+        {
+          "anchor": "B010#J00-C013-P0164",
+          "chapter": "格局篇",
+          "line": 1538
+        },
+        {
+          "anchor": "B010#J00-C013-P0165",
+          "chapter": "格局篇",
+          "line": 1539
+        },
+        {
+          "anchor": "B010#J00-C013-P0166",
+          "chapter": "格局篇",
+          "line": 1540
+        },
+        {
+          "anchor": "B010#J00-C013-P0167",
+          "chapter": "格局篇",
+          "line": 1541
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "ae3e3e1c1c0737e7ece21f33d123eefb5d4e28f458c29747f616c64bf82d334c"
+    },
+    {
+      "claim_id": "B010-A10",
+      "rule_id": "qianli.use",
+      "kind": "rule",
+      "summary": "正官格而日主偏弱时，若财星分量重，先考虑比肩或劫财，两者都没有才改用印。若伤官、食神偏多，直接考虑印。书中提醒还要权衡具体命局。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C013-P0223",
+          "chapter": "格局篇",
+          "line": 1597
+        },
+        {
+          "anchor": "B010#J00-C013-P0224",
+          "chapter": "格局篇",
+          "line": 1598
+        },
+        {
+          "anchor": "B010#J00-C013-P0225",
+          "chapter": "格局篇",
+          "line": 1599
+        },
+        {
+          "anchor": "B010#J00-C013-P0264",
+          "chapter": "格局篇",
+          "line": 1638
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "68ecca258feb8fddfc07ced6071d6eb522dce1e7e263f5d4ceb7aa132e9bb426"
+    },
+    {
+      "claim_id": "B010-A11",
+      "rule_id": "qianli.special",
+      "kind": "rule",
+      "summary": "从杀要同时满足几项条件。日主已经衰弱，七杀既多又强，缺乏印星生助，日主也确实承受不住七杀。如果有印能帮身，这条就不成立。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C014-P0064",
+          "chapter": "外格篇",
+          "line": 1717
+        },
+        {
+          "anchor": "B010#J00-C014-P0065",
+          "chapter": "外格篇",
+          "line": 1718
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "be5125f3e31b3e8ea1cdff0a5b1ab2df281576d3e673e057834f08ece02eec37"
+    },
+    {
+      "claim_id": "B010-A12",
+      "rule_id": "qianli.hua",
+      "kind": "rule",
+      "summary": "判断丁壬能否化木，要看日干是否与月干或时干相合，再查月份和破格因素。书里列寅、卯、亥、未四个月，并要求无金。相邻仍可能失令，年干与日干隔位也会妨碍成化。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C014-P0098",
+          "chapter": "外格篇",
+          "line": 1751
+        },
+        {
+          "anchor": "B010#J00-C014-P0134",
+          "chapter": "外格篇",
+          "line": 1787
+        },
+        {
+          "anchor": "B010#J00-C014-P0135",
+          "chapter": "外格篇",
+          "line": 1788
+        },
+        {
+          "anchor": "B010#J00-C014-P0137",
+          "chapter": "外格篇",
+          "line": 1790
+        },
+        {
+          "anchor": "B010#J00-C014-P0138",
+          "chapter": "外格篇",
+          "line": 1791
+        },
+        {
+          "anchor": "B010#J00-C014-P0140",
+          "chapter": "外格篇",
+          "line": 1793
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "61efc4e322efbf2eeacce6ff6f268afeef504eb8660296687c81d2c2c6f89888"
+    },
+    {
+      "claim_id": "B010-A13",
+      "rule_id": "qianli.month_blade",
+      "kind": "rule",
+      "summary": "书里只对甲生卯月、庚生酉月和壬生子月立月刃格。其他日干即使在月支遇刃，也要另看月内藏干。午月生人，丙日看己土伤官，戊日看丁火正印。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C014-P0159",
+          "chapter": "外格篇",
+          "line": 1812
+        },
+        {
+          "anchor": "B010#J00-C014-P0163",
+          "chapter": "外格篇",
+          "line": 1816
+        },
+        {
+          "anchor": "B010#J00-C014-P0164",
+          "chapter": "外格篇",
+          "line": 1817
+        },
+        {
+          "anchor": "B010#J00-C014-P0165",
+          "chapter": "外格篇",
+          "line": 1818
+        },
+        {
+          "anchor": "B010#J00-C014-P0166",
+          "chapter": "外格篇",
+          "line": 1819
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "518f36351d6ff2fe78aa84289686a27a6c91b0fde2b4cd99fbb4f0a7a708d6a5"
+    },
+    {
+      "claim_id": "B010-A14",
+      "rule_id": "qianli.decades",
+      "kind": "rule",
+      "summary": "作者把一步大运的十年分成两段。头五年看运干七分、运支三分，余下五年换成运支七分、运干三分。两段都得合看干支。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C015-P0082",
+          "chapter": "运限篇",
+          "line": 1917
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "0b5118057c77b1dcec5165872141be74e654dfa2959de45268c140c707afd8af"
+    },
+    {
+      "claim_id": "B010-A15",
+      "rule_id": "qianli.years",
+      "kind": "rule",
+      "summary": "看一年时，把年干和年支放在一起，逐一看对用神是帮助还是牵制。还要看原局是否克住或合住它们，同期大运又会助谁、制谁。干支作用相反时要兼顾双方，不能各管半年。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C016-P0002",
+          "chapter": "流年篇",
+          "line": 1983
+        },
+        {
+          "anchor": "B010#J00-C016-P0003",
+          "chapter": "流年篇",
+          "line": 1984
+        },
+        {
+          "anchor": "B010#J00-C016-P0004",
+          "chapter": "流年篇",
+          "line": 1985
+        },
+        {
+          "anchor": "B010#J00-C016-P0005",
+          "chapter": "流年篇",
+          "line": 1986
+        },
+        {
+          "anchor": "B010#J00-C016-P0011",
+          "chapter": "流年篇",
+          "line": 1992
+        },
+        {
+          "anchor": "B010#J00-C016-P0012",
+          "chapter": "流年篇",
+          "line": 1993
+        },
+        {
+          "anchor": "B010#J00-C016-P0020",
+          "chapter": "流年篇",
+          "line": 2001
+        },
+        {
+          "anchor": "B010#J00-C016-P0023",
+          "chapter": "流年篇",
+          "line": 2004
+        },
+        {
+          "anchor": "B010#J00-C016-P0024",
+          "chapter": "流年篇",
+          "line": 2005
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "9571a9d94868bd761746bd81bf0c441c13586582cd15101e185b8d5136638b5a"
+    },
+    {
+      "claim_id": "B010-A16",
+      "rule_id": "qianli.season",
+      "kind": "rule",
+      "summary": "按交节时刻定月令，再查日干在各支上的气势。春天木旺，夏天火旺，秋天金旺，冬天水旺。四立各自往前数十八天，另作土旺看。从长生到帝旺共五个阶段，书中都归为气盛。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C006-P0005",
+          "chapter": "天干篇",
+          "line": 379
+        },
+        {
+          "anchor": "B010#J00-C006-P0007",
+          "chapter": "天干篇",
+          "line": 381
+        },
+        {
+          "anchor": "B010#J00-C006-P0008",
+          "chapter": "天干篇",
+          "line": 382
+        },
+        {
+          "anchor": "B010#J00-C006-P0009",
+          "chapter": "天干篇",
+          "line": 383
+        },
+        {
+          "anchor": "B010#J00-C006-P0025",
+          "chapter": "天干篇",
+          "line": 399
+        },
+        {
+          "anchor": "B010#J00-C006-P0027",
+          "chapter": "天干篇",
+          "line": 401
+        },
+        {
+          "anchor": "B010#J00-C006-P0046",
+          "chapter": "天干篇",
+          "line": 420
+        },
+        {
+          "anchor": "B010#J00-C006-P0065",
+          "chapter": "天干篇",
+          "line": 439
+        },
+        {
+          "anchor": "B010#J00-C006-P0084",
+          "chapter": "天干篇",
+          "line": 458
+        },
+        {
+          "anchor": "B010#J00-C006-P0102",
+          "chapter": "天干篇",
+          "line": 476
+        },
+        {
+          "anchor": "B010#J00-C006-P0120",
+          "chapter": "天干篇",
+          "line": 494
+        },
+        {
+          "anchor": "B010#J00-C006-P0138",
+          "chapter": "天干篇",
+          "line": 512
+        },
+        {
+          "anchor": "B010#J00-C006-P0154",
+          "chapter": "天干篇",
+          "line": 528
+        },
+        {
+          "anchor": "B010#J00-C006-P0170",
+          "chapter": "天干篇",
+          "line": 544
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f45052c29c5ee6085fb57c751d35dc63b4646e80e00179580b2a97b25575c993"
+    },
+    {
+      "claim_id": "B010-A17",
+      "rule_id": "qianli.eight_use",
+      "kind": "rule",
+      "summary": "财、印、食神、七杀和伤官这五类格局中，书里对日主弱的情形分别举例。财势偏重时用比肩、劫财，官杀偏多时用印。若几种条件同时出现，还要就具体组合来衡量。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C013-P0230",
+          "chapter": "格局篇",
+          "line": 1604
+        },
+        {
+          "anchor": "B010#J00-C013-P0232",
+          "chapter": "格局篇",
+          "line": 1606
+        },
+        {
+          "anchor": "B010#J00-C013-P0233",
+          "chapter": "格局篇",
+          "line": 1607
+        },
+        {
+          "anchor": "B010#J00-C013-P0236",
+          "chapter": "格局篇",
+          "line": 1610
+        },
+        {
+          "anchor": "B010#J00-C013-P0237",
+          "chapter": "格局篇",
+          "line": 1611
+        },
+        {
+          "anchor": "B010#J00-C013-P0239",
+          "chapter": "格局篇",
+          "line": 1613
+        },
+        {
+          "anchor": "B010#J00-C013-P0243",
+          "chapter": "格局篇",
+          "line": 1617
+        },
+        {
+          "anchor": "B010#J00-C013-P0244",
+          "chapter": "格局篇",
+          "line": 1618
+        },
+        {
+          "anchor": "B010#J00-C013-P0245",
+          "chapter": "格局篇",
+          "line": 1619
+        },
+        {
+          "anchor": "B010#J00-C013-P0250",
+          "chapter": "格局篇",
+          "line": 1624
+        },
+        {
+          "anchor": "B010#J00-C013-P0251",
+          "chapter": "格局篇",
+          "line": 1625
+        },
+        {
+          "anchor": "B010#J00-C013-P0253",
+          "chapter": "格局篇",
+          "line": 1627
+        },
+        {
+          "anchor": "B010#J00-C013-P0257",
+          "chapter": "格局篇",
+          "line": 1631
+        },
+        {
+          "anchor": "B010#J00-C013-P0258",
+          "chapter": "格局篇",
+          "line": 1632
+        },
+        {
+          "anchor": "B010#J00-C013-P0259",
+          "chapter": "格局篇",
+          "line": 1633
+        },
+        {
+          "anchor": "B010#J00-C013-P0264",
+          "chapter": "格局篇",
+          "line": 1638
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "be93fe1f6dc2d1cc0c0ef8edd5ccc2af85576eb857b827e54df41b7983056c7f"
+    },
+    {
+      "claim_id": "B010-A18",
+      "rule_id": "qianli.strong_use",
+      "kind": "rule",
+      "summary": "书中对财格、印格、食神格、七杀格和伤官格都举过用财的例子。共同前提是日主有力，印星又多或分量重。日主弱或印轻时，需要另找适用条文。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C013-P0230",
+          "chapter": "格局篇",
+          "line": 1604
+        },
+        {
+          "anchor": "B010#J00-C013-P0235",
+          "chapter": "格局篇",
+          "line": 1609
+        },
+        {
+          "anchor": "B010#J00-C013-P0236",
+          "chapter": "格局篇",
+          "line": 1610
+        },
+        {
+          "anchor": "B010#J00-C013-P0241",
+          "chapter": "格局篇",
+          "line": 1615
+        },
+        {
+          "anchor": "B010#J00-C013-P0243",
+          "chapter": "格局篇",
+          "line": 1617
+        },
+        {
+          "anchor": "B010#J00-C013-P0247",
+          "chapter": "格局篇",
+          "line": 1621
+        },
+        {
+          "anchor": "B010#J00-C013-P0250",
+          "chapter": "格局篇",
+          "line": 1624
+        },
+        {
+          "anchor": "B010#J00-C013-P0255",
+          "chapter": "格局篇",
+          "line": 1629
+        },
+        {
+          "anchor": "B010#J00-C013-P0257",
+          "chapter": "格局篇",
+          "line": 1631
+        },
+        {
+          "anchor": "B010#J00-C013-P0262",
+          "chapter": "格局篇",
+          "line": 1636
+        },
+        {
+          "anchor": "B010#J00-C013-P0264",
+          "chapter": "格局篇",
+          "line": 1638
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "761b6cb43fbff30830dc960470b512789ea91d7748fe62fecc7ac07e584e782a"
+    }
+  ]
+}

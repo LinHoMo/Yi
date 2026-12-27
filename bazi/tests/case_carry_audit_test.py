@@ -2,10 +2,11 @@
 """案例库考点承载面审计：入册／候选两层，9 例书句说「有情」而 expected 无一能承载（631 批立）。
 
 一、全库分层（本批第一次把它量出来并锁住）
-  · 档案：`bazi/data/cases/*.json`（17 份）合计 **667 例**。
+  · 档案：`bazi/data/cases/*.json` 合计 **741 例**（含 859 批新增《千里命稿》候选池）。
   · 其中 **入册 483 例**（`expected` 非空，一例一考点，书证门 [41] 的 464／464 就是这个集合）；
-  · **候选池 184 例**（`expected` 为空，带 `enroll_status`／`case_kind`／`labels`／`verdict`，
-    来自 `shenfeng_candidates.json` 157／`dts_candidates.json` 15／`dts_manual_candidates.json` 12）。
+  · **候选池 258 例**（`expected` 为空，带 `enroll_status`／`case_kind`／`labels`／`verdict`，
+    来自 `shenfeng_candidates.json` 157／`dts_candidates.json` 15／`dts_manual_candidates.json` 12／
+    `qianli_candidates.json` 74）。
   两层互斥：入册必有 `expected`、候选必无——本批把这条也锁住，防止「把候选当入册」或反向。
 
 二、考点承载面缺口（只在入册层统计）
@@ -41,11 +42,11 @@ if str(BAZI / "scripts") not in sys.path:
 
 CASES_DIR = BAZI / "data" / "cases"
 
-TOTAL = 667
+TOTAL = 741
 ENROLLED = 483
-POOL = 184
+POOL = 258
 POOL_FILES = {"shenfeng_candidates.json": 157, "dts_candidates.json": 15,
-              "dts_manual_candidates.json": 12}
+              "dts_manual_candidates.json": 12, "qianli_candidates.json": 74}
 YOUQING_IDS = {"BY002", "ZP009", "ZP013", "CE006", "ZE041", "DT001", "DT005", "HU006", "HU008"}
 YINCHENG_IDS = {"ZP031"}
 ZERO_COVER = ("无力", "格之最高", "用之杂者", "兼格")
@@ -84,8 +85,8 @@ def _report(errs: list[str]) -> int:
         for e in errs:
             print("   -", e)
         return 1
-    print("√ 案例承载面审计：全库 667 例＝入册 483（expected 非空、一例一考点）＋候选 184（无 expected，"
-          "来自 shenfeng/dts/dts_manual 三个候选池）；入册 quote 含「有情」9 例而 expected 无一能承载，"
+    print("√ 案例承载面审计：全库 741 例＝入册 483（expected 非空、一例一考点）＋候选 258（无 expected，"
+          "来自 shenfeng/dts/dts_manual/qianli 四个候选池）；入册 quote 含「有情」9 例而 expected 无一能承载，"
           "含「因成得败」1 例（ZP031）同理；有力已覆盖 1 例（ZC023）；无力／格之最高／用之杂者／兼格 四词 0 覆盖")
     return 0
 

@@ -61,6 +61,9 @@ PENDING_UNTRACKED: dict[str, str] = {}
 # 2026-11-24 时间边界批：B-1 收口新增的 entry_passthrough_test.py 已随本批 commit 入库，
 # 按 2026-11-23 checkpoint 的同一口径从待入库面移入已登记面（条目保留不删，仍是登记回挂而非改小期望）。
 SHIPPED_AT_CHECKPOINT: dict[str, str] = {
+    "bazi/tests/qianli_candidates_test.py": "第八百五十九批候选池，fabcdde 入库",
+    "liuyao/tests/eval_cache_env_test.py": "第九百八十八批评测缓存回归，纳入跟踪",
+    "liuyao/tests/yingqi_order_rule_test.py": "第九百八十七批应期排序回归，纳入跟踪",
     "liuyao/tests/feedback_delivery_test.py": "已随 2026-12-12 提交入库（登记回挂；原待入库面移入）",
     "bazi/tests/entry_passthrough_test.py": "已随 2026-11-24 时间边界批入库（B-1 L3 入口 --tz/--boundary 透传回归）",
     "bazi/tests/canonical_tables_test.py": "已随 2026-11-23 checkpoint 入库（登记回挂）",

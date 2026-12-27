@@ -61,7 +61,7 @@ MANUAL: tuple[tuple, ...] = (
     ("yimao", 1304, "酉", "丁酉", "比", "", "庚子", "占庚子日摇会，果获之"),
     ("yimao", 1459, "辰", "甲辰", "大有", "", "乙卯", "占弟兄，后应乙卯日到"),
     ("yimao", 1459, "巳", "己酉", "剥", "旅", "甲寅", "占仆来，后及甲寅日乃至"),
-    ("yilin_buyi", 217, "亥", "甲辰", "家人", "益", "己酉", "十月甲辰日卜得家人之益，果应己酉日到"),
+    ("yilin_buyi", 217, "亥", "甲辰", "家人", "益", "己酉", "问行人·妇占夫到，果应己酉日到"),
 )
 
 BOOK_CN = {"yimao": "《易冒》", "yilin_buyi": "《易林補遺》"}
@@ -164,6 +164,20 @@ def main() -> int:
         return 1
     text = json.dumps(pool, ensure_ascii=False, indent=2) + "\n"
     if args.write:
+        # 开卷留痕属历史事件，重建基座时原样保留（只追加不改写）；
+        # 否则 --write 会把已开卷池静默打回「未开卷」并丢掉判卷指纹。
+        if OUT.is_file():
+            try:
+                old = json.loads(OUT.read_text(encoding="utf-8"))
+                if old.get("open_result") is not None:
+                    pool["open_result"] = old["open_result"]
+                    old_status = {c.get("id"): c.get("enroll_status") for c in old.get("cases") or []}
+                    for case in pool["cases"]:
+                        if old_status.get(case["id"]) == "已开卷一次·逐例红绿·无率值":
+                            case["enroll_status"] = old_status[case["id"]]
+                    text = json.dumps(pool, ensure_ascii=False, indent=2) + "\n"
+            except (OSError, ValueError):
+                pass
         OUT.write_text(text, encoding="utf-8")
         print(f"[byq] 已写入 {OUT.name}：候选 {len(pool['cases'])} 案")
         return 0

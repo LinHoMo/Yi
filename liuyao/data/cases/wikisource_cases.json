@@ -924,7 +924,7 @@
         "generation": "三世"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "父母",
         "use_god_branch": "申",
         "use_god_position": "",
@@ -1035,7 +1035,7 @@
         "generation": "四世"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "妻财",
         "use_god_branch": "卯",
         "use_god_position": "",
@@ -2192,7 +2192,7 @@
         "generation": "二世"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "兄弟",
         "use_god_branch": "申",
         "use_god_position": "",
@@ -2207,7 +2207,7 @@
         "offset": 1457,
         "wikitext_head": "午月丁亥日占本日陰晴得逐之否"
       },
-      "note": "有吉凶无可靠验期：只评方向/用神，应期 N/A"
+      "note": "天气题无吉凶对照：只评用神，应期 N/A"
     },
     {
       "id": "WSD010",
@@ -2228,7 +2228,7 @@
         "generation": "归魂"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "子孙",
         "use_god_branch": "午",
         "use_god_position": "",
@@ -2243,7 +2243,7 @@
         "offset": 1571,
         "wikitext_head": "丑月戊辰日久雪占晴﹐得隨之震"
       },
-      "note": "有吉凶无可靠验期：只评方向/用神，应期 N/A"
+      "note": "天气题无吉凶对照：只评用神，应期 N/A"
     },
     {
       "id": "WSD011",
@@ -2264,7 +2264,7 @@
         "generation": "五世"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "父母",
         "use_god_branch": "",
         "use_god_position": "",
@@ -2279,7 +2279,7 @@
         "offset": 1666,
         "wikitext_head": "卯月丁巳日占何日雨﹕得渙之坎卦"
       },
-      "note": "有吉凶无可靠验期：只评方向/用神，应期 N/A"
+      "note": "天气题无吉凶对照：只评用神，应期 N/A"
     },
     {
       "id": "WSD012",
@@ -2302,7 +2302,7 @@
         "generation": "游魂"
       },
       "expected": {
-        "verdict": "吉",
+        "verdict": null,
         "use_god": "子孙",
         "use_god_branch": "戌",
         "use_god_position": "",
@@ -2317,7 +2317,7 @@
         "offset": 1733,
         "wikitext_head": "酉月癸未日占何晴。得訟之隨卦"
       },
-      "note": "有吉凶无可靠验期：只评方向/用神，应期 N/A"
+      "note": "天气题无吉凶对照：只评用神，应期 N/A"
     },
     {
       "id": "WSD013",

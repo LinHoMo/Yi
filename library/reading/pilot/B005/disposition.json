@@ -1,0 +1,548 @@
+{
+  "source_id": "B005",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「何知章」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卷首语」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「经验云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C030",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C035",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「火珠林」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C036",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C037",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C038",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C039",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C040",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C041",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「经验云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C042",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C043",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C044",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C045",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C046",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「断易天机」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C047",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C048",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C049",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C050",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C051",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「火珠林云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C052",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C053",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C054",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C055",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C056",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C057",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C058",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C059",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C060",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「火株林云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C061",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C062",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C063",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C064",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C065",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C066",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C067",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C068",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C069",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「经验云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C070",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C071",
+      "status": "empty",
+      "reason": "「占分娩第九」为类目标题行，无独立正文段落；其下内容由后续小节承载"
+    },
+    {
+      "chapter_id": "J00-C072",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C073",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C074",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「经验云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C075",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C076",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C077",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「火珠林云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C078",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C079",
+      "status": "empty",
+      "reason": "「选举占第十」为类目标题行，无独立正文段落；其下内容由后续小节承载"
+    },
+    {
+      "chapter_id": "J00-C080",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C081",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「经验云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C082",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C083",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C084",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C085",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C086",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C087",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C088",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「火珠林云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C089",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「断易天机」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C090",
+      "status": "empty",
+      "reason": "「总断门第一」为类目标题行，无独立正文段落；其下内容由后续小节承载"
+    },
+    {
+      "chapter_id": "J00-C091",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「孙膑总断歌」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C092",
+      "status": "empty",
+      "reason": "「占天时第二」为类目标题行，无独立正文段落；其下内容由后续小节承载"
+    },
+    {
+      "chapter_id": "J00-C093",
+      "status": "read_background",
+      "reason": "「鬼谷辨爻法」六爻位置晴雨程度表，作主题背景参考，不单独立主张（书内自注表列有错位，依原著保存）"
+    },
+    {
+      "chapter_id": "J00-C094",
+      "status": "read_cited",
+      "cited_by": [
+        "B005-A01",
+        "B005-A02"
+      ],
+      "reason": "「孙膑探玄歌」属占天时晴雨主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C095",
+      "status": "read_cited",
+      "cited_by": [
+        "B005-A03",
+        "B005-A04",
+        "B005-A05",
+        "B005-A06",
+        "B005-A07"
+      ],
+      "reason": "「天玄赋」属占天时晴雨主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C096",
+      "status": "read_cited",
+      "cited_by": [
+        "B005-A08"
+      ],
+      "reason": "「卜筮元龟」属占天时晴雨主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C097",
+      "status": "read_cited",
+      "cited_by": [
+        "B005-A09"
+      ],
+      "reason": "「洞林秘诀」属占天时晴雨主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C098",
+      "status": "read_cited",
+      "cited_by": [
+        "B005-A10",
+        "B005-A11",
+        "B005-A12",
+        "B005-A13"
+      ],
+      "reason": "「海底眼云」属占天时晴雨主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C099",
+      "status": "empty",
+      "reason": "「占地理第三」为类目标题行，无独立正文段落；其下内容由后续小节承载"
+    },
+    {
+      "chapter_id": "J00-C100",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「鬼谷辨爻法」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C101",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「天玄赋」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C102",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「洞林秘诀」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C103",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「海底眼云」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C104",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为占天时晴雨（J00-C094~J00-C098），本章「卜筮元龟」未纳入本次精读范围"
+    }
+  ]
+}

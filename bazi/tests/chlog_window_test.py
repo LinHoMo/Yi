@@ -145,7 +145,8 @@ def selftest(ch_text: str, ix_text: str) -> int:
     bad1[i1] = bad1[i1].replace(m.group(0), "第" + int2cn(cn2int(m.group(1)) + 2) + "批")
     f1, _ = check("\n".join(bad1), ix_text)
     ok1 = any("不连续" in x for x in f1)
-    i2 = max(i for i, l in enumerate(ch_lines) if l.startswith("## "))
+    # 末尾还可能有无批号的历史小节，负例必须删到实际窗口里的末批。
+    i2 = max(i for i, line in enumerate(ch_lines) if HEAD.match(line))
     f2, _ = check("\n".join(ch_lines[:i2]), ix_text)
     ok2 = any("应为 15 条" in x for x in f2) and any("不紧邻" in x for x in f2)
     f3, _ = check(ch_text, ix_text + "\n" + ch_lines[i1] + "\n")

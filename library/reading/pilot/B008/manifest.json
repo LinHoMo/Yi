@@ -1,0 +1,632 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B008",
+  "source_file": "yuanhai_ziping_dz.dz.txt",
+  "source_sha256": "247dcf36bb948714abe3bf8a014267dddc6970bef0c35a47cb7f2becdab82af4",
+  "source_bytes": 179388,
+  "total_lines": 2551,
+  "body_start_line": 27,
+  "chapter_count": 77,
+  "paragraph_count": 2366,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "论天干地支暗藏总诀",
+      "volume": 0,
+      "start_line": 27,
+      "end_line": 40,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "又地支藏遁歌",
+      "volume": 0,
+      "start_line": 41,
+      "end_line": 43,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "论五行生剋制化各有所喜所害例",
+      "volume": 0,
+      "start_line": 44,
+      "end_line": 51,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "论日为主",
+      "volume": 0,
+      "start_line": 52,
+      "end_line": 58,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "论月令",
+      "volume": 0,
+      "start_line": 59,
+      "end_line": 67,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "论太岁吉凶",
+      "volume": 0,
+      "start_line": 68,
+      "end_line": 75,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "论征太岁",
+      "volume": 0,
+      "start_line": 76,
+      "end_line": 81,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "论大运",
+      "volume": 0,
+      "start_line": 82,
+      "end_line": 96,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "论疾病",
+      "volume": 0,
+      "start_line": 97,
+      "end_line": 110,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "论性情",
+      "volume": 0,
+      "start_line": 111,
+      "end_line": 119,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "干支体象天干",
+      "volume": 0,
+      "start_line": 120,
+      "end_line": 132,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "干支体象地支",
+      "volume": 0,
+      "start_line": 133,
+      "end_line": 147,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "论伤官",
+      "volume": 0,
+      "start_line": 148,
+      "end_line": 185,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "伤官说",
+      "volume": 0,
+      "start_line": 186,
+      "end_line": 211,
+      "paragraph_count": 24
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "论食神",
+      "volume": 0,
+      "start_line": 212,
+      "end_line": 227,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "论正财",
+      "volume": 0,
+      "start_line": 228,
+      "end_line": 266,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "正官论",
+      "volume": 0,
+      "start_line": 267,
+      "end_line": 314,
+      "paragraph_count": 45
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "论七杀",
+      "volume": 0,
+      "start_line": 315,
+      "end_line": 333,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "论官星太过",
+      "volume": 0,
+      "start_line": 334,
+      "end_line": 338,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "论官杀混杂要制伏",
+      "volume": 0,
+      "start_line": 339,
+      "end_line": 381,
+      "paragraph_count": 40
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "论倒食",
+      "volume": 0,
+      "start_line": 382,
+      "end_line": 389,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "论劫财",
+      "volume": 0,
+      "start_line": 390,
+      "end_line": 401,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "论阳刃",
+      "volume": 0,
+      "start_line": 402,
+      "end_line": 423,
+      "paragraph_count": 20
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "论日刃",
+      "volume": 0,
+      "start_line": 424,
+      "end_line": 433,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "论日贵",
+      "volume": 0,
+      "start_line": 434,
+      "end_line": 444,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "论日德",
+      "volume": 0,
+      "start_line": 445,
+      "end_line": 457,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C027",
+      "title": "论魁罡",
+      "volume": 0,
+      "start_line": 458,
+      "end_line": 469,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C028",
+      "title": "论金神",
+      "volume": 0,
+      "start_line": 470,
+      "end_line": 483,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C029",
+      "title": "六亲总篇",
+      "volume": 0,
+      "start_line": 484,
+      "end_line": 495,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C030",
+      "title": "论父",
+      "volume": 0,
+      "start_line": 496,
+      "end_line": 503,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C031",
+      "title": "论母",
+      "volume": 0,
+      "start_line": 504,
+      "end_line": 512,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C032",
+      "title": "论兄弟姊妹",
+      "volume": 0,
+      "start_line": 513,
+      "end_line": 523,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C033",
+      "title": "论妻妾",
+      "volume": 0,
+      "start_line": 524,
+      "end_line": 542,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C034",
+      "title": "论子息",
+      "volume": 0,
+      "start_line": 543,
+      "end_line": 557,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C035",
+      "title": "论小儿",
+      "volume": 0,
+      "start_line": 558,
+      "end_line": 566,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C036",
+      "title": "论小儿关煞",
+      "volume": 0,
+      "start_line": 567,
+      "end_line": 576,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C037",
+      "title": "论妇人总诀",
+      "volume": 0,
+      "start_line": 577,
+      "end_line": 614,
+      "paragraph_count": 36
+    },
+    {
+      "chapter_id": "J00-C038",
+      "title": "阴命赋",
+      "volume": 0,
+      "start_line": 615,
+      "end_line": 629,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C039",
+      "title": "女命总断歌",
+      "volume": 0,
+      "start_line": 630,
+      "end_line": 653,
+      "paragraph_count": 22
+    },
+    {
+      "chapter_id": "J00-C040",
+      "title": "女命富贵贫贱篇",
+      "volume": 0,
+      "start_line": 654,
+      "end_line": 683,
+      "paragraph_count": 28
+    },
+    {
+      "chapter_id": "J00-C041",
+      "title": "滚浪桃花",
+      "volume": 0,
+      "start_line": 684,
+      "end_line": 697,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C042",
+      "title": "女命贵格",
+      "volume": 0,
+      "start_line": 698,
+      "end_line": 718,
+      "paragraph_count": 19
+    },
+    {
+      "chapter_id": "J00-C043",
+      "title": "女命贱格",
+      "volume": 0,
+      "start_line": 719,
+      "end_line": 741,
+      "paragraph_count": 21
+    },
+    {
+      "chapter_id": "J00-C044",
+      "title": "子平举要歌",
+      "volume": 0,
+      "start_line": 742,
+      "end_line": 749,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C045",
+      "title": "详解定真论",
+      "volume": 0,
+      "start_line": 750,
+      "end_line": 765,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C046",
+      "title": "喜忌篇",
+      "volume": 0,
+      "start_line": 766,
+      "end_line": 892,
+      "paragraph_count": 124
+    },
+    {
+      "chapter_id": "J00-C047",
+      "title": "看命入式",
+      "volume": 0,
+      "start_line": 893,
+      "end_line": 904,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C048",
+      "title": "神趣八法",
+      "volume": 0,
+      "start_line": 905,
+      "end_line": 914,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C049",
+      "title": "杂论口诀",
+      "volume": 0,
+      "start_line": 915,
+      "end_line": 1001,
+      "paragraph_count": 85
+    },
+    {
+      "chapter_id": "J00-C050",
+      "title": "群兴论",
+      "volume": 0,
+      "start_line": 1002,
+      "end_line": 1010,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C051",
+      "title": "论兴亡",
+      "volume": 0,
+      "start_line": 1011,
+      "end_line": 1015,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C052",
+      "title": "宝法第一",
+      "volume": 0,
+      "start_line": 1016,
+      "end_line": 1022,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C053",
+      "title": "宝法第二",
+      "volume": 0,
+      "start_line": 1023,
+      "end_line": 1031,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C054",
+      "title": "寸金搜髓论印净禪师",
+      "volume": 0,
+      "start_line": 1032,
+      "end_line": 1092,
+      "paragraph_count": 59
+    },
+    {
+      "chapter_id": "J00-C055",
+      "title": "论命细法",
+      "volume": 0,
+      "start_line": 1093,
+      "end_line": 1153,
+      "paragraph_count": 59
+    },
+    {
+      "chapter_id": "J00-C056",
+      "title": "心镜歌",
+      "volume": 0,
+      "start_line": 1154,
+      "end_line": 1203,
+      "paragraph_count": 48
+    },
+    {
+      "chapter_id": "J00-C057",
+      "title": "妖祥赋",
+      "volume": 0,
+      "start_line": 1204,
+      "end_line": 1302,
+      "paragraph_count": 96
+    },
+    {
+      "chapter_id": "J00-C058",
+      "title": "相心赋",
+      "volume": 0,
+      "start_line": 1303,
+      "end_line": 1330,
+      "paragraph_count": 26
+    },
+    {
+      "chapter_id": "J00-C059",
+      "title": "玄机赋",
+      "volume": 0,
+      "start_line": 1331,
+      "end_line": 1417,
+      "paragraph_count": 85
+    },
+    {
+      "chapter_id": "J00-C060",
+      "title": "幽微赋",
+      "volume": 0,
+      "start_line": 1418,
+      "end_line": 1475,
+      "paragraph_count": 57
+    },
+    {
+      "chapter_id": "J00-C061",
+      "title": "五行元理消息赋",
+      "volume": 0,
+      "start_line": 1476,
+      "end_line": 1699,
+      "paragraph_count": 222
+    },
+    {
+      "chapter_id": "J00-C062",
+      "title": "碧渊赋捷驰千里马",
+      "volume": 0,
+      "start_line": 1700,
+      "end_line": 1860,
+      "paragraph_count": 159
+    },
+    {
+      "chapter_id": "J00-C063",
+      "title": "造微论",
+      "volume": 0,
+      "start_line": 1861,
+      "end_line": 1920,
+      "paragraph_count": 59
+    },
+    {
+      "chapter_id": "J00-C064",
+      "title": "人鑑论",
+      "volume": 0,
+      "start_line": 1921,
+      "end_line": 1980,
+      "paragraph_count": 58
+    },
+    {
+      "chapter_id": "J00-C065",
+      "title": "爱憎赋",
+      "volume": 0,
+      "start_line": 1981,
+      "end_line": 2084,
+      "paragraph_count": 102
+    },
+    {
+      "chapter_id": "J00-C066",
+      "title": "万金赋",
+      "volume": 0,
+      "start_line": 2085,
+      "end_line": 2109,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C067",
+      "title": "挈要捷驰玄妙诀",
+      "volume": 0,
+      "start_line": 2110,
+      "end_line": 2191,
+      "paragraph_count": 81
+    },
+    {
+      "chapter_id": "J00-C068",
+      "title": "渊源集说",
+      "volume": 0,
+      "start_line": 2192,
+      "end_line": 2232,
+      "paragraph_count": 38
+    },
+    {
+      "chapter_id": "J00-C069",
+      "title": "子平百章论科甲歌",
+      "volume": 0,
+      "start_line": 2233,
+      "end_line": 2239,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C070",
+      "title": "四言独步",
+      "volume": 0,
+      "start_line": 2240,
+      "end_line": 2349,
+      "paragraph_count": 107
+    },
+    {
+      "chapter_id": "J00-C071",
+      "title": "弃命从杀论",
+      "volume": 0,
+      "start_line": 2350,
+      "end_line": 2366,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C072",
+      "title": "五言独步",
+      "volume": 0,
+      "start_line": 2367,
+      "end_line": 2391,
+      "paragraph_count": 23
+    },
+    {
+      "chapter_id": "J00-C073",
+      "title": "五行生剋赋",
+      "volume": 0,
+      "start_line": 2392,
+      "end_line": 2440,
+      "paragraph_count": 47
+    },
+    {
+      "chapter_id": "J00-C074",
+      "title": "珞琭子消息赋",
+      "volume": 0,
+      "start_line": 2441,
+      "end_line": 2514,
+      "paragraph_count": 72
+    },
+    {
+      "chapter_id": "J00-C075",
+      "title": "论八字撮要法",
+      "volume": 0,
+      "start_line": 2515,
+      "end_line": 2531,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C076",
+      "title": "格局生死引用",
+      "volume": 0,
+      "start_line": 2532,
+      "end_line": 2546,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C077",
+      "title": "会要命书说",
+      "volume": 0,
+      "start_line": 2547,
+      "end_line": 2551,
+      "paragraph_count": 3
+    }
+  ],
+  "parents_sha256": "f2b9024f0a7ae55e5c540af4225606879606eee4549423a7f85132d4b11d0e56"
+}

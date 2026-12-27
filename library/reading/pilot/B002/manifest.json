@@ -8,8 +8,10 @@
   "body_start_line": 35,
   "chapter_count": 47,
   "paragraph_count": 3395,
-  "structure_confidence": "high",
-  "structure_notes": [],
+  "structure_confidence": "medium",
+  "structure_notes": [
+    "J00-C030 占 31% 段，建议抽检该章切分是否合理"
+  ],
   "chapters": [
     {
       "chapter_id": "J00-C001",
@@ -387,5 +389,6 @@
       "end_line": 3668,
       "paragraph_count": 53
     }
-  ]
+  ],
+  "parents_sha256": "4de8cef522781805aa3cdbe1a70643681bbbddc926f8fa0a7b1605ffb519d215"
 }

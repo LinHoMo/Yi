@@ -34,7 +34,7 @@
    "scope": ["三合", "空亡", "财官辅助"],
    "description": "汉代京房-火珠林传统口径。本仓未实现；下列取向仅作登记与未来选择位，不代表引擎当前行为。选此口径须 rc=2 报错，不得回落默认。",
    "decisions": [
-    {"divergence": "liuyao.sanhe_empty_break", "choice": "遇空不取：三合遇空破即不成局"}
+    {"divergence": "liuyao.sanhe_empty_break", "choice": "行人归期取三合日时遇空不取，其他三合空破问题未定"}
    ],
    "evidence": [
     {"book": "《火珠林》", "ref": "liuyao/data/sources/huozhulin_dz.dz.txt#L244", "anchor": "遇空不取"}
@@ -56,16 +56,19 @@
   },
   {
    "id": "liuyao.profile.yimao",
-   "name": "《易冒》口径（登记，未实现）",
+   "name": "《易冒》专题研究口径",
+   "maturity": "research",
    "is_default": false,
-   "status": "registered",
-   "scope": ["冲散权重"],
-   "description": "《易冒》最重冲散的取向。本仓未实现；与现行增删旺相论冲散轨不同，登记不选边。",
+   "status": "implemented",
+   "scope": ["题类取用", "日月旺衰", "动变冲散", "条件刻期"],
+   "description": "研究用。财项、文书、试文、仕途及明确自办或委托的营谋题按独立规则分析。多现待裁，游魂、归魂等缺用及无专题依据的问法停止主判。共用装卦、现代题意归类与历法。",
    "decisions": [
-    {"divergence": "liuyao.clash_scatter_weight", "choice": "最重冲散"}
+    {"divergence": "liuyao.clash_scatter_weight", "choice": "动爻日冲，除临月建与动空外论散。动空另辨月破、绝冲"}
    ],
    "evidence": [
-    {"book": "《易冒》（《增刪卜易》转述）", "ref": "liuyao/data/sources/zengshan_buyi_dz.dz.txt#L852", "anchor": "易冒最重冲散"}
+    {"book": "《易冒》", "ref": "liuyao/data/sources/yimao_dz.dz.txt#L416", "anchor": "如动爻遇日辰相冲，苟非月建，则谓之散"},
+    {"book": "《易冒》", "ref": "liuyao/data/sources/yimao_dz.dz.txt#L400", "anchor": "若日辰来冲，又不为散，反为全动"},
+    {"book": "《易冒》", "ref": "liuyao/data/sources/yimao_dz.dz.txt#L692", "anchor": "动空而遭破，纵动无功，空冲而遇绝散，虽冲不力"}
    ]
   },
   {

@@ -9,8 +9,7 @@
 > - `library/books/registry.json` 声明「书源登记面是什么」（机器可读的 sha256/bytes/subject）；
 > - `library/sync_library.py --check` 守「登记面与盘面一致」（实跑 + 负例自证）。
 >
-> **效力**：本契约是 R2 批阅读流水线的判据前置。R1 加法批只立契约与登记面，不移动
-> `data/sources` 真源（移动批待 owner 确认，见设计稿 §十.2）。
+> 书源真源在 library/books，分科 data/sources 由 sync_library.py 同步。
 
 ---
 
@@ -87,7 +86,7 @@
 独立取证，不得复用生成侧的检索结果、引文候选或锚点清单——复用即「假复核」，按 critical 处理
 （与 AGENTS §四.8「负例必须落在会被检视的字段上」同族：复核不独立，负例落不到实处）。
 
-## §五 卡片四类（`library/cards/`，R2 批落地）
+## §五 卡片四类（library/reading/pilot/）
 
 | 类 | 内容 | 消费方 | 隔离 |
 |---|---|---|---|
@@ -102,7 +101,7 @@
 ## §六 与四段契约的关系
 
 - 阅读契约管「书→资产」，四段契约管「资产→推演→报告」。
-- 阅读产出的 rule 卡经 sync_library 分发到两科 `data/rules/`，由四段契约的 analyze 段消费。
+- 阅读产出的已审释义和定位经 layer.py 分发到两科 data/rules/reviewed.json。
 - 阅读产出的 case 卡进两科 `data/cases/` 候选池，由评测层消费——**交付路径不得触达**（铁律二）。
 - 阅读产出的 quote 卡供 `check_source_readings` 逐字回验——引文必须是底本逐字子串。
 - 两科运行时零耦合铁律不破：阅读层是横向真源，靠同步分发，不引入跨科 import。
@@ -112,3 +111,11 @@
 1. 改阅读契约字段 → 同批改 schema ＋ 本文件 ＋ CHANGELOG；
 2. 处置状态枚举只准减不准增；新增须写明「哪一批还」；
 3. 本文件不写读数、不写分数、不写「准确率」——口径见 AGENTS.md §一.3。
+
+## §八 逐条复核和对外索引
+
+同一底本在两科重复登记时，资产用 subject 指定所属学科。原文主张的 source_refs 逐一对应 evidence 中的段落，背景阅读记在处置账。全书模式需 completeness_check 记录缺卷、漏章与底本检查，背景和读后排除章逐一给出 reading_anchor。专题阅读只统计涉及章节，通读完成依 full_read 判定。
+
+运行 python library/reading/extract.py --book-id B009 --blind 取得题面，按需追加 --claim-id。独立会话只接收题面与对应原书，自行查找原文。复核结果保存在相应试点 reviews.json 数组，每项复制题面的 claim_id、source_sha256、content_sha256，另填 reviewer_id、review_status（independent_model 或 external）、independent_retrieval（独立检索确认）、decision（accepted、disputed 或 hold）。通过项须有独立白话 summary 与 evidence 数组，每条包含 1 起算的底本 line、逐字 quote 和语义支持说明 warrant。生成者 author_id 与复核者须不同。同书多位整理者按卡填 author_id，缺省继承资产登记。旧工程初标以 legacy 和原提交或试点编号标识其来源，未记录的个人身份保持未知。程序核验凭证、版本和证据对应，独立性与语义由实际评审者负责。改动主张或底本须重审，争议由人工裁决或搁置。
+
+运行 python library/reading/merge.py 查看逐书进度，--cards 仅供本地研究。规则用 rule_id 绑定学科注册项，divergence_ids 关联异说。案例、低置信底本、未审、未注册、缺条件与反例、冻结或未决条目留在研究区。发布仅提供释义与定位，按去标点后连续八字与底本重合的保守判据拦截疑似照录。用 python library/reading/layer.py --subject bazi --out bazi/data/rules/reviewed.json 原子生成分科索引，六爻将两处 bazi 换为 liuyao。换用 --check 核对已生成文件。python devkit/check_reading_pipeline.py 从真源重建并对照两科索引，--selftest 复验负例。

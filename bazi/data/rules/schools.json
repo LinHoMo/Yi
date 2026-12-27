@@ -48,14 +48,14 @@
     },
     {
       "id": "bazi.profile.qianli_minggao",
-      "name": "《千里命稿》口径（登记未实现）",
+      "name": "《千里命稿》专题研究口径",
       "is_default": false,
-      "status": "registered",
-      "scope": ["神煞", "从格/化格"],
-      "description": "韦氏《千里命稿》一路：阴干亦取帝旺为刃；化格条件取阐微任注「遇且见辰」一侧。当前引擎均未实现，仅登记备选口径。",
+      "status": "implemented",
+      "maturity": "research",
+      "scope": ["强弱扶抑", "月令取格", "八格取用", "从格/化格", "神煞", "大运", "流年"],
+      "description": "韦氏《千里命稿》专题。按四立和帮扶克泄分辨强弱，分列见刃与月刃格，依月藏透干、格局条件取用。交运余数按实日，十年运分前后五年。不能唯一判定的条件在结果中列出。",
       "decisions": [
-        {"divergence": "bazi.yangren.yin_stem_schools", "choice": "yin_stem_take_duwang"},
-        {"divergence": "bazi.huage.zhenhua_two_editions", "choice": "yanwei_yichen_condition"}
+        {"divergence": "bazi.yangren.yin_stem_schools", "choice": "yin_stem_take_duwang"}
       ],
       "evidence": [
         {"book": "《千里命稿》", "ref": "bazi/references/bazi_shensha_ganxi.md#L43", "anchor": "千里命稿"}

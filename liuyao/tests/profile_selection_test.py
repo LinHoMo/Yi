@@ -52,12 +52,14 @@ def _build_chart(tmp: Path) -> Path:
     return chart
 
 
-def _run_analyze(chart: Path, tmp: Path, profile: str | None = None):
+def _run_analyze(chart: Path, tmp: Path, profile: str | None = None, compare: str | None = None):
     out = tmp / "analyze.json"
     args = [sys.executable, "-X", "utf8", str(SCRIPTS / "analyze.py"),
             str(chart), "-o", str(out)]
     if profile is not None:
         args += ["--profile", profile]
+    if compare is not None:
+        args += ["--compare-profile", compare]
     proc = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
     return proc, out
@@ -172,6 +174,18 @@ def test_registry_inconsistent_fail_loud():
         assert proc.returncode == 0, f"{kind} 未 fail-loud：{proc.stderr[-800:]}"
 
 
+def test_compare_profile_cli(tmp_path):
+    chart = _build_chart(tmp_path)
+    other = "liuyao.profile.yimao"
+    for invalid in (_schools()["default_profile"], "liuyao.profile.huozhulin", "absent"):
+        proc, out = _run_analyze(chart, tmp_path, compare=invalid)
+        assert proc.returncode == 2 and not out.exists()
+    proc, out = _run_analyze(chart, tmp_path, compare=other)
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert result["profile_comparison"]["profile"]["id"] == other
+
+
 def test_default_path_golden_fingerprint_unchanged():
     proc = subprocess.run(
         [sys.executable, "-X", "utf8", str(GOLDEN), "verify"],
@@ -188,7 +202,11 @@ def test_default_path_golden_fingerprint_unchanged():
     # Phase D（2026-11-23）：机械 bd64dffe1092bfff 仍不变；措辞 733e2f64b48995ff →
     # 1da56f36c9dff8f5（仅 narrate 层保留表述改写，新旧措辞不可比，评分/verdict 未变）。
     # 第九百七十四批，修正非官鬼功名复核与 R3 无制前提；仅 18 例判定块变，主判与得分不变。
-    assert digest["digest"] == "982a57985096218b"
-    assert digest["narrate_digest"] == "f0a61f21f630f542"
-    assert "982a57985096218b" in proc.stdout
-    assert "f0a61f21f630f542" in proc.stdout
+    # 第九百八十七批：应期动态排序（R1-R5）按题类、动静、旺衰与书证机制重排候选，
+    # 仅改候选名次，不改候选池、expected 与计分口径；排序机制变化导致机械与措辞指纹
+    # 982a57985096218b/f0a61f21f630f542 → 065a201e590c86d1/230aa6282daa83ec，新旧不可比。
+    assert digest["digest"] == "065a201e590c86d1"
+    # 993 批，短答与推演分层，未审引文退出报告。
+    assert digest["narrate_digest"] == "2df9c1bf20e44994"
+    assert "065a201e590c86d1" in proc.stdout
+    assert "2df9c1bf20e44994" in proc.stdout

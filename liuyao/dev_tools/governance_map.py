@@ -53,6 +53,8 @@ CURATED = {
         # 566 批：新器自落库即入表（511 批「未分类」教训）。只读工具、不进 check.py、不新增门号。
         "mine_shenfeng_candidates": ("ondemand", "《神峰通考》命例→未开卷候选池（566 批：行首四柱＋断语体例，程序化提取 157 案（不可还原四柱与同断语重复者剔除）；四柱可复算、标签（格局后缀／性别／词表命中）机械抽取、不写 expected；与在册及滴天髓池三方去重）"),
         "verify_shenfeng_candidates": ("ondemand", "《神峰通考》候选池同源复验（566 批：157 案引文逐字回底本＋四柱/标签可复算＋无 expected/verdict 反推＋未开卷＋预注册必备＋三方零同四柱；13 类内存负例，真盘零写入）"),
+        "mine_qianli_candidates": ("ondemand", "《千里命稿》命例→未开卷候选池（859 批：行首四柱＋紧随断语行体例，程序化提取 74 案入池、29 项阻塞；只登记逐字引文、四柱、断语、固定词表标签与真实时刻重建值，不写 expected/verdict/用神）"),
+        "verify_qianli_candidates": ("ondemand", "《千里命稿》候选池同源复验（859 批：74 案引文逐字回底本＋四柱/标签可复算＋日期由内核历法反算＋无 expected/verdict 反推＋未开卷 open_result=null＋与在册及既有池零同四柱；18 类内存负例，真盘零写入）"),
 
         # 568 批：一次性开卷器，同批入表（511 批「未分类」教训）。--open 只许一次，--verify 挂 CI。
         "open_candidate_pools": ("ondemand", "八字候选池一次性开卷（568 批：主指标＝引擎 strength.strength ↔ 书载强度档；n<30 只报逐例红绿、aggregate 恒 null；开封只此一次、判卷痕迹与 result_sha 双指纹可验；5 类内存负例，真盘零写入）"),

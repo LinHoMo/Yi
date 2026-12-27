@@ -41,24 +41,6 @@ def _filter_metric_exposure(text: str) -> str:
     return text
 
 
-def _basis(a: dict) -> str:
-    """说明本题是明确关系取用、现代类比、词典推断，还是取用未决。"""
-    chain = a.get("thinking_chain") or {}
-    s2 = chain.get("step2_use_god_identification") or {}
-    basis = s2.get("use_god_basis") or ""
-    if not basis or s2.get("use_god_policy"):
-        return ""
-    context = s2.get("question_context") or {}
-    if "占父病" in basis and context.get("advice") != "疾病":
-        return "所问对象是长辈，按亲属关系取父母爻。"
-    if basis.startswith("覆盖规则「") and "无逐字引文" in basis:
-        return "取用依据为" + basis.split("「", 1)[1].split("」（消歧层", 1)[0] + "，属推断。"
-    if "问题词典推断" in basis:
-        focus = (s2.get("question_context") or {}).get("focus") or "题意"
-        return f"按{focus}取用，属词典推断，无古籍逐条出处。"
-    return "取用依据为" + basis.rstrip("。") + "。"
-
-
 def brief(a: dict) -> str:
     """DSH 与技能共用的短答。只读本次分析，不起卦、不选另一组应期。"""
     from narrate_core import build_human_narrative
@@ -66,15 +48,11 @@ def brief(a: dict) -> str:
     s = a.get("chart_summary") or {}
     tc = a.get("thinking_chain") or {}
     s2 = tc.get("step2_use_god_identification") or {}
-    lines = [f"问题：{' '.join(n['question'].split())}", f"{n['reading_label']}。{n['headline']}"]
+    lines = [f"问题：{' '.join(n['question'].split())}", answer_line(n)]
     ctx = s2.get("question_context") or {}
     window = (a.get("conclusion") or {}).get("应期窗口") or {}
     if n["timing_plain"] and (ctx.get("ask") == "时间" or window.get("所问时段")):
         lines.append(n["timing_plain"])
-    if ctx.get("advice") not in ("寻人", "疾病", "胎产"):
-        lines.append(n["use_god"]["strength_plain"])
-    if not n["limited"]:
-        lines.append(n["explain_summary"])
     lines.extend(n["advice"][:1])
     hexagram = s.get("卦名") or n["hexagram"]
     if s.get("变卦"):
@@ -96,22 +74,80 @@ def brief(a: dict) -> str:
     return "\n".join(line for line in lines if line)
 
 
+def answer_line(n: dict) -> str:
+    label = n["reading_label"]
+    if label in (n["verdict"], "到账判断"):
+        return n["headline"]
+    return f"{label}。{n['headline']}"
+
+
+def research(a: dict) -> str:
+    """按本次分析的记录展示证据，旧存档及复核已过期的条目均不得补配。"""
+    from rule_trace import reviewed_rules
+    valid = reviewed_rules()
+    lines = []
+    comparison = a.get("profile_comparison") or {}
+    if comparison:
+        first = a["profile"]["id"]
+        second = comparison["profile"]["id"]
+        lines.append(f"**同盘对照**　{first} 与 {second}。")
+        diffs = comparison["differences"]
+        if not diffs:
+            lines.append("本盘的取用、旺衰、动变、方向和候选日期一致。")
+        for delta in diffs:
+            left, right = delta["primary"], delta["other"]
+            if delta["stage"] == "应期":
+                left = "见上方候选" if left else "无候选"
+                right = "、".join(right) or "无候选"
+            lines.append(f"- {delta['stage']}　{left} → {right}")
+    for data in (a, comparison) if comparison else (a,):
+        profile = (data.get("profile") or {}).get("id") or "旧记录"
+        lines.extend(["", f"**{profile}**", ""])
+        trace = data.get("rule_trace") or []
+        if not trace:
+            lines.append("这份历史记录未保存规则触发与复核信息。")
+            continue
+        if profile == "liuyao.profile.yimao":
+            lines.append("《易冒》专题研究口径。分档与择日顺序采用项目归纳。")
+        seen = set()
+        for event in trace:
+            rid = event.get("rule_id")
+            condition = event["condition"]
+            line = f"- {event['stage']}　{condition}"
+            if rid:
+                line += f" · {rid}"
+            limit = event.get("limitation")
+            if limit:
+                line += f"（{limit}）"
+            cards = [c for c in event.get("evidence", []) if c in valid.get(rid, [])]
+            if event.get("evidence") and not cards:
+                line += "（原复核凭证已失效或缺失）"
+            lines.append(line)
+            for card in cards:
+                if card["claim_id"] in seen:
+                    continue
+                seen.add(card["claim_id"])
+                refs = "、".join(f"{loc['chapter']} L{loc['line']}" for loc in card["locations"])
+                method = "独立模型复核" if card["review_status"] == "independent_model" else "外部复核"
+                lines.append(f"- {card['claim_id']} {card['summary']}（{method}，{card['book']}，{card['edition']}，{refs}）")
+    return "\n".join(lines).strip()
+
+
 def narrate(a: dict, *, narrative: dict | None = None, details_only: bool = False) -> str:
     """正文与短答共享同一份要点。分节报告已展示结要、应期和建议时只取依据。"""
     from narrate_core import build_human_narrative
-    from xiang import format_xiang_text
     from narrate_core import _pos_name
     n = narrative or build_human_narrative(a)
-    chain = a.get("thinking_chain") or {}
-    s2 = chain.get("step2_use_god_identification") or {}
     parts = []
     if not details_only:
-        parts.append(f"**{n['reading_label']}**。{n['headline']}")
+        parts.append(answer_line(n))
+        if n["plain_reason"]:
+            parts.append(n["plain_reason"])
         if n["timing_plain"]:
             parts.append("**应期**。" + n["timing_plain"])
+        if n["advice"]:
+            parts.append("**可以这样做**\n\n" + "\n".join(f"- {adv}" for adv in n["advice"]))
     parts.extend(n["body"][1:])
-    if not s2.get("use_god_policy") and (s2.get("question_context") or {}).get("advice") != "寻人":
-        parts.append(_basis(a))
     if not n["limited"]:
         adv = a.get("advanced_analysis") or {}
         relation = (adv.get("shi_yao_relation") or {}).get("relation")
@@ -125,12 +161,6 @@ def narrate(a: dict, *, narrative: dict | None = None, details_only: bool = Fals
             facts.append(f"卦身{body.get('body_branch') or ''}在{positions}")
         if facts:
             parts.append("，".join(facts) + "。")
-        parts.append(format_xiang_text(a.get("xiang") or {}, compact=True))
-        for q in n.get("classical_quotes") or []:
-            kind = "今译" if q.get("quote_kind") == "paraphrase" else "原文"
-            parts.append(f"{q['source']}{kind}「{q['quote']}」")
-    if not details_only and n["advice"]:
-        parts.append("**可以这样做**\n\n" + "\n".join(f"- {adv}" for adv in n["advice"]))
     return _filter_metric_exposure("\n\n".join(p for p in parts if p))
 
 
@@ -182,7 +212,7 @@ def main() -> int:
         from chart import chart as _chart
         a = _analyze(_chart("coin", "占当前所问之事", seed=42))
 
-    text = narrate(a)
+    text = narrate(a) + "\n\n## 判据所本\n\n" + research(a)
     try:
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)

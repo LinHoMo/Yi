@@ -1,19 +1,22 @@
 {
   "schema": "yi-reading/1",
   "book_id": "B002",
+  "author_id": "legacy:edeb010:B002",
+  "subject": "liuyao",
   "source_file": "bushi_zhengzong_dz.dz.txt",
   "source_sha256": "853fd81875ac01e472e2817b65420aa1d11093380ffe3883e4d6d1041ede0374",
   "reading_contract": {
     "scope": "thematic",
-    "scope_note": "主题精读：只读「十八论」前四论（用神分类定例／世应论用神／用神问答／原忌仇神论）——取用神的根本条文。其余 10 章未读；正文主体因定界失败整章排除。",
     "chapter_disposition_file": "disposition.json",
-    "source_manifest_sha256": "2c58b15130028384e406bce6761548b24f958cbec9cdc5bbf2a66db0d21fc21a",
+    "source_manifest_sha256": "de3c0905c01b9f90d5d12c3dd3b7ffac0b15f3f5fc0ac960d8747ed1add8039b",
     "reading_mode": "fresh",
     "target_chapters": [
       "J00-C002",
       "J00-C003",
       "J00-C004",
-      "J00-C005"
+      "J00-C005",
+      "J00-C006",
+      "J00-C007"
     ],
     "target_themes": [
       "世应分宾主",
@@ -21,16 +24,16 @@
       "原神忌神仇神三神论",
       "取用神事类分配",
       "贪生忘克",
-      "避空避凶"
+      "避空避凶",
+      "飞神六类",
+      "伏神定义与取法"
     ],
     "citation_coverage": {
       "chapters_with_text": 47,
-      "chapters_cited": 4,
-      "cited_ratio": 0.0851,
+      "chapters_cited": 6,
+      "cited_ratio": 0.1277,
       "uncited_chapters": [
         "J00-C001",
-        "J00-C006",
-        "J00-C007",
         "J00-C008",
         "J00-C009",
         "J00-C010",
@@ -90,8 +93,7 @@
           "line": 1009,
           "quote": "父母爻：凡占祖父母、父母、师长、家主、伯叔姑姨"
         }
-      ],
-      "book_line": 1009
+      ]
     },
     {
       "claim_id": "B002-A02",
@@ -107,8 +109,7 @@
           "line": 1010,
           "quote": "兄弟爻：凡占兄弟、姊妹、姊妹丈、妻之兄弟"
         }
-      ],
-      "book_line": 1010
+      ]
     },
     {
       "claim_id": "B002-A03",
@@ -124,8 +125,7 @@
           "line": 1011,
           "quote": "妻财爻：凡占嫂、与弟妇、妻妾"
         }
-      ],
-      "book_line": 1011
+      ]
     },
     {
       "claim_id": "B002-A04",
@@ -141,8 +141,7 @@
           "line": 1012,
           "quote": "子孙爻：凡占儿女、孙、侄、女婿、门生"
         }
-      ],
-      "book_line": 1012
+      ]
     },
     {
       "claim_id": "B002-A05",
@@ -158,8 +157,7 @@
           "line": 1013,
           "quote": "世为自己，应作他人"
         }
-      ],
-      "book_line": 1013
+      ]
     },
     {
       "claim_id": "B002-A06",
@@ -175,8 +173,7 @@
           "line": 1016,
           "quote": "一切抚养庇护我身者，以父母爻为用神"
         }
-      ],
-      "book_line": 1016
+      ]
     },
     {
       "claim_id": "B002-A07",
@@ -192,9 +189,7 @@
           "line": 1019,
           "quote": "凡占卦要知原神，先看用神何爻，生用神之爻即是原神也"
         }
-      ],
-      "note": "引擎实现点：engine/pipeline/step2.py 2.3 节（relationships.get('原神')）；core SHENG_WO 为五行唯一真值源",
-      "book_line": 1019
+      ]
     },
     {
       "claim_id": "B002-A08",
@@ -210,9 +205,7 @@
           "line": 1020,
           "quote": "如用神旺相，原神休囚不动，或动而变墓变绝、变克、变破、变退，或被日辰月建克制，皆不能生用是用神根蒂被伤矣"
         }
-      ],
-      "note": "引擎实现点：engine/pipeline/step4.py 原神动变族（化进/化退/化绝/化墓/化破散各档）；classical_enhancements.py 绝处逢生（yuan_shen_moving）",
-      "book_line": 1020
+      ]
     },
     {
       "claim_id": "B002-A09",
@@ -228,9 +221,7 @@
           "line": 1022,
           "quote": "倘卦中又动出一爻原神生用，则忌神反生原神，是名贪生忘克，则用神根蒂深固矣，其吉更倍矣"
         }
-      ],
-      "note": "引擎实现点：engine/pipeline/step4.py _check_tan_sheng_wan_ke（效应减半为工程映射，书源《增删卜易》）",
-      "book_line": 1022
+      ]
     },
     {
       "claim_id": "B002-A10",
@@ -246,9 +237,7 @@
           "line": 1022,
           "quote": "如忌神独发而用空旬空，谓之避空，如伏藏不现谓之避凶。如月建日辰生用谓之得救"
         }
-      ],
-      "note": "引擎实现点：engine/pipeline/step3.py 旺衰与空破处理；step2.py 2.3b 伏藏查找",
-      "book_line": 1022
+      ]
     },
     {
       "claim_id": "B002-A11",
@@ -264,9 +253,7 @@
           "line": 1022,
           "quote": "谓之贼欲害我，是贼先受害也，我又何伤"
         }
-      ],
-      "note": "引擎实现点：engine/pipeline/step4.py 忌神动变族（化回头克/受日月克冲/被动爻制各档）",
-      "book_line": 1022
+      ]
     },
     {
       "claim_id": "B002-A12",
@@ -282,13 +269,107 @@
           "line": 1024,
           "quote": "凡占卦要知仇神，先看制克原神生扶忌神者，即是仇神也．如卦中仇神发动，则原神被伤，用神无根，忌神倍力"
         }
+      ]
+    },
+    {
+      "claim_id": "B002-A13",
+      "statement_type": "原文主张",
+      "claim": "飞神有六类：伏神之上者为一、六兽五类为二、他宫五类赘入本宫取财官父兄子为三、内静外兴外飞内为四、外静内兴内飞外为五、内外皆兴飞去为六",
+      "source_refs": [
+        "B002#J00-C006-P0001",
+        "B002#J00-C006-P0002",
+        "B002#J00-C006-P0003",
+        "B002#J00-C006-P0004",
+        "B002#J00-C006-P0005",
+        "B002#J00-C006-P0006",
+        "B002#J00-C006-P0007"
       ],
-      "note": "引擎实现点：engine/pipeline/step4.py 仇神动变族（598 批已按本条源 L1024 分档：仇神发动而原神无救护 → 加重；原神自动即有救护）",
-      "book_line": 1024
+      "card_kind": "quote",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C006-P0001",
+          "line": 1027,
+          "quote": "飞神有六："
+        },
+        {
+          "anchor": "B002#J00-C006-P0002",
+          "line": 1028,
+          "quote": "凡卦既有伏神，伏神之上者飞神一也．"
+        },
+        {
+          "anchor": "B002#J00-C006-P0003",
+          "line": 1029,
+          "quote": "六兽五类飞神二也．"
+        },
+        {
+          "anchor": "B002#J00-C006-P0004",
+          "line": 1030,
+          "quote": "他宫五类赘入本宫取财、官、父、兄、子、飞神三也．"
+        },
+        {
+          "anchor": "B002#J00-C006-P0005",
+          "line": 1031,
+          "quote": "一卦中（内）上、下、两爻一类，内静外兴，外飞内四也．"
+        },
+        {
+          "anchor": "B002#J00-C006-P0006",
+          "line": 1032,
+          "quote": "外静内兴，内飞外五也．"
+        },
+        {
+          "anchor": "B002#J00-C006-P0007",
+          "line": 1033,
+          "quote": "内外皆兴，飞去六也．"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A14",
+      "statement_type": "原文主张",
+      "claim": "伏神定义：卦有缺用神时才看用神伏于何爻之下；既有用神现则虽有旬空月破动静生克合冲，皆当以药医之——空要值日、破要填合、伏待出露、冲待合、合待冲",
+      "source_refs": [
+        "B002#J00-C007-P0001"
+      ],
+      "card_kind": "quote",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C007-P0001",
+          "line": 1036,
+          "quote": "夫伏神者，谓卦之有缺用神，纔看用神伏于何爻之下。既有用神现，即使旬空、月破、动、静、生、克、合、冲者，皆由机关之所发，是有病处，必以药医之。故空要值日、破要填合、伏待出露、冲待合、合待冲．"
+        }
+      ]
+    },
+    {
+      "claim_id": "B002-A15",
+      "statement_type": "原文主张",
+      "claim": "伏神取法：八纯首卦六亲俱全，本宫下七卦缺一者即以首卦为伏（姤遁无财借寅木、遁否晋观缺水移子水伏初爻、观剥少金取申金为伏）",
+      "source_refs": [
+        "B002#J00-C007-P0001"
+      ],
+      "card_kind": "quote",
+      "evidence": [
+        {
+          "anchor": "B002#J00-C007-P0001",
+          "line": 1036,
+          "quote": "且乾坤艮兑坎离震巽乃八宫之首卦，名曰八纯，其爻全金、木、水、火、土，其象备官、父、子、财、兄，本宫下七卦如缺一者，即以首卦为伏"
+        },
+        {
+          "anchor": "B002#J00-C007-P0001",
+          "line": 1036,
+          "quote": "故空要值日、破要填合、伏待出露、冲待合、合待冲．"
+        }
+      ]
     }
   ],
   "notes": [
     "本试点验证流水线对**第二本书**的适用性，不是新增推演规则。取用神已在引擎 question_use_gods 实现，本资产只做书证回指。",
-    "2026-12-14 切分升级（辟辨节/类目/问答三级定界）后按新结构迁移：主张锚点按引文逐字重定位，处置账按标题对齐重建。"
+    "2026-12-14 切分升级（辟辨节/类目/问答三级定界）后按新结构迁移：主张锚点按引文逐字重定位，处置账按标题对齐重建。",
+    "专题精读十八论前六论，背景参读与未读章节见 disposition.json。",
+    "B002-A07 引擎实现点：engine/pipeline/step2.py 2.3 节（relationships.get('原神')）；core SHENG_WO 为五行唯一真值源",
+    "B002-A08 引擎实现点：engine/pipeline/step4.py 原神动变族（化进/化退/化绝/化墓/化破散各档）；classical_enhancements.py 绝处逢生（yuan_shen_moving）",
+    "B002-A09 引擎实现点：engine/pipeline/step4.py _check_tan_sheng_wan_ke（效应减半为工程映射，书源《增删卜易》）",
+    "B002-A10 引擎实现点：engine/pipeline/step3.py 旺衰与空破处理；step2.py 2.3b 伏藏查找",
+    "B002-A11 引擎实现点：engine/pipeline/step4.py 忌神动变族（化回头克/受日月克冲/被动爻制各档）",
+    "B002-A12 引擎实现点：engine/pipeline/step4.py 仇神动变族（598 批已按本条源 L1024 分档：仇神发动而原神无救护 → 加重；原神自动即有救护）"
   ]
 }

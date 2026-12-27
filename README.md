@@ -1,9 +1,8 @@
 # 易（Yi）
 
-> **八字四柱与六爻纳甲的离线排盘引擎与 Agent 技能**：两科相互独立、零耦合；起局、排盘、装卦、
-> 纳甲、世应、六亲、六神、旬空、旺衰、应期、格局等机械运算全部由代码完成，盘面 JSON、规则表、
-> 古籍引文与回归指纹均可复核。软件可在本机离线运行，也可打包为技能装入运行区；本仓库不提供
-> 在线服务、不承载协作（Issues / PR 仅作源码留档）。
+易把古籍研究与八字、六爻推演放在同一条可复核的流程中。用户可以离线获得白话回答，再看盘面、推演步骤、限制和已审定的出处。两科独立运行，机械计算由 Python 完成，宿主 AI 可辅助提问和解释。
+
+本仓为开发版本。独立复核、分科主干覆盖与多口径的发行条件见 `CAPABILITY.md`。用户输入、日志和推演记录默认保存在本地。
 
 ## 目录
 
@@ -28,15 +27,16 @@
 
 ## 使用者路径（首次成功）
 
-环境：Python 3.12–3.14（CI 快档在 3.12 与 3.14 上各跑一遍；本机实测 3.14.7），克隆后离线运行；
+环境：Python 3.12–3.14（CI 快档覆盖 3.12、3.13 和 3.14），克隆后离线运行；
 除 `pytest`（仅开发跑测试用）外无第三方依赖。
 
 **先初始化（只需一次）**：`workspace/` 与 `dist/` 都是可从源码重建的生成物、不入库，
 所以全新克隆后必须先跑一次初始化，它会把模板复制成运行区、构建发布面、安装两科技能包：
 
 ```bash
-python bin/yi-init.py          # 幂等：可反复跑；已有配置与产物不覆盖
+python bin/yi-init.py          # 构建新代并切换，已有本地配置和报告保留
 python bin/yi-init.py --check  # 只体检，不写盘
+python bin/yi-init.py --status # 当前安装代与可回滚代
 ```
 
 普通使用者只走运行区入口 `workspace/bin/yi.py`，产物只落 `workspace/out/` 与
@@ -49,14 +49,21 @@ python workspace/bin/yi.py bazi --datetime "1990-05-20 12:00" --gender 男
 python workspace/bin/yi.py bazi --date "1990-05-20" --hour-branch 午
 # 六爻·具体一事（手动六爻，从下往上六个爻值）
 python workspace/bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --question "问一件具体的事"
-# 六爻·出单文件网页报告（窄屏自动改用上下叠放卦盘；八字只出 md）
+# 六爻·出单文件网页报告（窄屏自动改用上下叠放卦盘）
 python workspace/bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --question "问一件具体的事" --fmt html
+# 两个内部样板。加 --save-run 返回记录号供后续按原盘导出。
+python workspace/bin/yi.py bazi --datetime "1990-02-09 04:30" --gender 男 --question "身强还是身弱，调候和扶抑有什么分歧？" --compare-profile bazi.profile.qianli_minggao --save-run
+python workspace/bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --datetime "2026-12-10 15:00" --question "货款月底前能否到账" --compare-profile liuyao.profile.yimao --save-run
+# 将记录号换成上一步返回的 run_id，八字同样支持
+python workspace/bin/yi.py liuyao --from-run "记录号" --fmt html
 # 打印解析后的技能目录、产物与日志路径
 python workspace/bin/yi.py bazi --print-paths
 ```
 
-- 报告在 `workspace/out/<日期>/<科>_report.md`（六爻加 `--fmt html` 时为 `.html`）；同目录留有盘面与推演 JSON 供复核。
-- 运行区骨架由 `runtime_template/` 初始化，技能包从 `dist/` 安装到 `workspace/skills/`；
+- 报告在 `workspace/out/<日期>/<科>_report.md`（两科加 `--fmt html` 时为 `.html`）；同目录留有盘面与推演 JSON 供复核。
+- 安装走**不可变版本代**：`dist/` 校验后整体装入 `workspace/runtime/generations/<id>/`，
+  `runtime/current.json` 原子指针同时选择两科与入口；升级失败时旧代不动，
+  `python bin/yi-init.py --rollback` 一条命令切回上一代，`--prune KEEP` 显式清理旧代。
   三层目录映射与永不公开清单见 `docs/ARCHITECTURE-THREE-LAYERS.md`。
 
 ## 源码开发路径（贡献者）
@@ -96,7 +103,7 @@ cd ..
 
 ### 当前不支持 / 不声称
 
-- **六爻农历与真太阳时**：六爻只按公历起卦时刻起卦，不做农历换算、不做真太阳时校正；
+- **六爻农历与真太阳时**：六爻按公历时刻起卦，问题可包含农历节日期限，起卦时刻不做真太阳时校正；
   `--longitude` 仅记录、不参与推算（两科零耦合，六爻不复制八字历法模块）。
 - **未登记时区的沿革反推**：`--tz` 只解析随包 tzdata 在册的 IANA 时区名；`--utc-offset` 为标准时
   偏移（不含 DST），不做历史 DST 推断；时区拿不准时按未知处理，不默认按 UTC+8 反推。
@@ -135,7 +142,7 @@ cd ..
 - **未登记时区的沿革反推**：`--tz` 只认随包 tzdata 在册的 IANA 名；不在册或偏移存疑时按未知处理，
   不用默认值猜测填充。
 - **超范围农历**：1901 年前／2099 年后的农历不外延、不猜测。
-- **六爻历法换算**：六爻不接入农历年表与真太阳时模块；时辰归属争议用 `--hour` 显式覆盖，
+- **六爻历法换算**：六爻的农历年表只用于所问期限；时辰归属争议用 `--hour` 显式覆盖，
   子时口径用 `--zi-hour-type`／`--distinguish-zi-hour` 显式声明。
 - **旧引擎入口遗留**：旧 `python -m engine` 内一版未过历法金标的经度近似折算（简化经度偏移＋
   均时差近似）仍属实验口径、不对外出结论，不视为受支持的真太阳时能力；其去留另行处置。
@@ -150,7 +157,7 @@ cd ..
 
 ## 阅读流水线与书证真源
 
-引擎的书证不是手抄的常量表，而是**阅读流水线**的产物：AI 对底本做「真实有效阅读」，
+新知识须走**阅读流水线**。底本逐章登记阅读与排除理由，
 逐字引证、可回指原文（契约本体见 `CONTRACT-READING.md`）。
 
 - **书证单一真源**：底本登记册 `library/books/registry.json`（sha256/bytes/subject），
@@ -162,8 +169,6 @@ cd ..
   concept（术语对照）；每张带 provenance 与版本。
 - **主张不超出引文支持范围**：`read_cited` 卡的每条主张须能指出锚点引文里哪一句支持哪一层
   主张（832 批立约）；隔离评审必须独立取证，不复用生成侧检索结果。
-- **试点**：《增删卜易》（B001）与《卜筮正宗》（B002，47 章全结构覆盖）已过流水线门
-  （`devkit/check_reading_pipeline.py`）；引文回指三层（书/篇/行）由书证门与
-  `check_source_provenance` 把关。
+- **进度**：运行 `python devkit/check_reading_pipeline.py` 核查试点，按底本分别跟踪精读和复核。`python library/reading/extract.py --book-id B001 --blind` 生成隔离复核题面。完整阅读还要逐章核实正文与缺卷。
 - **许可边界**：古籍原作为公有领域；维基文库转录本 CC BY-SA 4.0、殆知阁转录本授权状态
   如实登记为 unknown（逐条见 `docs/SOURCE-LICENSES.md`）；本仓只做逐字回验引用，不改写原文。

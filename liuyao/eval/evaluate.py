@@ -689,23 +689,37 @@ def report(res: dict) -> None:
     _report(res)
 
 
-def _engine_git_key(ids, verbose: bool = False) -> str:
-    """引擎输出缓存的键：git 状态（HEAD＋工作树 diff＋status）＋ ids ＋ verbose。
+def _engine_git_key(ids, verbose: bool = False, profile_id: str | None = None) -> str:
+    """引擎输出缓存的键：git 状态（HEAD＋工作树 diff＋status）＋ ids ＋ verbose
+    ＋ 全部 YI_* 行为开关。
 
     任何被跟踪文件改动或新增未忽略文件都会让键变→缓存失效，**绝不返回陈旧分数**；
     只缓存 engine_out（打分每次重算）。宁可能够多失效，也不冒漏输入导致陈旧的风险。
+    YI_* 开关会真实改变推演输出（如 YI_YINGQI_DYN=0 回退应期动态排序）；
+    只按 git 状态建键时，切换开关后会命中同一缓存，读数不可信。因此把环境变量
+    纳入内容寻址键；仅列排序后的键值，不引入非确定内容。
     """
     def _git(*a):
         try:
             return subprocess.run(["git", "-C", str(ROOT.parent), *a], capture_output=True).stdout
         except Exception:  # noqa: BLE001
             return b""
+    from analyze import resolve_profile
+    from lineage import rule_set_version
     h = hashlib.sha256()
+    h.update(resolve_profile(profile_id)["id"].encode())
+    h.update(rule_set_version().encode())
+    for folder in ("scripts", "engine", "eval"):
+        for path in sorted((ROOT / folder).rglob("*.py")):
+            h.update(path.relative_to(ROOT).as_posix().encode())
+            h.update(path.read_bytes())
     h.update(_git("rev-parse", "HEAD"))
     h.update(_git("diff", "--binary", "HEAD"))
     h.update(_git("status", "--porcelain"))
     h.update(("ids:" + "\n".join(map(str, ids))).encode())
     h.update(("verbose:" + str(bool(verbose))).encode())
+    for key in sorted(k for k in os.environ if k.startswith("YI_")):
+        h.update(("\0" + key + "=" + os.environ[key]).encode("utf-8"))
     return h.hexdigest()
 
 
@@ -727,6 +741,7 @@ def main() -> int:
     ap.add_argument("--ids", nargs="*", help="指定案例 ID，优先于 --split")
     ap.add_argument("--stage", choices=["run", "score", "all"], default="all")
     ap.add_argument("--engine-file", type=Path, help="已有的引擎输出（配合 --stage score）")
+    ap.add_argument("--profile", help="明确指定推演口径，按口径分别评测及缓存")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--save", action="store_true", help="写出 JSON 明细到 data/cache/")
     ap.add_argument("--yingqi-mode", choices=["strict", "loose", "both"], default="both",
@@ -734,6 +749,14 @@ def main() -> int:
     args = ap.parse_args()
 
     import case_runner
+    from analyze import ProfileSelectionError, resolve_profile
+    try:
+        profile_id = resolve_profile(args.profile)["id"]
+        default_id = resolve_profile()["id"]
+    except ProfileSelectionError as exc:
+        ap.error(str(exc))
+    suffix = "" if profile_id == default_id else "_" + profile_id
+    print(f"评测口径 {profile_id}")
 
     if args.ids:
         ids, label = case_runner.load_ids(only=args.ids), "custom"
@@ -743,25 +766,28 @@ def main() -> int:
     if args.stage == "score" and args.engine_file:
         loaded = json.loads(Path(args.engine_file).read_text(encoding="utf-8"))
         engine_out = loaded.get("engine_output", loaded)
+        if engine_out.get("profile_id", default_id) != profile_id:
+            ap.error("评测文件与所选口径不一致")
         available = [c.get("id") for c in engine_out.get("cases", [])]
         ids = [i for i in ids if i in available] or available
         label = f"{label}(cached)"
     else:
         _cache_ok = not args.ids
-        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}.json"
-        _ckey = _engine_git_key(ids, args.verbose) if _cache_ok else None
+        _cache_path = OUT_DIR / "engine_cache" / f"cache_{label}{suffix}.json"
+        _ckey = _engine_git_key(ids, args.verbose, profile_id) if _cache_ok else None
         engine_out = None
         if _cache_ok and _cache_path.exists():
             try:
                 _cc = json.loads(_cache_path.read_text(encoding="utf-8"))
-                if _cc.get("key") == _ckey and list(_cc.get("ids") or []) == list(ids):
+                if (_cc.get("key") == _ckey and list(_cc.get("ids") or []) == list(ids)
+                        and _cc["engine_output"].get("profile_id") == profile_id):
                     engine_out = _cc["engine_output"]
                     print(f"引擎缓存命中（{label}）：跳过 {len(ids)} 例起卦→分析")
             except (OSError, ValueError, KeyError):
                 engine_out = None
         if engine_out is None:
             print(f"运行 {len(ids)} 例（{label}）…")
-            engine_out = case_runner.run_ids(ids, verbose=args.verbose)
+            engine_out = case_runner.run_ids(ids, verbose=args.verbose, profile_id=profile_id)
             if _cache_ok:
                 try:
                     _cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -773,6 +799,9 @@ def main() -> int:
                     pass
 
     exit_code = 0
+    if suffix:
+        stopped = sum(c.get("verdict") == "未定" for c in engine_out["cases"])
+        print(f"专题研究口径，停止主判 {stopped}/{len(engine_out['cases'])}，按原集合全数计入对齐评测。")
     results = {}
     sources = {}
     for c in engine_out.get("cases", []):
@@ -831,7 +860,7 @@ def main() -> int:
 
     if args.save:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        out = OUT_DIR / f"eval_{label}.json"
+        out = OUT_DIR / f"eval_{label}{suffix}.json"
         _atomic_write_text(out, json.dumps({"results": results, "engine_output": engine_out},
                                            ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)

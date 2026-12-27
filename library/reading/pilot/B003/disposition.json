@@ -1,0 +1,760 @@
+{
+  "source_id": "B003",
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「天时晴雨章第二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C002",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「地理风水章第三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C003",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「朝廷国事章第四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C004",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「出师征伐章第五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C005",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「年时丰歉章第六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C006",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「身命造化章第七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C007",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「六亲寿命章第八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C008",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「倩媒说合章第九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C009",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「婚姻嫁娶章第十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C010",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「女卜男婚章第十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C011",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「女家择婿章第十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C012",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「后嗣有无章第十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C013",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「怀胎虚实章第十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C014",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「安护胎息章第十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C015",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「收生保产章第十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C016",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「六甲生产章第十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C017",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「选择乳母章第十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C018",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「婴童否泰章第十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C019",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「出继男女章第二十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C020",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「承继绩嗣章第二十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C021",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「更名顶籍章第二十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C022",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「平生学艺章第二十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C023",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「五经定肄章第二十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C024",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「求师训迪章第二十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C025",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「求馆开设章第二十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C026",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「相资寓所章第二十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C027",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「应举科名章第二十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C028",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「仕宦升迁章第二十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C029",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「袭求武弁章第三十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C030",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「援监纳吏章第三十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C031",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「选缺参房章第三十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C032",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「官员荐奖章第三十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C033",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「上书咎奏章第三十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C034",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「朝天面旨章第三十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C035",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「恩封诰命章第三十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C036",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「文书消息章第三十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C037",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「趋谒贵人章第三十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C038",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「谋望成事章第三十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C039",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「谋役顶名章第四十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C040",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「扳人帮役章第四十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C041",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「除名脱役章第四十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C042",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「人宅六事章第四十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C043",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「创造宫室章第四十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C044",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「修方动土章第四十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C045",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「工匠巧拙章第四十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C046",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「涓选日时章第四十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C047",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「迁移居什章第四十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C048",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「同居共寓章第五十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C049",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「置产立户章第五十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C050",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「寄装丁产章第五十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C051",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「治家分合章第五十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C052",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「添丁纳使章第五十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C053",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「雇请人工章第五十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C054",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「布种田禾章第五十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C055",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「浼妇育蚕章第五十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C056",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「养蚕作茧章第五十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C057",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「桑叶贵贱章第五十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C058",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「六畜禽兽章第六十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C059",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「忧疑损害章第六十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C060",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「防非避讼章第六十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C061",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「防火避焰章第六十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C062",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「提防盗贼章第六十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C063",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「御避灾患章第六十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C064",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A14",
+        "B003-A15",
+        "B003-A16"
+      ],
+      "reason": "「何处得病章第六十六」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C065",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A17"
+      ],
+      "reason": "「痘疹起回章第六十七」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C066",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A01",
+        "B003-A02"
+      ],
+      "reason": "「病源真假章第六十八」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C067",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A03",
+        "B003-A04",
+        "B003-A05",
+        "B003-A06",
+        "B003-A07",
+        "B003-A08",
+        "B003-A09",
+        "B003-A10",
+        "B003-A11",
+        "B003-A12",
+        "B003-A13"
+      ],
+      "reason": "「疾病吉凶章第六十九」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C068",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A18",
+        "B003-A19"
+      ],
+      "reason": "「灾病缠脱章第七十」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C069",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A20"
+      ],
+      "reason": "「却避灾暑章第七十一」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C070",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A21",
+        "B003-A22"
+      ],
+      "reason": "「求医疗病章第七十二」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C071",
+      "status": "read_cited",
+      "cited_by": [
+        "B003-A23",
+        "B003-A24"
+      ],
+      "reason": "「医家治病章第七十三」属疾病占断主题，已逐条引证"
+    },
+    {
+      "chapter_id": "J00-C072",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「搜决神鬼章第七十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C073",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「僧道贤愚章第七十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C074",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「还赛解厄章第七十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C075",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「奉安神位章第七十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C076",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「停棺举殡章第七十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C077",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「怪梦感应章第七十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C078",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「报应雪冤章第八十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C079",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「察人喜怒章第八十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C080",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「探人虚实章第八十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C081",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「用人藏否章第八十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C082",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「仗托人力章第八十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C083",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「继身受产章第八十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C084",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「防老膳终章第八十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C085",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「养亲馆友章第八十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C086",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「登舟涉水章第八十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C087",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「风行顺逆章第八十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C088",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「乘车驾马章第九十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C089",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「水陆出行章第九十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C090",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「同行共处章第九十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C091",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「关隘津渡章第九十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C092",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「旅望行人章第九十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C093",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「行人远回章第九十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C094",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「音书远信章第九十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C095",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「觅人访友章第九十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C096",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「中途候客章第九十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C097",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「招宾接客章第九十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C098",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「陪宾优劣章第一百」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C099",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「交朋结友章第一百一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C100",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「纠合夥伴章第一百二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C101",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「投行损益章第一百三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C102",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「求财觅利章第一百四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C103",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「开张店肆章第一百五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C104",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「收顿货物章第一百六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C105",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「托本求利章第一百七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C106",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「索取债利章第一百八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C107",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「借贷财物章第一百九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C108",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「摇会得失章第一百十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C109",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「变产求财章第一百十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C110",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「博戏求财章第一百十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C111",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「捕猎畋渔章第一百十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C112",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「安寄财物章第一百十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C113",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「取赎人产章第一百十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C114",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「探物真伪章第一百十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C115",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「卧床趋避章第一百十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C116",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「寿木喜忌章第一百十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C117",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「妻仆去留章第一百十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C118",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「斗殴争竞章第一百二十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C119",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「兴词举讼章第一百二十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C120",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「讼师美恶章第一百二十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C121",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「保人强弱章第一百二十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C122",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「公私见证章第一百二十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C123",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「官司胜负章第一百二十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C124",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「忧监虑禁章第一百二十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C125",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「离枷出狱章第一百二十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C126",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「关提人卷章第一百二十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C127",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「回关塌讼章第一百二十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C128",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「公私和息章第一百三十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C129",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「申详允驳章第一百三十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C130",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「营为嘱托章第一百三十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C131",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「送物受返章第一百三十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C132",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「昧情隐事章第一百三十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C133",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「遗迷失物章第一百三十五」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C134",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「捕捉逃亡章第一百三十六」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C135",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「潜身避难章第一百三十七」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C136",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「鬻身投主章第一百三十八」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C137",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「投充兵卒章第一百三十九」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C138",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「出家修行章第一百四十」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C139",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「修真炼性章第一百四十一」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C140",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「坐关不语章第一百四十二」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C141",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「持斋受戒章第一百四十三」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C142",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「开斋破戒章第一百四十四」未纳入本次精读范围"
+    },
+    {
+      "chapter_id": "J00-C143",
+      "status": "not_read",
+      "reason": "thematic 范围外：本试点主题为疾病占断八章（六十六至七十三），本章「归宗还俗章第一百四十五」未纳入本次精读范围"
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | **L1 工程真源** | `Yi/`（仓库根；文档内不写本机绝对路径，一律以仓根为基准） | 源码、规则、书证、案例、测试、门禁、构建脚本、运行区模板 `runtime_template/` | 个人输入、真实记录、报告、日志、缓存、`scratch/`、可变运行态 | 开发提交；内核/共享门由同步脚本从 `kernel/`、`devkit/shared/` 生成 | 仅 L1 内的源码与真源文件；生成物（`core/`、各科 `dev_tools/` 共享件）不手改 |
 | **L2 技能发布面** | `Yi/dist/` | 两科技能包 zip、解压目录、`manifest.json`、`VERSION`、`SHA256SUMS`、发布说明 | 案例库、真实反馈、缓存、开发门、历史台账、用户数据、第二份手改源码 | `devkit/build_release.py` 从 L1 同一 commit 构建，输出到 `dist/` | 无人手改；缺什么改 L1 源码后重建包 |
-| **L3 本机运行区** | `Yi/workspace/` | 本机配置、输入、输出报告、日志、运行态、已安装技能副本 | 工程源码、案例/expected 基准、任何写回 L1 的产物 | 由 L1 内 `runtime_template/` 复制生成骨架，再从 L2 安装技能包 | 仅本机配置与运行产物；技能副本可重生，不当真源 |
+| **L3 本机运行区** | `Yi/workspace/` | 本机配置、输入、输出报告、日志、运行态、已安装技能代（`runtime/generations/` 不可变代 + `runtime/current.json` 原子指针） | 工程源码、案例/expected 基准、任何写回 L1 的产物 | 由 L1 内 `runtime_template/` 复制生成骨架，再由 `bin/yi-init.py` 事务化安装技能代 | 仅本机配置与运行产物；安装代可重生，不当真源 |
 
 **模板源**：`Yi/runtime_template/` 属 L1、入库；它是 L3 骨架的复制来源，不是运行区本身。
 
@@ -43,14 +43,19 @@ L1 的 `LAYER.json` 入库；L2/L3 的 `LAYER.json` 只在其自身目录，不�
 - zip 内顶层目录为 `bazi-skill/` / `liuyao-skill/`，各自自足：`scripts/`、受限 `data/`、
   去案例库的 `references/`、`core/yishu_core/`、`SKILL.md`、`README.md`，以及随包法律件
   `LICENSE` / `NOTICE.md`。
-- L3 的 `workspace/skills/bazi/`、`workspace/skills/liuyao/` 是 L2 包解压后的**安装副本**；
-  `inbox/`、`out/`、`logs/`、`state/`、`config/` 只活在本机 L3。
+- 受管安装走 `workspace/runtime/generations/<id>/`（`bin/yi.py` + 两科技能，内容哈希为代 id，
+  `meta.json` 登记逐件 sha256）：`runtime/current.json` 单文件原子指针同时选择两科与启动实现；
+  稳定入口 `workspace/bin/yi.py` 是引导器，只按指针加载当前代。升级与回滚都只是切指针，
+  失败发生在切换前时旧代不动。旧版平铺 `workspace/skills/<科>/` 不再是受管路径，
+  存量副本保留供人工核对，不随安装覆盖；`inbox/`、`out/`、`logs/`、`state/`、`config/`
+  只活在本机 L3。
 
 **从哪个子目录产出什么（一句话对照）**：
 
 - **构建**：`Yi/` 根 → `Yi/dist/`（`build_release.py --out dist` 打包）；
 - **初始化**：`Yi/runtime_template/` → `Yi/workspace/`（复制骨架）；
-- **安装**：`Yi/dist/*.zip` → `Yi/workspace/skills/<subject>/`（解压安装副本）。
+- **安装**：`Yi/dist/` → `Yi/workspace/runtime/generations/<id>/`（`bin/yi-init.py` 校验
+  发布清单逐件 sha256 后整体入代，再原子切指针）。
 
 ## 3. GitHub 区分方案（结论与理由）
 
@@ -95,9 +100,10 @@ L1 的 `LAYER.json` 入库；L2/L3 的 `LAYER.json` 只在其自身目录，不�
 |---|---|---|---|
 | 构建发布 | L1 `Yi/` → L2 `Yi/dist/` | 复制（`build_release.py --out dist` 打包） | 不删除、不移动 L1 既有文件 |
 | 初始化运行区 | `Yi/runtime_template/` → L3 `Yi/workspace/` | 复制骨架 | 不删除、不移动既有文件 |
-| 安装技能 | L2 `Yi/dist/` → L3 `Yi/workspace/skills/<subject>/` | 复制解压 | 覆盖技能副本，不动 `out/`、`config/` |
-| 升级 | 新 tag → 新包 → L3 | 覆盖 `workspace/skills/` | `out/`、`config/` 保留不动 |
-| 回滚 | 保留上一版包目录 + `VERSION` | 切回旧包目录 | 不改本机数据 |
+| 安装技能 | L2 `Yi/dist/` → L3 `workspace/runtime/generations/<id>/` | 校验后整体入代 | 新增一代；不动旧代、`out/`、`config/` |
+| 升级 | 新 tag → 新包 → L3 | 建新代 → 原子切 `current.json` → 换稳定入口 | `out/`、`config/` 保留不动；旧代保留可回滚 |
+| 回滚 | `python bin/yi-init.py --rollback` | 切回上一完整代（或指定代 id） | 不改本机数据 |
+| 清理旧代 | `python bin/yi-init.py --prune KEEP` | 显式清理；保留当前代与最近 KEEP 个旧代（≥1） | 只删受管代目录 |
 
 - 迁移一律是**非破坏复制**：不删除、不移动既有文件；升级只换技能副本，不碰本机产物与配置。
 - **旧桌面同级目录口径已弃用**：早期方案的仓库兄弟目录不再使用，发布面与运行区统一为
@@ -146,8 +152,9 @@ python liuyao/dev_tools/check.py --fast          # 六爻科质量门
 - **从 Yi 根一条命令构建**：`python devkit/build_release.py --subject both` 从 L1 同一 revision 打包到 `dist/`
   （入包文件数与排除面条目以 `dist/manifest.json` 的 `files`／`excluded` 为真值源，不钉快照数；
   两次构建两 zip sha256 逐字节一致）。
-- **初始化运行区**：由根 `bin/yi-init.py` 执行——把 L1 的 `runtime_template/` 整体复制到 `workspace/`
-  作骨架，再从 L2 解压安装两科技能副本；`inbox/`／`out/`／`logs/`／`state/` 由入口脚本首跑自动生成。
+- **初始化运行区**：由根 `bin/yi-init.py` 执行——把 L1 的 `runtime_template/` 复制到 `workspace/`
+  作骨架（配置等既有文件不覆盖），校验发布清单后把两科与配套入口收进不可变安装代并原子切指针；
+  `inbox/`／`out/`／`logs/`／`state/` 由入口脚本首跑自动生成。并发初始化由独占安装锁串行化。
 
 ## 八、L1 根已知旧态与归属（不自动清理）
 

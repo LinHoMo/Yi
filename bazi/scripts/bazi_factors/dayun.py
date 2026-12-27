@@ -66,7 +66,7 @@ def _add_months(dt: datetime, months: int) -> datetime:
     return dt.replace(year=year, month=month, day=min(dt.day, monthrange(year, month)[1]))
 
 
-def dayun_table(chart_json: dict) -> list[dict]:
+def dayun_table(chart_json: dict, *, remainder_in_days: bool = False) -> list[dict]:
     """大运 8 步（顺逆按年干阴阳×性别；起运岁按距节气日数折算）。"""
     pillars = chart_json.get("pillars") or {}
     year_stem = (pillars.get("year") or {}).get("stem") or ""
@@ -103,10 +103,16 @@ def dayun_table(chart_json: dict) -> list[dict]:
             raise ValueError("起运所需的交节时刻缺失")
         gap = abs(jie_dt - bdt)
         years_decimal = gap / timedelta(days=DAYS_PER_LUCK_YEAR)
-        # 用 timedelta 整除，防止恰好满月被浮点截断成上月。
-        months, remainder = divmod(gap * MONTHS_PER_DAY, timedelta(days=1))
-        whole_months = months % 12
-        extra = remainder * 30
+        if remainder_in_days:
+            # B010-A03。整三日先折实历年，余数每一日折一百二十天。
+            years, remainder = divmod(gap, timedelta(days=DAYS_PER_LUCK_YEAR))
+            months = 12 * years
+            extra = remainder * 120
+        else:
+            # 用 timedelta 整除，防止恰好满月被浮点截断成上月。
+            months, remainder = divmod(gap * MONTHS_PER_DAY, timedelta(days=1))
+            whole_months = months % 12
+            extra = remainder * 30
         rem_days_after = extra / timedelta(days=1)
         first_start = _add_months(bdt, months) + extra
 

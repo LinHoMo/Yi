@@ -16,7 +16,8 @@ import { basename, join, resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const PKG = resolve(HERE, '..')
+const PKG = process.env.YI_DSH_PACKAGE_ROOT
+  ? resolve(process.env.YI_DSH_PACKAGE_ROOT) : resolve(HERE, '..')
 const ENGINE = join(PKG, 'engine')
 const SELF = fileURLToPath(import.meta.url)
 
@@ -95,6 +96,9 @@ function checkWording() {
 async function checkEngineRuns() {
   // 引擎会在技能目录写计算缓存。连同配置、报告、日志一起隔离到临时运行区。
   const root = mkdtempSync(join(resolve(tmpdir()), 'yi-dsh-test-'))
+  const workspace = join(root, 'private')
+  const previous = process.env.YI_DSH_WORKSPACE
+  process.env.YI_DSH_WORKSPACE = workspace
   try {
     for (const rel of ['package.json', 'src', 'skills/yi-divination/SKILL.md', 'engine/bin/yi.py']) {
       cpSync(join(PKG, rel), join(root, rel), { recursive: true })
@@ -127,15 +131,15 @@ async function checkEngineRuns() {
       const id = /^run_id：(.+)$/mu.exec(brief)?.[1]
       assert(id, brief.slice(0, 300))
       assert(!brief.includes('Traceback') && !brief.includes('[WARN]'))
-      const dir = join(root, 'engine', 'out', id)
+      const dir = join(workspace, 'out', id)
       assert(brief.includes(join(dir, name + '_report.md')))
       const analysis = JSON.parse(readFileSync(join(dir, name + '_analyze.json')))
       return { id, dir, brief, analysis }
     }
     const [year, unknown, manual, numbers] = await Promise.all([
-      run('bazi', { datetime: '1990-05-20 12:00', gender: '男', question: '1990年出生，2026年换工作如何' }),
+      run('bazi', { datetime: '1990-05-20 12:00', gender: '男', profile: 'bazi.profile.engine_default', compare_profile: 'bazi.profile.qianli_minggao', question: '1990年出生，2026年换工作如何' }),
       run('bazi', { date: '1990-05-20' }),
-      run('liuyao', { datetime: '2026-12-10 15:00', question: '下周面试能收到录用通知吗', yao: '7，8，9，7，6，8' }),
+      run('liuyao', { datetime: '2026-12-10 15:00', question: '下周面试能收到录用通知吗', compare_profile: 'liuyao.profile.yimao', yao: '7，8，9，7，6，8' }),
       run('liuyao', { datetime: '2026-12-18 08:43', question: '本周还有回款吗', numbers: '1,3,9' }),
     ])
     assert.equal(new Set([year.id, unknown.id, manual.id, numbers.id]).size, 4)
@@ -149,6 +153,25 @@ async function checkEngineRuns() {
     assert(!period.includes('run_id'))
     assert.match(manual.brief, /求职|录用/u)
     assert.match(numbers.brief, /款/u)
+    assert.equal(year.analysis.profile.source, 'explicit')
+    assert.equal(year.analysis.profile_comparison.profile.id, 'bazi.profile.qianli_minggao')
+    assert.equal(manual.analysis.profile_comparison.profile.id, 'liuyao.profile.yimao')
+    for (const [discipline, rule_id] of [['bazi', 'ming.strength'], ['liuyao', 'liuyao.wealth_use']]) {
+      const result = await call('kb', { discipline, rule_id })
+      assert(result.includes(rule_id) && /第\d+行/u.test(result), result)
+      assert.equal(await call('kb', { discipline, query: rule_id }), result)
+    }
+    assert(!existsSync(join(root, 'engine', 'logs')))
+    assert(!existsSync(join(root, 'engine', 'out')))
+    const legacy = join(root, 'engine', 'out', year.id)
+    cpSync(year.dir, legacy, { recursive: true })
+    const htmlBazi = { discipline: 'bazi', run_id: year.id, format: 'html' }
+    assert.equal(await call('report', htmlBazi), '报告：' + join(year.dir, 'bazi_report.html'))
+    assert.match(readFileSync(join(year.dir, 'bazi_report.html'), 'utf8'), /2026/u)
+    process.env.YI_DSH_WORKSPACE = join(root, 'fresh')
+    assert.equal(await call('report', htmlBazi), '报告：' + join(legacy, 'bazi_report.html'))
+    process.env.YI_DSH_WORKSPACE = workspace
+    assert.match(await call('kb', { rule_id: 'unknown' }), /没有匹配/u)
     const original = () => ['chart.json', 'analyze.json', 'report.md'].map(s =>
       readFileSync(join(manual.dir, 'liuyao_' + s), 'utf8'))
     const before = original()
@@ -165,6 +188,8 @@ async function checkEngineRuns() {
   } catch (err) {
     return [err.stack || err.message]
   } finally {
+    if (previous === undefined) delete process.env.YI_DSH_WORKSPACE
+    else process.env.YI_DSH_WORKSPACE = previous
     if (dirname(root) === resolve(tmpdir()) && basename(root).startsWith('yi-dsh-test-')) {
       rmSync(root, { recursive: true, force: true, maxRetries: 3 })
     }

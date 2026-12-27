@@ -28,12 +28,13 @@ from render import render  # noqa: E402
 # CONTRACT.md §四 的键面（八字侧真值源 data/rules/layer_contract.json）
 CHART_KEYS = {"birth", "calendar_policy", "discipline", "factors", "input_status",
               "ming_shen_gong", "pillars", "question", "shensha", "xunkong"}
-ANALYZE_KEYS = {"birth", "calendar_policy", "chart_summary", "conclusion", "dayun",
+ANALYZE_KEYS = {"question_calendar", "rule_trace",
+                "birth", "calendar_policy", "chart_summary", "conclusion", "dayun",
                 "dayun_ming_yindong", "discipline", "factors", "female_fu_zi", "input_status",
                 "lineage", "liu_yue", "liunian_ming_yindong", "pillar_relations", "pillars",
                 # 638 批：`ming_shen_gong` 已不进 analyze 顶层（chart_summary.命宫/身宫 是唯一交付路径）；
                 # 789 批：两阶段各增 input_status（输入规范化状态透传）；797 批增 profile（口径元数据）；
-                # 808 批增 warnings／rule_set_version／lineage（工程元数据），analyze 32 键／chart 10 键
+                # 808 批增 warnings／rule_set_version／lineage（工程元数据），analyze 34 键／chart 10 键
                 "profile", "question", "rule_set_version", "san_hui", "shensha", "strength",
                 "tai_yuan", "ten_god_combos", "tian_ke_di_chong", "tiaohou", "tong_guan",
                 "warnings", "xiao_yun", "xunkong", "bing_yao",
