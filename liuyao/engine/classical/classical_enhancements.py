@@ -43,7 +43,6 @@ from chart_tables import (  # noqa: E402
     SAN_HE,
     SHENG_WO,
     SIX_RELATIONS,
-    TWELVE_GROWTH,
     YANG_STEMS,
     _QUESTION_KEYWORDS_USE_GOD,
 )
@@ -62,7 +61,9 @@ from util import (  # noqa: E402  通用机械工具（原 narrative_utils，311
     get_changed_hexagram_branch,
     get_relation_from_element,
     get_twelve_growth_stage,
+    hidden_births_use,
     month_break_support,
+    generating_lines,
 )
 # element_strength_in_month / get_changed_hexagram_branch / _combined_strength 的
 # 唯一实现都在 util（各自逐字经快照对照）；本模块不再各留一份，
@@ -1332,8 +1333,9 @@ def analyze_monthly_break(result):
 
             month_str = element_strength_in_month(elem, month_element)
             day_str = element_strength_in_month(elem, day_element)
-            support = month_break_support(yao, day_branch, day_element, elem, yao_lines)
-            salvageable = support not in ("opposed", "self_controlled", "unsupported")
+            support = month_break_support(yao, day_branch, day_element, elem, yao_lines,
+                                          month_branch=month_branch)
+            salvageable = support not in ("opposed", "self_controlled", "unsupported", "bound_support")
 
             desc_parts = []
             if both_broken:
@@ -1345,12 +1347,18 @@ def analyze_monthly_break(result):
                     ctpl("crt_062", _pos_to_name(yao['position']), branch)
                 )
 
-            if support in ("day_support", "on_day"):
+            if support == "on_day":
+                desc_parts.append(ctext("month_break_on_day"))
+            elif support == "bound_support":
+                desc_parts.append(ctext("month_break_bound"))
+            elif support == "day_support":
                 desc_parts.append(ctpl("crt_063", day_branch))
             elif support == "day_join":
                 desc_parts.append(ctext("month_break_join"))
             elif support == "moving_support":
                 desc_parts.append(ctext("month_break_support"))
+            elif support == "hidden_support":
+                desc_parts.append(ctext("month_break_hidden_support"))
             elif not salvageable:
                 desc_parts.append(ctext("cr_022"))
 
@@ -1899,18 +1907,18 @@ def analyze_twelve_growth(result):
 
 def analyze_desperate_relief(result):
     """
-    绝处逢生分析：当用神在日辰处逢"绝"或"死"地时，检查原神是否发动来生。
+    绝处逢生分析：用神日绝查日月与动爻生扶。死地另由旺衰层评估。
     （《增删卜易》：「世與用神或絕於日或化絕，若得日月動爻生者，謂之絕處逢生」）
 
     若原神发动且有力 → "绝处逢生"（凶中反吉，+2.0）
-    若原神发动但无力 → "绝处逢生但原神无力"（+0.5）
+    若原神可生但综合偏弱 → 生力有限（+0.5）
     若原神未发动但现于卦中 → "绝地待原神"（+0.2）
-    若原神不现或旬空/月破 → "绝地无救"（-0.8）
+    若原神不现、旬空/月破或动变失力 → 本路无援（-0.8）
 
     返回：
         {
             "has_desperate_relief": bool,
-            "stage": str,               # "绝" / "死" / ""
+            "stage": str,               # "绝" / ""
             "yuan_shen_moving": bool,   # 原神是否发动
             "yuan_shen_strength": str,  # 原神综合旺衰
             "verdict": str,             # 断语标签
@@ -1954,41 +1962,28 @@ def analyze_desperate_relief(result):
     # 本函数在 enhance_reading 阶段（step1 之前）调用时 `_step2_data` 尚不存在，
     # 那时**不产结论**；由 thinking_chain 在 step2 之后经
     # `attach_desperate_relief` 重算（既有范式同 `attach_luandong_looks`）。
-    use_god_element = ""
     step2_data = result.get("_step2_data")
-    if isinstance(step2_data, dict):
-        use_god_element = step2_data.get("use_god_element", "") or ""
-        use_god_position = step2_data.get("use_god_position")
-    else:
-        use_god_position = None
-
+    if not isinstance(step2_data, dict):
+        return out
+    use_god_element = step2_data.get("use_god_element", "")
     if not use_god_element:
         return out
 
     # ── Determine use-god position's branch for exact stage lookup ──
-    use_god_branch = ""
-    if use_god_position:
+    selected = step2_data.get("selected_use_god") or {}
+    use_god_position = selected.get("position") or step2_data.get("use_god_position")
+    use_god_branch = selected.get("earthly_branch", "")
+    if not use_god_branch and use_god_position:
         for yao in yao_lines:
             if yao.get("position") == use_god_position:
-                use_god_branch = yao.get("earthly_branch", "")
-                break
-    if not use_god_branch:
-        # Fallback when position is unknown: use the 世爻 branch directly
-        for yao in yao_lines:
-            if yao.get("is_world"):
                 use_god_branch = yao.get("earthly_branch", "")
                 break
     if not use_god_branch:
         return out
 
     # ── Lookup 十二长生 stage ──
-    tg = TWELVE_GROWTH.get(use_god_element)
-    if not tg:
-        return out
-
-    stage = tg.get(day_branch, "")
-
-    if stage not in ("绝", "死"):
+    stage, _ = get_twelve_growth_stage(use_god_element, day_branch) or (None, None)
+    if stage != "绝":
         return out
 
     out["has_desperate_relief"] = True
@@ -2004,26 +1999,17 @@ def analyze_desperate_relief(result):
     month_element = _branch_element(month_branch) if month_branch else _branch_element(day_branch)
     day_element = _branch_element(day_branch)
 
-    yuan_shen_present = False
-    yuan_shen_moving = False
-    yuan_shen_empty = False
-    yuan_shen_month_break = False
+    sources = [y for y in yao_lines if _branch_element(y.get("earthly_branch", "")) == yuan_shen_element]
+    active = list(generating_lines(yao_lines, use_god_element, month_branch, day_branch))
+    yuan_shen_present = bool(sources)
+    yuan_shen_moving = any(y.get("is_moving") for y in sources)
+    # 同五行可以有多爻。只要有一处有效，另一处的空破就不能移给它。
+    branches = [y.get("earthly_branch", "") for y in active or sources]
+    available = [b for b in branches if b not in empty_branches]
+    yuan_shen_empty = bool(branches) and not available
+    yuan_shen_month_break = bool(available) and all(is_ba_zu_chong(b, month_branch) for b in available)
     yuan_shen_combined = "休"
-
-    for yao in yao_lines:
-        branch = yao.get("earthly_branch", "")
-        elem = _branch_element(branch)
-        if elem != yuan_shen_element:
-            continue
-        yuan_shen_present = True
-        if yao.get("is_moving", False):
-            yuan_shen_moving = True
-        if branch in empty_branches:
-            yuan_shen_empty = True
-        if month_branch and is_ba_zu_chong(branch, month_branch):
-            yuan_shen_month_break = True
-
-        # Compute combined strength (first match is enough — they share element)
+    if yuan_shen_present:
         yuan_shen_combined = _combined_strength(yuan_shen_element, month_element, day_element)
 
     # If 原神 not found in main hexagram, check 伏藏 (hidden spirit analysis)
@@ -2048,7 +2034,22 @@ def analyze_desperate_relief(result):
     out["yuan_shen_strength"] = yuan_shen_combined
 
     # ── Apply judgment logic ──
-    if yuan_shen_moving and yuan_shen_combined in ("旺", "相", "中和") and \
+    if (not active or yuan_shen_empty or yuan_shen_month_break) and yuan_shen_element in (month_element, day_element):
+        # 《增删卜易》1706 行的月土生酉例。月日已进旺衰本体，避免再叠加动爻分。
+        out["verdict"] = PATTERN_VERDICTS["jue_chu_feng_sheng"]
+        out["description"] = ctpl("crt_calendar_yuan", use_god_element, use_god_branch,
+                                  "月建" if month_element == yuan_shen_element else "日辰", yuan_shen_element)
+    elif not active and hidden_births_use(yao_lines, use_god_element, month_branch, day_branch):
+        # 暗动在 step3 单独计分。即使明动失力，也不能抹掉另一个暗动原神。
+        out["verdict"] = PATTERN_VERDICTS["jue_hidden_yuan"]
+        out["description"] = ctpl("crt_hidden_yuan", use_god_element, use_god_branch, stage, yuan_shen_element)
+    elif yuan_shen_moving and not active:
+        # 《增删卜易》551 行，失力者虽动也不能拿来作 1706 行的生扶。
+        out["verdict"] = PATTERN_VERDICTS["jue_no_save"]
+        out["score_modifier"] = -0.8
+        out["description"] = ctpl("crt_068", use_god_element, use_god_branch, stage,
+                                  yuan_shen_element, ctext("cr_yuan_ineffective"))
+    elif yuan_shen_moving and yuan_shen_combined in ("旺", "相", "中和") and \
        not yuan_shen_empty and not yuan_shen_month_break:
         out["verdict"] = PATTERN_VERDICTS["jue_chu_feng_sheng"]
         out["score_modifier"] = 2.0

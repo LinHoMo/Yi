@@ -388,7 +388,7 @@ def step5_synthesize(r: dict) -> dict:
     verdict = "凶" if locked else verdict
     if locked:
         verdict_desc = ov["locked_reason"]
-        final_score = ov["final_score"]
+        final_score = ov["locked_score"]
         decision = {"kind": "locked", "reason": verdict_desc}
     elif verdict != _pre_cap_verdict:
         applied = next(c for c in dir_caps if c.get("cap") == verdict)
@@ -416,7 +416,7 @@ def step5_synthesize(r: dict) -> dict:
             pass
     yingqi_dates = calculate_yingqi(
         step1_data, step2_data, step3_data, step4_data,
-        {"verdict": verdict, "final_score": final_score},
+        {"verdict": verdict, "final_score": final_score, "bound_source_only": timing.get("bound_source_only")},
         base_date=base_date,
         ladder=[(_tr.get("token") or "", _tr.get("rule") or "")
                 for _tr in (timing.get("timing_rules") or [])
@@ -494,6 +494,7 @@ def step5_synthesize(r: dict) -> dict:
         "special_pattern": special_pattern,
         "pattern_adjustment": pattern_adjustment,
         "pattern_verdict_note": pattern_verdict_note,
+        "pattern_flags": pattern_flags,
         "final_score": final_score,
         "score_before_overrides": score_before_overrides,
         "verdict_change": decision,
@@ -1246,27 +1247,24 @@ def compute_classical_adjustment(
     # 1a) 行人归占·化退归志（《卜筮正宗》行人章总诀「动化进神不返，用神化退而归」，
     #     dz L3298）：化退在成败占主衰象（dz L551 通用轨），在归期占主归志——
     #     实案双证 dz L1246（兄动化退，已有归志，应实破之月归）、dz L1158（父化退神，
-    #     父已归矣）。故归期占用神（或动爻）化退时抵回 step4 用神化退 −1.0 的衰价。
+    #     父已归矣）。故归期占用神化退时抵回 step4 用神化退 −1.0 的衰价。
     if _is_travel_return:
         _s4d = safe_get(r, "_step4_data", default={}) or {}
-        _s4_txt = str(_s4d.get("summary_text") or "")
-        for _det in (_s4d.get("details") or []):
-            _ct = str(_det.get("change_type") or "")
-            if _ct:
-                _s4_txt += " " + _ct + " " + str(_det.get("change_detail") or _det.get("detail") or "")
-        if "化退" in _s4_txt:
+        if any(d.get("line_role") == "用神" and d.get("position") == ug_sel.get("position")
+               and d.get("change_type") == "化退神" for d in _s4d.get("details") or []):
             classical_adj += 1.0
             classical_notes.append(note_text("travel_huatui_guizhi"))
             pattern_flags.append("travel_huatui_guizhi")
 
-    # 1) 行人/归期：用神生世/克世 — 迟归或速至，皆主能归（《黄金策》出行章）
+    # 《增删卜易》1708 行，《黄金策》266 行注文另辨动生世与静生世的迟速。
     if _is_travel_return and ug_el_s and world_branch:
         w_el = _el_of_branch(world_branch) or ""
         if w_el and SHENG_CYCLE.get(ug_el_s) == w_el:
             classical_adj += 1.5
-            classical_notes.append(note_text("travel_use_sheng_world"))
+            classical_notes.append(note_text("travel_use_sheng_world" if ug_sel.get("is_moving")
+                                             else "travel_static_sheng_world"))
             pattern_flags.append("travel_use_sheng_world")
-        elif w_el and KE_CYCLE.get(ug_el_s) == w_el:
+        elif w_el and ug_sel.get("is_moving") and KE_CYCLE.get(ug_el_s) == w_el:
             classical_adj += 0.8
             classical_notes.append(note_text("travel_use_ke_world"))
             pattern_flags.append("travel_use_ke_world")
@@ -1552,6 +1550,8 @@ def apply_verdict_overrides(
     _locked_key = next((a["reason_key"] for a in _ovr_actions
                         if a.get("reason_key") in _fired_reasons), None)
 
+    # 后续抬档若被锁定判词撤回，保留锁定时分数，不能沿用已撤回的吉档下限。
+    locked_score = max(final_score, -2.0)
     # 古籍通用口径：行人「用神生世/克世」主能归；兄弟持世求财主耗
     if classical_notes:
         if "yuanshen_missing" in pattern_flags and "冲中逢合" not in _sp_pat_txt:
@@ -1680,6 +1680,7 @@ def apply_verdict_overrides(
         "final_score": final_score,
         "fired": bool(_locked_key),
         "locked_reason": vdesc(_locked_key) if _locked_key else "",
+        "locked_score": locked_score,
         "officer_tomb_verdict_note": officer_tomb_verdict_note,
     }
 

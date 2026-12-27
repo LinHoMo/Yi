@@ -6,10 +6,11 @@ from datetime import datetime, timedelta
 
 from input_normalize import birth_side_of_boundary
 from yishu_core.ganzhi_calendar import qualified_term
+from yishu_core.relations import element_of, wuxing_relation
 from yishu_core.symbols import TWELVE_GROWTH_STAGES
 from ._common import (
-    BRANCH_ELEMENTS, CHONG_PAIRS, EARTHLY_BRANCHES, HARM_PAIRS, HE_PAIRS,
-    KE_CYCLE, PATTERN_BY_MONTH_GOD, SHENG_CYCLE, STEM_ELEMENTS, _role,
+    CHONG_PAIRS, EARTHLY_BRANCHES, HARM_PAIRS, HE_PAIRS,
+    PATTERN_BY_MONTH_GOD, SHENG_CYCLE, STEM_ELEMENTS, _role,
     _role_of_elem, sanxing_hits, stems_wuhe, twelve_growth_stem,
 )
 from .dayun import _add_months, _birth_instant_dt, dayun_table, liunian_table, liuyue_table
@@ -215,32 +216,54 @@ def decades(chart, trace):
     return runs
 
 
-def _constraints(gz, other, label):
-    notes = []
-    if stems_wuhe(gz[0], other[0]):
-        notes.append(f"岁干与{label}干合")
-    if KE_CYCLE[STEM_ELEMENTS[other[0]]] == STEM_ELEMENTS[gz[0]]:
-        notes.append(f"{label}干克岁干")
-    if any(set(pair) == {gz[1], other[1]} for pair in HE_PAIRS):
-        notes.append(f"岁支与{label}支合")
-    if KE_CYCLE[BRANCH_ELEMENTS[other[1]]] == BRANCH_ELEMENTS[gz[1]]:
-        notes.append(f"{label}支克岁支")
-    return notes
+def _pair_text(left, right, relation):
+    """以左方为我，保留生、克的方向。"""
+    return {"同我": f"{left}与{right}同类", "生我": f"{right}生{left}", "克我": f"{right}克{left}",
+            "我生": f"{left}生{right}", "我克": f"{left}克{right}"}[relation]
+
+
+def _year_links(sources, targets, scope):
+    """流年篇 1985–1999。只取来源对目标的作用，克合并列，未裁力量或合化。"""
+    links = []
+    for source, a in sources.items():
+        for target, b in targets.items():
+            # 天干篇、地支篇均列干支之间的生克（如 405、702 行），合只查干合、六合。
+            effects = []
+            if stems_wuhe(a, b) or any(set(pair) == {a, b} for pair in HE_PAIRS):
+                effects.append(("合", f"{target}与{source}合"))
+            rel = wuxing_relation(element_of(b), element_of(a))
+            if rel == "克我" or (scope != "natal" and rel in ("生我", "同我")):
+                effects.append((rel[0], _pair_text(target, source, rel)))
+            for effect, text in effects:
+                links.append({"kind": "克合" if effect in ("克", "合") else "生助", "scope": scope,
+                              "source": source, "target": target, "effect": effect, "text": text})
+    return links
 
 
 def years(chart, sp, runs, annual, trace):
     day = STEM_ELEMENTS[chart["pillars"]["day"]["stem"]]
+    natal = {f"原局{name}{axis}": char for k, name in zip(_POSITIONS, "年月日时")
+             for axis, char in zip("干支", chart["pillars"][k]["ganzhi"])}
+    # 八格取用给出十神组，按日干反查五行。不能用扶抑喜用代填格局用神。
+    use = next((e for e in SHENG_CYCLE if _role_of_elem(day, e) in sp["pattern_use"]), None)
     matches = []
     for row in annual:
         year, gz = row["year"], row["ganzhi"]
         start = qualified_term(year, "立春")["instant"]
         stop = qualified_term(year + 1, "立春")["instant"]
-        signs = [_role_of_elem(day, STEM_ELEMENTS[gz[0]]), _role_of_elem(day, BRANCH_ELEMENTS[gz[1]])]
+        annual_chars = {"岁干": gz[0], "岁支": gz[1]}
+        elements = [element_of(symbol) for symbol in gz]
+        signs = [_role_of_elem(day, elem) for elem in elements]
         row["roles"] = signs
         row["use_hits"] = [axis for axis, sign in zip(("干", "支"), signs) if sign in sp["pattern_use"]]
-        natal = []
-        for k, name in zip(_POSITIONS, "年月日时"):
-            natal.extend(_constraints(gz, chart["pillars"][k]["ganzhi"], "原局" + name))
+        row["use_element"] = use
+        row["use_relations"] = [_pair_text(axis, "用神", wuxing_relation(elem, use))
+                                for axis, elem in zip(annual_chars, elements)] if use else []
+        row["stem_branch_relation"] = _pair_text("岁干", "岁支", wuxing_relation(*elements))
+        constraints = _year_links(natal, annual_chars, "natal")
+        row["natal_relations"] = constraints
+        # 同一个字既克又合时，取其所在位置一次。不同位置即便同字也须分别保留。
+        blockers = {link["source"]: natal[link["source"]] for link in constraints}
         for run in runs:
             begin = datetime.fromisoformat(run["start_datetime"])
             mid = datetime.fromisoformat(run["switch_datetime"])
@@ -252,13 +275,17 @@ def years(chart, sp, runs, annual, trace):
                 if stop > lo and start < hi:
                     periods.append({"start": max(start, lo).isoformat(timespec="minutes"),
                                     "stop": min(stop, hi).isoformat(timespec="minutes"), "weights": weights})
-            facts = natal + _constraints(gz, run["ganzhi"], "运")
+            run_chars = {"运干": run["ganzhi"][0], "运支": run["ganzhi"][1]}
+            direct = _year_links(run_chars, annual_chars, "run_year")
+            indirect = _year_links(run_chars, blockers, "run_natal")
             matches.append({"year": year, "liunian": gz, "dayun": run["ganzhi"], "dayun_index": run["index"],
-                            "periods": periods, "relations": [{"kind": "克合", "text": note} for note in facts]})
-            if sp["pattern_use"]:
+                            "periods": periods, "relations": constraints + direct + indirect})
+            if use:
+                facts = row["use_relations"] + [row["stem_branch_relation"]]
+                facts.extend(link["text"] for link in constraints + direct + indirect)
                 _record(trace, "qianli.years", "year", f"{year}年{gz}，{run['ganzhi']}运，取{sp['pattern_use'][0]}",
-                        "年干支依次为" + "、".join(signs) + "，同用神者为" + ("、".join(row["use_hits"]) or "无"),
-                        "同时核原局和大运克合，不据单一关系定吉凶")
+                        "年干支依次为" + "、".join(signs) + "，" + "、".join(facts),
+                        "仅列天干与地支本气的关系。克合能否成立、轻重与救应另核")
     return matches
 
 

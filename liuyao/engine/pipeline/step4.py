@@ -22,7 +22,6 @@ _S4 = _labels.load("step4")
 
 
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
-    ADVANCE_PAIRS,
     BRANCH_ELEMENTS,
     CHONG_PAIRS,
     EARTHLY_BRANCHES,
@@ -42,18 +41,20 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 import re
 
 
-from chain_tables import _BRANCH_CLASH_MAP, _HE_MAP, _HEXAGRAM_HARMONY_SET, JUE_MAP
+from chain_tables import _BRANCH_CLASH_MAP, _HE_MAP, _HEXAGRAM_HARMONY_SET
 
 
 from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §六-6）
     _branch_element,
-    _is_chong,
-    _is_he,
     _pos_to_name,
     element_strength_in_month,
     get_changed_hexagram_branch,
     get_relation_from_element,
+    motion_kind,
     safe_get,
+    source_binding,
+    yuan_can_generate,
+    yuan_tomb,
 )
 from chain_verdicts import PATTERN_NOTES_EXTRA  # noqa: E402  断语表装载
 
@@ -140,12 +141,12 @@ def step4_analyze_changes(r: dict) -> dict:
         for y in yao_lines
     ) if _chou_cat else False
     # 同句还要求「用神无根」；用神自己动（含化临官／回头生者）就不作无根论，故加重档另加此门。
-    _ug_moving = any(
-        isinstance(y, dict) and y.get("is_moving") and y.get("six_relation") == use_god_category
-        for y in yao_lines
-    ) if use_god_category else False
+    selected = step2_data.get("selected_use_god") or {}
+    _ug_moving = bool(selected.get("is_moving"))
     _chou_heavy = _ks_os.environ.get("YI_CHOU_SHEN", "1") != "0"
 
+    empty = r.get("empty_branches") or []
+    relief = step3_hm_data.get("desperate_relief_info") or {}
     for yao in moving_lines:
         pos = yao.get("position", 0)
         orig_branch = yao.get("earthly_branch", "")
@@ -158,12 +159,14 @@ def step4_analyze_changes(r: dict) -> dict:
         chg_element = _branch_element(chg_branch) if chg_branch else ""
         chg_relation = get_relation_from_element(chg_element, palace_element) if chg_element else ""
 
-        # 判断动爻身份（相对于用神）
-        line_role = _classify_line_role(
-            orig_relation, use_god_category,
-            orig_element, use_god_element,
-            yuan_shen_element, ji_shen_element, chou_shen_element
-        )
+        # 取用已在 step2 完成。世应按所选本位识别，伏神和化出不借用飞爻或本爻。
+        if _is_selected_line(yao, selected):
+            line_role = "用神"
+        else:
+            line_role = _classify_line_role(
+                orig_relation, use_god_category, orig_element, use_god_element,
+                yuan_shen_element, ji_shen_element, chou_shen_element, selected=selected,
+            )
 
         # 判断变化类型
         change_type = _determine_change_type(
@@ -187,6 +190,23 @@ def step4_analyze_changes(r: dict) -> dict:
             active_branches=[yl.get("earthly_branch", "") for yl in moving_lines],
         )
 
+        # 本位动变有力与能否立刻向他爻传生是两件事。《增删卜易》539、738、1480 行。
+        bound = ""
+        can_support = line_role == "原神" and effect_on_usegod["score"] > 0
+        if can_support:
+            bound = source_binding(yao, yao_lines, use_god_element, month_branch, day_branch)
+            if bound and change_type["type"] == "化退神":
+                # 1287 行的旺相暂不退与 1480 行的合住待冲并存。保留本位旺相，
+                # 4.3b 另计日月合绊，仍不向月破、病药传递立即生用。
+                effect_on_usegod["description"] = f"原神旺相化退，本位尚有力，与{bound}合住待冲开"
+            elif bound:
+                effect_on_usegod = {"score": 0.0, "description": f"原神与{bound}合住，待冲开后再看生扶"}
+            elif change_type["type"] == "化进神" and (orig_branch in empty or chg_branch in empty):
+                # 541、542 行旺动临空可用，1287 行进神有一空破须待实。不能先加化进分。
+                effect_on_usegod = {"score": 0.0, "description": "原神化进逢空，待填实再论进"}
+            elif change_type["type"] == "六合" and relief.get("score_modifier", 0) > 0:
+                # 本位化扶（738 行）与救绝（1706 行）共用同一动爻，旺衰已计生扶。
+                effect_on_usegod = {"score": 0.0, "description": "原神本位化扶，生用已计入绝处逢生"}
         detail = {
             "position": pos,
             "name": _pos_to_name(pos),
@@ -195,6 +215,8 @@ def step4_analyze_changes(r: dict) -> dict:
             "original_relation": orig_relation,
             "original_spirit": orig_spirit,
             "line_role": line_role,
+            "support_bound": bound,
+            "generates_use": can_support and not bound,
             "changed_branch": chg_branch,
             "changed_element": chg_element,
             "changed_relation": chg_relation,
@@ -223,7 +245,7 @@ def step4_analyze_changes(r: dict) -> dict:
         if detail:
             old_score = detail["effect_score"]
             detail["effect_score"] *= 0.5  # 减半效应
-            detail["effect_on_usegod"] += f"（贪生忘克：{reason}）".replace("reason", rule["reason"])
+            detail["effect_on_usegod"] += f"（贪生忘克：{rule['reason']}）"
             net_effect += (detail["effect_score"] - old_score)
 
     for rule in tan_he_wan_sheng_ke:
@@ -254,6 +276,7 @@ def step4_analyze_changes(r: dict) -> dict:
         yuan_shen_element=yuan_shen_element,
         ji_shen_element=ji_shen_element,
         palace_element=palace_element,
+        selected=selected,
     )
 
     net_effect += greedy_harmony_score
@@ -418,6 +441,12 @@ def net_effect_sign(net) -> str:
     return "neutral"
 
 
+def _is_selected_line(line: dict, selected: dict) -> bool:
+    return bool(selected and not selected.get("is_fu_cang") and not selected.get("huachu")
+                and line.get("position") == selected.get("position")
+                and line.get("earthly_branch") == selected.get("earthly_branch"))
+
+
 def _classify_line_role(
     relation: str,
     use_god_category: str,
@@ -426,9 +455,10 @@ def _classify_line_role(
     yuan_shen_element: str,
     ji_shen_element: str,
     chou_shen_element: str,
+    *, selected: dict | None = None,
 ) -> str:
     """动爻身份：用神/用神同气/原神/忌神/仇神/泄用/生用/克用/闲神。"""
-    if relation == use_god_category:
+    if not selected and relation == use_god_category:
         return "用神"
     if element == use_god_element:
         return "用神同气"
@@ -460,52 +490,45 @@ def _determine_change_type(
     day_branch: str,
 ) -> dict:
     """动爻变化类型：无变/回头生/回头克/六合/化进/化退/化墓/化合/月破/日破。"""
-    if not chg_branch:
+    kind = motion_kind(orig_branch, chg_branch, orig_element, chg_element, month_branch, day_branch)
+    if kind == "无变爻":
         return {"type": "无变爻", "detail": "变卦缺失"}
+    if kind == "六合":
+        return {"type": "六合", "detail": f"{orig_branch}动化{chg_branch}，本位回头相合"}
 
     # 回头生：变爻五行生动爻五行
     if SHENG_CYCLE.get(chg_element) == orig_element:
-        # 排除化合情况
-        if _is_he(orig_branch, chg_branch):
-            return {"type": "六合", "detail": f"{orig_branch}与{chg_branch}六合（土）, 贪合忘生"}
         return {"type": "回头生", "detail": f"变爻{chg_element}生动爻{orig_element}，化进"}
 
     # 回头克：变爻五行克动爻五行
     if KE_CYCLE.get(chg_element) == orig_element:
-        if _is_he(orig_branch, chg_branch):
-            return {"type": "六合", "detail": f"{orig_branch}与{chg_branch}六合, 贪合忘克"}
         return {"type": "回头克", "detail": f"变爻{chg_element}克动爻{orig_element}，不利"}
 
     # 化进/化退
-    if ADVANCE_PAIRS.get(orig_branch) == chg_branch:
+    if kind == "化进神":
         return {"type": "化进神", "detail": f"{orig_branch}化{chg_branch}进，力量递增"}
-    if RETREAT_PAIRS.get(orig_branch) == chg_branch:
+    if kind == "化退神":
         return {"type": "化退神", "detail": f"{orig_branch}化{chg_branch}退，力量递减"}
 
     # 化墓
-    if TOMB_MAP.get(orig_element) == chg_branch:
+    if kind == "化墓":
         return {"type": "化墓", "detail": f"{orig_element}化入{chg_branch}墓库，困顿之象"}
 
     # 化绝
-    if JUE_MAP.get(orig_element) == chg_branch:
+    if kind == "化绝":
         return {"type": "化绝", "detail": f"{orig_element}化入{chg_branch}绝地，气绝之象"}
 
     # 化破／化散：变爻被月建冲＝月破，被日辰冲＝日散。
     # 642 批书据《增删卜易》源L551／L553 逐字「元神休囚动而化绝、化克、化破、化散六也」
     # 与「忌神动化绝化破、化克、化散六也」——"化破""化散"是与化绝并列的独立变爻态，
     # 旧实现只判到化绝/回头克，无此两档（开关 YI_HUA_PO_SAN，=0 回旧）。
-    if __import__("os").environ.get("YI_HUA_PO_SAN", "1") != "0":
-        if month_branch and _is_chong(chg_branch, month_branch):
-            return {"type": "化破", "detail": f"变爻{chg_branch}逢{month_branch}月冲，月破无力"}
-        if day_branch and _is_chong(chg_branch, day_branch):
-            return {"type": "化散", "detail": f"变爻{chg_branch}逢{day_branch}日冲，冲散无力"}
-
-    # 六合（地支相合）
-    if _is_he(orig_branch, chg_branch):
-        return {"type": "六合", "detail": f"{orig_branch}与{chg_branch}六合，可能绊住"}
+    if kind == "化破":
+        return {"type": "化破", "detail": f"变爻{chg_branch}逢{month_branch}月冲，月破无力"}
+    if kind == "化散":
+        return {"type": "化散", "detail": f"变爻{chg_branch}逢{day_branch}日冲，冲散无力"}
 
     # 反吟
-    if _is_chong(orig_branch, chg_branch):
+    if kind == "反吟":
         return {"type": "反吟", "detail": f"{orig_branch}冲{chg_branch}，反复不安"}
 
     return {"type": "化合", "detail": f"{orig_branch}→{chg_branch}，性质转变（{orig_element}→{chg_element}）"}
@@ -576,9 +599,13 @@ def _analyze_effect_on_use_god(
             score = 0.0
             description_parts.append("用神动变平平")
 
+    elif line_role == "用神同气":
+        # 《增删卜易》630 行，旁位变爻只对本位起作用。
+        description_parts.append("同气爻发动，变支只作用于本位")
     elif line_role == "原神":
         # 原神（用神的源头）动变
         ct = change_type["type"]
+        tomb = yuan_tomb(ct, orig_branch, orig_element, day_branch, active_branches or [], month_branch)
         if ct == "回头生":
             score = 1.5
             description_parts.append("原神动化回头生，源源不断生助用神")
@@ -611,12 +638,7 @@ def _analyze_effect_on_use_god(
                 orig_element, _branch_element(month_branch)) if month_branch else ""
             # 同篇 L541「元神能生用神者有五：元神旺相或临日月或日月动爻生扶者一也」——
             # 日辰生扶或与原神同支（临日）者，虽月令休囚仍属有力，不作「无用之元神」。
-            _day_elem = _branch_element(day_branch) if day_branch else ""
-            _day_help = bool(day_branch) and (
-                day_branch == orig_branch
-                or (_day_elem and SHENG_CYCLE.get(_day_elem) == orig_element)
-            )
-            if _yuan_state_j in ("旺", "相") or _day_help:
+            if yuan_can_generate(ct, orig_branch, orig_element, _yuan_state_j, day_branch):
                 score = 1.0
                 description_parts.append(
                     f"原神{orig_element}得日月生扶（{_yuan_state_j or '日辰'}）虽化绝，生用之力不衰"
@@ -628,8 +650,9 @@ def _analyze_effect_on_use_god(
             score = -1.0
             description_parts.append("原神化墓，无力生用")
         elif ct == "六合":
-            score = -0.3
-            description_parts.append("原神合绊，暂难生用")
+            # 《增删卜易》738 行，动爻与本位变爻相合称化扶。日月合绊另查。
+            score = 1.0
+            description_parts.append("原神动化相合，得本位化扶")
         elif RETREAT_PAIRS.get(orig_branch) == chg_branch:
             # 二次识别：变化类型未被 _determine_change_type 判为化退神，但进退神表匹配化退
             # 同受 L551「休囚」限定约束，口径与上一支一致（不另设一套旺衰）。
@@ -642,33 +665,20 @@ def _analyze_effect_on_use_god(
             else:
                 score = -0.5
                 description_parts.append("原神休囚化退（进退神判），生力减弱为凶")
-        elif (__import__("os").environ.get("YI_DONG_MU", "1") != "0" and orig_element
-              and TOMB_MAP.get(orig_element)
-              and any(b and b == TOMB_MAP.get(orig_element) and b != orig_branch
-                      for b in (active_branches or []))):
-            # 644 批：《增删卜易》源L952 逐字「三墓即用爻入日墓、入动墓、动而化墓，非古法之世墓、身墓、命墓」
-            # ——「入动墓」＝卦中他爻发动、其支正是本爻五行的墓支。化墓档与日墓档已有，本档补动墓。
-            score = 1.0
-            description_parts.append("忌神入动墓（他爻动出墓支），受困不能克用")
-        elif (__import__("os").environ.get("YI_DONG_MU", "1") != "0" and orig_element
-              and TOMB_MAP.get(orig_element)
-              and any(b and b == TOMB_MAP.get(orig_element) and b != orig_branch
-                      for b in (active_branches or []))):
+        elif tomb == "动墓":
             # 644 批：《增删卜易》源L551 逐字「元神入三墓五也」；三墓含日墓、动墓、化墓。
             score = -0.3
             description_parts.append("原神入动墓（他爻动出墓支），生用无力")
-        elif (__import__("os").environ.get("YI_RI_MU", "1") != "0"
-              and day_branch and orig_branch and TOMB_MAP.get(orig_element) == orig_branch
-              and day_branch == orig_branch):
+        elif tomb == "日墓":
             # 643 批：《增删卜易》源L551 逐字「元神入三墓五也」→「以上元神无力生用神，
-            # 无用之元神也，虽有如无」——三墓含日墓、动墓、化墓三者，本档只落日墓，动墓待接口。
+            # 无用之元神也，虽有如无」——动墓与化墓在上方分别识别。
             score = -0.3
             description_parts.append("原神入日墓，受困生用无力")
         elif ct in ("化破", "化散"):
             # 642 批：《增删卜易》源L551 逐字「元神休囚动而化绝、化克、化破、化散六也」
             # →「以上元神无力生用神，无用之元神也，虽有如无」；变爻月破/日散即此档。
             _yst = element_strength_in_month(orig_element, _branch_element(month_branch)) if month_branch else ""
-            if _yst in ("旺", "相"):
+            if yuan_can_generate(ct, orig_branch, orig_element, _yst, day_branch):
                 score = 0.5
                 description_parts.append("原神旺相化破/化散，生力受损未断")
             else:
@@ -854,7 +864,7 @@ def _check_tan_he_wan_sheng_ke(
     """贪合忘生/克：动爻与变爻六合，或动爻与日月合。"""
     rules = []
     for detail in details:
-        if detail["change_type"] == "六合":
+        if detail["change_type"] == "六合" and detail["line_role"] != "原神":
             pos = detail["position"]
             rules.append({
                 "type": "贪合忘生克",
@@ -1510,6 +1520,7 @@ def _check_greedy_harmony(
     yuan_shen_element: str,
     ji_shen_element: str,
     palace_element: str,
+    *, selected: dict | None = None,
 ) -> tuple[float, list[dict]]:
     """贪合忘生克（《增删卜易》）：六合 → 原神忘生/忌神忘克。"""
     if not moving_lines:
@@ -1527,123 +1538,43 @@ def _check_greedy_harmony(
         orig_element = _branch_element(orig_branch) if orig_branch else ""
         changed_branch = yao.get("changed_branch", "")
 
-        branches_to_check = [orig_branch]
-        if changed_branch:
-            branches_to_check.append(changed_branch)
-
-        for target_branch in branches_to_check:
-            if not target_branch:
+        # 《增删卜易》630、738、1480 行：变爻遇合只记其本位关系，
+        # 不能套用本动爻贪合忘生克的分值。暗动也没有本位变爻。
+        for when, branch in (("日辰", day_branch), ("月建", month_branch)):
+            if not branch:
                 continue
-
-            if _forms_hexagram_harmony(target_branch, day_branch):
-                if orig_relation == yuan_shen_relation_name or orig_element == yuan_shen_element:
-                    # 原神贪合忘生 → harmful:原神 can't generate use god
-                    effect_score = -0.3
-                    reason = f"原神{orig_relation}（{_pos_to_name(pos)}爻·{orig_branch}）与{day_branch}日六合，贪合忘生用神"
-                    issues.append({
-                        "type": "原神贪合忘生",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"日辰{day_branch}",
-                        "effect": "原神贪合，暂不能生用神（减力）",
-                        "benefit_or_loss": "unfavorable",
-                        "score_effect": effect_score,
-                    })
-                    score_adjustment += effect_score
-
-                elif orig_relation == ji_shen_relation_name or orig_element == ji_shen_element:
-                    # 忌神贪合忘克 → beneficial:忌神 can't attack use god
-                    effect_score = 0.2
-                    reason = f"忌神{orig_relation}（{_pos_to_name(pos)}爻·{orig_branch}）与{day_branch}日六合，贪合忘克用神"
-                    issues.append({
-                        "type": "忌神贪合忘克",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"日辰{day_branch}",
-                        "effect": _S4["tan_he"],
-                        "benefit_or_loss": "favorable",
-                        "score_effect": effect_score,
-                    })
-                    score_adjustment += effect_score
-
-                elif orig_relation == use_god_category:
-                    # 用神本身被合 → 合绊，暂受阻滞
-                    effect_score = -0.2
-                    reason = f"用神（{_pos_to_name(pos)}爻·{orig_branch}）与{day_branch}日六合，合绊暂滞"
-                    issues.append({
-                        "type": "用神被合",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"日辰{day_branch}",
-                        "effect": "用神被合绊，暂受阻滞",
-                        "benefit_or_loss": "neutral",
-                        "score_effect": effect_score,
-                    })
-                    score_adjustment += effect_score
-                else:
-                    # Other lines harmonized with day
-                    issues.append({
-                        "type": "合绊",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"日辰{day_branch}",
-                        "effect": f"{orig_relation}{_pos_to_name(pos)}爻与日合绊",
-                        "benefit_or_loss": "neutral",
-                        "score_effect": 0.0,
-                    })
-
-            if month_branch and _forms_hexagram_harmony(target_branch, month_branch):
-                if orig_relation == yuan_shen_relation_name or orig_element == yuan_shen_element:
-                    effect_score = -0.2
-                    reason = f"原神{orig_relation}（{_pos_to_name(pos)}爻·{orig_branch}）与{month_branch}月六合，贪合忘生"
-                    issues.append({
-                        "type": "原神贪合忘生",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"月建{month_branch}",
-                        "effect": "原神与月合绊，暂不能生用神",
-                        "benefit_or_loss": "unfavorable",
-                        "score_effect": effect_score,
-                    })
-                    score_adjustment += effect_score
-
-                elif orig_relation == ji_shen_relation_name or orig_element == ji_shen_element:
-                    effect_score = 0.15
-                    reason = f"忌神{orig_relation}（{_pos_to_name(pos)}爻·{orig_branch}）与{month_branch}月六合，贪合忘克"
-                    issues.append({
-                        "type": "忌神贪合忘克",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"月建{month_branch}",
-                        "effect": _S4["yue_he_ban"],
-                        "benefit_or_loss": "favorable",
-                        "score_effect": effect_score,
-                    })
-                    score_adjustment += effect_score
-                else:
-                    issues.append({
-                        "type": "合绊",
-                        "position": pos,
-                        "name": _pos_to_name(pos),
-                        "relation": orig_relation,
-                        "branch": orig_branch,
-                        "harmony_with": f"月建{month_branch}",
-                        "effect": f"{orig_relation}{_pos_to_name(pos)}爻与月合绊",
-                        "benefit_or_loss": "neutral",
-                        "score_effect": 0.0,
-                    })
+            if (yao.get("is_moving") and changed_branch and changed_branch != orig_branch
+                    and _forms_hexagram_harmony(changed_branch, branch)):
+                issues.append({
+                    "type": "变爻逢合", "position": pos, "name": _pos_to_name(pos),
+                    "relation": get_relation_from_element(_branch_element(changed_branch), palace_element),
+                    "branch": changed_branch, "harmony_with": when + branch,
+                    "effect": f"{_pos_to_name(pos)}变支{changed_branch}与{when}{branch}合",
+                    "benefit_or_loss": "neutral", "score_effect": 0.0,
+                })
+            if not _forms_hexagram_harmony(orig_branch, branch):
+                continue
+            daily = when == "日辰"
+            if orig_relation == yuan_shen_relation_name or orig_element == yuan_shen_element:
+                kind, polarity = "原神贪合忘生", "unfavorable"
+                score = -0.3 if daily else -0.2
+                effect = "原神贪合，暂不能生用神（减力）" if daily else "原神与月合绊，暂不能生用神"
+            elif orig_relation == ji_shen_relation_name or orig_element == ji_shen_element:
+                kind, polarity = "忌神贪合忘克", "favorable"
+                score = 0.2 if daily else 0.15
+                effect = _S4["tan_he" if daily else "yue_he_ban"]
+            elif daily and (_is_selected_line(yao, selected) if selected else orig_relation == use_god_category):
+                kind, polarity = "用神被合", "neutral"
+                score, effect = -0.2, "用神被合绊，暂受阻滞"
+            else:
+                kind, polarity = "合绊", "neutral"
+                score, effect = 0.0, f"{orig_relation}{_pos_to_name(pos)}与{when[0]}合绊"
+            issues.append({
+                "type": kind, "position": pos, "name": _pos_to_name(pos),
+                "relation": orig_relation, "branch": orig_branch, "harmony_with": when + branch,
+                "effect": effect, "benefit_or_loss": polarity, "score_effect": score,
+            })
+            score_adjustment += score
 
     return round(score_adjustment, 2), issues
 

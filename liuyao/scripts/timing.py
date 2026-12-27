@@ -1747,6 +1747,24 @@ def predict_timing_core(r: dict, step3_data: dict, step1_data: dict, day_branch:
 
     step4_data = safe_get(r, "_step4_data", default={}) or {}
 
+    # 《增删卜易》539、962、1480 行。唯一生源合住，先候冲开，不能提前给出填实日期。
+    bound = [d for d in step4_data.get("details", []) if d.get("support_bound")]
+    # 用神本爻另有发动、化空等取时依据时，保留自身的阶梯（958、1478 行）。
+    moving_use = safe_get(r, "_step2_data", "selected_use_god", "is_moving", default=False)
+    if bound and not moving_use and not step3_data.get("moving_births_use") and not step3_data.get("hidden_births_use"):
+        blocked_by_change = any(d["support_bound"] == d.get("changed_branch") for d in bound)
+        if step3_data.get("waiting_for_source") or (blocked_by_change and not is_month_break):
+            ranked = []
+            for detail in bound:
+                partner = detail["support_bound"]
+                source = detail["original_branch"]
+                _rank(ranked, _chong(partner), f"冲开原神合支{partner}，再看生扶")
+                _rank(ranked, _chong(source), f"冲原神{source}解合，再看生扶")
+            timing = _assemble_timing(ranked, [], "应迟", None, step4_data,
+                                      use_god_branch, [token for token, _ in ranked])
+            timing["bound_source_only"] = True
+            return timing
+
     if step3_data.get("month_break_unsupported"):
         # 静破无助不借通用值日、旺月复活。忌动克伤另有应凶取时（《增删卜易》1911 行）。
         reason = YINGQI_TXT["unsupported_break"]["text"]

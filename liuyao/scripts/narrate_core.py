@@ -128,7 +128,7 @@ def _strength_sentence(s2: dict, s3: dict) -> str:
     if s3.get("is_empty"):
         terms.append("旬空" + ("（真空）" if s3.get("is_true_void") else "（假空）" if s3.get("is_false_void") else ""))
     if s3.get("is_month_break"):
-        terms.append("月破")
+        terms.append("月冲临日，按不破论" if s3.get("month_break_modifier") == 1.0 else "月破")
     if s3.get("is_an_dong"):
         terms.append("暗动")
     if s3.get("strength_level"):

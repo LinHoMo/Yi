@@ -32,7 +32,9 @@ from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §
     _combined_strength as _combined_strength_for_hm,
     _evaluate_fu_cang_strength,
     _is_chong,
+    hidden_births_use,
     month_break_support,
+    moving_births_use,
     _pos_to_name,
     _twelve_growth_at_day,
     element_strength_in_month,
@@ -101,6 +103,10 @@ def step3_analyze_strength(r: dict) -> dict:
         can_emerge=_real_hidden_can_emerge(r, use_god_category),
     )
     if handled:
+        fu_result["moving_births_use"] = moving_births_use(
+            yao_lines, fu_result.get("use_god_element", ""), month_branch, day_branch)
+        fu_result["hidden_births_use"] = hidden_births_use(
+            yao_lines, fu_result.get("use_god_element", ""), month_branch, day_branch)
         return fu_result
 
     # ---------- 3.1: 用神月建旺衰 ----------
@@ -118,9 +124,12 @@ def step3_analyze_strength(r: dict) -> dict:
         else str(selected_use_god or ""), yao_lines)
 
     # ---------- 3.4: 旬空修正 ----------
+    effective_source = moving_births_use(yao_lines, use_god_element, month_branch, day_branch)
+    hidden_source = hidden_births_use(yao_lines, use_god_element, month_branch, day_branch)
     em = compute_empty_modifier(
         selected_use_god, use_god_element, month_element, day_element,
         day_branch, yao_lines, god_month_score,
+        effective_source=effective_source or hidden_source,
         question_class=(step2_data or {}).get("question_class", "")
         if isinstance(step2_data, dict) else "",
     )
@@ -136,7 +145,7 @@ def step3_analyze_strength(r: dict) -> dict:
     # ---------- 3.5: 月破修正 ----------
     mb = compute_month_break_modifier(
         selected_use_god, day_branch, day_element, use_god_element,
-        yao_lines=yao_lines,
+        yao_lines=yao_lines, month_branch=month_branch,
     )
     is_month_break = mb["is_month_break"]
     month_break_modifier = mb["month_break_modifier"]
@@ -150,7 +159,8 @@ def step3_analyze_strength(r: dict) -> dict:
 
     # ---------- 3.7: 十二长生修正 + 3.7b: 绝处逢生 / 绝地无援 ----------
     use_god_branch = selected_use_god.get("earthly_branch", "")
-    tg = compute_twelve_growth(use_god_element, day_branch, step2_data)
+    tg = compute_twelve_growth(use_god_element, day_branch, step2_data,
+                               effective_source=effective_source or hidden_source)
     twelve_growth = tg["twelve_growth"]
     twelve_growth_modifier = tg["twelve_growth_modifier"]
     twelve_growth_reason = tg["twelve_growth_reason"]
@@ -188,7 +198,7 @@ def step3_analyze_strength(r: dict) -> dict:
     effective_score += twelve_growth_modifier
 
     # ---------- 3.8b: 绝处逢生修正（来自 advanced_analysis 和步骤 3.7b 绝地检测）----------
-    # 【单一应用】两条路径描述的是**同一个现象**（用神临绝地／死地），书证同一：
+    # 两条路径同判用神日绝。死地只在十二长生常规修正中处理。
     #   《增删卜易》源L1706「大凡世与用神或绝于日或化绝，若得日月动爻生者，谓之绝处逢生」；
     #   《卜筮全书·二、绝处逢生》「用爻属木，木见申则绝…若得水爻发动来相生」。
     # 旧实现把 3.7b 的 stage 修正**先加进 effective_score**，再用 advanced 的
@@ -277,7 +287,7 @@ def step3_analyze_strength(r: dict) -> dict:
             if hm_pos == selected_use_god.get("position"):
                 hidden_movement_modifier += 0.3 * hm_weight / 0.7
                 hidden_movement_reason += f"用神{hm_name}暗动（{hm_branch}受{day_branch}冲），有动意；"
-            elif yuan_shen_relation and hm_relation == yuan_shen_relation:
+            elif yuan_shen_relation and hm_relation == yuan_shen_relation and hidden_source:
                 hidden_movement_modifier += 0.4 * hm_weight / 0.7
                 hidden_movement_reason += f"原神{hm_name}暗动（{hm_branch}受{day_branch}冲），暗中生助用神；"
             elif ji_shen_relation and hm_relation == ji_shen_relation:
@@ -352,6 +362,9 @@ def step3_analyze_strength(r: dict) -> dict:
         "is_month_break": is_month_break,
         "month_break_recoverable": mb["month_break_recoverable"],
         "month_break_unsupported": mb["month_break_unsupported"],
+        "waiting_for_source": mb["waiting_for_source"],
+        "moving_births_use": effective_source,
+        "hidden_births_use": hidden_source,
         "month_break_modifier": month_break_modifier,
         "month_break_modifier_reason": month_break_modifier_reason,
         "is_an_dong": is_an_dong,
@@ -490,7 +503,9 @@ def _compose_strength_summary(**kw) -> str:
     if kw.get("is_empty"):
         _vk = str(kw.get("void_kind") or "")
         _vlabel = VOID_KIND_LABELS.get(_vk) or {}
-        if _vlabel.get("strength_text"):
+        if _vk == "false" and (kw.get("selected_use_god") or {}).get("is_moving"):
+            extras.append(kw["empty_modifier_reason"])
+        elif _vlabel.get("strength_text"):
             extras.append(_vlabel["strength_text"].format(
                 month=kw.get("month_branch", ""), day=kw.get("day_branch", "")))
         elif kw.get("empty_modifier_reason"):
@@ -502,7 +517,7 @@ def _compose_strength_summary(**kw) -> str:
     if kw.get("twelve_growth_modifier") and kw.get("twelve_growth_reason"):
         extras.append(str(kw["twelve_growth_reason"]).rstrip("，。"))
     if kw.get("hidden_movement") and kw.get("hidden_movement_reason"):
-        extras.append(str(kw["hidden_movement_reason"]).rstrip("，。"))
+        extras.append(str(kw["hidden_movement_reason"]).rstrip("，。；"))
     if kw.get("tp_modifier") and kw.get("tp_modifier_reason"):
         extras.append(str(kw["tp_modifier_reason"]).rstrip("，。"))
     if kw.get("desperate_relief_modifier") and kw.get("desperate_relief_description"):
@@ -696,6 +711,7 @@ def compute_empty_modifier(
     yao_lines: list,
     god_month_score: float,
     question_class: str = "",
+    effective_source: bool | None = None,
 ) -> dict:
     """3.4 旬空：有气论70%/休囚论30% + 真空/假空标签（互斥，宁缺勿滥）。"""
     is_empty = selected_use_god.get("is_empty", False)
@@ -710,14 +726,8 @@ def compute_empty_modifier(
         # 有生源检测（月建/日辰/动爻生用神 → 空亡有气，出旬有验）
         month_births_use = _births(month_element, use_god_element)
         day_births_use = _births(day_element, use_god_element)
-        # 动爻生用神 → "动则生而不为空"（《增删易》动空出旬）
-        moving_births_use = False
-        for yao in yao_lines:
-            if yao.get("is_moving"):
-                y_elem = _branch_element(yao.get("earthly_branch", ""))
-                if SHENG_CYCLE.get(y_elem) == use_god_element:
-                    moving_births_use = True
-                    break
+        if effective_source is None:
+            effective_source = moving_births_use(yao_lines, use_god_element, "", day_branch)
         # 月建/日辰的旺相（"相"亦为旺，见旺相休囚死：生月令者为相）
         month_prosperous = element_strength_in_month(use_god_element, month_element) in ("旺", "相")
         day_prosperous = element_strength_in_month(use_god_element, day_element) in ("旺", "相")
@@ -725,10 +735,12 @@ def compute_empty_modifier(
         _ugb = (selected_use_god or {}).get("earthly_branch", "")
         # 日辰冲用神 → 旬空逢冲为填实（《卜筮正宗》冲空则实）：空而逢冲不作空论
         day_clashes_use = bool(day_branch) and bool(_ugb) and _is_chong(_ugb, day_branch)
-        births = month_births_use or day_births_use or moving_births_use
+        births = month_births_use or day_births_use or effective_source
 
         # 假空：旺相待出——旺相或有生扶，皆非真亡
-        if month_prosperous or day_prosperous or births or day_clashes_use:
+        # 《增删卜易》893、1478 行，明动逢空仍可候冲实。
+        moving_void = bool(selected_use_god.get("is_moving"))
+        if month_prosperous or day_prosperous or births or day_clashes_use or moving_void:
             is_false_void = True
             void_kind = "false"
         # 真空：休囚难起——月建休囚、日辰克用、又无一生扶
@@ -737,9 +749,9 @@ def compute_empty_modifier(
             void_kind = "true"
         # 旺衰权重（口径未变，保持既有读数可比）
         void_label = VOID_KIND_LABELS.get(void_kind, {})
-        if god_month_score >= 4 or moving_births_use:
+        if god_month_score >= 4 or effective_source or moving_void:
             empty_modifier = 0.7  # 有气论
-            if moving_births_use:
+            if effective_source:
                 empty_modifier_reason = "用神旬空但得动爻生之（动空），出旬即应，论70%"
             else:
                 empty_modifier_reason = "用神旺相旬空，论70%（有气空亡，出空可应）"
@@ -748,7 +760,9 @@ def compute_empty_modifier(
             if births:
                 chu_xun_bonus = 1.0
                 chu_xun_reason = "用神旬空有气且得生扶（月/日/动爻），出旬有验，断吉倾向"
-            if is_false_void and void_label.get("reason"):
+            if moving_void:
+                empty_modifier_reason = "用神发动逢旬空，待冲空或填实，论70%"
+            elif is_false_void and void_label.get("reason"):
                 empty_modifier_reason = void_label["reason"]
         else:
             # 第两百八十三批：久远类占题的空亡不作真死——《增删卜易》近远分层
@@ -767,7 +781,7 @@ def compute_empty_modifier(
                 )
             else:
                 empty_modifier = 0.3  # 休囚论
-                empty_modifier_reason = void_label.get("reason") or "用神休囚旬空，论30%（真空亡，难应）"
+                empty_modifier_reason = void_label.get("reason") or "用神休囚旬空，论30%"
     return {
         "is_empty": is_empty,
         "empty_modifier": empty_modifier,
@@ -788,6 +802,7 @@ def compute_month_break_modifier(
     use_god_element: str = "",
     ji_shen_moving: bool = False,
     yao_lines: list | None = None,
+    month_branch: str = "",
 ) -> dict:
     """3.5 月破修正（第两百八十批：救法集条件化，书证逐字在库）。
 
@@ -815,7 +830,7 @@ def compute_month_break_modifier(
     support = ""
     if is_month_break:
         support = month_break_support(selected_use_god, day_branch, day_element, use_god_element,
-                                      yao_lines or [], opposed=ji_shen_moving)
+                                      yao_lines or [], opposed=ji_shen_moving, month_branch=month_branch)
         if support == "self_controlled":
             month_break_modifier = 0.3
             month_break_modifier_reason = "用神月破又动化回头克，破亦为破"
@@ -840,6 +855,12 @@ def compute_month_break_modifier(
         elif support == "moving_support":
             month_break_modifier = 0.5
             month_break_modifier_reason = "月破得动爻生扶，可候值合"
+        elif support == "hidden_support":
+            month_break_modifier = 0.5
+            month_break_modifier_reason = "月破得旺相原神暗动生扶，可候值合"
+        elif support == "bound_support":
+            month_break_modifier = 0.3
+            month_break_modifier_reason = "用神静而月破，原神合住，须先候冲开"
         elif support == "moving":
             month_break_modifier = 0.5
             month_break_modifier_reason = "月破而动或化出，仍有作用，可候值合"
@@ -848,7 +869,8 @@ def compute_month_break_modifier(
             month_break_modifier_reason = "月破且无救，力量近乎消亡"
     return {
         "is_month_break": is_month_break,
-        "month_break_recoverable": is_month_break and support not in ("opposed", "self_controlled", "unsupported"),
+        "month_break_recoverable": is_month_break and support not in ("opposed", "self_controlled", "unsupported", "bound_support"),
+        "waiting_for_source": support == "bound_support",
         "month_break_unsupported": support == "unsupported",
         "month_break_modifier": month_break_modifier,
         "month_break_modifier_reason": month_break_modifier_reason,
@@ -878,7 +900,8 @@ def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: fl
     }
 
 
-def compute_twelve_growth(use_god_element: str, day_branch: str, step2_data: dict) -> dict:
+def compute_twelve_growth(use_god_element: str, day_branch: str, step2_data: dict,
+                          *, effective_source: bool | None = None) -> dict:
     """3.7 十二长生 + 3.7b 绝处逢生/绝地无援（同进同出）。"""
     twelve_growth = get_twelve_growth_stage(use_god_element, day_branch)
     twelve_growth_modifier = 0.0
@@ -892,7 +915,7 @@ def compute_twelve_growth(use_god_element: str, day_branch: str, step2_data: dic
             twelve_growth_reason = "用神临帝旺，极盛之象"
         elif stage_name in ("临官", "长生"):
             twelve_growth_modifier = 0.3
-            twelve_growth_reason = f"用神临{stage_name}，得气之象"
+            twelve_growth_reason = f"用神处于{stage_name}，得气之象"
         elif stage_name in ("墓", "绝", "死"):
             twelve_growth_modifier = -1.0
             twelve_growth_reason = f"用神临{stage_name}，入{stage_name}之地，力微"
@@ -903,9 +926,10 @@ def compute_twelve_growth(use_god_element: str, day_branch: str, step2_data: dic
         # ---------- 3.7b: 绝处逢生 / 绝地无援 ----------
         # 用神临绝地（十二长生"绝"位）：原神发动来生 → 绝处逢生（凶中反吉）；无原神救援 → 绝地无援（额外减分）
         if stage_name == "绝":
-            yuan_shen_positions_for_desperate = safe_get(step2_data, "yuan_shen", "positions", default=[])
-            has_yuan_rescue = any(p.get("is_moving", False) for p in (yuan_shen_positions_for_desperate or []))
-            if has_yuan_rescue:
+            if effective_source is None:
+                positions = safe_get(step2_data, "yuan_shen", "positions", default=[])
+                effective_source = any(p.get("is_moving", False) for p in positions or [])
+            if effective_source:
                 desperate_relief_from_stage_modifier = 1.0
                 desperate_relief_from_stage_reason = _S3["jue_chu_feng_sheng"]
             else:
@@ -1021,16 +1045,14 @@ def build_strength_modifiers(m: dict) -> tuple:
 
     # ---------- 绝处逢生修正项 ----------
     if desperate_relief_modifier != 0.0 and (desperate_relief_info or desperate_relief_from_stage_reason):
-        dr_reason = ""
-        # 优先使用 step3 自身识别的绝地状态描述
-        if desperate_relief_from_stage_reason:
-            dr_reason = desperate_relief_from_stage_reason
-        else:
-            dr_reason = desperate_relief_info.get("description", "") if desperate_relief_info else ""
-            if not dr_reason and desperate_relief_info:
-                dr_reason = desperate_relief_info.get("verdict", "")
+        # 理由与 3.8b 实际采用的那一路分值同源。
+        dr = desperate_relief_info or {}
+        dr_reason = dr.get("description") or dr.get("verdict") or desperate_relief_from_stage_reason
+        label = "绝处逢生" if desperate_relief_modifier > 0 else "绝地无援"
+        if dr and desperate_relief_modifier > 0 and not dr.get("yuan_shen_moving"):
+            label = dr.get("verdict") or "绝地待援"
         modifiers.append({
-            "type": "绝处逢生" if desperate_relief_modifier > 0 else "绝地无援",
+            "type": label,
             "value": desperate_relief_modifier,
             "reason": dr_reason,
         })

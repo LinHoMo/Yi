@@ -32,6 +32,7 @@ if str(_CORE) not in sys.path:
     sys.path.insert(0, str(_CORE))
 
 from yishu_core.shensha import shensha_at_branches  # noqa: E402
+from yishu_core.relations import RELATION_KE_WO, RELATION_SHENG_WO, wuxing_relation  # noqa: E402
 BING_YAO_LABELS = load_data_json('rules', 'domain', 'verdict_texts.json', required=('bing_yao_labels',))['bing_yao_labels']
 
 
@@ -49,7 +50,8 @@ def evaluate_bing_yao(step2: dict, step3: dict, step5: dict | None = None) -> di
 
     level = str((step3 or {}).get("strength_level") or "")
     is_empty = bool((step3 or {}).get("is_empty"))
-    is_month_break = bool((step3 or {}).get("is_month_break"))
+    # 《增删卜易》692、708 行。月冲仍在盘面，主链判定临日全解时不再列作待补项。
+    is_month_break = bool((step3 or {}).get("is_month_break")) and step3.get("month_break_modifier") != 1.0
     has_fu = bool((step2 or {}).get("has_fu_cang"))
     yuan = (step2 or {}).get("yuan_shen") or {}
     yuan_pos = yuan.get("positions") or []
@@ -60,26 +62,15 @@ def evaluate_bing_yao(step2: dict, step3: dict, step5: dict | None = None) -> di
     month_el = str((step3 or {}).get("month_element") or "")
     day_el = str((step3 or {}).get("day_element") or "")
 
-    def _rel(env_el: str) -> str:
-        if not ug_element or not env_el:
-            return ""
-        if env_el == ug_element:
-            return "比和"
-        # 生我/克我/我生/我克 —— 用五行生克简表
-        cycle = ["木", "火", "土", "金", "水"]
-        try:
-            i, j = cycle.index(ug_element), cycle.index(env_el)
-        except ValueError:
-            return ""
-        if (i + 1) % 5 == j:
-            return "我生"
-        if (j + 1) % 5 == i:
-            return "生我"
-        if (i + 2) % 5 == j:
-            return "我克"
-        if (j + 2) % 5 == i:
-            return "克我"
-        return "比和"
+    def add_environment(target: list, code: str, relation: str) -> None:
+        matches = [(name, element) for name, element in (("月", month_el), ("日", day_el))
+                   if wuxing_relation(ug_element, element) == relation]
+        if matches:
+            label = BING_YAO_LABELS[code]
+            source = "日月" if len(matches) == 2 else matches[0][0]
+            details = "、".join(name + element for name, element in matches)
+            target.append({"code": code, "label": label["label"].format(source=source),
+                           "basis": label["basis"].format(details=details, element=ug_element)})
 
     if level in _WEAK_LEVELS:
         illness.append({"code": "weak", "label": BING_YAO_LABELS["weak"]["label"], "basis": BING_YAO_LABELS["weak"]["basis"].format(level=level)})
@@ -89,16 +80,16 @@ def evaluate_bing_yao(step2: dict, step3: dict, step5: dict | None = None) -> di
         illness.append({"code": "month_break", "label": BING_YAO_LABELS["month_break"]["label"], "basis": BING_YAO_LABELS["month_break"]["basis"]})
     if has_fu:
         illness.append({"code": "hidden", "label": BING_YAO_LABELS["hidden"]["label"], "basis": BING_YAO_LABELS["hidden"]["basis"]})
-    if _rel(month_el) == "克我" or _rel(day_el) == "克我":
-        illness.append({"code": "controlled", "label": BING_YAO_LABELS["controlled"]["label"], "basis": BING_YAO_LABELS["controlled"]["basis"].format(month_el=month_el, day_el=day_el)})
+    add_environment(illness, "controlled", RELATION_KE_WO)
 
     if level in _STRONG_LEVELS:
         medicine.append({"code": "strong_root", "label": BING_YAO_LABELS["strong_root"]["label"], "basis": BING_YAO_LABELS["strong_root"]["basis"].format(level=level)})
-    if _rel(month_el) == "生我" or _rel(day_el) == "生我":
-        medicine.append({"code": "day_month_sheng", "label": BING_YAO_LABELS["day_month_sheng"]["label"], "basis": BING_YAO_LABELS["day_month_sheng"]["basis"].format(month_el=month_el, day_el=day_el)})
-    if yuan_moving:
+    add_environment(medicine, "day_month_sheng", RELATION_SHENG_WO)
+    if yuan_moving and (step3 or {}).get("moving_births_use", True):
         medicine.append({"code": "yuan_moving", "label": BING_YAO_LABELS["yuan_moving"]["label"], "basis": BING_YAO_LABELS["yuan_moving"]["basis"]})
-    elif yuan_pos:
+    elif (step3 or {}).get("hidden_births_use"):
+        medicine.append({"code": "yuan_hidden", **BING_YAO_LABELS["yuan_hidden"]})
+    elif yuan_pos and not yuan_moving and not (step3 or {}).get("month_break_unsupported"):
         medicine.append({"code": "yuan_present", "label": BING_YAO_LABELS["yuan_present"]["label"], "basis": BING_YAO_LABELS["yuan_present"]["basis"]})
     if is_empty and ug_branch:
         medicine.append({"code": "fill_void", "label": BING_YAO_LABELS["fill_void"]["label"], "basis": BING_YAO_LABELS["fill_void"]["basis"].format(ug_branch=ug_branch)})

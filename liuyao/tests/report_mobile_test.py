@@ -50,6 +50,18 @@ def _reading(q, yao="7,8,9,7,6,8"):
     ("奶牛买卖中我能否买到这头牛？", "子孙"),
     ("卖牛马的货款能收回吗？", "妻财"),
     ("买牛后能盈利吗？", "妻财"),
+    ("这件衣服能在二手买卖平台买到同款吗？", "父母"),
+    ("这只兔子能在买卖平台买到一只吗？", "子孙"),
+    ("这艘船能在二手买卖市场买到同型号的两艘吗？", "父母"),
+    ("这辆车能再购得一辆同型号的吗？", "父母"),
+    ("这种鹦鹉，能通过宠物买卖平台买到2只吗？", "子孙"),
+    ("这种奶牛，能从牲畜买卖平台购入十头吗？", "子孙"),
+    ("這隻兔子，能在買賣平台買到兩隻嗎？", "子孙"),
+    ("这条狗，在车船买卖平台能买到一条吗？", "子孙"),
+    ("这只兔子能在买卖平台买到一件同款衣服吗？", "父母"),
+    ("这件衣服能在宠物买卖平台买到同款的兔子吗？", "子孙"),
+    ("这件衣服，买到同款后转卖能获利吗？", "妻财"),
+    ("这种奶牛买到两头后，卖掉的货款能收回吗？", "妻财"),
 ])
 def test_purchase_subject_and_receipt_trace(question, god):
     source = chart("manual", question, yao="7,7,7,7,7,7", datetime_str="2026-08-15 12:00")
@@ -59,6 +71,48 @@ def test_purchase_subject_and_receipt_trace(question, god):
         assert s2["use_god_category"] == god
         assert (s2["question_context"]["class"] == "求财") == (god == "妻财")
         assert a["rule_trace"][0]["rule_id"] == (rule if god == "妻财" else None)
+
+
+@pytest.mark.parametrize("question,focus,god", [
+    ("这件衣服能在二手买卖平台买到另一件同款吗？", "购买衣物", "父母"),
+    ("这只猫能在买卖平台买到另一只吗？", "购买动物", "子孙"),
+    ("这只猫我能在买卖平台买到相同品种的吗？", "购买动物", "子孙"),
+    ("这款车能在买卖网站买到另外一辆相同型号的吗？", "购买车船", "父母"),
+    ("已付货款，能买到这辆车吗", "购买车船", "父母"),
+    ("货款已经付了，能买到这件衣服吗", "购买衣物", "父母"),
+    ("这只猫，货款已付清，还能买到另一只吗？", "购买动物", "子孙"),
+    ("买车是否有利可图", "买卖获利", "妻财"),
+    ("买这件外套转卖有利可图吗", "买卖获利", "妻财"),
+    ("货款付清后买车能有利可图吗？", "买卖获利", "妻财"),
+    ("已付货款，买到这辆车后能退款吗？", "款项收回", "妻财"),
+    ("货款已经付了，没买到这辆车，能退吗？", "款项收回", "妻财"),
+    ("已付货款，买车的钱能否返还？", "款项收回", "妻财"),
+    ("这件外套转卖有利可图，尾款能收回吗？", "款项收回", "妻财"),
+])
+def test_purchase_reference_payment_and_intent(question, focus, god):
+    source = chart("manual", question, yao="7,7,7,7,7,7", datetime_str="2026-12-25 15:00")
+    for profile, rule, claim in [(None, "liuyao.wealth_use", "B001-A14"),
+                                 ("liuyao.profile.yimao", "liuyao.yimao.wealth", "B009-A01")]:
+        a = analyze(source, profile_id=profile)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert s2["question_context"]["focus"] == focus
+        assert s2["use_god_category"] == god
+        trace = a["rule_trace"][0]
+        assert trace["rule_id"] == (rule if god == "妻财" else None)
+        assert (claim in {e["claim_id"] for e in trace["evidence"]}) == (god == "妻财")
+
+
+@pytest.mark.parametrize("question", [
+    "这只兔子能在买卖平台买到一只笼子吗？",
+    "这辆车，能在买卖平台买到同款的配件吗？",
+    "我能在兔子买卖平台买到一只吗？",
+    "这辆车在买卖平台能买到一万元吗？",
+    "这件衣服能在买卖平台买到两只吗？",
+    "这只兔子，他有意愿在买卖平台购买一只吗？",
+])
+def test_purchase_ellipsis_requires_a_matching_antecedent(question):
+    from chain_tables import question_context
+    assert question_context(question)["focus"] not in {"购买衣物", "购买动物", "购买车船"}
 
 
 @pytest.mark.parametrize("item,expected", [
@@ -86,7 +140,8 @@ def test_month_clash_on_day_checks_both_moving_harm_and_self_control(lines, resc
     assert strength["is_month_break"] and strength["month_break_recoverable"] == rescued
     assert strength["month_break_modifier"] == (1.0 if rescued else 0.3)
     assert a["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == rescued
-    assert ("heal_break" in a["bing_yao"]["medicine_codes"]) == rescued
+    assert "heal_break" not in a["bing_yao"]["medicine_codes"]
+    assert ("month_break" in a["bing_yao"]["illness_codes"]) == (not rescued)
     assert any(r["rule_id"] == "liuyao.yingqi_rules" for r in a["rule_trace"]) == rescued
     if lines == "886777":
         assert "回头克" in strength["month_break_modifier_reason"]
@@ -132,10 +187,11 @@ def test_unsupported_break_cannot_return_through_calendar_or_medicine():
         chain = a["thinking_chain"]
         strength = chain["step3_strength_analysis"]
         timing = chain["step5_synthesis"]["timing"]
-        active = day in (9, 17, 18, 20)
+        # 12 日午冲子水，月相且冲空则实。《增删卜易》692、833 行。
+        active = day in (9, 12, 17, 18, 20)
         assert strength["is_month_break"] and strength["month_break_recoverable"] == active
         assert a["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == active
-        assert ("heal_break" in a["bing_yao"]["medicine_codes"]) == active
+        assert ("heal_break" in a["bing_yao"]["medicine_codes"]) == (active and day != 20)
         trace = [row for row in a["rule_trace"] if row["stage"] == "应期"]
         if active:
             assert trace[0]["rule_id"] == "liuyao.yingqi_rules"
@@ -177,6 +233,11 @@ def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatc
     # 亥动化辰回头克，忌神受制（《增删卜易》553 行），午日午爻仍得日。
     assert a["thinking_chain"]["step4_change_analysis"]["details"][0]["change_type"] == "回头克"
     assert a["thinking_chain"]["step3_strength_analysis"]["month_break_modifier"] == 1.0
+    assert "month_break" not in a["bing_yao"]["illness_codes"]
+    assert "heal_break" not in a["bing_yao"]["medicine_codes"]
+    for report in (render(a), render_html(a)):
+        assert "月冲临日，按不破论" in report and "月克用神" in report
+        assert "月破待补" not in report and "日月克身" not in report
     assert a["chart_summary"]["旺衰"] == b["chart_summary"]["旺衰"] == "旺"
     assert a["conclusion"]["方向"] == b["conclusion"]["方向"] == "吉"
     assert {x["stage"] for x in peer["differences"]} == {"动变", "应期"}

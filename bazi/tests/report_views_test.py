@@ -507,6 +507,67 @@ def test_qianli_rules_activate_only_under_their_conditions():
     assert "ming.dayun" not in {step["rule_id"] for step in limited["rule_trace"]}
 
 
+def test_qianli_year_retains_natal_links_without_a_decade():
+    from bazi_factors.qianli import PROFILE
+
+    def ask(gender=None, year=2015):
+        return analyze(chart(f"{year}年流年", datetime_str="1990-01-05 10:00", gender=gender), PROFILE)
+
+    male, missing = ask("男"), ask()
+    row = missing["conclusion"]["liunian"][0]
+    assert row == male["conclusion"]["liunian"][0] == ask("女")["conclusion"]["liunian"][0]
+    assert row["ganzhi"] == "乙未" and row["use_hits"] == ["支"]
+    assert row["use_element"] == "土" and row["use_relations"] == ["岁干克用神", "岁支与用神同类"]
+    assert row["stem_branch_relation"] == "岁干克岁支"
+    # 乙庚五合与金克木并列，午未六合。仅有配对，不能径断合去。
+    natal = [r["text"] for r in row["natal_relations"]]
+    assert natal == ["岁干与原局日干合", "原局日干克岁干", "岁支与原局日支合", "原局时干克岁干"]
+    for report in (brief(male), brief(missing), render(missing)):
+        assert all(note in report for note in natal + row["use_relations"])
+        assert "岁干克岁支" in report and "位置和力量" in report
+    assert "同期大运" not in brief(missing) and "未提供性别" in brief(missing)
+    early = ask("男", 1990)
+    assert "不在已排的大运区间" in brief(early) and "岁支克岁干" in brief(early)
+    for limited in (missing, early):
+        assert not limited["conclusion"]["dayun_liunian"]
+        assert not any(r["rule_id"] == "qianli.years" for r in limited["rule_trace"])
+    links = male["conclusion"]["dayun_liunian"][0]["relations"]
+    assert [r["text"] for r in links if r["scope"] == "run_year"] == [
+        "岁干与运干同类", "运干克岁支", "岁支与运支同类"]
+    assert [r["text"] for r in links if r["scope"] == "run_natal"] == [
+        "运干生原局日支", "运支生原局日干", "运支生原局时干"]
+    assert all(r["text"] in brief(male) for r in links)
+
+
+def test_qianli_year_support_control_and_period_boundaries():
+    from bazi_factors.qianli import PROFILE
+
+    def ask(year, birth="1990-01-05 10:00"):
+        return analyze(chart("流年", datetime_str=birth, gender="男"), PROFILE, year=year)
+
+    mid = ask(2014)
+    assert "岁干生岁支" in brief(mid) and "岁干克用神，岁支生用神" in brief(mid)
+    assert "运干生岁支" in brief(mid) and "运支克原局月支" in brief(mid)
+    first, last = mid["conclusion"]["dayun_liunian"][0]["periods"]
+    assert first["weights"] == [7, 3] and last["weights"] == [3, 7]
+    assert first["stop"] == last["start"] == "2014-08-26T16:06"
+    assert "岁支生岁干" in brief(ask(2000)) and "岁支克岁干" in brief(ask(2003))
+    transition = ask(2019)
+    before, after = transition["conclusion"]["dayun_liunian"]
+    assert before["periods"][0]["stop"] == after["periods"][0]["start"] == "2019-08-26T16:06"
+    prior, later = brief(transition).split("同期大运：癸酉")
+    assert "运支克岁支" in prior and "运支生岁支" in later
+    assert "运支生岁支" not in prior and "运支克岁支" not in later
+    assert "上半年" not in render(transition) and "下半年" not in render(transition)
+    clear = ask(2018)
+    assert "岁干与岁支同类" in brief(clear) and not clear["conclusion"]["liunian"][0]["natal_relations"]
+    assert not any(r["scope"] == "run_natal" for r in clear["conclusion"]["dayun_liunian"][0]["relations"])
+    unknown = ask(2015, "1990-02-09 04:30")
+    assert not unknown["conclusion"]["liunian"][0]["use_relations"]
+    assert "格局用神待定" in brief(unknown) and "岁干克岁支" in brief(unknown)
+    assert not any(r["rule_id"] == "qianli.years" for r in unknown["rule_trace"])
+
+
 def test_qianli_official_does_not_infer_pair_break_from_zi_you():
     from bazi_factors.qianli import PROFILE
 

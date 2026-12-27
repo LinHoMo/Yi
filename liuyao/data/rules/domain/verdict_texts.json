@@ -35,16 +35,20 @@
       "basis": "《增删卜易》源L551「元神虽现又有不能生用神者有六」 元神无力六条；L948 用神化凶"
     },
     "travel_use_sheng_world": {
-      "text": "【用神生世·迟归】行人占用神生世，主迟归终至，+1.5",
-      "basis": "《黄金策》出行章"
+      "text": "【用神生世·迟归】行人占用神动而生世，有迟归之象，+1.5",
+      "basis": "《黄金策》整理本第266行，分值为工程映射"
+    },
+    "travel_static_sheng_world": {
+      "text": "【用神生世·迟归】用神静而生世，较动而生世更缓，+1.5",
+      "basis": "《增删卜易》1708行与《黄金策》整理本第266行，分值为工程映射"
     },
     "travel_use_ke_world": {
-      "text": "【用神克世·速至】行人占用神克世，主速至，+0.8",
-      "basis": "《黄金策》出行章"
+      "text": "【用神克世·速至】行人占用神动而克世，有速至之象，+0.8",
+      "basis": "《增删卜易》1708行与《黄金策》整理本第266行，分值为工程映射"
     },
     "travel_world_ke_use": {
-      "text": "【世克用·行人受制】世克用神，归途有阻，+0.3",
-      "basis": "《黄金策》出行章"
+      "text": "【世克用·行人受制】归途有阻，可能迟归，能否动身仍要另看，+0.3",
+      "basis": "《增删卜易》3298行与《黄金策》3754行，迟滞为项目归纳，分值为工程映射"
     },
     "travel_use_alive": {
       "text": "【行人用神有气】用神未至死绝或伏而得出，主终能归，+0.6",
@@ -1226,6 +1230,15 @@
     "month_break_support": {
       "text": "得动爻生扶，可候值合"
     },
+    "month_break_hidden_support": {
+      "text": "得旺相原神暗动生扶，可候值合"
+    },
+    "month_break_on_day": {
+      "text": "临日建，按不破论"
+    },
+    "month_break_bound": {
+      "text": "原神合住，须先候冲开"
+    },
     "cr_024": {
       "text": "又逢旬空，更为无力"
     },
@@ -1252,6 +1265,9 @@
     },
     "cr_032": {
       "text": "月破"
+    },
+    "cr_yuan_ineffective": {
+      "text": "动而失力"
     },
     "cr_033": {
       "text": "日冲"
@@ -1474,7 +1490,7 @@
       "template": true
     },
     "crt_021": {
-      "text": "用神{0}（{1}）处{2}地，原神{3}发动来生，但原神{4}无力，虽生而力微",
+      "text": "用神{0}（{1}）处{2}地，原神{3}发动来生，综合为{4}，生扶有限",
       "template": true
     },
     "crt_022": {
@@ -1665,6 +1681,14 @@
       "text": "用神{0}（{1}）处{2}地，原神{3}虽现但{4}，无力救援，绝地无救",
       "template": true
     },
+    "crt_hidden_yuan": {
+      "text": "用神{0}（{1}）处{2}地，有原神{3}受日冲暗动相生",
+      "template": true
+    },
+    "crt_calendar_yuan": {
+      "text": "用神{0}（{1}）临绝，得{2}{3}相生",
+      "template": true
+    },
     "crt_069": {
       "text": "本卦有六合又有六冲（合{0}对、冲{1}对），",
       "template": true
@@ -1810,7 +1834,8 @@
     "no_youhun_guihun": "无游魂归魂特征",
     "yao_states_calm": "各爻状态平和",
     "jue_chu_feng_sheng": "绝处逢生",
-    "jue_chu_feng_sheng_weak_yuan": "绝处逢生但原神无力",
+    "jue_chu_feng_sheng_weak_yuan": "原神生扶有限",
+    "jue_hidden_yuan": "原神暗动相生",
     "jue_wait_yuan": "绝地待原神",
     "jue_no_save": "绝地无救"
   },
@@ -1851,16 +1876,16 @@
       "basis": "伏藏受飞神压制"
     },
     "controlled": {
-      "label": "日月克身",
-      "basis": "月={month_el} 日={day_el} 克用神"
+      "label": "{source}克用神",
+      "basis": "{details}克用神{element}"
     },
     "strong_root": {
       "label": "用神有气",
       "basis": "旺衰={level}"
     },
     "day_month_sheng": {
-      "label": "日月生扶",
-      "basis": "月={month_el} 日={day_el} 生用神"
+      "label": "{source}生用神",
+      "basis": "{details}生用神{element}"
     },
     "yuan_moving": {
       "label": "原神动来生",
@@ -1869,6 +1894,10 @@
     "yuan_present": {
       "label": "原神在卦",
       "basis": "原神出现，待时而用"
+    },
+    "yuan_hidden": {
+      "label": "原神暗动相生",
+      "basis": "原神旺相受日冲，暗中生助用神"
     },
     "fill_void": {
       "label": "冲空填实之药",

@@ -1,7 +1,7 @@
 [
   {
     "target": "rule/qianli.direction",
-    "sha256": "7d35cb09b07fda880068cb4e5f510aeb8a92eb12774e9b21b1f834ddcc4217e5",
+    "sha256": "72b7aac2ad8b1d253c5cde46529ec76bf2d7b8f3a6ad1fe182b2b82865e7b838",
     "author_id": "legacy:3bb4d0a",
     "reviewer_id": "/root/p1_decades",
     "review_status": "independent_model",
@@ -93,7 +93,7 @@
         "warrant": "年干变化须判立春"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
     "source_evidence_sha256": "f7ab9b9561e2181caf8ecc6b7acf6494661f6f05c7a8f9be5b735a89dfbf0ee5",
     "initial_review": {
       "sha256": "163d7a3e0bfa71ffdaff8802b632cdcaa60ca1d26de63fbf966669d9277196fe",
@@ -127,9 +127,17 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
         "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
         "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      },
+      {
+        "target": "rule/qianli.direction",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，23件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。首运方向与月柱进退均在本轮新函数之前确定。1984年2月15日08:30男女首运丁卯、乙丑，1985年同日同刻依次丁丑、己卯。缺性别保留原局岁字而无大运。",
+        "previous_implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+        "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b"
       }
     ],
-    "decision_sha256": "66994ee2318a29993fad3a41481ab565e8772dea64d04b6224c3e8f4079c3932"
+    "decision_sha256": "b9f6491de360053f57c07b9a98e8f886f04389a50da12e3aba1d7a3e3825336d"
   },
   {
     "target": "rule/ming.dayun",
@@ -234,7 +242,7 @@
         "warrant": "缺公历时距不能从运序反推出具体交运岁数"
       }
     ],
-    "implementation_sha256": "cb609151e5b14ad3f872177756bac73146305448e6c2010c5ff8d812af67c257",
+    "implementation_sha256": "d9f3bfd61d0ad0ab1777e3cdf85598e5ec23c727fe400f52cb975921737b5516",
     "source_evidence_sha256": "1088d48ceb865540e7663aa344b20628626422aa70ca8ab6e53c4b6a8ca68fb7",
     "initial_review": {
       "sha256": "23bb5d630d9984d0f4c30a4f62852be5a1e35c63cd4937a483c583c33350aaa8",
@@ -268,13 +276,21 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，26件依赖摘要与P1.49凭证完全相同。将3bb4d0a庚午辛巳乙亥辛巳女盘的2037占位流年置于天克组，地冲组为空。摘要、完整及证据档原各显示2项，现均无冲克，其他8个输出逐字相同。另将甲子丙寅丁丑庚子男盘大运辛未和流年辛未互换两组，两次均保留大运1项，11个输出与列表形一致。两份四柱和一份有日期列表盘共33个输出相同，输入未改写。",
         "previous_implementation_sha256": "d7b7b98a29f4b5511ecfb97c930e7101762614f668a174b929efa7d4d6317eab",
         "implementation_sha256": "cb609151e5b14ad3f872177756bac73146305448e6c2010c5ff8d812af67c257"
+      },
+      {
+        "target": "rule/ming.dayun",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，26件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。默认排运与取节折岁文件未变。默认39组摘要逐字同旧，实历2000年2月29日12时男命首运默认2001年11月12日01:20，千里11月9日01:20。原审126小时是模拟节距。",
+        "previous_implementation_sha256": "cb609151e5b14ad3f872177756bac73146305448e6c2010c5ff8d812af67c257",
+        "implementation_sha256": "d9f3bfd61d0ad0ab1777e3cdf85598e5ec23c727fe400f52cb975921737b5516"
       }
     ],
-    "decision_sha256": "8f31948daf36ceb6a21437d9147502df20ca180609f4e1966c9823507fb8d29f"
+    "decision_sha256": "a226f3a36fe58fcba7da4269e47ba070d53e4e62dfeddefcbcdd2ad37addb5d1"
   },
   {
     "target": "rule/qianli.start",
-    "sha256": "3ac2e566a0a07a0b0f0a2ccc277d647c7eae7773477a2c4c8df39ad582d0bd17",
+    "sha256": "f88c118e3e9e3841065d534d2bb2307f95b35ca741b74b8d6d5a3ce5a2cfdf25",
     "author_id": "legacy:3bb4d0a",
     "reviewer_id": "/root/p1_decades",
     "review_status": "independent_model",
@@ -360,7 +376,7 @@
         "warrant": "逆行余天"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
     "source_evidence_sha256": "65be7948df388e3b7e6651698b944dff0b3b47b675b9febcea22f1a41b054cf5",
     "initial_review": {
       "sha256": "bdbf60013757adff960ed0b9558069c7a95518ef1117f80bcddc082e534eb2cc",
@@ -394,13 +410,21 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
         "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
         "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      },
+      {
+        "target": "rule/qianli.start",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，23件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。首运起点与余日折算逻辑未变。1990年1月5日10时男首运1999年8月26日16:06，1990流年未匹配，起运年仅从交运时点挂接。",
+        "previous_implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+        "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b"
       }
     ],
-    "decision_sha256": "44142f24ee3a9ce3dccbe89a6c0cad1022c3d143b964a9c2d343dcb5c766817c"
+    "decision_sha256": "76fee78ca666557fc1a40daafd17fd690c29bb85f9681a6f422691242957636f"
   },
   {
     "target": "rule/qianli.decades",
-    "sha256": "6205d3b5a785b11a274b42df69c97238bf07111d52012fde71385ca2e561633c",
+    "sha256": "2eddb11a558a10cbdc0cb68e43dcde09eb4b1dbd08bfacc52e26689def1de48d",
     "author_id": "legacy:3bb4d0a",
     "reviewer_id": "/root/p1_decades",
     "review_status": "independent_model",
@@ -468,7 +492,7 @@
         "warrant": "另一组异向运的复例"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
     "source_evidence_sha256": "6f1f52354a0abedd0a2c5227545a49ec9e4525eb21877d7e26191f7021769f85",
     "initial_review": {
       "sha256": "52834244fe0ec480a2adfb9bd5d4d83a41c3933903bd39ddae64cc5f00f545bf",
@@ -502,13 +526,21 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
         "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
         "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      },
+      {
+        "target": "rule/qianli.decades",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，23件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。比较了201个同期匹配的运序与分段，结构与旧版相同，渲染起止均与结构相符。1990年1月5日10时男命在2014年8月26日16:06换权重，2019年同日同刻换运，2079年同日同刻止。",
+        "previous_implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+        "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b"
       }
     ],
-    "decision_sha256": "ed7b95f94d9812328f92a308245c84f038ed6b068fbacb1521f58c1031449a77"
+    "decision_sha256": "b0f61cbae7d11e490d47738ee6051239e56ca3f92cfde38807be0cccb1b8b588"
   },
   {
     "target": "rule/qianli.blade",
-    "sha256": "6e09bb553e48ced1c14cfb2fd8b98a61f071c3b056fd72b157a1e1243bbcc169",
+    "sha256": "e6e475162f3eb33ce278a297923ba65b8d3c3bf182f5aa8129b1232f6ef22f91",
     "author_id": "legacy:3bb4d0a",
     "reviewer_id": "/root/p1_decades",
     "review_status": "independent_model",
@@ -588,7 +620,7 @@
         "warrant": "见刃并不必取格"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
     "source_evidence_sha256": "38f6037270bcf23d32116a14a3b8220ab2e29b63232126543eaeea749c84003b",
     "initial_review": {
       "sha256": "351b4fd46c391a0cb3084cb4da1917fd84f045a5a1f8430aa72e20e74d056c23",
@@ -622,13 +654,21 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
         "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
         "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      },
+      {
+        "target": "rule/qianli.blade",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，23件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。见刃记录与取格均在流年计算之前完成。复跑1991年9月8日11:24见申刃，11:31无，1990年2月9日04:30两见寅刃均保留。",
+        "previous_implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+        "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b"
       }
     ],
-    "decision_sha256": "71633cace12d5e9fa92e325fb45ac5574c85a41c889afdbb18006d3c999c150f"
+    "decision_sha256": "cf286fdc43b0e3eefda96c8fe6116212c4585f102fac647be66226f8e273698c"
   },
   {
     "target": "rule/qianli.season",
-    "sha256": "41321b99e50783d43936b9713fa166b0a852f0d3d1b33159f250608ba6dd477d",
+    "sha256": "7649e38539ed706f684d2f8cdf2d26a3cd69c09611f90741d9305c8dfe1d9a56",
     "author_id": "legacy:3bb4d0a",
     "reviewer_id": "/root/p1_decades",
     "review_status": "independent_model",
@@ -798,7 +838,7 @@
         "warrant": "互证季内四段土旺，以实际四立为锚"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
     "source_evidence_sha256": "beeb07adbeb56c2c870c61bb0536c5b367fb7b76192d780eea5be6684569ac84",
     "initial_review": {
       "sha256": "db7e9c48e540a339a1137e8e7814f18f360acf11626dcfe780886cf01aa32482",
@@ -832,19 +872,27 @@
         "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
         "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
         "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      },
+      {
+        "target": "rule/qianli.season",
+        "reviewer_id": "/root/p2_year_review",
+        "decision": "accepted",
+        "warrant": "相对0dadf9fc53c0，内存还原千里流年及叙述两文件后，23件依赖、规则和原证摘要均吻合。315组新旧千里盘除流年外的规则轨迹一致。季令和三支长生先于流年求值。1984年1月17日00:59为水、23:59为土，男女与缺性别均和旧版相同。",
+        "previous_implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+        "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b"
       }
     ],
-    "decision_sha256": "b2deb34f128d20090c5e007967405c07ce3cfd1e270fd3cb106e4b4db6da3e21"
+    "decision_sha256": "1d4026faaef72724ef0754920db06299c4bb8eb889904cba7a51218beece781e"
   },
   {
     "target": "rule/qianli.years",
-    "sha256": "b09039b5c0b5fa6b5da82a4064693733372ad3a357a9a1f8af3727a454a49dc2",
-    "author_id": "legacy:3bb4d0a",
-    "reviewer_id": "/root/p1_decades",
+    "sha256": "b4b3271a12e423416d6e1ad3549cff5d43c599d45801bc5ff1f9805a04f60648",
+    "author_id": "/root/p1_year_relations",
+    "reviewer_id": "/root/p2_year_review",
     "review_status": "independent_model",
-    "decision": "disputed",
-    "scope": "千里年干支对格局用神、原局克合与同期运之生制，按年不分半年。",
-    "warrant": "复跑1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。只给财、印和支同用神及四项原局克合，缺天干对地支的克挫。去性别后同类命中保留，四项原局克合与大运一起丢失。years 只在匹配到运时写出原局关系，_constraints 仅查原局或大运对岁同轴克合，缺年干支互助互挫、运助岁、运制或生辅克合之神。B010-A15 的实际适用条件仍未落实。 交节边界修复者 /root/p1_fix_time。P1.30终验逐项重现，缺性别时原局克合依旧由4项降至0项。无日期盘不再生成占位年，不能补上已知日期时的作用关系。",
+    "decision": "accepted",
+    "scope": "B010-A15 流年并看岁干与支本气，已知格局用神和同期运时核双方生克、原局干合六合与克、运直接施于岁和间接施于原局克合字的关系。仅审机械关系和适用条件，合化、强弱裁断、格局取用自身与吉凶推断另核。",
+    "warrant": "先从底本独取，再查主张与执行。1990年1月5日10时问2015乙未，岁干克岁支、岁干克用、支同用。男甲戌运直接3项、间接3项，女己卯运另算，三种性别输入的原局克合均4项，缺性别旧为0。1990未交运仍列5项，1999从首交时起，2014运干生岁支、运支克原局月支，2019换运区分运支克岁支与生岁支。缺运或缺用均不挂整条依据。独立五行和配对表逐项对照315组、201个运年匹配，176条完整轨迹。见合字只列配对，须遵日干之合例外及轻重限制。1994生畏存疑，不用作定性依据。",
     "independent_retrieval": true,
     "claims": {
       "B010-A15": "9571a9d94868bd761746bd81bf0c441c13586582cd15101e185b8d5136638b5a"
@@ -877,101 +925,215 @@
     "evidence": [
       {
         "book": "qianli_minggao_dz.dz.txt",
+        "line": 287,
+        "quote": "某年某月某日时交运，不得混称几岁",
+        "warrant": "仅在与年相交的实际运段标注大运。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 333,
+        "quote": "金生水，水生木，木生火，火生土，土生金，金克木，木克土，土克水，水克火，火克金",
+        "warrant": "独立复算各对五行施受的依据。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 405,
+        "quote": "乙克戊己辰戌丑未",
+        "warrant": "可跨干支，乙未即有岁干克岁支。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 406,
+        "quote": "庚辛申酉克乙",
+        "warrant": "日庚与时辛均可列为克乙的字。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 407,
+        "quote": "乙庚相合",
+        "warrant": "两字另有合对。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 702,
+        "quote": "甲乙寅卯克未",
+        "warrant": "运干甲及运支卯各能克岁支未。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 703,
+        "quote": "午未相合",
+        "warrant": "日午与岁未呈六合配对。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 887,
+        "quote": "水比助",
+        "warrant": "同类可列比助，须与相生分开显示。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1917,
+        "quote": "后五年注重午字，兼看甲字",
+        "warrant": "大运权重有先后，与流年干支分半年有别。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1983,
+        "quote": "利于用神为善。",
+        "warrant": "先核年干支各自对用神的作用。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1984,
+        "quote": "不利于用神为恶。",
+        "warrant": "方向可能相反，用神未定时不代填。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
         "line": 1985,
-        "quote": "为局中他神克去或合住，善而不善",
-        "warrant": "原局制约"
+        "quote": "克去或合住，善而不善，然亦不恶",
+        "warrant": "有利一方也可能被原局牵制。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 1986,
-        "quote": "恶而不恶，然亦不善，平庸而已",
-        "warrant": "相反方向同须核验"
+        "quote": "但为局中他神克去或合住，恶而不恶",
+        "warrant": "不利一方同样须核原局。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 1992,
-        "quote": "若运来制住克合之神，则仍佳妙",
-        "warrant": "大运救应"
+        "quote": "流年善，惟被局中某神克合，若运来制住克合之神",
+        "warrant": "运制原局施加克合的字，需按位置回查。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1993,
+        "quote": "流年恶，惟被局中某神克合",
+        "warrant": "同一条解除牵制的路径也可恢复不利作用。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1994,
+        "quote": "若运来生畏克合之神",
+        "warrant": "生畏字样存疑，不能据此擅定结果。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 1995,
-        "quote": "若运来生辅克合之神，则吉多凶少",
-        "warrant": "运可能扶助约束者"
+        "quote": "流年恶，惟被局中某神克合，若运来生辅克合之神",
+        "warrant": "运可直接生扶施加克合的原局字。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 1996,
-        "quote": "流年善，运若生助之，则更善",
-        "warrant": "运直接生助流年"
+        "quote": "运若生助之，则更善。",
+        "warrant": "运直接扶岁与扶原局字须分开呈现。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1997,
+        "quote": "运若生助之，则更恶。",
+        "warrant": "生助所作用的对象不同，不可直接判为利。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1998,
+        "quote": "运若克挫之，则善力减轻。",
+        "warrant": "运克岁也有作用方向。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 1999,
-        "quote": "流年恶，运若克挫之，则恶力减轻",
-        "warrant": "运直接制约流年"
+        "quote": "运若克挫之，则恶力减轻。",
+        "warrant": "运克岁不能固定解释为不利。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 2001,
-        "quote": "当以干支并看，最较精确",
-        "warrant": "反对分半年"
+        "quote": "亦有以天干为上半年，地支为下半年，皆非的论。",
+        "warrant": "同一流年干支并看。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2004,
+        "quote": "利于用神，地支不利于用神",
+        "warrant": "相反方向应各自保留。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
         "line": 2005,
-        "quote": "流年天干，不利于用神，地支益助用神",
-        "warrant": "年干与年支可相反"
+        "quote": "地支益助用神，亦吉凶互见之年",
+        "warrant": "2014岁干克用、岁支生用，两者兼取。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
-        "line": 2008,
-        "quote": "流年地支，利于用神，而天干再辅助之",
-        "warrant": "年内相辅"
+        "line": 2006,
+        "quote": "而地支再辅助之",
+        "warrant": "要检支对干的生助。"
       },
       {
         "book": "qianli_minggao_dz.dz.txt",
-        "line": 2012,
-        "quote": "流年地支，利于用神，而天干克挫之，吉力减轻",
-        "warrant": "年内相挫"
+        "line": 2009,
+        "quote": "而天干再辅助之",
+        "warrant": "反向干助支也要记。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2010,
+        "quote": "而地支克挫之，吉力减轻",
+        "warrant": "岁支克干不能遗漏。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2013,
+        "quote": "而天干克挫之，凶力减轻",
+        "warrant": "岁干克支也须明示。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2415,
+        "quote": "日干本身之合不受合去影响",
+        "warrant": "日庚合乙只能记配对，不径作合去。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2425,
+        "quote": "必先以克合之力，轻重较量",
+        "warrant": "并见时保留两种结构提示，不能两者均作成立。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2461,
+        "quote": "两支相合，犹羁绊也",
+        "warrant": "远近、力量未决时只列六合对。局合、方合另论。"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2467,
+        "quote": "六合以紧贴则合",
+        "warrant": "原局有位置限制，外来岁运的距离未由此句规定。"
       }
     ],
-    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
-    "source_evidence_sha256": "ad840e366192ae6f9b2d72b6be78b163250b138112d35e2c7759f5fe94a63e00",
     "initial_review": {
-      "sha256": "8db5f7fd32bdc94d4f69b205e2c088b0e3ff11ef6bd84ce8124b7141f47da131",
       "reviewer_id": "/root/p1_decades",
       "decision": "disputed",
-      "warrant": "1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。程序给财、印和支同用神，原局四项克合，未记年干对年支的克挫。去性别仍有同用命中，原局四项随大运一起丢失。_constraints 仅查原局或运对岁同轴克合，缺年干支之间相辅或相挫、运助岁、运制或生辅克合之神。仅以同组识别利害及仅列克合不足以承接反向绑定的整项主张。",
-      "revision": "3bb4d0aa8b1f"
-    },
-    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
-    "incremental_reviews": [
-      {
-        "target": "rule/qianli.years",
-        "reviewer_id": "/root/p1_replay",
+      "warrant": "复跑1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。只给财、印和支同用神及四项原局克合，缺天干对地支的克挫。去性别后同类命中保留，四项原局克合与大运一起丢失。years 只在匹配到运时写出原局关系，_constraints 仅查原局或大运对岁同轴克合，缺年干支互助互挫、运助岁、运制或生辅克合之神。B010-A15 的实际适用条件仍未落实。 交节边界修复者 /root/p1_fix_time。P1.30终验逐项重现，缺性别时原局克合依旧由4项降至0项。无日期盘不再生成占位年，不能补上已知日期时的作用关系。",
+      "sha256": "b09039b5c0b5fa6b5da82a4064693733372ad3a357a9a1f8af3727a454a49dc2",
+      "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+      "decision_sha256": "649e2d656f93b49ce0f08026370ab107ff47154ff7fad515e2ae1bae2b192915",
+      "revision": "0dadf9fc53c0",
+      "first_review": {
+        "sha256": "8db5f7fd32bdc94d4f69b205e2c088b0e3ff11ef6bd84ce8124b7141f47da131",
+        "reviewer_id": "/root/p1_decades",
         "decision": "disputed",
-        "warrant": "P1.45增量复核。原审10条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。保留争议。1990-01-05 10:00问2015年，男盘原局克合4项，缺性别降至0，年内生制及岁运互助互挫缺环未由呈现修补。",
-        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
-        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
-      },
-      {
-        "target": "rule/qianli.years",
-        "reviewer_id": "/root/p1_replay",
-        "decision": "disputed",
-        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。维持争议。1990-01-05 10:00问2015年，千里男盘有4项原局克合，缺性别仍为0项。纯四柱精度和计数修订未解决该缺口。",
-        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
-        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
-      },
-      {
-        "target": "rule/qianli.years",
-        "reviewer_id": "/root/p1_replay",
-        "decision": "disputed",
-        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形冲克计数的显示修正未涉及千里流年原局和大运克合，保留上轮争议。",
-        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
-        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+        "warrant": "1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。程序给财、印和支同用神，原局四项克合，未记年干对年支的克挫。去性别仍有同用命中，原局四项随大运一起丢失。_constraints 仅查原局或运对岁同轴克合，缺年干支之间相辅或相挫、运助岁、运制或生辅克合之神。仅以同组识别利害及仅列克合不足以承接反向绑定的整项主张。",
+        "revision": "3bb4d0aa8b1f"
       }
-    ],
-    "decision_sha256": "649e2d656f93b49ce0f08026370ab107ff47154ff7fad515e2ae1bae2b192915"
+    },
+    "implementation_sha256": "0f6cda90a2c4545bb8a079f4c1768ddac08cf3657c62eb8f6977129347a34d2b",
+    "source_evidence_sha256": "7717aebbbe234457f1b844c586e9def7ff361dc2848fedd679a841e5ae1c2d92",
+    "decision_sha256": "4d060b2df43516fd8da426b69940e8111f56e35b6d1a3f94e70c736192124c6a"
   }
 ]

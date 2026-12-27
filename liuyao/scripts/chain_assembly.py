@@ -308,13 +308,11 @@ def _pattern_matches(pattern_str, advanced, result):
             return hm.get("has_hidden_movement") or len(hm.get("hidden_moving_yao") or []) > 0
         return False
     if pattern_str == "绝处逢生":
-        dr = advanced.get("desperate_relief", {})
-        if isinstance(dr, dict):
-            return dr.get("has_desperate_relief")
-        s5 = result.get("thinking_chain", {}).get("step5_synthesis", {})
-        if isinstance(s5, dict):
-            return s5.get("desperate_relief_modifier", 0) > 0
-        return False
+        chain = result.get("thinking_chain") or {}
+        if "pattern_tags" in chain:
+            return pattern_str in chain["pattern_tags"]
+        dr = advanced.get("desperate_relief") or {}
+        return bool(dr.get("yuan_shen_moving") and dr.get("score_modifier", 0) > 0)
     if pattern_str == "回头克":
         step4 = result.get("thinking_chain", {}).get("step4_change_analysis", {})
         details = step4.get("details", []) if isinstance(step4, dict) else []
@@ -582,6 +580,8 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         dsb = dt.get("day_stem_branch") or dt.get("day_branch") or ""
         day_branch = dsb[-1] if dsb else ""
 
+    # 明动逐爻核传生。已计入救绝的原神不另加分，旧档仍可用动变正分。
+    generating = False
     # ---- step4 动变类型 ----
     if step4:
         details = step4.get("details") or []
@@ -590,8 +590,6 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                 continue
             ct = str(d.get("change_type") or "")
             role = str(d.get("line_role") or "")
-            effect = str(d.get("effect_on_usegod") or d.get("effect_score") or "")
-            detail = str(d.get("change_detail") or "")
             if "回头克" in ct:
                 _add("格局-回头克", "回头克")
             if "回头生" in ct:
@@ -610,10 +608,13 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                 _add("格局-入墓", "入墓", "墓")
             if "化绝" in ct:
                 _add("格局-化绝", "化绝", "绝于")
-            if role == "原神" and ("生用" in effect or "生用" in detail):
-                _add("格局-原神生用", "原神生用", "动则生而不为空", "动空")
-            if role == "用神" and ("回头生" in ct or "生" in effect):
-                _add("回头生")
+            if (role == "原神" and d.get("generates_use", (d.get("effect_score") or 0) > 0)
+                    and not d.get("support_bound")
+                    and (step3 or {}).get("moving_births_use", True)):
+                generating = True
+                _add("格局-原神生用", "原神生用")
+                if d.get("original_branch") in empty:
+                    _add("动则生而不为空", "动空")
             chg = d.get("changed_branch") or ""
             if chg:
                 _add(f"变出{chg}")
@@ -629,23 +630,21 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
             _add("格局-入墓", "入墓", "墓")
         if "绝" in twelve:
             _add("格局-绝", "绝于")
-        if (step3.get("desperate_relief_info") or {}).get("has_desperate_relief"):
+        dr = step3.get("desperate_relief_info") or {}
+        hidden_source = step3.get("hidden_births_use", False)
+        calendar_source = any(SHENG_CYCLE.get(BRANCH_ELEMENTS.get(branch)) == step3.get("use_god_element")
+                              for branch in (day_branch, month_branch) if branch)
+        if twelve == "绝" and (calendar_source or hidden_source or (generating and dr.get("score_modifier", 0) > 0)):
             _add("格局-绝处逢生", "绝处逢生")
         # 592 批（`YI_JUE_SHENG=0` 关档）：绝处逢生的**结构判据**。《增删卜易》源L1706 逐字
         # 「大凡世与用神或绝于日或化绝，若得日月动爻生者，谓之绝处逢生」——两条同时成立才算：
-        # ①用神化绝（变出之支是用神五行十二长生的「绝」位）；②日辰或动爻生用神。
+        # ①用神化绝（变出之支是用神五行十二长生的「绝」位）；②日月或有力动爻生用神。
         # 旧实现只认 step3 的 desperate_relief 一个派生标志，YI036 这类「化绝＋酉日生」的盘整段
         # 判空、标签全缺（书句「瑕有酉日，不能生绝水，次日戊申，财爻绝处逢生」正属此格）。
         if _ks_os.environ.get("YI_JUE_SHENG", "1") != "0":
             _uge = str(step3.get("use_god_element") or "")
             _stages = TWELVE_GROWTH_TABLES.get(_uge) or []
-            _yl = ((context.get("original_hexagram") or {}).get("yao_lines")) or []
-            _day_el = BRANCH_ELEMENTS.get(day_branch, "")
-            _sheng_src = _uge and (
-                (_day_el and SHENG_CYCLE.get(_day_el) == _uge) or
-                any(SHENG_CYCLE.get(BRANCH_ELEMENTS.get(str((y or {}).get("earthly_branch") or ""), "")) == _uge
-                    for y in _yl if isinstance(y, dict) and y.get("is_moving"))
-            )
+            _sheng_src = _uge and (generating or hidden_source or calendar_source)
             if len(_stages) >= 12 and _sheng_src:
                 _jue_b = _stages[9]
                 if any(str((d or {}).get("changed_branch") or "") == _jue_b
@@ -1001,11 +1000,14 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
             _add("格局-久病", "久病", "久病逢冲")
         if any(k in _q for k in ("考试", "功名", "学业", "科举")):
             _add("格局-父母官鬼", "双用神", "功名")
-        if any(k in _q for k in ("归", "回", "行人", "何日")):
+        selection = context.get("_step2_data") or step2c
+        if selection.get("question_class") == "行人":
             _add("格局-行人", "行人")
-            if any("生世" in t or "迟归" in t for t in tags):
+            if "travel_use_sheng_world" in (step5 or {}).get("pattern_flags", []):
                 _add("用神生世", "迟归")
-            _add("迟归", "用神生世")
+            elif "travel_world_ke_use" in (step5 or {}).get("pattern_flags", []):
+                # 《增删卜易》3298、《黄金策》3754。受制迟滞，不据此保证终归。
+                _add("世克用", "迟归有阻")
         if any(k in _q for k in ("失", "找回", "失物")) and any(t in ("世持财", "格局-世持财") or "世持财" in t for t in tags):
             _add("内卦")
     except Exception:
@@ -1092,7 +1094,7 @@ def _collect_pattern_details(context) -> list:
         _v = dr.get("verdict", "")
         _d = dr.get("description", "")
         if _d:
-            detail_parts.append(f"绝处逢生：{_d}" + (f"——{_v}" if _v else ""))
+            detail_parts.append(f"生扶情况：{_d}" + (f"——{_v}" if _v else ""))
     # 独发 / 独静（《增删卜易·独发章》）：只作结构性提示
     #
     # 叙事口径（OPT-yimao_dz-09，2026-10-07 补注记）：本段只**报「哪一爻独发/独静」**

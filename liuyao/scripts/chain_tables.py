@@ -189,6 +189,48 @@ QUESTION_CLASS_KEYWORDS = _QUESTIONS["keywords"]
 QUESTION_CLASS_DEFAULT = _QUESTIONS["default"]
 PARTNER_KEYS = _QUESTIONS["partner_keys"]
 TIME_WORDS = _QUESTIONS["time_words"]
+_REFERENCE_ATTRIBUTES = "|".join(map(re.escape, _QUESTIONS["purchase"]["reference_attributes"]))
+_PAID = r"(?:已(?:经)?(?:支)?付(?:清|完)?了?|(?:支)?付(?:清了?|完了?|了))"
+_PAID_GOODS = re.compile(rf"(?:{_PAID}货款|货款{_PAID})(?:\s*[，,。；;]|之?后|以后)")
+
+
+def _purchase_reference_unit(obj: str, purchase: dict) -> str | None:
+    """只有代指或省略宾语才回看前文。空串表示未指定量词，None 表示另有宾语。"""
+    tail = re.sub(r"\s+", "", obj).rstrip("吗嗎呢啊么麼了的嘛呀啦吧")
+    # “相同品种”“一样的款式”等只修饰已知对象，具体后置名词仍交给宾语词典。
+    tail = re.sub(rf"(?:相同|同[样樣]|一[样樣])的?(?:{_REFERENCE_ATTRIBUTES})", "相同", tail)
+    if not tail.strip("它到得着手") or tail in purchase["references"]:
+        return ""
+    # 数量与同款可以倒置；金额、配件、另一件具体物品都不能只看前缀。
+    for ref in purchase["references"]:
+        if tail.endswith(ref):
+            tail = tail.removesuffix(ref)
+            break
+        if tail.startswith(ref):
+            tail = tail.removeprefix(ref).removeprefix("的")
+            break
+    count = re.fullmatch(r"(?:另外?)?[\d零〇一二两兩三四五六七八九十百千万萬几幾多]+(.)", tail)
+    return count[1] if count else None
+
+
+def _paid_before_purchase(q: str) -> bool:
+    """已完成的付款陈述只能让位给后续求购，退款、收款等诉求保留原优先级。"""
+    purchase = _QUESTIONS["purchase"]
+    paid = _PAID_GOODS.search(q)
+    if not paid:
+        return False
+    rest = q[paid.end():]
+    remainder = q[:paid.start()] + " " + rest
+    for row in _QUESTIONS["phrases"]:
+        if row["topic"] == "款项收回" and any(word in remainder for word in row["keywords"]):
+            return False
+    if any(word in remainder for word in purchase["payment_request"]):
+        return False
+    # 不能让交易经过中的“买车”盖过末句追问钱款。
+    last = re.split(r"[，,。；;？！?!]", rest.rstrip("。；;？！?! "))[-1]
+    if any(word in last for word in purchase["profit"]):
+        return True
+    return "钱" not in last and any(verb in last.replace("买卖", "") for verb in purchase["verbs"])
 
 
 def _purchase_focus(q: str) -> tuple[str, str] | None:
@@ -204,10 +246,17 @@ def _purchase_focus(q: str) -> tuple[str, str] | None:
         return None
     obj = re.split(r"[，,。；;？！?!]", text[end:], maxsplit=1)[0]
     # “衣服在平台能买到吗”把对象提前。后面另有宾语时不能倒取渠道里的动物、车辆等词。
-    if re.fullmatch(r"[吗嗎呢啊么麼了的它到得着手嘛呀啦吧\s]*", obj):
-        obj = re.sub(r"(?:在|从|通过|去|到)[^，,。；;？！?!]*?(?:平台|市场|网站|网店|商城)", "", q[:end])
+    unit = _purchase_reference_unit(obj, purchase)
+    if unit is not None:
+        prefix = re.split(r"[。；;？！?!]", q[:end])[-1]
+        clause = re.split(r"[，,]", prefix)[-1]
+        if any(word in clause for word in purchase["intent"]):
+            return None
+        obj = re.sub(r"(?:在|从|通过|去|到)[^，,。；;？！?!]*?(?:平台|市场|网站|网店|商城)", "", prefix)
         obj = re.sub(r"[^，,。；;？！?!]*买卖(?:平台|市场|网站|网店|商城)", "", obj)
     for row in purchase["objects"]:
+        if unit and unit not in row["units"]:
+            continue
         if any(word in obj for word in row["keywords"]):
             return row["topic"], row["use_key"]
     return None
@@ -245,7 +294,8 @@ def question_context(text: str) -> dict:
             cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
             key = row.get("use_key")
             break
-    if focus in ("财务往来", "所问之事", "行人归期", "天气"):
+    if focus in ("财务往来", "所问之事", "行人归期", "天气") or (
+            focus == "款项收回" and _paid_before_purchase(q)):
         purchase = _purchase_focus(q)
         if purchase:
             focus, key = purchase

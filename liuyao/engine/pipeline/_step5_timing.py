@@ -272,6 +272,11 @@ def calculate_yingqi(
         _hit = next((x for x in top5 if x[2] == _top_b), None)
         if _hit is not None:
             top5 = [_hit] + [x for x in top5 if x is not _hit]
+            # 月破首阶与三合等同日时，沿用选中该支的实际月破规则及说明。
+            if recoverable and not _hit[0].startswith("月破") and _BRANCH_LADDER_RULE[_top_b] in (
+                    YINGQI_TXT["month_break_fill"]["text"], YINGQI_TXT["month_break_he"]["text"]):
+                top5[0] = next((item for item in candidates if item[1:3] == _hit[1:3]
+                                and item[0] in ("月破填实", "月破逢合")), _hit)
             # 回头克破除临日救法，但同支仍能按动爻独立取时（《增删卜易》958、971 行）。
             # 此时须列出真正选中该日的依据，不让日历去重后的通用三合标签覆盖它。
             if (is_month_break and not recoverable and _top_b == use_god_branch
@@ -285,6 +290,9 @@ def calculate_yingqi(
                          f"主应期阶梯第 1（{_top_b}日）")] + top5[:4]
 
     # ===== Build result =====
+    if ladder and step5.get("bound_source_only"):
+        top5 = [(reason, ladder_date(token[0]), token[0], reason) for token, reason in ladder]
+        peak_months.clear()
     dates_list = []
     for rule, dt, br, desc in top5:
         dates_list.append({

@@ -6,18 +6,23 @@
   R4 全卦安静旺用被合；R5 行人静用失气。
 每条都断言「开档改首位、关档回旧序」，并给一条准入门负例。
 
-只用合成爻行直呼 `_rank_candidates`，不读案例库、不依赖评分集。
+重排测试直呼 `_rank_candidates`，月破生扶测试走手动排盘与分析入口。
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import pytest
+
 _SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 import timing  # noqa: E402
+from analyze import analyze  # noqa: E402
+from chart import chart  # noqa: E402
+from util import moving_births_use  # noqa: E402
 
 _SWITCHES = ("YI_YINGQI_DYN", "YI_DYN_LINRI", "YI_DYN_DUFA",
              "YI_DYN_CHUXUN", "YI_DYN_JINGHE", "YI_DYN_XINGREN")
@@ -174,3 +179,172 @@ def test_master_switch_restores_old_order(monkeypatch):
     assert r1[0] != "午日"
     r4 = _rank(_R4_LINES, "酉", "金", "旺", False, "甲辰", "辰", "辰", "其他", 4, "兄弟")
     assert r4[0] == "酉日"
+
+
+@pytest.mark.parametrize("date,lines,kind,active,rescued", [
+    ("05-15", "778886", "化绝", True, True),   # 日生原神
+    ("05-16", "778886", "化绝", False, True),  # 日合用神
+    ("05-17", "778886", "化绝", False, False),
+    ("05-17", "778888", None, False, False),
+    ("03-16", "787767", "化合", True, True),
+    ("03-17", "787767", "化散", False, False),
+    ("03-17", "787787", None, False, False),
+    ("03-18", "787767", "化合", True, True),
+])
+def test_static_break_requires_effective_moving_source(date, lines, kind, active, rescued):
+    reading = analyze(chart("manual", "回款何时到账？", yao=",".join(lines),
+                            datetime_str=f"2026-{date} 12:00"))
+    chain = reading["thinking_chain"]
+    strength = chain["step3_strength_analysis"]
+    changes = chain["step4_change_analysis"]["details"]
+    if kind:
+        assert len(changes) == 1 and changes[0]["change_type"] == kind
+        assert changes[0]["line_role"] == "原神"
+        assert (changes[0]["effect_score"] > 0) == active
+    else:
+        assert not changes
+    assert strength["moving_births_use"] == active
+    assert ("yuan_moving" in reading["bing_yao"]["medicine_codes"]) == active
+    assert ("原神生用" in chain["pattern_tags"]) == active
+    assert ("动空" in chain["pattern_tags"]) == (lines == "787767")
+    assert ("动则生而不为空" in chain["pattern_tags"]) == (active and lines == "787767")
+    if kind and not rescued:
+        dr = strength["desperate_relief_info"]
+        assert "绝处逢生" not in chain["pattern_tags"] and "凶中反吉" not in strength["summary_text"]
+        if kind == "化散":
+            assert dr["score_modifier"] < 0 and "（酉）" in dr["description"]
+            assert dr["description"] in strength["summary_text"]
+        else:
+            assert strength["twelve_growth_stage"] == "死" and dr is None
+    assert strength["is_month_break"] and strength["month_break_recoverable"] == rescued
+    assert strength["month_break_unsupported"] != rescued
+    assert strength["month_break_modifier"] == (0.5 if rescued else 0.3)
+    assert reading["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == rescued
+    assert ("heal_break" in reading["bing_yao"]["medicine_codes"]) == rescued
+    synthesis = chain["step5_synthesis"]
+    for field in ("yingqi_days", "yingqi_months", "yingqi_years"):
+        assert bool(synthesis["timing"][field]) == rescued
+    assert bool(synthesis["yingqi_dates"]["dates"]) == rescued
+    assert bool(reading["conclusion"]["应期明细"]) == rescued
+    assert bool(reading["conclusion"]["应期窗口"]["候选"]) == rescued
+    assert any(row["rule_id"] == "liuyao.yingqi_rules" for row in reading["rule_trace"]) == rescued
+
+
+def test_moving_sources_evaluated_individually():
+    weak = _yao(6, "酉", "子孙", moving=True, chg="寅")
+    strong = _yao(2, "申", "子孙", moving=True, chg="酉")
+    assert not moving_births_use([weak], "水", "巳", "卯")
+    assert moving_births_use([weak], "水", "申", "卯")
+    # 巳月与申合，午月不合。颠倒两位，均只认未受制的一位。
+    for lines in ([weak, strong], [strong, weak]):
+        assert not moving_births_use(lines, "水", "巳", "卯")
+        assert moving_births_use(lines, "水", "午", "卯")
+
+
+@pytest.mark.parametrize("day,active", [(12, True), (23, False), (24, True), (25, False)])
+def test_hidden_support_of_static_break(day, active):
+    reading = analyze(chart("manual", "回款何时到账？", yao="7,7,7,7,7,7",
+                            datetime_str=f"2026-08-{day} 12:00"))
+    chain = reading["thinking_chain"]
+    strength = chain["step3_strength_analysis"]
+    assert strength["hidden_births_use"] == active and not strength["moving_births_use"]
+    assert strength["month_break_recoverable"] == active
+    assert reading["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == active
+    assert ("yuan_hidden" in reading["bing_yao"]["medicine_codes"]) == active
+    assert "；；" not in strength["summary_text"]
+    if active:
+        assert strength["desperate_relief_modifier"] == 0 and strength["hidden_movement_modifier"] > 0
+        assert "暗动" in strength["month_break_modifier_reason"] and strength["desperate_relief_info"] is None
+    for key in ("yingqi_days", "yingqi_months", "yingqi_years"):
+        assert bool(chain["step5_synthesis"]["timing"][key]) == active
+
+
+@pytest.mark.parametrize("date,question,lines,active", [
+    ("2024-02-05", "占夫外出", "779876", False),  # 入他爻动墓
+    ("2026-08-15", "回款何时到账？", "977777", True),  # 本位化合
+])
+def test_moving_source_pattern_matches_effect(date, question, lines, active):
+    reading = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"{date} 12:00"))
+    chain = reading["thinking_chain"]
+    assert chain["step3_strength_analysis"]["moving_births_use"] == active
+    assert ("格局-原神生用" in chain["pattern_tags"]) == active
+    assert ("yuan_moving" in reading["bing_yao"]["medicine_codes"]) == active
+
+
+@pytest.mark.parametrize("date,lines,question,days", [
+    ("2026-05-18", "778886", "回款何时到账？", ["05-24", "05-29"]),
+    ("2026-03-21", "787767", "回款何时到账？", ["03-27", "03-28"]),
+    ("2026-08-19", "977777", "回款何时到账？", ["08-25", "08-24"]),
+    ("2021-04-30", "777977", "占父近病", ["05-05", "05-04"]),
+])
+def test_bound_support_waits_for_clash(date, lines, question, days):
+    reading = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"{date} 12:00"))
+    chain = reading["thinking_chain"]
+    assert not chain["step3_strength_analysis"]["moving_births_use"]
+    assert "原神生用" not in chain["pattern_tags"] and "yuan_moving" not in reading["bing_yao"]["medicine_codes"]
+    assert chain["step4_change_analysis"]["details"][0]["support_bound"]
+    assert chain["step5_synthesis"]["timing"]["bound_source_only"]
+    assert [r["date"] for r in reading["conclusion"]["应期明细"]] == [date[:5] + day for day in days]
+
+
+def test_moving_use_keeps_its_own_timing_when_source_bound():
+    reading = analyze(chart("manual", "子病何时愈", yao="6,9,9,7,7,7", datetime_str="2024-04-16 12:00"))
+    chain = reading["thinking_chain"]
+    assert chain["step2_use_god_identification"]["selected_use_god"]["is_moving"]
+    assert any(d["support_bound"] for d in chain["step4_change_analysis"]["details"])
+    assert not chain["step5_synthesis"]["timing"].get("bound_source_only")
+
+
+@pytest.mark.parametrize("lines", ["787767", "787787"])
+def test_month_break_top_rule_survives_duplicate_date(lines):
+    for day in range(8, 32):
+        reading = analyze(chart("manual", "回款何时到账？", yao=",".join(lines),
+                                datetime_str=f"2026-03-{day:02} 12:00"))
+        chain = reading["thinking_chain"]
+        assert "行人" not in chain["pattern_tags"]
+        rules = chain["step5_synthesis"]["timing"]["timing_rules"]
+        if rules and rules[0]["rule"].startswith("月破"):
+            assert reading["conclusion"]["应期明细"][0]["rule"].startswith("月破")
+            first = next(t for t in reading["rule_trace"] if t["stage"] == "应期")
+            assert first["rule_id"] == "liuyao.yingqi_rules"
+
+
+@pytest.mark.parametrize("day", [10, 22])
+@pytest.mark.parametrize("lines", ["787767", "787787"])
+def test_month_generates_use_at_day_extinction(day, lines):
+    reading = analyze(chart("manual", "回款何时到账？", yao=",".join(lines),
+                            datetime_str=f"2026-04-{day:02} 12:00"))
+    chain = reading["thinking_chain"]
+    dr = chain["step3_strength_analysis"]["desperate_relief_info"]
+    assert dr["stage"] == "绝" and "绝处逢生" in chain["pattern_tags"]
+    assert dr["score_modifier"] == (2 if lines == "787767" else 0)
+
+
+def test_changing_line_role_and_growth_follow_the_selected_position():
+    when = "2024-02-05 10:30"
+    for lines, question in [("779789", "占讼"), ("977688", "占求财"), ("767867", "占婚姻")]:
+        chain = analyze(chart("manual", question, yao=",".join(lines), datetime_str=when))["thinking_chain"]
+        sel = chain["step2_use_god_identification"]["selected_use_god"]
+        strength = chain["step3_strength_analysis"]
+        for detail in chain["step4_change_analysis"]["details"]:
+            assert (detail["line_role"] == "用神") == (detail["position"] == sel["position"])
+        if question == "占讼":
+            assert sel["earthly_branch"] == "辰" and strength["twelve_growth_stage"] == "临官"
+            assert strength["desperate_relief_info"] is None and strength["is_false_void"]
+            assert "临临官" not in strength["summary_text"]
+
+
+@pytest.mark.parametrize("day,question,lines,kind,active", [
+    ("01-22", "孩子医药什么时候好", "779888", "化退神", False),
+    ("02-16", "投资求财得失如何", "768898", "化进神", True),
+    ("08-09", "儿子病吉凶如何", "878977", "六合", True),
+])
+def test_current_support_is_distinct_from_change_score(day, question, lines, kind, active):
+    reading = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"2024-{day} 10:00"))
+    chain = reading["thinking_chain"]
+    detail = next(row for row in chain["step4_change_analysis"]["details"] if row["line_role"] == "原神")
+    assert detail["change_type"] == kind and detail["generates_use"] == active
+    assert detail["effect_score"] == (0 if active else 1)
+    assert chain["step3_strength_analysis"]["moving_births_use"] == active
+    assert ("原神生用" in chain["pattern_tags"]) == active
+    assert ("yuan_moving" in reading["bing_yao"]["medicine_codes"]) == active

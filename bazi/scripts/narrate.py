@@ -277,6 +277,17 @@ def _year_lines(a: dict) -> list[str]:
         return []
     y = years[0]
     lines = [f"{y['year']} 流年（立春起）：{y['ganzhi']}，年干相对日主为{y['ten_god']}。"]
+    if y.get("stem_branch_relation"):
+        stem, branch = y["ganzhi"]
+        lines.append(f"全年合看岁干{stem}（{y['roles'][0]}）和岁支{branch}（{y['roles'][1]}），"
+                     f"{y['stem_branch_relation']}。")
+        if y["use_relations"]:
+            use = "、".join(a["strength"]["pattern_use"])
+            lines.append(f"格局用神取{use}（{y['use_element']}），" + "，".join(y["use_relations"]) + "。")
+        else:
+            lines.append("格局用神待定，暂时只能核对干支关系。")
+        natal = [item["text"] for item in y["natal_relations"]]
+        lines.append("原局与流年：" + ("、".join(natal) or "未见原局克、合岁干或岁支") + "。")
     runs = {row["index"]: row for row in a.get("dayun") or []}
     matches = con.get("dayun_liunian") or []
     if runs and not matches:
@@ -285,16 +296,25 @@ def _year_lines(a: dict) -> list[str]:
         lines.append("这一流年中途交运，需按交运日期分段看。")
     for match in matches:
         run = runs[match["dayun_index"]]
+        text = f"同期大运：{run['ganzhi']}（自 {run['start_datetime'][:10]} 起）"
+        if y.get("stem_branch_relation"):
+            direct = [r["text"] for r in match["relations"] if r["scope"] == "run_year"]
+            indirect = [r["text"] for r in match["relations"] if r["scope"] == "run_natal"]
+            lines.append(text + ("，" + "、".join(direct) if direct else "") + "。")
+            if indirect:
+                lines.append("再看这步运怎样影响原局中与流年有克合的字：" + "、".join(indirect) + "。")
+            continue
         # 摘要中的十神一律以日主为参照。岁干相对运干的十神留在结构明细里。
         facts = [r["text"].split("——")[0].replace("=", "为") for r in match["relations"]
                  if r["kind"] != "ten_god_stem"]
         relations = "、".join(facts[:2])
-        text = f"同期大运：{run['ganzhi']}（自 {run['start_datetime'][:10]} 起）"
         lines.append(text + (f"，{relations}" if relations else "") + "。")
     for item in a.get("liunian_ming_yindong") or []:
         if item["year"] == y["year"] and item.get("relations"):
             lines.append("对照命局：" + "、".join(r["text"] for r in item["relations"][:2]) + "。")
-    if matches:
+    if y.get("stem_branch_relation"):
+        lines.append("地支按本气看。是否真能克去、合住或解救，还要看位置和力量，不能直接定吉凶。")
+    elif matches:
         lines.append("不能单凭一项相合或相克定吉凶。")
     return lines
 
@@ -628,7 +648,7 @@ def _focused_details(a: dict, topics: set[str]) -> str:
             for period in match.get("periods") or []:
                 stem, branch = period["weights"]
                 notes.append(f"{period['start']} 至 {period['stop']}，{match['dayun']}运干支分别看{stem}分、{branch}分。")
-        if "pattern_use" in sp and not sp["pattern_use"]:
+        if "pattern_use" in sp and not sp["pattern_use"] and "use_relations" not in con["liunian"][0]:
             notes.append("格局用神待定，仅列流年与原局、大运的干支关系。")
         active = {m["dayun_index"] for m in con.get("dayun_liunian") or []}
         for item in a.get("dayun_cheng_bai") or []:

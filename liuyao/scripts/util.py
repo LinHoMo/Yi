@@ -20,6 +20,7 @@ from kernel_path import ensure_kernel_on_path as _ensure_kernel
 _ensure_kernel(__file__)
 
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
+    ADVANCE_PAIRS,
     BRANCH_ELEMENTS,
     CHONG_PAIRS,
     EIGHT_PALACES,
@@ -27,15 +28,17 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
     HE_PAIRS,
     KE_CYCLE,
     NAJIA_BRANCHES,
+    RETREAT_PAIRS,
     SHENG_CYCLE,
+    TOMB_MAP,
     palace_of_key,
 )
 
 from chain_tables import (  # noqa: E402
+    JUE_MAP,
     KE_WO,
     SHENG_WO,
     STEMS,
-    TWELVE_GROWTH,
     TWELVE_GROWTH_STAGES,
     TWELVE_GROWTH_TABLES,
     XUN_KONG,
@@ -111,8 +114,127 @@ def _is_chong(b1: str, b2: str) -> bool:
     return False
 
 
+def motion_kind(source: str, changed: str | None, source_element: str, changed_element: str,
+                month_branch: str, day_branch: str) -> str:
+    """月破生扶与察变共用同一动变优先序，变支只作用于本位。"""
+    if not changed:
+        return "无变爻"
+    if SHENG_CYCLE.get(changed_element) == source_element:
+        return "六合" if _is_he(source, changed) else "回头生"
+    if KE_CYCLE.get(changed_element) == source_element:
+        return "六合" if _is_he(source, changed) else "回头克"
+    if ADVANCE_PAIRS.get(source) == changed:
+        return "化进神"
+    if RETREAT_PAIRS.get(source) == changed:
+        return "化退神"
+    if TOMB_MAP.get(source_element) == changed:
+        return "化墓"
+    if JUE_MAP.get(source_element) == changed:
+        return "化绝"
+    if _ks_os.environ.get("YI_HUA_PO_SAN", "1") != "0":
+        if _is_chong(changed, month_branch):
+            return "化破"
+        if _is_chong(changed, day_branch):
+            return "化散"
+    if _is_he(source, changed):
+        return "六合"
+    if _is_chong(source, changed):
+        return "反吟"
+    return "化合"
+
+
+def yuan_tomb(kind: str, source: str, element: str, day_branch: str, active_branches: list,
+              month_branch: str = "") -> str:
+    """与察变的优先序一致。入动墓看别位动支，不能取本动支自己。"""
+    if kind in ("回头生", "回头克", "化进神", "化退神", "化绝", "化墓", "六合"):
+        return ""
+    tomb = TOMB_MAP.get(element)
+    if not tomb:
+        return ""
+    if tomb != source and tomb in active_branches and _ks_os.environ.get("YI_DONG_MU", "1") != "0":
+        return "动墓"
+    if tomb == day_branch and _ks_os.environ.get("YI_RI_MU", "1") != "0":
+        # 《增删卜易》952、1306、1330 行。日墓看本五行，旺相或冲破墓支另辨。
+        month_state = element_strength_in_month(element, _branch_element(month_branch))
+        broken = _is_chong(month_branch, tomb) or any(_is_chong(b, tomb) for b in active_branches)
+        if month_state not in ("旺", "相") and not broken:
+            return "日墓"
+    return ""
+
+
+def yuan_can_generate(kind: str, source: str, element: str, month_state: str, day_branch: str) -> bool:
+    """《增删卜易》541、551 行。与察变同判休囚失力和化绝得日扶。"""
+    if kind in ("回头克", "化墓"):
+        return False
+    if kind == "化绝" and day_branch:
+        if source == day_branch or SHENG_CYCLE.get(BRANCH_ELEMENTS.get(day_branch)) == element:
+            return True
+    if kind in ("化绝", "化破", "化散", "化退神"):
+        return month_state in ("旺", "相")
+    return True
+
+
+def source_binding(line: dict, yao_lines: list, element: str, month_branch: str, day_branch: str) -> str:
+    """原神传生的限制。返回合住它的支，不改变原爻本身的化扶属性。"""
+    source = line.get("earthly_branch")
+    # 《增删卜易》738、1480 行，原爻逢日月合。630 行的变爻另按本位看。
+    for branch in (day_branch, month_branch):
+        if _is_he(source, branch):
+            return branch
+    changed = line.get("changed_branch") or line.get("changed_earthly_branch")
+    if not _is_he(source, changed) or _is_chong(day_branch, changed) or _is_chong(day_branch, source):
+        return ""
+    # 539 行的动化合遇旁忌日冲起动。在这一条件下，原神暂不向用神传生。
+    for other in yao_lines:
+        branch = other.get("earthly_branch")
+        if (not other.get("is_moving") and _is_chong(branch, day_branch)
+                and KE_CYCLE.get(BRANCH_ELEMENTS.get(branch)) == element
+                and (other.get("is_empty") or element_strength_in_month(
+                    BRANCH_ELEMENTS.get(branch), _branch_element(month_branch)) in ("旺", "相"))):
+            return changed
+    return ""
+
+
+def generating_lines(yao_lines: list, element: str, month_branch: str, day_branch: str, *,
+                     include_bound: bool = False):
+    """逐位找有力明动原神，保留本位供空破复核。"""
+    active = [line.get("earthly_branch") for line in yao_lines if line.get("is_moving")]
+    for yao in yao_lines:
+        source = yao.get("earthly_branch")
+        source_element = BRANCH_ELEMENTS.get(source)
+        if not yao.get("is_moving") or SHENG_CYCLE.get(source_element) != element:
+            continue
+        changed = yao.get("changed_branch") or yao.get("changed_earthly_branch")
+        kind = motion_kind(source, changed, source_element, BRANCH_ELEMENTS.get(changed),
+                           month_branch, day_branch)
+        if yuan_tomb(kind, source, source_element, day_branch, active, month_branch):
+            continue
+        state = element_strength_in_month(source_element, _branch_element(month_branch))
+        if not yuan_can_generate(kind, source, source_element, state, day_branch):
+            continue
+        if include_bound or not source_binding(yao, yao_lines, element, month_branch, day_branch):
+            yield yao
+
+
+def moving_births_use(yao_lines: list, element: str, month_branch: str, day_branch: str) -> bool:
+    return any(generating_lines(yao_lines, element, month_branch, day_branch))
+
+
+def hidden_births_use(yao_lines: list, element: str, month_branch: str, day_branch: str) -> bool:
+    """《增删卜易》692、833 行。旺相静爻逢日冲可生，旬空逢冲为实。"""
+    month_element = _branch_element(month_branch)
+    for line in yao_lines:
+        branch = line.get("earthly_branch")
+        if line.get("is_moving") or not _is_chong(branch, day_branch) or _is_chong(branch, month_branch):
+            continue
+        source = BRANCH_ELEMENTS.get(branch)
+        if SHENG_CYCLE.get(source) == element and element_strength_in_month(source, month_element) in ("旺", "相"):
+            return True
+    return False
+
+
 def month_break_support(line: dict, day_branch: str, day_element: str, element: str,
-                        yao_lines: list, *, opposed: bool = False) -> str:
+                        yao_lines: list, *, opposed: bool = False, month_branch: str = "") -> str:
     """月冲已定后，区分当值、日合、生扶、动变与无助。《增删卜易》692、991、1493 行。"""
     branch = line.get("earthly_branch")
     moving_support = False
@@ -134,7 +256,7 @@ def month_break_support(line: dict, day_branch: str, day_element: str, element: 
             continue
         if KE_CYCLE.get(source_element) == element:
             opposed = True
-        if SHENG_CYCLE.get(source_element) == element or source_element == element:
+        if source_element == element:
             moving_support = True
     if opposed:
         return "opposed"
@@ -144,10 +266,14 @@ def month_break_support(line: dict, day_branch: str, day_element: str, element: 
         return "day_join"
     if day_element in SHENG_CYCLE and element in (day_element, SHENG_CYCLE[day_element]):
         return "day_support"
-    if moving_support:
+    if moving_support or moving_births_use(yao_lines, element, month_branch, day_branch):
         return "moving_support"
+    if hidden_births_use(yao_lines, element, month_branch, day_branch):
+        return "hidden_support"
     if line.get("is_moving") or line.get("huachu"):
         return "moving"
+    if any(generating_lines(yao_lines, element, month_branch, day_branch, include_bound=True)):
+        return "bound_support"
     return "unsupported"
 
 
@@ -203,10 +329,9 @@ def _twelve_growth_at_day(element: str, day_branch: str) -> str:
     Returns:
         十二长生阶段名称，如 "帝旺"、"临官" 等；未找到返回空字符串。
     """
-    elem_table = TWELVE_GROWTH.get(element)
-    if not elem_table:
-        return ""
-    return elem_table.get(day_branch, "")
+    # 《增删卜易》933、935 行，伏神同用六爻土从水表。
+    stage = get_twelve_growth_stage(element, day_branch)
+    return stage[0] if stage else ""
 
 
 def _evaluate_fu_cang_strength(fu_detail: dict, month_branch: str, day_branch: str, empty_branches: list = None, can_emerge=None) -> dict:
@@ -276,7 +401,7 @@ def _evaluate_fu_cang_strength(fu_detail: dict, month_branch: str, day_branch: s
     growth_modifier = _TWELVE_GROWTH_SCORE.get(growth_stage, 0.0)
     if growth_stage:
         if growth_modifier > 0:
-            analysis_parts.append(f"伏神临{growth_stage}（日辰十二长生），,+{growth_modifier}")
+            analysis_parts.append(f"伏神处于{growth_stage}（日辰十二长生），+{growth_modifier}")
         elif growth_modifier < 0:
             analysis_parts.append(f"伏神临{growth_stage}（日辰十二长生），{growth_modifier}")
         else:
