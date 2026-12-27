@@ -148,7 +148,15 @@ def install_lock(runtime: Path, timeout: float = 5.0):
             pass
 
 
-def _check_workspace(ws: Path, template: Path | None = None) -> list[str]:
+def _read_pointer(ws: Path) -> dict:
+    try:
+        current = json.loads((ws / "runtime" / "current.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return current if isinstance(current, dict) else {}
+
+
+def _check_workspace(ws: Path, template: Path | None = None, *, pointer: dict | None = None) -> list[str]:
     problems: list[str] = []
     if not (ws / "bin" / "yi.py").is_file():
         problems.append(f"缺运行区入口：{ws / 'bin' / 'yi.py'}")
@@ -156,17 +164,14 @@ def _check_workspace(ws: Path, template: Path | None = None) -> list[str]:
         problems.append(f"缺本机配置：{ws / 'config' / 'local.json'}")
     if not (ws / "LAYER.json").is_file():
         problems.append(f"缺层标记：{ws / 'LAYER.json'}")
-    runtime = ws / "runtime"
-    current = None
-    try:
-        current = json.loads((runtime / "current.json").read_text(encoding="utf-8"))
-        gid = current.get("generation")
-        if current.get("schema") != "yi-runtime-current/1" or not isinstance(gid, str) or not GEN_RE.fullmatch(gid):
-            problems.append("当前安装指针格式非法")
-        else:
-            problems.extend(f"当前代：{p}" for p in _verify_generation(ws, gid))
-    except (OSError, ValueError, TypeError):
+    current = _read_pointer(ws) if pointer is None else pointer
+    gid = current.get("generation")
+    if not current:
         problems.append("缺少可读的 runtime/current.json 安装指针（运行 init 建立）")
+    elif current.get("schema") != "yi-runtime-current/1" or not isinstance(gid, str) or not GEN_RE.fullmatch(gid):
+        problems.append("当前安装指针格式非法")
+    else:
+        problems.extend(f"当前代：{p}" for p in _verify_generation(ws, gid))
     bootstrap = (template or TEMPLATE) / "bin" / "yi-bootstrap.py"
     if bootstrap.is_file() and (ws / "bin" / "yi.py").is_file():
         if _sha_file(ws / "bin" / "yi.py") != _sha_file(bootstrap):
@@ -493,11 +498,7 @@ def rollback_generation(ws: Path, target: str | None = None,
     rows = _generation_rows(ws)
     if not rows:
         raise RuntimeError("没有可用的已安装代")
-    current = None
-    try:
-        current = json.loads((ws / "runtime" / "current.json").read_text(encoding="utf-8")).get("generation")
-    except (OSError, ValueError, TypeError):
-        pass
+    current = _read_pointer(ws).get("generation")
     if target in (None, "previous"):
         others = [m for m in rows if m["id"] != current]
         if not others:
@@ -515,12 +516,10 @@ def prune_generations(ws: Path, keep: int = 1) -> list[str]:
     if keep < 1:
         raise ValueError("keep 至少为 1（必须保留一个可回滚旧代）")
     rows = _generation_rows(ws)
-    current = None
-    try:
-        current = json.loads((ws / "runtime" / "current.json").read_text(encoding="utf-8")).get("generation")
-    except (OSError, ValueError, TypeError):
-        pass
-    keep_ids = {current} if current else set()
+    current = _read_pointer(ws).get("generation")
+    if not any(row["id"] == current for row in rows):
+        raise RuntimeError("当前安装代无法核实，保留所有代")
+    keep_ids = {current}
     keep_ids.update(m["id"] for m in [r for r in rows if r["id"] != current][:keep])
     base = (ws / "runtime" / "generations").resolve()
     removed: list[str] = []
@@ -535,18 +534,21 @@ def prune_generations(ws: Path, keep: int = 1) -> list[str]:
     return removed
 
 
-def _status(ws: Path) -> int:
+def _status(ws: Path, template: Path | None = None) -> int:
+    # 先取得已发布的不可变代，再枚举。若期间发生切换，刷新一次视图。
+    pointer = _read_pointer(ws)
     rows = _generation_rows(ws)
-    try:
-        current = json.loads((ws / "runtime" / "current.json").read_text(encoding="utf-8")).get("generation")
-    except (OSError, ValueError, TypeError):
-        current = None
+    latest = _read_pointer(ws)
+    if latest != pointer:
+        pointer = latest
+        rows = _generation_rows(ws)
+    current = pointer.get("generation")
     print(f"当前安装代：{current or '（无）'}")
     for row in rows:
         rev = ((row.get("build") or {}).get("revision") or {}).get("short") or "—"
         print(f"  {'*' if row['id'] == current else ' '} {row['id']}  revision={rev}")
-    problems = _check_workspace(ws)
-    if current not in {m["id"] for m in rows}:
+    problems = _check_workspace(ws, template, pointer=pointer)
+    if not any(row["id"] == current for row in rows):
         problems.append("当前指针不指向任何完整代")
     if problems:
         print("× 状态体检失败：" + "；".join(problems[:4]))
@@ -605,6 +607,29 @@ def selftest() -> int:
             fails.append("回滚：未切到上一代或破坏入口")
         if rollback_generation(ws, template=template) != g2:
             fails.append("回滚：再次切换应回到最近代")
+        # 在代列表枚举结束时发布下一代，复现读到旧列表与新指针的竞争。
+        from unittest.mock import patch
+        current_rows = _generation_rows(ws)
+        activate_generation(ws, g1)
+
+        def list_during_switch(workspace: Path) -> list[dict]:
+            if _read_pointer(workspace)["generation"] == g1:
+                activate_generation(workspace, g2)
+                return [row for row in current_rows if row["id"] == g1]
+            return current_rows
+
+        with patch.dict(globals(), _generation_rows=list_during_switch):
+            if _status(ws, template) != 0:
+                fails.append("升级时状态查询误报当前安装代缺失")
+        pointer_path = ws / "runtime" / "current.json"
+        _atomic_json(pointer_path, {"generation": []})
+        try:
+            prune_generations(ws)
+            fails.append("指针损坏时允许清理旧代")
+        except RuntimeError:
+            pass
+        finally:
+            activate_generation(ws, g2)
         if (ws / "config" / "local.json").read_text(encoding="utf-8").strip() != '{"user":true}' or not (ws / "out" / "report.md").is_file():
             fails.append("升级改动了用户配置或报告")
 
@@ -656,7 +681,7 @@ def selftest() -> int:
         for f in fails:
             print("  -", f)
         return 1
-    print("√ yi-init selftest：模板/代身份/升级/回滚/故障注入/用户数据保留/篡改检测均通过")
+    print("√ yi-init selftest：模板/代身份/升级/并发查询/回滚/清理保护/故障注入/用户数据保留/篡改检测均通过")
     return 0
 
 
@@ -696,7 +721,8 @@ def main() -> int:
         return _status(WORKSPACE)
     if args.rollback is not None:
         try:
-            gid = rollback_generation(WORKSPACE, args.rollback)
+            with install_lock(WORKSPACE / "runtime", timeout=10.0):
+                gid = rollback_generation(WORKSPACE, args.rollback)
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"× 回滚失败：{exc}", file=sys.stderr)
             return 1
@@ -704,7 +730,8 @@ def main() -> int:
         return 0
     if args.prune is not None:
         try:
-            removed = prune_generations(WORKSPACE, args.prune)
+            with install_lock(WORKSPACE / "runtime", timeout=10.0):
+                removed = prune_generations(WORKSPACE, args.prune)
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"× 清理失败：{exc}", file=sys.stderr)
             return 1

@@ -160,6 +160,9 @@ STEP_TIMEOUTS: dict[str, int] = {
     # 第九百八十七批：文档活引用自测 standalone 约 33s，并发编排争用下曾超 60s 判假红；
     # 按 817 批同款口径放宽到 120s，不放宽任何门判据，只让结果不被超时误判。
     "dev_tools/check_doc_refs.py": 120,
+    # 并行验收中曾超过默认 60 秒。全测包含若干批，每项独立限时 120 秒。
+    "dev_tools/run_all_tests.py": 300,
+    "tests/classical_tables_test.py": 120,
 }
 
 
@@ -888,7 +891,7 @@ def main() -> int:
             if _mc and int(_mc.group(1)) < int(_mc.group(2)):
                 failures.append(f"古籍对账用例有失败（{_mc.group(1)}/{_mc.group(2)}）")
             if rc != 0 and _m is None:
-                failures.append(f"古籍对账测试脚本崩溃（rc={rc} 且汇总行未产出）")
+                failures.append(f"古籍对账未产出汇总（rc={rc}）：{out[-500:]}")
 
 
     def _gate_chain_tests():
@@ -1153,7 +1156,7 @@ def main() -> int:
 
     def _gate_test_surface():
         if want("test_surface"):
-            print("\n[51] 全测面（9 个测试全量跑）")
+            print("\n[51] 六爻测试文件全量运行")
             rc, out = run([sys.executable, "dev_tools/run_all_tests.py", "--selftest"])
             for line in out.splitlines():
                 if line.strip():
