@@ -154,7 +154,8 @@ def check_readers(errs: list[str]) -> None:
     # 第八百五十一批：简答新增胎元与四柱纳音专题，tai_yuan／pillars 各多一处只读引用。
     # 第八百五十七批：十神专题再增一处 pillars（干支十神）；tai_yuan 不动。
     # 第八百六十六批：报告读取结论、四柱和盘面摘要各增一处，强弱专题及同名主题键增加 14 处。
-    expect = {"chart_summary": 11, "strength": 33, "xunkong": 3, "ming_shen_gong": 0,
+    # 第八百六十九批：千里流年简报从 strength.pattern_use 读取已判格局用神。
+    expect = {"chart_summary": 11, "strength": 34, "xunkong": 3, "ming_shen_gong": 0,
               "conclusion": 15, "tai_yuan": 4, "pillars": 23}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
