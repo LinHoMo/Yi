@@ -33,9 +33,6 @@ from ._common import (
 from yishu_core.ganzhi_calendar import next_jie_after, prev_jie_before, qualified_term
 from yishu_core.symbols import xunkong_of
 
-# 缺生日样本的流年窗锚定纪元（260 批，口径常量；改动须按 §四.4 登记新旧不可比）
-LIUNIAN_REF_YEAR = 2026
-
 
 def _birth_instant_dt(chart_json: dict) -> datetime | None:
     """大运／流年所用的出生瞬间（instant 轴，北京墙钟 naive）。
@@ -82,11 +79,8 @@ def dayun_table(chart_json: dict, *, remainder_in_days: bool = False) -> list[di
     # 《命理探原》源 L315「三日为一岁」「十年一易」、L317「多一时，乃零一旬」。
     # 先在三十日制折算整月与余日，再在北京墙钟上加实历月。逆行只改变取节方向。
     #
-    # 3.0 只是**缺出生时刻**（bdt is None，受限读法）时的占位起运岁，并带 approximate
-    # 标记。有出生时刻而求交节失败时，旧写法 `except Exception: years_decimal = 3.0`
-    # 会把「算崩」伪装成同一条占位读数并照常输出 8 步大运——属静默替代（AGENTS.md
-    # §一.1：失败不得手动替代），现改为直接向上抛，由 CLI 报错退出。
-    years_decimal = 3.0
+    # 无公历锚点可按月柱列运序，交运时间与岁数一律留空。求节失败直接上抛。
+    years_decimal = None
     first_start = None
     whole_months = 0
     rem_days_after = 0.0
@@ -131,8 +125,8 @@ def dayun_table(chart_json: dict, *, remainder_in_days: bool = False) -> list[di
         b = branches[(bi + step * (i + 1)) % 12]
         gz = s + b
         main_god = ten_god(day_stem, s) if day_stem else None
-        step_years = years_decimal + i * 10
-        a0 = round(step_years, 1)
+        step_years = years_decimal + i * 10 if years_decimal is not None else None
+        a0 = round(step_years, 1) if step_years is not None else None
         if first_start is not None:
             step_dt = _add_months(first_start, i * 10 * 12)
             start_datetime = step_dt.strftime("%Y-%m-%d %H:%M")
@@ -142,11 +136,11 @@ def dayun_table(chart_json: dict, *, remainder_in_days: bool = False) -> list[di
             "index": i + 1,
             "ganzhi": gz,
             "start_age": a0,
-            "start_age_years_decimal": round(step_years, 4),
-            "start_age_months": whole_months,
-            "start_age_days": round(rem_days_after, 2),
+            "start_age_years_decimal": round(step_years, 4) if step_years is not None else None,
+            "start_age_months": whole_months if first_start is not None else None,
+            "start_age_days": round(rem_days_after, 2) if first_start is not None else None,
             "start_datetime": start_datetime,
-            "end_age": round(a0 + 9.9, 1),
+            "end_age": round(a0 + 9.9, 1) if a0 is not None else None,
             "ten_god": main_god or "",
             "approximate": approximate,
         })
@@ -167,24 +161,15 @@ def liunian_table(chart_json: dict, n: int = 12, *, year: int | None = None) -> 
     except ValueError:
         return []
 
-    # 缺生日的窗锚从「now().year」改钉登记常量 LIUNIAN_REF_YEAR（260 批）：
-    # 旧回退让 pillars 形样本的流年窗随公历年滑动；常量纪元使审计确定。
-    # 改该值＝口径变更须登记（§四.4）。
     birth_instant = _birth_instant_dt(chart_json)
-    if birth_instant is not None:
-        # B1：年号锚点与干支步进统一到**同一个干支年区间**（以立春交节 instant 为界）。
-        # 年柱干支属「出生瞬间所处干支年」；其民用公历年归属＝当年立春后取当年、
-        # 立春前取上一年（与内核 year_ganzhi_index 同一比较口径）。旧实现取民用
-        # 公历年 birth_instant.year，立春前出生者年号比干支早一年，两锚点互相矛盾。
-        lichun = qualified_term(birth_instant.year, "立春")["instant"]
-        base_label = (birth_instant.year if birth_instant >= lichun
-                      else birth_instant.year - 1)
-    else:
-        base_label = LIUNIAN_REF_YEAR
-
-    if year is not None:
-        if birth_instant is None:
+    if birth_instant is None:
+        if year is not None:
             raise ValueError("指定流年需要出生日期，不能从四柱占位纪元推算")
+        return []
+    # 公历年号与年柱在同一立春瞬间切换。
+    lichun = qualified_term(birth_instant.year, "立春")["instant"]
+    base_label = birth_instant.year if birth_instant >= lichun else birth_instant.year - 1
+    if year is not None:
         if not base_label <= year <= 9998:
             raise ValueError(f"流年须从出生所属干支年 {base_label} 起，且能确定下一年立春")
     offsets = range(int(n)) if year is None else (year - base_label,)

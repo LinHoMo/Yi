@@ -16,7 +16,8 @@ main() 式，由根 bridge_test.py 以独立子进程运行（同两科同名 yi
 from __future__ import annotations
 
 import sys
-from datetime import datetime
+from argparse import Namespace
+from datetime import datetime, timedelta
 from pathlib import Path
 
 DISC = Path(__file__).resolve().parents[1]
@@ -25,7 +26,8 @@ for _p in (str(DISC / "scripts"), str(DISC / "core")):
         sys.path.insert(0, _p)
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
-from chart import chart  # noqa: E402
+from chart import _boundary_ambiguities, _in_window, chart, chart_from_normalized  # noqa: E402
+from input_normalize import birth_side_of_boundary, normalize_cli  # noqa: E402
 from true_solar import compute_apparent  # noqa: E402
 
 
@@ -79,9 +81,6 @@ def test_ambiguity() -> list[str]:
             or month_amb[0]["candidates"]["after"]["ganzhi"] != "甲寅":
         fails.append("minute 歧义：月柱两候选应为 癸丑/甲寅")
     # unknown：只给日期，交节落在当日 → 日窗内歧义，确定的日柱不置空。
-    from input_normalize import normalize_cli  # noqa: PLC0415
-    from chart import chart_from_normalized  # noqa: PLC0415
-
     class _Ns:
         datetime = None
         date = "1988-02-04"
@@ -112,6 +111,101 @@ def test_ambiguity() -> list[str]:
     return fails
 
 
+def test_jie_windows() -> list[str]:
+    from analyze import analyze  # noqa: PLC0415
+    from bazi_factors.qianli import PROFILE  # noqa: PLC0415
+
+    fails: list[str] = []
+
+    def check(data: dict, fields: list[str]) -> None:
+        stamp = data["birth"]["datetime"]
+        policy = data["calendar_policy"]
+        rows = policy["boundary_ambiguities"]
+        if [row["kind"] for row in rows] != fields or policy["boundary_certainty"] != (
+                "ambiguous" if fields else "certain"):
+            fails.append(f"{stamp} 应有候选 {fields}，实得 {rows}")
+        for row in rows:
+            if row["candidates"]["before"] == row["candidates"]["after"]:
+                fails.append(f"{stamp} 交节前后候选重复")
+        for profile in (None, PROFILE):
+            result = analyze(data, profile, year=2026)
+            conclusion = result["conclusion"]
+            if fields:
+                if (result.get("dayun") or conclusion.get("dayun") or conclusion.get("liunian")
+                        or conclusion["strength"].get("available")
+                        or not conclusion.get("undetermined_reason")
+                        or [c["kind"] for c in conclusion.get("candidates", [])] != fields):
+                    fails.append(f"{stamp} {profile} 交节受限字段或候选有误")
+            elif len(result.get("dayun") or []) != 8:
+                fails.append(f"{stamp} {profile} 交节窗外应正常排运")
+
+    for day, branch, fields in (
+        ("1995-02-04", "申", ["year", "month"]), ("1995-02-04", "未", []),
+        ("1991-09-08", "午", ["month"]), ("1991-09-08", "巳", []),
+        ("1996-07-07", "寅", ["month"]),  # 小暑 04:00:00，恰为代表时刻。
+        ("1993-06-06", "子", ["month"]),  # 芒种 00:15:13。
+        ("1994-11-07", "子", ["month"]), ("1994-11-08", "子", []),  # 立冬 23:35:36。
+        ("1998-05-06", "子", []), ("1998-05-06", "丑", ["month"]),  # 立夏 01:03:10。
+    ):
+        args = Namespace(datetime=None, date=day, hour_branch=branch, period=None,
+                         gender="男", longitude=None)
+        check(chart_from_normalized(normalize_cli(args, question="t")), fields)
+
+    for stamp, fields in (("1991-12-07 22:56", ["month"]), ("1990-02-04 10:14", ["year", "month"])):
+        for delta in range(-2, 3):
+            dt = datetime.fromisoformat(stamp) + timedelta(minutes=delta)
+            check(chart(datetime_str=dt.strftime("%Y-%m-%d %H:%M"), gender="男"),
+                  fields if abs(delta) <= 1 else [])
+    check(chart(datetime_str="1991-12-07 22:56", gender="男", boundary="day"), ["month"])
+    # 交节恰在时辰分界只落入新时辰，首秒和末秒均覆盖。
+    center = datetime(1995, 2, 4, 16)
+    for seconds, hit in ((-3601, False), (-3600, True), (3599, True), (3600, False)):
+        if _in_window("branch", center, center + timedelta(seconds=seconds))[0] != hit:
+            fails.append(f"申时边界相差 {seconds} 秒，应命中={hit}")
+    return fails
+
+
+def test_season_windows() -> list[str]:
+    from analyze import analyze  # noqa: PLC0415
+    from bazi_factors.qianli import PROFILE  # noqa: PLC0415
+
+    fails: list[str] = []
+
+    def branch(day, name):
+        args = Namespace(datetime=None, date=day, hour_branch=name, period=None,
+                         gender="男", longitude=None)
+        return chart_from_normalized(normalize_cli(args, question="季令"))
+
+    # 1984 立春前十八日的切点为 01-17 23:18:44；立夏前十八日为 04-17 15:50:57。
+    for data, expected in (
+        (chart(datetime_str="1984-01-17 00:59"), "水"), (chart(datetime_str="1984-01-17 23:59"), "土"),
+        (branch("1984-01-17", "子"), None), (branch("1984-01-18", "子"), "土"),
+        (branch("1984-04-17", "子"), None), (branch("1984-04-17", "申"), None),
+        (branch("1984-04-17", "未"), "木"), (branch("1984-04-17", "酉"), "土"),
+        (chart(datetime_str="1990-01-17 10:13"), "水"), (chart(datetime_str="1990-01-17 10:14"), "土"),
+        (chart(datetime_str="1800-01-17 07:33"), None), (chart(datetime_str="1800-01-17 07:55"), "土"),
+    ):
+        strength = analyze(data, PROFILE)["strength"]
+        if strength["season"] != expected or (expected is None and strength["strength"] != "未定"):
+            fails.append(f"{data['birth']['datetime']} 季令实得 {strength['season']}，应为 {expected}")
+
+    data = branch("1984-04-17", "申")
+    for hour, expected in ((15, "after"), (16, None), (17, "before")):
+        boundary = datetime(1984, 4, 17, hour)
+        if birth_side_of_boundary(data, boundary) != expected:
+            fails.append(f"申时半开区间遇 {hour} 时分界，归属错误")
+        if birth_side_of_boundary(data, boundary, approximate=True) is not None:
+            fails.append(f"申时与 {hour} 时表外分界容差相交，应待定")
+
+    # 北京 23:18 在东京已是次日 00:18，只有次日的子时跨界。
+    for day, expected in (("1984-01-17", "before"), ("1984-01-18", None)):
+        data = branch(day, "子")
+        data["time_input"] = {"calendar": "solar", "time_base": {"tz": "Asia/Tokyo"}}
+        if birth_side_of_boundary(data, datetime(1984, 1, 17, 23, 18, 44)) != expected:
+            fails.append(f"东京 {day} 子时出生窗口错误")
+    return fails
+
+
 def test_dst_and_sun() -> list[str]:
     fails: list[str] = []
     from time_tz import normalize_to_beijing, resolve_zone  # noqa: PLC0415
@@ -130,10 +224,19 @@ def test_dst_and_sun() -> list[str]:
         fails.append("真太阳时：standard_offset_min 应为 480")
     if abs(ts.standard_meridian_deg - 120.0) > 1e-9:
         fails.append("真太阳时：标准经线应为 120°（标准偏移 8×15）")
+    # 立春 15:12:51 北京时折到加尔各答为 12:42:51，当地午时跨界，未时不跨。
+    for hour, expected in ((12, ["year", "month"]), (14, [])):
+        civil = datetime(1995, 2, 4, hour)
+        rows = _boundary_ambiguities(civil + timedelta(hours=2, minutes=30), "branch", "instant",
+                                     civil_dt=civil, tz="Asia/Kolkata")
+        if [row["kind"] for row in rows] != expected:
+            fails.append(f"半小时时区：加尔各答 {civil} 的交节候选有误")
     return fails
 
 
 def test_approx_fallback() -> list[str]:
+    from yishu_core.ganzhi_calendar import qualified_term  # noqa: PLC0415
+
     fails: list[str] = []
     d = chart("t", datetime_str="1800-03-06 08:00", gender="男")
     moment = d["calendar_policy"]["moment"]
@@ -141,6 +244,11 @@ def test_approx_fallback() -> list[str]:
         fails.append("表外年份：节气精度应标 approx_meeus")
     if moment.get("solar_term_warning") != "solar_term_precision_approx":
         fails.append("表外年份：应挂 solar_term_precision_approx 警告码")
+    instant = qualified_term(1800, "立春")["instant"]
+    for minutes in (-16, -15, 0, 15, 16):
+        rows = _boundary_ambiguities(instant + timedelta(minutes=minutes), "minute", "instant")
+        if [row["kind"] for row in rows] != (["year", "month"] if abs(minutes) <= 15 else []):
+            fails.append(f"表外立春相差 {minutes} 分钟：仅 ±15 分钟内存在年月候选")
     return fails
 
 
@@ -149,6 +257,8 @@ def main() -> int:
     fails: list[str] = []
     for label, fn in (("instant 翻转", test_instant_flip),
                       ("四态歧义", test_ambiguity),
+                      ("时辰与整分交节", test_jie_windows),
+                      ("四立前十八日", test_season_windows),
                       ("DST 与真太阳时", test_dst_and_sun),
                       ("表外回退", test_approx_fallback)):
         part = fn()
@@ -157,7 +267,7 @@ def main() -> int:
         for f in fails:
             print("×", f)
         return 1
-    print("√ 时间边界：交节瞬间翻转／四态歧义／DST 归一／标准经线／表外回退全部通过")
+    print("√ 时间边界：交节瞬间翻转／四态歧义／两口径时辰与整分交节／DST 归一／标准经线／表外回退全部通过")
     return 0
 
 

@@ -65,7 +65,7 @@
 | bazi.pattern.sharen_yin_huasha | 引擎已落地 | bazi/references/bazi_open_conflicts_for_decision.md#L15（煞刃格） | conclusion | 是 | bazi.profile.engine_default |
 | bazi.pattern.smt001_buge | 未决 | bazi/references/bazi_open_conflicts_for_decision.md#L30（不成格） | conclusion | 否 | bazi.profile.engine_default |
 | bazi.pattern.yueren_condition_taboo | 未决 | bazi/references/bazi_open_conflicts_for_decision.md#L14（月刃格忌神） | conclusion | 是 | bazi.profile.engine_default |
-| bazi.shensha.boshi_rejection | 引擎已落地 | bazi/data/rules/rule_registry.json#L114（原取名之不据理出） | shensha | 是 | bazi.profile.engine_default |
+| bazi.shensha.boshi_rejection | 引擎已落地 | bazi/data/rules/rule_registry.json#L119（原取名之不据理出） | shensha | 是 | bazi.profile.engine_default |
 | bazi.tianke_dichong.jixiang_opposite | 引擎已落地 | bazi/references/bazi_tianke_dichong.md#L51（最凶者天克地冲） | tian_ke_di_chong | 是 | bazi.profile.engine_default |
 | bazi.tianyi.yuezhi_qian_vs_yiyin | 引擎已落地 | bazi/references/bazi_shensha_luopan.md#L68（天医 卯辰巳午未申） | shensha | 是 | bazi.profile.engine_default |
 | bazi.yangren.yin_stem_schools | 引擎已落地 | bazi/references/bazi_shensha_ganxi.md#L44（泥于禄前一位为刃之说） | shensha | 是 | bazi.profile.engine_default |

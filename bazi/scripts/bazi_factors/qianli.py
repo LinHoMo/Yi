@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timedelta
 
+from input_normalize import birth_side_of_boundary
 from yishu_core.ganzhi_calendar import qualified_term
 from yishu_core.symbols import TWELVE_GROWTH_STAGES
 from ._common import (
@@ -35,12 +36,12 @@ def season(chart, trace):
             element = None
         else:
             next_start = ("立夏", "立秋", "立冬", "立春")[index // 3]
-            start = qualified_term(instant.year, next_start)["instant"]
-            delta = start - timedelta(days=18) - instant
-            precision = (chart.get("input_status") or {}).get("time_precision")
-            if precision == "branch" and abs(delta) <= timedelta(hours=1):
+            term = qualified_term(instant.year, next_start)
+            side = birth_side_of_boundary(chart, term["instant"] - timedelta(days=18),
+                                          approximate=term["precision"] == "approx_meeus")
+            if side is None:
                 element = None
-            elif delta <= timedelta():
+            elif side == "after":
                 element = "土"
     roots = {k: twelve_growth_stem(day, pillars[k]["branch"]) for k in ("year", "day", "hour")}
     strong = [stage for stage in roots.values() if stage in TWELVE_GROWTH_STAGES[:5]]

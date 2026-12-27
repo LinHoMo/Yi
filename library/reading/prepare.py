@@ -216,7 +216,12 @@ def _section_fallback(lines: list[str]) -> tuple[dict[int, tuple[str, str]], lis
     topics = {i: (s, "") for i, s in body.items()
               if re.fullmatch(r"[论論][一-鿿]{1,10}|[一-鿿]{2,12}(?:总论|格|类|说|篇)", s)}
     if len(topics) >= 4:
-        return topics, notes
+        # 分季论干的独立标题可带冒号。总论和具体取用分章，避免跨季错引。
+        for i, title in body.items():
+            if re.fullmatch(r"三[春夏秋冬][甲乙丙丁戊己庚辛壬癸][木火土金水][：:]?"
+                            r"|(?:正二|十一二|十一|十二|[正二三四五六七八九十])月(?:[甲乙丙丁戊己庚辛壬癸][木火土金水])?[：:]", title):
+                topics[i] = (title, "")
+        return dict(sorted(topics.items())), notes
     # 四库本短篇，题名在四库标识的下一行，可能带署名。
     titles = {i: (s, "") for i, s in body.items()
               if i and lines[i - 1].strip() in {"钦定四库全书", "欽定四庫全書"}

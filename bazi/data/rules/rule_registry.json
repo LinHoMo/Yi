@@ -5,6 +5,11 @@
  "rules": [
   {
    "rule_id": "ming.tiaohou",
+   "claim_scope": "调候按月支、日干和主佐值逐格核对。只标已复核的月表取用，整表与条件分支另审。",
+   "lookup_claims": {
+    "寅乙": "B011-A01", "卯乙": "B011-A02", "辰乙": "B011-A03", "巳乙": "B011-A04",
+    "戌乙": "B011-A09", "子乙": "B011-A11", "丑戊": "B011-A13"
+   },
    "domain": "调候（tiaohou）",
    "impl": "core/yishu_core/ming_tables.py:tiaohou_of（月支×日干查表定义处；scripts/pattern.py 只在 import 处引用，由 strength_and_pattern 写入 result['tiaohou']，analyze 顶层透出）",
    "source": {
@@ -15,7 +20,7 @@
      "data/sources/qiong-tong-bao-jian.wikitext.txt",
      "data/sources/qiong_tong_bao_jian_dz.dz.txt"
     ],
-    "corpus_note": "引文库 110 条 quote 全部逐字命中 wikitext 语料；dz.txt（评注整理本）另有 18 格与之逐字相同。判据按「至少命中一份在库语料」，不放过任何一条改写。",
+    "corpus_note": "引文库由维基转录本逐格提取，按 build_tiaohou.py --check 核对。整理本另按专题复核，丑乙两本均缺直接月条。",
     "verified": true
    },
    "applicability": "月支本气×日干查调候表；无明文的格返回 None（如实缺省，不硬补）；主神 10 分+佐神 6 分为评测口径",
@@ -26,7 +31,7 @@
      "holdout"
     ],
     "dim": "tiaohou",
-    "note": "tiaohou 维度 111 例带 expected（tune 60 + holdout 51），2026-10-30 实测 holdout 51/51、tune 60/60（368 批清例删去 MT529／MT540 两份重复考点，适用数 53→51；367 批清例前为 113）（门禁 [7] 明细；亦由 [25] 的 DIM_HITS 与 check_dim_lock 锁住适用数）。367 批按书证校正了 MT042（主丙→甲/癸）与 MT046（佐甲→丙）两份写错的期望，并给 MT020/MT026 改正了「佐神原文未单列」的假注释——原文分别有「得庚发水源」「取庚辅佐」，期望本身不动（少记键＝N/A）。旧注「51 例（tune 30+holdout 21）全部对齐（2026-10-02 读数，详见 HANDOFF §一）」的两处均已失效：读数系扩容前快照，HANDOFF 已随仓库扁平化删除"
+    "note": "第八百六十八批改按实际月令、秋分前后和并称月份取证。MT455、MT516、MT526 修订，MT553 移出，新增 MT561，前后不可直接比较。以下为历史记录。tiaohou 维度 111 例带 expected（tune 60 + holdout 51），2026-10-30 实测 holdout 51/51、tune 60/60（368 批清例删去 MT529／MT540 两份重复考点，适用数 53→51；367 批清例前为 113）（门禁 [7] 明细；亦由 [25] 的 DIM_HITS 与 check_dim_lock 锁住适用数）。367 批按书证校正了 MT042（主丙→甲/癸）与 MT046（佐甲→丙）两份写错的期望，并给 MT020/MT026 改正了「佐神原文未单列」的假注释——原文分别有「得庚发水源」「取庚辅佐」，期望本身不动（少记键＝N/A）。旧注「51 例（tune 30+holdout 21）全部对齐（2026-10-02 读数，详见 HANDOFF §一）」的两处均已失效：读数系扩容前快照，HANDOFF 已随仓库扁平化删除"
    }
   },
   {

@@ -1,0 +1,412 @@
+[
+  {
+    "claim_id": "B011-A01",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "d2b25ca9f62bf038a168779fffab5cb64e15b96bf25f80934556ed4851c4c971",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "正月（寅月）日干为乙，初春还冷，先借丙火暖一暖，再用癸水润根。已有癸也得看丙，水多还会妨碍回暖。整盘好坏另看两者的分量及有无牵制。",
+    "evidence": [
+      {
+        "line": 100,
+        "quote": "正月乙木，必须用丙，因天气尤有余寒，非丙不暖，虽有癸水，恐凝寒气，故以丙火为先，癸水次之。",
+        "warrant": "当月专段把残寒、已有水仍须火、丙居前癸居后连在一起。"
+      },
+      {
+        "line": 97,
+        "quote": "春乙见丙，卉木向阳，万象回春，须癸滋养根基。丙癸齐透天干，无化合制克",
+        "warrant": "春季总论解释癸的润根作用，另列两者显露且未受牵制的条件。"
+      },
+      {
+        "line": 101,
+        "quote": "或丙多乏癸，名曰春旱。独阳不长，浊富之人。或丙少癸多，又为困丙",
+        "warrant": "火过量与水过量都有不利的一面，月令次序无法单独决定全局。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A02",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "f3077ab9450c37aa2bebb208c167c50b7762cd340dc0e1e9cb78725fc80e6708",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "二月（卯月）日干为乙，通常先看丙火，癸水配合。若地支合成木局，书中特别要求癸出现在天干。三月转以癸为先。",
+    "evidence": [
+      {
+        "line": 103,
+        "quote": "二月乙木，阳气渐升，木不寒矣，以丙为君，癸为臣",
+        "warrant": "君臣的比喻直接标出主辅。"
+      },
+      {
+        "line": 105,
+        "quote": "二月乙木，端用丙癸，或支成木局，有癸透乃作贵命，更得丙泄木气，上上之命，但须透癸。",
+        "warrant": "木局另有癸须显露的条件，辅项也有作用。"
+      },
+      {
+        "line": 108,
+        "quote": "三月乙木，阳气愈炽，先癸後丙。",
+        "warrant": "下一月次序颠倒，二月的次序到此为止。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A03",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "48555a3129b9199d92bf4db70556cb063f2cf97466b17a19064320a266ba82c3",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "三月（辰月）日干为乙，天气渐热，通常先考虑癸水，再看丙火。正、二月的次序到这里就变了。癸已过多时，应另看丙火和制水的条件。",
+    "evidence": [
+      {
+        "line": 108,
+        "quote": "三月乙木，阳气愈炽，先癸後丙。",
+        "warrant": "本月升温，书中把癸排到丙前面。"
+      },
+      {
+        "line": 100,
+        "quote": "正月乙木，必须用丙，因天气尤有余寒，非丙不暖，虽有癸水，恐凝寒气，故以丙火为先，癸水次之。",
+        "warrant": "正月主暖，取丙在前。"
+      },
+      {
+        "line": 103,
+        "quote": "二月乙木，阳气渐升，木不寒矣，以丙为君，癸为臣",
+        "warrant": "二月仍以丙领头，三月另论。"
+      },
+      {
+        "line": 113,
+        "quote": "用癸者，金妻水子。癸多用丙者，木妻火子。",
+        "warrant": "当月段末也提到水已充足而转用丙的情形。"
+      },
+      {
+        "line": 111,
+        "quote": "或见一派癸水，又有辛金，则作旺看。得一戊己制癸",
+        "warrant": "癸水密集又见辛时，文中另谈土来制水。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A04",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "b23c1eb316e319317c388ce6dbbaea5a0fb9a58cc952ae22de40e64d6d9a96b9",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "四月（巳月）日干为乙，本月已有火气，固定先看癸水。要不要再用丙火得看全局。书中还谈到庚辛能帮癸，火和土太重也会影响取用。",
+    "evidence": [
+      {
+        "line": 116,
+        "quote": "三夏乙木，木性枯焦。四月专尚癸水。",
+        "warrant": "夏季总论独列四月的首选。"
+      },
+      {
+        "line": 120,
+        "quote": "四月乙木，自有丙火，端取癸水为尊。四月乙木专用癸水，丙火酌用，虽以庚辛佐癸，须辛透为清。癸透、庚辛又透，科甲定然，独一点癸水、无金，是水无根，虽出天干，不过秀才小富，须要大运相扶。或土多困癸，贫贱之人。丙戊太多，支成火局",
+        "warrant": "专段同时列出已有火气、癸居首、丙按需再用和金可辅助癸。另提土阻水和火势过大的情形。"
+      },
+      {
+        "line": 134,
+        "quote": "总之夏月之乙木，端用癸水，丙火酌用，庚辛次之。",
+        "warrant": "末尾再次说明丙要因情形而用。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A05",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "51482d294afce939a11680d4413a3bea700c00323bd3b49e1390447ad9783a64",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "五月（午月）日干为乙，上半月仍取癸水，夏至是书中给出的分界线索。下半月要兼看丙火和癸水，四柱里金水偏多才让丙排在前面，其余先看癸。",
+    "evidence": [
+      {
+        "line": 123,
+        "quote": "五月乙木，丁火司权，禾稼俱旱。上半月属阳，仍用癸水。下半月属阴，三伏生寒，丙癸齐用。柱多金水，丙火为先，余皆用癸水为先。",
+        "warrant": "本月先分时段，再在两者同用时比较金水多寡。没有给出数值界限。"
+      },
+      {
+        "line": 116,
+        "quote": "三夏乙木，木性枯焦。四月专尚癸水。五六月先丙後癸，夏至前仍用癸水。",
+        "warrant": "夏令概说提及丙在前，紧接着单列夏至前用癸，逐月细则还要看金水。"
+      },
+      {
+        "line": 124,
+        "quote": "乙木重逢火位，名为气散之文，支成火局，泄乙精神，须用癸滋。",
+        "warrant": "地支火势集中时专说用水润木，不能把丙定为整月首选。"
+      },
+      {
+        "line": 134,
+        "quote": "总之夏月之乙木，端用癸水，丙火酌用，庚辛次之。",
+        "warrant": "夏季收束语又偏重癸，具体优先级依据五月专段。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A06",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "9ab7c0e87a7f02032cc31e744db55597f13ff11ac8a57503934e1db07e6f9c1b",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "六月（未月）日干为乙，若四柱中金水偏多，应先看丙火。还要留意癸水能否发挥作用。单凭这条有条件的说法，无法给金水多寡未明的情形排次序。",
+    "evidence": [
+      {
+        "line": 126,
+        "quote": "六月乙木，木性且寒，柱多金水，丙火为尊。支成水局，乙得无伤。癸水透干，大富大贵。无癸定作常人",
+        "warrant": "专论在偏寒且多金水时推重丙，后文仍考察癸是否出现。"
+      },
+      {
+        "line": 116,
+        "quote": "五六月先丙後癸，夏至前仍用癸水。",
+        "warrant": "总论有丙先的概括，本条只认六月专段点明的条件，不能倒推出金水少便必先癸。"
+      },
+      {
+        "line": 127,
+        "quote": "凡五六月乙木，气退枯焦，用癸水切忌戊己杂乱",
+        "warrant": "两月并论时另提用癸遇土的影响。"
+      },
+      {
+        "line": 134,
+        "quote": "总之夏月之乙木，端用癸水，丙火酌用，庚辛次之。",
+        "warrant": "夏季收束语偏重癸，与开篇概说有张力，宜保留六月分述的限制。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A07",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "d2a4a2ed3fdb476456faca1e7e348f74b44ee2c51c12b12ed56431b67838715d",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "七月（申月）日干为乙，书中看重己土，尤其提到丙癸都不见的情形。若癸显在天干、丙藏在地支里、庚又少，三项同时具备，就可以不用己。",
+    "evidence": [
+      {
+        "line": 138,
+        "quote": "七月乙木，庚金乘令，庚虽输情於乙妹，怎奈干乙难合支金。柱见庚多，乙难受载。或丙透干，又加巳出埋金，此格可云科甲。有己透、加丙，亦是上命。七月喜己土为用，或不见丙癸。己土必不可少",
+        "warrant": "当月先谈庚金多寡，再强调己，也提到丙癸都缺，须连读后面的例外。"
+      },
+      {
+        "line": 139,
+        "quote": "或癸透、丙藏、庚少，此不用己，可许贡拔。无丙、有癸透者，不失刀笔门户。有支下庚多，癸又藏者，无丙己二神，平常人物。",
+        "warrant": "三项同时出现才符合此处免用己的条件。丙藏和丙全无、庚多且癸藏均被分开讨论。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A08",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "81c1094b539fe6bdb1b446e14319b0312ab66df991ffd720838b2658e717621d",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "八月（酉月）日干为乙，白露过后、秋分到来之前先用癸水，缺癸时可暂借壬水。过了秋分，改以丙火为主，癸水在后。须先查出生时节。",
+    "evidence": [
+      {
+        "line": 142,
+        "quote": "八月乙木，芝兰禾稼均退。以丹桂为乙木。在白露之後，桂蕊未开，端用癸水以滋桂萼。若秋分後，桂花已开，却喜向阳，又宜用丙，癸水次之",
+        "warrant": "本段以桂花开前开后作比，白露后用癸的适用期止于改谈秋分后的分句。"
+      },
+      {
+        "line": 144,
+        "quote": "生秋分後，有丙无癸，亦略富贵。若有癸无丙，名利虚花。",
+        "warrant": "秋分后分别讨论缺癸和缺丙，作用有别。"
+      },
+      {
+        "line": 145,
+        "quote": "生於秋分後方佳。或生上半月无癸，姑用壬水",
+        "warrant": "上半月另有缺癸时的临时用法。"
+      },
+      {
+        "line": 137,
+        "quote": "三秋乙木，金神司令，先丙後癸",
+        "warrant": "季节概说未区分秋分，八月专段提供了更细的限制。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A09",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "3f62c0adcb2e6aafe08a128efff39534a06f6dfd8203c487b97c139a0ed70370",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "九月（戌月）日干为乙，按月份调节燥湿，只把癸水列为滋润所需。秋季常说的丙火在前到这里有例外，书中担心丙把戊土暖过头。辛能帮助供水，壬多也未必能代替癸。",
+    "evidence": [
+      {
+        "line": 137,
+        "quote": "三秋乙木，金神司令，先丙後癸，惟九月端用癸水，恐丙暖戊土为病也。",
+        "warrant": "同一句同时给出秋季常序、九月例外和原因。"
+      },
+      {
+        "line": 149,
+        "quote": "九月乙木，根枯叶落，必赖癸水滋养。如见甲申时，名为藤萝系甲，可秋可冬。若见癸水，又遇辛金发水之源，定主科甲。或有癸无辛，常人。有辛无癸，贫贱。或四柱壬多，水难生乙，亦是寻常之辈。",
+        "warrant": "九月专段直接要求癸润木，另论辛助水和壬过多，单列癸只适用于月令主项。"
+      },
+      {
+        "line": 150,
+        "quote": "或支多戊土，又逢天干，作从才看，无比劫方妙",
+        "warrant": "戊土集中而另论格局时，还有其他条件。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A10",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "66265d3b6ba11161286653de11d00749bc1c6374b3d07023b690c87aff0d539e",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "十月（亥月）日干为乙，通常先用丙火，再看戊土。当地支组合成木局，天干又显出癸水时，才按这条特例把戊放在前面，还要看丙能否显露。十一月另有规定。",
+    "evidence": [
+      {
+        "line": 154,
+        "quote": "十月乙木，木不受气，而壬水司令，取丙为用，戊土次之。",
+        "warrant": "十月开篇交代丙、戊的通常顺序。"
+      },
+      {
+        "line": 155,
+        "quote": "支成木局，时值小阳，此又如春木同旺，若有癸出，须取戊为尊，加以丙透，科甲之人。",
+        "warrant": "小阳时节同时见木局和癸显，才引出戊居先。丙显是后面追加的条件。"
+      },
+      {
+        "line": 156,
+        "quote": "十一月乙木，花木寒冻，一阳来复，喜用丙火解冻",
+        "warrant": "十一月开篇转谈丙的解冻作用，十月的例外有月份限制。"
+      },
+      {
+        "line": 160,
+        "quote": "冬月之木，虽取戊制水，不可作用，端取丙火则可。",
+        "warrant": "同篇又区分戊用于制水与丙作为主用，不能普遍改成戊优先。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A11",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "d6342a03c8a7edf79112519ee7d52a24eba0d7ad116cf8dac0f5ef9807207fdf",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "十一月（子月）日干为乙，书中用丙火驱寒，忌用癸水再添寒意。壬癸已经显出时，另看戊土能否约束水势。这段两次指明十一月，十二月的用法仍需单独证据。",
+    "evidence": [
+      {
+        "line": 156,
+        "quote": "十一月乙木，花木寒冻，一阳来复，喜用丙火解冻，则花木有向阳之意，不宜用癸以冻花木，故端用丙火。",
+        "warrant": "当月直接说明取丙、忌用癸及其寒暖理由。"
+      },
+      {
+        "line": 157,
+        "quote": "或壬癸出干，有戊制，可作能人，即丙在支内，亦是俊秀。",
+        "warrant": "水已在天干出现时还看有无戊约束，忌用癸不能直接判为全局不利。"
+      },
+      {
+        "line": 160,
+        "quote": "冬月之木，虽取戊制水，不可作用，端取丙火则可。",
+        "warrant": "戊能制水，解冻仍靠丙。"
+      },
+      {
+        "line": 161,
+        "quote": "乙木生於冬至之後，坐下木局，得丙透干者",
+        "warrant": "冬至以后的说明还指定木局和丙显，不能充作十二月整月规则。"
+      },
+      {
+        "line": 162,
+        "quote": "十一月乙木，木寒宜丙，有寒谷回春之象，得一丙透，无癸出破格",
+        "warrant": "篇末再指十一月，不能自行改字给十二月使用。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A12",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "1734fbcdc8eaeb401a987900f80e0cf68124bc101eeec0ccfa1a0143c2f2a542",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "正月和二月（寅、卯月）日干为戊，即使已有甲木和癸水，仍要先借丙火驱寒。只有丙、甲两者都多，才符合本句合用癸水与庚金的条件。单看癸或庚各有别的用法。",
+    "evidence": [
+      {
+        "line": 539,
+        "quote": "三春戊土，无丙照暖，戊土不生，无甲疏劈，戊土不灵，无癸滋润，万物不长，正二月先丙後，癸又次之",
+        "warrant": "早春首取丙写得清楚。後字下疑有脱漏，无法仅凭本行补出完整次序。常规论癸润土另有依据。"
+      },
+      {
+        "line": 541,
+        "quote": "正二月即有甲癸，若无丙除寒，如万物生而不长",
+        "warrant": "已有甲癸仍需要丙暖土。"
+      },
+      {
+        "line": 544,
+        "quote": "或丙多甲多，宜以癸庚参用。",
+        "warrant": "同时写出丙多和甲多，支持本句条件下癸、庚配合使用。"
+      },
+      {
+        "line": 542,
+        "quote": "或支成水局，甲又出干，又有庚透",
+        "warrant": "另有水局、甲显时论庚的情形。"
+      }
+    ],
+    "chapter_headings": [
+      {
+        "line": 540,
+        "quote": "正二月戊土：",
+        "warrant": "小节标题将以下讨论限定在戊日的前两个月。"
+      }
+    ]
+  },
+  {
+    "claim_id": "B011-A13",
+    "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+    "content_sha256": "9ddd18a98a41845e3242cd4ccd3d47a1f90c190c8457a336c03fd8caa9911ec0",
+    "reviewer_id": "/root/p1_weather",
+    "review_status": "independent_model",
+    "independent_retrieval": true,
+    "decision": "accepted",
+    "summary": "十一月（子月）和十二月（丑月）日干为戊，书中合在一起讲，因天冷都以丙火为主，甲木帮忙。十月先看甲再看丙。若火势已盛又逢火土运，还要另看壬水。",
+    "evidence": [
+      {
+        "line": 661,
+        "quote": "十一二月严寒冰冻，丙火为尊，甲木为佐",
+        "warrant": "正文再次并称两月，明说严寒时主丙辅甲。"
+      },
+      {
+        "line": 645,
+        "quote": "十月戊土，时值小阳，阳气略出，先用甲木，次取丙火",
+        "warrant": "十月次序相反，不能将十一、十二月的取法推及整季。"
+      },
+      {
+        "line": 662,
+        "quote": "或一派丙火，加以丙透，运值火土，弱中复强，又一壬透干",
+        "warrant": "火已经很盛又逢火土运，另有考察壬水的条件。"
+      }
+    ],
+    "chapter_headings": [
+      {
+        "line": 537,
+        "quote": "论戊土",
+        "warrant": "合说两个月的段落省去日干，从本篇标题可确定仍在论戊。"
+      },
+      {
+        "line": 660,
+        "quote": "十一二月：",
+        "warrant": "标题并列十一月和十二月。"
+      }
+    ]
+  }
+]

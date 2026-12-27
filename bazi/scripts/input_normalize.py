@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from time_tz import BEIJING_STD_OFFSET, resolve_zone
+
 _DATA = Path(__file__).resolve().parent.parent / "data"
 _TEMPLATES = json.loads((_DATA / "narrative_templates.json").read_text(encoding="utf-8"))
 _STATUS_TPL = _TEMPLATES["input_status"]
@@ -454,6 +456,60 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
         gender=args.gender,
         question=question,
     )
+
+
+def birth_side_of_boundary(chart: dict, boundary: datetime, *, approximate: bool = False) -> str | None:
+    """按输入精度判季内分界。boundary 是北京标准时，返回 before、after 或未决 None。
+
+    表内季内切点按出生分钟比较，同刻归后。表外只在 ±15 分钟外定侧。
+    时辰用原始民用钟面，不能用扣夏令时或真太阳时后的时支还原输入。
+    农历日期和时辰锚在北京。仅在所有可能瞬间落于同一侧时给出确定归属。
+    """
+    from yishu_core.ganzhi_calendar import hour_branch_index
+
+    status = chart.get("input_status") or {}
+    precision = status.get("time_precision", PRECISION_MINUTE)
+    time_input = chart.get("time_input") or {}
+    base = time_input.get("time_base") or {}
+    birth = str((chart.get("birth") or {}).get("datetime") or "")
+    if precision == PRECISION_MINUTE:
+        stamp = base.get("instant_beijing_datetime") or birth
+        if len(stamp) < 16:
+            return None
+        instant = datetime.fromisoformat(stamp[:16])
+        if approximate and abs(instant - boundary) <= timedelta(minutes=15):
+            return None
+        return "before" if instant < boundary else "after"
+    if precision != PRECISION_BRANCH:
+        return None
+
+    day = status.get("birth_date") or birth[:10]
+    clock = status.get("representative_time") or birth[11:16]
+    if not day or not clock:
+        return None
+    midnight = datetime.fromisoformat(day)
+    civil = datetime.fromisoformat(f"{day} {clock}")
+    branch = hour_branch_index(civil.hour, civil.minute)
+    # 同日子时的两段可能分别位于界前、界后，即使切点在白天也须合看。
+    intervals = ((0, 1), (23, 24)) if branch == 0 else ((2 * branch - 1, 2 * branch + 1),)
+    tz = base.get("tz") if time_input.get("calendar") != "lunar" else None
+    zone = resolve_zone(tz) if tz else None
+    margin = timedelta(minutes=15 if approximate else 0)
+    sides = set()
+    for start, stop in intervals:
+        # 首秒在内、末端在外。逐端折算，覆盖夏令时回拨时重复的本地时刻。
+        first = midnight + timedelta(hours=start)
+        last = midnight + timedelta(hours=stop) - timedelta.resolution
+        if zone:
+            first = first.replace(tzinfo=zone, fold=0).astimezone(BEIJING_STD_OFFSET).replace(tzinfo=None)
+            last = last.replace(tzinfo=zone, fold=1).astimezone(BEIJING_STD_OFFSET).replace(tzinfo=None)
+        if last < boundary - margin:
+            sides.add("before")
+        elif first >= boundary + margin:
+            sides.add("after")
+        else:
+            return None
+    return sides.pop() if len(sides) == 1 else None
 
 
 def consistency_problems(chart: dict) -> list[str]:

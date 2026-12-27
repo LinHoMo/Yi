@@ -102,9 +102,9 @@ def evaluate_bing_yao(step2: dict, step3: dict, step5: dict | None = None) -> di
         medicine.append({"code": "yuan_present", "label": BING_YAO_LABELS["yuan_present"]["label"], "basis": BING_YAO_LABELS["yuan_present"]["basis"]})
     if is_empty and ug_branch:
         medicine.append({"code": "fill_void", "label": BING_YAO_LABELS["fill_void"]["label"], "basis": BING_YAO_LABELS["fill_void"]["basis"].format(ug_branch=ug_branch)})
-    if has_fu:
+    if has_fu and not step3.get("month_break_unsupported"):
         medicine.append({"code": "out_of_hiding", "label": BING_YAO_LABELS["out_of_hiding"]["label"], "basis": BING_YAO_LABELS["out_of_hiding"]["basis"]})
-    if is_month_break and ug_branch:
+    if is_month_break and ug_branch and step3.get("month_break_recoverable"):
         medicine.append({"code": "heal_break", "label": BING_YAO_LABELS["heal_break"]["label"], "basis": BING_YAO_LABELS["heal_break"]["basis"]})
 
     return {

@@ -62,6 +62,7 @@ from util import (  # noqa: E402  通用机械工具（原 narrative_utils，311
     get_changed_hexagram_branch,
     get_relation_from_element,
     get_twelve_growth_stage,
+    month_break_support,
 )
 # element_strength_in_month / get_changed_hexagram_branch / _combined_strength 的
 # 唯一实现都在 util（各自逐字经快照对照）；本模块不再各留一份，
@@ -1291,7 +1292,7 @@ def analyze_monthly_break(result):
                     "is_empty": bool,
                     "day_branch": str,
                     "both_broken": bool,    # 同时被日冲+月冲
-                    "salvageable": bool,    # 是否可救（日辰生扶或旺相）
+                    "salvageable": bool,    # 日辰或动爻生扶、动破可用，另查忌动
                     "description": str,
                 },
                 ...
@@ -1329,17 +1330,10 @@ def analyze_monthly_break(result):
             is_empty = branch in empty_branches
             both_broken = is_ba_zu_chong(branch, day_branch)
 
-            # 判断是否有救
-            salvageable = False
             month_str = element_strength_in_month(elem, month_element)
             day_str = element_strength_in_month(elem, day_element)
-
-            # 日辰生扶或旺相可救
-            if day_str in ("旺", "相"):
-                salvageable = True
-            if SHENG_WO.get(day_element) == elem or SHENG_CYCLE.get(day_element) == elem:
-                # 日辰生之
-                salvageable = True
+            support = month_break_support(yao, day_branch, day_element, elem, yao_lines)
+            salvageable = support not in ("opposed", "self_controlled", "unsupported")
 
             desc_parts = []
             if both_broken:
@@ -1351,12 +1345,16 @@ def analyze_monthly_break(result):
                     ctpl("crt_062", _pos_to_name(yao['position']), branch)
                 )
 
-            if salvageable:
+            if support in ("day_support", "on_day"):
                 desc_parts.append(ctpl("crt_063", day_branch))
-            else:
+            elif support == "day_join":
+                desc_parts.append(ctext("month_break_join"))
+            elif support == "moving_support":
+                desc_parts.append(ctext("month_break_support"))
+            elif not salvageable:
                 desc_parts.append(ctext("cr_022"))
 
-            if is_moving:
+            if is_moving and salvageable:
                 desc_parts.append(ctext("cr_023"))
             if is_empty:
                 desc_parts.append(ctext("cr_024"))

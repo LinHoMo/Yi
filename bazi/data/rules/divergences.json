@@ -316,7 +316,7 @@
     {
       "id": "bazi.tiaohou.kongge_season_fill",
       "aliases": ["tiaohou_kongge", "调候空格", "季段总论补入"],
-      "topic": "调候空格：逐月句缺文的格子按季段总论补入并标 season；120 格清零",
+      "topic": "调候空格：仅取明确覆盖本月的季段总论并标 season，别月的条件句不能补缺",
       "kind": "version_variance",
       "status": "settled_by_source",
       "schools": ["bazi.profile.engine_default"],
@@ -466,7 +466,7 @@
       "choices": ["an_star_only", "boshi_reject"],
       "affected_fields": ["shensha"],
       "evidence": [
-        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L114", "anchor": "原取名之不据理出", "verbatim": true}
+        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L119", "anchor": "原取名之不据理出", "verbatim": true}
       ],
       "evidence_status": "verbatim",
       "references": ["bazi/data/rules/rule_registry.json"]

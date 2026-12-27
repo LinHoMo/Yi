@@ -410,6 +410,8 @@ def build_human_narrative(result: dict) -> dict:
     scene += "。"
     p2 = _strength_sentence(s2, s3)
     timing_plain = timing_sentence(result)
+    if timing_plain == answer:
+        timing_plain = ""
     advice = ensure_section_advice(dict(result))
     plain_reason = ""
     if context.get("payer"):

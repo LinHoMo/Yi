@@ -1,0 +1,678 @@
+[
+  {
+    "target": "rule/liuyao.wealth_use",
+    "sha256": "6b2ac68fbc63abe596dae1f5b8d89ba3563156912de5ec62bb04492db7bc801b",
+    "author_id": "/root/p1_fix_liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "默认财物取用，含问款项与求取实物的分类、选爻、书证归属。",
+    "independent_retrieval": true,
+    "claims": {
+      "B001-A14": "b10f4b206af36ef1ea578a735a98e2910625efbb27c2b2b1eaae29ff761da21f"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/util.py"
+    ],
+    "warrant": "基于独立原书取证，复验 P1.40、P1.41 冻结工作树。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace，日期均为2026年，未注明时为12:00，初至上爻。8月15日777777。衣服、兔、车、船、鹦鹉、牛各取三种语序及货款、盈利两种对照，两口径共60项，取用与是否挂财物书证60项全符。另14问双口径28项均符，覆盖首轮前置衣物、奶牛、交易回款、加薪及合同。仍有同题差异。“这件衣服能在二手买卖平台买到吗？”取父母，“这件衣服能在二手买卖平台买到同款吗？”误取妻财并挂本条。“这只兔子能在买卖平台买到吗？”取子孙，加“一只”又取妻财并挂本条。chain_tables._purchase_focus 第207行只在动词后为限定助词等时回看前置对象，遇数量或同款跳过前置实物。默认取用与书证随误分类共同越界，525、529 的实物例外未完整落实。",
+    "evidence": [
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 528,
+        "quote": "占货财、珠宝、仓库一切使用之财物亦以妻财爻为用神",
+        "warrant": "钱货取财。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 525,
+        "quote": "舟车、衣服、雨具、绸缎，布匹",
+        "warrant": "父母爻条明列对象。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 529,
+        "quote": "占六畜、禽兽亦以子孙爻为用神",
+        "warrant": "求取动物另取。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 3154,
+        "quote": "应鬼克身，防负义。应财生世，定怀忠。",
+        "warrant": "索债还需兼察世应。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 3011,
+        "quote": "公私占卜皆以财为用神",
+        "warrant": "盈利和交易款按财物取主用。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 3156,
+        "quote": "不拘家禽野兽皆以子孙为用神",
+        "warrant": "牲畜本身与所收钱款须区分。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 525,
+        "quote": "舟车、衣服、雨具、绸缎，布匹、章奏、文书及书馆文契也以父母爻为用神",
+        "warrant": "同款衣服、前置衣服所指仍为衣物。"
+      }
+    ],
+    "implementation_sha256": "ddb53018f0ae008e36c5ac78fecc86c491a1f4d25224234ece72782c6050a7b1",
+    "source_evidence_sha256": "95936e885cc63bf9d72bab5ff1cc80fe2c030689a0ac9118dda243a51a79e265",
+    "initial_review": {
+      "sha256": "353ffabb682b285256825a361a444650a7e22120251deb0aff8be44df5f2009a",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "disputed",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。2026-08-15，777777，货款能收到吗、能否加薪、投资是否盈利均取妻财，合同签署取父母，奶牛买卖中我能否买到这头牛取子孙，卖牛马货款取妻财，方向有别。但“能从二手买卖平台买到这件衣服吗？”和“我能从宠物买卖平台买到这只兔子吗？”均被归为财务往来，取妻财并挂本条。问的是实物，“买卖”只在渠道名里，525、529 明列另取；step2 和 question_classes 的实物例外不全，现代归类已使书证越界。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "ac1294675104f9f7036899dfd294a730a7ccabbb7f8c522b6d6017dcb4eb4bf0"
+  },
+  {
+    "target": "rule/liuyao.yuepo",
+    "sha256": "3f5aff81d76316f438135efbf4e8b3af5075a5024ff87ca156e58537c512081c",
+    "author_id": "/root/p1_fix_liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "默认月冲标记、世应取用传递、动破静破及日辰动爻救助。",
+    "independent_retrieval": true,
+    "claims": {
+      "B001-A15": "9e1ac921dc7d9d73613f4bf42c288cbb1324259850dfe28e71a0e33801e6392b"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/narrative_templates.json",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/classical/classical_enhancements.py",
+      "liuyao/engine/pipeline/_step5_dates.py",
+      "liuyao/engine/pipeline/_step5_timing.py",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/engine/pipeline/step3.py",
+      "liuyao/engine/pipeline/step4.py",
+      "liuyao/engine/pipeline/step5.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/bing_yao_shensha.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/classical_analysis.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/judge.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/timing.py",
+      "liuyao/scripts/util.py"
+    ],
+    "warrant": "基于独立原书取证，复验 P1.40、P1.41 冻结工作树。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace，日期均为2026年，未注明时为12:00，初至上爻。989行与十二支交叉144格均符。世、应、化出三路各一组相邻月正反例均符。9月14日886777本位卯化申由1.0改为0.3，撤下待补，888777静卯临日1.0，888797旁爻动克0.3。8月15日887777伏寅按支传月破、不得出，9月15日不破。12月10日15:00，789768货款月底前能否到账，动忌受制，恢复临日1.0。原P1.41反例解决。5月17日778886问回款何时到账，五爻亥静破无日助，唯一动爻上爻酉化寅。step4判“原神休囚化绝，无力生用”并记−1，util.month_break_support 仍以本支相生认作有效，主链与增强层均称可候值合，病药列heal_break并首推5月25日月破填实、绑定本条相关取期证据。同日778888上爻改静即撤下日期。5月15日同动盘原神另得日助，16日另有日合，均可与17日区别。3月17日787767亦见唯一原神化散被判无力，仍把3月19日列作月破逢合。",
+    "evidence": [
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 989,
+        "quote": "月建冲之为月破",
+        "warrant": "月冲标签与救助另判。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 991,
+        "quote": "动则能伤于爻，变则能伤于动",
+        "warrant": "动破有作用。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 991,
+        "quote": "惟而不动又无日辰动爻生助者则到底而破矣",
+        "warrant": "静且无助才到底破。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 692,
+        "quote": "寡不敌众，破亦为破",
+        "warrant": "临日遇众克仍有限制。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 692,
+        "quote": "假使爻中有动出申酉之金或卯爻动化申酉，此谓之寡不敌众，破亦为破",
+        "warrant": "本位回头克和他爻发动克用都足以破除临日的例外。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 553,
+        "quote": "忌神动化绝化破、化克、化散六也",
+        "warrant": "受制的动忌不可当成有力之克。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1493,
+        "quote": "若得日辰与动爻生扶拱合，即为得助",
+        "warrant": "支持同气、生扶、拱合的辨别。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1058,
+        "quote": "伏神被日月冲克者二也",
+        "warrant": "伏藏也要查月冲。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 551,
+        "quote": "元神休囚动而化绝、化克、化破、化散六也。以上元神无力生用神",
+        "warrant": "仅有的原神若休囚化绝、化散，不能单凭本支相生认定静破获救。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1055,
+        "quote": "伏神得飞神生者三也；伏神得动爻生者四",
+        "warrant": "伏藏另辨引出，不能只查本卦明爻是否破。"
+      }
+    ],
+    "implementation_sha256": "f10067129935ae0081b7ad39c8d1f616cacf501dc18f7e5c7bb8f5543bbf50a4",
+    "source_evidence_sha256": "e59aff8e97849c5a859e6aa01233e28eae4eb5a55dfe5f8132484b6d241030b9",
+    "initial_review": {
+      "sha256": "d5a5d34cab05ecda9858407553da65c6503e13b4cd83f1082bb1b9b9888fe918",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "disputed",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。取第989行十二破支与 util._is_chong 对拍144格一致。2026-04-15，777777，“我出行顺利吗？”上爻戌排盘月破为真，step2._find_use_god_positions 世爻分支写死 False，step3 与追踪漏破；应爻与化出用神也写死。2026-08-15 回款何时到账，777777 和 797777 二爻寅静、动均报月破且无救，系数均0.3。8月17日日合0.5，20日临日1.0。8月12日静寅在增强层称得午日生扶，主链仍无救；增强层1340把 SHENG_WO 与 SHENG_CYCLE 两个方向都作日生。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "a982616c42f0f58fa6901d1f782fcd7fcaaa02cdc3176620e36674fe73262df9"
+  },
+  {
+    "target": "rule/liuyao.jintui_shen",
+    "sha256": "1168d1cacac3c3d32e85d2c529a58087fc2bd66e0bd41292123e5f560bbe19ca",
+    "author_id": "/root/liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "进退十四对、喜忌与旺衰空破条件，以及动变计分和应期。",
+    "independent_retrieval": true,
+    "claims": {
+      "B001-A16": "8091d8caeb407be1adcdc6265ab68a52bcfcf864f61a1b12bd61896a41c140a0"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/narrative_templates.json",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/classical/classical_enhancements.py",
+      "liuyao/engine/pipeline/_step5_dates.py",
+      "liuyao/engine/pipeline/_step5_timing.py",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/engine/pipeline/step3.py",
+      "liuyao/engine/pipeline/step4.py",
+      "liuyao/engine/pipeline/step5.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/bing_yao_shensha.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/classical_analysis.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/judge.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/timing.py",
+      "liuyao/scripts/util.py"
+    ],
+    "warrant": "独立重读原书，按 3bb4d0aa8b1f 后本地修正复审。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace。各盘均为2026年，未标时刻者12:00，爻序自下而上。独立从1120、1122抽七进七退。step4._determine_change_type 144格含130个非进退对全同。12月10日15:00 789768 仇神化进负向，与喜忌相符。798778 问近三日回款能到账吗，3月15日卯月子日极旺、8月15日变支破、9月15日本支破，三次仍同扣1.0、同报“用神化退，势衰”。用神档未落实1287近事得扶不退与空破待填。 本轮仅随执行依赖复跑3月15日798778，极旺仍扣1.0，原争议维持。",
+    "evidence": [
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1118,
+        "quote": "所喜者宜于化进，所忌者宜化退神",
+        "warrant": "方向需依角色。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1120,
+        "quote": "亥化子  寅化卯  巳化午  申化酉  丑化辰  辰化未  未化戌",
+        "warrant": "七进。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1122,
+        "quote": "子化亥  卯化寅  午化巳  酉化申  辰化丑  未化辰  戌化未",
+        "warrant": "七退。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1287,
+        "quote": "动旺相而化旺相或有日月动爻生扶，占近事得时而不退者一也",
+        "warrant": "近事例外。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1287,
+        "quote": "动爻变爻有一而逢空破待填实之日而退者四也",
+        "warrant": "空破待实。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1287,
+        "quote": "动爻变爻有一而空破，待填实之日而进者",
+        "warrant": "进也受填实约束。"
+      }
+    ],
+    "implementation_sha256": "f10067129935ae0081b7ad39c8d1f616cacf501dc18f7e5c7bb8f5543bbf50a4",
+    "source_evidence_sha256": "9b003c667499ac64023cf13e8df6e78bd05233ace39c87f0c9c76712797c048c",
+    "initial_review": {
+      "sha256": "548905791f40355deb3c5f1861544bbcde017a66c00137ae0c673db63d975878",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "disputed",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。由1120、1122逐字抽取7进7退，step4._determine_change_type 十二支全交叉144格一致，含130个非进退对。实盘798778，“近三日回款能到账吗？”2026-03-15 卯月子日用神极旺，卯化寅，近事有扶，仍扣1.0且研究输出“用神化退，势衰”。同爻序8月15日变支月破、9月15日本支月破仍扣1.0。step4 对用神固定加1.4或扣1.0，未辨1287近事不退及待填；增强层虽另量化，未实现上述约束。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "f89e52d6d22c83dab0627ed3c84f96d1054a0a20cc49eb107dcdcd49a8512dc3"
+  },
+  {
+    "target": "rule/liuyao.yingqi_rules",
+    "sha256": "a89b4d0b50770f6174a25016721e24ff29e38fe5c503536c2f7820afb0d45517",
+    "author_id": "/root/p1_fix_liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "月破逢值逢合及远近取时，含排序、日历投影、窗口与明细绑定。",
+    "independent_retrieval": true,
+    "claims": {
+      "B001-A17": "fde8abfe28be18c3bb24406d3d4ce9ac3abaea28971a363389d9c578e74b0d84"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/narrative_templates.json",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/classical/classical_enhancements.py",
+      "liuyao/engine/pipeline/_step5_dates.py",
+      "liuyao/engine/pipeline/_step5_timing.py",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/engine/pipeline/step3.py",
+      "liuyao/engine/pipeline/step4.py",
+      "liuyao/engine/pipeline/step5.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/bing_yao_shensha.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/classical_analysis.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/judge.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/timing.py",
+      "liuyao/scripts/util.py"
+    ],
+    "warrant": "基于独立原书取证，复验 P1.40、P1.41 冻结工作树。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace，日期均为2026年，未注明时为12:00，初至上爻。8月9至20日777777问回款何时到账。9、17、18、20日四盘首项均绑定，日月年阶梯齐备，其余八盘静破无助，日月年阶梯、日期窗口、病药待补均清空。8月15日887777伏寅无助已暂停取时。9月14日886777本位受制后9月26日首项改取发动值日，合958、971，已撤下月破恢复及本条绑定；同日888777仍按月破逢值，888797撤下恢复依据。原P1.41日期修正有效。5月17日778886问回款何时到账，五爻亥静破无日助，唯一动爻上爻酉化寅。step4判“原神休囚化绝，无力生用”并记−1，util.month_break_support 仍以本支相生认作有效，主链与增强层均称可候值合，病药列heal_break并首推5月25日月破填实、绑定本条相关取期证据。同日778888上爻改静即撤下日期。5月15日同动盘原神另得日助，16日另有日合，均可与17日区别。3月17日787767亦见唯一原神化散被判无力，仍把3月19日列作月破逢合。",
+    "evidence": [
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 963,
+        "quote": "后逢未日应之，谓之破而逢合",
+        "warrant": "合日。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 991,
+        "quote": "实破之日则不破，合之日则不破",
+        "warrant": "实日和合日均可察。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 991,
+        "quote": "惟而不动又无日辰动爻生助者则到底而破矣",
+        "warrant": "不可仅凭月破进入恢复候选。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 972,
+        "quote": "远事定之以年月，近事应之于日时",
+        "warrant": "远近分层。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 692,
+        "quote": "假使爻中有动出申酉之金或卯爻动化申酉，此谓之寡不敌众，破亦为破",
+        "warrant": "值日也要查本位回头克，不能无条件据此给恢复日。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1058,
+        "quote": "伏神伏囚值空月破者五也",
+        "warrant": "伏神月破无助不得出，审查是否以普通逢值绕过。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1014,
+        "quote": "应卯日得信者，破而逢合之日也",
+        "warrant": "动破得合仍可用。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 551,
+        "quote": "元神休囚动而化绝、化克、化破、化散六也。以上元神无力生用神",
+        "warrant": "仅有的原神若休囚化绝、化散，不能单凭本支相生认定静破获救。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1055,
+        "quote": "伏神得飞神生者三也；伏神得动爻生者四",
+        "warrant": "伏藏另辨引出，不能只查本卦明爻是否破。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 958,
+        "quote": "动而逢合逢值",
+        "warrant": "动爻值日有独立依据，不能据此推定月破恢复。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 971,
+        "quote": "其吉凶有戌日应者，有酉日应者",
+        "warrant": "原支、变支均可能成为日期线索。"
+      }
+    ],
+    "implementation_sha256": "f10067129935ae0081b7ad39c8d1f616cacf501dc18f7e5c7bb8f5543bbf50a4",
+    "source_evidence_sha256": "0f8e661e69f497c69971198d9e5bb1cb35fb30c1948aa658ecfc0c2851a69664",
+    "initial_review": {
+      "sha256": "cb94ded9db17abf5a6114d667c31a247df4aab3ad796544e4c9b209d6dad9d3f",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "disputed",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。777777，回款何时到账？2026-08-15 静寅无助，step3明确无救，首选仍为8月20日“月破填实”，研究输出一边提示静无助不能待复，一边列其为首选。8月17日日合有救，同样首选8月20日。8月9日至20日连续12盘有11盘首项名“月破填实”未绑本条，20日首项“月破逢值，实破之日”才挂本条。timing._rank_candidates 按月破直排日月年，_step5_timing 又独立投日，均缺可用门槛。rule_trace 只认月破逢值或月破逢合前缀。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "ddc6a3c814c2ccb8ab00ee9bc7a512d510b90e9ade8f0525536cff2898e5b596"
+  },
+  {
+    "target": "rule/liuyao.yimao.wealth",
+    "sha256": "6a134fd3f62b345e3bbbbb3cc118845eb8f3d7e5967140c52fe7bb9911f36d58",
+    "author_id": "/root/p1_fix_liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "易冒财项取用、索逋兼应与实物例外。",
+    "independent_retrieval": true,
+    "claims": {
+      "B009-A01": "0ad8d4d2604eb975ff0db6b12fd56e5923affa0f6157f43ba24b75c3c74b841e"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/domain/yimao.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/pipeline/_step5_dates.py",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/judge.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/timing.py",
+      "liuyao/scripts/util.py",
+      "liuyao/scripts/yimao.py"
+    ],
+    "warrant": "基于独立原书取证，复验 P1.40、P1.41 冻结工作树。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace，日期均为2026年，未注明时为12:00，初至上爻。8月15日777777。衣服、兔、车、船、鹦鹉、牛各取三种语序及货款、盈利两种对照，两口径共60项，取用与是否挂财物书证60项全符。另14问双口径28项均符，覆盖首轮前置衣物、奶牛、交易回款、加薪及合同。仍有同题差异。“这件衣服能在二手买卖平台买到吗？”取父母，“这件衣服能在二手买卖平台买到同款吗？”误取妻财并挂本条。“这只兔子能在买卖平台买到吗？”取子孙，加“一只”又取妻财并挂本条。chain_tables._purchase_focus 第207行只在动词后为限定助词等时回看前置对象，遇数量或同款跳过前置实物。易冒 _select 依财务往来主题直接映射，1302所列实物例外被遗漏。1309索逋兼察对方的既有保留项沿用。",
+    "evidence": [
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1290,
+        "quote": "凡趋利之占，皆以妻财为用，因事而求，偶兼他象",
+        "warrant": "主用及兼察限制。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1302,
+        "quote": "飞走之灵，不用财而用子孙，衣服舟车之具，不用财而用父母",
+        "warrant": "按求取对象区分。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1309,
+        "quote": "索逋者，应克世为负心",
+        "warrant": "索欠兼察应。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1425,
+        "quote": "谋文用父，谋利用财，释患用子",
+        "warrant": "谋利与购买物件须区分。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1302,
+        "quote": "复观所求，当分其用",
+        "warrant": "实物对象可以前置，问同款、数量仍在求物。"
+      }
+    ],
+    "implementation_sha256": "fee961670f7fe09930fb75ea41d1d5362590c91668744689a22c6eb5d11e037f",
+    "source_evidence_sha256": "23d7b583d336630c1df49d64f647f5d82c190fce378d94a2d2e48aec88ddc789",
+    "initial_review": {
+      "sha256": "6a134fd3f62b345e3bbbbb3cc118845eb8f3d7e5967140c52fe7bb9911f36d58",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "disputed",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。2026-08-15，777777，“货款能收到吗？”取妻财，合同取父母，股票能涨吗受限。但“奶牛买卖中我能否买到这头牛？”“能从二手买卖平台买到这件衣服吗？”均挂本条取妻财，抵触1302。_select 按财务往来一律映射，_priority 也无索逋应克世专门判据。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "afea98a15970dab39d5131271cdf2e0f1b3aefe0ba9732a75ddb4c654f71e8ad"
+  },
+  {
+    "target": "rule/liuyao.yimao.change",
+    "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
+    "author_id": "/root/liuyao",
+    "reviewer_id": "/root/p1_receipts",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "易冒动变，含本位回生回克、变爻空破死绝、旁爻与暗动。",
+    "independent_retrieval": true,
+    "claims": {
+      "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43"
+    },
+    "implementation_files": [
+      "liuyao/core/yishu_core/ganzhi_calendar.py",
+      "liuyao/core/yishu_core/najia.py",
+      "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/solar_terms.py",
+      "liuyao/core/yishu_core/symbols.py",
+      "liuyao/data/rules/domain/question_classes.json",
+      "liuyao/data/rules/domain/question_use_gods.json",
+      "liuyao/data/rules/domain/use_god_relations.json",
+      "liuyao/data/rules/domain/verdict_texts.json",
+      "liuyao/data/rules/domain/yimao.json",
+      "liuyao/data/rules/schools.json",
+      "liuyao/data/verdicts.json",
+      "liuyao/engine/pipeline/_step5_dates.py",
+      "liuyao/engine/pipeline/step1.py",
+      "liuyao/engine/pipeline/step2.py",
+      "liuyao/scripts/analysis_steps.py",
+      "liuyao/scripts/analyze.py",
+      "liuyao/scripts/chain_assembly.py",
+      "liuyao/scripts/chain_tables.py",
+      "liuyao/scripts/chain_verdicts.py",
+      "liuyao/scripts/chart.py",
+      "liuyao/scripts/chart_tables.py",
+      "liuyao/scripts/engine_calendar.py",
+      "liuyao/scripts/engine_chart.py",
+      "liuyao/scripts/judge.py",
+      "liuyao/scripts/kernel_path.py",
+      "liuyao/scripts/narrate.py",
+      "liuyao/scripts/narrate_core.py",
+      "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/rule_trace.py",
+      "liuyao/scripts/thinking_chain.py",
+      "liuyao/scripts/timing.py",
+      "liuyao/scripts/util.py",
+      "liuyao/scripts/yimao.py"
+    ],
+    "warrant": "独立重读原书，按 3bb4d0aa8b1f 后本地修正复审。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace。各盘均为2026年，未标时刻者12:00，爻序自下而上。8月10日问回款，787797申化未回生+1、778868亥化戌回克−1；978878在8月9日变支月破记0，20日临日回生+1；787797在9月7日变支旬空记0。6月10日变未日死月生仍记0，469救法与684的适用关系待裁。另有明文反例，8月10日787686问“合同能签吗？”上爻用神酉金变巳，变支非空破、日冠带，_changes 直接按火克金给−1，研究输出“化回头克，克用”，违背462、463及472所说金遇巳得生。11月12日同盘变巳月破给0，符合473。由上轮暂缓改为有实测冲突。 本轮仅随执行依赖复跑787686合同原问，8月10日仍为回头克−1、11月12日仍为0，P1.42原争议维持。",
+    "evidence": [
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 214,
+        "quote": "用神变生而吉，变克而凶",
+        "warrant": "回生回克。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 685,
+        "quote": "变爻止与本动爻为生克",
+        "warrant": "本位为限。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 684,
+        "quote": "变爻空破死绝，动爻不受其生克矣",
+        "warrant": "失效条件。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 469,
+        "quote": "或日月变爻内有一生之，则死而未死，绝而未绝也",
+        "warrant": "需辨救法适用范围。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 212,
+        "quote": "中有破散而生不相续者",
+        "warrant": "多动限度。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 462,
+        "quote": "金遇巳而不克，土遇巳而不生",
+        "warrant": "直查生绝的明文例外。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 463,
+        "quote": "故金遇巳而得生，土遇巳而言绝也",
+        "warrant": "金遇巳的方向。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 472,
+        "quote": "动爻生绝于变，其法犹类日也",
+        "warrant": "变支用生绝，须区别本卦其他动爻。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 473,
+        "quote": "动爻化出之变爻，伏神本位之飞爻，如空如破，则非生非绝矣",
+        "warrant": "变支空破另有失效限定。"
+      }
+    ],
+    "implementation_sha256": "fee961670f7fe09930fb75ea41d1d5362590c91668744689a22c6eb5d11e037f",
+    "source_evidence_sha256": "f34d7ef490afbb37c2678c55f32b693b00b520fae2edd148d6ca6470058bd36b",
+    "initial_review": {
+      "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
+      "reviewer_id": "/root/p1_receipts",
+      "decision": "hold",
+      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。问何时收到回款，2026-08-10 787797 申化未回生+1、778868 亥化戌回克−1；前者上爻暗动无变。978878 在8月9日变寅月破记0，20日值日回生+1。787797 在9月7日变未旬空记0。争点为6月10日787797，午月卯日未土日死、月生、未空未破，仍一律记0；_changes 只查变支日死绝，未辨469所列有生救。684对变爻有专条，469救法能否径用于变爻须独立裁定。另212所述多动传生中断未在逐个直加中完整辨明，暂缓整条。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "decision_sha256": "cd4911eb5b745dd9f450faf1ab95fd01c76c3b9f6c867d7c210d0a8ca308559c"
+  }
+]

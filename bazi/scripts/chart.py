@@ -22,9 +22,9 @@ for _p in (str(CORE), str(Path(__file__).resolve().parent)):
         sys.path.insert(0, _p)
 
 from yishu_core.ganzhi_calendar import (  # noqa: E402
+    TWELVE_JIE,
     ganzhi_of,
-    next_jie_after,
-    prev_jie_before,
+    hour_branch_index,
     qualified_term,
 )
 from yishu_core.ming_tables import (  # noqa: E402
@@ -61,6 +61,7 @@ from true_solar import (  # noqa: E402
     compute_apparent,
 )
 from time_tz import (  # noqa: E402
+    BEIJING_STD_OFFSET,
     in_cn_dst_window,
     resolve_wall_pair,
     resolve_zone,
@@ -96,9 +97,11 @@ def _candidate_gz(kind: str, moment) -> str:
 
 
 def _ambiguity_entry(kind: str, term: str, instant: datetime, precision: str,
-                     window: str, reason: str, dt: datetime, boundary: str) -> dict:
-    before = ganzhi_of(instant - timedelta(seconds=1), boundary=boundary)
-    after = ganzhi_of(instant + timedelta(seconds=1), boundary=boundary)
+                     window: str, reason: str, boundary: str) -> dict:
+    # day 按交节日零点换柱，仍保留真实交节瞬间供起运复核。
+    cutoff = instant if boundary == "instant" else datetime.combine(instant.date(), datetime.min.time())
+    before = ganzhi_of(cutoff - timedelta(seconds=1), boundary=boundary)
+    after = ganzhi_of(cutoff, boundary=boundary)
     return {
         "kind": kind,
         "fields": [kind],
@@ -114,47 +117,59 @@ def _ambiguity_entry(kind: str, term: str, instant: datetime, precision: str,
     }
 
 
-def _in_window(precision: str, dt: datetime, instant: datetime) -> tuple[bool, str]:
+def _in_window(precision: str, dt: datetime, instant: datetime, *,
+               approximate: bool = False) -> tuple[bool, str]:
     """四态不确定窗口判定；返回 (是否歧义, 窗口标签)。"""
-    delta_sec = abs((dt - instant).total_seconds())
     if precision == PRECISION_MINUTE:
-        return delta_sec <= 60.0, "±1min"
+        if approximate:
+            return abs(dt - instant) <= timedelta(minutes=15), "±15min"
+        return abs(dt - instant) <= timedelta(minutes=1), "±1min"
     if precision == PRECISION_BRANCH:
-        rep = dt.replace(minute=0) + timedelta(minutes=30)
-        lo, hi = rep - timedelta(minutes=60), rep + timedelta(minutes=60)
-        return lo <= instant <= hi, "branch_2h"
+        # 代表时刻已是中点。沿用内核半开时辰，子时取同日 00 点段与 23 点段。
+        same_branch = hour_branch_index(dt.hour, dt.minute) == hour_branch_index(instant.hour, instant.minute)
+        return dt.date() == instant.date() and same_branch, "branch_2h"
     if precision == PRECISION_UNKNOWN:
         return instant.date() == dt.date(), "date"
     return False, "none"
 
 
-def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str) -> list[dict]:
+def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str, *,
+                          civil_dt: datetime | None = None, tz: str | None = None) -> list[dict]:
     """交节边界歧义清单（规格 §C）：仅在不确定时段覆盖交节瞬间时出候选，确定柱不置空。"""
     if dt is None:
         return []
     entries: list[dict] = []
 
-    yq = qualified_term(dt.year, "立春")
-    y_hit, y_win = _in_window(precision, dt, yq["instant"])
-    if yq["precision"] == "approx_meeus" or y_hit:
-        reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），年柱归属不确定。"
-                  if yq["precision"] == "approx_meeus"
-                  else "出生时刻与立春交节瞬间落在同一不确定窗口内，年柱归属存在两候选。")
-        entries.append(_ambiguity_entry(
-            "year", "立春", yq["instant"], yq["precision"], y_win, reason, dt, boundary))
-
-    # 月柱边界＝前后相邻两节；任一节的不确定窗口覆盖 dt 即判歧义（只比对已入节的上一节，
-    # 会漏掉「下一节就在当日」的翻转，如立春当日 12:00 对上一节小寒相距近月）。
-    for getter in (prev_jie_before, next_jie_after):
-        j = getter(dt)
-        m_hit, m_win = _in_window(precision, dt, j["instant"])
-        m_prec = j["precision"]
-        if m_prec == "approx_meeus" or m_hit:
-            reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），月柱归属不确定。"
-                      if m_prec == "approx_meeus"
-                      else "出生时刻与该节交节瞬间落在同一不确定窗口内，月柱归属存在两候选。")
+    # 时辰、日期是用户给出的民用钟面区间。将交节瞬间折回当地比较，避免丢掉
+    # 半小时时区的分钟、夏令时变化或跨日的子时。分钟输入直接比较物理瞬间。
+    zone = resolve_zone(tz) if tz and precision != PRECISION_MINUTE else None
+    clock = civil_dt if zone and civil_dt is not None else dt
+    # 起运的严格前节、后节都会跳过同刻。直接核对当年十二节，立春同时影响年月。
+    for name, _, _ in TWELVE_JIE:
+        term = qualified_term(dt.year, name)
+        instant = term["instant"]
+        approximate = term["precision"] == "approx_meeus"
+        probes = [instant]
+        if approximate and precision != PRECISION_MINUTE:
+            margin = timedelta(minutes=15)
+            probes.extend((instant - margin, instant + margin))
+        for probe in probes:
+            if zone:
+                probe = probe.replace(tzinfo=BEIJING_STD_OFFSET).astimezone(zone).replace(tzinfo=None)
+            hit, window = _in_window(precision, clock, probe, approximate=approximate)
+            if hit:
+                break
+        else:
+            continue
+        if name == "立春":
+            reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），年柱归属不确定。"
+                      if approximate else "出生时刻与立春交节瞬间落在同一不确定窗口内，年柱归属存在两候选。")
             entries.append(_ambiguity_entry(
-                "month", j["name"], j["instant"], m_prec, m_win, reason, dt, boundary))
+                "year", name, instant, term["precision"], window, reason, boundary))
+        reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），月柱归属不确定。"
+                  if approximate else "出生时刻与该节交节瞬间落在同一不确定窗口内，月柱归属存在两候选。")
+        entries.append(_ambiguity_entry(
+            "month", name, instant, term["precision"], window, reason, boundary))
     return entries
 
 
@@ -312,7 +327,7 @@ def chart_from_pillars(pillars_gz: dict, *, gender: str | None = None,
     四柱必须完整（年月日时），缺一即报错——不猜、不补。
     其余机械因子（十神/藏干/空亡/神煞/命宫）与 chart() 同源；
     birth.datetime 置空并标注 datetime_source=ganzhi（无公历可溯，如实标记，
-    大运起运岁数按近似值，不冒充精确）。
+    大运仅列顺逆和干支，交运日期与岁数留空）。
     """
     missing = [k for k in ("year", "month", "day", "hour")
                if not (pillars_gz.get(k) or "").strip()]
@@ -593,7 +608,8 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
             moment_info=None,
             boundary=boundary,
         )
-        ambiguities = _boundary_ambiguities(instant_probe, norm.precision, boundary)
+        ambiguities = _boundary_ambiguities(instant_probe, norm.precision, boundary,
+                                            civil_dt=probe_local, tz=ctx.get("tz"))
         out["calendar_policy"]["boundary_ambiguities"] = ambiguities
         out["calendar_policy"]["boundary_certainty"] = (
             "ambiguous" if ambiguities else "certain")
@@ -613,7 +629,8 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
             moment_info=_moment_info(mi),
             boundary=boundary,
         )
-        ambiguities = _boundary_ambiguities(instant_dt, norm.precision, boundary)
+        ambiguities = _boundary_ambiguities(instant_dt, norm.precision, boundary, civil_dt=norm.dt,
+                                            tz=ctx.get("tz") if ctx["calendar"] == "solar" else None)
         out["calendar_policy"]["boundary_ambiguities"] = ambiguities
         out["calendar_policy"]["boundary_certainty"] = (
             "ambiguous" if ambiguities else "certain")

@@ -385,6 +385,9 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
             result["rule_trace"] = rule_trace.default_trace(result)
         for step in result["rule_trace"]:
             evidence = index.get(step["rule_id"], [])
+            if step["rule_id"] == "ming.tiaohou":
+                lookup = step.get("lookup")
+                evidence = [entry for entry in evidence if lookup and entry.get("lookup") == lookup]
             sp = result.get("strength") or {}
             if step["rule_id"] == "ming.pattern" and not sp.get("pattern_tou_gan"):
                 evidence = []

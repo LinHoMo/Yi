@@ -138,6 +138,13 @@ def selftest() -> int:
             target["claim_id"] = claim
         if layer.eligible(probe, {"example": target}, {}) != (claim == probe["claim_id"]):
             fails.append(f"规则双向绑定失效 {claim}")
+    scoped = dict(probe, rule_id="ming.tiaohou", rule=probe["rule"] | {
+        "lookup": {"month_branch": "寅", "day_stem": "乙", "main": "丙", "assist": "癸"}})
+    rule = {"rule_id": "ming.tiaohou", "lookup_claims": {"寅乙": scoped["claim_id"]}}
+    for cell, ok in (("寅乙", True), ("卯乙", False), ("寅甲", False)):
+        scoped["rule"]["lookup"].update(month_branch=cell[0], day_stem=cell[1])
+        if layer.eligible(scoped, {rule["rule_id"]: rule}, {}) != ok:
+            fails.append(f"调候单元格越界 {cell}")
     if fails:
         print("× 负例自证失败：" + "；".join(fails))
         return 1

@@ -95,6 +95,8 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
             for k, label, rid in (("is_month_break", "月破", "yuepo"), ("is_an_dong", "暗动", "andong"),
                                   ("is_empty", "旬空", "xunkong_zhenjia")):
                 if strength.get(k):
+                    if k == "is_month_break" and strength.get("month_break_modifier_reason"):
+                        label = strength["month_break_modifier_reason"]
                     add("旺衰", label, rid)
     rows = changes.get("details") or []
     if not rows:
@@ -124,7 +126,8 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
         key = ""
         if alternate:
             key = "yimao.timing" if category == "妻财" else "yimao.general_timing"
-        elif strength.get("is_month_break") and name.startswith(("月破逢值", "月破逢合")):
+        elif (strength.get("is_month_break") and strength.get("month_break_recoverable")
+              and name.startswith(("月破填实", "月破逢值", "月破逢合"))):
             key = "yingqi_rules"
         add("应期", f"候选{rank}，{name or '原记录缺少规则名'}", key)
     return trace

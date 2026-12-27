@@ -19,6 +19,8 @@
 **642／643／644／649 批**陆续加了四个**登记型**核查函数，书证文案（`源L150/152/154/157` 等）
 就落在它们的 docstring 与返回体里——全文级断言随即失效，红点却一直没人看（它们挂在 bridge 名单）。
 
+第八百六十八批按源码逐行对照更新本表及下节的行号。原有登记型核查和 token 集合均保持一致。
+
 ## 二、现场：token 全表（逐行锚定，33 行／45 次出现）
 
 `strength.py` 全文命中 `透干／会支／会局／司令／兼格／源L` 的**每一行**（同一行出现两次的只记一行）：
@@ -26,59 +28,59 @@
 
 | 行 | token | 所属函数 | 性质 |
 |---|---|---|---|
-| 40 | 会支 | （导入区） | 行尾注释 |
-| 52 | 透干 | `_tou_gan_check` | docstring |
-| 55 | 源L | `_tou_gan_check` | docstring 条目 |
-| 56 | 源L | `_tou_gan_check` | docstring 条目 |
-| 63 | 源L | `_tou_gan_check` | docstring 条目 |
-| 64 | 源L | `_tou_gan_check` | docstring 条目 |
-| 105 | 源L | `_tou_gan_check` | 行尾注释 |
-| 118 | 源L | `_tou_gan_check` | 返回体／书证文案 |
-| 119 | 源L | `_tou_gan_check` | 返回体／书证文案 |
-| 125 | 会支 | `_hui_zhi_check` | docstring |
-| 127 | 源L | `_hui_zhi_check` | 返回体／书证文案 |
-| 136 | 透干、会支、源L | `_hui_zhi_check` | docstring 条目 |
-| 180 | 源L | `_hui_zhi_check` | 返回体／书证文案 |
-| 181 | 会支 | `_hui_zhi_check` | 返回体／书证文案 |
-| 182 | 透干、会支、源L | `_hui_zhi_check` | 返回体／书证文案 |
-| 187 | 兼格 | `_jian_ge_check` | docstring |
-| 189 | 源L | `_jian_ge_check` | 返回体／书证文案 |
-| 190 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
-| 191 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
-| 195 | 兼格、源L | `_jian_ge_check` | docstring 条目 |
-| 196 | 兼格 | `_jian_ge_check` | docstring 条目 |
-| 197 | 兼格、源L | `_jian_ge_check` | docstring 条目 |
-| 228 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
-| 230 | 源L | `_jian_ge_check` | 返回体／书证文案 |
+| 43 | 会支 | （导入区） | 行尾注释 |
+| 55 | 透干 | `_tou_gan_check` | docstring |
+| 58 | 源L | `_tou_gan_check` | docstring 条目 |
+| 59 | 源L | `_tou_gan_check` | docstring 条目 |
+| 66 | 源L | `_tou_gan_check` | docstring 条目 |
+| 67 | 源L | `_tou_gan_check` | docstring 条目 |
+| 108 | 源L | `_tou_gan_check` | 行尾注释 |
+| 121 | 源L | `_tou_gan_check` | 返回体／书证文案 |
+| 122 | 源L | `_tou_gan_check` | 返回体／书证文案 |
+| 128 | 会支 | `_hui_zhi_check` | docstring |
+| 130 | 源L | `_hui_zhi_check` | 返回体／书证文案 |
+| 139 | 透干、会支、源L | `_hui_zhi_check` | docstring 条目 |
+| 183 | 源L | `_hui_zhi_check` | 返回体／书证文案 |
+| 184 | 会支 | `_hui_zhi_check` | 返回体／书证文案 |
+| 185 | 透干、会支、源L | `_hui_zhi_check` | 返回体／书证文案 |
+| 190 | 兼格 | `_jian_ge_check` | docstring |
+| 192 | 源L | `_jian_ge_check` | 返回体／书证文案 |
+| 193 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
+| 194 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
+| 198 | 兼格、源L | `_jian_ge_check` | docstring 条目 |
+| 199 | 兼格 | `_jian_ge_check` | docstring 条目 |
+| 200 | 兼格、源L | `_jian_ge_check` | docstring 条目 |
 | 231 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
-| 232 | 兼格、源L | `_jian_ge_check` | 返回体／书证文案 |
-| 233 | 会支、兼格 | `_jian_ge_check` | 返回体／书证文案 |
-| 240 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
-| 244 | 透干、会支 | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
-| 284 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
-| 441 | 透干 | `strength_and_pattern` | 行尾注释 |
-| 443 | 会支 | `strength_and_pattern` | 行尾注释 |
-| 445 | 兼格 | `strength_and_pattern` | 行尾注释 |
+| 233 | 源L | `_jian_ge_check` | 返回体／书证文案 |
+| 234 | 兼格 | `_jian_ge_check` | 返回体／书证文案 |
+| 235 | 兼格、源L | `_jian_ge_check` | 返回体／书证文案 |
+| 236 | 会支、兼格 | `_jian_ge_check` | 返回体／书证文案 |
+| 243 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
+| 247 | 透干、会支 | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
+| 287 | 源L | `_yin_cai_tui_wei_check` | 返回体／书证文案 |
+| 459 | 透干 | `strength_and_pattern` | 行尾注释 |
+| 461 | 会支 | `strength_and_pattern` | 行尾注释 |
+| 463 | 兼格 | `strength_and_pattern` | 行尾注释 |
 
 合计 **33 行／45 次出现**（去重后 42 个「行·token」锚点）。743 批在这几行的登记文案里补了裁定指针，本表随之重生成——锚点由 38 增至 42；783 批在 `strength_and_pattern` 调用处新增 `from_type` 传参一行，第 439 行之后的锚点整体下移一行，锚点数不变。
 
 ## 三、结构证据：登记型 = 不覆盖 `pattern`
 
-`strength_and_pattern()` 的返回体（439–448 行）给出**顺序与键位**两重证据：
+`strength_and_pattern()` 的返回体（457–466 行）给出**顺序与键位**两重证据：
 
 ```
-439        "pattern": pattern,
-441        # 642 批：月令透干核查（登记型，不覆盖 pattern；…）
-442        "pattern_tou_gan": _tou_gan_check(chart_json, month_main_god, pattern),
-443        # 643 批：会支改格核查（登记型，不覆盖 pattern；…）
-444        "pattern_hui_zhi": _hui_zhi_check(chart_json, month_main_god, pattern),
-445        # 644 批：兼格核查（登记型，不覆盖 pattern；…）
-446        "pattern_jian_ge": _jian_ge_check(chart_json, month_main_god, pattern),
-447        # 649 批：印逢财退位核查（登记型，不覆盖 pattern；…）
-448        "pattern_yin_cai": _yin_cai_tui_wei_check(chart_json, month_main_god, pattern),
+457        "pattern": pattern,
+459        # 642 批：月令透干核查（登记型，不覆盖 pattern；…）
+460        "pattern_tou_gan": _tou_gan_check(chart_json, month_main_god, pattern),
+461        # 643 批：会支改格核查（登记型，不覆盖 pattern；…）
+462        "pattern_hui_zhi": _hui_zhi_check(chart_json, month_main_god, pattern),
+463        # 644 批：兼格核查（登记型，不覆盖 pattern；…）
+464        "pattern_jian_ge": _jian_ge_check(chart_json, month_main_god, pattern),
+465        # 649 批：印逢财退位核查（登记型，不覆盖 pattern；…）
+466        "pattern_yin_cai": _yin_cai_tui_wei_check(chart_json, month_main_god, pattern),
 ```
 
-- `pattern` 是**独立键**、在四个核查之前赋值（第 439 行 < 442/444/446/448 行）；
+- `pattern` 是**独立键**、在四个核查之前赋值（第 457 行 < 460/462/464/466 行）；
 - 四个核查各自写**另一个键**（`pattern_tou_gan`／`pattern_hui_zhi`／`pattern_jian_ge`／`pattern_yin_cai`），
   只能读 `pattern` 做入参，没有任何一个回写 `pattern`。
 
@@ -87,7 +89,7 @@
 
 ## 四、「零书证」错在哪：它被写成了全文级
 
-`源L` 16 行**全部**落在四个 `*_check` 函数的 docstring 与返回体里；
+`源L` 18 行**全部**落在四个 `*_check` 函数的 docstring 与返回体里；
 `LAYER_WEIGHT` 那一套强弱打分（`strength_and_pattern` 里的分数计算）**一行都没有**。
 
 所以准确口径是：**「强弱打分零书证」成立，「`strength.py` 全文零书证」不成立**。

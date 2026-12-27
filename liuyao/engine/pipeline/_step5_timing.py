@@ -63,6 +63,13 @@ def calculate_yingqi(
     strength_level = safe_get(step3, "strength_level", default="中和")
     is_empty = safe_get(step3, "is_empty", default=False)
     is_month_break = safe_get(step3, "is_month_break", default=False)
+    recoverable = step3.get("month_break_recoverable", False)
+    if step3.get("month_break_unsupported"):
+        reason = (step3.get("month_break_modifier_reason") if step3.get("has_fu_cang") else None)
+        return {"dates": [], "peak_months": [], "speed": "",
+                "summary_text": reason or YINGQI_TXT["unsupported_break"]["text"],
+                "use_god_branch": use_god_branch, "use_god_element": use_god_element,
+                "strength_level": strength_level, "method": "增删易/黄金策规则→日历日期"}
     is_an_dong = safe_get(step3, "is_an_dong", default=False)
 
     vacant = safe_get(step1, "vacant_branches", default=[])
@@ -154,7 +161,7 @@ def calculate_yingqi(
                                    f"{'/'.join(san_he_branches)}合{use_god_element}局"))
 
     # ===== Rule 6: 月破 → 逢合/逢值/填实 =====
-    if is_month_break and use_god_branch:
+    if is_month_break and recoverable and use_god_branch:
         # 逢值填实
         val_date = _next_date_with_day_branch(base, use_god_branch)
         if val_date:
@@ -265,6 +272,11 @@ def calculate_yingqi(
         _hit = next((x for x in top5 if x[2] == _top_b), None)
         if _hit is not None:
             top5 = [_hit] + [x for x in top5 if x is not _hit]
+            # 回头克破除临日救法，但同支仍能按动爻独立取时（《增删卜易》958、971 行）。
+            # 此时须列出真正选中该日的依据，不让日历去重后的通用三合标签覆盖它。
+            if (is_month_break and not recoverable and _top_b == use_god_branch
+                    and _BRANCH_LADDER_RULE[_top_b] == "发动值日"):
+                top5[0] = ("发动值日", _hit[1], _top_b, f"动爻{_top_b}当值，未据月破推断恢复")
         else:
             _d = ladder_date(_top_b)
             if _d:

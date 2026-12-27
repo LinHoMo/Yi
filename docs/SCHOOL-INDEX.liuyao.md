@@ -41,7 +41,7 @@
 |---|---|---|---|---|---|---|
 | `liuyao.profile.huangjince` `library/books/liuyao/huangjince_dz.dz.txt` | 29、2371 | 33、109 | 29、50 | 459、2371 | 空亡与冲散轻重的登记依据是他书转述。本版夹注另述旺空、避空。 | 须区分正文与夹注，晴雨、求财的专占时间条件待跨题核实，尚缺独立执行及验证。 |
 | `liuyao.profile.huozhulin` `library/books/liuyao/huozhulin_dz.dz.txt` | 19、27 | 19、27 | 27 | 239、244 | 244 行的遇空取舍限行人归期，推广到一般三合空破缺据。 | 须补通占刻期、财官辅助和乱动取舍的完整条件，逐组落实和独立验证。 |
-| `liuyao.profile.yimao` `library/books/liuyao/yimao_dz.dz.txt` | 1290、1425 | 688、692 | 214、400、415、416、418、684 | 700、1314 | 同盘回款测试中主用爻一致，月破、动变、判断和应期有别。动空受冲仍需检查遭破及绝冲。 `liuyao/tests/report_mobile_test.py` 的 `test_receipt_same_chart_separate_profiles_and_restricted_evidence` | B009 限专题。用神多现停判，伏藏法、题类和刻期排序尚缺完整依据及独立验证。 用户冻结 `liuyao.usegod_two_present` |
+| `liuyao.profile.yimao` `library/books/liuyao/yimao_dz.dz.txt` | 1290、1425 | 688、692 | 214、400、415、416、418、684 | 700、1314 | 回款样板同取四爻，旺衰和主判一致，动变与应期有别。动空受冲仍需检查遭破及绝冲。 `liuyao/tests/report_mobile_test.py` 的 `test_receipt_same_chart_separate_profiles_and_restricted_evidence` | B009 限专题。用神多现停判，伏藏法、题类和刻期排序尚缺完整依据及独立验证。 用户冻结 `liuyao.usegod_two_present` |
 | `liuyao.profile.yiyin` `library/books/liuyao/yiin_dz.dz.txt` | 1513 | 140、143 | 143、632 | 1556、2051 | 1513 行占坟涉及官鬼与亡人，须区分穴位和亡人两种对象。 | 晴雨和行人的期日取法各有语境，通占依据、取用分歧与独立验证尚缺。 用户冻结 `liuyao.oc005_grave_usegod` |
 
 每组须核对已审书证、执行规则、同盘测试和独立样本。候选须有应一致及实质差异的实例，调参集与保留集分列核分。冻结、未决或实现缺口会阻断排名。直接书证 35 分、主干覆盖 30 分、实质差异 20 分、可执行与独立验证 15 分。每项按有验收凭据的组数除以四计分，同分按口径编号升序排列。

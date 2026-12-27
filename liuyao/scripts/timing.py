@@ -709,7 +709,7 @@ def _build_timing_methods(r: dict, step3_data: dict, use_god_branch: str, use_go
         for e in (r.get("empty_branches") or []):
             _push(key_branches, e)
 
-    if is_month_break:
+    if is_month_break and step3_data.get("month_break_recoverable"):
         timing_methods.append({
             "method": "填实",
             "description": _YD["month_break"].format(use_god_branch=use_god_branch),
@@ -981,12 +981,14 @@ def _dynamic_yingqi_order(ranked: list, *, yao_lines: list, use_god_branch: str,
 
 def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strength_level: str,
                      is_empty, is_month_break, day_branch: str, month_branch: str,
-                     step2_d: dict, speed: str) -> list:
+                     step2_d: dict, speed: str, *, month_break_recoverable=False) -> list:
     """法则驱动的主/次应期排序：日/月/年分列、各自封顶（避免单位互相饿死）。"""
     ranked: list[tuple[str, str]] = []
 
     yao_lines = ((r.get("original_hexagram") or {}).get("yao_lines")) or []
     moving_use = _moving_use_line(yao_lines, step2_d, use_god_branch)
+    if is_month_break and not month_break_recoverable and not any(y.get("is_moving") for y in yao_lines):
+        return []
     ug_moving = bool(moving_use)
     _chg_ug = moving_use.get("changed_earthly_branch") or moving_use.get("changed_branch") or ""
     changed_pairs = [(y.get("earthly_branch") or "",
@@ -1109,7 +1111,7 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
                     _j = next(i for i, (t, _) in enumerate(ranked) if t == _tok2)
                     if _j > 2:
                         ranked.insert(2, ranked.pop(_j))
-    if is_month_break:
+    if is_month_break and month_break_recoverable:
         _rank(ranked, use_god_branch, YINGQI_TXT["month_break_fill"]["text"])
         _rank(ranked, _he(use_god_branch), YINGQI_TXT["month_break_he"]["text"])
     # 化空出空 / 回头生：先于合住冲开与伏藏（ZS005/007/013）
@@ -1375,7 +1377,7 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     if is_empty:
         _rank(ranked, use_god_branch, YINGQI_TXT["use_empty_fill_month"]["text"], "月")
         _rank(ranked, _chong(use_god_branch) or use_god_branch, YINGQI_TXT["use_empty_chong_month"]["text"], "月")
-    if is_month_break:
+    if is_month_break and month_break_recoverable:
         _rank(ranked, use_god_branch, YINGQI_TXT["month_break_real_month"]["text"], "月")
     if tomb_branch and tomb_branch in (day_branch, month_branch):
         _rank(ranked, _chong(tomb_branch), YINGQI_TXT["use_tomb_chong_month"]["text"], "月")
@@ -1456,7 +1458,7 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     if is_empty:
         _rank(ranked, use_god_branch, YINGQI_TXT["use_empty_fill_year"]["text"], "年")
         _rank(ranked, _chong_ug or use_god_branch, YINGQI_TXT["use_empty_chong_year"]["text"], "年")
-    if is_month_break:
+    if is_month_break and month_break_recoverable:
         _rank(ranked, use_god_branch, YINGQI_TXT["month_break_real_year"]["text"], "年")
     if tomb_branch and tomb_branch in (day_branch, month_branch):
         _rank(ranked, _chong(tomb_branch), YINGQI_TXT["use_tomb_chong_year"]["text"], "年")
@@ -1745,6 +1747,15 @@ def predict_timing_core(r: dict, step3_data: dict, step1_data: dict, day_branch:
 
     step4_data = safe_get(r, "_step4_data", default={}) or {}
 
+    if step3_data.get("month_break_unsupported"):
+        # 静破无助不借通用值日、旺月复活。忌动克伤另有应凶取时（《增删卜易》1911 行）。
+        reason = YINGQI_TXT["unsupported_break"]["text"]
+        if step3_data.get("has_fu_cang"):
+            reason = step3_data.get("month_break_modifier_reason") or reason
+        return {"timing_methods": [], "timing_rules": [], "speed": YINGQI_TXT["no_yingqi"]["text"],
+                "key_branches": [], "yingqi_days": [], "yingqi_months": [], "yingqi_years": [],
+                "candidates_all": [], "timing_factors": [], "summary_text": reason, "plain_text": reason}
+
     key_branches, month_branch, step2_d, pd = _collect_key_branches(r, use_god_branch, day_branch)
     timing_methods, speed = _build_timing_methods(
         r, step3_data, use_god_branch, use_god_element, strength_level,
@@ -1753,7 +1764,8 @@ def predict_timing_core(r: dict, step3_data: dict, step1_data: dict, day_branch:
     candidates_all = list(key_branches)
     ranked = _rank_candidates(
         r, use_god_branch, use_god_element, strength_level, is_empty,
-        is_month_break, day_branch, month_branch, step2_d, speed)
+        is_month_break, day_branch, month_branch, step2_d, speed,
+        month_break_recoverable=step3_data.get("month_break_recoverable", False))
     timing_result = _assemble_timing(
         ranked, timing_methods, speed, special_pattern, step4_data,
         use_god_branch, candidates_all)

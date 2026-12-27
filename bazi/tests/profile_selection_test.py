@@ -185,10 +185,11 @@ def test_default_path_golden_fingerprint_unchanged():
     # 2026-11-25 规则链修复批重捕：B3 dayun 加四键＋B1 三条流年年号前移；B2 金标集内判定零变化。
     # 第八百四十六批，交运时刻与岁运配对按同一时间轴校正。
     # 第八百六十六批，四例强弱计算依据补列合局加项。
-    assert digest["digest"] == "213ddea1797c65c3"
-    assert digest["narrate_digest"] == "8ea58e95ec4c640f"
-    assert "213ddea1797c65c3" in proc.stdout
-    assert "8ea58e95ec4c640f" in proc.stdout
+    # 第八百六十八批，纯四柱不推公历起运年龄与流年，调候章节按月归季。
+    assert digest["digest"] == "9d553357fbd44540"
+    assert digest["narrate_digest"] == "07e99388cfd18d12"
+    assert "9d553357fbd44540" in proc.stdout
+    assert "07e99388cfd18d12" in proc.stdout
 
 
 def test_compare_cli_and_standalone_html(tmp_path):

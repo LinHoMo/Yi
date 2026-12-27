@@ -36,6 +36,17 @@ def reviewed_rules() -> dict:
     return by_rule
 
 
+def tiaohou_lookup(out):
+    pillars = out.get("pillars") or {}
+    th = out.get("tiaohou") or {}
+    month = (pillars.get("month") or {}).get("branch")
+    day = (pillars.get("day") or {}).get("stem")
+    if month and day and th.get("main"):
+        return {"month_branch": month, "day_stem": day,
+                "main": th["main"], "assist": th.get("assist") or ""}
+    return None
+
+
 def default_trace(out):
     sp, con = out.get("strength") or {}, out["conclusion"]
     if not sp.get("strength"):
@@ -62,11 +73,17 @@ def default_trace(out):
         add("ming.strength", "use", sp["strength"] + "，按命局取喜忌", "、".join(sp["useful_gods"]),
             "扶抑与调候分别讨论，格局所需仍须另核")
     th = out.get("tiaohou") or {}
+    phase = sp.get("tiaohou_phase") or ""
     if th.get("main"):
         p = out["pillars"]
-        add("ming.tiaohou", "use", f"{p['month']['branch']}月{p['day']['stem']}日",
+        add("ming.tiaohou", "use", f"{p['month']['branch']}月{p['day']['stem']}日" + ("，" + phase if phase else ""),
             "主取" + th["main"] + ("，佐" + th["assist"] if th.get("assist") else ""),
             "月支或日干变化须重新查表")
+        trace[-1]["lookup"] = tiaohou_lookup(out)
+    elif "tiaohou" in out:
+        p = out["pillars"]
+        add("ming.tiaohou", "use", f"{p['month']['branch']}月{p['day']['stem']}日",
+            "未列调候主佐", phase or "本月缺少可直接适用的依据，其他月份的条件不能补入")
     runs = out.get("dayun") or []
     if runs and runs[0].get("start_datetime"):
         add("ming.dayun", "run", "按顺逆取节，三日折年", runs[0]["start_datetime"],

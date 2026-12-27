@@ -40,8 +40,8 @@ QUOTES = ROOT / "bazi" / "data" / "tiaohou_quotes.json"
 BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
 STEMS = "甲乙丙丁戊己庚辛壬癸"
 
-# 776 批后调候表无空格；保留这个变量是为了让「空格集合」断言仍有明确对照物。
-WANT_EMPTY: set[tuple[str, str]] = set()
+# 868 批两本均无十二月乙木的直接月条，十月有条件的用戊不能移作通则。
+WANT_EMPTY = {("丑", "乙")}
 
 # 772 批补上的甲类 4 格：源行、识别句、主辅（引文由 build_tiaohou.py 生成，含整段）
 FILLED = {
@@ -60,7 +60,7 @@ SEASON = {
     ("子", "丁"): (836, "耑用庚甲", "庚", "甲", "耑用XY(season)"),
 }
 # 776 批后季段兜底总数（含 651 批以来已有的 11 格）；数字变了必须同步改这里。
-WANT_SEASON_COUNT = 17
+WANT_SEASON_COUNT = 15
 # 落在已补甲类 4 格上的评分案例（expected.tiaohou 仍空）
 WANT_FILLED_CASES = {"ZC006", "ZP002", "ZP019", "QL004"}
 
@@ -70,7 +70,7 @@ def main() -> int:
     q = json.loads(io.open(QUOTES, encoding="utf-8").read())
     lines = QTBJ.read_text(encoding="utf-8").splitlines()
 
-    # ------------------------------------------------ ① 120 格：120 实有 / 0 空
+    # ------------------------------------------------ ① 120 格逐格核对
     if len(q) != 120:
         errs.append(f"引文库 {len(q)} 格，锁 120")
     empty_q = {(v["branch"], v["stem"]) for v in q.values()
@@ -81,8 +81,13 @@ def main() -> int:
     if empty_eng != WANT_EMPTY:
         errs.append(f"内核空格集合与引文库不一致：{sorted(empty_eng ^ WANT_EMPTY)}")
     n_ok = sum(1 for b in BRANCHES for s in STEMS if tiaohou_of(b, s) is not None)
-    if n_ok != 120:
-        errs.append(f"内核实有格 {n_ok}，锁 120")
+    if n_ok != 120 - len(WANT_EMPTY):
+        errs.append(f"内核实有格 {n_ok}，空格应为 {WANT_EMPTY}")
+    for key, line, expected in (("1戊", 915, ("丙", "甲")), ("9乙", 245, ("癸", ""))):
+        row = q[key]
+        got = tiaohou_of(row["branch"], row["stem"]) or {}
+        if not row["quote"] or row["quote"] not in lines[line - 1] or (got.get("main"), got.get("assist")) != expected:
+            errs.append(f"{key} 并称月份或单月例外与源行 {line} 不符")
     n_season = sum(1 for v in q.values()
                    if (v.get("via") or "").endswith("(season)"))
     if n_season != WANT_SEASON_COUNT:
@@ -182,8 +187,8 @@ def main() -> int:
             tbl["巳"]["己"] = saved
         if n_after != n_before + 1:
             errs.append(f"变异未被识别：插入巳己后实有格 {n_before}→{n_after}，应 +1")
-        if sum(1 for b in BRANCHES for s in STEMS if tiaohou_of(b, s) is not None) != 120:
-            errs.append("变异恢复后实有格不是 120——测试污染了内核表")
+        if sum(1 for b in BRANCHES for s in STEMS if tiaohou_of(b, s) is not None) != n_ok:
+            errs.append("变异恢复后实有格改变——测试污染了内核表")
 
     if errs:
         print("× 调候空格核查：")
@@ -191,7 +196,7 @@ def main() -> int:
             print(f"   - {e}")
         return 1
 
-    print("√ 调候 120 格：实有 120／空格 0；季段兜底 17 格（含 776 批乙类 6 格："
+    print(f"√ 调候 120 格：实有 {n_ok}／空格 {len(empty_eng)}；季段兜底 {n_season} 格（含 776 批乙类 6 格："
           "巳己·午己·未己·子戊·丑戊·子丁，均标 season）；"
           "甲类 4 格（卯甲／巳辛／午丁／亥丙）按逐月句、乙类 6 格按季段总论，"
           "均已与内核同步；补格上的评分案例 expected.tiaohou 仍空 ⇒ 该维 N/A，未回填分数")

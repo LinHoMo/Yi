@@ -43,7 +43,14 @@ def eligible(card: dict, registry: dict, divergences: dict) -> bool:
         return not card.get("rule_id")
     rule = card.get("rule") or {}
     target = registry.get(card.get("rule_id"))
-    if not target or target.get("claim_id") != card["claim_id"]:
+    if not target:
+        return False
+    if target.get("rule_id") == "ming.tiaohou":
+        lookup = rule.get("lookup") or {}
+        cell = lookup.get("month_branch", "") + lookup.get("day_stem", "")
+        if not cell or target.get("lookup_claims", {}).get(cell) != card["claim_id"]:
+            return False
+    elif target.get("claim_id") != card["claim_id"] or "lookup" in rule:
         return False
     if target.get("publication") == "research_only" or target.get("status") in (
             "open", "frozen_by_user", "registered_not_implemented"):
@@ -72,9 +79,11 @@ def index_for(subject: str, books: list[dict]) -> dict:
             if original is None:
                 original = normalize((BOOKS / subject / source["edition"]).read_text(encoding="utf-8"))
             review = card["review"]
+            lookup = (card.get("rule") or {}).get("lookup")
             if not public_summary(review["summary"], original):
                 raise ValueError(f"{card['claim_id']} 释义须独立表述，禁止照录底本")
             entries.append({"claim_id": card["claim_id"], "rule_id": card.get("rule_id"),
+                            **({"lookup": lookup} if lookup else {}),
                             "kind": card["card_kind"], "summary": review["summary"],
                             "book": source["book"], "edition": source["edition"],
                             "source_sha256": source["source_sha256"], "locations": card["locations"],

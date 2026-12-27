@@ -235,12 +235,24 @@ def _verify_modules(subject: str, pid: str, item: dict, book: dict) -> bool:
     if index["subject"] != subject or index["schema"] != "yi-reviewed/1":
         raise ValueError(f"{pid} 已审索引学科或版本不符")
     entries = [c for c in index["entries"] if c["kind"] == "rule"]
-    cards = {c["rule_id"]: c for c in entries}
+    # 逐月日的部分审定只覆盖单元格，不能用其中一张代替整个主干的验收凭据。
+    cards = {c["rule_id"]: c for c in entries if "lookup" not in c}
     registry = _load_json((directory / "legacy" if subject == "liuyao" else directory) / "rule_registry.json")
     rows = registry["rules"] + registry.get("profile_rules", [])
     rules = {r["rule_id"]: r for r in rows}
-    if len(cards) != len(entries) or len(rules) != len(rows):
+    whole = [c for c in entries if "lookup" not in c]
+    if len(cards) != len(whole) or len(rules) != len(rows) or len({c["claim_id"] for c in entries}) != len(entries):
         raise ValueError(f"{pid} 主干规则或审定绑定重复")
+    seen_cells = set()
+    for card in entries:
+        if "lookup" not in card:
+            continue
+        rid = card["rule_id"]
+        cell = card["lookup"]["month_branch"] + card["lookup"]["day_stem"]
+        if (rid != "ming.tiaohou" or rid in cards or (rid, cell) in seen_cells
+                or rules[rid].get("lookup_claims", {}).get(cell) != card["claim_id"]):
+            raise ValueError(f"{pid} 逐格依据重复或错绑 {rid} {cell}")
+        seen_cells.add((rid, cell))
     used = set()
     has_agreement = False
     holdout = set()
@@ -254,6 +266,8 @@ def _verify_modules(subject: str, pid: str, item: dict, book: dict) -> bool:
             raise ValueError(f"{pid} {module} 的验收须绑定同一份主干书证")
         proof = _load_json(_test_file(subject, refs["sources"], ".json"))
         rid = proof["rule_id"]
+        if rid not in cards or rid not in rules:
+            raise ValueError(f"{pid} {module} 缺整条规则的审定绑定 {rid}")
         card, rule = cards[rid], rules[rid]
         if (proof["subject"] != subject or proof["profile"] != pid or proof["module"] != module
                 or rule.get("profile") != pid or rid in used
@@ -583,6 +597,7 @@ def test_compare():
             victim = temp / refs["岁运"]
             record = _load_json(victim)
             for key, value in (("profile", "other"), ("module", "强弱"), ("claim_id", "__missing"),
+                               ("rule_id", "ming.tiaohou"),
                                ("impl", "scripts/bazi_factors/qianli.py:missing"),
                                ("review_sha256", "0" * 64), ("impl_sha256", "0" * 64),
                                ("test_sha256", "0" * 64), ("holdout_ids", ["tune"])):

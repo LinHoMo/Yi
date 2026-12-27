@@ -30,7 +30,7 @@
     "liuyao.profile.yimao": {
       "edition": "yimao_dz.dz.txt",
       "lines": [[1290, 1425], [688, 692], [214, 400, 415, 416, 418, 684], [700, 1314]],
-      "difference": "同盘回款测试中主用爻一致，月破、动变、判断和应期有别。动空受冲仍需检查遭破及绝冲。",
+      "difference": "回款样板同取四爻，旺衰和主判一致，动变与应期有别。动空受冲仍需检查遭破及绝冲。",
       "probe": "liuyao/tests/report_mobile_test.py::test_receipt_same_chart_separate_profiles_and_restricted_evidence",
       "dependencies": ["liuyao.usegod_two_present"],
       "gap": "B009 限专题。用神多现停判，伏藏法、题类和刻期排序尚缺完整依据及独立验证。"

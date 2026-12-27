@@ -24,6 +24,7 @@
   "section_labels": {
     "female_stars": "**女命夫子星**（《渊海子平·女命论》，机械标注，不批吉凶）：",
     "dayun": "**大运**（起运岁为近似）：",
+    "dayun_order_only": "**大运**（只列运序，起运岁数未定）：",
     "dayun_liunian": "**大运×流年对照**（机械关系，不批吉凶）：",
     "structure": "**四柱结构与组合**（机械标签，不批吉凶）：",
     "yun_induce": "**行运引动**（运与岁对本命四柱的结构标签，独立成列、不覆写本命结论，不批吉凶）：",
@@ -178,7 +179,7 @@
       "risk_empty": "本盘在机械标签层面未标出需要提示的结构信号。",
       "risk_prefix": "结构信号：",
       "quality_precision": "时间精度：{precision}",
-      "quality_ganzhi_only": "起盘方式：仅给定四柱干支（无公历时刻可溯，大运起运岁为近似）",
+      "quality_ganzhi_only": "起盘方式：仅给定四柱干支，缺公历出生时刻，交运岁数与流年未定。",
       "quality_warning": "提示：{message}（{severity}）",
       "quality_limit": "限制：{text}",
       "quality_unavailable": "因输入不确定而不可给：{item}",

@@ -1,0 +1,944 @@
+{
+  "schema": "yi-reading-manifest/1",
+  "book_id": "B011",
+  "source_file": "qiong_tong_bao_jian_dz.dz.txt",
+  "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+  "source_bytes": 96648,
+  "total_lines": 1370,
+  "body_start_line": 4,
+  "chapter_count": 116,
+  "paragraph_count": 1026,
+  "structure_confidence": "high",
+  "structure_notes": [],
+  "chapters": [
+    {
+      "chapter_id": "J00-C001",
+      "title": "五行总论",
+      "volume": 0,
+      "start_line": 4,
+      "end_line": 12,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C002",
+      "title": "论木",
+      "volume": 0,
+      "start_line": 13,
+      "end_line": 19,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C003",
+      "title": "三春甲木总论",
+      "volume": 0,
+      "start_line": 20,
+      "end_line": 22,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C004",
+      "title": "三春甲木",
+      "volume": 0,
+      "start_line": 23,
+      "end_line": 38,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C005",
+      "title": "三夏甲木",
+      "volume": 0,
+      "start_line": 39,
+      "end_line": 55,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C006",
+      "title": "三秋甲木总论",
+      "volume": 0,
+      "start_line": 56,
+      "end_line": 62,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C007",
+      "title": "三秋甲木",
+      "volume": 0,
+      "start_line": 63,
+      "end_line": 82,
+      "paragraph_count": 18
+    },
+    {
+      "chapter_id": "J00-C008",
+      "title": "三冬甲木",
+      "volume": 0,
+      "start_line": 83,
+      "end_line": 95,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C009",
+      "title": "三春乙木总论",
+      "volume": 0,
+      "start_line": 96,
+      "end_line": 98,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C010",
+      "title": "三春乙木",
+      "volume": 0,
+      "start_line": 99,
+      "end_line": 114,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C011",
+      "title": "三夏乙木总论",
+      "volume": 0,
+      "start_line": 115,
+      "end_line": 118,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C012",
+      "title": "三夏乙木",
+      "volume": 0,
+      "start_line": 119,
+      "end_line": 135,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C013",
+      "title": "三秋乙木",
+      "volume": 0,
+      "start_line": 136,
+      "end_line": 152,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C014",
+      "title": "三冬乙木",
+      "volume": 0,
+      "start_line": 153,
+      "end_line": 164,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C015",
+      "title": "论丙火",
+      "volume": 0,
+      "start_line": 165,
+      "end_line": 165,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C016",
+      "title": "三春丙火：",
+      "volume": 0,
+      "start_line": 166,
+      "end_line": 168,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C017",
+      "title": "正月丙火：",
+      "volume": 0,
+      "start_line": 169,
+      "end_line": 194,
+      "paragraph_count": 21
+    },
+    {
+      "chapter_id": "J00-C018",
+      "title": "二月丙火：",
+      "volume": 0,
+      "start_line": 195,
+      "end_line": 209,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C019",
+      "title": "三月丙火：",
+      "volume": 0,
+      "start_line": 210,
+      "end_line": 214,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C020",
+      "title": "三夏丙火：",
+      "volume": 0,
+      "start_line": 215,
+      "end_line": 218,
+      "paragraph_count": 3
+    },
+    {
+      "chapter_id": "J00-C021",
+      "title": "四月丙火：",
+      "volume": 0,
+      "start_line": 219,
+      "end_line": 238,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C022",
+      "title": "五月丙火：",
+      "volume": 0,
+      "start_line": 239,
+      "end_line": 252,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C023",
+      "title": "六月丙火：",
+      "volume": 0,
+      "start_line": 253,
+      "end_line": 267,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C024",
+      "title": "七月丙火：",
+      "volume": 0,
+      "start_line": 268,
+      "end_line": 279,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C025",
+      "title": "八月丙火：",
+      "volume": 0,
+      "start_line": 280,
+      "end_line": 294,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C026",
+      "title": "九月丙火：",
+      "volume": 0,
+      "start_line": 295,
+      "end_line": 310,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C027",
+      "title": "十月丙火：",
+      "volume": 0,
+      "start_line": 311,
+      "end_line": 326,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C028",
+      "title": "十一月丙火：",
+      "volume": 0,
+      "start_line": 327,
+      "end_line": 343,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C029",
+      "title": "十二月丙火：",
+      "volume": 0,
+      "start_line": 344,
+      "end_line": 364,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C030",
+      "title": "论丁火",
+      "volume": 0,
+      "start_line": 365,
+      "end_line": 365,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C031",
+      "title": "三春丁火",
+      "volume": 0,
+      "start_line": 366,
+      "end_line": 366,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C032",
+      "title": "正月丁火：",
+      "volume": 0,
+      "start_line": 367,
+      "end_line": 382,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C033",
+      "title": "二月丁火：",
+      "volume": 0,
+      "start_line": 383,
+      "end_line": 398,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C034",
+      "title": "三月丁火：",
+      "volume": 0,
+      "start_line": 399,
+      "end_line": 403,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C035",
+      "title": "三夏丁火",
+      "volume": 0,
+      "start_line": 404,
+      "end_line": 404,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C036",
+      "title": "四月丁火：",
+      "volume": 0,
+      "start_line": 405,
+      "end_line": 418,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C037",
+      "title": "五月丁火：",
+      "volume": 0,
+      "start_line": 419,
+      "end_line": 442,
+      "paragraph_count": 18
+    },
+    {
+      "chapter_id": "J00-C038",
+      "title": "六月丁火：",
+      "volume": 0,
+      "start_line": 443,
+      "end_line": 456,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C039",
+      "title": "三秋丁火",
+      "volume": 0,
+      "start_line": 457,
+      "end_line": 457,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C040",
+      "title": "七月丁火：",
+      "volume": 0,
+      "start_line": 458,
+      "end_line": 489,
+      "paragraph_count": 25
+    },
+    {
+      "chapter_id": "J00-C041",
+      "title": "三冬丁火",
+      "volume": 0,
+      "start_line": 490,
+      "end_line": 490,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C042",
+      "title": "十月丁火：",
+      "volume": 0,
+      "start_line": 491,
+      "end_line": 507,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C043",
+      "title": "十一月丁火：",
+      "volume": 0,
+      "start_line": 508,
+      "end_line": 523,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C044",
+      "title": "论土",
+      "volume": 0,
+      "start_line": 524,
+      "end_line": 536,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C045",
+      "title": "论戊土",
+      "volume": 0,
+      "start_line": 537,
+      "end_line": 537,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C046",
+      "title": "三春戊土：",
+      "volume": 0,
+      "start_line": 538,
+      "end_line": 539,
+      "paragraph_count": 1
+    },
+    {
+      "chapter_id": "J00-C047",
+      "title": "正二月戊土：",
+      "volume": 0,
+      "start_line": 540,
+      "end_line": 544,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C048",
+      "title": "三月戊土：",
+      "volume": 0,
+      "start_line": 545,
+      "end_line": 564,
+      "paragraph_count": 16
+    },
+    {
+      "chapter_id": "J00-C049",
+      "title": "四月戊土：",
+      "volume": 0,
+      "start_line": 565,
+      "end_line": 579,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C050",
+      "title": "五月戊土：",
+      "volume": 0,
+      "start_line": 580,
+      "end_line": 585,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C051",
+      "title": "六月戊土：",
+      "volume": 0,
+      "start_line": 586,
+      "end_line": 600,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C052",
+      "title": "七月戊土：",
+      "volume": 0,
+      "start_line": 601,
+      "end_line": 614,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C053",
+      "title": "八月戊土：",
+      "volume": 0,
+      "start_line": 615,
+      "end_line": 620,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C054",
+      "title": "九月戊土：",
+      "volume": 0,
+      "start_line": 621,
+      "end_line": 643,
+      "paragraph_count": 17
+    },
+    {
+      "chapter_id": "J00-C055",
+      "title": "十月戊土：",
+      "volume": 0,
+      "start_line": 644,
+      "end_line": 659,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C056",
+      "title": "十一二月：",
+      "volume": 0,
+      "start_line": 660,
+      "end_line": 676,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C057",
+      "title": "论己土",
+      "volume": 0,
+      "start_line": 677,
+      "end_line": 677,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C058",
+      "title": "正月己土：",
+      "volume": 0,
+      "start_line": 678,
+      "end_line": 685,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C059",
+      "title": "二月己土：",
+      "volume": 0,
+      "start_line": 686,
+      "end_line": 699,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C060",
+      "title": "三月己土：",
+      "volume": 0,
+      "start_line": 700,
+      "end_line": 713,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C061",
+      "title": "三夏己土：",
+      "volume": 0,
+      "start_line": 714,
+      "end_line": 732,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C062",
+      "title": "三秋己土：",
+      "volume": 0,
+      "start_line": 733,
+      "end_line": 750,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C063",
+      "title": "三冬己土：",
+      "volume": 0,
+      "start_line": 751,
+      "end_line": 764,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C064",
+      "title": "论金",
+      "volume": 0,
+      "start_line": 765,
+      "end_line": 774,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C065",
+      "title": "正月庚金：",
+      "volume": 0,
+      "start_line": 775,
+      "end_line": 789,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C066",
+      "title": "二月庚金：",
+      "volume": 0,
+      "start_line": 790,
+      "end_line": 807,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C067",
+      "title": "三月庚金：",
+      "volume": 0,
+      "start_line": 808,
+      "end_line": 820,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C068",
+      "title": "四月庚金：",
+      "volume": 0,
+      "start_line": 821,
+      "end_line": 826,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C069",
+      "title": "五月庚金：",
+      "volume": 0,
+      "start_line": 827,
+      "end_line": 832,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C070",
+      "title": "六月庚金：",
+      "volume": 0,
+      "start_line": 833,
+      "end_line": 849,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C071",
+      "title": "七月庚金：",
+      "volume": 0,
+      "start_line": 850,
+      "end_line": 854,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C072",
+      "title": "八月庚金：",
+      "volume": 0,
+      "start_line": 855,
+      "end_line": 870,
+      "paragraph_count": 12
+    },
+    {
+      "chapter_id": "J00-C073",
+      "title": "九月庚金：",
+      "volume": 0,
+      "start_line": 871,
+      "end_line": 885,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C074",
+      "title": "十月庚金：",
+      "volume": 0,
+      "start_line": 886,
+      "end_line": 898,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C075",
+      "title": "十一月庚金：",
+      "volume": 0,
+      "start_line": 899,
+      "end_line": 913,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C076",
+      "title": "十二月庚金：",
+      "volume": 0,
+      "start_line": 914,
+      "end_line": 926,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C077",
+      "title": "论辛金",
+      "volume": 0,
+      "start_line": 927,
+      "end_line": 927,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C078",
+      "title": "正月辛金：",
+      "volume": 0,
+      "start_line": 928,
+      "end_line": 939,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C079",
+      "title": "二月辛金：",
+      "volume": 0,
+      "start_line": 940,
+      "end_line": 963,
+      "paragraph_count": 18
+    },
+    {
+      "chapter_id": "J00-C080",
+      "title": "三月辛金：",
+      "volume": 0,
+      "start_line": 964,
+      "end_line": 969,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C081",
+      "title": "四月辛金：",
+      "volume": 0,
+      "start_line": 970,
+      "end_line": 980,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C082",
+      "title": "五月辛金：",
+      "volume": 0,
+      "start_line": 981,
+      "end_line": 991,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C083",
+      "title": "六月辛金：",
+      "volume": 0,
+      "start_line": 992,
+      "end_line": 1002,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C084",
+      "title": "七月辛金：",
+      "volume": 0,
+      "start_line": 1003,
+      "end_line": 1014,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C085",
+      "title": "八月辛金：",
+      "volume": 0,
+      "start_line": 1015,
+      "end_line": 1036,
+      "paragraph_count": 18
+    },
+    {
+      "chapter_id": "J00-C086",
+      "title": "九月辛金：",
+      "volume": 0,
+      "start_line": 1037,
+      "end_line": 1054,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C087",
+      "title": "十月辛金：",
+      "volume": 0,
+      "start_line": 1055,
+      "end_line": 1060,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C088",
+      "title": "十一月辛金：",
+      "volume": 0,
+      "start_line": 1061,
+      "end_line": 1066,
+      "paragraph_count": 5
+    },
+    {
+      "chapter_id": "J00-C089",
+      "title": "十二月辛金：",
+      "volume": 0,
+      "start_line": 1067,
+      "end_line": 1082,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C090",
+      "title": "论水",
+      "volume": 0,
+      "start_line": 1083,
+      "end_line": 1093,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C091",
+      "title": "论壬水",
+      "volume": 0,
+      "start_line": 1094,
+      "end_line": 1094,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C092",
+      "title": "正月壬水：",
+      "volume": 0,
+      "start_line": 1095,
+      "end_line": 1107,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C093",
+      "title": "二月壬水：",
+      "volume": 0,
+      "start_line": 1108,
+      "end_line": 1114,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C094",
+      "title": "三月壬水：",
+      "volume": 0,
+      "start_line": 1115,
+      "end_line": 1126,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C095",
+      "title": "四月壬水：",
+      "volume": 0,
+      "start_line": 1127,
+      "end_line": 1143,
+      "paragraph_count": 13
+    },
+    {
+      "chapter_id": "J00-C096",
+      "title": "五月壬水：",
+      "volume": 0,
+      "start_line": 1144,
+      "end_line": 1155,
+      "paragraph_count": 8
+    },
+    {
+      "chapter_id": "J00-C097",
+      "title": "六月壬水：",
+      "volume": 0,
+      "start_line": 1156,
+      "end_line": 1160,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C098",
+      "title": "七月壬水：",
+      "volume": 0,
+      "start_line": 1161,
+      "end_line": 1175,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C099",
+      "title": "八月壬水：",
+      "volume": 0,
+      "start_line": 1176,
+      "end_line": 1193,
+      "paragraph_count": 14
+    },
+    {
+      "chapter_id": "J00-C100",
+      "title": "九月壬水：",
+      "volume": 0,
+      "start_line": 1194,
+      "end_line": 1207,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C101",
+      "title": "十月壬水：",
+      "volume": 0,
+      "start_line": 1208,
+      "end_line": 1220,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C102",
+      "title": "十一月壬水：",
+      "volume": 0,
+      "start_line": 1221,
+      "end_line": 1235,
+      "paragraph_count": 11
+    },
+    {
+      "chapter_id": "J00-C103",
+      "title": "十二月壬水：",
+      "volume": 0,
+      "start_line": 1236,
+      "end_line": 1244,
+      "paragraph_count": 7
+    },
+    {
+      "chapter_id": "J00-C104",
+      "title": "论癸水",
+      "volume": 0,
+      "start_line": 1245,
+      "end_line": 1245,
+      "paragraph_count": 0
+    },
+    {
+      "chapter_id": "J00-C105",
+      "title": "正月癸水：",
+      "volume": 0,
+      "start_line": 1246,
+      "end_line": 1252,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C106",
+      "title": "二月癸水：",
+      "volume": 0,
+      "start_line": 1253,
+      "end_line": 1266,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C107",
+      "title": "三月癸水：",
+      "volume": 0,
+      "start_line": 1267,
+      "end_line": 1285,
+      "paragraph_count": 15
+    },
+    {
+      "chapter_id": "J00-C108",
+      "title": "四月癸水：",
+      "volume": 0,
+      "start_line": 1286,
+      "end_line": 1288,
+      "paragraph_count": 2
+    },
+    {
+      "chapter_id": "J00-C109",
+      "title": "五月癸水：",
+      "volume": 0,
+      "start_line": 1289,
+      "end_line": 1293,
+      "paragraph_count": 4
+    },
+    {
+      "chapter_id": "J00-C110",
+      "title": "六月癸水：",
+      "volume": 0,
+      "start_line": 1294,
+      "end_line": 1303,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C111",
+      "title": "七月癸水：",
+      "volume": 0,
+      "start_line": 1304,
+      "end_line": 1316,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C112",
+      "title": "八月癸水：",
+      "volume": 0,
+      "start_line": 1317,
+      "end_line": 1326,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C113",
+      "title": "九月癸水：",
+      "volume": 0,
+      "start_line": 1327,
+      "end_line": 1339,
+      "paragraph_count": 9
+    },
+    {
+      "chapter_id": "J00-C114",
+      "title": "十月癸水：",
+      "volume": 0,
+      "start_line": 1340,
+      "end_line": 1353,
+      "paragraph_count": 10
+    },
+    {
+      "chapter_id": "J00-C115",
+      "title": "十一月癸水：",
+      "volume": 0,
+      "start_line": 1354,
+      "end_line": 1360,
+      "paragraph_count": 6
+    },
+    {
+      "chapter_id": "J00-C116",
+      "title": "十二月癸水：",
+      "volume": 0,
+      "start_line": 1361,
+      "end_line": 1370,
+      "paragraph_count": 8
+    }
+  ],
+  "parents_sha256": "66110c064b8908f902981301de0a13dc42c887c4f7229076cb101192c4becd4e"
+}

@@ -231,6 +231,9 @@ def mentions_month(sent: str, month: int) -> bool:
     含子串「二月」，朴素 `in` 会让**腊月辛金被误判成二月辛金**（已实测导致 2辛
     取到「先丙后壬」的腊月处方）。
     """
+    # 正二月是并列两个月，不能只让紧跟“月”的二月命中。
+    if month in (1, 2) and "正二月" in sent:
+        return True
     m = MONTH_TOKEN_RE.search(sent)
     if not m:
         return False
@@ -315,7 +318,6 @@ def build_table() -> dict:
     # 必须按月序反查该月实际落在哪个季节段。
     month_season: dict[int, str] = {}
     season_blocks: dict[tuple[str, str], list[str]] = {}  # (日干, 季名) → 该段正文行
-    season_for_stem: dict[str, str] = {}
 
     # 作者自述月度小结句。`^` 前缀容纳两类行首引导词：
     #   「总之十月丙火，木旺宜庚，水旺宜戊，火旺用壬」（行558）——
@@ -335,7 +337,6 @@ def build_table() -> dict:
         m = re.match(r"^===\s*(三[春夏秋冬])", ln.strip())
         if m:
             cur_season = m.group(1)
-            season_for_stem[cur_stem] = cur_season
             # 记录本段覆盖的三个月→季节，供季节兜底按月取段
             for _mo in SEASON.get(cur_season, []):
                 month_season[_mo] = cur_season
@@ -464,11 +465,16 @@ def build_table() -> dict:
             if not main:
                 for s in split_sentences(_clean_block("\n".join(blocks[stem]))):
                     if mentions_month(s, month):
-                        mm, aa, nn = try_extract(s)
+                        # 例外子句优先。同一句的季节总说不能覆盖“惟某月”的专论。
+                        exception = re.search(r"[惟唯但](正|十一|十二|[二三四五六七八九十冬腊])月", s)
+                        target = s
+                        if exception and month_num_from_word(exception[1]) == month:
+                            target = s[exception.start():]
+                        mm, aa, nn = try_extract(target)
                         if mm:
                             main, assist, how = mm, aa, nn
                             quote = s.strip()
-                            section = f"论{stem}（{season_for_stem.get(stem, '')}）"
+                            section = f"论{stem}（{month_season[month]}）"
                             break
             # c) 季节段兜底（仅当该格抽不出主神时启用）。
             #    口径理由：若月度专属规则已解析出主神，绝不用整季通则覆盖它；但若月头
@@ -485,6 +491,10 @@ def build_table() -> dict:
                     for s in split_sentences(_clean_block(
                             "\n".join(season_blocks.get((stem, seas), [])))):
                         if _has_month_word(s):
+                            continue
+                        # 只取明指这一季或明列合题月份的总说。不能把别月段内
+                        # 没再写月份的条件句当作本月依据。
+                        if seas not in s and not (month in (11, 12) and "十一二月" in s):
                             continue
                         # 跳过论说**别干**的句子（三秋丁火段里混有甲木的通则句）
                         subj = _subject_stem(s)

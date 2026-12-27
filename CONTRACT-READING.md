@@ -114,6 +114,8 @@
 
 ## §八 逐条复核和对外索引
 
+调候一条规则可对应多个不同月日的主张。规则卡的 `rule.lookup` 必须记录 `month_branch`、`day_stem`、`main`、`assist`，未列佐项填空串。注册表以 `lookup_claims` 逐格反向绑定。交付时只认实际命中的单元格，未审单元格和条件分支不借用同一规则下的其他释义。整条审定另查独立底本证据、主张和执行依赖摘要。
+
 分发时每张规则卡的 rule_id 与规则注册的 claim_id 要双向对应。注册项的 claim_scope 说明该卡仅支持的具体条件。原理、适用范围和例外经复核后仍需对照实际执行代码。整条规则和交付文本的核验记录按 devkit/RELEASE.md 登记。
 
 同一底本在两科重复登记时，资产用 subject 指定所属学科。原文主张的 source_refs 逐一对应 evidence 中的段落，背景阅读记在处置账。全书模式需 completeness_check 记录缺卷、漏章与底本检查，背景和读后排除章逐一给出 reading_anchor。专题阅读只统计涉及章节，通读完成依 full_read 判定。

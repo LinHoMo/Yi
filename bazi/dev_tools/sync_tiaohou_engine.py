@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "core"))
 from yishu_core.symbols import HEAVENLY_STEMS  # noqa: E402
 
 DATA = ROOT / "data" / "tiaohou_quotes.json"
-ENGINE = ROOT / "core" / "yishu_core" / "ming_tables.py"
+ENGINE = ROOT.parent / "kernel" / "yishu_core" / "variants" / "ming_tables.bazi.py"
 
 BRANCH_OF_MONTH = {
     1: "寅", 2: "卯", 3: "辰", 4: "巳", 5: "午", 6: "未",
@@ -123,8 +123,9 @@ def main() -> int:
         for br in diff:
             print(f"    {br}: {cur.get(br)}  →  {new.get(br)}", file=sys.stderr)
         return 1
-    ENGINE.write_text(new_src, encoding="utf-8")
+    ENGINE.write_text(new_src, encoding="utf-8", newline="\n")
     print(f"√ 已同步 TIAO_HOU：{total} 格（季节兜底 {season} 格）→ {ENGINE.name}")
+    print("请在仓库根目录运行 python kernel/sync_kernel.py --write 分发内核")
     return 0
 
 

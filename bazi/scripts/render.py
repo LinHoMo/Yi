@@ -28,8 +28,8 @@ _LABELS = _VIEWS_TPL["labels"]
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
-from narrate import _topics, boundary_lines, brief, narrate
-from bazi_factors.rule_trace import reviewed_rules
+from narrate import _topics, boundary_lines, brief, narrate, report_clashes, report_years
+from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup
 from yishu_core.report.html import report_page_from_markdown
 
 PRECISION_UNKNOWN = "unknown"
@@ -97,7 +97,13 @@ def _profile_decisions_count(analyze_out: dict) -> int:
 
 
 # ---------------------------------------------------------------- 默认报告
-def _trace_lines(trace, topics=None):
+def _age_range(run):
+    if not run.get("start_datetime"):
+        return "缺出生时刻，起止岁未定"
+    return f"{run.get('start_age')}–{run.get('end_age')}"
+
+
+def _trace_lines(trace, topics=None, *, analysis=None):
     if trace is None:
         return ["旧记录未保存生效规则和独立复核定位。"]
     lines = []
@@ -113,7 +119,11 @@ def _trace_lines(trace, topics=None):
         if not step.get("evidence"):
             lines.append("  暂无已复核书证。")
         for entry in step.get("evidence") or []:
-            if entry not in current.get(step["rule_id"], []):
+            lookup = step.get("lookup")
+            if (entry not in current.get(step["rule_id"], [])
+                    or (step["rule_id"] == "ming.tiaohou" and (
+                        not lookup or entry.get("lookup") != lookup
+                        or (analysis is not None and lookup != tiaohou_lookup(analysis))))):
                 lines.append("  原复核凭证已失效或缺失。")
                 continue
             if entry["claim_id"] in shown:
@@ -135,7 +145,7 @@ def _research(analyze_out, *, focused=False):
     comparison = analyze_out.get("profile_comparison")
     if comparison:
         topics = set()
-    rows = _trace_lines(analyze_out.get("rule_trace"), topics)
+    rows = _trace_lines(analyze_out.get("rule_trace"), topics, analysis=analyze_out)
     lines = ["", "## 规则与依据", "", _profile_brief(analyze_out), "", *rows] if rows else []
     if comparison:
         other = comparison["profile"]["id"]
@@ -184,8 +194,12 @@ def render_summary(analyze_out: dict) -> str:
 
     # 输入质量
     lines += [f"## {v['sec_quality']}", ""]
-    lines.append("- " + v["precision"].format(
-        precision=_PRECISION_LABEL.get(status.get("time_precision"), status.get("time_precision") or "—")))
+    pillars_only = (analyze_out.get("birth") or {}).get("datetime_source") == "ganzhi"
+    if pillars_only:
+        lines.append("- " + _tier("quality_ganzhi_only"))
+    else:
+        lines.append("- " + v["precision"].format(
+            precision=_PRECISION_LABEL.get(status.get("time_precision"), status.get("time_precision") or "—")))
     for w in status.get("warnings") or []:
         sev = _SEVERITY_TEXT.get(w.get("severity"), w.get("severity") or "—")
         msg = w.get("message") or _LIMITS_TEXT.get(w.get("code"), w.get("code")) or "—"
@@ -195,7 +209,7 @@ def render_summary(analyze_out: dict) -> str:
         for code in limits:
             lines.append("- " + v["limit_line"].format(
                 text=_LIMITS_TEXT.get(code, code)))
-    else:
+    elif not pillars_only:
         lines.append("- " + v["no_limit"])
     lines.append(f"- {_profile_brief(analyze_out)}")
 
@@ -208,6 +222,8 @@ def render_summary(analyze_out: dict) -> str:
                           "补 `--gender` 即得）")
         else:
             dayun_line = f"大运：{unavailable}"
+    elif pillars_only:
+        dayun_line = f"大运 {dayun[0]['ganzhi']}→{dayun[-1]['ganzhi']}（仅列运序）"
     else:
         dayun_line = v["dayun_skeleton"].format(
             first=dayun[0].get("ganzhi") or "—", last=dayun[-1].get("ganzhi") or "—")
@@ -236,6 +252,11 @@ def render_summary(analyze_out: dict) -> str:
         # 还长一倍。摘要层要的是可扫读，长引文属 evidence 视图的职责。
         for verdict in con.get("verdicts") or []:
             label = (verdict.get("label") or "").split("《", 1)[0].rstrip("（， ")
+            if pillars_only and verdict.get("code") == "tian_ke_di_chong":
+                clashes = report_clashes(analyze_out)
+                if not clashes:
+                    continue
+                label = f"天克地冲 {len(clashes)} 处"
             basis = _brief_basis(verdict.get("basis") or "")
             tag = _label(_classify_source(verdict.get("basis") or label))
             lines.append(f"- {label} —— {basis}〔{tag}〕" if basis
@@ -348,13 +369,13 @@ def render_evidence(analyze_out: dict) -> str:
         lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — | — | {_label('unknown')} |")
     else:
         for d in dayun:
-            approx = "（近似）" if d.get("approximate") else ""
+            approx = "（近似）" if d.get("approximate") and d.get("start_datetime") else ""
             lines.append(f"| {d.get('index')} | {d.get('ganzhi')} | "
-                         f"{d.get('start_age')}–{d.get('end_age')} | {d.get('ten_god') or '—'}{approx} | "
+                         f"{_age_range(d)} | {d.get('ten_god') or '—'}{approx} | "
                          f"{_label('engine')} |")
 
     # 流年（取前 6 步）
-    liunian = con.get("liunian") or []
+    liunian = report_years(analyze_out)
     lines += ["", f"## {v['sec_liunian']}", ""]
     lines += _evidence_table(["年", "干支", "十神", "来源"])
     if unknown or not liunian:
@@ -414,7 +435,7 @@ def render_audit(analyze_out: dict) -> str:
             fields = "、".join(w.get("affected_fields") or [])
             lines.append(f"| {w.get('code')} | {w.get('severity')} | {fields} | {w.get('message')} |")
 
-    lines += ["", f"## {v['sec_citations']}", "", *_trace_lines(analyze_out.get("rule_trace"))]
+    lines += ["", f"## {v['sec_citations']}", "", *_trace_lines(analyze_out.get("rule_trace"), analysis=analyze_out)]
 
     # 字段来源
     lines += ["", f"## {v['sec_field_sources']}", ""]
@@ -540,7 +561,7 @@ def _risk_signals(analyze_out: dict) -> list[str]:
     bing_b = bing.get("bing") or {}
     if bing_b.get("病"):
         signals.append(f"病药：{bing_b['病']}（药 {bing_b.get('药') or '未取'}）")
-    tkd = analyze_out.get("tian_ke_di_chong") or []
+    tkd = report_clashes(analyze_out)
     if isinstance(tkd, dict):
         for side in ("天克", "地冲"):
             for item in tkd.get(side) or []:
@@ -771,13 +792,13 @@ def _factor_lines(analyze_out: dict) -> list[str]:
         lines.append(f"| — | {_VIEWS_TPL['summary']['unavailable']} | — | — |")
     else:
         for d in dayun:
-            approx = "（近似）" if d.get("approximate") else ""
+            approx = "（近似）" if d.get("approximate") and d.get("start_datetime") else ""
             lines.append(f"| {d.get('index')} | {d.get('ganzhi')} | "
-                         f"{d.get('start_age')}–{d.get('end_age')} | "
+                         f"{_age_range(d)} | "
                          f"{d.get('ten_god') or '—'}{approx} |")
 
     # 流年（前六）
-    liunian = con.get("liunian") or []
+    liunian = report_years(analyze_out)
     lines += ["", "### 流年（前六）", ""]
     lines += _evidence_table(["年", "干支", "十神"])
     if unknown or not liunian:
@@ -804,7 +825,7 @@ def _factor_lines(analyze_out: dict) -> list[str]:
         lines.append(f"- 胎元：{ty['ganzhi']}")
     for side, label in (("san_hui", "三会"), ("ten_god_combos", "十神组合"),
                          ("tian_ke_di_chong", "天克地冲")):
-        items = analyze_out.get(side) or []
+        items = report_clashes(analyze_out) if side == "tian_ke_di_chong" else analyze_out.get(side) or []
         if items:
             lines.append(f"- {label}：{len(items)} 项（明细见证据档）")
     for tg in analyze_out.get("tong_guan") or []:
@@ -883,6 +904,8 @@ def render_time(analyze_out: dict) -> str:
     status = _view_status(analyze_out)
     lines = [f"# {t['title']}", ""]
 
+    if (analyze_out.get("birth") or {}).get("datetime_source") == "ganzhi":
+        return "\n".join([*lines, _tier("quality_ganzhi_only"), ""])
     if status.get("time_precision"):
         lines.append(f"时间精度：{_PRECISION_LABEL.get(status['time_precision'], status['time_precision'])}")
         lines.append("")

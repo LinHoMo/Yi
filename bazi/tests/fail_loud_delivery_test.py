@@ -126,12 +126,16 @@ def test_normal_path_still_produces_readings():
     assert rows[0]["start_age_years_decimal"] != 3.0
 
 
-def test_missing_birth_time_keeps_documented_placeholder():
-    """缺出生时刻是**受限读法**：占位起运岁＋approximate＋无交运时刻，三者同现。"""
+def test_missing_birth_time_has_no_fictitious_start_age():
+    """缺出生时刻仅列干支顺序，岁数和日期均无从确定。"""
     from input_normalize import NormalizedInput, PRECISION_UNKNOWN
     c = chart_mod.chart_from_normalized(NormalizedInput(
         precision=PRECISION_UNKNOWN, birth_date="1990-05-20", gender="男"))
     rows = dayun_mod.dayun_table(c)
     assert rows and rows[0]["start_datetime"] is None
     assert rows[0]["approximate"] is True
-    assert rows[0]["start_age_years_decimal"] == 3.0
+    assert len(rows) == 8
+    for row in rows:
+        assert row["ganzhi"]
+        assert all(row[k] is None for k in ("start_age", "end_age", "start_age_years_decimal",
+                                            "start_age_months", "start_age_days", "start_datetime"))

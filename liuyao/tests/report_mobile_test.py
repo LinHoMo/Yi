@@ -43,6 +43,123 @@ def _reading(q, yao="7,8,9,7,6,8"):
     return analyze(chart("manual", q, yao=yao, datetime_str="2026-12-10 15:00"))
 
 
+@pytest.mark.parametrize("question,god", [
+    ("能从二手买卖平台买到这件衣服吗？", "父母"),
+    ("我能买到那艘船吗？", "父母"),
+    ("我能从宠物买卖平台买到这只兔子吗？", "子孙"),
+    ("奶牛买卖中我能否买到这头牛？", "子孙"),
+    ("卖牛马的货款能收回吗？", "妻财"),
+    ("买牛后能盈利吗？", "妻财"),
+])
+def test_purchase_subject_and_receipt_trace(question, god):
+    source = chart("manual", question, yao="7,7,7,7,7,7", datetime_str="2026-08-15 12:00")
+    for profile, rule in [(None, "liuyao.wealth_use"), ("liuyao.profile.yimao", "liuyao.yimao.wealth")]:
+        a = analyze(source, profile_id=profile)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert s2["use_god_category"] == god
+        assert (s2["question_context"]["class"] == "求财") == (god == "妻财")
+        assert a["rule_trace"][0]["rule_id"] == (rule if god == "妻财" else None)
+
+
+@pytest.mark.parametrize("item,expected", [
+    ("这件衣服", "父母"), ("这辆车", "父母"), ("这艘船", "父母"),
+    ("这只兔子", "子孙"), ("这头奶牛", "子孙"), ("这只鹦鹉", "子孙"),
+])
+def test_purchase_word_order_and_channel_do_not_change_the_subject(item, expected):
+    for q, god in [(f"{item}在二手买卖平台能买到吗？", expected),
+                   (f"{item}，我能在买卖平台上买到吗？", expected),
+                   (f"我能在买卖平台买到{item}吗？", expected),
+                   (f"{item}的货款能收回吗？", "妻财"),
+                   (f"{item}的买卖能盈利吗？", "妻财")]:
+        source = chart("manual", q, yao="7,7,7,7,7,7", datetime_str="2026-08-15 12:00")
+        for profile in (None, "liuyao.profile.yimao"):
+            a = analyze(source, profile_id=profile)
+            assert a["thinking_chain"]["step2_use_god_identification"]["use_god_category"] == god
+            assert bool(a["rule_trace"][0]["rule_id"]) == (god == "妻财")
+
+
+@pytest.mark.parametrize("lines,rescued", [("888777", True), ("888797", False), ("886777", False)])
+def test_month_clash_on_day_checks_both_moving_harm_and_self_control(lines, rescued):
+    a = analyze(chart("manual", "回款何时到账？", yao=",".join(lines), datetime_str="2026-09-14 12:00"))
+    chain = a["thinking_chain"]
+    strength = chain["step3_strength_analysis"]
+    assert strength["is_month_break"] and strength["month_break_recoverable"] == rescued
+    assert strength["month_break_modifier"] == (1.0 if rescued else 0.3)
+    assert a["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == rescued
+    assert ("heal_break" in a["bing_yao"]["medicine_codes"]) == rescued
+    assert any(r["rule_id"] == "liuyao.yingqi_rules" for r in a["rule_trace"]) == rescued
+    if lines == "886777":
+        assert "回头克" in strength["month_break_modifier_reason"]
+        assert a["conclusion"]["应期明细"][0]["rule"] == "发动值日"
+        assert "月破逢值" not in render(a)
+
+
+def test_hidden_branch_month_clash_respects_emergence_and_blocks_generic_dates():
+    for month in (8, 9):
+        a = analyze(chart("manual", "回款何时到账？", yao="8,8,7,7,7,7", datetime_str=f"2026-{month:02}-15 12:00"))
+        chain = a["thinking_chain"]
+        sel = chain["step2_use_god_identification"]["selected_use_god"]
+        strength = chain["step3_strength_analysis"]
+        assert sel["is_fu_cang"] and sel["earthly_branch"] == "寅"
+        assert sel["is_month_break"] == strength["is_month_break"] == (month == 8)
+        if month == 8:
+            assert not strength["can_emerge"] and strength["month_break_unsupported"]
+            assert not chain["step5_synthesis"]["timing"]["timing_rules"]
+            assert not a["conclusion"]["应期明细"] and not a["conclusion"]["应期窗口"]["候选"]
+            assert not {"heal_break", "out_of_hiding"}.intersection(a["bing_yao"]["medicine_codes"])
+            assert "伏神月破" in render(a) and "2026-08-20" not in brief(a)
+
+
+@pytest.mark.parametrize("question,month,lines,reason", [
+    ("我出行顺利吗？", 4, "777777", "世爻为用"),
+    ("占交疏之人", 10, "777777", "应爻为用"),
+    ("占父病", 2, "787978", "化出用神"),
+])
+def test_selected_branch_carries_month_clash(question, month, lines, reason):
+    a = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"2026-{month:02}-15 12:00"))
+    chain = a["thinking_chain"]
+    sel = chain["step2_use_god_identification"]["selected_use_god"]
+    assert sel["reason"] == reason and sel["is_month_break"]
+    assert chain["step3_strength_analysis"]["is_month_break"]
+    if not sel.get("huachu"):
+        assert "liuyao.yuepo" in {row["rule_id"] for row in a["rule_trace"]}
+
+
+def test_unsupported_break_cannot_return_through_calendar_or_medicine():
+    for day in range(9, 21):
+        source = chart("manual", "回款何时到账？", yao="7,7,7,7,7,7", datetime_str=f"2026-08-{day:02} 12:00")
+        a = analyze(source)
+        chain = a["thinking_chain"]
+        strength = chain["step3_strength_analysis"]
+        timing = chain["step5_synthesis"]["timing"]
+        active = day in (9, 17, 18, 20)
+        assert strength["is_month_break"] and strength["month_break_recoverable"] == active
+        assert a["advanced_analysis"]["monthly_break"]["details"][0]["salvageable"] == active
+        assert ("heal_break" in a["bing_yao"]["medicine_codes"]) == active
+        trace = [row for row in a["rule_trace"] if row["stage"] == "应期"]
+        if active:
+            assert trace[0]["rule_id"] == "liuyao.yingqi_rules"
+            assert a["conclusion"]["应期明细"][0]["rule"] in trace[0]["condition"]
+        else:
+            assert not any(timing[k] for k in ("timing_rules", "yingqi_days", "yingqi_months", "yingqi_years"))
+            assert not a["conclusion"]["应期明细"] and not a["conclusion"]["应期窗口"]["候选"]
+            assert not any(row["rule_id"] for row in trace)
+            assert "月破填实" not in render(a) and "月破待补" not in render_html(a)
+            assert brief(a).count("没有足够的应期依据") == 1
+
+
+@pytest.mark.parametrize("lines,active", [("797777", True), ("977777", True), ("777977", False), ("777797", False)])
+def test_month_break_distinguishes_motion_support_and_harm(lines, active):
+    a = analyze(chart("manual", "回款何时到账？", yao=",".join(lines), datetime_str="2026-08-15 12:00"))
+    chain = a["thinking_chain"]
+    strength = chain["step3_strength_analysis"]
+    assert strength["month_break_modifier"] == (0.5 if active else 0.3)
+    assert strength["month_break_recoverable"] == active
+    rules = chain["step5_synthesis"]["timing"]["timing_rules"]
+    assert any(row["rule"].startswith("月破") for row in rules) == active
+    assert any(row["rule"].startswith("月破") for row in a["conclusion"]["应期明细"]) == active
+
+
 def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatch):
     from copy import deepcopy
     import rule_trace
@@ -57,7 +174,12 @@ def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatc
         assert peer[key] == b[key]
     assert "judgment" not in peer["conclusion"] and "advanced_analysis" not in b
     assert a["chart_summary"]["用神爻"] == b["chart_summary"]["用神爻"] == 4
-    assert {x["stage"] for x in peer["differences"]} == {"旺衰", "动变", "判断", "应期"}
+    # 亥动化辰回头克，忌神受制（《增删卜易》553 行），午日午爻仍得日。
+    assert a["thinking_chain"]["step4_change_analysis"]["details"][0]["change_type"] == "回头克"
+    assert a["thinking_chain"]["step3_strength_analysis"]["month_break_modifier"] == 1.0
+    assert a["chart_summary"]["旺衰"] == b["chart_summary"]["旺衰"] == "旺"
+    assert a["conclusion"]["方向"] == b["conclusion"]["方向"] == "吉"
+    assert {x["stage"] for x in peer["differences"]} == {"动变", "应期"}
     assert a["thinking_chain"]["step3_strength_analysis"]["is_month_break"]
     assert not b["thinking_chain"]["step3_strength_analysis"]["is_month_break"]
     assert {r["rule_id"] for r in a["rule_trace"] if r["rule_id"]} == {
@@ -65,7 +187,7 @@ def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatc
     assert not any(x in brief(a) for x in ("忌神", "妻财", "月破", "回头克", "旬空", "平吉"))
     assert "月底前" in brief(a).splitlines()[1]
     for text in (render(a), render_html(a)):
-        assert text.index("到账仍有变数") < text.index("付款日") < text.index("取妻财为用") < text.index("同盘对照")
+        assert text.index("有到账的可能") < text.index("付款日") < text.index("取妻财为用") < text.index("同盘对照")
         assert "liuyao.yimao.timing" in text
     old = deepcopy(a)
     old.pop("rule_trace")

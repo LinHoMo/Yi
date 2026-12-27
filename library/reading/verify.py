@@ -325,6 +325,15 @@ def check_schema_skeleton(asset: dict) -> list[str]:
             problems.append(f"[schema] {c.get('claim_id')} 缺主张正文")
         if c.get("rule_id") and (not c.get("rule") or c.get("card_kind") != "rule"):
             problems.append(f"[schema] {c.get('claim_id')} 绑定 rule_id 时须为结构化规则卡")
+        lookup = (c.get("rule") or {}).get("lookup")
+        if c.get("rule_id") == "ming.tiaohou" or lookup is not None:
+            if (c.get("rule_id") != "ming.tiaohou" or asset.get("subject") != "bazi"
+                    or not isinstance(lookup, dict) or set(lookup) != {"month_branch", "day_stem", "main", "assist"}
+                    or not all(isinstance(value, str) for value in lookup.values())
+                    or not re.fullmatch("[子丑寅卯辰巳午未申酉戌亥]", lookup["month_branch"])
+                    or not all(re.fullmatch("[甲乙丙丁戊己庚辛壬癸]", lookup[key]) for key in ("day_stem", "main"))
+                    or not re.fullmatch("[甲乙丙丁戊己庚辛壬癸]?", lookup["assist"])):
+                problems.append(f"[schema] {c.get('claim_id')} 调候单元格的月支、日干或主佐无效")
         extra_claim = sorted(set(c) - allowed_claim)
         if extra_claim:
             problems.append(f"[schema] {c.get('claim_id')} 未知 claim 键：{extra_claim}")

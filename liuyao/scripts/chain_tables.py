@@ -169,7 +169,7 @@ def _load_question_classes() -> dict:
         for cls in [*priority, data["default"]]:
             if data["class_topics"][cls] not in topics:
                 raise KeyError(cls)
-        for row in data["phrases"]:
+        for row in [*data["phrases"], *data["purchase"]["objects"]]:
             if row["topic"] not in topics or not row["keywords"]:
                 raise ValueError(row)
             if "use_key" in row and row["use_key"] not in _QUESTION_USE_GOD_MAP:
@@ -189,6 +189,28 @@ QUESTION_CLASS_KEYWORDS = _QUESTIONS["keywords"]
 QUESTION_CLASS_DEFAULT = _QUESTIONS["default"]
 PARTNER_KEYS = _QUESTIONS["partner_keys"]
 TIME_WORDS = _QUESTIONS["time_words"]
+
+
+def _purchase_focus(q: str) -> tuple[str, str] | None:
+    """《增删卜易》525、528–529 行，《易冒》1302 行。只看求购的宾语，渠道名不作宾语。"""
+    purchase = _QUESTIONS["purchase"]
+    if not any(verb in q for verb in purchase["verbs"]) and "卖" not in q:
+        return None
+    if any(word in q for word in purchase["profit"]):
+        return "买卖获利", "求财"
+    text = q.replace("买卖", "  ")  # 保持索引与原句一致，取前置对象时再剥渠道名。
+    end = max((text.rfind(verb) + len(verb) for verb in purchase["verbs"] if verb in text), default=0)
+    if not end or any(word in q for word in purchase["exclude"]):
+        return None
+    obj = re.split(r"[，,。；;？！?!]", text[end:], maxsplit=1)[0]
+    # “衣服在平台能买到吗”把对象提前。后面另有宾语时不能倒取渠道里的动物、车辆等词。
+    if re.fullmatch(r"[吗嗎呢啊么麼了的它到得着手嘛呀啦吧\s]*", obj):
+        obj = re.sub(r"(?:在|从|通过|去|到)[^，,。；;？！?!]*?(?:平台|市场|网站|网店|商城)", "", q[:end])
+        obj = re.sub(r"[^，,。；;？！?!]*买卖(?:平台|市场|网站|网店|商城)", "", obj)
+    for row in purchase["objects"]:
+        if any(word in obj for word in row["keywords"]):
+            return row["topic"], row["use_key"]
+    return None
 
 
 def question_context(text: str) -> dict:
@@ -223,6 +245,11 @@ def question_context(text: str) -> dict:
             cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
             key = row.get("use_key")
             break
+    if focus in ("财务往来", "所问之事", "行人归期", "天气"):
+        purchase = _purchase_focus(q)
+        if purchase:
+            focus, key = purchase
+            cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
     topic = _QUESTIONS["topics"][focus]
     if chronic and topic.get("domain") == "疾病":
         cls = "疾病·久病"

@@ -1,0 +1,551 @@
+{
+  "schema": "yi-reading/1",
+  "book_id": "B011",
+  "subject": "bazi",
+  "author_id": "/root",
+  "source_file": "qiong_tong_bao_jian_dz.dz.txt",
+  "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+  "reading_contract": {
+    "scope": "thematic",
+    "reading_mode": "fresh",
+    "chapter_disposition_file": "disposition.json",
+    "source_manifest_sha256": "da3c7224cc221f2ab1980adc37f901bea4f488cdb0b9b721736d861eac63c7bf",
+    "target_chapters": [
+      "J00-C010",
+      "J00-C012",
+      "J00-C013",
+      "J00-C014",
+      "J00-C047",
+      "J00-C056"
+    ],
+    "target_themes": [
+      "乙木逐月取用及例外",
+      "戊土并称月份及条件句"
+    ],
+    "citation_coverage": {
+      "chapters_with_text": 105,
+      "chapters_cited": 6,
+      "cited_ratio": 0.0571,
+      "uncited_chapters": [
+        "J00-C001",
+        "J00-C002",
+        "J00-C003",
+        "J00-C004",
+        "J00-C005",
+        "J00-C006",
+        "J00-C007",
+        "J00-C008",
+        "J00-C009",
+        "J00-C011",
+        "J00-C016",
+        "J00-C017",
+        "J00-C018",
+        "J00-C019",
+        "J00-C020",
+        "J00-C021",
+        "J00-C022",
+        "J00-C023",
+        "J00-C024",
+        "J00-C025",
+        "J00-C026",
+        "J00-C027",
+        "J00-C028",
+        "J00-C029",
+        "J00-C032",
+        "J00-C033",
+        "J00-C034",
+        "J00-C036",
+        "J00-C037",
+        "J00-C038",
+        "J00-C040",
+        "J00-C042",
+        "J00-C043",
+        "J00-C044",
+        "J00-C046",
+        "J00-C048",
+        "J00-C049",
+        "J00-C050",
+        "J00-C051",
+        "J00-C052",
+        "J00-C053",
+        "J00-C054",
+        "J00-C055",
+        "J00-C058",
+        "J00-C059",
+        "J00-C060",
+        "J00-C061",
+        "J00-C062",
+        "J00-C063",
+        "J00-C064",
+        "J00-C065",
+        "J00-C066",
+        "J00-C067",
+        "J00-C068",
+        "J00-C069",
+        "J00-C070",
+        "J00-C071",
+        "J00-C072",
+        "J00-C073",
+        "J00-C074",
+        "J00-C075",
+        "J00-C076",
+        "J00-C078",
+        "J00-C079",
+        "J00-C080",
+        "J00-C081",
+        "J00-C082",
+        "J00-C083",
+        "J00-C084",
+        "J00-C085",
+        "J00-C086",
+        "J00-C087",
+        "J00-C088",
+        "J00-C089",
+        "J00-C090",
+        "J00-C092",
+        "J00-C093",
+        "J00-C094",
+        "J00-C095",
+        "J00-C096",
+        "J00-C097",
+        "J00-C098",
+        "J00-C099",
+        "J00-C100",
+        "J00-C101",
+        "J00-C102",
+        "J00-C103",
+        "J00-C105",
+        "J00-C106",
+        "J00-C107",
+        "J00-C108",
+        "J00-C109",
+        "J00-C110",
+        "J00-C111",
+        "J00-C112",
+        "J00-C113",
+        "J00-C114",
+        "J00-C115",
+        "J00-C116"
+      ]
+    },
+    "reader_status": "engineering"
+  },
+  "claims": [
+    {
+      "claim_id": "B011-A01",
+      "statement_type": "原文主张",
+      "claim": "正月乙木因尚有寒意，先取丙暖，再取癸润。",
+      "source_refs": [
+        "B011#J00-C010-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C010-P0001",
+          "line": 100,
+          "quote": "正月乙木，必须用丙，因天气尤有余寒，非丙不暖，虽有癸水，恐凝寒气，故以丙火为先，癸水次之。"
+        }
+      ],
+      "rule": {
+        "judgment": "正月乙木因尚有寒意，先取丙暖，再取癸润。",
+        "conditions": [
+          "乙日寅月，限月令调候的取用顺序。"
+        ],
+        "counter_examples": [
+          "不能因已有癸就断定不需丙，也不能据此决定格局成败。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "寅",
+          "day_stem": "乙",
+          "main": "丙",
+          "assist": "癸"
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A02",
+      "statement_type": "原文主张",
+      "claim": "二月乙木以丙为主，癸为辅。",
+      "source_refs": [
+        "B011#J00-C010-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C010-P0004",
+          "line": 103,
+          "quote": "二月乙木，阳气渐升，木不寒矣，以丙为君，癸为臣"
+        }
+      ],
+      "rule": {
+        "judgment": "二月乙木以丙为主，癸为辅。",
+        "conditions": [
+          "乙日卯月，限调候主次。"
+        ],
+        "counter_examples": [
+          "三月乙木取用次序不同。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "卯",
+          "day_stem": "乙",
+          "main": "丙",
+          "assist": "癸"
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A03",
+      "statement_type": "原文主张",
+      "claim": "三月乙木先取癸，后取丙。",
+      "source_refs": [
+        "B011#J00-C010-P0009"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C010-P0009",
+          "line": 108,
+          "quote": "三月乙木，阳气愈炽，先癸後丙。"
+        }
+      ],
+      "rule": {
+        "judgment": "三月乙木先取癸，后取丙。",
+        "conditions": [
+          "乙日辰月，限调候主次。"
+        ],
+        "counter_examples": [
+          "不可把正二月乙木的先后次序照搬到三月。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "辰",
+          "day_stem": "乙",
+          "main": "癸",
+          "assist": "丙"
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A04",
+      "statement_type": "原文主张",
+      "claim": "四月乙木先取癸，丙只按情况选用。",
+      "source_refs": [
+        "B011#J00-C012-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C012-P0001",
+          "line": 120,
+          "quote": "四月乙木，自有丙火，端取癸水为尊。四月乙木专用癸水，丙火酌用"
+        }
+      ],
+      "rule": {
+        "judgment": "四月乙木先取癸，丙只按情况选用。",
+        "conditions": [
+          "乙日巳月，月表只列固定主项。"
+        ],
+        "counter_examples": [
+          "丙不是所有四月乙木均须另取的固定佐项。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "巳",
+          "day_stem": "乙",
+          "main": "癸",
+          "assist": ""
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A05",
+      "statement_type": "原文主张",
+      "claim": "五月乙木分上下半月，后半月丙癸并看，金水多时先丙，其余先癸。",
+      "source_refs": [
+        "B011#J00-C012-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C012-P0004",
+          "line": 123,
+          "quote": "五月乙木，丁火司权，禾稼俱旱。上半月属阳，仍用癸水。下半月属阴，三伏生寒，丙癸齐用。柱多金水，丙火为先，余皆用癸水为先。"
+        }
+      ],
+      "rule": {
+        "judgment": "五月乙木分上下半月，后半月丙癸并看，金水多时先丙，其余先癸。",
+        "conditions": [
+          "乙日午月，须另辨时段和金水。"
+        ],
+        "counter_examples": [
+          "不能只凭月份把癸排在全部情形的首位。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A06",
+      "statement_type": "原文主张",
+      "claim": "六月乙木在柱中金水多时，先取丙。",
+      "source_refs": [
+        "B011#J00-C012-P0007"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C012-P0007",
+          "line": 126,
+          "quote": "六月乙木，木性且寒，柱多金水，丙火为尊"
+        }
+      ],
+      "rule": {
+        "judgment": "六月乙木在柱中金水多时，先取丙。",
+        "conditions": [
+          "乙日未月，金水多。"
+        ],
+        "counter_examples": [
+          "无金水偏多的依据时，不能据此句定丙为先。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A07",
+      "statement_type": "原文主张",
+      "claim": "七月乙木有取己的说法，但癸透、丙藏、庚少时可不用己。",
+      "source_refs": [
+        "B011#J00-C013-P0002",
+        "B011#J00-C013-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C013-P0002",
+          "line": 138,
+          "quote": "七月乙木，庚金乘令，庚虽输情於乙妹，怎奈干乙难合支金。柱见庚多，乙难受载。或丙透干，又加巳出埋金，此格可云科甲。有己透、加丙，亦是上命。七月喜己土为用，或不见丙癸。己土必不可少，此则以火为妻，土为子。"
+        },
+        {
+          "anchor": "B011#J00-C013-P0003",
+          "line": 139,
+          "quote": "或癸透、丙藏、庚少，此不用己"
+        }
+      ],
+      "rule": {
+        "judgment": "七月乙木有取己的说法，但癸透、丙藏、庚少时可不用己。",
+        "conditions": [
+          "乙日申月，须核透藏及庚的多少。"
+        ],
+        "counter_examples": [
+          "不可把己列作所有七月乙木不可缺的条件。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A08",
+      "statement_type": "原文主张",
+      "claim": "八月乙木在白露后、秋分前取癸，秋分后先丙再癸。",
+      "source_refs": [
+        "B011#J00-C013-P0006"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C013-P0006",
+          "line": 142,
+          "quote": "八月乙木，芝兰禾稼均退。以丹桂为乙木。在白露之後，桂蕊未开，端用癸水以滋桂萼。若秋分後，桂花已开，却喜向阳，又宜用丙，癸水次之"
+        }
+      ],
+      "rule": {
+        "judgment": "八月乙木在白露后、秋分前取癸，秋分后先丙再癸。",
+        "conditions": [
+          "乙日酉月，须核秋分前后。"
+        ],
+        "counter_examples": [
+          "仅据酉月无法固定丙癸次序。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A09",
+      "statement_type": "原文主张",
+      "claim": "九月乙木单取癸滋养，三秋先丙后癸的通则在此有明示例外。",
+      "source_refs": [
+        "B011#J00-C013-P0001",
+        "B011#J00-C013-P0013"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C013-P0001",
+          "line": 137,
+          "quote": "三秋乙木，金神司令，先丙後癸，惟九月端用癸水，恐丙暖戊土为病也。"
+        },
+        {
+          "anchor": "B011#J00-C013-P0013",
+          "line": 149,
+          "quote": "九月乙木，根枯叶落，必赖癸水滋养"
+        }
+      ],
+      "rule": {
+        "judgment": "九月乙木单取癸滋养，三秋先丙后癸的通则在此有明示例外。",
+        "conditions": [
+          "乙日戌月，只论月令调候主次。"
+        ],
+        "counter_examples": [
+          "不能把三秋乙木的先丙后癸用于九月。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "戌",
+          "day_stem": "乙",
+          "main": "癸",
+          "assist": ""
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A10",
+      "statement_type": "原文主张",
+      "claim": "十月乙木一般先丙后戊。支成木局而癸透等情形另有取戊在先的条件。",
+      "source_refs": [
+        "B011#J00-C014-P0001",
+        "B011#J00-C014-P0002"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C014-P0001",
+          "line": 154,
+          "quote": "十月乙木，木不受气，而壬水司令，取丙为用，戊土次之"
+        },
+        {
+          "anchor": "B011#J00-C014-P0002",
+          "line": 155,
+          "quote": "或水多无戊，乙性漂浮，流荡之徒。若不见丙巳，妻子难全，或一点壬水，即多见戊土，亦为不妙，得甲制戊，可许能干，但为人好生祸乱，构讼生非，男女一理。支成木局，时值小阳，此又如春木同旺，若有癸出，须取戊为尊，加以丙透，科甲之人。若无丙戊二字，自成自败，终非承受之辈。"
+        }
+      ],
+      "rule": {
+        "judgment": "十月乙木一般先丙后戊。支成木局而癸透等情形另有取戊在先的条件。",
+        "conditions": [
+          "乙日亥月，须连同支局及透干辨别。"
+        ],
+        "counter_examples": [
+          "木局与癸透下的先戊不能推为整个冬季的通则。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A11",
+      "statement_type": "原文主张",
+      "claim": "十一月乙木取丙解冻，忌再拿癸加重寒冻。",
+      "source_refs": [
+        "B011#J00-C014-P0003"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C014-P0003",
+          "line": 156,
+          "quote": "十一月乙木，花木寒冻，一阳来复，喜用丙火解冻，则花木有向阳之意，不宜用癸以冻花木，故端用丙火。"
+        }
+      ],
+      "rule": {
+        "judgment": "十一月乙木取丙解冻，忌再拿癸加重寒冻。",
+        "conditions": [
+          "乙日子月，指月令取用。"
+        ],
+        "counter_examples": [
+          "本条不能代替十二月的取法。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "子",
+          "day_stem": "乙",
+          "main": "丙",
+          "assist": ""
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    },
+    {
+      "claim_id": "B011-A12",
+      "statement_type": "原文主张",
+      "claim": "正二月戊土先须丙解寒，丙甲过多时才另说癸庚参用。",
+      "source_refs": [
+        "B011#J00-C047-P0001",
+        "B011#J00-C047-P0004"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C047-P0001",
+          "line": 541,
+          "quote": "正二月即有甲癸，若无丙除寒，如万物生而不长"
+        },
+        {
+          "anchor": "B011#J00-C047-P0004",
+          "line": 544,
+          "quote": "或一派乙木，为官杀会党，即有庚从，郤难制乙，此人内奸外直，口是心非，加一甲在内，无庚，必懒惰自甘，好食无厌，或丙多甲多，宜以癸庚参用。"
+        }
+      ],
+      "rule": {
+        "judgment": "正二月戊土先须丙解寒，丙甲过多时才另说癸庚参用。",
+        "conditions": [
+          "限正二月戊土，分清初春通常所需与丙甲太多的条件。"
+        ],
+        "counter_examples": [
+          "只有丙甲过多才引用这条癸庚参用，不能推成正月一概先癸。"
+        ],
+        "book": "《穷通宝鉴》"
+      }
+    },
+    {
+      "claim_id": "B011-A13",
+      "statement_type": "原文主张",
+      "claim": "十一月和十二月戊土都以丙为主，甲为佐。",
+      "source_refs": [
+        "B011#J00-C056-P0001"
+      ],
+      "card_kind": "rule",
+      "evidence": [
+        {
+          "anchor": "B011#J00-C056-P0001",
+          "line": 661,
+          "quote": "十一二月严寒冰冻，丙火为尊，甲木为佐"
+        }
+      ],
+      "rule": {
+        "judgment": "十一月和十二月戊土都以丙为主，甲为佐。",
+        "conditions": [
+          "冬末两月戊土，按并称的月份取用。"
+        ],
+        "counter_examples": [
+          "不能推广为十月戊土的取法。"
+        ],
+        "book": "《穷通宝鉴》",
+        "lookup": {
+          "month_branch": "丑",
+          "day_stem": "戊",
+          "main": "丙",
+          "assist": "甲"
+        }
+      },
+      "rule_id": "ming.tiaohou"
+    }
+  ],
+  "notes": [
+    "专题只核所引段及上下文。第 162 行重题十一月，两本均无十二月乙木明题，暂缺。",
+    "第 539 行先丙之后有脱字，月令表另对照维基转录本，A12 只主张先丙及条件句的适用边界。",
+    "分季分月标题可定位。相邻标题为上级题而无独立正文时按空节登记，卷章完整性另核。"
+  ]
+}

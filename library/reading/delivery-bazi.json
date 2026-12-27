@@ -1,0 +1,977 @@
+[
+  {
+    "target": "rule/qianli.direction",
+    "sha256": "7d35cb09b07fda880068cb4e5f510aeb8a92eb12774e9b21b1f834ddcc4217e5",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "千里口径从年干阴阳与性别定向，从月柱进退一位起排，含出生边界和缺性别路径。",
+    "warrant": "第257行女命总述抵牾，以四例、315行复述及《命理探原》裁为阳男阴女顺、阴男阳女逆，首运从生月外一位起。1984、1985年2月15日男女四盘首两运逐例核符。十干逐月含两种性别写法480组八步符合，另100盘按甲子纪年和逐月顺序独立验年柱、月柱与八步；缺性别无运。修复后表内2412个交节时辰均保留候选、4824个相邻时辰均未误报。1995-02-04男命申时停排，未时正常，15:10首运戊寅、15:15首运丁丑。 交节边界修复者 /root/p1_fix_time。终验重跑480盘与四例，核纯四柱缺时序仅留首运方向依据，未给性别不排。1995立春CLI申时停排，未时排八步。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A02": "8bc5a7093cca38f600a126a927b5c3c13e1d002b8c7bed357edfd1bf7a15f427"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 255,
+        "quote": "甲丙戊庚壬皆为阳，乙丁己辛癸皆为阴",
+        "warrant": "确定十干分组"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 257,
+        "quote": "或女命所生之年，天干属阳，运皆顺行",
+        "warrant": "总答与本章例冲突"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 258,
+        "quote": "男命甲子年，丙寅月生，甲属阳，运皆顺行",
+        "warrant": "阳男从月建进一位"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 265,
+        "quote": "男命乙丑年戊寅月生，乙属阴，运皆逆行",
+        "warrant": "阴男退一位"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 272,
+        "quote": "女命乙丑年戊寅月生乙属阴，运皆顺行",
+        "warrant": "阴女顺行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 279,
+        "quote": "女命甲子年丙寅月生，甲属阳，运皆逆行",
+        "warrant": "阳女逆行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 315,
+        "quote": "女命阳年干，运皆逆行，从月建逆推而上",
+        "warrant": "同书复述支持据例裁定"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 315,
+        "quote": "阳男阴女顺行，数之未来节，阴男阳女逆行",
+        "warrant": "异书补证"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 245,
+        "quote": "以立春节为纲",
+        "warrant": "年干变化须判立春"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "f7ab9b9561e2181caf8ecc6b7acf6494661f6f05c7a8f9be5b735a89dfbf0ee5",
+    "initial_review": {
+      "sha256": "163d7a3e0bfa71ffdaff8802b632cdcaa60ca1d26de63fbf966669d9277196fe",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "第257行女命总述冲突，以同章四例、315行复述及《命理探原》并证。1984、1985年2月15日08时男女实跑四例首两运均符。十年逐月、男女及中英文输入共480组，八步顺逆均符，缺性别无运。阻断在 chart._in_window 将时辰中心后移半小时，1995-02-04 申时男被定为逆排丁丑，实际15:10顺排戊寅、15:15逆排丁丑，应保留歧义。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.direction",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审9条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。甲子丙寅丁丑庚子按男、女和缺性别重放，千里顺逆与缺性别停排路径及主判呈现均同上轮。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.direction",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。甲子丙寅丁丑庚子男女及缺性别旧档两口径重放，纯四柱摘要与时间档均明确缺日期。缺性别叙述区分顺逆运序与交运岁数，千里首运方向及主判不受影响。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.direction",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "66994ee2318a29993fad3a41481ab565e8772dea64d04b6224c3e8f4079c3932"
+  },
+  {
+    "target": "rule/ming.dayun",
+    "sha256": "9a33dfeebf84aaa0f74b52fb0390897c17230092103be61b7ed6b3d5a161fb4f",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "默认口径取节、四类顺逆、整月余日、八步十年及千里共用的三日折岁，含缺公历与时辰受限处理。",
+    "warrant": "《神峰通考》顺逆两节、《命理探原》月制和《千里命稿》三日折岁互证。默认480盘逐月双向八步和36组模拟间隔独立复算通过，2000-02-29 12时距节126小时为21个公历月，交于2001-11-29；千里按余天交于11-25。公历截月末、分秒内插和八步为工程约定。37个整分交节，两口径正刻和前后1分钟共222次停排，正负2分钟共148次放行。P1.36复核甲子、丙寅、丁丑、庚子纯四柱，男女三种问法共48步，交运日期、起止岁及余月日等六字段均为空，裁决未显示占位岁数。P1.39两口径有无性别共18盘无流年、同期或岁引动，指定年均拒绝，已知生日仍按立春归年。3bb4d0a旧盘重放已隐藏占位岁数和年度表。旧盘未注册的天克地冲结构标签另有重放缺陷，四种视图仍可见流年辛未，此项不属本条登记的顺逆取节、折岁和排运，须单列追踪。交节边界修复者 /root/p1_fix_time。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A01": "0593cdc7931591d390f48d9ee1c0de67e250e1e211c8c00412b3dcc7c9d9bf87"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/data/rules/dayun_quotes.json",
+      "bazi/scripts/bazi_factors/combinations.py",
+      "bazi/scripts/bazi_factors/strength.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "shen-feng-tong-kao.wikitext.txt",
+        "line": 2608,
+        "quote": "折除三日，为一岁，顺数至二月惊蛰",
+        "warrant": "阳男顺数到节"
+      },
+      {
+        "book": "shen-feng-tong-kao.wikitext.txt",
+        "line": 2612,
+        "quote": "逆数至初一日立春止，得九日三三得九，三岁运逆行",
+        "warrant": "阳女逆数到节"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 287,
+        "quote": "从生日生时，数至最近未来节之日时",
+        "warrant": "需有出生时刻方能定位"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 315,
+        "quote": "阳男阴女顺行，数之未来节，阴男阳女逆行，数之过去节，皆遇节而止",
+        "warrant": "定方向与节"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 315,
+        "quote": "三日为一岁，以知大运之所起，十年一易也",
+        "warrant": "比例和步长"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 317,
+        "quote": "正得五日三时之节气",
+        "warrant": "例中实际间隔"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 317,
+        "quote": "实历二十有一月，方交大运",
+        "warrant": "例中整月数"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 333,
+        "quote": "实历有五时，以三日为一岁折之，是为一岁欠三百一十天",
+        "warrant": "不足一岁仍保留零数"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 337,
+        "quote": "实历有三十天零五时。以三日为一岁折之，是为十岁多五十天",
+        "warrant": "超十岁不截断"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 317,
+        "quote": "必用生者实历过日时",
+        "warrant": "缺公历时距不能从运序反推出具体交运岁数"
+      }
+    ],
+    "implementation_sha256": "cb609151e5b14ad3f872177756bac73146305448e6c2010c5ff8d812af67c257",
+    "source_evidence_sha256": "1088d48ceb865540e7663aa344b20628626422aa70ca8ab6e53c4b6a8ca68fb7",
+    "initial_review": {
+      "sha256": "23bb5d630d9984d0f4c30a4f62852be5a1e35c63cd4937a483c583c33350aaa8",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "《神峰通考》两段举例和《千里命稿》支持取节比例。默认按《命理探原》月制另折公历月，非千里余日法。2000-02-29 12时模拟距节126小时，默认交运2001-11-29 12时，千里交运2001-11-25 12时。整月按公历同日、月末截断、分秒内插和八步上限均为工程约定。480组逐月正反向、36组月末闰日合成间隔复算相符，缺性别和生时无运。纯干支另给近似3岁占位且无交运时刻，该数缺书据。1991-12-07 22:56 大雪恰交节仍排8步，前后各1分钟均封闭，表内非立春整分30次全部漏报。1995-02-04 申时跨立春仍定唯一逆运，交付暂缓。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "f605ee952a0937a574ff1cd40bc98ed60719af545e615c77130c6939d81b876c",
+    "incremental_reviews": [
+      {
+        "target": "rule/ming.dayun",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审10条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，26件依赖合并摘要复原。3bb4d0aa8b1f 实际生成10份纯四柱旧档、8份日期旧档，各比对6种视图、正式正文、简答、叙述、详情及证据表。6份含流年冲克，错误明文24处降至0，保留3条大运冲克，未见占位年份和起运岁数。各份输入未变，日期盘88份输出逐字相同。P1.45仍有阻断，6份摘要沿用旧 verdicts 计数，甲子丙寅丁丑庚子男应1实2，庚午辛巳乙亥辛巳女应0实1。10份纯四柱摘要和时间档均称精确时刻，完整档称起运岁为近似。仅维持顺逆、取节和折岁规则审定，报告缺陷另修。",
+        "previous_implementation_sha256": "f605ee952a0937a574ff1cd40bc98ed60719af545e615c77130c6939d81b876c",
+        "implementation_sha256": "fdd15ca78e6c0ac3b2606bb5baf3f8f1d36bc3b20d8dab9e97054f0b84d4c6b5"
+      },
+      {
+        "target": "rule/ming.dayun",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，26件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。3bb4d0a实际列表旧档逐盘对照11个输出。10份纯四柱的精确时刻、无缩限及起运近似误报各10降0，摘要冲克误计6降0，保留大运3条。甲子丙寅丁丑庚子男2改1，庚午辛巳乙亥辛巳女1改0。6份有运盘正确启用dayun_order_only，10份quality_ganzhi_only均说明岁数流年未定。8份有日期旧档88个输出逐字相同，输入均未改写。另构造非3bb4d0a产出的字典形冲克兼容反例，天克仅流年、地冲为空时过滤后两组皆空，摘要及完整档仍按键数报2，单列追踪。",
+        "previous_implementation_sha256": "fdd15ca78e6c0ac3b2606bb5baf3f8f1d36bc3b20d8dab9e97054f0b84d4c6b5",
+        "implementation_sha256": "d7b7b98a29f4b5511ecfb97c930e7101762614f668a174b929efa7d4d6317eab"
+      },
+      {
+        "target": "rule/ming.dayun",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，26件依赖摘要与P1.49凭证完全相同。将3bb4d0a庚午辛巳乙亥辛巳女盘的2037占位流年置于天克组，地冲组为空。摘要、完整及证据档原各显示2项，现均无冲克，其他8个输出逐字相同。另将甲子丙寅丁丑庚子男盘大运辛未和流年辛未互换两组，两次均保留大运1项，11个输出与列表形一致。两份四柱和一份有日期列表盘共33个输出相同，输入未改写。",
+        "previous_implementation_sha256": "d7b7b98a29f4b5511ecfb97c930e7101762614f668a174b929efa7d4d6317eab",
+        "implementation_sha256": "cb609151e5b14ad3f872177756bac73146305448e6c2010c5ff8d812af67c257"
+      }
+    ],
+    "decision_sha256": "8f31948daf36ceb6a21437d9147502df20ca180609f4e1966c9823507fb8d29f"
+  },
+  {
+    "target": "rule/qianli.start",
+    "sha256": "3ac2e566a0a07a0b0f0a2ccc277d647c7eae7773477a2c4c8df39ad582d0bd17",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "千里按有向节距整三日折周年，再折余日时，覆盖闰日、月末、缺时与交节不确定性。",
+    "warrant": "千里按北京瞬间取前后十二节，以整三日折公历足年再加余天；不足时辰比例内插、月末及闰日同日缺失取月末、分钟呈现均为工程映射。480组首运与独立折算相符，442组与默认整月法不同。闰日、月末、两性及9个模拟间隔共36组，326小时为4岁另190天，388小时为5岁另140天。纯干支不出交运时间，缺时、缺性别停排。37个整分交节含1991-12-07 22:56，正刻及前后1分钟停排，正负2分钟排运。1995立春换算UTC、印度当地时刻及当地午时均保留歧义。 交节边界修复者 /root/p1_fix_time。终验重跑480盘、36组模拟间隔与整分钟交节；无公历、缺性别和未知时辰均无千里交运日期。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A03": "df6d93e965b8aaa7021ec1e226d808d01c4e25591ab792201d55536f965b44ef"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 213,
+        "quote": "正月立春节，二月惊蛰节，三月清明节",
+        "warrant": "节与中气有别"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 287,
+        "quote": "运若顺行，从生日生时，数至最近未来节之日时，运若逆行，从生日生时，数至最近已往节之日时",
+        "warrant": "两向均量实距"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 287,
+        "quote": "每三日为一岁，每一日为百二十天，每一时为十天",
+        "warrant": "折算比例"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 301,
+        "quote": "共十六天又二时",
+        "warrant": "顺行间隔"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 308,
+        "quote": "方算五岁足，再加百四十天",
+        "warrant": "足岁余天"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 322,
+        "quote": "共十三天又七时",
+        "warrant": "逆行间隔"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 329,
+        "quote": "方算四岁足",
+        "warrant": "逆行整年"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 329,
+        "quote": "再加百九十天",
+        "warrant": "逆行余天"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "65be7948df388e3b7e6651698b944dff0b3b47b675b9febcea22f1a41b054cf5",
+    "initial_review": {
+      "sha256": "bdbf60013757adff960ed0b9558069c7a95518ef1117f80bcddc082e534eb2cc",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "dayun_table(remainder_in_days=True) 取北京瞬间，按公历足年加余数，闰日截月末和不足时辰按比例折算属工程映射。480组与独立折算相符，其中442组与整月法不同。两性、两月末、9种模拟间隔共36组，326小时得4岁另190天，388小时得5岁另140天。纯四柱无起运时间。1991-12-07 22:56 前后各1分钟触发限制，正好大雪却定唯一交运时刻，1995-02-04 申时跨立春亦漏报，边界未满足。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.start",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审8条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。千里无日期档缺交运时刻，带日期档交运起点与上轮呈现逐字相同。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.start",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。千里无公历档无起运日期，日期旧档交运时间与前一轮一致。新增模板只说明缺日期时的界限。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.start",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "44142f24ee3a9ce3dccbe89a6c0cad1022c3d143b964a9c2d343dcb5c766817c"
+  },
+  {
+    "target": "rule/qianli.decades",
+    "sha256": "6205d3b5a785b11a274b42df69c97238bf07111d52012fde71385ca2e561633c",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "千里十年运干支并看，五年中点前后权重、年内切分及文本呈现，检查交运起点的入口依赖。",
+    "warrant": "以公历交运起点加整十年，各步起点加60个月为中点，月末截断和分钟呈现属工程约定。480组八步和中点独立复算均符。2000-01-01 10时男问2007年无匹配，2008年仅从交运起列，2013年03-02 11:06由干七支三换为干三支七，2018年同日同刻第二运恢复干七支三，2088年止于第八运终点。2013、2018两份渲染正文与结构切点相符。权重只表示侧重。1995-02-04申时与1991-12-07 22:56均停排，原错切点已消失。 交节边界修复者 /root/p1_fix_time。终验重跑480盘、年内切运和五年切点，2013及2018年的实际渲染仍与上述切点一致，无日期盘无分段。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A14": "0b5118057c77b1dcec5165872141be74e654dfa2959de45268c140c707afd8af"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1917,
+        "quote": "古法以一干及一支为一运。一运管十年",
+        "warrant": "十年一运"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1917,
+        "quote": "管见谓折衷办法，最为精当",
+        "warrant": "作者采用折衷法"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1917,
+        "quote": "前五年注重甲字，兼看午字甲占七分，午占三分",
+        "warrant": "前段并看"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1917,
+        "quote": "后五年注重午字，兼看甲字，午居七分。甲居三分",
+        "warrant": "后段交换"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1919,
+        "quote": "前五年七分，甲而三分，戌凶多于吉。后五年七分，戌而三分甲",
+        "warrant": "另一组异向运的复例"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "6f1f52354a0abedd0a2c5227545a49ec9e4525eb21877d7e26191f7021769f85",
+    "initial_review": {
+      "sha256": "52834244fe0ec480a2adfb9bd5d4d83a41c3933903bd39ddae64cc5f00f545bf",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "从首运起算整十年，每步另加60个公历月为切点，月末截断属于工程约定。480组八步及中点独立复算相符。2000-01-01 10时男问2007年无匹配，2013年在03-02 11:06切换，结构与正文均由干七支三换为干三支七，2018年同日同刻换运后恢复干七支三。权重只示侧重。1995-02-04 申时跨立春仍给唯一切点2000-02-08 14:18，故完整路径暂缓。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.decades",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审5条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。2000-01-01 10:00男盘2013与2018年交界在03-02T11:06，五年换重及十年换运的正文和各视图逐字一致。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.decades",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。有公历日期的2000-01-01 10:00男盘，2013及2018年03-02T11:06切点重放一致，五年换重、十年换运未改变。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.decades",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "ed7b95f94d9812328f92a308245c84f038ed6b068fbacb1521f58c1031449a77"
+  },
+  {
+    "target": "rule/qianli.blade",
+    "sha256": "6e09bb553e48ced1c14cfb2fd8b98a61f071c3b056fd72b157a1e1243bbcc169",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "千里十日干在四柱以帝旺取刃，含阴干与月刃取格分界。",
+    "warrant": "据禄位顺逆与逐干明列交叉核对，以1324行丁己刃在巳解1322行形误。十干十二支120组合得10组命中、110组不命中，同支四现保留四处。十个月支见刃盘仅甲庚壬三组取月刃，乙日寅月另取伤官。修复后1991-09-08午时报跨白露，分析层不出唯一见刃判断；11:24辛日申月见申刃，11:31酉月无刃。审定仅及千里见刃和取格分界，另外七干的具体格局选择另有规则。 交节边界修复者 /root/p1_fix_time。终验核时辰输入路径，1991-09-08白露午时保留候选，11:24见申刃、11:31无，时序缺失未改变独立取刃函数。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A07": "0ef6ea6d7e090faa684e868f9030281f4b2b502318c659e5632e099fb84be719"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1319,
+        "quote": "甲见寅，乙见卯，丙戊见巳，丁己见午，庚见申，辛见酉，壬见亥，癸见子",
+        "warrant": "禄位"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1321,
+        "quote": "惟阳顺阴逆，阴干以后作前",
+        "warrant": "刃的移动方向"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1322,
+        "quote": "按甲见卯，乙见寅，丙戊见午，丁已见已，庚见酉，辛见申，壬见子，癸见亥，皆为刃",
+        "warrant": "照录形误"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1324,
+        "quote": "丁己刃在巳",
+        "warrant": "同章校证"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1325,
+        "quote": "禄前一位，即帝旺耳",
+        "warrant": "与程序取法等价"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1816,
+        "quote": "除甲日卯月，庚日酉月，壬日子月，无别格可取，只得取刃",
+        "warrant": "限制取格"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1817,
+        "quote": "乙日寅月，不取刃格",
+        "warrant": "见刃并不必取格"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "38f6037270bcf23d32116a14a3b8220ab2e29b63232126543eaeea749c84003b",
+    "initial_review": {
+      "sha256": "351b4fd46c391a0cb3084cb4da1917fd84f045a5a1f8430aa72e20e74d056c23",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "按禄位顺逆与明列刃支核对，以1324行丁己刃在巳补证1322行形误。独立十干×十二支120组，10组命中，110组不命中，同支四现保留四处。十种月支见刃盘仅甲庚壬三组取月刃，乙寅另取伤官。实际输入1991-09-08午时跨11:27:21白露，11:24辛日丙申月见申刃，按午时却判唯一丁酉月而直接无刃。上游时辰跨界漏判使完整交付暂缓。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.blade",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审7条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。两处呈现文件仅涉及流年投影及冲克列表，未写入见刃、月刃定格或主判。日期盘与纯四柱盘主判对照一致。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.blade",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。逐处对照本轮变更，见刃与月刃判格均未参与冲克计数和时间精度调整，千里旧档主判一致。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.blade",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "71633cace12d5e9fa92e325fb45ac5574c85a41c889afdbb18006d3c999c150f"
+  },
+  {
+    "target": "rule/qianli.season",
+    "sha256": "41321b99e50783d43936b9713fa166b0a852f0d3d1b33159f250608ba6dd477d",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "accepted",
+    "scope": "千里四立前十八天、旺令、年日时三支的长生阶段和气盛数，另查边界输入。",
+    "warrant": "十干十二支120格依逐干长生及阳顺阴逆复核，前五态气盛；癸行543结语与542及其余九干异，按前五态与同书多数分段读。四立前十八日另取土，公历切点、同刻归后、表外误差窗及同日子时两段合看属工程映射。纯四柱季末四支留空。P1.37独立读1900至2100节表逐项减18天，804个切点的当日子时全部保留歧义，原771个漏判归零；前后两日1608组归属均符，原36个次日误报归零。其余时辰8844组按半开民用时段另算，735组跨界，8109组可定，切点前后及所在分钟2412组皆符。CLI及渲染核1984-01-17 00:59水、23:59土，子时季令待核，次日子时土旺。印度当地子时和戌时留空、亥时土旺，符合北京标准时切点。交节边界修复者 /root/p1_fix_time。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A16": "f45052c29c5ee6085fb57c751d35dc63b4646e80e00179580b2a97b25575c993"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 383,
+        "quote": "四立为立春，立夏，立秋，立冬",
+        "warrant": "四界"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 381,
+        "quote": "旺于春（最旺），相于冬（次旺）",
+        "warrant": "木"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 420,
+        "quote": "旺于夏（最旺），相于春（次旺）",
+        "warrant": "火"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 458,
+        "quote": "旺于四立前各十八天（最旺）",
+        "warrant": "土"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 494,
+        "quote": "旺于秋（最旺），相于四立前各十八天（次旺）",
+        "warrant": "金"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 544,
+        "quote": "旺于冬（最旺），相于秋（次旺）",
+        "warrant": "水"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 379,
+        "quote": "长生在亥，沐浴在子，冠带在丑，临官在寅，帝旺在卯（以上为气之盛）",
+        "warrant": "阳干气盛五态"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 399,
+        "quote": "长生在午，沐浴在巳，冠带在辰，临官在卯，帝旺在寅（以上为气之盛）",
+        "warrant": "阴干逆序"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 542,
+        "quote": "帝旺在亥（以上为气之盛）",
+        "warrant": "癸干前五态"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 543,
+        "quote": "养于辰（以上为气之盛）",
+        "warrant": "癸行后七态结语与其他干互异"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 981,
+        "quote": "但年日时支得气",
+        "warrant": "另核三支"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 605,
+        "quote": "阳干顺行，阴干逆行",
+        "warrant": "异书复核顺逆"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 418,
+        "quote": "长生在寅",
+        "warrant": "丙火顺行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 437,
+        "quote": "长生在酉",
+        "warrant": "丁火逆行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 456,
+        "quote": "长生在寅",
+        "warrant": "戊土顺行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 474,
+        "quote": "长生在酉",
+        "warrant": "己土逆行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 492,
+        "quote": "长在在巳",
+        "warrant": "庚金原文存形误，结合后四位核定"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 510,
+        "quote": "长生在子",
+        "warrant": "辛金逆行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 526,
+        "quote": "长生在申",
+        "warrant": "壬水顺行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 542,
+        "quote": "长生在卯",
+        "warrant": "癸水逆行"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2042,
+        "quote": "四立前各十八天土旺",
+        "warrant": "时势切点"
+      },
+      {
+        "book": "mingli_tanyuan_dz.dz.txt",
+        "line": 675,
+        "quote": "土于四立之前，各旺十八日",
+        "warrant": "互证季内四段土旺，以实际四立为锚"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "beeb07adbeb56c2c870c61bb0536c5b367fb7b76192d780eea5be6684569ac84",
+    "initial_review": {
+      "sha256": "db7e9c48e540a339a1137e8e7814f18f360acf11626dcfe780886cf01aa32482",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "hold",
+      "warrant": "十干逐支120格对长生起点和阳顺阴逆，前五态气盛；癸行543末尾再写气盛与同书多数段落不一致，采用542行及540前诸干同构。年日时支计数与月令分列。2000年四立前433小时、431小时及后1小时12组均符，四个十八天切点时辰输入均留空，纯四柱辰未戌丑亦留空。1995-02-04申时实际横跨立春，15:10土旺、15:15木旺，按时辰却给唯一木旺，月界漏判待修。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.season",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.45增量复核。原审22条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。千里纯四柱男女及缺性别均保留月令规则轨迹，主判未因冲克筛选而改动。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.season",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。纯四柱旧档摘要与分档改正时间说明，日期旧档时令判读及千里格局主判呈现维持上轮。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.season",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "accepted",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形两组过滤后无大运时三档计数由2归零，混合分组两向验证均保留大运1项。仅修正呈现，原规则审定维持。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "b2deb34f128d20090c5e007967405c07ce3cfd1e270fd3cb106e4b4db6da3e21"
+  },
+  {
+    "target": "rule/qianli.years",
+    "sha256": "b09039b5c0b5fa6b5da82a4064693733372ad3a357a9a1f8af3727a454a49dc2",
+    "author_id": "legacy:3bb4d0a",
+    "reviewer_id": "/root/p1_decades",
+    "review_status": "independent_model",
+    "decision": "disputed",
+    "scope": "千里年干支对格局用神、原局克合与同期运之生制，按年不分半年。",
+    "warrant": "复跑1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。只给财、印和支同用神及四项原局克合，缺天干对地支的克挫。去性别后同类命中保留，四项原局克合与大运一起丢失。years 只在匹配到运时写出原局关系，_constraints 仅查原局或大运对岁同轴克合，缺年干支互助互挫、运助岁、运制或生辅克合之神。B010-A15 的实际适用条件仍未落实。 交节边界修复者 /root/p1_fix_time。P1.30终验逐项重现，缺性别时原局克合依旧由4项降至0项。无日期盘不再生成占位年，不能补上已知日期时的作用关系。",
+    "independent_retrieval": true,
+    "claims": {
+      "B010-A15": "9571a9d94868bd761746bd81bf0c441c13586582cd15101e185b8d5136638b5a"
+    },
+    "implementation_files": [
+      "bazi/scripts/analyze.py",
+      "bazi/scripts/chart.py",
+      "bazi/scripts/input_normalize.py",
+      "bazi/scripts/lunar_calendar.py",
+      "bazi/data/lunar/lunar_table.json",
+      "bazi/scripts/true_solar.py",
+      "bazi/scripts/time_tz.py",
+      "bazi/core/yishu_core/ganzhi_calendar.py",
+      "bazi/core/yishu_core/solar_terms.py",
+      "bazi/data/solar_terms/solar_terms_table.json",
+      "bazi/core/yishu_core/ming_tables.py",
+      "bazi/core/yishu_core/relations.py",
+      "bazi/core/yishu_core/symbols.py",
+      "bazi/scripts/bazi_factors/_common.py",
+      "bazi/scripts/bazi_factors/qianli.py",
+      "bazi/scripts/bazi_factors/dayun.py",
+      "bazi/scripts/bazi_factors/rule_trace.py",
+      "bazi/data/rules/schools.json",
+      "bazi/data/rules/reviewed.json",
+      "bazi/scripts/narrate.py",
+      "bazi/scripts/render.py",
+      "bazi/scripts/bazi_factors/__init__.py",
+      "bazi/data/narrative_templates.json"
+    ],
+    "evidence": [
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1985,
+        "quote": "为局中他神克去或合住，善而不善",
+        "warrant": "原局制约"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1986,
+        "quote": "恶而不恶，然亦不善，平庸而已",
+        "warrant": "相反方向同须核验"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1992,
+        "quote": "若运来制住克合之神，则仍佳妙",
+        "warrant": "大运救应"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1995,
+        "quote": "若运来生辅克合之神，则吉多凶少",
+        "warrant": "运可能扶助约束者"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1996,
+        "quote": "流年善，运若生助之，则更善",
+        "warrant": "运直接生助流年"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 1999,
+        "quote": "流年恶，运若克挫之，则恶力减轻",
+        "warrant": "运直接制约流年"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2001,
+        "quote": "当以干支并看，最较精确",
+        "warrant": "反对分半年"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2005,
+        "quote": "流年天干，不利于用神，地支益助用神",
+        "warrant": "年干与年支可相反"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2008,
+        "quote": "流年地支，利于用神，而天干再辅助之",
+        "warrant": "年内相辅"
+      },
+      {
+        "book": "qianli_minggao_dz.dz.txt",
+        "line": 2012,
+        "quote": "流年地支，利于用神，而天干克挫之，吉力减轻",
+        "warrant": "年内相挫"
+      }
+    ],
+    "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3",
+    "source_evidence_sha256": "ad840e366192ae6f9b2d72b6be78b163250b138112d35e2c7759f5fe94a63e00",
+    "initial_review": {
+      "sha256": "8db5f7fd32bdc94d4f69b205e2c088b0e3ff11ef6bd84ce8124b7141f47da131",
+      "reviewer_id": "/root/p1_decades",
+      "decision": "disputed",
+      "warrant": "1990-01-05 10时男问2015年，格局用神印，乙未年甲戌运。程序给财、印和支同用神，原局四项克合，未记年干对年支的克挫。去性别仍有同用命中，原局四项随大运一起丢失。_constraints 仅查原局或运对岁同轴克合，缺年干支之间相辅或相挫、运助岁、运制或生辅克合之神。仅以同组识别利害及仅列克合不足以承接反向绑定的整项主张。",
+      "revision": "3bb4d0aa8b1f"
+    },
+    "base_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.years",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "disputed",
+        "warrant": "P1.45增量复核。原审10条书证逐字、底本版本、主张与规则摘要相符。内存逆撤两文件的冲克及岁运交互显示改动后，23件依赖合并摘要复原。保留争议。1990-01-05 10:00问2015年，男盘原局克合4项，缺性别降至0，年内生制及岁运互助互挫缺环未由呈现修补。",
+        "previous_implementation_sha256": "784f582ad3f4f73d37c7acef4ff4578bb4f8d5e83ebbd06c0fba8e978585a991",
+        "implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9"
+      },
+      {
+        "target": "rule/qianli.years",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "disputed",
+        "warrant": "P1.49增量复核。逆撤本轮叙述、视图和模板变更后，23件依赖摘要与P1.45增量凭证吻合，原审书证、主张及规则摘要一致。维持争议。1990-01-05 10:00问2015年，千里男盘有4项原局克合，缺性别仍为0项。纯四柱精度和计数修订未解决该缺口。",
+        "previous_implementation_sha256": "8bd7138308e12c2f1afbf015c5f4d9e4f4e060facf18ec59dabb8434190063e9",
+        "implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d"
+      },
+      {
+        "target": "rule/qianli.years",
+        "reviewer_id": "/root/p1_replay",
+        "decision": "disputed",
+        "warrant": "P1.50字典形兼容复验。内存仅逆撤report_clashes一段，23件依赖摘要与P1.49凭证完全相同。纯四柱字典形冲克计数的显示修正未涉及千里流年原局和大运克合，保留上轮争议。",
+        "previous_implementation_sha256": "8f0e49b68ae06d5196ea931a16c0d4145ff6cf0e60965d3129e93a17877c8d2d",
+        "implementation_sha256": "ad84163f77f0c6eda43aacfc6ef0edb7034b8124b8e0e15782999f30dc0f65a3"
+      }
+    ],
+    "decision_sha256": "649e2d656f93b49ce0f08026370ab107ff47154ff7fad515e2ae1bae2b192915"
+  }
+]

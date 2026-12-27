@@ -362,6 +362,7 @@ def step2_identify_use_god(r: dict) -> dict:
                 "element": fu_shen_tmp.get("element", use_god_element),
                 "six_relation": use_god_category,
                 "is_fu_cang": True,
+                "is_month_break": _is_chong(fu_shen_tmp.get("branch"), month_branch),
                 "is_moving": False,
                 "is_world": False,
                 "is_at_month": False,
@@ -704,6 +705,9 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
     # 《增删卜易》源L3154「兄弟爻持世，索财不予」「应财生世，定怀忠」。
     if context["focus"] == "款项收回" and context.get("use_key") == "讨债":
         return _layer("索还款项→妻财", _QUESTION_USE_GOD_MAP["讨债"])
+    if context["focus"] in ("购买衣物", "购买车船", "购买动物", "买卖获利"):
+        key = context["use_key"]
+        return _layer(f"{context['focus']}按「{key}」取用", _QUESTION_USE_GOD_MAP[key])
 
     # --- 原书明写的取用法则优先（带引文可核；《增刪卜易·用神章》"占父母弟兄取用神者
     #     皆在用神章內詳之"——关系定了用神就定了，不该由现代问法词典猜） ---
@@ -930,7 +934,7 @@ def _find_use_god_positions(
                     "element": _branch_element(yao.get("earthly_branch", "")),
                     "is_moving": yao.get("is_moving", False),
                     "is_empty": yao.get("earthly_branch", "") in empty,
-                    "is_month_break": False,
+                    "is_month_break": _is_chong(yao.get("earthly_branch"), month_branch),
                     "reason": "世爻为用",
                 }]
         return []
@@ -950,7 +954,7 @@ def _find_use_god_positions(
                     "element": _branch_element(yao.get("earthly_branch", "")),
                     "is_moving": yao.get("is_moving", False),
                     "is_empty": yao.get("earthly_branch", "") in empty,
-                    "is_month_break": False,
+                    "is_month_break": _is_chong(yao.get("earthly_branch"), month_branch),
                     "reason": "应爻为用",
                 }]
         return []
@@ -1008,7 +1012,7 @@ def _find_use_god_positions(
                 "element": _branch_element(cb),
                 "is_moving": False,
                 "is_empty": cb in empty,
-                "is_month_break": False,
+                "is_month_break": _is_chong(cb, month_branch),
                 "is_at_month": cb == month_branch,
                 "reason": "化出用神",
                 "huachu": True,

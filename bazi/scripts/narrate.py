@@ -253,9 +253,26 @@ def boundary_lines(a: dict) -> list[str]:
     return lines
 
 
+def report_years(a: dict) -> list[dict]:
+    """旧四柱盘可能保存了占位纪元，重放时只展示有日期锚点的年份。"""
+    if (a.get("birth") or {}).get("datetime_source") == "ganzhi":
+        return []
+    return (a.get("conclusion") or {}).get("liunian") or []
+
+
+def report_clashes(a: dict):
+    clashes = a.get("tian_ke_di_chong") or []
+    if (a.get("birth") or {}).get("datetime_source") != "ganzhi":
+        return clashes
+    # 占位流年派生项没有公历依据，保留能从月柱确定的运序项。
+    if isinstance(clashes, dict):
+        clashes = [row for side in ("天克", "地冲") for row in clashes.get(side) or []]
+    return [row for row in clashes if isinstance(row, dict) and row.get("kind") == "dayun"]
+
+
 def _year_lines(a: dict) -> list[str]:
     con = a.get("conclusion") or {}
-    years = con.get("liunian") or []
+    years = report_years(a)
     if len(years) != 1:
         return []
     y = years[0]
@@ -321,6 +338,8 @@ def brief(a: dict) -> str:
     precision = status.get("time_precision")
     label = {"minute": "精确到分钟", "branch": "仅知时辰，按代表时刻估算",
              "unknown": "时辰未知，只读年月日"}.get(precision, "按所给干支")
+    if (a.get("birth") or {}).get("datetime_source") == "ganzhi":
+        label = "仅给四柱，缺公历时刻"
     affected = status.get("boundary_fields") or []
     fixed = [(name if affected else "") + pillars[k]
              for k, name in (("year", "年柱 "), ("month", "月柱 "), ("day", "日柱 "), ("hour", "时柱 "))
@@ -340,6 +359,8 @@ def brief(a: dict) -> str:
         asks_pattern = "pattern" in topics
         asks_use = "use" in topics
         asks_work = "work" in topics
+        if "year" in topics and (a.get("birth") or {}).get("datetime_source") == "ganzhi":
+            lines.append("仅凭四柱无法确定出生年份。请补充出生日期和时刻，再核对所问流年。")
         if "strength" in topics or overview:
             level = s["强弱"]
             lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
@@ -372,8 +393,8 @@ def brief(a: dict) -> str:
                 lines.append("问题涉及多个年份，本次只对照上面这一年，不能据此比较其余年份。")
             else:
                 lines.append("问题涉及多个年份。请分别指定所问年份，逐年核对流年和同期大运。")
-        elif re.search("流年|岁运|流月", q) and len(con.get("liunian") or []) > 1:
-            years = con["liunian"]
+        elif re.search("流年|岁运|流月", q) and len(report_years(a)) > 1:
+            years = report_years(a)
             lines.append(f"流年表仅覆盖 {years[0]['year']} 至 {years[-1]['year']}，"
                          "请指定所问年份再作对照。")
         calendar = a.get("question_calendar") or {}
@@ -467,6 +488,8 @@ def brief(a: dict) -> str:
                 lines.append(f"按主格论为{con['pattern_cheng_bai']}，只说明结构条件。")
         if overview or asks_use or asks_pattern or (asks_work and not year_lines):
             compare = con.get("tiaohou_fuyi_conflict") or {}
+            if sp.get("tiaohou_phase"):
+                lines.append("酉月乙日须分秋分前后，本盘" + sp["tiaohou_phase"] + "。")
             if compare.get("tiaohou_perspective"):
                 lines.append(compare["tiaohou_perspective"].replace("=", "为") + "。")
             elif asks_use and "pattern_use" in sp:
@@ -641,8 +664,9 @@ def _report_details(a: dict) -> str:
     if a.get("dayun"):
         notes.extend(["", "### 大运", "", "| 运 | 起点（北京时） | 起运岁数（约） |", "|---|---|---|"])
         for run in a["dayun"]:
-            notes.append(f"| {run['ganzhi']} | {run.get('start_datetime') or '缺出生时刻'} | {run['start_age']} |")
-    annual = a["conclusion"].get("liunian") or []
+            age = run.get("start_age") if run.get("start_datetime") else "未定"
+            notes.append(f"| {run['ganzhi']} | {run.get('start_datetime') or '缺出生时刻'} | {age} |")
+    annual = report_years(a)
     if len(annual) > 1:
         notes.extend(["", "### 流年", "", "、".join(f"{y['year']}年{y['ganzhi']}" for y in annual)])
     return "\n".join(notes)
@@ -786,11 +810,12 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
     if single_year:
         dayun = [row for row in dayun if row["index"] in active]
     if dayun and not single_year:
-        lines.append(_SECTION_LABELS["dayun"])
+        lines.append(_SECTION_LABELS["dayun" if dayun[0].get("start_datetime") else "dayun_order_only"])
         for d in dayun:
             start = d.get("start_datetime")
+            ages = f"{d['start_age']}–{d['end_age']} 岁" if start else "起运岁数未定"
             lines.append(
-                f"- {d.get('start_age')}–{d.get('end_age')} 岁　{d.get('ganzhi')}"
+                f"- {ages}　{d.get('ganzhi')}"
                 f"（{d.get('ten_god') or '—'}）" + (f"　{start[:10]} 起" if start else "")
             )
         sui = _dts_verse("歲運論")
@@ -801,20 +826,23 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
         # 缺性别 → 大运算不了。**正文必须说出来**，否则读者会以为此人无大运。
         # 与 analyze 的 DAYUN_SKIPPED_NO_GENDER 告警同源（同一判据两处呈现：
         # JSON 给机器、正文给读者）。
-        lines.append(_SECTION_LABELS["dayun"])
+        lines.append("**大运**")
         lines.append("- **本次未排大运**：未提供性别，而大运顺逆由「年干阴阳 × 性别」决定，"
                      "缺其一无法判定，故不按任一方向硬算。")
-        lines.append("- 四柱、十神、藏干、强弱、格局、调候与流年**不受影响**；"
-                     "补 `--gender 男|女` 重跑即得 8 步大运。")
+        if (a.get("birth") or {}).get("datetime_source") == "ganzhi":
+            lines.append("- 补性别可核顺逆和运序，确定交运岁数与流年还需要出生日期和时刻。")
+        else:
+            lines.append("- 四柱、十神、藏干、强弱、格局、调候与流年**不受影响**；"
+                         "补 `--gender 男|女` 重跑即得 8 步大运。")
         lines.append("")
     xs = con.get("dayun_liunian") or []
-    if xs and len(con.get("liunian") or []) > 1:
+    if xs and len(report_years(a)) > 1:
         lines.append(_SECTION_LABELS["dayun_liunian"])
         for x in xs[:4]:
             rel = "；".join(r.get("text", "") for r in (x.get("relations") or [])[:2])
             lines.append(f"- {x.get('year')}（{x.get('liunian')}）× 运{x.get('dayun')}：{rel or '—'}")
         lines.append("")
-    liunian = con.get("liunian") or []
+    liunian = report_years(a)
     if len(liunian) > 1:
         head = "、".join(f"{x.get('year')}{x.get('ganzhi')}({x.get('ten_god') or '—'})" for x in liunian[:6])
         lines.append(f"**流年前六年**（干支×十神对照，不批吉凶）：{head}…")
@@ -823,7 +851,7 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
     ty = a.get("tai_yuan")
     sh = a.get("san_hui") or []
     combos = a.get("ten_god_combos") or []
-    tkdc = a.get("tian_ke_di_chong") or []
+    tkdc = report_clashes(a)
     if ty or sh or combos or tkdc:
         lines.append(_SECTION_LABELS["structure"])
         if ty:
@@ -833,13 +861,13 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
                 f"{x.get('element')}局（{'、'.join(x.get('branches') or [])}）" for x in sh) + "。")
         if combos:
             lines.append("- 十神组合：" + "、".join(c.get("name") for c in combos) + "。")
-        if tkdc:
+        if isinstance(tkdc, list) and tkdc:
             lines.append("- 天克地冲：" + "；".join(t.get("text") for t in tkdc) + "。")
         lines.append("")
     # 行运引动（#31②③）：运干/运支对**本命四柱**的结构标签。独立成列——不并入本命判档、
     # 不覆写格局成败结论，只把「运到了哪一步动了命里哪一支」摆出来供回指书例。
     yin = a.get("dayun_ming_yindong") or []
-    sui = a.get("liunian_ming_yindong") or []
+    sui = (a.get("liunian_ming_yindong") or []) if liunian else []
     cheng = a.get("dayun_cheng_bai") or []
     if single_year:
         yin = [h for h in yin if h.get("dayun_index") in active]
@@ -854,7 +882,9 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
                 verdict = "、".join(c.get("verdict") or [])
                 seg = "；".join(str(r.get("text") or "") for r in
                               (yin_map.get(gz, {}) or {}).get("relations") or [])
-                line = f"- 大运{gz}（{c.get('start_age')}岁起）：裁决【{verdict}】"
+                age = f"（{c['start_age']}岁起）" if c.get("start_age") is not None and any(
+                    run.get("start_datetime") and run.get("ganzhi") == gz for run in dayun) else ""
+                line = f"- 大运{gz}{age}：裁决【{verdict}】"
                 if c.get("detail"):
                     line += f"；{c['detail']}"
                 elif seg:

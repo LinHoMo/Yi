@@ -8,6 +8,9 @@
 """
 from __future__ import annotations
 
+from input_normalize import birth_side_of_boundary
+from yishu_core.ganzhi_calendar import qualified_term
+from .dayun import _birth_instant_dt
 from ._common import (
     _CB,
     _CONG,
@@ -288,6 +291,20 @@ def _yin_cai_tui_wei_check(chart_json: dict, month_main_god: str, pattern: str) 
     }
 
 
+def _seasonal_use(chart: dict, month: str, day: str) -> tuple[dict | None, str]:
+    if (month, day) != ("酉", "乙"):
+        return tiaohou_of(month, day), ""
+    instant = _birth_instant_dt(chart)
+    if instant is None:
+        return None, "秋分前后未定"
+    term = qualified_term(instant.year, "秋分")
+    side = birth_side_of_boundary(chart, term["instant"], approximate=not term["in_table"])
+    if side is None:
+        return None, "秋分前后未定"
+    before = side == "before"
+    return tiaohou_of(month, day, before_equinox=before), "秋分前" if before else "秋分后"
+
+
 def strength_and_pattern(chart_json: dict) -> dict:
     """四柱 → {strength, strength_score, pattern, pattern_basis, useful_gods, taboo_gods}。"""
     pillars = chart_json.get("pillars") or {}
@@ -428,6 +445,7 @@ def strength_and_pattern(chart_json: dict) -> dict:
                                  tentative_from=bool(tentative_from),
                                  strength=strength,
                                  from_type=from_type or "")
+    seasonal_use, phase = _seasonal_use(chart_json, month_branch, day_stem)
 
     return {
         "strength": strength,
@@ -456,7 +474,8 @@ def strength_and_pattern(chart_json: dict) -> dict:
         "hua_type": hua.get("type") or "",
         "hua_basis": hua.get("basis") or "",
         "hua_reason": hua.get("reason") or "",
-        "tiaohou": tiaohou_of(month_branch, day_stem),
+        "tiaohou": seasonal_use,
+        "tiaohou_phase": phase,
         "useful_gods": useful,
         "taboo_gods": taboo,
         "useful_basis": (

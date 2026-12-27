@@ -66,7 +66,7 @@ def delivery_texts(subject: str) -> dict[str, str]:
     return texts
 
 
-def rule_inventory(subject: str, registry: dict, entries: list[dict]) -> tuple[dict, dict]:
+def rule_inventory(subject: str, registry: dict, entries: list[dict]) -> tuple[dict, dict, dict]:
     groups = defaultdict(list)
     for row in registry["rules"] + registry.get("profile_rules", []):
         groups[row["rule_id"]].append(row)
@@ -74,18 +74,90 @@ def rule_inventory(subject: str, registry: dict, entries: list[dict]) -> tuple[d
         active = read(ROOT / subject / "rules/registry.json")
         for row in active["rules"] + active["verdict_overrides"]:
             groups[row["rule_id"]].append(row)
-    bound = {e["rule_id"]: e["claim_id"] for e in entries if e["kind"] == "rule"}
+    bound = defaultdict(set)
+    for entry in entries:
+        if entry["kind"] == "rule":
+            bound[entry["rule_id"]].add(entry["claim_id"])
     hashes = {}
+    implementations = {}
     for key, rows in groups.items():
         impl = {}
         for row in rows:
             rel = row.get("impl", "rules/rule_engine.py").split(":")[0].removeprefix(subject + "/")
             impl[rel] = builder._sha256_bytes(builder.package_bytes(ROOT / subject / rel))
         hashes[key] = digest({"rules": rows, "implementation": impl})
-    return hashes, bound
+        implementations[key] = {f"{subject}/{path}" for path in impl}
+    return hashes, bound, implementations
 
 
-def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dict) -> set[str]:
+def implementation_digest(subject: str, files: list[str]) -> str:
+    """把复核者实际核过的上下游文件名和交付字节一起绑定。"""
+    if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
+        raise ValueError("缺执行依赖清单")
+    if len(files) != len(set(files)):
+        raise ValueError("重复的执行依赖")
+    hashes = {}
+    for rel in files:
+        path = (ROOT / rel).resolve()
+        if (not path.is_relative_to(ROOT / subject) or path.relative_to(ROOT).as_posix() != rel
+                or not path.is_file() or path.suffix not in (".py", ".json")):
+            raise ValueError(f"执行依赖无效 {rel}")
+        hashes[rel] = builder._sha256_bytes(builder.package_bytes(path))
+    return digest(hashes)
+
+
+def source_digest(subject: str, evidence: list[dict]) -> str:
+    """逐行核实复核者的独立取证。换本、换字或修改取证说明须重新绑定。"""
+    if not isinstance(evidence, list) or not evidence:
+        raise ValueError("缺独立原文证据")
+    sources = {book["file"]: book["sha256"] for book in read(ROOT / "library/books/registry.json")["books"]
+               if book["subject"] == subject}
+    versions, texts = {}, {}
+    for item in evidence:
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k].strip()
+                                                 for k in ("book", "quote", "warrant")):
+            raise ValueError("独立取证缺书名、引文或理由")
+        book, line = item["book"], item.get("line")
+        if book not in sources:
+            raise ValueError(f"本科底本未登记 {book}")
+        if book not in texts:
+            raw = (ROOT / "library/books" / subject / book).read_bytes()
+            versions[book] = hashlib.sha256(raw).hexdigest()
+            if versions[book] != sources[book]:
+                raise ValueError(f"底本与登记字节不符 {book}")
+            texts[book] = raw.decode("utf-8").splitlines()
+        if (type(line) is not int or not 1 <= line <= len(texts[book])
+                or item["quote"] not in texts[book][line - 1]):
+            raise ValueError(f"{book} 第 {line} 行缺逐字证据")
+    return digest({"sources": versions, "evidence": evidence})
+
+
+def decision_digest(record: dict) -> str:
+    """归档后如有改判、改范围或改依赖，旧复核凭证失效。"""
+    return digest({key: value for key, value in record.items() if key != "decision_sha256"})
+
+
+def verified_chain(record: dict) -> bool:
+    if record.get("decision_sha256") != decision_digest(record):
+        return False
+    previous = record.get("base_implementation_sha256", record.get("implementation_sha256"))
+    reviews = record.get("incremental_reviews", [])
+    if not isinstance(reviews, list):
+        return False
+    for review in reviews:
+        if (not isinstance(review, dict) or review.get("decision") != "accepted"
+                or review.get("target") != record["target"]
+                or review.get("previous_implementation_sha256") != previous
+                or not all(isinstance(review.get(k), str) and review[k].strip()
+                           for k in ("reviewer_id", "warrant", "implementation_sha256"))
+                or review["reviewer_id"].strip() == record["author_id"].strip()):
+            return False
+        previous = review["implementation_sha256"]
+    return previous == record.get("implementation_sha256")
+
+
+def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dict, *,
+                     subject: str, implementations: dict) -> set[str]:
     """原理卡只支持该主张。整条规则、逐件文案另核内容、适用范围和例外。"""
     if not isinstance(records, list):
         raise ValueError("交付复核须为记录数组")
@@ -107,8 +179,19 @@ def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dic
         refs = row.get("claims")
         if not isinstance(refs, dict) or any(cid not in evidence or evidence[cid] != sha for cid, sha in refs.items()):
             continue
-        if name.startswith("rule/") and bindings.get(name[5:]) not in refs:
-            continue
+        if name.startswith("rule/"):
+            rid = name[5:]
+            required = bindings.get(rid)
+            if not required or not required.issubset(refs) or not verified_chain(row):
+                continue
+            files = row.get("implementation_files")
+            try:
+                if (row.get("implementation_sha256") != implementation_digest(subject, files)
+                        or not implementations[rid].issubset(files)
+                        or row.get("source_evidence_sha256") != source_digest(subject, row.get("evidence"))):
+                    continue
+            except (ValueError, OSError):
+                continue
         if refs:
             if row.get("independent_retrieval") is not True:
                 continue
@@ -123,25 +206,42 @@ def inventory(subject: str) -> dict:
     rules = ROOT / subject / "data/rules"
     registry = read((rules / "legacy" if subject == "liuyao" else rules) / "rule_registry.json")
     entries = read(rules / "reviewed.json")["entries"]
-    registered, bound = rule_inventory(subject, registry, entries)
+    registered, bound, implementations = rule_inventory(subject, registry, entries)
     profiles = read(rules / "schools.json")["profiles"]
     issues = read(rules / "divergences.json")["entries"]
     eligible = research_matrix(subject, profiles, issues, rankings_only=True)
     texts = delivery_texts(subject)
     targets = texts | {"rule/" + rid: sha for rid, sha in registered.items()}
-    done = review_coverage(subject, entries, targets, bound)
+    done = review_coverage(subject, entries, targets, bound, implementations)
+    uncovered = []
+    if subject == "bazi":
+        # 一条月令旁证不能解除整张调候表的审定阻断。
+        table = read(ROOT / subject / "data/tiaohou_quotes.json")
+        cells = {e["lookup"]["month_branch"] + e["lookup"]["day_stem"]: e["lookup"]
+                 for e in entries if e.get("rule_id") == "ming.tiaohou"}
+        for row in table.values():
+            cell = row["branch"] + row["stem"]
+            if cell not in cells:
+                uncovered.append(cell)
+            elif (cells[cell]["main"], cells[cell]["assist"]) != (row["main"], row["assist"] or ""):
+                raise ValueError(f"调候 {cell} 主佐与审定范围不符")
+        if uncovered:
+            done.discard("rule/ming.tiaohou")
     return {"eligible_alternatives": [p for p, _ in eligible],
+            "unreviewed_lookup_cells": uncovered,
+            "rules_fully_reviewed": sorted(rid for rid in bound if "rule/" + rid in done),
             "rules_without_review": sorted(registered.keys() - bound.keys()),
             "rules_pending_full_review": sorted(rid for rid in bound if "rule/" + rid not in done),
             "reviewed_entries": len(entries), "legacy_texts_pending_review": sorted(texts.keys() - done),
             "review_targets": targets}
 
 
-def review_coverage(subject: str, entries: list[dict], targets: dict, bindings: dict) -> set[str]:
+def review_coverage(subject: str, entries: list[dict], targets: dict, bindings: dict,
+                    implementations: dict | None = None) -> set[str]:
     path = ROOT / "library/reading" / f"delivery-{subject}.json"
     records = read(path) if path.is_file() else []
     evidence = {e["claim_id"]: e["review_sha256"] for e in entries}
-    return reviewed_targets(records, targets, evidence, bindings)
+    return reviewed_targets(records, targets, evidence, bindings, subject=subject, implementations=implementations or {})
 
 
 def blockers(info: dict) -> list[str]:
@@ -252,17 +352,32 @@ def main() -> int:
             if len(blockers(bad)) != 1:
                 return 1
         target = "rule/example"
-        row = {"target": target, "sha256": "a" * 64, "decision": "accepted", "scope": "月破",
+        files = ["bazi/scripts/chart.py", "bazi/scripts/analyze.py"]
+        evidence = [{"book": "qiong_tong_bao_jian_dz.dz.txt", "line": 100,
+                     "quote": "正月乙木", "warrant": "负例夹具，核对月份和日干"}]
+        row = {"target": target, "sha256": "a" * 64, "decision": "accepted", "scope": "调候夹具",
                "author_id": "first", "reviewer_id": "second", "review_status": "independent_model",
-               "independent_retrieval": True, "warrant": "动静分判", "claims": {"C1": "b" * 64}}
+               "implementation_files": files, "implementation_sha256": implementation_digest("bazi", files),
+               "evidence": evidence, "source_evidence_sha256": source_digest("bazi", evidence),
+               "independent_retrieval": True, "warrant": "夹具", "claims": {"C1": "b" * 64, "C2": "c" * 64}}
         def valid(record):
-            return reviewed_targets([record], {target: row["sha256"]}, row["claims"], {"example": "C1"})
+            return reviewed_targets([record], {target: row["sha256"]}, row["claims"], {"example": {"C1", "C2"}},
+                                    subject="bazi", implementations={"example": {files[0]}})
 
-        if valid(row) != {target}:
+        row["decision_sha256"] = decision_digest(row)
+        if valid(row) != {target} or valid(row | {"scope": "另一范围"}):
             return 1
         for change in ({"reviewer_id": "first"}, {"decision": "hold"}, {"sha256": "x"},
+                       {"claims": {"C1": "b" * 64}}, {"evidence": []}, {"independent_retrieval": False},
+                       {"base_implementation_sha256": "missing", "incremental_reviews": []},
+                       {"evidence": [evidence[0] | {"line": 101}]}, {"source_evidence_sha256": "old"},
+                       {"implementation_files": files[:1]}, {"implementation_sha256": "old"},
+                       {"implementation_files": files[1:], "implementation_sha256": implementation_digest("bazi", files[1:])},
                        {"claims": {"C1": "old"}}, {"claims": {}, "scope": "usage_only"}):
-            if valid(row | change):
+            changed = row | change
+            changed["decision_sha256"] = decision_digest(changed)
+            if valid(changed):
+                print(f"× 交付复核负例被放行 {change}")
                 return 1
         try:
             check_plugin_files({"engine/skills/item": "a"}, {"engine/skills/item": "a", "src/index.js": "b"})

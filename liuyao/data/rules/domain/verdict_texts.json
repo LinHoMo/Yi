@@ -637,6 +637,10 @@
     }
   },
   "step5_yingqi_texts": {
+    "unsupported_break": {
+      "text": "用神静而月破，未得日辰或动爻生扶，暂缓定期。",
+      "basis": "《增删卜易》月破章第991行"
+    },
     "no_yingqi": {
       "text": "无应期可断",
       "basis": ""
@@ -1214,7 +1218,13 @@
       "text": "无解救之力"
     },
     "cr_023": {
-      "text": "动爻月破，力量减半"
+      "text": "月破而动，仍有作用"
+    },
+    "month_break_join": {
+      "text": "月破逢日合，可救"
+    },
+    "month_break_support": {
+      "text": "得动爻生扶，可候值合"
     },
     "cr_024": {
       "text": "又逢旬空，更为无力"

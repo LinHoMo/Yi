@@ -113,6 +113,17 @@
         "judgment": {"type": "string"},
         "conditions": {"type": "array", "items": {"type": "string"}},
         "counter_examples": {"type": "array", "items": {"type": "string"}},
+        "lookup": {
+          "type": "object",
+          "required": ["month_branch", "day_stem", "main", "assist"],
+          "additionalProperties": false,
+          "properties": {
+            "month_branch": {"type":"string", "pattern":"^[子丑寅卯辰巳午未申酉戌亥]$"},
+            "day_stem": {"type":"string", "pattern":"^[甲乙丙丁戊己庚辛壬癸]$"},
+            "main": {"type":"string", "pattern":"^[甲乙丙丁戊己庚辛壬癸]$"},
+            "assist": {"type":"string", "pattern":"^[甲乙丙丁戊己庚辛壬癸]?$"}
+          }
+        },
         "book": {"type": "string"}
       }
     }

@@ -111,6 +111,46 @@ def _is_chong(b1: str, b2: str) -> bool:
     return False
 
 
+def month_break_support(line: dict, day_branch: str, day_element: str, element: str,
+                        yao_lines: list, *, opposed: bool = False) -> str:
+    """月冲已定后，区分当值、日合、生扶、动变与无助。《增删卜易》692、991、1493 行。"""
+    branch = line.get("earthly_branch")
+    moving_support = False
+    for other in yao_lines:
+        if not other.get("is_moving"):
+            continue
+        source = other.get("earthly_branch")
+        source_element = BRANCH_ELEMENTS.get(source)
+        changed = other.get("changed_branch") or other.get("changed_earthly_branch")
+        # 551、553 行，回头克的动爻失力。合绊另论，与 step4 的回头克判据相同。
+        return_control = (changed and KE_CYCLE.get(BRANCH_ELEMENTS.get(changed)) == source_element
+                          and not _is_he(source, changed))
+        if other.get("position") == line.get("position"):
+            # 692 行，本位动化回头克与旁爻动克并列。化出之支和伏神不能借用本爻的回头克。
+            if return_control and line.get("is_moving") and source == branch:
+                return "self_controlled"
+            continue
+        if return_control:
+            continue
+        if KE_CYCLE.get(source_element) == element:
+            opposed = True
+        if SHENG_CYCLE.get(source_element) == element or source_element == element:
+            moving_support = True
+    if opposed:
+        return "opposed"
+    if branch and branch == day_branch:
+        return "on_day"
+    if _is_he(branch, day_branch):
+        return "day_join"
+    if day_element in SHENG_CYCLE and element in (day_element, SHENG_CYCLE[day_element]):
+        return "day_support"
+    if moving_support:
+        return "moving_support"
+    if line.get("is_moving") or line.get("huachu"):
+        return "moving"
+    return "unsupported"
+
+
 def get_empty_branches(day_stem: str) -> list[str]:
     """获取当日旬空的地支。
 

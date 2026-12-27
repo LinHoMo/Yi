@@ -148,7 +148,7 @@ analyze 顶层另带三个工程元数据键（chart 段不加；不进评分面
 - `strength` / `strength_score` / `pattern` / `useful_gods` / `taboo_gods`
 - `dayun`：8 步（干支、起止岁、**运干十神**、`approximate`）
   - `start_age` 按年保留一位小数，`start_age_years_decimal` 保留四位。`start_age_months` 和 `start_age_days` 分别为整年后的整月、整月后的余日。按三日一岁、一时辰十日折算，整月按公历推进，余量按每月三十日折算。
-  - `start_datetime` 是折算交运时刻（北京时，精确到分钟）。每步从首次交运时刻推进十个公历年。缺出生日期时不提供交运日期，估算值标为 `approximate=true`。
+  - `start_datetime` 是折算交运时刻（北京时，精确到分钟）。每步从首次交运时刻推进十个公历年。纯四柱缺公历锚点时，默认口径只给运序，起止岁、折算年月日和交运日期均为 `null`，流年为空数组。
 - `dayun_liunian` 只列与该流年有交集的运段。年中换运有两条，不在已排运段内或缺日期则留空。
 - `liunian` 按指定年列一行，未指定时从出生所属干支年起列十二行。指定年时 `liu_yue` 也按该年年干起寅月。
   - `year`＝**归属公历年（按立春切）**：条目干支所属干支年对应的民用公历年；年号锚点与干支步进统一在同一干支年区间（以立春交节 instant 为界，立春前出生者归属上一公历年）。条目内 `year` 与 `ganzhi` 同锚，不允许互相矛盾。

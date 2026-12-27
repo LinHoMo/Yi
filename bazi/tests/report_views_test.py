@@ -540,3 +540,56 @@ def test_evidence_uses_reviewed_matching_rule_only(monkeypatch, tmp_path):
         assert "源L" not in render_view(a, view)
     monkeypatch.setattr(rule_trace, "_MING_DATA", tmp_path / "absent")
     assert "__verified" not in render(a) and "原复核凭证已失效" in render(a)
+
+
+def test_tiaohou_uses_only_the_executed_cell_and_rechecks_saved_evidence():
+    def run(stamp):
+        result = analyze(chart("调候与扶抑", datetime_str=stamp, gender="男"))
+        step = next(s for s in result["rule_trace"] if s["rule_id"] == "ming.tiaohou")
+        return result, step
+
+    first, spring = run("1990-02-09 04:30")
+    autumn, ninth = run("1984-10-18 10:00")
+    assert [e["claim_id"] for e in spring["evidence"]] == ["B011-A01"]
+    assert [e["claim_id"] for e in ninth["evidence"]] == ["B011-A09"]
+    assert "B011-A01" in render(first) and "B011-A01" not in render(autumn)
+    assert "B011-A09" in render_view(autumn, "evidence")
+    ninth["evidence"] = spring["evidence"]
+    assert "原复核凭证已失效" in render(autumn) and "B011-A01" not in render(autumn)
+    first["tiaohou"]["main"] = "癸"
+    assert "B011-A01" not in render(first)
+    missing, step = run("1984-01-12 10:00")
+    assert missing["tiaohou"] is None and not step["evidence"] and "未列调候主佐" in render(missing)
+
+
+def test_yi_autumn_and_no_civil_anchor():
+    from chart import chart_from_pillars
+    from narrate import narrate
+
+    for stamp, phase, expected in (("1984-09-08 10:00", "秋分前", ("癸", "")),
+                                   ("1984-09-28 10:00", "秋分后", ("丙", "癸"))):
+        a = analyze(chart("调候", datetime_str=stamp, gender="男"))
+        assert (a["tiaohou"]["main"], a["tiaohou"]["assist"]) == expected
+        assert phase in brief(a)
+    four = {key: item["ganzhi"] for key, item in a["pillars"].items()}
+    a = analyze(chart_from_pillars(four, gender="男", question="完整调候与流年"))
+    assert "秋分前后未定" in brief(a) and not a["tiaohou"]
+    assert len(a["dayun"]) == 8 and not a["conclusion"]["liunian"]
+    assert all(d["start_age"] is d["end_age"] is None for d in a["dayun"])
+    # 旧存档保留占位岁数与纪元。重放只能显示无日期的运序。
+    a["dayun"][0].update(start_age=3.0, end_age=12.9)
+    a["conclusion"]["liunian"] = [{"year": 2026, "ganzhi": "甲子"}] * 2
+    a["tian_ke_di_chong"] = [{"kind": "dayun", "text": "大运辛未与日柱丁丑天克地冲"},
+                            {"kind": "liunian", "text": "流年辛未与日柱丁丑天克地冲"}]
+    assert "大运辛未" in narrate(a) and "流年辛未" not in narrate(a)
+    a["conclusion"]["verdicts"].append({"code": "tian_ke_di_chong", "label": "天克地冲 2 处"})
+    assert "天克地冲 1 处" in render_view(a, "summary")
+    for view in ("summary", "time", "default", "full", "evidence"):
+        text = render_view(a, view)
+        assert not any(w in text for w in ("精确时刻", "天克地冲 2 处", "无缩限限制", "起运岁为近似"))
+    for text in (render(a), narrate(a), render_view(a, "evidence"), render_view(a, "full")):
+        assert not any(w in text for w in ("3.0–12.9", "3.0岁起", "2026甲子", "2026年甲子", "| 2026 |", "None岁", "流年辛未"))
+    a["tian_ke_di_chong"] = {"天克": [a["tian_ke_di_chong"][1]], "地冲": []}
+    for view in ("summary", "full", "evidence"):
+        text = render_view(a, view)
+        assert "天克地冲 2 处" not in text and "天克地冲：2 项" not in text

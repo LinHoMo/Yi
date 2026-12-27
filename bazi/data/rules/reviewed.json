@@ -870,6 +870,179 @@
       ],
       "review_status": "independent_model",
       "review_sha256": "761b6cb43fbff30830dc960470b512789ea91d7748fe62fecc7ac07e584e782a"
+    },
+    {
+      "claim_id": "B011-A01",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "寅",
+        "day_stem": "乙",
+        "main": "丙",
+        "assist": "癸"
+      },
+      "kind": "rule",
+      "summary": "正月（寅月）日干为乙，初春还冷，先借丙火暖一暖，再用癸水润根。已有癸也得看丙，水多还会妨碍回暖。整盘好坏另看两者的分量及有无牵制。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C010-P0001",
+          "chapter": "三春乙木",
+          "line": 100
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "176e94097abad39bbd0b22a4c124f0e27808b3049748bc8461c76aee726661db"
+    },
+    {
+      "claim_id": "B011-A02",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "卯",
+        "day_stem": "乙",
+        "main": "丙",
+        "assist": "癸"
+      },
+      "kind": "rule",
+      "summary": "二月（卯月）日干为乙，通常先看丙火，癸水配合。若地支合成木局，书中特别要求癸出现在天干。三月转以癸为先。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C010-P0004",
+          "chapter": "三春乙木",
+          "line": 103
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "8c215651281f1d1a5a2150575d7f74e943b14e9264a6663ad8adb49295b2ce28"
+    },
+    {
+      "claim_id": "B011-A03",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "辰",
+        "day_stem": "乙",
+        "main": "癸",
+        "assist": "丙"
+      },
+      "kind": "rule",
+      "summary": "三月（辰月）日干为乙，天气渐热，通常先考虑癸水，再看丙火。正、二月的次序到这里就变了。癸已过多时，应另看丙火和制水的条件。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C010-P0009",
+          "chapter": "三春乙木",
+          "line": 108
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "bfc391a9dab02d7db19bf7c4e98c253254a30f32a324d4bfe40f01254a6951e5"
+    },
+    {
+      "claim_id": "B011-A04",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "巳",
+        "day_stem": "乙",
+        "main": "癸",
+        "assist": ""
+      },
+      "kind": "rule",
+      "summary": "四月（巳月）日干为乙，本月已有火气，固定先看癸水。要不要再用丙火得看全局。书中还谈到庚辛能帮癸，火和土太重也会影响取用。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C012-P0001",
+          "chapter": "三夏乙木",
+          "line": 120
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "1e04f0a7932690054142af8943c4d472a18dae2885f77093ef9db167f7b7ed98"
+    },
+    {
+      "claim_id": "B011-A09",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "戌",
+        "day_stem": "乙",
+        "main": "癸",
+        "assist": ""
+      },
+      "kind": "rule",
+      "summary": "九月（戌月）日干为乙，按月份调节燥湿，只把癸水列为滋润所需。秋季常说的丙火在前到这里有例外，书中担心丙把戊土暖过头。辛能帮助供水，壬多也未必能代替癸。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C013-P0001",
+          "chapter": "三秋乙木",
+          "line": 137
+        },
+        {
+          "anchor": "B011#J00-C013-P0013",
+          "chapter": "三秋乙木",
+          "line": 149
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "116b3628067f9c90d820e3d5cb111c60d6ddb183d345272989dde7034695f4d2"
+    },
+    {
+      "claim_id": "B011-A11",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "子",
+        "day_stem": "乙",
+        "main": "丙",
+        "assist": ""
+      },
+      "kind": "rule",
+      "summary": "十一月（子月）日干为乙，书中用丙火驱寒，忌用癸水再添寒意。壬癸已经显出时，另看戊土能否约束水势。这段两次指明十一月，十二月的用法仍需单独证据。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C014-P0003",
+          "chapter": "三冬乙木",
+          "line": 156
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "7c9f9dbfa1d60273b5b869c8c763afb3ea18088c89a059cee85cedfca8f6ff90"
+    },
+    {
+      "claim_id": "B011-A13",
+      "rule_id": "ming.tiaohou",
+      "lookup": {
+        "month_branch": "丑",
+        "day_stem": "戊",
+        "main": "丙",
+        "assist": "甲"
+      },
+      "kind": "rule",
+      "summary": "十一月（子月）和十二月（丑月）日干为戊，书中合在一起讲，因天冷都以丙火为主，甲木帮忙。十月先看甲再看丙。若火势已盛又逢火土运，还要另看壬水。",
+      "book": "穷通宝鉴",
+      "edition": "qiong_tong_bao_jian_dz.dz.txt",
+      "source_sha256": "69d1a9e50af943c6c91756d897c5122f617ae500636a24f67f1072e4ddcb2236",
+      "locations": [
+        {
+          "anchor": "B011#J00-C056-P0001",
+          "chapter": "十一二月：",
+          "line": 661
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "5550097623055dace5378c2dc7e75015d6f8b3d92bf76aac679e0bbd3fd86e39"
     }
   ]
 }

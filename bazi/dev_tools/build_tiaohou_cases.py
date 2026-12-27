@@ -110,19 +110,8 @@ def main() -> int:
     store = json.loads(CASES.read_text(encoding="utf-8"))
     synced = sync_existing_datetimes(store, dt_map)
     if args.sync_only:
-        store["_comment"] = [
-            "八字科古籍案例集。规范见 bazi/docs/EVAL-PLAN.md：",
-            "1) expected 只填书上明写的量，未写的一律不出现（= N/A，从分母剔除）；",
-            "2) 每例必须能指回 book + location 的原文（source_quote 逐字抄录）；",
-            "3) 禁止用引擎输出反推 expected。",
-            "",
-            "2026-09-30f 调候批（《穷通宝鉴》）：每个「原文有明文」的月支×日主格一例，",
-            "expected 只有 tiaohou；公历时刻由内核历法反查（月支/日干为定值，其余任其自然）。",
-            "引擎查同一张内核表（ming_tables.TIAO_HOU，提取自同一原文）→ 本集是**表对表",
-            "回归 + 历法链路验证**，不是泛化证据；口径披露与随机基线见 eval/evaluate.py。",
-            "构建器：dev_tools/build_tiaohou.py（提取）+ dev_tools/build_tiaohou_cases.py（建例）。",
-        ]
-        CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
+        if synced:
+            CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"--sync-only：同步 instant 反查 datetime {synced} 例 → {CASES.name}")
         return 0
     existing_keys = {content_key(c) for c in store.get("cases", [])}
@@ -132,9 +121,20 @@ def main() -> int:
         key=lambda v: (v["month"], HEAVENLY_STEMS.index(v["stem"])),
     )
     cases = list(store.get("cases", []))
-    next_seq = len(cases) + 1
+    registered = set()
+    for case in cases:
+        match = re.match(r"([0-9]+)月(.)日主调候", case.get("note", ""))
+        if case.get("book") == "穷通宝鉴" and match:
+            registered.add((int(match[1]), match[2]))
+    # 从已登记及剔除编号之后起排，避免复用历史编号。
+    existing = cases + store.get("excluded", [])
+    next_seq = 1 + max((int(c["id"][2:]) for c in existing if re.fullmatch("MT[0-9]+", c["id"])), default=0)
     added = skipped = 0
     for v in cells:
+        # 既有月干格的书证优先；含节内分界者必须核夹具时刻和条件，不能取月表代填。
+        if (v["month"], v["stem"]) in registered or "秋分" in v["quote"]:
+            skipped += 1
+            continue
         dt = dt_map.get((MB[v["month"]], v["stem"]))
         if not dt:
             raise SystemExit(f"历法反查失败：{v['month']}月{v['stem']}（不应发生，12×10 全可查）")
@@ -157,28 +157,14 @@ def main() -> int:
             skipped += 1
             continue
         cases.append(candidate)
+        store["splits"][candidate["split"]].append(candidate["id"])
         existing_keys.add(content_key(candidate))
         next_seq += 1
         added += 1
 
     store["cases"] = cases
-    store["splits"] = {
-        "tune": [c["id"] for c in cases if c.get("split") == "tune"],
-        "holdout": [c["id"] for c in cases if c.get("split") == "holdout"],
-    }
-    store["_comment"] = [
-        "八字科古籍案例集。规范见 bazi/docs/EVAL-PLAN.md：",
-        "1) expected 只填书上明写的量，未写的一律不出现（= N/A，从分母剔除）；",
-        "2) 每例必须能指回 book + location 的原文（source_quote 逐字抄录）；",
-        "3) 禁止用引擎输出反推 expected。",
-        "",
-        "2026-09-30f 调候批（《穷通宝鉴》）：每个「原文有明文」的月支×日主格一例，",
-        "expected 只有 tiaohou；公历时刻由内核历法反查（月支/日干为定值，其余任其自然）。",
-        "引擎查同一张内核表（ming_tables.TIAO_HOU，提取自同一原文）→ 本集是**表对表",
-        "回归 + 历法链路验证**，不是泛化证据；口径披露与随机基线见 eval/evaluate.py。",
-        "构建器：dev_tools/build_tiaohou.py（提取）+ dev_tools/build_tiaohou_cases.py（建例）。",
-    ]
-    CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
+    if added or synced:
+        CASES.write_text(json.dumps(store, ensure_ascii=False, indent=1), encoding="utf-8")
 
     n_tune = len(store["splits"]["tune"])
     n_hold = len(store["splits"]["holdout"])

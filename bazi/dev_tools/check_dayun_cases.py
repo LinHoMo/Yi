@@ -13,7 +13,7 @@
 
 ⑥（第三百六十五批，`corpus_gap_check`）不看见证集，改看**主评分语料**：把「主评分语料
 按行运评分 = 0 例」这句空档，变成三条可重跑的读数（决定性语汇 0 命中／广义「运」字
-9 例逐例登记语境／四柱-only 起运取值是占位常数），理据见该函数上方注释。
+9 例逐例登记语境／四柱-only 起运取值须为空），理据见该函数上方注释。
 
 用法：
     python dev_tools/check_dayun_cases.py            # 回验，有问题退码 1
@@ -850,7 +850,7 @@ def qiyun_check(problems: list[str], notes: list[str], spec=None) -> int:
 # 恒真的 100% 维度。本段把两件事都变成可重跑的读数（理据与量级见 EVAL-PLAN §五 末注）：
 #   ① 决定性语汇（命例级顺逆、起运岁数）在 338 例全文 **0 命中** ⇒ 回填无书证来源；
 #   ② 广义「运」字 9 命中，逐例登记语境（调候正文／吉凶断语，无干支、无岁数）；
-#   ③ 四柱-only 例的引擎起运值**全部相同** ⇒ 占位常数、不含命例信息 ⇒ 起运对该类不可评。
+#   ③ 四柱-only 例缺少出生日期，起运时间与岁数均为空 ⇒ 起运对该类不可评。
 # 将来新收案例若书文真写了顺逆/起运，①立刻判红并要求回填——空档是被监控的边界，
 # 不是永久豁免（同 check.py 的 UNWIRED_CORPORA「接上了反而判红」范式）。
 MAIN_CASES = ROOT / "data" / "cases" / "bazi_classical_cases.json"
@@ -881,7 +881,7 @@ def corpus_gap_check(store: dict, problems: list[str], notes: list[str],
                      engine_probe: bool = True) -> tuple[int, int]:
     """主语料空档核验。返回 (决定性语汇命中例数, 四柱-only 起运唯一值个数)。
 
-    两者都应当是 (0, 1)：前者 = 无书证可回填；后者 = 起运对该类案例只是占位常数。
+    两者都应当是 (0, 1)：前者 = 无书证可回填；后者 = 起运对该类案例只能为空。
     判红即表示口径须重判，不得「看着不习惯就改回绿」。
     """
     cases = store.get("cases") or []
@@ -923,7 +923,7 @@ def corpus_gap_check(store: dict, problems: list[str], notes: list[str],
             import analyze as analyze_mod
             import chart as chart_mod
         except Exception as e:                       # 引擎起不来如实登记，不当已验
-            problems.append(f"起运占位核验起不来（import 失败）：{e}")
+            problems.append(f"起运缺值核验起不来（import 失败）：{e}")
             return len(decisive), 0
         for c in cases:
             p = c.get("pillars") or {}
@@ -936,17 +936,17 @@ def corpus_gap_check(store: dict, problems: list[str], notes: list[str],
                 ch = chart_mod.chart_from_pillars(gz, gender=c.get("gender") or "男")
                 an = analyze_mod.analyze(ch)
             except Exception as e:                   # 单例异常不拖垮整门，但要留名
-                notes.append(f"{c.get('id')}：起运占位核验跳过（{type(e).__name__}）")
+                problems.append(f"{c.get('id')}：起运缺值核验失败（{type(e).__name__}）")
                 continue
             dy = an.get("dayun") or []
             ph.add(dy[0].get("start_age") if dy else None)
-        if len(ph) > 1:
-            problems.append(
-                f"四柱-only 案例的起运值出现 {len(ph)} 个不同取值 {sorted(ph, key=str)}——"
-                "起运不再是占位常数，说明引擎已能对四柱-only 案例真算起运；"
-                "「起运子项对该类不可评」这条口径须重判，并检查 [25] 是否该解锁")
+            if not dy or any(d.get(k) is not None for d in dy for k in (
+                    "start_age", "end_age", "start_age_years_decimal", "start_age_months", "start_age_days", "start_datetime")):
+                problems.append(f"{c['id']} 纯四柱缺运序或出现无依据的交运岁数、日期")
+        if ph and ph != {None}:
+            problems.append(f"纯四柱出现非空起运岁数 {sorted(ph, key=str)}")
         elif not ph:
-            notes.append("主语料无四柱-only 案例，起运占位核验本条不适用")
+            notes.append("主语料无四柱-only 案例，起运缺值核验本条不适用")
     return len(decisive), len(ph)
 
 
@@ -989,7 +989,7 @@ def main() -> int:
           "（干支序差＝岁数／运序合六十甲子／30 日成月余日投射）")
     print(f"主语料空档：{n_main} 例全文扫描 → 命例级顺逆/起运书证 {gap_n} 例（须 0）；"
           f"广义「运」字 {len(YUN_NEAR_MISS)} 例逐例登记语境；"
-          f"四柱-only 起运取值 {gap_ph} 个（须 1＝占位常数，故起运对该类不可评）")
+          f"四柱-only 起运取值 {gap_ph} 个（须仅有空值，故起运对该类不可评）")
     for x in notes:
         print(f"NOTE  {x}")
     rc = 0

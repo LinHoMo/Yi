@@ -32,7 +32,7 @@ from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §
     _combined_strength as _combined_strength_for_hm,
     _evaluate_fu_cang_strength,
     _is_chong,
-    _is_he,
+    month_break_support,
     _pos_to_name,
     _twelve_growth_at_day,
     element_strength_in_month,
@@ -134,15 +134,9 @@ def step3_analyze_strength(r: dict) -> dict:
     void_kind = em["void_kind"]
 
     # ---------- 3.5: 月破修正 ----------
-    # 条件化救法（280 批）：卦中忌神类明动爻（支克用神五行）伤用时，救法不给
-    ji_shen_moving = any(
-        yao.get("is_moving", False)
-        and _branch_ke(yao.get("earthly_branch", ""), use_god_element)
-        for yao in yao_lines
-    )
     mb = compute_month_break_modifier(
         selected_use_god, day_branch, day_element, use_god_element,
-        ji_shen_moving=ji_shen_moving,
+        yao_lines=yao_lines,
     )
     is_month_break = mb["is_month_break"]
     month_break_modifier = mb["month_break_modifier"]
@@ -356,6 +350,8 @@ def step3_analyze_strength(r: dict) -> dict:
         "is_false_void": is_false_void,
         "void_kind": void_kind,
         "is_month_break": is_month_break,
+        "month_break_recoverable": mb["month_break_recoverable"],
+        "month_break_unsupported": mb["month_break_unsupported"],
         "month_break_modifier": month_break_modifier,
         "month_break_modifier_reason": month_break_modifier_reason,
         "is_an_dong": is_an_dong,
@@ -578,6 +574,12 @@ def resolve_fu_cang_result(
         # 故退回默认等价于「不作不得出压制」，与修复前的占位行为一致，不新增猜测）
         can_emerge_val = (can_emerge if can_emerge is not None
                           else fu_entry.get("can_emerge", True))
+        # 《增删卜易》1055、1058 行，月冲查伏支。飞伏计分已计入不得出，勿再乘一次明爻系数。
+        broken = _is_chong(fu_shen_info.get("branch"), month_branch)
+        recoverable = broken and can_emerge is True
+        break_reason = ""
+        if broken:
+            break_reason = "伏神月破，另有引出条件" if recoverable else "伏神月破，未见足够引出条件"
 
         return True, {
             "use_god_position": fu_shen_info.get("position"),
@@ -600,7 +602,10 @@ def resolve_fu_cang_result(
                 element_strength_in_month(fu_shen_info.get("element", ""), day_element)
             ) if fu_shen_info.get("element") else 0,
             "is_empty": fu_shen_info.get("branch", "") in empty,
-            "is_month_break": False,
+            "is_month_break": broken,
+            "month_break_recoverable": recoverable,
+            "month_break_unsupported": broken and not recoverable,
+            "month_break_modifier_reason": break_reason,
             "is_an_dong": False,
             "twelve_growth_stage": _twelve_growth_at_day(
                 fu_shen_info.get("element", ""), day_branch
@@ -782,6 +787,7 @@ def compute_month_break_modifier(
     day_element: str = "",
     use_god_element: str = "",
     ji_shen_moving: bool = False,
+    yao_lines: list | None = None,
 ) -> dict:
     """3.5 月破修正（第两百八十批：救法集条件化，书证逐字在库）。
 
@@ -800,46 +806,55 @@ def compute_month_break_modifier(
     （临日辰仍凶，因忌神发动）。占父寿巽之姤案（L2563-2570，亥父月破而
     四爻未土忌神动）书断「不许长年」，同此口径。
 
-    登记的简化边界（防日后拿这行封嘴）：① 忌神判定只看明动爻的支，
-    不含动化出的变爻支（动化回头克由回头克条款另行计价，避免双重扣）；
-    ② 动爻生扶救法（假破的另一半）本批不动，防一次动两面——要动须单独
-    成批带书证与对拍。
+    L991、1014、1493：明动、化出与日辰动爻生扶另列。半效沿用日合工程档，
+    不是书载量值。回头克只看本位，旁爻变支不直接生克用神。
     """
     is_month_break = selected_use_god.get("is_month_break", False)
     month_break_modifier = 1.0
     month_break_modifier_reason = ""
+    support = ""
     if is_month_break:
-        use_branch = selected_use_god.get("earthly_branch", "")
-        if ji_shen_moving:
+        support = month_break_support(selected_use_god, day_branch, day_element, use_god_element,
+                                      yao_lines or [], opposed=ji_shen_moving)
+        if support == "self_controlled":
+            month_break_modifier = 0.3
+            month_break_modifier_reason = "用神月破又动化回头克，破亦为破"
+        elif support == "opposed":
             # 例外：忌神动爻伤用，救法不给（寡不敌众，破亦为破）
             month_break_modifier = 0.3
             month_break_modifier_reason = (
                 "月破且忌神发动克伤，救法不给，破亦为破（寡不敌众）"
             )
-        elif use_branch and use_branch == day_branch:
+        elif support == "on_day":
             # 救法一：临日建（日支＝用神支）——书文明言「而不破」，全额解除
             month_break_modifier = 1.0
             month_break_modifier_reason = "月破临日建而不破（增删卜易月破章例文）"
-        elif _is_he(use_branch, day_branch):
+        elif support == "day_join":
             # 救法二：月破逢日合可救
             month_break_modifier = 0.5
             month_break_modifier_reason = "月破逢日合，可救"
-        elif (
-            day_element
-            and use_god_element
-            and SHENG_CYCLE.get(day_element) == use_god_element
-        ):
+        elif support == "day_support":
             # 救法三：日辰生扶——L692「逢月破而不破」/ L999 反证
             month_break_modifier = 0.5
             month_break_modifier_reason = "月破逢日辰生扶，犹可救（破而不破）"
+        elif support == "moving_support":
+            month_break_modifier = 0.5
+            month_break_modifier_reason = "月破得动爻生扶，可候值合"
+        elif support == "moving":
+            month_break_modifier = 0.5
+            month_break_modifier_reason = "月破而动或化出，仍有作用，可候值合"
         else:
             month_break_modifier = 0.3  # 几乎失效
             month_break_modifier_reason = "月破且无救，力量近乎消亡"
     return {
         "is_month_break": is_month_break,
+        "month_break_recoverable": is_month_break and support not in ("opposed", "self_controlled", "unsupported"),
+        "month_break_unsupported": support == "unsupported",
         "month_break_modifier": month_break_modifier,
         "month_break_modifier_reason": month_break_modifier_reason,
     }
+
+
 def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: float) -> dict:
     """3.6 暗动识别：旺相受日冲为暗动（乘数 0.7）；休囚受日冲为日破（结构标记，不扣分）。"""
     is_an_dong = False

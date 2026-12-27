@@ -196,7 +196,18 @@ def b_check(case: dict, exp: dict, path: str, value: object) -> tuple[str, str]:
     if path == "tiaohou.main" or path == "tiaohou.assist":
         if book is None:
             return "unverifiable", "书载四柱缺失，无法复算调候用神"
-        cell = M.tiaohou_of(book["month"][1], book["day"][0])
+        month, day = book["month"][1], book["day"][0]
+        before = False
+        if (month, day) == ("酉", "乙"):
+            stamp = (case.get("pillars") or {}).get("datetime") or case.get("datetime")
+            if not stamp:
+                return "unverifiable", "无公历锚点，不能确定秋分前后"
+            born = datetime.strptime(stamp, "%Y-%m-%d %H:%M")
+            term = GC.qualified_term(born.year, "秋分")
+            if not term["in_table"] and abs((born - term["instant"]).total_seconds()) <= 900:
+                return "unverifiable", "交节时刻可能跨秋分"
+            before = born < term["instant"]
+        cell = M.tiaohou_of(month, day, before_equinox=before)
         if cell is None:
             return "unverifiable", "调候表该格无明文（宁缺勿滥）"
         want = cell["main"] if path.endswith("main") else cell["assist"]
