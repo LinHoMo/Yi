@@ -30,8 +30,11 @@ def generate_advice(verdict: str, category: str, result: dict) -> list:
     """先看取用是否可靠。日期统一由应期窗口呈现，不在建议中重排。"""
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     policy = s2.get("use_god_policy") or {}
-    context = s2.get("question_context") or {}
-    matched = context.get("advice") or match_advice_category(category)
+    context = s2.get("question_context") or question_context(category)
+    if context.get("payer"):
+        from narrative_assembly import NARRATIVE_TEMPLATES
+        return [NARRATIVE_TEMPLATES["reading"]["receipt"]["payer_action"]]
+    matched = context.get("advice") or "通用"
     if matched == "失物" and any(word in (result.get("question") or category)
                               for word in ADVICE_RULES[matched]["documents"]):
         return [ADVICE_RULES[matched]["lost_document"], *ADVICE_RULES[matched]["common"]]
@@ -51,9 +54,12 @@ def ensure_section_advice(result: dict) -> list:
     `analyze` 不再产这段成句（CONTRACT §六-7）；`render`/报告需要时调用本函数。
     已存在原样返回，缺失则按 step5 verdict 和题类生成。规则异常由调用方处理。
     """
-    if isinstance(result, dict) and isinstance(result.get("section_advice"), list) \
-            and result["section_advice"]:
-        return result["section_advice"]
+    if isinstance(result, dict) and isinstance(result.get("section_advice"), list) and result["section_advice"]:
+        use = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
+        # 老版按收款类别生成的建议与明确付款人相反，只替换该版本的自动文案。
+        if (not (use.get("question_context") or {}).get("payer")
+                or result["section_advice"] != ADVICE_RULES["回款"]["common"]):
+            return result["section_advice"]
     verdict = ""
     if isinstance(result, dict):
         tc = result.get("thinking_chain") or {}

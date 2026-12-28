@@ -236,6 +236,40 @@ def test_yimao_growth_preserves_form_and_calendar_exception(tmp_path):
         assert other["effect_score"] == (1 if day == "10-11" else 0)
 
 
+def test_yimao_moving_controller_intercepts_source_before_it_reaches_use(tmp_path):
+    for day, lines, expected in (("08-14", "798678", "受四爻申制"), ("08-15", "798678", "冲散"),
+                                 ("08-14", "798878", "生用"), ("03-16", "798678", "生用")):
+        chain = _yimao_chain(tmp_path, day, lines, "何时收到回款？")
+        source = chain["step4_change_analysis"]["details"][0]
+        assert source["original_branch"] == "卯" and expected in source["effect_on_usegod"]
+        assert source["effect_score"] == (1 if expected == "生用" else 0)
+        if expected == "受四爻申制":
+            assert chain["step5_synthesis"]["priority"] == "待扶"
+
+
+def test_yimao_disputed_changed_line_only_pauses_when_priority_depends_on_it(tmp_path):
+    question = "回款能到账吗"
+    chain = _yimao_chain(tmp_path, "06-10", "787797", question)
+    changes = chain["step4_change_analysis"]
+    assert changes["rescue_dispute"] == {"positions": [5], "without_relief": "受克", "with_relief": "有玷"}
+    assert changes["details"][0]["effect_score"] == 0
+    assert chain["step5_synthesis"]["verdict"] == "未定"
+    assert not chain["step5_synthesis"]["yingqi_dates"]["dates"]
+    for day, expected in (("06-09", "散"), ("06-11", "有玷"), ("07-30", "有玷"), ("09-07", "临建")):
+        other = _yimao_chain(tmp_path, day, "787797", question)
+        assert "rescue_dispute" not in other["step4_change_analysis"]
+        assert other["step5_synthesis"]["priority"] == expected
+
+
+def test_yimao_transfer_requires_an_unbroken_intermediate(tmp_path):
+    for day, scores in (("08-10", [0, 1]), ("03-11", [-1, 0])):
+        chain = _yimao_chain(tmp_path, day, "778686", "何时收到回款？")
+        rows = chain["step4_change_analysis"]["details"]
+        assert [r["original_branch"] for r in rows] == ["丑", "酉"]
+        assert [r["effect_score"] for r in rows] == scores
+        assert ("转生上爻酉" in rows[0]["effect_on_usegod"]) == (day == "08-10")
+
+
 def test_default_path_golden_fingerprint_unchanged():
     proc = subprocess.run(
         [sys.executable, "-X", "utf8", str(GOLDEN), "verify"],

@@ -77,7 +77,7 @@ def current_change_effect(net_effect: float, details: list[dict]) -> float:
     return round(net_effect - bound_strength, 2)
 
 
-def _deferred_change(r: dict, original: str, changed: str, month: str, day: str, kind: str) -> tuple[str, str]:
+def _deferred_change(r: dict, original: str, changed: str, month: str, day: str, kind: str) -> tuple[str, str, str]:
     """《增删卜易》1287、1182 行。进退遇空破先候填，近事得时暂不退。"""
     strength = r.get("_step3_data") or {}
     empty = r.get("empty_branches") or []
@@ -92,31 +92,32 @@ def _deferred_change(r: dict, original: str, changed: str, month: str, day: str,
     if pending:
         key = "advance_await_fill" if kind == "化进神" else "retreat_await_fill"
         reason = _S4[key].format(conditions="、".join(pending))
+        support = ""
         # 《增删》1238 与《卜筮正宗》3068。保留后续可进的条件，不预支即时分。
         if kind == "化进神":
             if changed == day:
-                reason += _S4["advance_change_on_day"]
+                support = "advance_change_on_day"
             elif _BRANCH_CLASH_MAP.get(month) == changed and day in _HE_MAP.get(changed, ()):
-                reason += _S4["advance_change_join"]
-        return "await_fill", reason
+                support = "advance_change_join"
+        return "await_fill", reason + (_S4[support] if support else ""), support
     # 进退均为同五行，月、日的旺相判据共用旺衰步骤。明暗生扶只取实际能传生者。
     supported = (strength.get("god_month_strength") in ("旺", "相")
                  or strength.get("god_day_strength") in ("旺", "相")
                  or strength.get("moving_births_use") or strength.get("hidden_births_use"))
     if kind == "化进神":
         if not supported and strength.get("god_month_strength") and strength.get("god_day_strength"):
-            return "await_strength", _S4["advance_await_strength"]
-        return "", ""
+            return "await_strength", _S4["advance_await_strength"], ""
+        return "", "", ""
     context = (r.get("_step2_data") or {}).get("question_context") or {}
     if not supported or context.get("ask") == "地点":
-        return "", ""
+        return "", "", ""
     instant = (r.get("divination_time") or {}).get("datetime")
     window = requested_window(r.get("question"), instant, time_question=context.get("ask") == "时间")
     # 972 行按日时、年月分近远。本实现只认明确的日、周短窗，七日为工程取界。
     if (window and not re.search(r"[年月季]", window["原词"])
             and 0 <= (date.fromisoformat(window["止"]) - datetime.fromisoformat(instant).date()).days <= 7):
-        return "near_supported", _S4["retreat_near_supported"]
-    return "", ""
+        return "near_supported", _S4["retreat_near_supported"], ""
+    return "", "", ""
 
 
 def step4_analyze_changes(r: dict) -> dict:
@@ -245,9 +246,11 @@ def step4_analyze_changes(r: dict) -> dict:
         )
 
         deferred_state = ""
+        advance_support = ""
         kind = change_type["type"]
         if line_role == "用神" and kind in ("化进神", "化退神"):
-            deferred_state, reason = _deferred_change(r, orig_branch, chg_branch, month_branch, day_branch, kind)
+            deferred_state, reason, advance_support = _deferred_change(
+                r, orig_branch, chg_branch, month_branch, day_branch, kind)
             if deferred_state:
                 effect_on_usegod = {"score": 0.0, "description": reason}
                 change_type["detail"] = f"{orig_branch}化{chg_branch}，{reason}"
@@ -293,6 +296,8 @@ def step4_analyze_changes(r: dict) -> dict:
         }
         if deferred_state:
             detail["advance_state" if kind == "化进神" else "retreat_state"] = deferred_state
+        if advance_support:
+            detail["advance_support"] = advance_support
         details.append(detail)
 
         net_effect += effect_on_usegod["score"]

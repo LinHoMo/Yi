@@ -265,8 +265,11 @@
     },
     {
       "chapter_id": "J00-C049",
-      "status": "not_read",
-      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十六、顺局」未纳入本次精读范围"
+      "status": "read_cited",
+      "reason": "顺局专题读取从儿取用条件与印官例外。",
+      "cited_by": [
+        "B007-A13"
+      ]
     },
     {
       "chapter_id": "J00-C050",

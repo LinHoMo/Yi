@@ -19,6 +19,7 @@
 ``analyze.py``、``render.py``；``-o`` 一律重定向到 ``out/<YYYY-MM-DD>/``。
 宿主可用 ``--save-run`` 独立保存每盘并返回 JSON，``--from-run 记录编号`` 只导出原盘。
 报告格式：``--fmt md|html``（两科；缺省 md）。
+使用旧版难以重放的新字段时，保存记录同时留存两种格式，回滚后仍可按原编号读取。
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -359,6 +361,30 @@ def publish_report(target: Path, report: Path) -> None:
             raise
 
 
+def needs_companion_report(analysis: dict) -> bool:
+    """旧渲染器缺新书证或分级时段时，必须在原包内完成双格式渲染。"""
+    chain = analysis.get("thinking_chain") or {}
+    context = (chain.get("step2_use_god_identification") or {}).get("question_context") or {}
+    changes = chain.get("step4_change_analysis") or {}
+    if context.get("payer") or context.get("focus") == "偿债能力" or changes.get("rescue_dispute"):
+        return True
+    if any(row.get("advance_state") for row in changes.get("details") or []):
+        return True
+    if (analysis.get("strength") or {}).get("grade") == "印重待辨":
+        return True
+    newer_rules = {"liuyao.yimao.collection", "liuyao.yimao.growth", "qianli.years",
+                   "ming.cong_er_use", "qianli.secondary"}
+    for reading in (analysis, analysis.get("profile_comparison") or {}):
+        conclusion = reading.get("conclusion") or {}
+        if (conclusion.get("应期窗口") or {}).get("所问单位"):
+            return True
+        if any("natal_relations" in year for year in conclusion.get("liunian") or []):
+            return True
+        if any(event.get("rule_id") in newer_rules for event in reading.get("rule_trace") or []):
+            return True
+    return False
+
+
 def main() -> int:
     _force_utf8_stdio()
     sys.dont_write_bytecode = True
@@ -393,7 +419,6 @@ def main() -> int:
         print(f"× {err}", file=sys.stderr)
         return 2
 
-    fmt = args.fmt or "md"
     root = WORKSPACE / config.get("out_dir", "out")
     logs_dir = WORKSPACE / config.get("logs_dir", "logs")
     if args.save_run:
@@ -420,8 +445,23 @@ def main() -> int:
     if run_id and (out_dir != root / run_id or not out_dir.is_relative_to(root)):
         print("× 记录目录与运行区不符", file=sys.stderr)
         return 2
-    chart_out = out_dir / f"{subject}_chart.json"
-    analyze_out = out_dir / f"{subject}_analyze.json"
+    if args.save_run:
+        # 同卷暂存并整目录发布，避免回滚或并发导出读到半份记录。
+        try:
+            with tempfile.TemporaryDirectory(dir=out_dir.parent, prefix=".yi-") as staging:
+                return write_reports(args, skill, logs_dir, run_id, out_dir, Path(staging) / "run")
+        except (OSError, ValueError) as exc:
+            print(f"× 记录保存失败：{exc}", file=sys.stderr)
+            return 2
+    return write_reports(args, skill, logs_dir, run_id, out_dir, out_dir)
+
+
+def write_reports(args: argparse.Namespace, skill: Path, logs_dir: Path, run_id: str | None,
+                  out_dir: Path, work_dir: Path) -> int:
+    subject = args.subject
+    fmt = args.fmt or "md"
+    chart_out = work_dir / f"{subject}_chart.json"
+    analyze_out = work_dir / f"{subject}_analyze.json"
     report_out = out_dir / f"{subject}_report.{fmt}"
     if args.from_run:
         try:
@@ -437,7 +477,7 @@ def main() -> int:
             print(json.dumps({"run_id": run_id, "report_path": str(report_out)}, ensure_ascii=False))
             return 0
     else:
-        out_dir.mkdir(parents=True, exist_ok=not args.save_run)
+        work_dir.mkdir(parents=True, exist_ok=not args.save_run)
     logs_dir.mkdir(parents=True, exist_ok=True)
     utc_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     log_path = logs_dir / f"run-{utc_stamp}-{uuid4().hex[:8]}.log"
@@ -472,19 +512,29 @@ def main() -> int:
     render_argv = [sys.executable, "scripts/render.py", str(analyze_out)]
     if subject == RENDER_VIEW_FLAG and args.view is not None:
         render_argv += ["--view", args.view]
-    if args.fmt is not None:
-        render_argv += ["--fmt", args.fmt]
-    if args.save_run:
-        render_argv.append("--print-brief")
-    target = report_out
+    target = work_dir / report_out.name
     if args.from_run:
         target = out_dir / f".{subject}_{uuid4().hex}.{fmt}"
-    render_argv += ["-o", str(target)]
-    steps.append(("render", render_argv, target))
+    primary = render_argv.copy()
+    if args.fmt is not None:
+        primary += ["--fmt", fmt]
+    if args.save_run:
+        primary.append("--print-brief")
+    primary += ["-o", str(target)]
+    steps.append(("render", primary, target))
+    if args.save_run:
+        other_fmt = "html" if fmt == "md" else "md"
+        companion = target.with_suffix("." + other_fmt)
+        steps.append(("companion", render_argv + ["--fmt", other_fmt, "-o", str(companion)], companion))
 
     log_lines = [f"workspace = {WORKSPACE}", f"skill_dir = {skill}", f"out_dir = {out_dir}",
-                 f"chart = {chart_out}", f"analyze = {analyze_out}", f"report = {report_out}"]
+                 f"chart = {out_dir / chart_out.name}", f"analyze = {out_dir / analyze_out.name}", f"report = {report_out}"]
+    brief = ""
     for label, argv, artifact in steps:
+        if label == "companion":
+            analysis = json.loads(analyze_out.read_text(encoding="utf-8"))
+            if not needs_companion_report(analysis):
+                continue
         if args.inproc:
             rc, out, err = run_inproc(argv, skill)
         else:
@@ -492,8 +542,10 @@ def main() -> int:
             rc, out, err = r.returncode, r.stdout, r.stderr
         if not rc and (not artifact.is_file() or not artifact.stat().st_size):
             rc, err = 2, f"缺少 {label} 产物"
-        if not rc and label == "render" and args.save_run and not out.strip():
-            rc, err = 2, "未读取到解读要点"
+        if not rc and label == "render" and args.save_run:
+            brief = out.strip()
+            if not brief:
+                rc, err = 2, "未读取到解读要点"
         # 宿主日志不另存用户问句、出生时间或解读内容。
         log_lines.append(f"[{label}] rc={rc}")
         if not run_id:
@@ -526,10 +578,12 @@ def main() -> int:
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     if rc:
         return rc
+    if args.save_run:
+        work_dir.rename(out_dir)
     if run_id:
         response = {"run_id": run_id, "report_path": str(report_out)}
         if args.save_run:
-            response["brief"] = out.strip()
+            response["brief"] = brief
         print(json.dumps(response, ensure_ascii=False))
     else:
         print(f"√ {subject} 完成：{report_out}")

@@ -57,6 +57,29 @@
       "review_sha256": "1f7592d1e35717466917005264042edc68c1f859d5ff843898ff0765f1ef2dac"
     },
     {
+      "claim_id": "B007-A13",
+      "rule_id": "ming.cong_er_use",
+      "kind": "rule",
+      "summary": "按任氏的说法，已判为从儿，先看食伤是否当令，再看食伤能否生财。比劫也能助食伤，单凭日主强弱定不了取用。财藏在地支也可能有用。印会压制食伤，官杀也会妨碍生财，行运尤其忌印，其次忌官。",
+      "book": "滴天髓阐微",
+      "edition": "ditian_sui_chanwei_dz.dz.txt",
+      "source_sha256": "5af7b5d1ecd6118b055dab9361040a6d22f53ec7878ccf92e4c969b39f7e76c9",
+      "locations": [
+        {
+          "anchor": "B007#J00-C049-P0001",
+          "chapter": "十六、顺局",
+          "line": 5265
+        },
+        {
+          "anchor": "B007#J00-C049-P0003",
+          "chapter": "十六、顺局",
+          "line": 5267
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "f737b830bc3fd43f67d8f859af790fa55c87f5ca500104dfdb499d0ba3a87c41"
+    },
+    {
       "claim_id": "B008-A07",
       "rule_id": null,
       "kind": "concept",
@@ -870,6 +893,29 @@
       ],
       "review_status": "independent_model",
       "review_sha256": "761b6cb43fbff30830dc960470b512789ea91d7748fe62fecc7ac07e584e782a"
+    },
+    {
+      "claim_id": "B010-A19",
+      "rule_id": "qianli.secondary",
+      "kind": "rule",
+      "summary": "书中以日干为准。失令又少有帮扶，若年、日、时三支能让日干得气，归入次强。得令又少受克泄，若这三支都使日干失气，归入次弱。得令而帮扶少也有归入中强的例子。书中没有规定多少字算少，也没有要求其余三干一律同向。",
+      "book": "千里命稿",
+      "edition": "qianli_minggao_dz.dz.txt",
+      "source_sha256": "a02a8f6eb4f1b42806a9609a80c1b0254da374185012ecc6ba5ac693b14698b5",
+      "locations": [
+        {
+          "anchor": "B010#J00-C010-P0017",
+          "chapter": "强弱篇",
+          "line": 981
+        },
+        {
+          "anchor": "B010#J00-C010-P0045",
+          "chapter": "强弱篇",
+          "line": 1009
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "725380305dea80241dab9a4aeea1ee8d30600dac96da001bbc8fc3dbf705998e"
     },
     {
       "claim_id": "B011-A01",

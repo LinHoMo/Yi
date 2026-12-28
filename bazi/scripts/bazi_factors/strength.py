@@ -421,6 +421,7 @@ def strength_and_pattern(chart_json: dict) -> dict:
     # 只出结构名（真化/假化），不判吉凶——与 373 批岁运五式、363 批 dayun_cheng_bai 同口径。
     hua = hua_judge(chart_json)
 
+    useful_basis = "身旺喜克泄耗（官杀/食伤/财），身弱喜生扶（印/比劫）——扶抑用神通行口径"
     if strength == "偏旺":
         useful = ["官杀", "食伤", "财"]
         taboo = ["印", "比劫"]
@@ -430,6 +431,7 @@ def strength_and_pattern(chart_json: dict) -> dict:
     else:
         useful = ["印", "财", "官杀"]
         taboo = ["比劫"]
+        useful_basis = "中和取五行流通（印/财/官杀）"
 
     # 779 批（BC007）：从格层已判「真从·从旺／从强」的盘，用神改按「顺其势」——
     # 同气（印／比劫）为喜，克泄耗（官杀／食伤／财）为忌。书证：《滴天髓·从象》任注
@@ -440,6 +442,26 @@ def strength_and_pattern(chart_json: dict) -> dict:
     if from_wang_qiang:
         useful = ["印", "比劫"]
         taboo = ["官杀", "食伤", "财"]
+        useful_basis = ("从旺／从强格顺其势：同气（印/比劫）为喜，克泄耗（官杀/食伤/财）为忌——"
+                        "《滴天髓·从象》任注「从其旺神」")
+    elif from_type == "真从" and from_kind == "从儿":
+        # 《滴天髓阐微》顺局 5265–5267。通用从弱分支也可标从儿，另核提纲、财与透干。
+        stems = {_role((pillars.get(k) or {}).get("ten_god", "")) for k in ("year", "month", "hour")}
+        has_wealth = "财" in stems or any(d["role"] == "财" for d in details)
+        missing = []
+        if _role(month_main_god) != "食伤":
+            missing.append("月支本气未见食伤")
+        if not has_wealth:
+            missing.append("局中未见财")
+        if stems.intersection({"印", "官杀"}):
+            missing.append("印或官杀透干")
+        if not missing:
+            useful = ["食伤", "财"]
+            taboo = ["印", "官杀"]
+            useful_basis = "从儿顺势，月支本气为食伤，局中见财，印与官杀未透，取食伤生财"
+        else:
+            useful, taboo = [], []
+            useful_basis = "从儿取用待辨，" + "、".join(missing)
 
     cb = judge_pattern_cheng_bai(pattern, chart_json,
                                  tentative_from=bool(tentative_from),
@@ -478,13 +500,6 @@ def strength_and_pattern(chart_json: dict) -> dict:
         "tiaohou_phase": phase,
         "useful_gods": useful,
         "taboo_gods": taboo,
-        "useful_basis": (
-            "从旺／从强格顺其势：同气（印/比劫）为喜，克泄耗（官杀/食伤/财）为忌——"
-            "《滴天髓·从象》任注「从其旺神」"
-            if from_wang_qiang
-            else "身旺喜克泄耗（官杀/食伤/财），身弱喜生扶（印/比劫）——扶抑用神通行口径"
-            if strength != "中和"
-            else "中和取五行流通（印/财/官杀）"
-        ),
+        "useful_basis": useful_basis,
         "details": details,
     }

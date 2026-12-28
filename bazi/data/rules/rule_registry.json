@@ -219,6 +219,8 @@
   {"rule_id": "qianli.years", "claim_id": "B010-A15", "profile": "bazi.profile.qianli_minggao", "domain": "流年干支并看", "impl": "scripts/bazi_factors/qianli.py:years"},
   {"rule_id": "qianli.season", "claim_id": "B010-A16", "profile": "bazi.profile.qianli_minggao", "domain": "四立与支气", "impl": "scripts/bazi_factors/qianli.py:season"},
   {"rule_id": "qianli.eight_use", "claim_id": "B010-A17", "profile": "bazi.profile.qianli_minggao", "domain": "身弱八格取用", "impl": "scripts/bazi_factors/qianli.py:useful"},
-  {"rule_id": "qianli.strong_use", "claim_id": "B010-A18", "profile": "bazi.profile.qianli_minggao", "domain": "身强八格取用", "impl": "scripts/bazi_factors/qianli.py:useful"}
+  {"rule_id": "qianli.strong_use", "claim_id": "B010-A18", "profile": "bazi.profile.qianli_minggao", "domain": "身强八格取用", "impl": "scripts/bazi_factors/qianli.py:useful"},
+  {"rule_id": "ming.cong_er_use", "claim_id": "B007-A13", "profile": "bazi.profile.engine_default", "domain": "从儿顺局取用", "claim_scope": "已另判从儿，核提纲、食伤生财与印官影响，藏透界限属工程取舍", "impl": "scripts/bazi_factors/strength.py:strength_and_pattern"},
+  {"rule_id": "qianli.secondary", "claim_id": "B010-A19", "profile": "bazi.profile.qianli_minggao", "domain": "次强次弱", "claim_scope": "季令、帮扶克泄与年日时三支得失气，三干同向及字数门槛属工程取舍", "impl": "scripts/bazi_factors/qianli.py:strength"}
  ]
 }

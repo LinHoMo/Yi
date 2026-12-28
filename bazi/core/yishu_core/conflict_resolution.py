@@ -3,7 +3,7 @@
 
 口径（2026-10-09 订正，体例照 `SKILL.md` §二「判据分层」）：
 
-  本层只比较**调候**与**扶抑**两套口径；格局层自己的 `cheng`／`ji` 表**不进场**。
+  本层比较**调候**与分析层的**喜忌取向**（从儿顺局另标，常格按扶抑）；格局层自己的 `cheng`／`ji` 表**不进场**。
   620 批曾把本层命名为「调候 vs 格局」，但实参只有 `useful_gods`／`taboo_gods`，
   名实不符（BC006）。780 批按「改名实」收口：函数名、标签、字段一律改称「扶抑」；
   历史函数名 `resolve_tiaohou_vs_pattern` 仅留作 import 别名，不再作为语义声明。
@@ -20,7 +20,7 @@
     label: str,                   # 一眼读的差异标签
     scope: str,                   # 固定 "tiaohou_vs_fuyi"
     tiaohou_perspective: str,     # 调候口径描述
-    fuyi_perspective: str,        # 扶抑口径描述
+    fuyi_perspective: str,        # 取用口径描述
     detail: str,                  # 详细差异说明
 }
 """
@@ -48,7 +48,7 @@ def _stem_role(stem: str, day_stem: str) -> str:
 def resolve_tiaohou_vs_fuyi(strength_result: dict,
                             day_stem: str,
                             tiaohou_result: dict | None = None) -> dict | None:
-    """调候用神 vs 扶抑喜忌 —— **差异登记**（不自动选优）。
+    """调候用神 vs 本盘喜忌 —— **差异登记**（不自动选优）。
 
     参数：
       strength_result —— `strength_and_pattern()` 返回的 dict（至少含 strength /
@@ -74,7 +74,7 @@ def resolve_tiaohou_vs_fuyi(strength_result: dict,
     main_role = _stem_role(main_stem, day_stem)
     assist_role = _stem_role(assist_stem, day_stem) if assist_stem else ""
 
-    # 扶抑喜忌类（本层唯一进场的外部口径）
+    # 喜忌沿用分析层已定的取用方向，保留既有 fuyi_perspective 接口。
     useful = list(strength_result.get("useful_gods") or [])
     taboo = list(strength_result.get("taboo_gods") or [])
     strength = strength_result.get("strength", "")
@@ -84,9 +84,10 @@ def resolve_tiaohou_vs_fuyi(strength_result: dict,
     if assist_stem:
         tiaohou_desc += f"、佐神={assist_stem}（{assist_role}）"
 
-    # 扶抑口径描述
+    follows_child = strength_result.get("from_kind") == "从儿" and strength_result.get("from_type") == "真从"
+    method = "从儿" if follows_child else "扶抑"
     fuyi_desc = (
-        f"扶抑口径：强弱={strength}，"
+        f"{method}口径：强弱={strength}，"
         f"喜用={'、'.join(useful) or '—'}，忌={'、'.join(taboo) or '—'}"
     )
 
@@ -107,8 +108,8 @@ def resolve_tiaohou_vs_fuyi(strength_result: dict,
         # 不能整条标成「一致」（读者据 label 决去留，detail 里的分歧会被忽略）。
         if assist_stem and assist_role and assist_role not in useful_set:
             detail = (f"{tiaohou_desc}；{fuyi_desc}。"
-                      f"主神{main_stem}（{main_role}）与扶抑喜用{'、'.join(useful)}一致；"
-                      f"佐神{assist_stem}（{assist_role}）落在扶抑忌类，"
+                      f"主神{main_stem}（{main_role}）与{method}喜用{'、'.join(useful)}一致；"
+                      f"佐神{assist_stem}（{assist_role}）落在{method}忌类，"
                       f"书源未给两层排序，此处只登记差异、不选优。")
             return {
                 "conflict": False,
@@ -121,7 +122,7 @@ def resolve_tiaohou_vs_fuyi(strength_result: dict,
         # 序：按扶抑喜用原序取交集，不用 `set & set`——集合迭代序随 PYTHONHASHSEED
         # 每进程随机，同输入两次跑会写出不同 detail（2026-10-12 实测曾令金标准随机漂移）。
         detail = (f"{tiaohou_desc}；{fuyi_desc}。"
-                  f"调候主神与扶抑喜用同属{'、'.join(r for r in useful if r in consistent_roles)}，"
+                  f"调候主神与{method}喜用同属{'、'.join(r for r in useful if r in consistent_roles)}，"
                   f"两层口径一致，无需仲裁。")
         return {
             "conflict": False,
@@ -138,30 +139,30 @@ def resolve_tiaohou_vs_fuyi(strength_result: dict,
         if assist_stem and assist_role:
             if assist_role in taboo_set:
                 label = "主神与佐神皆分歧"
-                assist_line = (f"佐神{assist_stem}（{assist_role}）也落在扶抑忌类，"
+                assist_line = (f"佐神{assist_stem}（{assist_role}）也落在{method}忌类，"
                                f"与主神同向相左。")
             elif assist_role in useful_set:
                 label = "主神分歧·佐神一致"
-                assist_line = (f"佐神{assist_stem}（{assist_role}）落在扶抑喜用（佐神一致），"
+                assist_line = (f"佐神{assist_stem}（{assist_role}）落在{method}喜用（佐神一致），"
                                f"与主神方向相反。")
             else:
                 label = "主神分歧·佐神未匹配"
-                assist_line = (f"佐神{assist_stem}（{assist_role}）未匹配扶抑喜忌类，"
+                assist_line = (f"佐神{assist_stem}（{assist_role}）未匹配{method}喜忌类，"
                                f"属边界情形。")
         else:
-            label = "调候与扶抑分歧"
+            label = f"调候与{method}分歧"
             assist_line = ""
         detail = (f"{tiaohou_desc}；{fuyi_desc}。"
-                  f"调候主神{main_stem}（{main_role}）落在扶抑忌类（{'、'.join(taboo)}），"
-                  f"与扶抑喜用{'、'.join(useful)}方向相左——{assist_line}"
+                  f"调候主神{main_stem}（{main_role}）落在{method}忌类（{'、'.join(taboo)}），"
+                  f"与{method}喜用{'、'.join(useful)}方向相左——{assist_line}"
                   f"书源《穷通宝鉴》只言「贵在折衷，归於中道」，未给两层排先后；"
                   f"此处登记分歧、不自动选优，交 LLM 转述。")
     else:
         # 主神的十神类既不在 useful 也不在 taboo（边界情形）
         conflict = True
-        label = "调候主神未匹配扶抑喜忌"
+        label = f"调候主神未匹配{method}喜忌"
         detail = (f"{tiaohou_desc}；{fuyi_desc}。"
-                  f"调候主神{main_stem}（{main_role}）未匹配扶抑喜忌类——"
+                  f"调候主神{main_stem}（{main_role}）未匹配{method}喜忌类——"
                   f"属边界情形，交人工复核。")
 
     return {

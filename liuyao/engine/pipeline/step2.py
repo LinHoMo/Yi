@@ -703,12 +703,16 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
 
     # 索还的是钱时，称谓说明欠款人，不能直接把问款项改成问亲友本人。
     # 《增删卜易》源L3154「兄弟爻持世，索财不予」「应财生世，定怀忠」。
+    if context.get("payer") or context["focus"] == "偿债能力":
+        return _layer("按所偿钱款取妻财", _QUESTION_USE_GOD_MAP["钱"])
     if context["focus"] == "款项收回" and context.get("use_key") == "讨债":
         return _layer("索还款项→妻财", _QUESTION_USE_GOD_MAP["讨债"])
     # 《增删卜易》1458 行，问对方肯否配合与问钱款到账分开。
     if context.get("use_key") == "对方履约":
         return _layer("问对方配合→应爻", "应爻")
-    if context["focus"] in ("购买衣物", "购买车船", "购买动物", "求购珠宝", "取回物品", "物品交付", "买卖获利"):
+    if context["focus"] in ("取回物品", "归还物品") and not context.get("use_key"):
+        return "世爻", {"source": "兜底", "label": "物类未明", "keys": []}
+    if context["focus"] in ("购买衣物", "购买车船", "购买动物", "求购珠宝", "取回物品", "归还物品", "物品交付", "买卖获利"):
         key = context["use_key"]
         return _layer(f"{context['focus']}按「{key}」取用", _QUESTION_USE_GOD_MAP[key])
 

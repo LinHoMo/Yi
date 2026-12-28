@@ -45,11 +45,15 @@ def season(chart, trace):
             elif side == "after":
                 element = "土"
     roots = {k: twelve_growth_stem(day, pillars[k]["branch"]) for k in ("year", "day", "hour")}
-    strong = [stage for stage in roots.values() if stage in TWELVE_GROWTH_STAGES[:5]]
+    strong = _strong_roots(roots)
     summary = f"{element}旺" if element else "土旺界待定"
     _record(trace, "qianli.season", "strength", f"{day}日、{month}月，年日时支依次为" + "、".join(roots.values()),
-            f"{summary}，三支中有{len(strong)}支得气", "季末须核四立前十八日，时辰跨界时保留两种可能")
+            f"{summary}，三支中有{strong}支得气", "季末须核四立前十八日，时辰跨界时保留两种可能")
     return element, roots
+
+
+def _strong_roots(roots):
+    return sum(stage in TWELVE_GROWTH_STAGES[:5] for stage in roots.values())
 
 
 def strength(chart, roles, trace):
@@ -59,20 +63,44 @@ def strength(chart, roles, trace):
     drain = roles["食伤"] + roles["官杀"]
     band, grade = "未定", ""
     in_season = None
+    branch_reason = ""
     if season_element:
         in_season = day in (season_element, SHENG_CYCLE[season_element])
-        if in_season and support >= 4:
+        # 强弱篇 981–983、1009–1011。三支同向还须合看透干，不能只凭支气
+        # 把当令但三干都不帮扶的中强例（978–980）改判次弱。
+        stem_help = sum(_role(chart["pillars"][k]["ten_god"]) in ("印", "比劫")
+                        for k in ("year", "month", "hour"))
+        if not in_season and support < 4 and not stem_help and _strong_roots(roots) == 3:
+            band, grade = "偏旺", "次强"
+            branch_reason = "三干无助，但年日时三支均得气"
+        elif in_season and drain < 4 and stem_help == 3 and all(
+                stage in ("病", "死", "绝") for stage in roots.values()):
+            band, grade = "偏弱", "次弱"
+            branch_reason = "三干均有帮扶，但年日时三支均在病、死、绝，支失气"
+        elif SHENG_CYCLE[season_element] == day and roles["印"] >= 4 and roles["官杀"]:
+            # 1090–1092、1143–1145。印旺又见官杀，不能仅凭帮扶过半就断身强。
+            grade = "印重待辨"
+            branch_reason = "印当令且多，官杀又能生印，需另辨日主能否受生"
+        elif in_season and support >= 4:
             band, grade = "偏旺", "最强"
         elif not in_season and drain >= 4:
             band, grade = "偏弱", "最弱"
     reason = "季令待核" if in_season is None else ("当令" if in_season else "失令")
     reason += f"，帮扶{support}字，克泄{drain}字，财{roles['财']}字"
     limits = "项目以日干外三干及四支本气过半暂记为多，财另列。原书未定数值门槛。"
-    if not grade:
-        limits += "中、次等条件可能交叉，保留支气供复核。"
+    if grade == "印重待辨":
+        reason += f"。{branch_reason}，暂不定强弱"
+        limits += "印多也有身弱的情形，暂缓按身强列喜忌。"
+    elif branch_reason:
+        reason += f"。{branch_reason}，取{grade}"
+        limits += "次档按三干与三支取向相反的书例归纳，三干同向为本项目的保守条件。"
+    elif not grade:
+        limits += "条件交叉，保留支气供复核。"
     _record(trace, "qianli.strength", "strength", reason, band, limits)
-    if grade:
+    if grade in ("最强", "最弱"):
         _record(trace, "qianli.extremes", "strength", reason, grade, "只在季令和数量同向时取极端档")
+    elif grade in ("次强", "次弱"):
+        _record(trace, "qianli.secondary", "strength", branch_reason, grade, limits)
     return {"strength": band, "strength_score": None, "grade": grade, "season": season_element,
             "roots": roots, "strength_basis": reason, "limits": limits, "roles": dict(roles)}
 

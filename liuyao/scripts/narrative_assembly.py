@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 
 from chain_assembly import _build_overall_summary, _build_reasoning_chain
+from chain_tables import use_description
 from chart_tables import TRANSFORMATION_PATTERNS
 from kernel_path import load_data_json
 
@@ -35,11 +36,19 @@ def context_from_result(result: dict) -> dict:
     tc = (result or {}).get("thinking_chain") or {}
     ctx = dict(result or {})
     ctx["_step1_data"] = tc.get("step1_situational_reading") or {}
-    ctx["_step2_data"] = tc.get("step2_use_god_identification") or {}
+    ctx["_step2_data"] = use_step(tc)
     ctx["_step3_data"] = tc.get("step3_strength_analysis") or {}
     ctx["_step4_data"] = tc.get("step4_change_analysis") or {}
     ctx["_step5_data"] = tc.get("step5_synthesis") or {}
     return ctx
+
+
+def use_step(chain: dict) -> dict:
+    """仅在旧版定用摘要需要更正称谓时生成副本。"""
+    step = chain.get("step2_use_god_identification") or {}
+    text = step.get("summary_text") or ""
+    display = use_description(step.get("question_context") or {}, text)
+    return dict(step, summary_text=display) if display != text else step
 
 
 def build_reasoning_chain(result: dict) -> list[str]:

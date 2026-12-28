@@ -239,7 +239,7 @@ def render_summary(analyze_out: dict) -> str:
     lines += ["", f"## {v['sec_structure']}", "",
               f"- 强弱档：{unavailable if unknown else s.get('强弱')}",
               pattern_line,
-              f"- 喜用：{unavailable if unknown else s.get('喜用')}",
+              f"- 喜用：{unavailable if unknown else s.get('喜用') or '未定'}",
               f"- {dayun_line}"]
 
     # 关键依据
@@ -515,6 +515,8 @@ def _useful_method(sp: dict) -> str:
     b = str(sp.get("useful_basis") or "")
     if "从旺" in b or "从强" in b:
         return "顺势（从旺/从强）"
+    if "从儿顺势" in b:
+        return "从儿顺势"
     if "流通" in b:
         return "中和流通"
     if "pattern_use" in sp:
@@ -721,7 +723,9 @@ def render_tier_default(analyze_out: dict, *, show_score: bool = True) -> str:
     lines += ["", f"## {t['sec_useful']}", ""]
     ug = con.get("useful_gods") or sp.get("useful_gods") or []
     tg = con.get("taboo_gods") or sp.get("taboo_gods") or []
-    if unknown or not ug:
+    if not ug and sp.get("from_kind") == "从儿" and sp.get("useful_basis"):
+        lines.append("喜用未定。" + sp["useful_basis"] + "。")
+    elif unknown or not ug:
         lines.append(t["line_useful_empty"])
     else:
         lines.append(t["line_useful"].format(

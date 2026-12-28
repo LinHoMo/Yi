@@ -18,6 +18,7 @@ _ensure_kernel(__file__)
 import re
 
 from chain_verdicts import NARRATIVE_HINTS  # noqa: E402
+from chain_tables import question_subject
 
 try:
     from advice_framework import ensure_section_advice
@@ -28,6 +29,7 @@ from narrative_assembly import (  # noqa: E402
     NARRATIVE_TEMPLATES as _NARRATIVE_TPL,
     build_reasoning_chain,
     build_summary,
+    use_step,
 )
 
 
@@ -46,7 +48,7 @@ def _reading_status(result: dict) -> tuple[str, str]:
     con = result.get("conclusion") or {}
     verdict = con.get("方向") or (chain.get("step5_synthesis") or {}).get("verdict") or "未定"
     context = s2.get("question_context") or {}
-    focus = context.get("focus") or "所问之事"
+    focus = question_subject(context)
     policy = s2.get("use_god_policy") or {}
     window = con.get("应期窗口") or {}
     tpl = _NARRATIVE_TPL["reading"]
@@ -74,7 +76,9 @@ def _reading_status(result: dict) -> tuple[str, str]:
                  str(result.get("question") or "")) and not window.get("所问时段"):
         return "期限待换算", tpl["lunar_holiday"]
     receipt = context.get("advice") == "回款"
-    if receipt and context.get("payer"):
+    if (chain.get("step4_change_analysis") or {}).get("rescue_dispute"):
+        return "判断有分歧", tpl["rescue_dispute"]
+    if context.get("payer"):
         return "还款进度", tpl["receipt"]["payer"]
     if window.get("所问单位"):
         unit = window["所问单位"]
@@ -365,7 +369,7 @@ def build_human_narrative(result: dict) -> dict:
 
     tc = result.get("thinking_chain") or {}
     s1 = tc.get("step1_situational_reading") or {}
-    s2 = tc.get("step2_use_god_identification") or {}
+    s2 = use_step(tc)
     s3 = tc.get("step3_strength_analysis") or {}
     s4 = tc.get("step4_change_analysis") or {}
     s5 = tc.get("step5_synthesis") or {}
@@ -393,11 +397,22 @@ def build_human_narrative(result: dict) -> dict:
     special_pat = special.get("pattern") if isinstance(special, dict) else ""
     factor_contribs = s5.get("factor_contributions") or []
     context = s2.get("question_context") or {}
-    focus = context.get("focus") or "所问之事"
+    focus = question_subject(context)
     limited = bool(s2.get("use_god_policy")) or context.get("advice") in ("疾病", "胎产", "寻人", "天气")
     if context.get("ask") == "地点":
         limited = True
     reading_label, answer = _reading_status(result)
+    # 用神的推进条件只说明后续机会，不能替代当下综合判词或推定日期。
+    if not limited and context.get("ask") == "趋势" and not context.get("payer"):
+        advance = next((row for row in s4.get("details", [])
+                        if row.get("line_role") == "用神" and row.get("advance_state")), None)
+        if advance and reading_label not in ("期内无候选", "期限待换算", "应期受限"):
+            key = "day_support" if advance.get("advance_support") else advance["advance_state"]
+            outlook = _NARRATIVE_TPL["reading"]["advance_outlook"].get(key, "")
+            if reading_label == "判断有分歧" and outlook:
+                answer = outlook
+            else:
+                answer += outlook
     if not limited and not context.get("payer"):
         answer += s5.get("collection_note") or ""
 
@@ -431,16 +446,16 @@ def build_human_narrative(result: dict) -> dict:
         timing_plain = ""
     advice = ensure_section_advice(dict(result))
     plain_reason = ""
-    if context.get("payer"):
-        advice = [_NARRATIVE_TPL["reading"]["receipt"]["payer_action"]]
-    elif not limited and context.get("advice") == "回款":
+    if not limited and context.get("advice") == "回款" and not context.get("payer"):
         plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]
     caveat = NARRATIVE_HINTS["disclaimer"]
     conf_note = ""
     body = [p1, scene, p2]
     explain_summary = ""
     if not limited:
-        if reading_label == "判断有分歧":
+        if reading_label == "判断有分歧" and s4.get("rescue_dispute"):
+            body.append(s5["verdict_description"])
+        elif reading_label == "判断有分歧":
             judgment = result["conclusion"]["judgment"]
             tpl = _NARRATIVE_TPL["reading"]
             why = tpl["overlay_reasons"].get(judgment.get("overlay"), "")

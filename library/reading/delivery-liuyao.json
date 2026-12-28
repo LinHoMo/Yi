@@ -1,11 +1,10 @@
 [
   {
     "target": "rule/liuyao.wealth_use",
-    "sha256": "55540e5572e01b6765c019a4d45897235b1dcbacd6eebbe9afae7521a810dc37",
+    "sha256": "b8cba74e4e0f4eafd6c9f621aa559b3e70347a641f7ad1cf4a207410d124d50f",
     "author_id": "/root",
     "collaborators": [
-      "/root/wealth_fix",
-      "/root/purchase_intent"
+      "/root/next_change"
     ],
     "reviewer_id": "/root/blind_wealth",
     "review_status": "independent_model",
@@ -20,6 +19,7 @@
       "liuyao/core/yishu_core/hexagram_texts.py",
       "liuyao/core/yishu_core/najia.py",
       "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/report/html.py",
       "liuyao/core/yishu_core/solar_terms.py",
       "liuyao/core/yishu_core/symbols.py",
       "liuyao/data/narrative_templates.json",
@@ -66,12 +66,13 @@
       "liuyao/scripts/narrate.py",
       "liuyao/scripts/narrate_core.py",
       "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
       "liuyao/scripts/rule_trace.py",
       "liuyao/scripts/thinking_chain.py",
       "liuyao/scripts/timing.py",
       "liuyao/scripts/util.py"
     ],
-    "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
+    "implementation_sha256": "67bfaefcad6b08258186b0fc1d8c1954e2737ad960133c9ffe5448a407cf07f5",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -138,10 +139,28 @@
         "line": 1033,
         "quote": "若用神不现，即以日月为用神，倘日月非用神者，则于宫首卦寻之",
         "warrant": "查宫首之前另有日月条件，伏选仅核执行结果。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 3044,
+        "quote": "财来就我终须易，我去寻财必是难。",
+        "warrant": "求财章论进财。付款人能否偿债不能直接套取财得手的判断。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 3045,
+        "quote": "自然触类旁通，不可拘执。",
+        "warrant": "原书亦辨别通则的适用条件。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1287,
+        "quote": "动休囚而化休囚，待时而进",
+        "warrant": "支持在条件未到时说明等待，并列后续机会。"
       }
     ],
-    "source_evidence_sha256": "2c875a837c5a230e451220df1e325a44c69bd1c5dde4c9a0fb36da91dde4c43c",
-    "warrant": "按《增删》454、525、528、529、1458、3011、3154 原义审核所问对象。P1.108 两个自还短句与完整还款题均取妻财、payer 为真，短答与建议转到本人还款。反向朋友还我钱时仍取财，payer 为假且按收款答。原 78 问中求物 14 问依物、利润 10 问取财、追收 18 问与自还 15 问分清、交易 10 问无索逋、对账 11 问取应。旧八题与盲读珍珠等挂证合乎原范围。进神候实及待旺诊断未改变取用，回款原神逢空即时作用与增强分均为零。原取用异议消除。六畜专章的先物后利另有条件，本结论限于所登记取用。",
+    "source_evidence_sha256": "ead205f50313158eedb33c4f366f1fed139ccea39e9a046b1f88d58e326be36d",
+    "warrant": "P1.127 限定原 78、30、31 问重审。按《增删》525、528、529、1458、3154 依物与款、本人和他人辨题。31 问的 12 个待核分流已全部复验，实物外套按衣服，书依文书类比取父母，钥匙缺用保留世爻兜底及暂停判读，三问均不挂 B001-A14。自借自还与代问贷款按所偿钱款取财，不启动取得财物的求财覆盖。真实款项回收仍取妻财。默认 18 问 36 份报告均按本人还款称呼，未再误称收款。原适用域异议消除，书与钥匙只核实物分流及限定。",
     "history": [
       {
         "target": "rule/liuyao.wealth_use",
@@ -494,8 +513,82 @@
         "warrant": "独立复核原书后复验冻结层。原八题、78 问均符合财物取用与证据预期，先前变体中的 22 个反例已清。珍珠按《增删》528 取财并挂 B001-A14。已付后问衣服、车的交付取父母。补项“我还朋友钱”仍归人际沟通取兄弟，误给关系建议。加“能还清吗”即取财且提示本人还款。按 454、528 所问为钱，朋友是收款对象。即便需补充时间或目标，也没有依据改问人际关系。仍保留适用域争议。3156 的六畜买卖先察物情另须区分。",
         "decision_sha256": "1c4b2ff12e73e63921166def5483ae6fa659d871387c1ad952d972419710b0a4",
         "archive": "scratch/swarm-wealth-recheck.json"
+      },
+      {
+        "target": "rule/liuyao.wealth_use",
+        "sha256": "55540e5572e01b6765c019a4d45897235b1dcbacd6eebbe9afae7521a810dc37",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/wealth_fix",
+          "/root/purchase_intent"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "scope": "默认问货财、货款、购买实物或转售利润时的题意、取用、规则引用与短答。复查多现和伏藏时的类别与限制。",
+        "independent_retrieval": true,
+        "claims": {
+          "B001-A14": "b10f4b206af36ef1ea578a735a98e2910625efbb27c2b2b1eaae29ff761da21f"
+        },
+        "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
+        "source_evidence_sha256": "2c875a837c5a230e451220df1e325a44c69bd1c5dde4c9a0fb36da91dde4c43c",
+        "warrant": "按《增删》454、525、528、529、1458、3011、3154 原义审核所问对象。P1.108 两个自还短句与完整还款题均取妻财、payer 为真，短答与建议转到本人还款。反向朋友还我钱时仍取财，payer 为假且按收款答。原 78 问中求物 14 问依物、利润 10 问取财、追收 18 问与自还 15 问分清、交易 10 问无索逋、对账 11 问取应。旧八题与盲读珍珠等挂证合乎原范围。进神候实及待旺诊断未改变取用，回款原神逢空即时作用与增强分均为零。原取用异议消除。六畜专章的先物后利另有条件，本结论限于所登记取用。",
+        "decision_sha256": "0c725b41036204ae2b1b427b28a1fe1b46db192a653f20229c4a5b336a0afcd1",
+        "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
+        "reconsidered_after": "1c4b2ff12e73e63921166def5483ae6fa659d871387c1ad952d972419710b0a4",
+        "rechecked_files": [
+          "liuyao/scripts/chain_tables.py",
+          "liuyao/scripts/rule_trace.py",
+          "liuyao/data/rules/domain/scripts_labels.json",
+          "liuyao/engine/pipeline/step4.py"
+        ],
+        "base_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
+        "incremental_reviews": [
+          {
+            "target": "rule/liuyao.wealth_use",
+            "reviewer_id": "/root/blind_wealth",
+            "decision": "accepted",
+            "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 54 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+            "previous_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
+            "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
+            "previous_decision_sha256": "0784376ab14487f71fd8fb00808adf8628ef1c30d7fc05c06bff9e56ab35452c",
+            "changed_files": [
+              "liuyao/data/rules/domain/judgment_table.json"
+            ],
+            "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+            "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+            "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+            "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+          }
+        ],
+        "archive": "64fea729c75f1d18455f7f4aebdd17c1115addca:library/reading/delivery-liuyao.json"
+      },
+      {
+        "target": "rule/liuyao.wealth_use",
+        "sha256": "eac9ce5902179123b1d2e0e45509db167b874b332db23d1a529ad68a28fd213f",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/next_change"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "disputed",
+        "scope": "默认问货财、货款、购买实物或转售利润时的题意、取用、规则引用与短答。复查多现和伏藏时的类别与限制。",
+        "independent_retrieval": true,
+        "claims": {
+          "B001-A14": "b10f4b206af36ef1ea578a735a98e2910625efbb27c2b2b1eaae29ff761da21f"
+        },
+        "implementation_sha256": "47a42bc0cf8a9ced65869402953a7f2e8965aa40365390fa0c2e05a7b8b533c3",
+        "source_evidence_sha256": "ead205f50313158eedb33c4f366f1fed139ccea39e9a046b1f88d58e326be36d",
+        "warrant": "全量复核。原书 454、525、528、529、1458、3154 依对象辨物、财和对方。原 78 问及 30 问主客对照均符合本轮类别和角色判据。P1.113 默认原 36 份文案冲突降至 0。本人和代问的默认求财覆盖各从 64 静盘降至 0。新对照仍见“我借了他的钱，能按时还清吗？”与“朋友欠银行的钱能还清吗？”答到账。书、钥匙和外套的三个非金钱归还问句取妻财、挂 B001-A14 及答到账，适用对象错误，保留争议。P1.122 既有四项待时提示按现状和条件分述。",
+        "reconsidered_after": "0c725b41036204ae2b1b427b28a1fe1b46db192a653f20229c4a5b336a0afcd1",
+        "delivery_text_observation": "P1.113、116 原 18 本人还款句已复验。两口径两格式共 72 份，研究栏“款项收回取妻财”从 72 降至 0，标题与直接建议分别从 0 到 36 符合本人视角。基线带付款标志和旧自动建议的 36 份存档复导 72 份同样消除称谓冲突。其他输入的角色及借物误判另列在本次裁决。",
+        "decision_sha256": "879d5fb133a11108c1b95a0636b3bd4555700013bdf61b59c367d77b599d6d0f",
+        "archive": "scratch/next-wealth-review.json",
+        "archive_sha256": "7ea0ea93909b9cb4f393b052571f5bcab0fdf1f56811dccee945930828643b1e"
       }
     ],
+    "reconsidered_after": "879d5fb133a11108c1b95a0636b3bd4555700013bdf61b59c367d77b599d6d0f",
     "reproduction": {
       "previous_failures": [
         "这件衣服能在二手买卖平台买到另一件同款吗？",
@@ -771,36 +864,147 @@
         "我还同事钱能按时吗",
         "朋友还我钱了吗"
       ],
-      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
-    },
-    "decision_sha256": "0c725b41036204ae2b1b427b28a1fe1b46db192a653f20229c4a5b336a0afcd1",
-    "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
-    "reconsidered_after": "1c4b2ff12e73e63921166def5483ae6fa659d871387c1ad952d972419710b0a4",
-    "rechecked_files": [
-      "liuyao/scripts/chain_tables.py",
-      "liuyao/scripts/rule_trace.py",
-      "liuyao/data/rules/domain/scripts_labels.json",
-      "liuyao/engine/pipeline/step4.py"
-    ],
-    "base_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
-    "incremental_reviews": [
-      {
-        "target": "rule/liuyao.wealth_use",
-        "reviewer_id": "/root/blind_wealth",
-        "decision": "accepted",
-        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 54 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
-        "previous_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
-        "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
-        "previous_decision_sha256": "0784376ab14487f71fd8fb00808adf8628ef1c30d7fc05c06bff9e56ab35452c",
-        "changed_files": [
-          "liuyao/data/rules/domain/judgment_table.json"
+      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。",
+      "batch_998": {
+        "commit": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "timestamp": "2026-12-25 15:00",
+        "yao": "777788",
+        "role_pairs": {
+          "本人": [
+            "我能在三日内还清欠款吗",
+            "我借的钱本月能还清吗",
+            "我的房贷能按时还清吗",
+            "我能不能把钱还给朋友",
+            "我能把钱还给朋友",
+            "我能还给他钱吗？",
+            "我想提前偿还这笔贷款",
+            "我给他还钱",
+            "我明天要还给朋友的钱",
+            "他借给我的钱能还清吗",
+            "我还朋友钱",
+            "我还同事钱能按时吗",
+            "我还朋友钱能还清吗"
+          ],
+          "收回": [
+            "我借给他的钱能还清吗",
+            "他向我借的钱能还清吗",
+            "他能不能把钱还给我",
+            "朋友还我钱了吗",
+            "钱还给我了吗",
+            "还我的钱什么时候能到账",
+            "他向我借的钱",
+            "还我的钱",
+            "他向我借的钱何时能收回？"
+          ],
+          "代问": [
+            "对方能在三日内还清贷款吗",
+            "他能还清自己的贷款吗",
+            "他能还清贷款吗",
+            "对方还清自己的贷款",
+            "对方还清自己的贷款了吗"
+          ],
+          "取物": [
+            "我借给他的衣服能还给我吗",
+            "我借给他的钥匙能还给我吗",
+            "我借给他的书能还给我吗"
+          ]
+        },
+        "variants": {
+          "本人": [
+            "我向他借的钱能还清吗",
+            "他借给我一万块，我还得上吗？",
+            "我欠朋友的钱本月能还上吗？",
+            "我能在三天内把钱还给他吗",
+            "我能还给朋友这笔钱吗",
+            "我欠他的钱，能在三日内还清吗",
+            "我借了他的钱，能按时还清吗？",
+            "他借给我一万元，我能还清吗？",
+            "我欠他的贷款能否按时偿还？",
+            "朋友借给我钱了，我能在下个月还清吗？"
+          ],
+          "收回": [
+            "我借给他的钱他会还给我吗",
+            "朋友向我借的钱什么时候能还？",
+            "我借给他的款能还给我吗",
+            "我借给他一万元，他能还清吗",
+            "他借走我的钱能还给我吗",
+            "他欠我钱，他这周能还吗？",
+            "同事欠我的钱能收回吗？",
+            "我借给朋友的欠款什么时候还？"
+          ],
+          "代问": [
+            "他能提前偿还房贷吗？",
+            "朋友欠银行的钱能还清吗？",
+            "他欠的债能还清吗？",
+            "同事能按时还清借款吗？",
+            "他会还清他的房贷吗？",
+            "对方三天内能还清欠款吗？"
+          ],
+          "取物": [
+            "我借给他的书能拿回来吗？",
+            "我借给朋友的钥匙能收回吗？",
+            "他向我借的衣服能还给我吗？",
+            "我借给他的雨伞能还给我吗？",
+            "我借给他的一件外套他会还我吗？",
+            "我给朋友还衣服，能顺利吗？",
+            "我借给他的车他会还给我吗？"
+          ]
+        },
+        "exceptions_or_ambiguous": [
+          "他借给我一万块，我还得上吗？",
+          "我借了他的钱，能按时还清吗？",
+          "他借走我的钱能还给我吗",
+          "朋友欠银行的钱能还清吗？",
+          "他欠的债能还清吗？",
+          "同事能按时还清借款吗？",
+          "对方三天内能还清欠款吗？",
+          "我借给他的书能拿回来吗？",
+          "我借给朋友的钥匙能收回吗？",
+          "他向我借的衣服能还给我吗？",
+          "我借给他的一件外套他会还我吗？",
+          "我给朋友还衣服，能顺利吗？"
         ],
-        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
-        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
-        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
-        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+        "payer_reports": "additional_questions 本人还款 15 问，加我还朋友钱、我还同事钱能按时吗、我还朋友钱能还清吗。各用默认及易冒，输出 Markdown 与 HTML。旧档另由基线分析与自动建议生成，交给工作树重导。",
+        "overlay_64": [
+          "我还朋友钱",
+          "他能还清贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "pause_787797_2026_06_10_noon": [
+          "回款能到账吗",
+          "何时收到回款？",
+          "我还朋友钱",
+          "我能在三日内还清欠款吗",
+          "他能还清自己的贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "advance_768878_noon": [
+          "2024-08-19",
+          "2026-01-06",
+          "2026-08-15",
+          "2026-10-03"
+        ]
+      },
+      "p1_127_recheck": {
+        "source": "沿用 batch_998 原始题串、时间和爻值，原 additional_questions 排除另一组盲读题",
+        "group_counts": [
+          78,
+          30,
+          31
+        ],
+        "manual_profile_runs": [
+          156,
+          60,
+          62
+        ],
+        "initial_near_misses": 12,
+        "remaining_near_misses": 0,
+        "payer_reports": 72,
+        "method": "对照组各口径另以另一口径作同盘对照，核 Markdown、HTML 和单口径实际引用。按对象方向区分取回物品与归还物品。"
       }
-    ]
+    },
+    "delivery_text_observation": "P1.113、116 的称谓、建议问题已在初审复验。P1.127 改动后同一批 18 问、两口径两格式 72 份均含本人还款取妻财、还款进度及待还余额。旧收款标题、误答到账、索逋专条均未在该组再现。",
+    "decision_sha256": "212d2287abe416105ab9dba65deba48c2da1a26f1592811700a7f594ec236bf9"
   },
   {
     "target": "rule/liuyao.yuepo",
@@ -909,7 +1113,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
     "warrant": "终轮定向增量。沿用本人独立取得的增删692、708、833、991、1480等29条书证，逐行回验。对step4、scripts_labels、chain_tables及rule_trace逆撤四处文件增量，93件交付摘要重现。两独立环境各跑20次。2026年12:00初至上爻，9月14日787777、877787考试临日均1，8月24日878887暗助0.5，均不误用静破无助。11月8日798878旺退合戌净+0.7但只传−0.3，无原神即时助。6月29日777768原神申进酉俱空，候填状态一致，保留待时救助资格。P1.108还款问法会改变取用，两版20次月破标志、系数、可救、待冲及无助字段一致。仅续审原月破范围，动化合普遍外传和综合权重另证。",
     "evidence": [
       {
@@ -1950,7 +2154,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "ef5c1f98725ed3371328028867612d0870a39cbbcde4d74ed52375312fc82798",
+    "decision_sha256": "48ebebfc66b641a60adfe8203b4ba3b3fa96442fc232d462215ef95a787709a6",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -1982,6 +2186,40 @@
         "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
         "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
         "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
+      },
+      {
+        "target": "rule/liuyao.yuepo",
+        "author_id": "/root",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "warrant": "第九百九十八批增量复审。独立复读增删991、1480等，保留上批月破条件与例外。64fea729c75f与当前版分进程各392次，选定用爻、月破、病药和A15挂证一致，均触发127次。2024-08-19 12:00初至上爻768878出行能成吗，寅月破、卯变临日，系数0.5，只说明候补条件。2026-10-03同盘仅变卯破，不给原用爻挂月破。11月8日798878合住当前−0.3，8月23、24日777777无助、暗助分判。付款与代问还贷共192静盘、21复用动静盘退出求财覆盖，月破条件及日期逐项对照相符。旧判向仍随存档，保留旧角色错误的交付观察。",
+        "basis_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "previous_decision_sha256": "ef5c1f98725ed3371328028867612d0870a39cbbcde4d74ed52375312fc82798",
+        "previous_implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "changed_files": [
+          "liuyao/data/narrative_templates.json",
+          "liuyao/data/rules/domain/advice_rules.json",
+          "liuyao/data/rules/domain/question_classes.json",
+          "liuyao/engine/pipeline/step2.py",
+          "liuyao/engine/pipeline/step4.py",
+          "liuyao/scripts/advice_framework.py",
+          "liuyao/scripts/chain_tables.py",
+          "liuyao/scripts/narrate.py",
+          "liuyao/scripts/narrate_core.py",
+          "liuyao/scripts/narrative_assembly.py",
+          "liuyao/scripts/rule_trace.py"
+        ],
+        "evidence": [
+          {
+            "book": "zengshan_buyi_dz.dz.txt",
+            "line": 991,
+            "quote": "动则能伤于爻，变则能伤于动",
+            "warrant": "本位动破与变支作用须分清。"
+          }
+        ],
+        "source_evidence_sha256": "dc45a115e2b1d7e6071b891e071678ddabe94fb045dac694ce79ca2d7b3e125c",
+        "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
       }
     ]
   },
@@ -2092,7 +2330,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
     "warrant": "P1.111终轮重审。本人原取证44条逐行复验。增删541、542、1287分辨原神有待时之用与当下进势。逆撤本轮四件改动，93件依赖重现上次争议摘要，新旧各20次手动排盘到短答、Markdown和HTML。2026年12:00初至上爻，1月6日768878出行能成吗，寅化卯日月皆囚、无有效生扶，主链+1.4及增强+1.5均归0，撤化进格，报告待旺相，总分0.26平吉转−1.14凶。3月15日同盘旺进保留+1.4，8月15日及9月15日本破或变破仍待实。6月29日777768回款何时到账？申进酉俱空，动变0，增强+2归0，撤化进格，报告、追踪和增强均候填，出空取时保留。3月15日798778未来一周仍有扶暂不退，11月8日798878合住仍候冲。结合此前逐日365次、十四对及行人专条复核，核准默认登记条件。原神待时生用资格仍保留，未据此认定空时即时生效。日周七日界、加减分值和普通题类覆盖属工程实现。",
     "evidence": [
       {
@@ -3322,7 +3560,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "ca4e994776e7575879f121bd1932f6647442734ffc68fc5acfe0e01099db7fb4",
+    "decision_sha256": "57322b612126b11ee5ba664e0f2cb710d22441562a761bb4ed64e9fd10559369",
     "resolution_review": {
       "target": "rule/liuyao.jintui_shen",
       "reviewer_id": "/root/release_delta",
@@ -3354,6 +3592,46 @@
         "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
         "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
         "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
+      },
+      {
+        "target": "rule/liuyao.jintui_shen",
+        "author_id": "/root",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "warrant": "第九百九十八批增量复审。独立复读增删1238、1287与正宗3068，核旬空月破待填仍可有后续支持。新旧各392次，动变作用与A16挂证一致，均触发56次。768878问出行能成吗，2024-08-19 12:00动破化日辰，2026-10-03 12:00变破得日合补，均得advance_support，当前仍0，摘要保留阻碍及解后可进。2026年逐日365次，157次当下进、106次候填、102次待旺，临日与日合的附加说明各3次，独立分层及短答、Markdown、HTML核对相符。旧档缺新增枚举时保留详细原文，短答只说待条件落实。核准原审进退范围和新条件呈现。单纯问日期及还款人不追加趋势断语。",
+        "basis_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "previous_decision_sha256": "ca4e994776e7575879f121bd1932f6647442734ffc68fc5acfe0e01099db7fb4",
+        "previous_implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "changed_files": [
+          "liuyao/data/narrative_templates.json",
+          "liuyao/data/rules/domain/advice_rules.json",
+          "liuyao/data/rules/domain/question_classes.json",
+          "liuyao/engine/pipeline/step2.py",
+          "liuyao/engine/pipeline/step4.py",
+          "liuyao/scripts/advice_framework.py",
+          "liuyao/scripts/chain_tables.py",
+          "liuyao/scripts/narrate.py",
+          "liuyao/scripts/narrate_core.py",
+          "liuyao/scripts/narrative_assembly.py",
+          "liuyao/scripts/rule_trace.py"
+        ],
+        "evidence": [
+          {
+            "book": "zengshan_buyi_dz.dz.txt",
+            "line": 1238,
+            "quote": "此乃动破化日辰，岂可谓之不能进耶?",
+            "warrant": "临日仅说明后续有进的条件，和同段出月方可并读。"
+          },
+          {
+            "book": "zengshan_buyi_dz.dz.txt",
+            "line": 1287,
+            "quote": "动休囚而化休囚，待时而进，二也",
+            "warrant": "日月失时无生扶时短答须说明待旺。"
+          }
+        ],
+        "source_evidence_sha256": "190d44c609e4ea226196547cfe5a944fe5483bfb284a32845c3e2f58c583f7f4",
+        "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
       }
     ]
   },
@@ -3464,7 +3742,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
     "warrant": "终轮定向增量。本人独立取证的增删539、963、972、991、1480等42条原文回验，历法、时区与阶梯实现均在93件依赖内。逆撤四件改动后上次实现摘要完整重现。新旧各20次，16次动变与月破日期对照的日期、窗口及旺衰应期追踪逐项一致。2026年12:00初至上爻，9月15日798778问年仍首卯年2035年立春起，问月首卯月2027年3至4月，限定今年仅戌月且撤A17，后置未来三天仅18、17日。11月8日798878未来一周仅14日，8月23日777777无助停取。6月29日777768仍首7月10日出空，7月2日月破逢合在第三项。12月25日15:00 777788我还朋友钱改财项，随取用变更候期，属题意变化。易冒受克措辞去重不改变默认应期挂接。",
     "evidence": [
       {
@@ -4745,7 +5023,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "7fd1fb7893569fa7ab3bf80fb830126619129832fb13a48d442f1d5e6e2d9ae2",
+    "decision_sha256": "511d6b60ff5dcc2f187921a2a257874a6773a2648e61c0fbdd8cfa7c93f69e83",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -4777,16 +5055,49 @@
         "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
         "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
         "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
+      },
+      {
+        "target": "rule/liuyao.yingqi_rules",
+        "author_id": "/root",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "warrant": "第九百九十八批增量复审。独立复读增删963、972、991。新旧各392次，日期、窗口、A17挂接逐项相符，均触发66次。2026年12:00初至上爻，3月21日787767候27、28日冲开，11月8日798878未来一周仅14日，均无月破恢复绑定。9月15日798778年、月问法分别首列卯年、卯月，限今年仅戌月且撤A17。6月29日777768仍先出空、第三项月破逢合。768878全年度另核31次A17日候选，均符合公历日差与值合。70份真实旧档经新版本重渲染，三项证据与原始追踪一致。时区、节气表及阶梯实现均在核验清单，原审候选排序和时间边界仍按工程取舍。",
+        "basis_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "previous_decision_sha256": "7fd1fb7893569fa7ab3bf80fb830126619129832fb13a48d442f1d5e6e2d9ae2",
+        "previous_implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "changed_files": [
+          "liuyao/data/narrative_templates.json",
+          "liuyao/data/rules/domain/advice_rules.json",
+          "liuyao/data/rules/domain/question_classes.json",
+          "liuyao/engine/pipeline/step2.py",
+          "liuyao/engine/pipeline/step4.py",
+          "liuyao/scripts/advice_framework.py",
+          "liuyao/scripts/chain_tables.py",
+          "liuyao/scripts/narrate.py",
+          "liuyao/scripts/narrate_core.py",
+          "liuyao/scripts/narrative_assembly.py",
+          "liuyao/scripts/rule_trace.py"
+        ],
+        "evidence": [
+          {
+            "book": "zengshan_buyi_dz.dz.txt",
+            "line": 972,
+            "quote": "远事定之以年月，近事应之于日时",
+            "warrant": "明确所问单位时按实际阶梯附证。"
+          }
+        ],
+        "source_evidence_sha256": "c82163eff8c782685d497575a13a574176a70e1348bbf11d36bf9ae31398489d",
+        "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
       }
     ]
   },
   {
     "target": "rule/liuyao.yimao.wealth",
-    "sha256": "1d5f92e7f1b2441c4ee7a5366f0f64e96d033acfcec6a6f803c6d4b21dc1804d",
+    "sha256": "11084450bb4b1ade9e413450b40493e5f12e30c652707abb2f7af2b78b82f843",
     "author_id": "/root",
     "collaborators": [
-      "/root/wealth_fix",
-      "/root/purchase_intent"
+      "/root/next_change"
     ],
     "reviewer_id": "/root/blind_wealth",
     "review_status": "independent_model",
@@ -4801,6 +5112,7 @@
       "liuyao/core/yishu_core/hexagram_texts.py",
       "liuyao/core/yishu_core/najia.py",
       "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/report/html.py",
       "liuyao/core/yishu_core/solar_terms.py",
       "liuyao/core/yishu_core/symbols.py",
       "liuyao/data/narrative_templates.json",
@@ -4839,13 +5151,14 @@
       "liuyao/scripts/narrate.py",
       "liuyao/scripts/narrate_core.py",
       "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
       "liuyao/scripts/rule_trace.py",
       "liuyao/scripts/thinking_chain.py",
       "liuyao/scripts/timing.py",
       "liuyao/scripts/util.py",
       "liuyao/scripts/yimao.py"
     ],
-    "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+    "implementation_sha256": "4732b24b915953087a210765cc00607cbcaa5111ad275161dc1be37381344b07",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -4924,10 +5237,28 @@
         "line": 240,
         "quote": "若世与动爻之下者，惟飞克伏、伏绝飞二端不出，余皆得出也。",
         "warrant": "世下动下例外，不能把通用阻断等同完整专论。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1409,
+        "quote": "人以六亲，物随用象",
+        "warrant": "取质章旁证归还对象有别。现代借用的实物只据物类比照。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 469,
+        "quote": "死而未死，绝而未绝也",
+        "warrant": "日死绝得救须和变爻专条并读。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 684,
+        "quote": "变爻空破死绝，动爻不受其生克矣",
+        "warrant": "变支效力两种解释若改变轻重，报告需保留异议。"
       }
     ],
-    "source_evidence_sha256": "22f2e243777558a19f5f5540402302eb1b7e3dd5dffc1735d5bd6cd1366319cc",
-    "warrant": "《易冒》107、1290、1302、1309、1346、1354、1425 支持物、利及追款区分。P1.108 两个自还短句和一个完整句均从款项主题进入妻财，payer 为真，主动还款短答正确，无索逋。朋友还我钱时主客互换，兼挂索逋。78 问原组复验无财项误用或角色错分。三题 192 静盘中 94 盘受限，均无主选、确定方向及候选日。787797 回款受克追踪去重，仍挂 B009-A01。原取用与短答异议消除，受克轻重及两现伏藏自身争点另审。",
+    "source_evidence_sha256": "5169cdb81e5e0f9004ad487dcd0f3171918a3c365d6609680f67900dbf24b6f4",
+    "warrant": "依《易冒》107、1290、1302、1409、1425 与原独立物类盲读复核。原 78 问取用与引用、30 问主客互换、31 问近义均满足财项取用的范围。借出的书、钥匙和外套均按物处理，无误挂 B009-A01，衣物取父母，书和钥匙按 scope 暂止，雨伞同样暂缓。向别人借钱和借给别人的钱由 payer 与 collecting 分流，代问偿债能力不借追款卡立论。易冒 18 问 36 份自还报告的主答、建议和研究称谓一致。财项取用的争议已清，受限物类未获专断。",
     "history": [
       {
         "target": "rule/liuyao.yimao.wealth",
@@ -5289,8 +5620,81 @@
         "warrant": "原八题和 78 问取用与引用通过。原 22 个反例归零，旧欠 18 问均取财兼看，已付款后问交付按物取用。三题遍历 192 个静盘，94 盘遇限制，均未定方向、未选爻且无候选日。按《易冒》107、1290、1302、1425，财物与谋利按主问分用。补项“我还朋友钱”落人际沟通并以 scope 停止，仍给谁对谁错的人际建议。加“能还清吗”即以妻财识别本人还款。单就自还，原书未定唯一用法，现有两种表述使程序对同笔钱的付款角色认定相反，保留适用域争议。",
         "decision_sha256": "2889f31666a30528d52b2840b888ff5a0eb9a11c6ef1d60e232f140b1fcb0d22",
         "archive": "scratch/swarm-wealth-recheck.json"
+      },
+      {
+        "target": "rule/liuyao.yimao.wealth",
+        "sha256": "1d5f92e7f1b2441c4ee7a5366f0f64e96d033acfcec6a6f803c6d4b21dc1804d",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/wealth_fix",
+          "/root/purchase_intent"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "scope": "《易冒》按所求分物、经营取利、追欠款取财，含兼看应世的入口及多现伏藏时的停断与引用。",
+        "independent_retrieval": true,
+        "claims": {
+          "B009-A01": "0ad8d4d2604eb975ff0db6b12fd56e5923affa0f6157f43ba24b75c3c74b841e"
+        },
+        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+        "source_evidence_sha256": "22f2e243777558a19f5f5540402302eb1b7e3dd5dffc1735d5bd6cd1366319cc",
+        "warrant": "《易冒》107、1290、1302、1309、1346、1354、1425 支持物、利及追款区分。P1.108 两个自还短句和一个完整句均从款项主题进入妻财，payer 为真，主动还款短答正确，无索逋。朋友还我钱时主客互换，兼挂索逋。78 问原组复验无财项误用或角色错分。三题 192 静盘中 94 盘受限，均无主选、确定方向及候选日。787797 回款受克追踪去重，仍挂 B009-A01。原取用与短答异议消除，受克轻重及两现伏藏自身争点另审。",
+        "decision_sha256": "b5e30eb51add0b73cd753607876357fac87c6782a99d64edb4e8ed358ca29538",
+        "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
+        "reconsidered_after": "2889f31666a30528d52b2840b888ff5a0eb9a11c6ef1d60e232f140b1fcb0d22",
+        "rechecked_files": [
+          "liuyao/scripts/chain_tables.py",
+          "liuyao/scripts/rule_trace.py",
+          "liuyao/data/rules/domain/scripts_labels.json"
+        ],
+        "base_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+        "incremental_reviews": [
+          {
+            "target": "rule/liuyao.yimao.wealth",
+            "reviewer_id": "/root/blind_wealth",
+            "decision": "accepted",
+            "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+            "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+            "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+            "previous_decision_sha256": "08ccee677ebd47f03d82d9c09162e33bfe5b9f9a8fd46c09a416006ad93e7388",
+            "changed_files": [
+              "liuyao/data/rules/domain/judgment_table.json"
+            ],
+            "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+            "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+            "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+            "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+          }
+        ],
+        "archive": "64fea729c75f1d18455f7f4aebdd17c1115addca:library/reading/delivery-liuyao.json"
+      },
+      {
+        "target": "rule/liuyao.yimao.wealth",
+        "sha256": "95cf0a89131bf95f964d48102b4e7739d8d390b026a98377ded9ac23554f428e",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/next_change"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "disputed",
+        "scope": "《易冒》按所求分物、经营取利、追欠款取财，含兼看应世的入口及多现伏藏时的停断与引用。",
+        "independent_retrieval": true,
+        "claims": {
+          "B009-A01": "0ad8d4d2604eb975ff0db6b12fd56e5923affa0f6157f43ba24b75c3c74b841e"
+        },
+        "implementation_sha256": "c64750f1f08b004d173e1db4975cf099fd776093eafea9664413dc7006c49df1",
+        "source_evidence_sha256": "5169cdb81e5e0f9004ad487dcd0f3171918a3c365d6609680f67900dbf24b6f4",
+        "warrant": "全量复核。易冒 107、1290、1302、1346、1425 依标的与目的分物财。原 78 问角色、类别、挂证通过，易冒 36 份自还报告的收款措辞清零。06-10 787797 回款、问期与偿债在变支争议下停断停期。新对照仍见“他借走我的钱能还给我吗”漏取财，借出书、钥匙、外套问归还却均取妻财挂 B009-A01，主答说到账，角色与物类尚有错分。",
+        "reconsidered_after": "b5e30eb51add0b73cd753607876357fac87c6782a99d64edb4e8ed358ca29538",
+        "delivery_text_observation": "P1.113、116 原 18 本人还款句已复验。两口径两格式共 72 份，研究栏“款项收回取妻财”从 72 降至 0，标题与直接建议分别从 0 到 36 符合本人视角。基线带付款标志和旧自动建议的 36 份存档复导 72 份同样消除称谓冲突。其他输入的角色及借物误判另列在本次裁决。",
+        "decision_sha256": "18c679264a28645ce016f3b60a0313680e6a4ff8e1dffec8c3bf9c2127490864",
+        "archive": "scratch/next-wealth-review.json",
+        "archive_sha256": "7ea0ea93909b9cb4f393b052571f5bcab0fdf1f56811dccee945930828643b1e"
       }
     ],
+    "reconsidered_after": "18c679264a28645ce016f3b60a0313680e6a4ff8e1dffec8c3bf9c2127490864",
     "reproduction": {
       "previous_failures": [
         "这件衣服能在二手买卖平台买到另一件同款吗？",
@@ -5566,47 +5970,159 @@
         "我还同事钱能按时吗",
         "朋友还我钱了吗"
       ],
-      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
-    },
-    "decision_sha256": "b5e30eb51add0b73cd753607876357fac87c6782a99d64edb4e8ed358ca29538",
-    "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
-    "reconsidered_after": "2889f31666a30528d52b2840b888ff5a0eb9a11c6ef1d60e232f140b1fcb0d22",
-    "rechecked_files": [
-      "liuyao/scripts/chain_tables.py",
-      "liuyao/scripts/rule_trace.py",
-      "liuyao/data/rules/domain/scripts_labels.json"
-    ],
-    "base_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
-    "incremental_reviews": [
-      {
-        "target": "rule/liuyao.yimao.wealth",
-        "reviewer_id": "/root/blind_wealth",
-        "decision": "accepted",
-        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
-        "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
-        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
-        "previous_decision_sha256": "08ccee677ebd47f03d82d9c09162e33bfe5b9f9a8fd46c09a416006ad93e7388",
-        "changed_files": [
-          "liuyao/data/rules/domain/judgment_table.json"
+      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。",
+      "batch_998": {
+        "commit": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "timestamp": "2026-12-25 15:00",
+        "yao": "777788",
+        "role_pairs": {
+          "本人": [
+            "我能在三日内还清欠款吗",
+            "我借的钱本月能还清吗",
+            "我的房贷能按时还清吗",
+            "我能不能把钱还给朋友",
+            "我能把钱还给朋友",
+            "我能还给他钱吗？",
+            "我想提前偿还这笔贷款",
+            "我给他还钱",
+            "我明天要还给朋友的钱",
+            "他借给我的钱能还清吗",
+            "我还朋友钱",
+            "我还同事钱能按时吗",
+            "我还朋友钱能还清吗"
+          ],
+          "收回": [
+            "我借给他的钱能还清吗",
+            "他向我借的钱能还清吗",
+            "他能不能把钱还给我",
+            "朋友还我钱了吗",
+            "钱还给我了吗",
+            "还我的钱什么时候能到账",
+            "他向我借的钱",
+            "还我的钱",
+            "他向我借的钱何时能收回？"
+          ],
+          "代问": [
+            "对方能在三日内还清贷款吗",
+            "他能还清自己的贷款吗",
+            "他能还清贷款吗",
+            "对方还清自己的贷款",
+            "对方还清自己的贷款了吗"
+          ],
+          "取物": [
+            "我借给他的衣服能还给我吗",
+            "我借给他的钥匙能还给我吗",
+            "我借给他的书能还给我吗"
+          ]
+        },
+        "variants": {
+          "本人": [
+            "我向他借的钱能还清吗",
+            "他借给我一万块，我还得上吗？",
+            "我欠朋友的钱本月能还上吗？",
+            "我能在三天内把钱还给他吗",
+            "我能还给朋友这笔钱吗",
+            "我欠他的钱，能在三日内还清吗",
+            "我借了他的钱，能按时还清吗？",
+            "他借给我一万元，我能还清吗？",
+            "我欠他的贷款能否按时偿还？",
+            "朋友借给我钱了，我能在下个月还清吗？"
+          ],
+          "收回": [
+            "我借给他的钱他会还给我吗",
+            "朋友向我借的钱什么时候能还？",
+            "我借给他的款能还给我吗",
+            "我借给他一万元，他能还清吗",
+            "他借走我的钱能还给我吗",
+            "他欠我钱，他这周能还吗？",
+            "同事欠我的钱能收回吗？",
+            "我借给朋友的欠款什么时候还？"
+          ],
+          "代问": [
+            "他能提前偿还房贷吗？",
+            "朋友欠银行的钱能还清吗？",
+            "他欠的债能还清吗？",
+            "同事能按时还清借款吗？",
+            "他会还清他的房贷吗？",
+            "对方三天内能还清欠款吗？"
+          ],
+          "取物": [
+            "我借给他的书能拿回来吗？",
+            "我借给朋友的钥匙能收回吗？",
+            "他向我借的衣服能还给我吗？",
+            "我借给他的雨伞能还给我吗？",
+            "我借给他的一件外套他会还我吗？",
+            "我给朋友还衣服，能顺利吗？",
+            "我借给他的车他会还给我吗？"
+          ]
+        },
+        "exceptions_or_ambiguous": [
+          "他借给我一万块，我还得上吗？",
+          "我借了他的钱，能按时还清吗？",
+          "他借走我的钱能还给我吗",
+          "朋友欠银行的钱能还清吗？",
+          "他欠的债能还清吗？",
+          "同事能按时还清借款吗？",
+          "对方三天内能还清欠款吗？",
+          "我借给他的书能拿回来吗？",
+          "我借给朋友的钥匙能收回吗？",
+          "他向我借的衣服能还给我吗？",
+          "我借给他的一件外套他会还我吗？",
+          "我给朋友还衣服，能顺利吗？"
         ],
-        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
-        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
-        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
-        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+        "payer_reports": "additional_questions 本人还款 15 问，加我还朋友钱、我还同事钱能按时吗、我还朋友钱能还清吗。各用默认及易冒，输出 Markdown 与 HTML。旧档另由基线分析与自动建议生成，交给工作树重导。",
+        "overlay_64": [
+          "我还朋友钱",
+          "他能还清贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "pause_787797_2026_06_10_noon": [
+          "回款能到账吗",
+          "何时收到回款？",
+          "我还朋友钱",
+          "我能在三日内还清欠款吗",
+          "他能还清自己的贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "advance_768878_noon": [
+          "2024-08-19",
+          "2026-01-06",
+          "2026-08-15",
+          "2026-10-03"
+        ]
+      },
+      "p1_127_recheck": {
+        "source": "沿用 batch_998 原始题串、时间和爻值，原 additional_questions 排除另一组盲读题",
+        "group_counts": [
+          78,
+          30,
+          31
+        ],
+        "manual_profile_runs": [
+          156,
+          60,
+          62
+        ],
+        "initial_near_misses": 12,
+        "remaining_near_misses": 0,
+        "payer_reports": 72,
+        "method": "对照组各口径另以另一口径作同盘对照，核 Markdown、HTML 和单口径实际引用。按对象方向区分取回物品与归还物品。"
       }
-    ]
+    },
+    "delivery_text_observation": "P1.113、116 的称谓、建议问题已在初审复验。P1.127 改动后同一批 18 问、两口径两格式 72 份均含本人还款取妻财、还款进度及待还余额。旧收款标题、误答到账、索逋专条均未在该组再现。",
+    "decision_sha256": "3b02c984b79e9b06b13b7d30c164d53a26d8a45da6128aecffa4dddc71fe0e58"
   },
   {
     "target": "rule/liuyao.yimao.change",
-    "sha256": "26a67edda31fb7edfb227522b6fb6386bd65d682e4c7f5178f4689fbef4185cd",
-    "author_id": "/root",
+    "sha256": "ce8da7931b649f3194789f593185b511f4537642de4ebce639ff0ef89eee71bf",
+    "author_id": "/root/next_change",
     "collaborators": [
-      "/root/growth_fix"
+      "/root"
     ],
     "reviewer_id": "/root/blind_change",
     "review_status": "independent_model",
     "decision": "disputed",
-    "scope": "《易冒》明动原位受生克、空破死绝、日冲化冲与自冲、旁动及多动传递的实际执行。",
+    "scope": "B009-A06 的明动本位生克、暗动与旁动的制伏传生、变支失权及受救两路、综合分档和报告。动变链的具体选路与是否暂停属于项目判断。",
     "independent_retrieval": true,
     "claims": {
       "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
@@ -5665,7 +6181,8 @@
       "liuyao/scripts/visualization.py",
       "liuyao/scripts/yimao.py"
     ],
-    "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。06-10 787797 的受克重复已经消除，变未日死获月生仍暂计 0。08-14 798678 未处理申制卯，卯仍生巳 +1。L211–212 传递及 L469、684 复权边界仍阻断 P1.27，整条 change 维持 disputed。",
+    "implementation_sha256": "55072a1d30ea0949fd6482877b68699b0c7e86b205346e26a025a20d893c4bb8",
+    "source_evidence_sha256": "a3d33b09f105258c3c82fb773d1e70ea72601fc34456cf9ad53d32b911e89596",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -5675,9 +6192,21 @@
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 208,
+        "quote": "初观动爻之喜忌，动爻衰旺，再观变爻之喜忌",
+        "warrant": "主用与旁动分别考察，每一动爻都要先核自己所化的关系。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 209,
         "quote": "动爻之衰旺，再观其所变",
         "warrant": "对照对象是这条动爻自身的变化。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 210,
+        "quote": "再观他动爻之喜忌，再观他动变爻之喜忌。",
+        "warrant": "不能略过旁动的本位效力和相互制约。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -5699,15 +6228,45 @@
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "申亥卯动，生生于午矣，中有卯被酉散，不续其生，反亲其克是也",
+        "warrant": "木桥被冲时，水对火的克制恢复，供同卦异日对照。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "中有丑被未散，而酉反被巳制，不续其克",
+        "warrant": "移除中间生路后要重看制约。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "寅午忌仇皆动，并力来克，中有戌爻暗动而绵其生也",
+        "warrant": "戌暗动可续火土金之生，适合单独核查暗动无变。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 214,
         "quote": "用神变生而吉，变克而凶",
         "warrant": "本动为用时，受变支回生、回克有方向之别。"
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 215,
+        "quote": "爻爻有变，爻爻当察",
+        "warrant": "同卦多动逐位查本变，未细定同支能否分处复权。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 216,
         "quote": "惟日月能制变爻，变爻未能制日月也",
         "warrant": "变爻先受日月约束。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 217,
+        "quote": "所变寅木遭月破旬空，不能生矣",
+        "warrant": "变支未解的空破不能借死绝救法恢复。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -5786,6 +6345,18 @@
         "line": 418,
         "quote": "寅申巳亥为绝冲，纵旺相，静不能为暗动，空不能为全实",
         "warrant": "绝冲有专限。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 419,
+        "quote": "若仇忌两发，而元神值暗动，犹得绵续生生也",
+        "warrant": "暗动可成中转。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 419,
+        "quote": "然为吉凶之力则半，迟速之报则缓",
+        "warrant": "程序的正负方向只作符号，不能由净和推断实际力度。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -5876,10 +6447,21 @@
         "line": 698,
         "quote": "十八曰散，谓动逢日神变动之冲而散，虽救之无从",
         "warrant": "将实散作为末级有专条，须先核是否确已成散。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 698,
+        "quote": "五曰生，生言贪生忘克，转转来生也",
+        "warrant": "有可用的中转时先论生路。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 698,
+        "quote": "六曰变生，七曰动生，变生亲而动生疏也",
+        "warrant": "本位变化与旁动生用有别。"
       }
     ],
-    "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
-    "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
+    "warrant": "第九百九十八批。以 64fea729c75f 在库凭证为历史，目标均已变更，按当前完整执行重新审定。复用本人的独立盲读并重核《易冒》逐行原文。2026 年正午初至上爻，chart → analyze(liuyao.profile.yimao) → rule_trace → Markdown、HTML。上一轮 47 组加 9 组对照，共 85 明动、5 暗动。与基线同盘相比，47 组有 4 组动变块、2 组综合分档改变。L211–213、419、698。08-14 回款 798678 二卯受四申制，+1→0，生扶吉→待扶平。去申动 798878 与 03-16 卯值月均 +1。08-10 回款 778686 丑转生酉，计 0、+1。03-11 酉破，计 −1、0。08-14 到 15 日丰之萃 989768 卯由生用到冲散，亥由转生到克用。06-10 回款 787797 变未日死月生，失效受克、恢复有玷，实测未定、无候选，报告已分述。L469、684 未明定复权。05-13 求职 668966 初、五均化巳日绝临月，统一失效与统一恢复均有玷，程序列 05-22、23。用现有 restored 单测只恢复初爻则受克，仅为分支敏感性，不足以确立逐位复权。执行已消除原单盘硬断，整条复权适用仍保留 disputed。",
     "history": [
       {
         "target": "rule/liuyao.yimao.change",
@@ -5950,7 +6532,7 @@
           "liuyao/scripts/visualization.py",
           "liuyao/scripts/yimao.py"
         ],
-        "warrant": "独立盲读后在 969595678d43 本地返工冻结版本复审。2026 年 12:00 自初至上爻，chart(manual) → analyze(liuyao.profile.yimao) → rule_trace → render(Markdown、HTML)。复跑首轮 46 盘及 09-05 798798 一盘，按底本顺推 60 格，复算日柱、月支、旬空和纳支。47 盘有明动 74、暗动 4，生绝引证 22 次。首轮反馈的临建化冲、等势自冲、旁动受破已改。777899 买狗 05-08、08-11 散改临建，08-12 仍散。09-05 776776 两土净效 −2→0，798798 弱卯散而强酉存。778686 回款 03-10、03-11 旁酉月破不再传生，08-10 仍可生用。06-10 787797 变未日死月生暂计 0，综合仍取受克；L469 通论与 L684 变爻专条尚不足以裁定复权，05-13 787686 与 07-30 787797 变支临月日绝也有明确存疑。08-14 798678 旁申临日月而卯仍生用 +1，_changes 只辨两动相冲，未交代申制卯的连锁作用，08-15 卯日冲才停。L211–212 有明确中途受制原文，P1.27 仍阻断整条。",
+        "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。06-10 787797 的受克重复已经消除，变未日死获月生仍暂计 0。08-14 798678 未处理申制卯，卯仍生巳 +1。L211–212 传递及 L469、684 复权边界仍阻断 P1.27，整条 change 维持 disputed。",
         "evidence": [
           {
             "book": "yimao_dz.dz.txt",
@@ -6163,17 +6745,20 @@
             "warrant": "将实散作为末级有专条，须先核是否确已成散。"
           }
         ],
-        "implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+        "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
         "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
         "history": [
           {
             "target": "rule/liuyao.yimao.change",
-            "sha256": "2ce35d57845aac18116b46262cd0d56be1fae2e1360a79d30681ba5bf12f65c5",
+            "sha256": "26a67edda31fb7edfb227522b6fb6386bd65d682e4c7f5178f4689fbef4185cd",
             "author_id": "/root",
+            "collaborators": [
+              "/root/growth_fix"
+            ],
             "reviewer_id": "/root/blind_change",
             "review_status": "independent_model",
             "decision": "disputed",
-            "scope": "易冒明动原位生克、暗动、有无冲散、变支失权、旁动及多动传递，含与本位长生绝的交界。",
+            "scope": "《易冒》明动原位受生克、空破死绝、日冲化冲与自冲、旁动及多动传递的实际执行。",
             "independent_retrieval": true,
             "claims": {
               "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
@@ -6183,6 +6768,7 @@
               "liuyao/core/yishu_core/ganzhi_calendar.py",
               "liuyao/core/yishu_core/najia.py",
               "liuyao/core/yishu_core/relations.py",
+              "liuyao/core/yishu_core/report/html.py",
               "liuyao/core/yishu_core/runtime.py",
               "liuyao/core/yishu_core/solar_terms.py",
               "liuyao/core/yishu_core/symbols.py",
@@ -6216,6 +6802,7 @@
               "liuyao/scripts/engine_calendar.py",
               "liuyao/scripts/engine_chart.py",
               "liuyao/scripts/engine_format.py",
+              "liuyao/scripts/engine_format_report.py",
               "liuyao/scripts/judge.py",
               "liuyao/scripts/kernel_path.py",
               "liuyao/scripts/labels_loader.py",
@@ -6227,9 +6814,10 @@
               "liuyao/scripts/thinking_chain.py",
               "liuyao/scripts/timing.py",
               "liuyao/scripts/util.py",
+              "liuyao/scripts/visualization.py",
               "liuyao/scripts/yimao.py"
             ],
-            "warrant": "先仅凭《易冒》盲读，再核冻结工作树 969595678d43 之后本地修改。2026 年 12:00 初至上爻，独立 Python 进程 chart.manual → analyze(liuyao.profile.yimao) → rule_trace → render。46 组含明动 72、暗动 4，复算月支、日柱、旬空及纳支一致。生绝表五行十二支 60 格独算一致。回款 08-10 787797 申化未 +1、戌暗动无变，778868 亥变戌 −1。合同 08-10 787686 酉化巳由旧 −1 改为 +1，11-12 巳月破 0。06-10 787797 午月卯日未土日死得月生，无空破，已写月生能否解救存疑，仍以 0 入综合受克。L469 的一般救法未明授变支复权，L684 的变支失权未定义受救后的死绝，保留争议。10-15 886867 求职，子化巳、卯化申已逐位截生。但 05-08 与 08-11 777899 买狗，五爻巳临月或日仍因化亥直判散，违反 L256、367–368、376。09-05 776776 同问，丑未两土等势自冲皆计克用，遗漏 L690。03-10 778686 回款，旁酉动空且月破，化巳长生后仍生亥 +1，未分 L684 本位受救与 L501、692 对外施力限制。整条维持争议。",
+            "warrant": "独立盲读后在 969595678d43 本地返工冻结版本复审。2026 年 12:00 自初至上爻，chart(manual) → analyze(liuyao.profile.yimao) → rule_trace → render(Markdown、HTML)。复跑首轮 46 盘及 09-05 798798 一盘，按底本顺推 60 格，复算日柱、月支、旬空和纳支。47 盘有明动 74、暗动 4，生绝引证 22 次。首轮反馈的临建化冲、等势自冲、旁动受破已改。777899 买狗 05-08、08-11 散改临建，08-12 仍散。09-05 776776 两土净效 −2→0，798798 弱卯散而强酉存。778686 回款 03-10、03-11 旁酉月破不再传生，08-10 仍可生用。06-10 787797 变未日死月生暂计 0，综合仍取受克；L469 通论与 L684 变爻专条尚不足以裁定复权，05-13 787686 与 07-30 787797 变支临月日绝也有明确存疑。08-14 798678 旁申临日月而卯仍生用 +1，_changes 只辨两动相冲，未交代申制卯的连锁作用，08-15 卯日冲才停。L211–212 有明确中途受制原文，P1.27 仍阻断整条。",
             "evidence": [
               {
                 "book": "yimao_dz.dz.txt",
@@ -6251,6 +6839,12 @@
               },
               {
                 "book": "yimao_dz.dz.txt",
+                "line": 211,
+                "quote": "卯爻元神生用，本无伤害，然申爻克我卯爻元神",
+                "warrant": "卯生用还要核旁申对卯的制约，不能只看两者分别对用。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
                 "line": 212,
                 "quote": "中有破散而生不相续者，中有制伏而克不相继者，中有暗动爻以绵其生者",
                 "warrant": "多动应核前一环节对后一环节的作用。"
@@ -6266,6 +6860,12 @@
                 "line": 216,
                 "quote": "惟日月能制变爻，变爻未能制日月也",
                 "warrant": "变爻先受日月约束。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
+                "line": 255,
+                "quote": "爻反者，日月在动，空破在变则非。",
+                "warrant": "化冲分本动临建与变支空破。"
               },
               {
                 "book": "yimao_dz.dz.txt",
@@ -6389,6 +6989,12 @@
               },
               {
                 "book": "yimao_dz.dz.txt",
+                "line": 514,
+                "quote": "化冲，巳动化亥也；自冲，卦中子午两动也，亦论强弱。",
+                "warrant": "区分自身所化相冲与两条本卦明动爻相冲。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
                 "line": 684,
                 "quote": "变爻空破死绝，动爻不受其生克矣；动爻空破死绝，变爻生则救而克愈凶矣",
                 "warrant": "明确区分变支失权与本动受救。原句没有断定受救之动爻当下即可再生别爻。"
@@ -6398,6 +7004,12 @@
                 "line": 685,
                 "quote": "变爻止与本动爻为生克，近泛及本卦静爻者非",
                 "warrant": "变支只能回到本位，旁动对用须用原支。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
+                "line": 688,
+                "quote": "日建不受三旬之破，月建不落一旬之空，化克破而无伤，化空退而不碍。",
+                "warrant": "临建原爻可以照录所化关系，同时另辨实伤。"
               },
               {
                 "book": "yimao_dz.dz.txt",
@@ -6418,37 +7030,49 @@
                 "warrant": "将实散作为末级有专条，须先核是否确已成散。"
               }
             ],
-            "implementation_sha256": "db58cae72e71c79fcebcaef36dbb8b658e2451c3dd2fcdbfc5a9a73328dfc7c9",
-            "source_evidence_sha256": "78a0d4f4347f967c3972caf38888b5bfb46afccad1f03e4ab01abfeb246950ae",
+            "implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+            "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
             "history": [
               {
                 "target": "rule/liuyao.yimao.change",
-                "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
-                "author_id": "/root/p1_motion + /root",
-                "reviewer_id": "/root/p2_motion_review",
+                "sha256": "2ce35d57845aac18116b46262cd0d56be1fae2e1360a79d30681ba5bf12f65c5",
+                "author_id": "/root",
+                "reviewer_id": "/root/blind_change",
                 "review_status": "independent_model",
                 "decision": "disputed",
-                "scope": "易冒独立口径 B009-A06，明动原位生克、变支空破死绝、暗动、旁爻与长生特例。",
+                "scope": "易冒明动原位生克、暗动、有无冲散、变支失权、旁动及多动传递，含与本位长生绝的交界。",
                 "independent_retrieval": true,
                 "claims": {
-                  "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43"
+                  "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
+                  "B009-A13": "a6cf4602b9c86566b8b90b51b5747075286344b6b4510a8ef22607ca0250e184"
                 },
                 "implementation_files": [
                   "liuyao/core/yishu_core/ganzhi_calendar.py",
                   "liuyao/core/yishu_core/najia.py",
                   "liuyao/core/yishu_core/relations.py",
+                  "liuyao/core/yishu_core/runtime.py",
                   "liuyao/core/yishu_core/solar_terms.py",
                   "liuyao/core/yishu_core/symbols.py",
+                  "liuyao/data/narrative_templates.json",
+                  "liuyao/data/rules/domain/advice_rules.json",
                   "liuyao/data/rules/domain/question_classes.json",
                   "liuyao/data/rules/domain/question_use_gods.json",
+                  "liuyao/data/rules/domain/scripts_labels.json",
                   "liuyao/data/rules/domain/use_god_relations.json",
                   "liuyao/data/rules/domain/verdict_texts.json",
                   "liuyao/data/rules/domain/yimao.json",
+                  "liuyao/data/rules/legacy/rule_registry.json",
+                  "liuyao/data/rules/reviewed.json",
                   "liuyao/data/rules/schools.json",
+                  "liuyao/data/solar_terms/solar_terms_table.json",
                   "liuyao/data/verdicts.json",
+                  "liuyao/engine/__init__.py",
+                  "liuyao/engine/_bootstrap.py",
+                  "liuyao/engine/_core.py",
                   "liuyao/engine/pipeline/_step5_dates.py",
                   "liuyao/engine/pipeline/step1.py",
                   "liuyao/engine/pipeline/step2.py",
+                  "liuyao/scripts/advice_framework.py",
                   "liuyao/scripts/analysis_steps.py",
                   "liuyao/scripts/analyze.py",
                   "liuyao/scripts/chain_assembly.py",
@@ -6458,165 +7082,410 @@
                   "liuyao/scripts/chart_tables.py",
                   "liuyao/scripts/engine_calendar.py",
                   "liuyao/scripts/engine_chart.py",
+                  "liuyao/scripts/engine_format.py",
                   "liuyao/scripts/judge.py",
                   "liuyao/scripts/kernel_path.py",
+                  "liuyao/scripts/labels_loader.py",
                   "liuyao/scripts/narrate.py",
                   "liuyao/scripts/narrate_core.py",
                   "liuyao/scripts/narrative_assembly.py",
+                  "liuyao/scripts/render.py",
                   "liuyao/scripts/rule_trace.py",
                   "liuyao/scripts/thinking_chain.py",
                   "liuyao/scripts/timing.py",
                   "liuyao/scripts/util.py",
                   "liuyao/scripts/yimao.py"
                 ],
-                "warrant": "先独立检索原书，再用 Python chart(manual) → analyze → rule_trace 实测。下列均为2026年12:00初至上爻，另标时刻从其标注，回款题为“回款何时到账？”。最终机械指纹65535cc3ff3e660a，含P1.79。复跑 liuyao.profile.yimao。8月10日何时收到回款，787797申变未+1、戌暗动无变，778868亥变戌−1；9月7日787797未空为0，978878于8月9日变寅破为0、20日值日为+1。6月10日787797未日死月生仍0，469一般救法与684变象专条边界待裁。8月10日787686合同能签吗，上爻酉变巳日冠带、未空破，仍按火克金给回头克−1，11月12日同盘巳破0。易冒462、463、472明列动爻生绝于变、金遇巳得生，前例仍与明文冲突。默认口径本轮月破与绝处修正并未解决易冒这一例。",
+                "warrant": "先仅凭《易冒》盲读，再核冻结工作树 969595678d43 之后本地修改。2026 年 12:00 初至上爻，独立 Python 进程 chart.manual → analyze(liuyao.profile.yimao) → rule_trace → render。46 组含明动 72、暗动 4，复算月支、日柱、旬空及纳支一致。生绝表五行十二支 60 格独算一致。回款 08-10 787797 申化未 +1、戌暗动无变，778868 亥变戌 −1。合同 08-10 787686 酉化巳由旧 −1 改为 +1，11-12 巳月破 0。06-10 787797 午月卯日未土日死得月生，无空破，已写月生能否解救存疑，仍以 0 入综合受克。L469 的一般救法未明授变支复权，L684 的变支失权未定义受救后的死绝，保留争议。10-15 886867 求职，子化巳、卯化申已逐位截生。但 05-08 与 08-11 777899 买狗，五爻巳临月或日仍因化亥直判散，违反 L256、367–368、376。09-05 776776 同问，丑未两土等势自冲皆计克用，遗漏 L690。03-10 778686 回款，旁酉动空且月破，化巳长生后仍生亥 +1，未分 L684 本位受救与 L501、692 对外施力限制。整条维持争议。",
                 "evidence": [
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 207,
-                    "quote": "爻非六九，皆不变也",
-                    "warrant": "暗动不得另配变支，上爻明动仍变。"
+                    "quote": "爻非六九，皆不变也。",
+                    "warrant": "仅六和九可形成变爻，暗动不能凭空配出变支。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 209,
+                    "quote": "动爻之衰旺，再观其所变",
+                    "warrant": "对照对象是这条动爻自身的变化。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 211,
-                    "quote": "子化巳绝，不能生卯",
-                    "warrant": "生源化绝有截断传生的明例。"
+                    "quote": "子化巳绝，不能生卯，卯化申绝，不能生巳",
+                    "warrant": "本位化绝可中断生源，传递须分段检查。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 212,
+                    "quote": "中有破散而生不相续者，中有制伏而克不相继者，中有暗动爻以绵其生者",
+                    "warrant": "多动应核前一环节对后一环节的作用。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 214,
                     "quote": "用神变生而吉，变克而凶",
-                    "warrant": "回生回克基本方向。"
+                    "warrant": "本动为用时，受变支回生、回克有方向之别。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 216,
+                    "quote": "惟日月能制变爻，变爻未能制日月也",
+                    "warrant": "变爻先受日月约束。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 256,
+                    "quote": "凡日月在动爻，或空破在变爻，非真反也，如巳化亥爻为反吟，倘遇甲子旬，及遇巳日月则非也",
+                    "warrant": "明确举巳变亥在巳日、巳月的例外，冲散另对照月将章与日主章。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 289,
+                    "quote": "申变未而为生",
+                    "warrant": "明确申受未生的关系，是否生效还要验变未本身。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 367,
+                    "quote": "凡爻神值此，破而不破，伤而不伤，卦中无而若有，爻内绝而不绝，动逢冲而不散",
+                    "warrant": "本动值月建时，所化见绝与实际受限应分辨，遇冲亦有例外。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 368,
+                    "quote": "凡爻神若值月将，纵遇变冲动冲日冲岁冲，皆不为破",
+                    "warrant": "月将保护范围明列变冲。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 376,
+                    "quote": "故日主所临，莫能破之，莫能空之，莫能散之",
+                    "warrant": "日建保护对照临日化冲。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 378,
+                    "quote": "月将则先从五法而后从十二法，日主则专务长生沐浴之法",
+                    "warrant": "辨日死与月生取法，不足以独断二者抵销后变支是否能回生。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 392,
+                    "quote": "纵在变爻，不能生克动爻",
+                    "warrant": "月破还限制变支对原爻的普通生克。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 393,
+                    "quote": "唯值日则能实其破，后时则能补其过",
+                    "warrant": "值日填破与单得生助的区别。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 400,
+                    "quote": "动爻值空，谓动空，不惟不空，反为动也，若日辰来冲，又不为散",
+                    "warrant": "动爻空而日冲有例外，不能套用变爻空。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 408,
+                    "quote": "变爻若空，不能生克动爻",
+                    "warrant": "变支逢空也不能直接改判成一般回生或回克。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 416,
+                    "quote": "如动爻遇日辰相冲，苟非月建，则谓之散，及动化冲亦散",
+                    "warrant": "日冲及化冲的一般规则，另查临建。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 418,
+                    "quote": "寅申巳亥为绝冲，纵旺相，静不能为暗动，空不能为全实",
+                    "warrant": "绝冲有专限。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 461,
+                    "quote": "金生巳，木生亥，火生寅，水土生申，以掌上顺数可晓",
+                    "warrant": "独立顺推十二位表，土与水同起申。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 462,
-                    "quote": "故金遇巳而不克，土遇巳而不生",
-                    "warrant": "长生绝与普通生克冲突有特例。"
+                    "quote": "其所取用者，莫重于生绝，故金遇巳而不克，土遇巳而不生。",
+                    "warrant": "按生绝判定时，巳对金的火克、对土的火生都须让位。下一行给出了各自应取的结果。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 463,
-                    "quote": "故金遇巳而得生，土遇巳而言绝也",
-                    "warrant": "明文限定金遇巳取得生。"
+                    "quote": "即五行生克，不及生绝，故金遇巳而得生，土遇巳而言绝也。",
+                    "warrant": "生绝判法适用时先于五行，并列举了金与土同逢巳的相反结果。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 466,
+                    "quote": "木胎在酉，论克不论胎，金衰在戌，论生不论衰也",
+                    "warrant": "普通阶段不能随意替代五行关系。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 469,
-                    "quote": "或日月变爻内有一生之，则死而未死，绝而未绝也",
-                    "warrant": "日死月生需与变爻失权专条合参。"
+                    "quote": "爻神投死日月变爻之上，或日月变爻内有一生之，则死而未死，绝而未绝也",
+                    "warrant": "有救是通例，原句未直言变支日死获月生后恢复回生权。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 472,
-                    "quote": "动爻生绝于变，其法犹类日也",
-                    "warrant": "本位所变与原卦另一明动巳火有别。"
+                    "quote": "动爻生绝于变，其法犹类日也，然有真伪之辩焉。本卦动爻，难言生绝，故巳动伤金而生土",
+                    "warrant": "所化之支可以类比日支。本卦另有巳爻发动则直接依五行看它对金、土的作用。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 473,
-                    "quote": "如空如破，则非生非绝矣",
-                    "warrant": "变支空破时例外。"
+                    "quote": "动爻化出之变爻，伏神本位之飞爻，如空如破，则非生非绝矣",
+                    "warrant": "空与破都能使所化之支失去判生绝的效力。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 501,
+                    "quote": "飞爻动爻生我者受破散，不能生者二",
+                    "warrant": "旁动自身能否传生须与受本位之生分开。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 684,
-                    "quote": "变爻空破死绝，动爻不受其生克矣",
-                    "warrant": "检验变支空破死绝与本动自身衰败的区别。"
+                    "quote": "变爻空破死绝，动爻不受其生克矣；动爻空破死绝，变爻生则救而克愈凶矣",
+                    "warrant": "明确区分变支失权与本动受救。原句没有断定受救之动爻当下即可再生别爻。"
                   },
                   {
                     "book": "yimao_dz.dz.txt",
                     "line": 685,
-                    "quote": "变爻止与本动爻为生克",
-                    "warrant": "变支不越位。"
+                    "quote": "变爻止与本动爻为生克，近泛及本卦静爻者非",
+                    "warrant": "变支只能回到本位，旁动对用须用原支。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 690,
+                    "quote": "自冲有三：谓卦内动爻自相冲也，力相敌者皆散，一也；临日月不散，二也；一旺一衰，则衰散而旺动，三也",
+                    "warrant": "一卦有相冲的两动爻时须先判强弱及临建。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 692,
+                    "quote": "动空而遭破，纵动无功，空冲而遇绝散，虽冲不力",
+                    "warrant": "动爻空且破的传递限制不能跳过。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 698,
+                    "quote": "十八曰散，谓动逢日神变动之冲而散，虽救之无从",
+                    "warrant": "将实散作为末级有专条，须先核是否确已成散。"
                   }
                 ],
-                "implementation_sha256": "33d7b5385b82a4562ffe2ab1f4e2795859e20328a7384ec9e636d380570b60f8",
-                "source_evidence_sha256": "f596017dfd99a18b75fc7f4db9327cf5924a1f2c78738fb28f68f3fafc2e5b96",
-                "initial_review": {
-                  "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
-                  "reviewer_id": "/root/p1_receipts",
-                  "decision": "hold",
-                  "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。问何时收到回款，2026-08-10 787797 申化未回生+1、778868 亥化戌回克−1；前者上爻暗动无变。978878 在8月9日变寅月破记0，20日值日回生+1。787797 在9月7日变未旬空记0。争点为6月10日787797，午月卯日未土日死、月生、未空未破，仍一律记0；_changes 只查变支日死绝，未辨469所列有生救。684对变爻有专条，469救法能否径用于变爻须独立裁定。另212所述多动传生中断未在逐个直加中完整辨明，暂缓整条。",
-                  "revision": "3bb4d0aa8b1f"
-                },
-                "decision_sha256": "a8ee23ffbd35d9b57ede2595dd3b40d7d40d37fd2e473cd14cb111dcaa07fe51",
-                "first_round_review": {
-                  "author_id": "/root/liuyao",
-                  "reviewer_id": "/root/p2_motion_review",
-                  "decision": "disputed",
-                  "warrant": "独立原书取证后实跑 0dadf9fc53c0 后本地修改，2026年12:00，自下而上，chart(manual) → analyze(profile_id=liuyao.profile.yimao) → rule_trace。8月10日何时收到回款，787797申变未回生+1、上戌暗动无变，778868亥变戌回克−1。978878于8月9日变寅月破为0、20日临日回生+1。787797于9月7日变未空得0，6月10日日死月生仍0，469与684适用边界待判。合成戌月戌日子变巳在旁生木仍+1，211、472载化绝截生，须辨救援。直接反例为8月10日787686合同能签吗，酉化巳、变巳日冠带，非空破，_changes 直接取火克金报化回头克−1，未用462、463、472所列动爻生绝于变的优先序。11月12日同盘变巳月破为0，符合473。",
-                  "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
-                  "implementation_sha256": "ccc3da3190ce93cbe223312af1dabbebec3e2a6d41e55613b2bc4a56c5b88a82",
-                  "source_evidence_sha256": "f596017dfd99a18b75fc7f4db9327cf5924a1f2c78738fb28f68f3fafc2e5b96",
-                  "decision_sha256": "7ee82cda541778bf49b09d05a4b47594ff2658318fbb5d93866cc36d038b1e73"
-                },
-                "review_session": "01a2b7db-8443-79e0-9dc5-d04290c847b0",
-                "previous_review": {
-                  "target": "rule/liuyao.yimao.change",
-                  "author_id": "/root/liuyao",
-                  "reviewer_id": "/root/p1_receipts",
-                  "decision": "disputed",
-                  "scope": "易冒动变，含本位回生回克、变爻空破死绝、旁爻与暗动。",
-                  "warrant": "独立重读原书，按 3bb4d0aa8b1f 后本地修正复审。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace。各盘均为2026年，未标时刻者12:00，爻序自下而上。8月10日问回款，787797申化未回生+1、778868亥化戌回克−1；978878在8月9日变支月破记0，20日临日回生+1；787797在9月7日变支旬空记0。6月10日变未日死月生仍记0，469救法与684的适用关系待裁。另有明文反例，8月10日787686问“合同能签吗？”上爻用神酉金变巳，变支非空破、日冠带，_changes 直接按火克金给−1，研究输出“化回头克，克用”，违背462、463及472所说金遇巳得生。11月12日同盘变巳月破给0，符合473。由上轮暂缓改为有实测冲突。 本轮仅随执行依赖复跑787686合同原问，8月10日仍为回头克−1、11月12日仍为0，P1.42原争议维持。",
-                  "decision_sha256": "cd4911eb5b745dd9f450faf1ab95fd01c76c3b9f6c867d7c210d0a8ca308559c",
-                  "implementation_sha256": "fee961670f7fe09930fb75ea41d1d5362590c91668744689a22c6eb5d11e037f",
-                  "source_evidence_sha256": "f34d7ef490afbb37c2678c55f32b693b00b520fae2edd148d6ca6470058bd36b",
-                  "revision": "0dadf9fc53c0"
-                },
-                "dependency_review": {
-                  "target": "rule/liuyao.yimao.change",
-                  "reviewer_id": "/root/release_delta",
-                  "decision": "disputed",
-                  "warrant": "易冒动变登记34件，增量为 util.py、chain_assembly.py，默认 step4 未接入本条。易冒462、463、472、684对读。2026年12:00，787686问合同能签吗，8月10日酉变巳仍判化回头克−1，11月12日巳破仍0。两次及另224次易冒分析的完整推理链逐项一致，前例与金遇巳得生明文的冲突仍在。保留争议。",
-                  "previous_implementation_sha256": "ea6f0777dbd76ad43aac34a617847d0874e516611e934c201da0fd1889eed5a6",
-                  "implementation_sha256": "33d7b5385b82a4562ffe2ab1f4e2795859e20328a7384ec9e636d380570b60f8",
-                  "previous_decision_sha256": "2abb99f626a7f32417d82240b480428cbc39ef2ae95c09226d288cc09dbd8800",
-                  "changed_files": [
-                    "liuyao/scripts/util.py",
-                    "liuyao/scripts/chain_assembly.py"
-                  ],
-                  "patch_sha256": "7cf95a117114cfa68be3194b28a53a216114f3803f26c991321c6ed1fe29f6ac"
-                }
+                "implementation_sha256": "db58cae72e71c79fcebcaef36dbb8b658e2451c3dd2fcdbfc5a9a73328dfc7c9",
+                "source_evidence_sha256": "78a0d4f4347f967c3972caf38888b5bfb46afccad1f03e4ab01abfeb246950ae",
+                "history": [
+                  {
+                    "target": "rule/liuyao.yimao.change",
+                    "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
+                    "author_id": "/root/p1_motion + /root",
+                    "reviewer_id": "/root/p2_motion_review",
+                    "review_status": "independent_model",
+                    "decision": "disputed",
+                    "scope": "易冒独立口径 B009-A06，明动原位生克、变支空破死绝、暗动、旁爻与长生特例。",
+                    "independent_retrieval": true,
+                    "claims": {
+                      "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43"
+                    },
+                    "implementation_files": [
+                      "liuyao/core/yishu_core/ganzhi_calendar.py",
+                      "liuyao/core/yishu_core/najia.py",
+                      "liuyao/core/yishu_core/relations.py",
+                      "liuyao/core/yishu_core/solar_terms.py",
+                      "liuyao/core/yishu_core/symbols.py",
+                      "liuyao/data/rules/domain/question_classes.json",
+                      "liuyao/data/rules/domain/question_use_gods.json",
+                      "liuyao/data/rules/domain/use_god_relations.json",
+                      "liuyao/data/rules/domain/verdict_texts.json",
+                      "liuyao/data/rules/domain/yimao.json",
+                      "liuyao/data/rules/schools.json",
+                      "liuyao/data/verdicts.json",
+                      "liuyao/engine/pipeline/_step5_dates.py",
+                      "liuyao/engine/pipeline/step1.py",
+                      "liuyao/engine/pipeline/step2.py",
+                      "liuyao/scripts/analysis_steps.py",
+                      "liuyao/scripts/analyze.py",
+                      "liuyao/scripts/chain_assembly.py",
+                      "liuyao/scripts/chain_tables.py",
+                      "liuyao/scripts/chain_verdicts.py",
+                      "liuyao/scripts/chart.py",
+                      "liuyao/scripts/chart_tables.py",
+                      "liuyao/scripts/engine_calendar.py",
+                      "liuyao/scripts/engine_chart.py",
+                      "liuyao/scripts/judge.py",
+                      "liuyao/scripts/kernel_path.py",
+                      "liuyao/scripts/narrate.py",
+                      "liuyao/scripts/narrate_core.py",
+                      "liuyao/scripts/narrative_assembly.py",
+                      "liuyao/scripts/rule_trace.py",
+                      "liuyao/scripts/thinking_chain.py",
+                      "liuyao/scripts/timing.py",
+                      "liuyao/scripts/util.py",
+                      "liuyao/scripts/yimao.py"
+                    ],
+                    "warrant": "先独立检索原书，再用 Python chart(manual) → analyze → rule_trace 实测。下列均为2026年12:00初至上爻，另标时刻从其标注，回款题为“回款何时到账？”。最终机械指纹65535cc3ff3e660a，含P1.79。复跑 liuyao.profile.yimao。8月10日何时收到回款，787797申变未+1、戌暗动无变，778868亥变戌−1；9月7日787797未空为0，978878于8月9日变寅破为0、20日值日为+1。6月10日787797未日死月生仍0，469一般救法与684变象专条边界待裁。8月10日787686合同能签吗，上爻酉变巳日冠带、未空破，仍按火克金给回头克−1，11月12日同盘巳破0。易冒462、463、472明列动爻生绝于变、金遇巳得生，前例仍与明文冲突。默认口径本轮月破与绝处修正并未解决易冒这一例。",
+                    "evidence": [
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 207,
+                        "quote": "爻非六九，皆不变也",
+                        "warrant": "暗动不得另配变支，上爻明动仍变。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 211,
+                        "quote": "子化巳绝，不能生卯",
+                        "warrant": "生源化绝有截断传生的明例。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 214,
+                        "quote": "用神变生而吉，变克而凶",
+                        "warrant": "回生回克基本方向。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 462,
+                        "quote": "故金遇巳而不克，土遇巳而不生",
+                        "warrant": "长生绝与普通生克冲突有特例。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 463,
+                        "quote": "故金遇巳而得生，土遇巳而言绝也",
+                        "warrant": "明文限定金遇巳取得生。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 469,
+                        "quote": "或日月变爻内有一生之，则死而未死，绝而未绝也",
+                        "warrant": "日死月生需与变爻失权专条合参。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 472,
+                        "quote": "动爻生绝于变，其法犹类日也",
+                        "warrant": "本位所变与原卦另一明动巳火有别。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 473,
+                        "quote": "如空如破，则非生非绝矣",
+                        "warrant": "变支空破时例外。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 684,
+                        "quote": "变爻空破死绝，动爻不受其生克矣",
+                        "warrant": "检验变支空破死绝与本动自身衰败的区别。"
+                      },
+                      {
+                        "book": "yimao_dz.dz.txt",
+                        "line": 685,
+                        "quote": "变爻止与本动爻为生克",
+                        "warrant": "变支不越位。"
+                      }
+                    ],
+                    "implementation_sha256": "33d7b5385b82a4562ffe2ab1f4e2795859e20328a7384ec9e636d380570b60f8",
+                    "source_evidence_sha256": "f596017dfd99a18b75fc7f4db9327cf5924a1f2c78738fb28f68f3fafc2e5b96",
+                    "initial_review": {
+                      "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
+                      "reviewer_id": "/root/p1_receipts",
+                      "decision": "hold",
+                      "warrant": "独立查原书后复核 3bb4d0aa8b1f。临时目录 Python chart.manual → analyze → rule_trace，时间均为 12:00，爻序自下而上。问何时收到回款，2026-08-10 787797 申化未回生+1、778868 亥化戌回克−1；前者上爻暗动无变。978878 在8月9日变寅月破记0，20日值日回生+1。787797 在9月7日变未旬空记0。争点为6月10日787797，午月卯日未土日死、月生、未空未破，仍一律记0；_changes 只查变支日死绝，未辨469所列有生救。684对变爻有专条，469救法能否径用于变爻须独立裁定。另212所述多动传生中断未在逐个直加中完整辨明，暂缓整条。",
+                      "revision": "3bb4d0aa8b1f"
+                    },
+                    "decision_sha256": "a8ee23ffbd35d9b57ede2595dd3b40d7d40d37fd2e473cd14cb111dcaa07fe51",
+                    "first_round_review": {
+                      "author_id": "/root/liuyao",
+                      "reviewer_id": "/root/p2_motion_review",
+                      "decision": "disputed",
+                      "warrant": "独立原书取证后实跑 0dadf9fc53c0 后本地修改，2026年12:00，自下而上，chart(manual) → analyze(profile_id=liuyao.profile.yimao) → rule_trace。8月10日何时收到回款，787797申变未回生+1、上戌暗动无变，778868亥变戌回克−1。978878于8月9日变寅月破为0、20日临日回生+1。787797于9月7日变未空得0，6月10日日死月生仍0，469与684适用边界待判。合成戌月戌日子变巳在旁生木仍+1，211、472载化绝截生，须辨救援。直接反例为8月10日787686合同能签吗，酉化巳、变巳日冠带，非空破，_changes 直接取火克金报化回头克−1，未用462、463、472所列动爻生绝于变的优先序。11月12日同盘变巳月破为0，符合473。",
+                      "sha256": "3326ea099cc93f74e6d0dca3c03194826cd0ac865c3dcf1d421e66d39435af7c",
+                      "implementation_sha256": "ccc3da3190ce93cbe223312af1dabbebec3e2a6d41e55613b2bc4a56c5b88a82",
+                      "source_evidence_sha256": "f596017dfd99a18b75fc7f4db9327cf5924a1f2c78738fb28f68f3fafc2e5b96",
+                      "decision_sha256": "7ee82cda541778bf49b09d05a4b47594ff2658318fbb5d93866cc36d038b1e73"
+                    },
+                    "review_session": "01a2b7db-8443-79e0-9dc5-d04290c847b0",
+                    "previous_review": {
+                      "target": "rule/liuyao.yimao.change",
+                      "author_id": "/root/liuyao",
+                      "reviewer_id": "/root/p1_receipts",
+                      "decision": "disputed",
+                      "scope": "易冒动变，含本位回生回克、变爻空破死绝、旁爻与暗动。",
+                      "warrant": "独立重读原书，按 3bb4d0aa8b1f 后本地修正复审。临时目录 Python chart.chart(manual) → analyze.analyze → rule_trace。各盘均为2026年，未标时刻者12:00，爻序自下而上。8月10日问回款，787797申化未回生+1、778868亥化戌回克−1；978878在8月9日变支月破记0，20日临日回生+1；787797在9月7日变支旬空记0。6月10日变未日死月生仍记0，469救法与684的适用关系待裁。另有明文反例，8月10日787686问“合同能签吗？”上爻用神酉金变巳，变支非空破、日冠带，_changes 直接按火克金给−1，研究输出“化回头克，克用”，违背462、463及472所说金遇巳得生。11月12日同盘变巳月破给0，符合473。由上轮暂缓改为有实测冲突。 本轮仅随执行依赖复跑787686合同原问，8月10日仍为回头克−1、11月12日仍为0，P1.42原争议维持。",
+                      "decision_sha256": "cd4911eb5b745dd9f450faf1ab95fd01c76c3b9f6c867d7c210d0a8ca308559c",
+                      "implementation_sha256": "fee961670f7fe09930fb75ea41d1d5362590c91668744689a22c6eb5d11e037f",
+                      "source_evidence_sha256": "f34d7ef490afbb37c2678c55f32b693b00b520fae2edd148d6ca6470058bd36b",
+                      "revision": "0dadf9fc53c0"
+                    },
+                    "dependency_review": {
+                      "target": "rule/liuyao.yimao.change",
+                      "reviewer_id": "/root/release_delta",
+                      "decision": "disputed",
+                      "warrant": "易冒动变登记34件，增量为 util.py、chain_assembly.py，默认 step4 未接入本条。易冒462、463、472、684对读。2026年12:00，787686问合同能签吗，8月10日酉变巳仍判化回头克−1，11月12日巳破仍0。两次及另224次易冒分析的完整推理链逐项一致，前例与金遇巳得生明文的冲突仍在。保留争议。",
+                      "previous_implementation_sha256": "ea6f0777dbd76ad43aac34a617847d0874e516611e934c201da0fd1889eed5a6",
+                      "implementation_sha256": "33d7b5385b82a4562ffe2ab1f4e2795859e20328a7384ec9e636d380570b60f8",
+                      "previous_decision_sha256": "2abb99f626a7f32417d82240b480428cbc39ef2ae95c09226d288cc09dbd8800",
+                      "changed_files": [
+                        "liuyao/scripts/util.py",
+                        "liuyao/scripts/chain_assembly.py"
+                      ],
+                      "patch_sha256": "7cf95a117114cfa68be3194b28a53a216114f3803f26c991321c6ed1fe29f6ac"
+                    }
+                  }
+                ],
+                "decision_sha256": "2ffa6b6e768bac82e6c184ef3b947f9d2528e77acdf151ecb0a037f0858b79ab"
               }
             ],
-            "decision_sha256": "2ffa6b6e768bac82e6c184ef3b947f9d2528e77acdf151ecb0a037f0858b79ab"
+            "decision_sha256": "99bbf205db2a391af692e16a09fe7dfbc76e065aab6f380752bd2eccb3ecef64"
           }
         ],
-        "decision_sha256": "99bbf205db2a391af692e16a09fe7dfbc76e065aab6f380752bd2eccb3ecef64"
+        "decision_sha256": "9b317da74dafd0fd84009c860ef8d06c0bd5c67233e423d99e5a19092ddcde66",
+        "dependency_review": {
+          "target": "rule/liuyao.yimao.change",
+          "reviewer_id": "/root/blind_change",
+          "previous_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+          "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
+          "previous_decision_sha256": "99bbf205db2a391af692e16a09fe7dfbc76e065aab6f380752bd2eccb3ecef64",
+          "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。06-10 787797 的受克重复已经消除，变未日死获月生仍暂计 0。08-14 798678 未处理申制卯，卯仍生巳 +1。L211–212 传递及 L469、684 复权边界仍阻断 P1.27，整条 change 维持 disputed。",
+          "decision": "disputed",
+          "changed_files": [
+            "liuyao/scripts/rule_trace.py",
+            "liuyao/scripts/chain_tables.py",
+            "liuyao/engine/pipeline/step4.py",
+            "liuyao/data/rules/domain/scripts_labels.json"
+          ],
+          "inspected_file_sha256": {
+            "liuyao/scripts/rule_trace.py": "ca9452e0893d089e6c97f41017a2786081c202ee662232516809dbfca677d7a4",
+            "liuyao/scripts/chain_tables.py": "bc1be57c1ca9011f3ae44225db7914aba3e5617665cdfd17326acc159535b5e5",
+            "liuyao/engine/pipeline/step4.py": "2ffc65ad8455856824c88182efe80071f23063efb3686af7273ea1dba1cd3f08",
+            "liuyao/data/rules/domain/scripts_labels.json": "fde63f75c00a0fcb316d80a25694c6f51785c16eda96cbae7504ad19c4dd4f57"
+          }
+        }
       }
     ],
-    "decision_sha256": "9b317da74dafd0fd84009c860ef8d06c0bd5c67233e423d99e5a19092ddcde66",
-    "dependency_review": {
-      "target": "rule/liuyao.yimao.change",
-      "reviewer_id": "/root/blind_change",
-      "previous_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
-      "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
-      "previous_decision_sha256": "99bbf205db2a391af692e16a09fe7dfbc76e065aab6f380752bd2eccb3ecef64",
-      "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。06-10 787797 的受克重复已经消除，变未日死获月生仍暂计 0。08-14 798678 未处理申制卯，卯仍生巳 +1。L211–212 传递及 L469、684 复权边界仍阻断 P1.27，整条 change 维持 disputed。",
-      "decision": "disputed",
-      "changed_files": [
-        "liuyao/scripts/rule_trace.py",
-        "liuyao/scripts/chain_tables.py",
-        "liuyao/engine/pipeline/step4.py",
-        "liuyao/data/rules/domain/scripts_labels.json"
-      ],
-      "inspected_file_sha256": {
-        "liuyao/scripts/rule_trace.py": "ca9452e0893d089e6c97f41017a2786081c202ee662232516809dbfca677d7a4",
-        "liuyao/scripts/chain_tables.py": "bc1be57c1ca9011f3ae44225db7914aba3e5617665cdfd17326acc159535b5e5",
-        "liuyao/engine/pipeline/step4.py": "2ffc65ad8455856824c88182efe80071f23063efb3686af7273ea1dba1cd3f08",
-        "liuyao/data/rules/domain/scripts_labels.json": "fde63f75c00a0fcb316d80a25694c6f51785c16eda96cbae7504ad19c4dd4f57"
-      }
-    }
+    "decision_sha256": "0c37bcbe3611eb01d804630e2f0e0c1fe53a5970c3daaba4bd4ed257b2a58edd"
   },
   {
     "target": "rule/liuyao.yimao.collection",
-    "sha256": "7becc7c777dbfeadc417d470509c5ea8ae6f6aeba0095eed746fbd600fb26593",
+    "sha256": "ebae4b7994b68f7693f7acdb10d422302e0caadf0fbfa509bf95aed3d6051245",
     "author_id": "/root",
     "collaborators": [
-      "/root/wealth_fix",
-      "/root/purchase_intent"
+      "/root/next_change"
     ],
     "reviewer_id": "/root/blind_wealth",
     "review_status": "independent_model",
@@ -6631,6 +7500,7 @@
       "liuyao/core/yishu_core/hexagram_texts.py",
       "liuyao/core/yishu_core/najia.py",
       "liuyao/core/yishu_core/relations.py",
+      "liuyao/core/yishu_core/report/html.py",
       "liuyao/core/yishu_core/solar_terms.py",
       "liuyao/core/yishu_core/symbols.py",
       "liuyao/data/narrative_templates.json",
@@ -6669,13 +7539,14 @@
       "liuyao/scripts/narrate.py",
       "liuyao/scripts/narrate_core.py",
       "liuyao/scripts/narrative_assembly.py",
+      "liuyao/scripts/render.py",
       "liuyao/scripts/rule_trace.py",
       "liuyao/scripts/thinking_chain.py",
       "liuyao/scripts/timing.py",
       "liuyao/scripts/util.py",
       "liuyao/scripts/yimao.py"
     ],
-    "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+    "implementation_sha256": "4732b24b915953087a210765cc00607cbcaa5111ad275161dc1be37381344b07",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -6736,10 +7607,22 @@
         "line": 574,
         "quote": "金克木    木克土    土克水    水克火    火克金",
         "warrant": "交叉核对五行相克方向。索逋语义来自《易冒》。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1302,
+        "quote": "衣服舟车之具，不用财而用父母。",
+        "warrant": "外套归还须辨物，缺乏拖欠款项的依据。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 1409,
+        "quote": "人以六亲，物随用象",
+        "warrant": "取质章旁证取回对象有别，不能仅凭借字判定金钱追收。"
       }
     ],
-    "source_evidence_sha256": "6bcf3d84b1d5ec37f904b7f40885c24ee83b1c5af6bf16552676f5e7d97d4c9a",
-    "warrant": "维持索逋兼察。原书 1290、1309 及 171 支持已定财爻后兼看彼我。P1.108 反向朋友还我钱才增加 B009-A14 和履约提示，三问自还均排除。原组 18 问追收均兼看，15 问自还、10 问交易、11 问对账均排除。双时点各 64 静盘五问对照，索债各有 24、26 盘选定财爻并兼看，各 6 盘应克世触发提醒。按底本重算方向无错，未选财止于限制，选财时与普通交易同盘的取位、轻重、方向及候选日一致。",
+    "source_evidence_sha256": "997b758bd6b7f27d0d698d95ba743f3ea5ee67c4f3fb4091eabbcea378dfb814",
+    "warrant": "依《易冒》1290、1309、171 核对兼察范围。777788 原组追收 18 问，主客对照收回 9 问，近义收回 8 问，易冒各题均有 B009-A14 与履约提示，其他组未挂。先前误判的借书、钥匙、外套现按物类排除。对方三天内能还清欠款吗未交代债权人，现归偿债能力，未预设我为收款人。两轮对照的单口径及同盘对照报告核实主客分流。因本轮只改题类和取用入口，世应克制方向及受限盘沿用先前底本复算与初审记录。",
     "history": [
       {
         "target": "rule/liuyao.yimao.collection",
@@ -6783,8 +7666,89 @@
         "warrant": "《易冒》1290、1309 的兼察限于已选定妻财且追索旧欠。777788 的 18 个追收问全部挂 B009-A14 且应克世提示履约风险，15 本人、10 交易、11 纯对账均已排除。人情、实物交付、我还朋友钱长短两式及并问对账付款均未套索逋。两时点各 64 静盘每盘五问。标准旧欠各选财 24、26 盘，按底本提取五行与相克表独立复算，各 6 盘有应克世提示。其余有效盘记录未见应克世，未选财时停断。与三个财项对照同盘取位、轻重、方向和候选日一致。仅接受兼看专条的执行范围。短句自还的财项误分类由取用条保留异议。",
         "decision_sha256": "8042ee7c78eef922bc1fba74806903f7d182a35552546fd963f27418a5622034",
         "archive": "scratch/swarm-wealth-recheck.json"
+      },
+      {
+        "target": "rule/liuyao.yimao.collection",
+        "sha256": "7becc7c777dbfeadc417d470509c5ea8ae6f6aeba0095eed746fbd600fb26593",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/wealth_fix",
+          "/root/purchase_intent"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "scope": "《易冒》追收旧欠且妻财已选定时兼察应世。审核债务方向、对账与交易隔离、取位受限、专条挂证和履约提醒。",
+        "independent_retrieval": true,
+        "claims": {
+          "B009-A14": "7814d51460059ca952510bba5e19210e40410b8c8b6e7583d8c3accfc468fee4"
+        },
+        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+        "source_evidence_sha256": "6bcf3d84b1d5ec37f904b7f40885c24ee83b1c5af6bf16552676f5e7d97d4c9a",
+        "warrant": "维持索逋兼察。原书 1290、1309 及 171 支持已定财爻后兼看彼我。P1.108 反向朋友还我钱才增加 B009-A14 和履约提示，三问自还均排除。原组 18 问追收均兼看，15 问自还、10 问交易、11 问对账均排除。双时点各 64 静盘五问对照，索债各有 24、26 盘选定财爻并兼看，各 6 盘应克世触发提醒。按底本重算方向无错，未选财止于限制，选财时与普通交易同盘的取位、轻重、方向及候选日一致。",
+        "decision_sha256": "6ac70225a3ab3ebad63813f209a9f4536b44ac1455d56f541ddea7f536ee0efe",
+        "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
+        "base_implementation_sha256": "1f0f5da1726c3a15b38e83c4d9f431b7c1eea2cd6d92a1a0fcc5e329152016fb",
+        "incremental_reviews": [
+          {
+            "target": "rule/liuyao.yimao.collection",
+            "reviewer_id": "/root/blind_wealth",
+            "decision": "accepted",
+            "warrant": "维持索逋兼察。原书 1290、1309 及 171 支持已定财爻后兼看彼我。P1.108 反向朋友还我钱才增加 B009-A14 和履约提示，三问自还均排除。原组 18 问追收均兼看，15 问自还、10 问交易、11 问对账均排除。双时点各 64 静盘五问对照，索债各有 24、26 盘选定财爻并兼看，各 6 盘应克世触发提醒。按底本重算方向无错，未选财止于限制，选财时与普通交易同盘的取位、轻重、方向及候选日一致。",
+            "previous_implementation_sha256": "1f0f5da1726c3a15b38e83c4d9f431b7c1eea2cd6d92a1a0fcc5e329152016fb",
+            "implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+            "previous_decision_sha256": "8042ee7c78eef922bc1fba74806903f7d182a35552546fd963f27418a5622034",
+            "changed_files": [
+              "liuyao/scripts/chain_tables.py",
+              "liuyao/scripts/rule_trace.py",
+              "liuyao/data/rules/domain/scripts_labels.json"
+            ]
+          },
+          {
+            "target": "rule/liuyao.yimao.collection",
+            "reviewer_id": "/root/blind_wealth",
+            "decision": "accepted",
+            "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+            "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+            "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+            "previous_decision_sha256": "6ce50bb8811094b882b79be58737c719ca97a5dad6672169600e05d920204e10",
+            "changed_files": [
+              "liuyao/data/rules/domain/judgment_table.json"
+            ],
+            "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+            "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+            "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+            "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+          }
+        ],
+        "archive": "64fea729c75f1d18455f7f4aebdd17c1115addca:library/reading/delivery-liuyao.json"
+      },
+      {
+        "target": "rule/liuyao.yimao.collection",
+        "sha256": "6d849f2685ecd2f784172a56d3c88c86a357222f0eed2ea4d19d04dfa56cf56f",
+        "author_id": "/root",
+        "collaborators": [
+          "/root/next_change"
+        ],
+        "reviewer_id": "/root/blind_wealth",
+        "review_status": "independent_model",
+        "decision": "disputed",
+        "scope": "《易冒》追收旧欠且妻财已选定时兼察应世。审核债务方向、对账与交易隔离、取位受限、专条挂证和履约提醒。",
+        "independent_retrieval": true,
+        "claims": {
+          "B009-A14": "7814d51460059ca952510bba5e19210e40410b8c8b6e7583d8c3accfc468fee4"
+        },
+        "implementation_sha256": "c64750f1f08b004d173e1db4975cf099fd776093eafea9664413dc7006c49df1",
+        "source_evidence_sha256": "997b758bd6b7f27d0d698d95ba743f3ea5ee67c4f3fb4091eabbcea378dfb814",
+        "warrant": "全量复核。1290、1309 与 171 合读以旧欠为前提。原组 18 问追收均兼察，15 本人、10 交易、11 纯对账均未误挂。双时点静盘选财 24、26，各 6 盘应克世提示，与原文独立复算一致。但相同 777788 的三句借物反例“我借给他的书能拿回来吗？”“我借给朋友的钥匙能收回吗？”“我借给他的一件外套他会还我吗？”全部挂 B009-A14 并要求对方付款。没有旧欠钱款时引专断构成越界。主客互换基准题通过不足以解除适用域争议。",
+        "reconsidered_after": "6ac70225a3ab3ebad63813f209a9f4536b44ac1455d56f541ddea7f536ee0efe",
+        "delivery_text_observation": "P1.113、116 原 18 本人还款句已复验。两口径两格式共 72 份，研究栏“款项收回取妻财”从 72 降至 0，标题与直接建议分别从 0 到 36 符合本人视角。基线带付款标志和旧自动建议的 36 份存档复导 72 份同样消除称谓冲突。其他输入的角色及借物误判另列在本次裁决。",
+        "decision_sha256": "df11b6d39bd486da603e324e54ac7c83ce0181177781cadcc98eb238023cc4e8",
+        "archive": "scratch/next-wealth-review.json",
+        "archive_sha256": "7ea0ea93909b9cb4f393b052571f5bcab0fdf1f56811dccee945930828643b1e"
       }
     ],
+    "reconsidered_after": "df11b6d39bd486da603e324e54ac7c83ce0181177781cadcc98eb238023cc4e8",
     "reproduction": {
       "previous_failures": [
         "这件衣服能在二手买卖平台买到另一件同款吗？",
@@ -7060,55 +8024,159 @@
         "我还同事钱能按时吗",
         "朋友还我钱了吗"
       ],
-      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
-    },
-    "decision_sha256": "6ac70225a3ab3ebad63813f209a9f4536b44ac1455d56f541ddea7f536ee0efe",
-    "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
-    "base_implementation_sha256": "1f0f5da1726c3a15b38e83c4d9f431b7c1eea2cd6d92a1a0fcc5e329152016fb",
-    "incremental_reviews": [
-      {
-        "target": "rule/liuyao.yimao.collection",
-        "reviewer_id": "/root/blind_wealth",
-        "decision": "accepted",
-        "warrant": "维持索逋兼察。原书 1290、1309 及 171 支持已定财爻后兼看彼我。P1.108 反向朋友还我钱才增加 B009-A14 和履约提示，三问自还均排除。原组 18 问追收均兼看，15 问自还、10 问交易、11 问对账均排除。双时点各 64 静盘五问对照，索债各有 24、26 盘选定财爻并兼看，各 6 盘应克世触发提醒。按底本重算方向无错，未选财止于限制，选财时与普通交易同盘的取位、轻重、方向及候选日一致。",
-        "previous_implementation_sha256": "1f0f5da1726c3a15b38e83c4d9f431b7c1eea2cd6d92a1a0fcc5e329152016fb",
-        "implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
-        "previous_decision_sha256": "8042ee7c78eef922bc1fba74806903f7d182a35552546fd963f27418a5622034",
-        "changed_files": [
-          "liuyao/scripts/chain_tables.py",
-          "liuyao/scripts/rule_trace.py",
-          "liuyao/data/rules/domain/scripts_labels.json"
+      "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。",
+      "batch_998": {
+        "commit": "64fea729c75f1d18455f7f4aebdd17c1115addca",
+        "timestamp": "2026-12-25 15:00",
+        "yao": "777788",
+        "role_pairs": {
+          "本人": [
+            "我能在三日内还清欠款吗",
+            "我借的钱本月能还清吗",
+            "我的房贷能按时还清吗",
+            "我能不能把钱还给朋友",
+            "我能把钱还给朋友",
+            "我能还给他钱吗？",
+            "我想提前偿还这笔贷款",
+            "我给他还钱",
+            "我明天要还给朋友的钱",
+            "他借给我的钱能还清吗",
+            "我还朋友钱",
+            "我还同事钱能按时吗",
+            "我还朋友钱能还清吗"
+          ],
+          "收回": [
+            "我借给他的钱能还清吗",
+            "他向我借的钱能还清吗",
+            "他能不能把钱还给我",
+            "朋友还我钱了吗",
+            "钱还给我了吗",
+            "还我的钱什么时候能到账",
+            "他向我借的钱",
+            "还我的钱",
+            "他向我借的钱何时能收回？"
+          ],
+          "代问": [
+            "对方能在三日内还清贷款吗",
+            "他能还清自己的贷款吗",
+            "他能还清贷款吗",
+            "对方还清自己的贷款",
+            "对方还清自己的贷款了吗"
+          ],
+          "取物": [
+            "我借给他的衣服能还给我吗",
+            "我借给他的钥匙能还给我吗",
+            "我借给他的书能还给我吗"
+          ]
+        },
+        "variants": {
+          "本人": [
+            "我向他借的钱能还清吗",
+            "他借给我一万块，我还得上吗？",
+            "我欠朋友的钱本月能还上吗？",
+            "我能在三天内把钱还给他吗",
+            "我能还给朋友这笔钱吗",
+            "我欠他的钱，能在三日内还清吗",
+            "我借了他的钱，能按时还清吗？",
+            "他借给我一万元，我能还清吗？",
+            "我欠他的贷款能否按时偿还？",
+            "朋友借给我钱了，我能在下个月还清吗？"
+          ],
+          "收回": [
+            "我借给他的钱他会还给我吗",
+            "朋友向我借的钱什么时候能还？",
+            "我借给他的款能还给我吗",
+            "我借给他一万元，他能还清吗",
+            "他借走我的钱能还给我吗",
+            "他欠我钱，他这周能还吗？",
+            "同事欠我的钱能收回吗？",
+            "我借给朋友的欠款什么时候还？"
+          ],
+          "代问": [
+            "他能提前偿还房贷吗？",
+            "朋友欠银行的钱能还清吗？",
+            "他欠的债能还清吗？",
+            "同事能按时还清借款吗？",
+            "他会还清他的房贷吗？",
+            "对方三天内能还清欠款吗？"
+          ],
+          "取物": [
+            "我借给他的书能拿回来吗？",
+            "我借给朋友的钥匙能收回吗？",
+            "他向我借的衣服能还给我吗？",
+            "我借给他的雨伞能还给我吗？",
+            "我借给他的一件外套他会还我吗？",
+            "我给朋友还衣服，能顺利吗？",
+            "我借给他的车他会还给我吗？"
+          ]
+        },
+        "exceptions_or_ambiguous": [
+          "他借给我一万块，我还得上吗？",
+          "我借了他的钱，能按时还清吗？",
+          "他借走我的钱能还给我吗",
+          "朋友欠银行的钱能还清吗？",
+          "他欠的债能还清吗？",
+          "同事能按时还清借款吗？",
+          "对方三天内能还清欠款吗？",
+          "我借给他的书能拿回来吗？",
+          "我借给朋友的钥匙能收回吗？",
+          "他向我借的衣服能还给我吗？",
+          "我借给他的一件外套他会还我吗？",
+          "我给朋友还衣服，能顺利吗？"
+        ],
+        "payer_reports": "additional_questions 本人还款 15 问，加我还朋友钱、我还同事钱能按时吗、我还朋友钱能还清吗。各用默认及易冒，输出 Markdown 与 HTML。旧档另由基线分析与自动建议生成，交给工作树重导。",
+        "overlay_64": [
+          "我还朋友钱",
+          "他能还清贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "pause_787797_2026_06_10_noon": [
+          "回款能到账吗",
+          "何时收到回款？",
+          "我还朋友钱",
+          "我能在三日内还清欠款吗",
+          "他能还清自己的贷款吗",
+          "朋友还我钱了吗"
+        ],
+        "advance_768878_noon": [
+          "2024-08-19",
+          "2026-01-06",
+          "2026-08-15",
+          "2026-10-03"
         ]
       },
-      {
-        "target": "rule/liuyao.yimao.collection",
-        "reviewer_id": "/root/blind_wealth",
-        "decision": "accepted",
-        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
-        "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
-        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
-        "previous_decision_sha256": "6ce50bb8811094b882b79be58737c719ca97a5dad6672169600e05d920204e10",
-        "changed_files": [
-          "liuyao/data/rules/domain/judgment_table.json"
+      "p1_127_recheck": {
+        "source": "沿用 batch_998 原始题串、时间和爻值，原 additional_questions 排除另一组盲读题",
+        "group_counts": [
+          78,
+          30,
+          31
         ],
-        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
-        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
-        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
-        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+        "manual_profile_runs": [
+          156,
+          60,
+          62
+        ],
+        "initial_near_misses": 12,
+        "remaining_near_misses": 0,
+        "payer_reports": 72,
+        "method": "对照组各口径另以另一口径作同盘对照，核 Markdown、HTML 和单口径实际引用。按对象方向区分取回物品与归还物品。"
       }
-    ]
+    },
+    "delivery_text_observation": "P1.113、116 的称谓、建议问题已在初审复验。P1.127 改动后同一批 18 问、两口径两格式 72 份均含本人还款取妻财、还款进度及待还余额。旧收款标题、误答到账、索逋专条均未在该组再现。",
+    "decision_sha256": "738c16b85f9919ab7a3ccb3523156cf12597c584604ec3e7e35d20e1b3a61049"
   },
   {
     "target": "rule/liuyao.yimao.growth",
-    "sha256": "a218162c39b0f901b268f6602d9d3a7ea1d3c94af30e9299f57e83f75a012763",
-    "author_id": "/root",
+    "sha256": "9faad88a68eeee2021935620e2e7f0bb19c246aef0f303db4657e0ee555fb158",
+    "author_id": "/root/next_change",
     "collaborators": [
-      "/root/growth_fix"
+      "/root"
     ],
     "reviewer_id": "/root/blind_change",
     "review_status": "independent_model",
     "decision": "accepted",
-    "scope": "《易冒》B009-A13 明动本位对有效变支的生绝优先、变支空破、同卦旁动、原动临日月免伤与对应书证。变爻日死绝能否因月生或临月恢复作用、多动制约的全局判断归 change 争议。",
+    "scope": "B009-A13 的本动与有效本位变支取长生或绝、变支空破、临建免伤、同卦旁动区别及触发书证。变支日死绝后复权与多动全局制化归 change 另审。",
     "independent_retrieval": true,
     "claims": {
       "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
@@ -7167,7 +8235,8 @@
       "liuyao/scripts/visualization.py",
       "liuyao/scripts/yimao.py"
     ],
-    "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。生绝 22 次，长生及绝各 11 次，冲散附生绝 0 次。有效变支本位的 B009-A13 取舍、临建免伤和旁动分辨仍获支持。受救后能否复权及多动连锁维持 change 原异议。",
+    "implementation_sha256": "55072a1d30ea0949fd6482877b68699b0c7e86b205346e26a025a20d893c4bb8",
+    "source_evidence_sha256": "a3d33b09f105258c3c82fb773d1e70ea72601fc34456cf9ad53d32b911e89596",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -7177,9 +8246,21 @@
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 208,
+        "quote": "初观动爻之喜忌，动爻衰旺，再观变爻之喜忌",
+        "warrant": "主用与旁动分别考察，每一动爻都要先核自己所化的关系。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 209,
         "quote": "动爻之衰旺，再观其所变",
         "warrant": "对照对象是这条动爻自身的变化。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 210,
+        "quote": "再观他动爻之喜忌，再观他动变爻之喜忌。",
+        "warrant": "不能略过旁动的本位效力和相互制约。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -7201,15 +8282,45 @@
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "申亥卯动，生生于午矣，中有卯被酉散，不续其生，反亲其克是也",
+        "warrant": "木桥被冲时，水对火的克制恢复，供同卦异日对照。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "中有丑被未散，而酉反被巳制，不续其克",
+        "warrant": "移除中间生路后要重看制约。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 213,
+        "quote": "寅午忌仇皆动，并力来克，中有戌爻暗动而绵其生也",
+        "warrant": "戌暗动可续火土金之生，适合单独核查暗动无变。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 214,
         "quote": "用神变生而吉，变克而凶",
         "warrant": "本动为用时，受变支回生、回克有方向之别。"
       },
       {
         "book": "yimao_dz.dz.txt",
+        "line": 215,
+        "quote": "爻爻有变，爻爻当察",
+        "warrant": "同卦多动逐位查本变，未细定同支能否分处复权。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
         "line": 216,
         "quote": "惟日月能制变爻，变爻未能制日月也",
         "warrant": "变爻先受日月约束。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 217,
+        "quote": "所变寅木遭月破旬空，不能生矣",
+        "warrant": "变支未解的空破不能借死绝救法恢复。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -7288,6 +8399,18 @@
         "line": 418,
         "quote": "寅申巳亥为绝冲，纵旺相，静不能为暗动，空不能为全实",
         "warrant": "绝冲有专限。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 419,
+        "quote": "若仇忌两发，而元神值暗动，犹得绵续生生也",
+        "warrant": "暗动可成中转。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 419,
+        "quote": "然为吉凶之力则半，迟速之报则缓",
+        "warrant": "程序的正负方向只作符号，不能由净和推断实际力度。"
       },
       {
         "book": "yimao_dz.dz.txt",
@@ -7378,10 +8501,21 @@
         "line": 698,
         "quote": "十八曰散，谓动逢日神变动之冲而散，虽救之无从",
         "warrant": "将实散作为末级有专条，须先核是否确已成散。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 698,
+        "quote": "五曰生，生言贪生忘克，转转来生也",
+        "warrant": "有可用的中转时先论生路。"
+      },
+      {
+        "book": "yimao_dz.dz.txt",
+        "line": 698,
+        "quote": "六曰变生，七曰动生，变生亲而动生疏也",
+        "warrant": "本位变化与旁动生用有别。"
       }
     ],
-    "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
-    "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
+    "warrant": "第九百九十八批。以 64fea729c75f 在库凭证为历史，目标均已变更，按当前完整执行重新审定。复用本人的独立盲读并重核《易冒》逐行原文。2026 年正午初至上爻，chart → analyze(liuyao.profile.yimao) → rule_trace → Markdown、HTML。上一轮 47 组加 9 组对照，共 85 明动、5 暗动。L461–463、472–473 按五行十二支独算 60 格，与 _change_relation 和 _changed_effect 在有效条件下逐格一致。47 盘 22 次生绝引证各有 11 次长生和绝。合同 787686 于 08-10 酉化巳 +1，08-09 散、09-26 变空、11-12 变破均 0 且无 A13。10-11 戌临月，788786 自办项目本位绝免伤 0，777786 旁戌生申 +1，08-14 同盘分别 −1、0。08-10 778686 回款旁酉本位长生并生亥，改问买狗以酉为主，丑直接生用。与 L367、376、688 及同卦旁动边界吻合。待裁假设不在正式明细补挂生绝书证，登记范围接受。",
     "history": [
       {
         "target": "rule/liuyao.yimao.growth",
@@ -7452,7 +8586,7 @@
           "liuyao/scripts/visualization.py",
           "liuyao/scripts/yimao.py"
         ],
-        "warrant": "独立盲读后在 969595678d43 本地返工冻结版本复审。2026 年 12:00 自初至上爻，chart(manual) → analyze(liuyao.profile.yimao) → rule_trace → render(Markdown、HTML)。复跑首轮 46 盘及 09-05 798798 一盘，按底本顺推 60 格，复算日柱、月支、旬空和纳支。47 盘有明动 74、暗动 4，生绝引证 22 次。L461–463、472–473 与 L367、376、688 合读。合同 787686 于 08-10 酉化巳本位长生 +1，08-09 冲散、09-26 变空、11-12 变破均记 0 且未引生绝。08-10 改问买狗，酉为旁爻，对卯仍按金克木记 −1。本卦巳动 777789 生辰、778789 克酉。10-11 戌月戌化巳，788786 自办项目本位免伤由 −1 改 0，777786 买狗旁戌由 0 改 +1，08-14 同盘对照仍为 −1 和 0。08-16 戌临日两盘亦免伤。03-10、03-11 的 778686 保留酉化巳长生，同时截断破酉对外生助。报告以单独限制语区分本位关系、临建免伤和传生。原执行异议已解决，按登记的有效变支范围接受。",
+        "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。生绝 22 次，长生及绝各 11 次，冲散附生绝 0 次。有效变支本位的 B009-A13 取舍、临建免伤和旁动分辨仍获支持。受救后能否复权及多动连锁维持 change 原异议。",
         "evidence": [
           {
             "book": "yimao_dz.dz.txt",
@@ -7665,17 +8799,20 @@
             "warrant": "将实散作为末级有专条，须先核是否确已成散。"
           }
         ],
-        "implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+        "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
         "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
         "history": [
           {
             "target": "rule/liuyao.yimao.growth",
-            "sha256": "c4a0cd31ab814c0c30fbb5a8ea06991f162e025293192dd44c8bbc3a7fb940db",
+            "sha256": "a218162c39b0f901b268f6602d9d3a7ea1d3c94af30e9299f57e83f75a012763",
             "author_id": "/root",
+            "collaborators": [
+              "/root/growth_fix"
+            ],
             "reviewer_id": "/root/blind_change",
             "review_status": "independent_model",
-            "decision": "disputed",
-            "scope": "易冒有效变支与明动本位的长生绝、五行先后、空破及临月建例外，含主爻和旁爻真实作用及所附书证。",
+            "decision": "accepted",
+            "scope": "《易冒》B009-A13 明动本位对有效变支的生绝优先、变支空破、同卦旁动、原动临日月免伤与对应书证。变爻日死绝能否因月生或临月恢复作用、多动制约的全局判断归 change 争议。",
             "independent_retrieval": true,
             "claims": {
               "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
@@ -7685,6 +8822,7 @@
               "liuyao/core/yishu_core/ganzhi_calendar.py",
               "liuyao/core/yishu_core/najia.py",
               "liuyao/core/yishu_core/relations.py",
+              "liuyao/core/yishu_core/report/html.py",
               "liuyao/core/yishu_core/runtime.py",
               "liuyao/core/yishu_core/solar_terms.py",
               "liuyao/core/yishu_core/symbols.py",
@@ -7718,6 +8856,7 @@
               "liuyao/scripts/engine_calendar.py",
               "liuyao/scripts/engine_chart.py",
               "liuyao/scripts/engine_format.py",
+              "liuyao/scripts/engine_format_report.py",
               "liuyao/scripts/judge.py",
               "liuyao/scripts/kernel_path.py",
               "liuyao/scripts/labels_loader.py",
@@ -7729,9 +8868,10 @@
               "liuyao/scripts/thinking_chain.py",
               "liuyao/scripts/timing.py",
               "liuyao/scripts/util.py",
+              "liuyao/scripts/visualization.py",
               "liuyao/scripts/yimao.py"
             ],
-            "warrant": "先仅凭《易冒》盲读，再核冻结工作树 969595678d43 之后本地修改。2026 年 12:00 初至上爻，独立 Python 进程 chart.manual → analyze(liuyao.profile.yimao) → rule_trace → render。46 组含明动 72、暗动 4，复算月支、日柱、旬空及纳支一致。生绝表五行十二支 60 格独算一致。本位主张 B009-A13 得 L462–463、472–473 支持。合同 787686 上酉化巳 08-10 +1，08-09 日冲散、09-26 变空、11-12 变破均 0 且无生绝引证，09-02 动空日冲、09-14 临月冲、05-20 变巳值月均 +1。08-10 另问买狗，旁酉化巳仍对卯木记 −1，符合本位与旁动有别。08-14 788786 自办项目，戌化巳标绝并限用；10-11 同盘戊戌月戊午日，戌临建且日生，仍将本位断作临绝受限 −1，综合却判临建。10-11 777786 买狗，旁戌同样化绝被截，不生申。L367 明辨爻内绝而不绝，L469 有生救；_changed_effect 缺原动支，无法区分临建与普通动爻，_changes 也未补此例外。形式取绝与确已无力须分辨。实际执行保留争议。",
+            "warrant": "独立盲读后在 969595678d43 本地返工冻结版本复审。2026 年 12:00 自初至上爻，chart(manual) → analyze(liuyao.profile.yimao) → rule_trace → render(Markdown、HTML)。复跑首轮 46 盘及 09-05 798798 一盘，按底本顺推 60 格，复算日柱、月支、旬空和纳支。47 盘有明动 74、暗动 4，生绝引证 22 次。L461–463、472–473 与 L367、376、688 合读。合同 787686 于 08-10 酉化巳本位长生 +1，08-09 冲散、09-26 变空、11-12 变破均记 0 且未引生绝。08-10 改问买狗，酉为旁爻，对卯仍按金克木记 −1。本卦巳动 777789 生辰、778789 克酉。10-11 戌月戌化巳，788786 自办项目本位免伤由 −1 改 0，777786 买狗旁戌由 0 改 +1，08-14 同盘对照仍为 −1 和 0。08-16 戌临日两盘亦免伤。03-10、03-11 的 778686 保留酉化巳长生，同时截断破酉对外生助。报告以单独限制语区分本位关系、临建免伤和传生。原执行异议已解决，按登记的有效变支范围接受。",
             "evidence": [
               {
                 "book": "yimao_dz.dz.txt",
@@ -7753,6 +8893,12 @@
               },
               {
                 "book": "yimao_dz.dz.txt",
+                "line": 211,
+                "quote": "卯爻元神生用，本无伤害，然申爻克我卯爻元神",
+                "warrant": "卯生用还要核旁申对卯的制约，不能只看两者分别对用。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
                 "line": 212,
                 "quote": "中有破散而生不相续者，中有制伏而克不相继者，中有暗动爻以绵其生者",
                 "warrant": "多动应核前一环节对后一环节的作用。"
@@ -7768,6 +8914,12 @@
                 "line": 216,
                 "quote": "惟日月能制变爻，变爻未能制日月也",
                 "warrant": "变爻先受日月约束。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
+                "line": 255,
+                "quote": "爻反者，日月在动，空破在变则非。",
+                "warrant": "化冲分本动临建与变支空破。"
               },
               {
                 "book": "yimao_dz.dz.txt",
@@ -7891,6 +9043,12 @@
               },
               {
                 "book": "yimao_dz.dz.txt",
+                "line": 514,
+                "quote": "化冲，巳动化亥也；自冲，卦中子午两动也，亦论强弱。",
+                "warrant": "区分自身所化相冲与两条本卦明动爻相冲。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
                 "line": 684,
                 "quote": "变爻空破死绝，动爻不受其生克矣；动爻空破死绝，变爻生则救而克愈凶矣",
                 "warrant": "明确区分变支失权与本动受救。原句没有断定受救之动爻当下即可再生别爻。"
@@ -7900,6 +9058,12 @@
                 "line": 685,
                 "quote": "变爻止与本动爻为生克，近泛及本卦静爻者非",
                 "warrant": "变支只能回到本位，旁动对用须用原支。"
+              },
+              {
+                "book": "yimao_dz.dz.txt",
+                "line": 688,
+                "quote": "日建不受三旬之破，月建不落一旬之空，化克破而无伤，化空退而不碍。",
+                "warrant": "临建原爻可以照录所化关系，同时另辨实伤。"
               },
               {
                 "book": "yimao_dz.dz.txt",
@@ -7920,39 +9084,297 @@
                 "warrant": "将实散作为末级有专条，须先核是否确已成散。"
               }
             ],
-            "implementation_sha256": "db58cae72e71c79fcebcaef36dbb8b658e2451c3dd2fcdbfc5a9a73328dfc7c9",
-            "source_evidence_sha256": "78a0d4f4347f967c3972caf38888b5bfb46afccad1f03e4ab01abfeb246950ae",
-            "history": [],
-            "decision_sha256": "6cbfab5ff52d243f77b626724ecfdaf56321992ede53f240bfd5ae91936caf0b"
+            "implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+            "source_evidence_sha256": "0b2d29807f88600af69594c26a6ff4cdecb20e96510c3a7391bdc5f18be1f1e6",
+            "history": [
+              {
+                "target": "rule/liuyao.yimao.growth",
+                "sha256": "c4a0cd31ab814c0c30fbb5a8ea06991f162e025293192dd44c8bbc3a7fb940db",
+                "author_id": "/root",
+                "reviewer_id": "/root/blind_change",
+                "review_status": "independent_model",
+                "decision": "disputed",
+                "scope": "易冒有效变支与明动本位的长生绝、五行先后、空破及临月建例外，含主爻和旁爻真实作用及所附书证。",
+                "independent_retrieval": true,
+                "claims": {
+                  "B009-A06": "c7d95c298348b0bdd8355ad872fbd1fd87847bb036f83e2eb07e91de1d8dac43",
+                  "B009-A13": "a6cf4602b9c86566b8b90b51b5747075286344b6b4510a8ef22607ca0250e184"
+                },
+                "implementation_files": [
+                  "liuyao/core/yishu_core/ganzhi_calendar.py",
+                  "liuyao/core/yishu_core/najia.py",
+                  "liuyao/core/yishu_core/relations.py",
+                  "liuyao/core/yishu_core/runtime.py",
+                  "liuyao/core/yishu_core/solar_terms.py",
+                  "liuyao/core/yishu_core/symbols.py",
+                  "liuyao/data/narrative_templates.json",
+                  "liuyao/data/rules/domain/advice_rules.json",
+                  "liuyao/data/rules/domain/question_classes.json",
+                  "liuyao/data/rules/domain/question_use_gods.json",
+                  "liuyao/data/rules/domain/scripts_labels.json",
+                  "liuyao/data/rules/domain/use_god_relations.json",
+                  "liuyao/data/rules/domain/verdict_texts.json",
+                  "liuyao/data/rules/domain/yimao.json",
+                  "liuyao/data/rules/legacy/rule_registry.json",
+                  "liuyao/data/rules/reviewed.json",
+                  "liuyao/data/rules/schools.json",
+                  "liuyao/data/solar_terms/solar_terms_table.json",
+                  "liuyao/data/verdicts.json",
+                  "liuyao/engine/__init__.py",
+                  "liuyao/engine/_bootstrap.py",
+                  "liuyao/engine/_core.py",
+                  "liuyao/engine/pipeline/_step5_dates.py",
+                  "liuyao/engine/pipeline/step1.py",
+                  "liuyao/engine/pipeline/step2.py",
+                  "liuyao/scripts/advice_framework.py",
+                  "liuyao/scripts/analysis_steps.py",
+                  "liuyao/scripts/analyze.py",
+                  "liuyao/scripts/chain_assembly.py",
+                  "liuyao/scripts/chain_tables.py",
+                  "liuyao/scripts/chain_verdicts.py",
+                  "liuyao/scripts/chart.py",
+                  "liuyao/scripts/chart_tables.py",
+                  "liuyao/scripts/engine_calendar.py",
+                  "liuyao/scripts/engine_chart.py",
+                  "liuyao/scripts/engine_format.py",
+                  "liuyao/scripts/judge.py",
+                  "liuyao/scripts/kernel_path.py",
+                  "liuyao/scripts/labels_loader.py",
+                  "liuyao/scripts/narrate.py",
+                  "liuyao/scripts/narrate_core.py",
+                  "liuyao/scripts/narrative_assembly.py",
+                  "liuyao/scripts/render.py",
+                  "liuyao/scripts/rule_trace.py",
+                  "liuyao/scripts/thinking_chain.py",
+                  "liuyao/scripts/timing.py",
+                  "liuyao/scripts/util.py",
+                  "liuyao/scripts/yimao.py"
+                ],
+                "warrant": "先仅凭《易冒》盲读，再核冻结工作树 969595678d43 之后本地修改。2026 年 12:00 初至上爻，独立 Python 进程 chart.manual → analyze(liuyao.profile.yimao) → rule_trace → render。46 组含明动 72、暗动 4，复算月支、日柱、旬空及纳支一致。生绝表五行十二支 60 格独算一致。本位主张 B009-A13 得 L462–463、472–473 支持。合同 787686 上酉化巳 08-10 +1，08-09 日冲散、09-26 变空、11-12 变破均 0 且无生绝引证，09-02 动空日冲、09-14 临月冲、05-20 变巳值月均 +1。08-10 另问买狗，旁酉化巳仍对卯木记 −1，符合本位与旁动有别。08-14 788786 自办项目，戌化巳标绝并限用；10-11 同盘戊戌月戊午日，戌临建且日生，仍将本位断作临绝受限 −1，综合却判临建。10-11 777786 买狗，旁戌同样化绝被截，不生申。L367 明辨爻内绝而不绝，L469 有生救；_changed_effect 缺原动支，无法区分临建与普通动爻，_changes 也未补此例外。形式取绝与确已无力须分辨。实际执行保留争议。",
+                "evidence": [
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 207,
+                    "quote": "爻非六九，皆不变也。",
+                    "warrant": "仅六和九可形成变爻，暗动不能凭空配出变支。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 209,
+                    "quote": "动爻之衰旺，再观其所变",
+                    "warrant": "对照对象是这条动爻自身的变化。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 211,
+                    "quote": "子化巳绝，不能生卯，卯化申绝，不能生巳",
+                    "warrant": "本位化绝可中断生源，传递须分段检查。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 212,
+                    "quote": "中有破散而生不相续者，中有制伏而克不相继者，中有暗动爻以绵其生者",
+                    "warrant": "多动应核前一环节对后一环节的作用。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 214,
+                    "quote": "用神变生而吉，变克而凶",
+                    "warrant": "本动为用时，受变支回生、回克有方向之别。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 216,
+                    "quote": "惟日月能制变爻，变爻未能制日月也",
+                    "warrant": "变爻先受日月约束。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 256,
+                    "quote": "凡日月在动爻，或空破在变爻，非真反也，如巳化亥爻为反吟，倘遇甲子旬，及遇巳日月则非也",
+                    "warrant": "明确举巳变亥在巳日、巳月的例外，冲散另对照月将章与日主章。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 289,
+                    "quote": "申变未而为生",
+                    "warrant": "明确申受未生的关系，是否生效还要验变未本身。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 367,
+                    "quote": "凡爻神值此，破而不破，伤而不伤，卦中无而若有，爻内绝而不绝，动逢冲而不散",
+                    "warrant": "本动值月建时，所化见绝与实际受限应分辨，遇冲亦有例外。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 368,
+                    "quote": "凡爻神若值月将，纵遇变冲动冲日冲岁冲，皆不为破",
+                    "warrant": "月将保护范围明列变冲。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 376,
+                    "quote": "故日主所临，莫能破之，莫能空之，莫能散之",
+                    "warrant": "日建保护对照临日化冲。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 378,
+                    "quote": "月将则先从五法而后从十二法，日主则专务长生沐浴之法",
+                    "warrant": "辨日死与月生取法，不足以独断二者抵销后变支是否能回生。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 392,
+                    "quote": "纵在变爻，不能生克动爻",
+                    "warrant": "月破还限制变支对原爻的普通生克。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 393,
+                    "quote": "唯值日则能实其破，后时则能补其过",
+                    "warrant": "值日填破与单得生助的区别。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 400,
+                    "quote": "动爻值空，谓动空，不惟不空，反为动也，若日辰来冲，又不为散",
+                    "warrant": "动爻空而日冲有例外，不能套用变爻空。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 408,
+                    "quote": "变爻若空，不能生克动爻",
+                    "warrant": "变支逢空也不能直接改判成一般回生或回克。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 416,
+                    "quote": "如动爻遇日辰相冲，苟非月建，则谓之散，及动化冲亦散",
+                    "warrant": "日冲及化冲的一般规则，另查临建。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 418,
+                    "quote": "寅申巳亥为绝冲，纵旺相，静不能为暗动，空不能为全实",
+                    "warrant": "绝冲有专限。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 461,
+                    "quote": "金生巳，木生亥，火生寅，水土生申，以掌上顺数可晓",
+                    "warrant": "独立顺推十二位表，土与水同起申。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 462,
+                    "quote": "其所取用者，莫重于生绝，故金遇巳而不克，土遇巳而不生。",
+                    "warrant": "按生绝判定时，巳对金的火克、对土的火生都须让位。下一行给出了各自应取的结果。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 463,
+                    "quote": "即五行生克，不及生绝，故金遇巳而得生，土遇巳而言绝也。",
+                    "warrant": "生绝判法适用时先于五行，并列举了金与土同逢巳的相反结果。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 466,
+                    "quote": "木胎在酉，论克不论胎，金衰在戌，论生不论衰也",
+                    "warrant": "普通阶段不能随意替代五行关系。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 469,
+                    "quote": "爻神投死日月变爻之上，或日月变爻内有一生之，则死而未死，绝而未绝也",
+                    "warrant": "有救是通例，原句未直言变支日死获月生后恢复回生权。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 472,
+                    "quote": "动爻生绝于变，其法犹类日也，然有真伪之辩焉。本卦动爻，难言生绝，故巳动伤金而生土",
+                    "warrant": "所化之支可以类比日支。本卦另有巳爻发动则直接依五行看它对金、土的作用。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 473,
+                    "quote": "动爻化出之变爻，伏神本位之飞爻，如空如破，则非生非绝矣",
+                    "warrant": "空与破都能使所化之支失去判生绝的效力。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 501,
+                    "quote": "飞爻动爻生我者受破散，不能生者二",
+                    "warrant": "旁动自身能否传生须与受本位之生分开。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 684,
+                    "quote": "变爻空破死绝，动爻不受其生克矣；动爻空破死绝，变爻生则救而克愈凶矣",
+                    "warrant": "明确区分变支失权与本动受救。原句没有断定受救之动爻当下即可再生别爻。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 685,
+                    "quote": "变爻止与本动爻为生克，近泛及本卦静爻者非",
+                    "warrant": "变支只能回到本位，旁动对用须用原支。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 690,
+                    "quote": "自冲有三：谓卦内动爻自相冲也，力相敌者皆散，一也；临日月不散，二也；一旺一衰，则衰散而旺动，三也",
+                    "warrant": "一卦有相冲的两动爻时须先判强弱及临建。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 692,
+                    "quote": "动空而遭破，纵动无功，空冲而遇绝散，虽冲不力",
+                    "warrant": "动爻空且破的传递限制不能跳过。"
+                  },
+                  {
+                    "book": "yimao_dz.dz.txt",
+                    "line": 698,
+                    "quote": "十八曰散，谓动逢日神变动之冲而散，虽救之无从",
+                    "warrant": "将实散作为末级有专条，须先核是否确已成散。"
+                  }
+                ],
+                "implementation_sha256": "db58cae72e71c79fcebcaef36dbb8b658e2451c3dd2fcdbfc5a9a73328dfc7c9",
+                "source_evidence_sha256": "78a0d4f4347f967c3972caf38888b5bfb46afccad1f03e4ab01abfeb246950ae",
+                "history": [],
+                "decision_sha256": "6cbfab5ff52d243f77b626724ecfdaf56321992ede53f240bfd5ae91936caf0b"
+              }
+            ],
+            "decision_sha256": "29ea3644c4a1fbf8a16d39adea4e5b5ee60c97326894bab6fb064a3404342cac"
           }
         ],
-        "decision_sha256": "29ea3644c4a1fbf8a16d39adea4e5b5ee60c97326894bab6fb064a3404342cac"
+        "decision_sha256": "f3d4c7c1ed16545d1332c2536f2796e9638bb6f2095f2b3be16d54d107818685",
+        "base_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+        "incremental_reviews": [
+          {
+            "target": "rule/liuyao.yimao.growth",
+            "reviewer_id": "/root/blind_change",
+            "previous_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
+            "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
+            "previous_decision_sha256": "29ea3644c4a1fbf8a16d39adea4e5b5ee60c97326894bab6fb064a3404342cac",
+            "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。生绝 22 次，长生及绝各 11 次，冲散附生绝 0 次。有效变支本位的 B009-A13 取舍、临建免伤和旁动分辨仍获支持。受救后能否复权及多动连锁维持 change 原异议。",
+            "decision": "accepted",
+            "changed_files": [
+              "liuyao/scripts/rule_trace.py",
+              "liuyao/scripts/chain_tables.py",
+              "liuyao/engine/pipeline/step4.py",
+              "liuyao/data/rules/domain/scripts_labels.json"
+            ],
+            "inspected_file_sha256": {
+              "liuyao/scripts/rule_trace.py": "ca9452e0893d089e6c97f41017a2786081c202ee662232516809dbfca677d7a4",
+              "liuyao/scripts/chain_tables.py": "bc1be57c1ca9011f3ae44225db7914aba3e5617665cdfd17326acc159535b5e5",
+              "liuyao/engine/pipeline/step4.py": "2ffc65ad8455856824c88182efe80071f23063efb3686af7273ea1dba1cd3f08",
+              "liuyao/data/rules/domain/scripts_labels.json": "fde63f75c00a0fcb316d80a25694c6f51785c16eda96cbae7504ad19c4dd4f57"
+            }
+          }
+        ]
       }
     ],
-    "decision_sha256": "f3d4c7c1ed16545d1332c2536f2796e9638bb6f2095f2b3be16d54d107818685",
-    "base_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
-    "incremental_reviews": [
-      {
-        "target": "rule/liuyao.yimao.growth",
-        "reviewer_id": "/root/blind_change",
-        "previous_implementation_sha256": "f3453abcfae059c5f176dd55b8cbd9e7d3f2dd6c630241bdd18c5cd74ebc41f9",
-        "implementation_sha256": "ed69f1163909871e9bc848c0517f3c1dc91a1b076e2c203c36908a9dbbf569fc",
-        "previous_decision_sha256": "29ea3644c4a1fbf8a16d39adea4e5b5ee60c97326894bab6fb064a3404342cac",
-        "warrant": "第 2 轮点名差异复核。逐组核对上一轮 47 组，动变明细与综合优先项均 0 差异。综合追踪删去重复前缀，受克 5 组、空破 1 组。777788、787797 各验 4 个还款角色问句，同盘取妻财且动变一致。实测 study_chain 47 次，默认 step4 函数 0 次，进神两例在易冒路径均未输出默认进神文案。生绝 22 次，长生及绝各 11 次，冲散附生绝 0 次。有效变支本位的 B009-A13 取舍、临建免伤和旁动分辨仍获支持。受救后能否复权及多动连锁维持 change 原异议。",
-        "decision": "accepted",
-        "changed_files": [
-          "liuyao/scripts/rule_trace.py",
-          "liuyao/scripts/chain_tables.py",
-          "liuyao/engine/pipeline/step4.py",
-          "liuyao/data/rules/domain/scripts_labels.json"
-        ],
-        "inspected_file_sha256": {
-          "liuyao/scripts/rule_trace.py": "ca9452e0893d089e6c97f41017a2786081c202ee662232516809dbfca677d7a4",
-          "liuyao/scripts/chain_tables.py": "bc1be57c1ca9011f3ae44225db7914aba3e5617665cdfd17326acc159535b5e5",
-          "liuyao/engine/pipeline/step4.py": "2ffc65ad8455856824c88182efe80071f23063efb3686af7273ea1dba1cd3f08",
-          "liuyao/data/rules/domain/scripts_labels.json": "fde63f75c00a0fcb316d80a25694c6f51785c16eda96cbae7504ad19c4dd4f57"
-        }
-      }
-    ]
+    "decision_sha256": "455814b6cd82899e2244e0d5c63f418a0e674f8bfc0e8cf804abc35d0dfd38d5"
   }
 ]

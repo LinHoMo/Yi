@@ -499,12 +499,79 @@ def test_qianli_rules_activate_only_under_their_conditions():
     assert run("12-13")["strength"]["pattern_use"] == ["印"]
     dates = ("01-01", "01-03", "01-08", "02-08", "02-09", "03-08", "03-10", "12-13")
     active = {step["rule_id"] for date in dates for step in run(date)["rule_trace"]}
+    secondary = analyze(chart("日主强弱如何", datetime_str="1971-09-26 06:00"), PROFILE)
+    active.update(step["rule_id"] for step in secondary["rule_trace"])
     registry = json.loads((BAZI / "data/rules/rule_registry.json").read_text(encoding="utf-8"))
     assert active == {row["rule_id"] for row in registry["profile_rules"] if row["profile"] == PROFILE} | {"ming.dayun"}
     direct = chart_from_pillars(dict(year="壬子", month="壬辰", day="丁酉", hour="甲辰"), gender="男")
     limited = analyze(direct, PROFILE)
     assert limited["strength"]["season"] is None and not limited["dayun"]
     assert "ming.dayun" not in {step["rule_id"] for step in limited["rule_trace"]}
+
+
+def test_qianli_three_branches_can_outweigh_the_count():
+    from bazi_factors.qianli import PROFILE
+
+    def read(stamp):
+        return analyze(chart("日主强弱和喜用如何", datetime_str=stamp), PROFILE)
+
+    # 强弱篇 981–983，天干无助而三支得气。下一时刻的组合仅作条件对照。
+    strong = read("1971-09-26 06:00")
+    weak = read("1992-03-19 16:00")
+    for a, grade, band, useful in ((strong, "次强", "偏旺", ["官杀", "食伤", "财"]),
+                                    (weak, "次弱", "偏弱", ["印", "比劫"])):
+        assert a["strength"]["grade"] == grade and a["conclusion"]["strength"] == band
+        assert a["conclusion"]["useful_gods"] == useful
+        trace = {step["rule_id"]: step for step in a["rule_trace"]}
+        assert "qianli.extremes" not in trace
+        assert grade in trace["qianli.strength"]["condition"]
+        assert [e["claim_id"] for e in trace["qianli.secondary"]["evidence"]] == ["B010-A19"]
+        for text in (brief(a), render(a), render_view(a, "default")):
+            assert grade in text and band in text and "、".join(useful) in text
+    assert read("1971-09-26 16:00")["strength"]["grade"] != "次强"
+    assert read("1974-12-27 12:00")["strength"]["grade"] == ""
+    assert read("1974-03-24 00:00")["strength"]["grade"] == "最强"
+    assert read("2028-09-06 12:00")["strength"]["grade"] == "最弱"
+    for stamp in ("2023-03-19 14:00", "1963-04-03 14:00", "2018-08-07 18:00"):
+        unresolved = read(stamp)
+        assert unresolved["strength"]["strength"] == "未定"
+        assert not unresolved["conclusion"]["useful_gods"]
+        assert "印当令且多" in brief(unresolved)
+        assert not any(t["rule_id"] in ("qianli.extremes", "qianli.secondary") for t in unresolved["rule_trace"])
+    assert read("2041-09-25 12:00")["strength"]["grade"] == "最强"
+
+
+def test_true_child_follows_output_and_wealth_only_when_supported():
+    from bazi_factors.qianli import PROFILE
+
+    def read(stamp):
+        return analyze(chart("日主强弱和喜用如何", datetime_str=stamp), compare_profile=PROFILE)
+
+    # 《滴天髓阐微》1658–1667、5265–5267，顺局与巳月乙木调候需分列。
+    a = read("1989-05-25 20:00")
+    c = a["conclusion"]
+    assert c["strength"] == "偏弱" and c["useful_gods"] == ["食伤", "财"]
+    assert c["taboo_gods"] == ["印", "官杀"] and c["tiaohou_fuyi_conflict"]["conflict"]
+    assert a["tiaohou"]["main"] == "癸"
+    assert a["chart_summary"]["喜用"] == "食伤、财"
+    for text in (brief(a), render(a), render_view(a, "default")):
+        assert "从儿顺势" in text and "食伤、财" in text
+        assert "调候主神与扶抑喜用一致" not in text
+    assert "食伤再生财" in brief(a)
+    use = [s for s in a["rule_trace"] if s["domain"] == "use"]
+    assert use[0]["rule_id"] == "ming.cong_er_use" and use[0]["result"] == "食伤、财"
+    assert [e["claim_id"] for e in use[0]["evidence"]] == ["B007-A13"]
+    assert "从儿" in c["tiaohou_fuyi_conflict"]["fuyi_perspective"]
+    assert "扶抑喜用" not in {row["step"] for row in a["profile_comparison"]["steps"]}
+    assert all(e["claim_id"] != "B007-A02" for e in use[0]["evidence"])
+    for stamp, reason in (("1989-01-16 20:00", "印或官杀透干"), ("1989-10-12 20:00", "月支本气未见食伤")):
+        limited = read(stamp)
+        assert not limited["conclusion"]["useful_gods"] and not limited["conclusion"]["taboo_gods"]
+        assert limited["conclusion"]["tiaohou_fuyi_conflict"] is None
+        assert reason in brief(limited) and reason in render_view(limited, "default")
+    other = read("1989-04-06 20:00")
+    assert other["strength"]["from_type"] == "假从"
+    assert "从儿顺势" not in brief(other)
 
 
 def test_qianli_year_retains_natal_links_without_a_decade():

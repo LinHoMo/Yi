@@ -349,6 +349,12 @@ def _topics(a: dict) -> set[str]:
     return selected
 
 
+def _used_child_rule(a: dict) -> bool:
+    """旧档即使出现从儿标签，也可能只用过普通扶抑。"""
+    return any(step.get("rule_id") in ("ming.cong_ge", "ming.cong_er_use") and step.get("domain") == "use"
+               for step in a.get("rule_trace") or [])
+
+
 def brief(a: dict) -> str:
     """只投影已算事实，供报告开头与宿主工具共用。"""
     s, con, status = a["chart_summary"], a["conclusion"], _status(a)
@@ -375,18 +381,24 @@ def brief(a: dict) -> str:
         sp = a.get("strength") or {}
         year_lines = _year_lines(a)
         topics = _topics(a)
+        follows_child = _used_child_rule(a)
         overview = not topics
         asks_pattern = "pattern" in topics
         asks_use = "use" in topics
         asks_work = "work" in topics
         if "year" in topics and (a.get("birth") or {}).get("datetime_source") == "ganzhi":
             lines.append("仅凭四柱无法确定出生年份。请补充出生日期和时刻，再核对所问流年。")
-        if "strength" in topics or overview:
-            level = s["强弱"]
+        asks_strength = "strength" in topics
+        grade = sp.get("grade")
+        level = s["强弱"]
+        meaning = _ANSWER["meanings"].get(grade) or _ANSWER["meanings"].get(level, "")
+        if asks_strength or overview:
             lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
-                         meaning=_ANSWER["meanings"].get(level, "")))
-            if "strength" in topics and not asks_use:
+                         meaning=meaning))
+            if asks_strength and not asks_use:
                 lines.append(_ANSWER["condition"])
+        if grade in ("次强", "次弱", "印重待辨") and (overview or asks_use or asks_strength):
+            lines.append(sp["strength_basis"] + "。")
         lines.extend(year_lines)
         if "pattern_use" in sp and topics.intersection({"xiaoyun", "gong", "taiyuan", "elements", "family", "character"}):
             lines.append("所问的小运、宫位或取象内容超出本专题研究范围。")
@@ -512,29 +524,39 @@ def brief(a: dict) -> str:
                 lines.append("酉月乙日须分秋分前后，本盘" + sp["tiaohou_phase"] + "。")
             if compare.get("tiaohou_perspective"):
                 lines.append(compare["tiaohou_perspective"].replace("=", "为") + "。")
+            elif follows_child and (a.get("tiaohou") or {}).get("main"):
+                lines.append(f"按季节调候，主取{a['tiaohou']['main']}。")
             elif asks_use and "pattern_use" in sp:
                 lines.append("本口径没有单独核定调候用神。")
             elif asks_use and not a.get("tiaohou"):
                 lines.append("本盘没有可列的调候条目。")
             taboo = "、".join(con.get("taboo_gods") or []) or "未列"
-            if asks_use and "strength" not in topics:
-                level = s["强弱"]
-                lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
-                             meaning=_ANSWER["meanings"].get(level, "")))
-            if not con.get("useful_gods"):
+            if asks_use and not asks_strength:
+                lines.append(_ANSWER["strength"].format(day=s["日主"], level=level, meaning=meaning))
+            if follows_child and not con.get("useful_gods"):
+                lines.append(sp["useful_basis"] + "，暂不定喜忌。")
+            elif not con.get("useful_gods"):
                 lines.append(_ANSWER["use_withhold"])
+            elif follows_child:
+                lines.append(_ANSWER["use_follow"].format(kind=sp["from_kind"], useful=s["喜用"], taboo=taboo))
+                lines.append("这里的从儿指日主生出食伤、食伤再生财，取用时重在让这条关系延续。")
             elif sp.get("from_type") == "真从" and sp.get("from_kind") in ("从旺", "从强"):
                 lines.append(_ANSWER["use_follow"].format(kind=sp["from_kind"], useful=s["喜用"], taboo=taboo))
             else:
                 lines.append(f"按扶抑看，日主{s['强弱']}，喜用{s['喜用']}，忌{taboo}。")
-            if "分歧" in (compare.get("label") or "") or compare.get("conflict"):
+            if follows_child and compare:
+                if compare.get("label") == "一致":
+                    lines.append("调候主神和从儿所取方向一致。")
+                elif compare.get("conflict") or "分歧" in compare.get("label", ""):
+                    lines.append("调候看季节的寒暖燥湿，和从儿取用的方向有差别，需分开看。")
+            elif "分歧" in (compare.get("label") or "") or compare.get("conflict"):
                 lines.append(_ANSWER["use_conflict"].format(label=compare["label"]))
             elif compare.get("label") == "一致":
                 lines.append("调候主神与扶抑喜用一致。")
             if asks_use:
                 if "pattern_use" in sp:
                     lines.append("格局用神：" + ("、".join(sp["pattern_use"]) or "所核举例条件不足，暂未定") + "。")
-                else:
+                elif not follows_child:
                     lines.append(_ANSWER["use_scope"])
         for topic, label, gods in (("work", "官杀", ("正官", "七杀")), ("money", "财星", ("正财", "偏财"))):
             if topic not in topics:
@@ -586,7 +608,7 @@ def brief(a: dict) -> str:
     if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):
         lines.append("涉及医疗、法律、投资或重大决策，请以相应专业意见为准。")
     if (a.get("profile") or {}).get("maturity") == "research":
-        lines.append("《千里命稿》专题研究口径。强弱仅判同向的极端条件，成败仅核正官格，外格仅核从杀和丁壬化木的部分条件。")
+        lines.append("《千里命稿》专题研究口径。强弱核极端档和部分次档，成败仅核正官格，外格仅核从杀和丁壬化木的部分条件。")
     lines.append(chart_line)
     seen = set()
     for source in (status, a.get("time_input") or {}, a):
@@ -665,8 +687,10 @@ def _focused_details(a: dict, topics: set[str]) -> str:
     if "use" in topics and (a.get("tiaohou") or {}).get("main"):
         th, p = a["tiaohou"], a["pillars"]
         assist = f"，佐{th['assist']}" if th.get("assist") else ""
+        method = ("从儿取用还要核实食伤生财的条件。" if _used_child_rule(a)
+                  else "扶抑另按日主强弱取用。")
         notes.append(f"按调候表查{p['month']['branch']}月{p['day']['stem']}日，"
-                     f"以{th['main']}为主{assist}。扶抑另按日主强弱取用。")
+                     f"以{th['main']}为主{assist}。{method}")
     if "work" in topics and "pillar" not in topics and "year" not in topics:
         notes.extend(_pillar_detail(a))
     return "\n\n".join(["## 命局依据", *notes]) if notes else ""

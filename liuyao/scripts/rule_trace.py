@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 
+from chain_tables import question_subject
 from kernel_path import data_path
 from thinking_chain import YIMAO_PROFILE
 
@@ -64,16 +65,17 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
                       "limitation": limit, "evidence": evidence})
 
     category = use.get("use_god_category") or "未定"
-    focus = context.get("focus") or "未分题"
+    focus = question_subject(context)
     rule = ""
-    if category == "妻财" and context.get("advice") in ("回款", "薪酬", "投资"):
+    if category == "妻财" and context.get("advice") in ("回款", "还款", "薪酬", "投资"):
         rule = "yimao.wealth" if alternate else "wealth_use"
     elif not alternate and category == "妻财" and context.get("use_key") == "珠宝":
         rule = "wealth_use"  # 《增删卜易》用神章 528 行明确包含珠宝。
     elif alternate and category != "未定" and focus in ("项目进展", "合同签署", "文书进度"):
         rule = "yimao.plan"
     where = f"，{sel['name']}{sel['earthly_branch']}" if sel.get("name") and sel.get("earthly_branch") else ""
-    add("取用", f"{focus}取{category}{where}", rule, "现代问法由程序归类")
+    note = "按所偿钱款取用，属于项目归纳" if context.get("payer") or focus == "偿债能力" else "现代问法由程序归类"
+    add("取用", f"{focus}取{category}{where}", rule, note)
     if alternate and use.get("has_fu_cang") and use.get("candidates"):
         add("取用", "本卦缺用，查本宫首卦伏爻", "yimao.hidden")
     if policy or context.get("advice") in ("疾病", "寻人", "胎产") or context.get("ask") == "地点":

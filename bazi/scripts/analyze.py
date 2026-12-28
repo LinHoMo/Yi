@@ -474,7 +474,7 @@ def _analyze_one(chart_json: dict, profile_block: dict, year: int | None) -> dic
     nxq = nayin_xiangge_matched(_day_gz_nx)
     # 调候与扶抑冲突仲裁登记层（只登记差异、不自动选优，交 LLM 转述）
     day_stem = (pillars.get("day") or {}).get("stem") or ""
-    tpc = resolve_tiaohou_vs_fuyi(sp, day_stem)
+    tpc = resolve_tiaohou_vs_fuyi(sp, day_stem) if sp.get("useful_gods") else None
 
     summary = {
         "四柱": {k: (v or {}).get("ganzhi") for k, v in pillars.items()},
@@ -585,9 +585,10 @@ def _analyze_one(chart_json: dict, profile_block: dict, year: int | None) -> dic
             "basis": "纳音取象·物性标签旁证，不计格、不评分；与子平格局层并列",
         })
     if tpc:
+        method = "从儿" if sp.get("from_type") == "真从" and sp.get("from_kind") == "从儿" else "扶抑"
         verdicts.append({
             "code": "tiaohou_fuyi_conflict",
-            "label": f"调候扶抑关系：{tpc['label']}",
+            "label": f"调候{method}关系：{tpc['label']}",
             "basis": tpc["detail"],
         })
 
@@ -634,10 +635,12 @@ def _analyze_one(chart_json: dict, profile_block: dict, year: int | None) -> dic
             "verdicts": verdicts,
             "说明": (
                 f"机械推演：{sp.get('strength')}·{sp.get('pattern')}；"
-                f"喜用={'、'.join(sp.get('useful_gods') or [])}。"
+                f"喜用={'、'.join(sp.get('useful_gods') or []) or '未定'}。"
                 "不含命运吉凶断言；大运干支为近似起运。"
             ),
-            "所本": "扶抑用神通行口径 + 月令本气十神定格 + core.ming_tables",
+            "所本": ("从儿取用条件 + 月令本气十神定格 + core.ming_tables"
+                   if sp.get("from_type") == "真从" and sp.get("from_kind") == "从儿"
+                   else "扶抑用神通行口径 + 月令本气十神定格 + core.ming_tables"),
             "应期": [],
             "timing": [],
             "strength": sp.get("strength"),

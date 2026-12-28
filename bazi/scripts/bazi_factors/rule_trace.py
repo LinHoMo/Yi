@@ -69,7 +69,10 @@ def default_trace(out):
     if sp.get("from_kind") or sp.get("hua_kind"):
         add("ming.cong_ge", "pattern", "另核从化条件", sp.get("from_kind") or sp["hua_kind"],
             "外格线索与正格分列")
-    if sp.get("useful_gods"):
+    if sp.get("from_type") == "真从" and sp.get("from_kind") == "从儿":
+        add("ming.cong_er_use", "use", sp["useful_basis"], "、".join(sp["useful_gods"]) or "未定",
+            "从儿另判。以月支本气和印官透干作初筛是项目约定，藏透力量仍需辨别")
+    elif sp.get("useful_gods"):
         add("ming.strength", "use", sp["strength"] + "，按命局取喜忌", "、".join(sp["useful_gods"]),
             "扶抑与调候分别讨论，格局所需仍须另核")
     th = out.get("tiaohou") or {}
@@ -129,5 +132,8 @@ def compare(first, second):
         status = "相同" if value == other else "不同"
         if not value or not other or "未定" in (value, other):
             status = "条件不足或未覆盖"
+        if label == "扶抑喜用" and any(s["rule_id"] == "ming.cong_er_use"
+                                   for a in (first, second) for s in a["rule_trace"]):
+            label = "喜用取向（从儿与扶抑）"
         steps.append({"step": label, "primary": value, "secondary": other, "status": status})
     return {"profile": second["profile"], "steps": steps, "rule_trace": second["rule_trace"]}

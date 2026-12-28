@@ -197,11 +197,76 @@ _WHEN_PAID = r"(?:刚才|刚刚|早先|之前|[前昨今]天|上(?:个?月|周|�
 _PAID_GOODS = re.compile(
     rf"(?:(?:{_PAID})(?:{_PAY_AMOUNT}的?|这笔)?货款|货款(?:我们?)?{_WHEN_PAID}?(?:{_PAID}))(?:之?后|以后)?"
 )
-_REPAY_TIME = r"(?:在|到)?(?:[今明后]天|[本这下]个?月|[本这下]?(?:周|星期)[一二三四五六日天]?|月底|月末|何时|什么时候)前?"
+_REPAY_TIME = (r"(?:在|到)?(?:[今明后]天|[本这下]个?月|[本这下]?(?:周|星期)[一二三四五六日天]?|月底|月末|何时|什么时候|"
+               r"(?:未来|接下来|近)?[0-9一二两三四五六七八九十]+个?(?:日|天|周|月|年)(?:之?内)?)前?")
+_PAYEE = r"(?:朋友|同事|家人|他|她|对方|银行|债主)"
+_DEBT = r"(?:欠款|债务|贷款|房贷|车贷|借款|信用卡|欠债|债款|欠的钱|借的钱)"
+_REPAY_ACTION = r"(?:偿还|还清|结清|还完|还得?上|还款|还债|还钱|还(?:房|车)?贷)"
+_CASH = r"(?:钱|款|债|账|利息|押金|定金|房租|[0-9一二两三四五六七八九十百千万亿]+(?:元|块))"
 _SELF_REPAY = re.compile(
-    rf"(?:我们?|自己)(?:能否|能不能|可以|可否|按时|准时|如期|提前|{_REPAY_TIME}|要|想|能|会|把|将|的|这笔|欠款|债务){{0,6}}"
-    r"(?:还?欠|还款|还(?:朋友|同事|家人|他|她|对方)?钱|还债|还清|还上|偿还|归还|结清)|还清(?:债|贷款)|还给(?:他|她|对方)"
+    rf"我们?(?:能否|能不能|可以|可否|按时|按期|准时|如期|提前|是不是|有能力|就|{_REPAY_TIME}|要|想|能|会|把|将|的|这笔|{_DEBT}|(?:给|帮){_PAYEE}){{0,6}}"
+    rf"(?:还?欠|{_REPAY_ACTION}|还(?:给)?{_PAYEE}的?钱|归还|钱还给|还给{_PAYEE}|还信用卡)"
 )
+_MONEY_RETURN = re.compile(r"(?:钱|款项|借款|欠款)还给我|还(?:给)?我的?钱|(?:向|跟|从)我(?:们)?借的?钱|借走我的钱")
+_BORROWER = re.compile(rf"(?:我们?|自己)(?:的?{_DEBT}|向{_PAYEE}借的|欠{_PAYEE}的?钱)")
+_OTHER_BORROWER = re.compile(
+    rf"{_PAYEE}[^我，。！？,!?]{{0,12}}(?:还(?:房|车)?贷|{_REPAY_ACTION}[^我，。！？,!?]{{0,8}}{_DEBT}|"
+    rf"欠(?:银行|别人|他人|朋友)?的?(?:钱|债)[^我，。！？,!?]{{0,12}}{_REPAY_ACTION})"
+)
+
+
+def _repayment_role(q: str, collection: dict) -> str:
+    """按钱款的流向区分本人偿债、追收和代问。称谓本身不能证明谁是债权人。"""
+    if any(word in q for word in collection["refund"]) or "人情" in q:
+        return ""
+    if _MONEY_RETURN.search(q):
+        return "收回"
+    # “他借给我”和“我借给他”的流向相反；“我给他还钱”中的“他还”不作主语。
+    lending = q.replace("借给我", "")
+    if any(word in lending for word in collection["creditor"] if word not in ("他还", "她还", "对方还")):
+        return ""
+    if (re.search(rf"借给我(?:的)?{_CASH}|我(?:们)?(?:欠|借了).{{0,5}}的?钱", q)
+            and re.search(r"还(?:吗|上|完|清|给|得|$|[？?])|偿还", q)):
+        return "本人"
+    repayment = _SELF_REPAY.search(q)
+    if repayment and ("钱" in repayment[0] or re.search(rf"{_DEBT}|还钱|还款|还债|还清|货款|钱款|这笔钱|欠.{{0,5}}钱", q)):
+        return "本人"
+    if _OTHER_BORROWER.search(q) and not re.search(r"到账|逾期|拖欠|催收|催款", q):
+        return "代问"
+    if _BORROWER.search(q) and re.search(_REPAY_ACTION, q):
+        return "本人"
+    if re.search(r"还清(?:债|银行贷款|贷款)", q):
+        return "本人"
+    return ""
+
+
+def question_subject(context: dict) -> str:
+    """保留旧档的款项路由键，报告端按同一次取用确定的付款角色称呼。"""
+    if context.get("payer"):
+        return "本人还款"
+    return context.get("focus") or "所问之事"
+
+
+def use_description(context: dict, text: str) -> str:
+    """997 批旧档带付款人标志，但定用摘要和取用追踪曾沿用收款主题。"""
+    if context.get("payer") and text.startswith("款项收回取妻财"):
+        return question_subject(context) + text.removeprefix("款项收回")
+    return text
+
+
+def _returned_object(q: str) -> tuple[str, str | None] | None:
+    """归还实物先看所借标的，避免“借给…收回”直接命中索债。"""
+    if re.search(_CASH, q):
+        return None
+    returning = re.search(rf"我(?:们)?(?:给|向){_PAYEE}(?:归还|还)", q)
+    receiving = "还给我" in q or ("借" in q and re.search(r"拿回|要回|收回|还我|归还|讨回", q))
+    if not returning and not receiving:
+        return None
+    key = next((row["use_key"] for row in _QUESTIONS["purchase"]["objects"]
+                if any(word in q for word in row["keywords"])), None)
+    if not key and "书" in q:
+        key = "书"
+    return ("归还物品" if returning else "取回物品"), key
 
 
 def _purchase_reference_unit(obj: str, purchase: dict) -> str | None:
@@ -305,12 +370,16 @@ def question_context(text: str) -> dict:
             key = row.get("use_key")
             break
     collection = _QUESTIONS["collection"]
-    # “我还朋友钱”的称谓是收款人。付款角色和收款主题共用同一笔还款事实。
-    repayment = _SELF_REPAY.search(q)
-    if (focus in ("人际沟通", "所问之事", "财务往来") and repayment
-            and repayment[0].endswith("钱") and not hits(collection["creditor"])):
-        focus, key = "款项收回", "讨债"
-        cls = _QUESTIONS["topics"][focus]["class"]
+    role = _repayment_role(q, collection)
+    if role and focus in ("人际沟通", "所问之事", "财务往来", "款项收回", "房屋", "行人归期"):
+        focus = "偿债能力" if role == "代问" else "款项收回"
+        key = "讨债" if role == "收回" else "钱"
+        cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
+    if focus in ("款项收回", "人际沟通", "所问之事", "行人归期", "财务往来"):
+        returned = _returned_object(q)
+        if returned:
+            focus, key = returned
+            cls = QUESTION_CLASS_DEFAULT
     if focus == "款项收回" and "人情" in q and not re.search(r"款|钱|元|账|借贷", q):
         focus, key, cls = "人际沟通", None, QUESTION_CLASS_DEFAULT
     # “欠我”也可能是欠人情，只在明示为金钱时补作收款题。
@@ -329,18 +398,21 @@ def question_context(text: str) -> dict:
             cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
         elif focus == "财务往来" and key is None and re.search(r"价.{0,4}[涨跌]|[涨跌]价", q):
             key = "价格"
-    topic = _QUESTIONS["topics"][focus]
+    receipt = focus == "款项收回"
+    payer = receipt and role == "本人"
+    # 归还钱款仍然按财物取用。求财篇“持世必得”等专指取得财物，不能用来判断偿债。
+    topic = _QUESTIONS["topics"]["本人还款" if payer else focus]
+    if payer:
+        cls = QUESTION_CLASS_DEFAULT
     if chronic and topic.get("domain") == "疾病":
         cls = "疾病·久病"
     ask = ("地点" if hits(_QUESTIONS["location_words"]) and cls == "失物" else
            "时间" if hits(TIME_WORDS) else "趋势")
-    receipt = focus == "款项收回"
-    payer = receipt and bool(repayment) and not hits(collection["creditor"])
     context = {"class": cls, "focus": focus, "ask": ask, "scenario": topic.get("scenario", ""),
                "domain": topic.get("domain", ""), "advice": topic.get("advice", ""),
                "use_key": key, "payer": payer}
     recovering_loan = "借款" in q and hits(collection["creditor"])
-    if receipt and not payer and (hits(collection["debt"]) or recovering_loan) and not hits(collection["refund"]):
+    if receipt and not payer and (role == "收回" or hits(collection["debt"]) or recovering_loan) and not hits(collection["refund"]):
         context["collecting"] = True
     return context
 

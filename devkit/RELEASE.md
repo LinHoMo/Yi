@@ -146,4 +146,6 @@ python bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --datetime "2026-12-10
 
 命令返回记录号和报告路径。将记录号传给同一科的 `--from-run`，追加 `--fmt html` 导出可独立打开的网页。默认使用当前目录内的配置模板，报告位于 out，日志位于 logs。新旧版本可并存。升级前将各版本的 config/local.example.json 复制为 config/local.json，分别将 out_dir 和 logs_dir 指向同一组自选绝对路径。回滚时使用旧目录入口读取共享记录。
 
+含新增书证、分级时段、千里岁运关系或新版收付与动变说明的记录，保存时会按同一分析结果一并生成 Markdown 与 HTML。回滚时用原编号直接读取。对于仅存一种格式的旧记录，回滚前请用原生成版本导出另一种格式，避免旧渲染器省略新书证和时段。
+
 使用 AI 技能时分别解压 bazi-skill.zip 或 liuyao-skill.zip，按宿主方式加载包含 SKILL.md 的学科目录。使用 DSH 时将 tgz 解压至独立目录，在 Node.js 22 或更高版本、DSH 的插件管理器中安装解压出的 package 目录。切换版本时选取相应的安装目录，默认运行资料位于用户目录的 .yi/dsh 下。

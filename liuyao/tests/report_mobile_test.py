@@ -227,6 +227,85 @@ def test_reversing_debt_roles_changes_the_collection_check():
             assert ("B009-A14" in render(a)) == (bool(profile) and not payer)
 
 
+@pytest.mark.parametrize("question,subject", [
+    ("我能在三日内还清欠款吗", "本人还款"), ("我借的钱本月能还清吗", "本人还款"),
+    ("我的房贷能按时还清吗", "本人还款"), ("我能不能把钱还给朋友", "本人还款"),
+    ("我能还给他钱吗？", "本人还款"), ("我想提前偿还这笔贷款", "本人还款"),
+    ("我给他还钱", "本人还款"), ("我借给他的钱能还清吗", "款项收回"),
+    ("他向我借的钱能还清吗", "款项收回"), ("他能不能把钱还给我", "款项收回"),
+    ("对方能在三日内还清贷款吗", "偿债能力"), ("他能还清自己的贷款吗", "偿债能力"),
+    ("我借给他的衣服能还给我吗", "取回物品"), ("我借给他的钥匙能还给我吗", "取回物品"),
+    ("我借给他的书能拿回来吗？", "取回物品"), ("我借给朋友的钥匙能收回吗？", "取回物品"),
+    ("他向我借的衣服能还给我吗？", "取回物品"), ("我给朋友还衣服，能顺利吗？", "归还物品"),
+    ("我借给他的一件外套他会还我吗？", "取回物品"), ("他借走我的钱能还给我吗", "款项收回"),
+    ("朋友欠银行的钱能还清吗？", "偿债能力"), ("他欠的债能还清吗？", "偿债能力"),
+    ("同事能按时还清借款吗？", "偿债能力"), ("对方三天内能还清欠款吗？", "偿债能力"),
+    ("他借给我一万块，我还得上吗？", "本人还款"), ("我借了他的钱，能按时还清吗？", "本人还款"),
+])
+def test_debt_subject_reaches_both_profiles_and_both_formats(question, subject):
+    from advice_framework import ensure_section_advice
+    from narrate_core import build_human_narrative
+    source = chart("manual", question, yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+    primary = "liuyao.profile.zengshan_yelhe"
+    other = "liuyao.profile.yimao"
+    for profile, compare in ((primary, other), (other, primary)):
+        result = analyze(source, profile_id=profile, compare_profile_id=compare)
+        use = result["thinking_chain"]["step2_use_god_identification"]
+        assert use["question_context"]["payer"] == (subject == "本人还款")
+        if subject != "款项收回":
+            assert not use["question_context"].get("collecting")
+            assert not (result["conclusion"].get("judgment") or {}).get("overlay")
+        if "钥匙" in question:
+            assert use["use_god_policy"]
+        if subject == "本人还款":
+            assert "索还" not in str(use.get("use_god_basis"))
+            assert "待还余额" in ensure_section_advice(dict(result))[0]
+            assert build_human_narrative(result)["title"].startswith(subject)
+            assert "还款进度" in brief(result)
+        for report in (render(result), render_html(result)):
+            assert subject + "取" in report
+            assert ("款项收回取妻财" in report) == (subject == "款项收回")
+            assert ("B009-A14" in report) == (subject == "款项收回")
+
+
+def test_old_payment_record_uses_saved_role_without_modifying_the_analysis():
+    from copy import deepcopy
+    from narrate_core import build_human_narrative
+    source = chart("manual", "我还朋友钱", yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+    a = analyze(source, profile_id="liuyao.profile.yimao", compare_profile_id="liuyao.profile.zengshan_yelhe")
+    use = a["thinking_chain"]["step2_use_god_identification"]
+    use["summary_text"] = "款项收回取妻财，初爻子"
+    use["question_context"].update(advice="回款", domain="求财", use_key="讨债")
+    for data in (a, a["profile_comparison"]):
+        data["rule_trace"][0]["condition"] = use["summary_text"]
+    before = deepcopy(a)
+    for report in (render(a), render_html(a), str(build_human_narrative(a))):
+        assert "本人还款取妻财" in report and "款项收回取妻财" not in report
+    assert a == before
+    del use["question_context"]["payer"]
+    assert "本人还款取妻财" not in render(a)
+
+
+def test_yimao_disputed_relief_stops_the_answer_and_dates():
+    source = chart("manual", "何时收到回款？", yao="7,8,7,7,9,7", datetime_str="2026-06-10 12:00")
+    a = analyze(source, profile_id="liuyao.profile.yimao")
+    assert not a["conclusion"]["应期窗口"]["候选"]
+    assert a["conclusion"]["方向"] == "未定"
+    for report in (brief(a), render(a), render_html(a)):
+        assert "两种取法" in report and "无法确定结果或时间" in report
+    assert "受克" in render(a) and "有玷" in render(a)
+
+
+@pytest.mark.parametrize("date,word", [("2024-08-19", "已有支持条件"), ("2026-01-06", "新的支持"),
+                                       ("2026-08-15", "条件没落实")])
+def test_deferred_advance_distinguishes_present_and_conditional_outlook(date, word):
+    a = analyze(chart("manual", "出行能成吗", yao="7,6,8,8,7,8", datetime_str=date + " 12:00"))
+    for text in (brief(a), render(a), render_html(a)):
+        assert word in text and "眼下" in text
+    health = analyze(chart("manual", "何年生子", yao="7,6,8,8,7,8", datetime_str=date + " 12:00"))
+    assert word not in brief(health) and "产科" in brief(health)
+
+
 def test_yimao_changed_fire_and_other_moving_fire_have_distinct_targets():
     from yimao import _changes
     scene = dict(day_branch="卯", day_element="木", month_branch="申", month_element="金", empty_branches=[])

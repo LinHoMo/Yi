@@ -203,10 +203,29 @@ async function checkEngineRuns() {
     assert.equal(await call('report', params), '报告：' + html)
     assert.match(readFileSync(html, 'utf8'), /录用通知/u)
     assert.deepEqual(original(), before)
+    // 旧包缺少新书证与年月投影。原记录必须在交回编号前已经包含两种格式。
+    const [debt, months] = await Promise.all([
+      run('liuyao', { datetime: '2026-12-25 15:00', question: '索债能否收回欠款',
+        yao: '7,7,7,7,8,8', compare_profile: 'liuyao.profile.yimao' }),
+      run('liuyao', { datetime: '2026-09-15 12:00', question: '回款几月份到账？', yao: '7,9,8,7,7,8' }),
+    ])
+    const savedLogs = readdirSync(join(workspace, 'logs'))
+    for (const [saved, marker] of [[debt, 'B009-A14'], [months, '月份参考']]) {
+      const path = join(saved.dir, 'liuyao_report.html')
+      const snapshot = readFileSync(path, 'utf8')
+      assert(snapshot.includes(marker) && readFileSync(join(saved.dir, 'liuyao_report.md'), 'utf8').includes(marker))
+      assert.equal(await call('report', { ...params, run_id: saved.id }), '报告：' + path)
+      assert.equal(readFileSync(path, 'utf8'), snapshot)
+    }
+    assert.deepEqual(readdirSync(join(workspace, 'logs')), savedLogs)
     assert.match(await call('report', { discipline: 'liuyao' }), /run_id/u)
     assert.match(await call('report', { ...params, run_id: year.id }), /完整分析/u)
     assert.match(await call('liuyao', { question: '明天会下雨吗', mode: 'time', seed: 1 }), /seed/u)
+    const out = join(workspace, 'out')
+    const records = () => readdirSync(out, { recursive: true }).filter(name => dirname(name) !== '.').sort()
+    const prior = records()
     assert.match(await call('liuyao', { question: '明天会下雨吗', numbers: '3,5' }), /未完成/u)
+    assert.deepEqual(records(), prior)
     return []
   } catch (err) {
     return [err.stack || err.message]

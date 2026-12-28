@@ -84,6 +84,9 @@ def answer_line(n: dict) -> str:
 def research(a: dict) -> str:
     """按本次分析的记录展示证据，旧存档及复核已过期的条目均不得补配。"""
     from rule_trace import reviewed_rules
+    from chain_tables import use_description
+    use = (a.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
+    context = use.get("question_context") or {}
     valid = reviewed_rules()
     lines = []
     comparison = a.get("profile_comparison") or {}
@@ -113,6 +116,8 @@ def research(a: dict) -> str:
         for event in trace:
             rid = event.get("rule_id")
             condition = event["condition"]
+            if event["stage"] == "取用":
+                condition = use_description(context, condition)
             line = f"- {event['stage']}　{condition}"
             if rid:
                 line += f" · {rid}"

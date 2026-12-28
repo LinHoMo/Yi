@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from analysis_steps import step1_read_situation, _check_fu_cang
 from _step5_dates import _next_date_with_day_branch
-from chain_tables import question_context
+from chain_tables import question_context, question_subject
 from judge import is_price_question
 from kernel_path import load_data_json
 from timing import requested_window, _chong
@@ -77,7 +77,7 @@ def _select(h: dict, scene: dict) -> dict:
     ctx = question_context(question)
     focus = ctx["focus"]
     category = RULES["topics"].get(focus)
-    if focus in ("取回物品", "物品交付"):
+    if focus in ("取回物品", "归还物品", "物品交付"):
         category = RULES["objects"].get(ctx.get("use_key"))
     if focus == "项目进展":
         if any(key in question for key in ("托人", "委托", "请人", "托付")):
@@ -115,7 +115,7 @@ def _select(h: dict, scene: dict) -> dict:
     return {"question_context": ctx, "question_class": ctx["class"], "use_god_category": category,
             "use_god_element": sel.get("element"), "selected_use_god": sel, "use_god_policy": policy,
             "use_god_count": len(options), "candidates": options, "has_fu_cang": sought_hidden,
-            "summary_text": policy.get("why") or f"{focus}取{category}，{sel['name']}{sel['earthly_branch']}"}
+            "summary_text": policy.get("why") or f"{question_subject(ctx)}取{category}，{sel['name']}{sel['earthly_branch']}"}
 
 
 def _effect(src: str, target: str) -> int:
@@ -141,11 +141,31 @@ def _collection(lines: list[dict], use: dict) -> dict:
             "world_position": world["position"], "controls": controls}
 
 
-def _changed_effect(element: str, branch: str, scene: dict) -> tuple[int, str, str]:
-    """《易冒》462–473、684–685 行。先核变支效力，再以本动爻的五行查生绝。"""
-    state = _situation(branch, False, scene)
+def _change_relation(element: str, branch: str) -> tuple[int, str, str]:
+    """《易冒》462–473 行。只求本动爻和自身所化的关系。"""
     phase = get_twelve_growth_stage(element, branch)[0]
-    growth = phase if phase in ("长生", "绝") else ""
+    if phase == "长生":
+        return 1, "动化长生", phase
+    if phase == "绝":
+        return -1, "动化绝", phase
+    reverse = _effect(BRANCH_ELEMENTS[branch], element)
+    return reverse, {1: "化回头生", -1: "化回头克", 0: "动变"}[reverse], ""
+
+
+def _rescue_dispute(state: dict, scene: dict) -> str:
+    """469、684 行。只有日死绝、无空破且临月或月生才需并核两种解释。"""
+    if state["is_empty"] or state["is_month_break"] or state["god_day_strength"] not in ("死", "绝"):
+        return ""
+    if state["use_god_branch"] == scene["month_branch"]:
+        return "临月能否解救存疑"
+    if SHENG_CYCLE[scene["month_element"]] == state["use_god_element"]:
+        return "月生能否解救存疑"
+    return ""
+
+
+def _changed_effect(element: str, branch: str, scene: dict) -> tuple[int, str, str]:
+    """《易冒》392、408、469、684–685 行。变支空破独立于死绝得救争点。"""
+    state = _situation(branch, False, scene)
     limits = []
     if state["is_empty"]:
         limits.append("旬空")
@@ -153,18 +173,12 @@ def _changed_effect(element: str, branch: str, scene: dict) -> tuple[int, str, s
         limits.append("月破")
     if state["god_day_strength"] in ("死", "绝"):
         limits.append("日" + state["god_day_strength"])
-        if branch == scene["month_branch"]:
-            limits.append("临月能否解救存疑")
-        elif SHENG_CYCLE[scene["month_element"]] == BRANCH_ELEMENTS[branch]:
-            limits.append("月生能否解救存疑")
+        dispute = _rescue_dispute(state, scene)
+        if dispute:
+            limits.append(dispute)
     if limits:
         return 0, "变爻" + branch + "、".join(limits) + "，暂不作用于本爻", ""
-    if growth == "长生":
-        return 1, "动化长生", growth
-    if growth == "绝":
-        return -1, "动化绝", growth
-    reverse = _effect(BRANCH_ELEMENTS[branch], element)
-    return reverse, {1: "化回头生", -1: "化回头克", 0: "动变"}[reverse], ""
+    return _change_relation(element, branch)
 
 
 def _moving_clash(branch: str, changed: str | None, scene: dict, state: dict) -> tuple[bool, str]:
@@ -201,7 +215,44 @@ def _mutual_scatter(states: dict[int, dict]) -> set[int]:
     return scattered
 
 
-def _changes(lines: list[dict], scene: dict, sel: dict) -> dict:
+def _apply_motion_chain(active: list[dict], scene: dict) -> None:
+    """211–213、419、698 行。先定旁动之间的制伏，再取通往用神的生路。"""
+    # 同五行并列只取一个位置说明来路，不重复给中转加分。用神自身不入旁动，不能绕回自救。
+    if len(active) < 2:
+        return
+    ordered = sorted(active, key=lambda d: d["position"])
+    elements = {row["position"]: BRANCH_ELEMENTS[row["original_branch"]] for row in ordered}
+    emitters = set(elements.values())
+
+    # 若两爻间有同动之爻可转生，依 213 行先看连续相生。缺一对应的桥才出现制伏边，
+    # 从无上游制约的动爻开始处理，已受制者不能再制他爻。每轮至少移去一个位置。
+    controls = {KE_CYCLE[el]: el for el in emitters if SHENG_CYCLE[el] not in emitters}
+    pending = {row["position"]: row for row in ordered}
+    available = {}
+    while pending:
+        remaining = {elements[pos] for pos in pending}
+        free = [pos for pos, row in pending.items() if controls.get(elements[pos]) not in remaining
+                or row["original_branch"] in (scene["day_branch"], scene["month_branch"])]
+        if not free:
+            break
+        for pos in free:
+            available.setdefault(elements[pos], pending.pop(pos))
+        for pos in list(pending):
+            attacker = available.get(controls.get(elements[pos]))
+            if attacker:
+                row = pending.pop(pos)
+                row["effect_score"] = 0
+                row["effect_on_usegod"] = f"受{attacker['name']}{attacker['original_branch']}制，暂不传递生克"
+
+    for source in active:
+        bridge = available.get(SHENG_CYCLE[elements[source["position"]]])
+        if source["effect_score"] < 0 and bridge:
+            # 忌神生元神，元神再生用。明动与暗动都可续生，末段只计一次。
+            source["effect_score"] = 0
+            source["effect_on_usegod"] = f"转生{bridge['name']}{bridge['original_branch']}，经此爻生用"
+
+
+def _changes(lines: list[dict], scene: dict, sel: dict, *, restored: frozenset[int] = frozenset()) -> dict:
     """L212、214、416、684–685。先辨每爻，再看本动爻对主象的作用。"""
     moving, clashes = {}, {}
     for y in lines:
@@ -212,6 +263,7 @@ def _changes(lines: list[dict], scene: dict, sel: dict) -> dict:
             moving[pos] = state
     mutual = _mutual_scatter(moving)
     details = []
+    active = []
     for y in lines:
         branch = y["earthly_branch"]
         pos = y["position"]
@@ -228,7 +280,10 @@ def _changes(lines: list[dict], scene: dict, sel: dict) -> dict:
         elif clashes.get(pos):
             change_type = clashes[pos]
         elif changed:
-            reverse, change_type, growth = _changed_effect(el, changed, scene)
+            if pos in restored:
+                reverse, change_type, growth = _change_relation(el, changed)
+            else:
+                reverse, change_type, growth = _changed_effect(el, changed, scene)
             # 367、376、688 行。变支仍属本位的生绝关系，临建的原动爻免受其伤。
             if reverse < 0 and state["on_calendar"]:
                 reverse = 0
@@ -259,6 +314,9 @@ def _changes(lines: list[dict], scene: dict, sel: dict) -> dict:
                         "change_growth": growth,
                         "effect_score": effect, "effect_on_usegod": label, "scattered": scattering,
                         "moving_day_clash": day_effect if y["is_moving"] and state["day_clash"] else ""})
+        if not (main or scattering or state["is_empty"] or state["is_month_break"] or reverse < 0):
+            active.append(details[-1])
+    _apply_motion_chain(active, scene)
     signs = {d["effect_score"] for d in details} - {0}
     desc = "生克并见" if len(signs) > 1 else "生用" if 1 in signs else "克用" if -1 in signs else "未见直接生克"
     if any(d["change_growth"] == "绝" and d["line_role"] == "用神" and d["effect_score"] < 0 for d in details):
@@ -332,10 +390,26 @@ def study_chain(h: dict) -> dict:
     description = use["use_god_policy"].get("why")
     if sel:
         strength = _situation(sel["earthly_branch"], sel["is_moving"], scene)
-        changes = _changes(h["original_hexagram"]["yao_lines"], scene, sel)
+        lines = h["original_hexagram"]["yao_lines"]
+        changes = _changes(lines, scene, sel)
         branch_case = _priority(scene, strength, changes)
+        # 469 行的死绝得救能否恢复 684 行受限的变支，未见专条。各变支同受日月，
+        # 分别按两种解释重走同一动变链。只有两者判向分档不一致时才停断、停取日期。
+        disputed = frozenset(row["position"] for row in changes["details"]
+                             if row["changed_branch"] and not row["scattered"]
+                             and _rescue_dispute(_situation(row["changed_branch"], False, scene), scene))
+        if disputed:
+            alternate = _changes(lines, scene, sel, restored=disputed)
+            other = _priority(scene, strength, alternate)
+            if other != branch_case:
+                changes["rescue_dispute"] = {"positions": sorted(disputed), "without_relief": branch_case,
+                                              "with_relief": other}
+                branch_case = "变支待裁"
         verdict, description = RULES["directions"][branch_case]
-        dates = _dates(h, use, strength, branch_case)
+        if branch_case == "变支待裁":
+            description = description.format(**changes["rescue_dispute"])
+        else:
+            dates = _dates(h, use, strength, branch_case)
     timing = {"key_branches": [d["branch"] + "日" for d in dates],
               "summary_text": "、".join(d["rule"] + d["branch"] + "日" for d in dates)}
     synthesis = {"verdict": verdict, "verdict_description": description, "priority": branch_case,

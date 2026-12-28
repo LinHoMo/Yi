@@ -153,6 +153,10 @@ narrate／render 只读、不重算、不据它反推结论。
 
 第九百九十七批起，六爻取用的 question_context.collecting 只标追收旧欠。易冒在主财已选且可定位世应时写入 step5_synthesis.collection，保存双方位置、地支和应克世判断，遇克再给 collection_note。察变明细 change_growth 只标本位实际成立的长生或绝。默认察变按需记录 retreat_state，near_supported 表示明确短窗得扶，await_fill 表示本变空破候实，bound_source 表示旺退原神合住。化进空破则记 advance_state 为 await_fill，日月失时无动助的用神化进记 await_strength。合住保留 net_effect 本位净分，current_effect 只计当下作用，综合分、极性和判定表均使用后者。增强摘要、格局、日期与引证沿用该判断。旧记录无此字段时按存档呈现。明确问年或月时，分析段在结论应期窗口写入所问单位和分级候选，每项用 token、rule、period 保存候选支、规则及按起卦地换算的节令范围。日级候选留在分析链内。
 
+第八百七十批起，八字按实际执行轨迹区分从儿顺势取用与普通扶抑。真从儿另核提纲、财与印官，条件不足时喜忌留空，调候比较为空。千里口径的 strength.grade 可取次强、次弱、印重待辨。三干同向与字数界限为项目归纳。仅在命中相应分支时引用 ming.cong_er_use 和 qianli.secondary。旧档按已存取法解释。
+
+第九百九十八批起，六爻的 question_context.payer 标明本人还款，兼容原有款项主题键，取用、主答、建议和同盘对照复用该角色。旧档按已存标志显示，缺失时不追补。用神化进的 advance_support 仅在已辨变支临日或日合时标注后续条件，保留当下判词。易冒的 step4_change_analysis.rescue_dispute 保存 positions、without_relief、with_relief，表示变爻日死绝又得月助时，按两种取法计算所得的不同分档。出现此项时暂停判向及取期。
+
 ### §四-quinqu `warnings`／`rule_set_version`／`lineage` 元数据面（808 批）
 
 这三键是 analyze 段产出的**工程元数据**，不是推演结论、不是叙述文案，也不进评分面；
