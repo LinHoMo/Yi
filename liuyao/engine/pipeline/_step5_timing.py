@@ -23,8 +23,8 @@ _ks_setup(__file__)
 
 from datetime import datetime, timedelta
 
-from yishu_core.symbols import chu_xun_branch
-from util import safe_get
+from yishu_core.symbols import BRANCH_ELEMENTS, chu_xun_branch
+from util import element_strength_in_month, safe_get, yuan_tomb
 from chain_tables import (
     _BRANCH_CLASH_MAP,
     _ELEMENT_PEAK_MONTHS,
@@ -37,6 +37,67 @@ from _step5_dates import (
     _dates_overlap,
     _next_date_with_day_branch,
 )
+
+
+def _sanhe_wait(step1: dict, step3: dict, step4: dict) -> tuple[str, str] | None:
+    """只投影用神五行对应局中可由一个值日补足的一支。"""
+    group = SAN_HE.get(step3.get("use_god_element"))
+    lines = step1.get("yao_lines_detail")
+    day, month = step1.get("day_branch"), step1.get("month_branch")
+    empty = step1.get("empty_branches", step1.get("vacant_branches"))
+    if (not group or not isinstance(lines, (list, tuple)) or len(lines) != 6
+            or day not in BRANCH_ELEMENTS or month not in BRANCH_ELEMENTS
+            or not isinstance(empty, (list, tuple, set, str)) or step3.get("use_god_branch") not in BRANCH_ELEMENTS):
+        return None
+
+    # 《增删卜易》767、833 行：两明动，或一明一暗。休囚日破不能充暗动。
+    moving = {}
+    present = {day, month}
+    hidden = {row["branch"] for row in step3.get("hidden_movement") or []
+              if isinstance(row, dict) and row.get("branch") == _BRANCH_CLASH_MAP[day]}
+    active = set()
+    for line in lines:
+        if (not isinstance(line, dict) or line.get("earthly_branch") not in BRANCH_ELEMENTS
+                or "is_moving" not in line or line.get("position") not in range(1, 7)):
+            return None
+        branch = line["earthly_branch"]
+        present.add(branch)
+        if line.get("is_moving"):
+            moving[line.get("position")] = branch
+            active.add(branch)
+        elif (branch in hidden and element_strength_in_month(
+                BRANCH_ELEMENTS[branch], BRANCH_ELEMENTS[month]) in ("旺", "相")):
+            active.add(branch)
+    if len(active.intersection(group)) < 2 or len({line["position"] for line in lines}) != 6:
+        return None
+
+    # 766 行：两动一静、内初三或外四六动变已齐，不再虚构缺字。
+    changes = {row["position"]: row for row in step4.get("details") or []
+               if isinstance(row, dict) and row.get("position") in moving}
+    if any(changes.get(pos, {}).get("changed_branch") not in BRANCH_ELEMENTS for pos in moving):
+        return None
+    for pair in ((1, 3), (4, 6)):
+        if all(pos in moving for pos in pair):
+            present.update(changes[pos]["changed_branch"] for pos in pair)
+
+    # 767 行：入墓另待冲开。已有动爻另待填实，也不能仅补第三支就断成局。
+    for pos, branch in moving.items():
+        if branch not in group:
+            continue
+        row = changes[pos]
+        kind = row.get("change_type", "")
+        if (kind == "化墓" or row.get("advance_state") == "await_fill"
+                or row.get("retreat_state") == "await_fill"
+                or yuan_tomb(kind, branch, BRANCH_ELEMENTS[branch], day, list(moving.values()), month)):
+            return None
+
+    missing = set(group) - present
+    impaired = set(group).intersection(present, set(empty) | {_BRANCH_CLASH_MAP[month]})
+    # 1507、1523 行：虚一待用仅补缺字。齐局有一空破则仅候该支填满。
+    pending = missing | impaired
+    if len(pending) != 1:
+        return None
+    return pending.pop(), "补缺" if missing else "填实空破"
 
 
 def calculate_yingqi(
@@ -70,11 +131,6 @@ def calculate_yingqi(
                 "summary_text": reason or YINGQI_TXT["unsupported_break"]["text"],
                 "use_god_branch": use_god_branch, "use_god_element": use_god_element,
                 "strength_level": strength_level, "method": "增删易/黄金策规则→日历日期"}
-    is_an_dong = safe_get(step3, "is_an_dong", default=False)
-
-    vacant = safe_get(step1, "vacant_branches", default=[])
-    if isinstance(vacant, str):
-        vacant = [vacant]
     fu_cang_detail = safe_get(step2, "fu_cang_detail", default=None)
     has_fu_cang = safe_get(step2, "has_fu_cang", default=False)
 
@@ -152,28 +208,33 @@ def calculate_yingqi(
                                            f"冲飞神{fei_branch}→{fei_clash}"))
 
     # ===== Rule 5: 三合局 → 待合局成 =====
-    if use_god_element and use_god_element in SAN_HE:
-        san_he_branches = SAN_HE[use_god_element]
-        for shb in san_he_branches:
-            sh_date = _next_date_with_day_branch(base, shb)
-            if sh_date:
-                candidates.append(("三合成局", sh_date, shb,
-                                   f"{'/'.join(san_he_branches)}合{use_god_element}局"))
+    wait = _sanhe_wait(step1, step3, step4)
+    if wait:
+        shb, reason = wait
+        sh_date = _next_date_with_day_branch(base, shb)
+        if sh_date:
+            candidates.append(("三合成局", sh_date, shb,
+                               f"{'/'.join(SAN_HE[use_god_element])}合{use_god_element}局，待{shb}日{reason}"))
 
     # ===== Rule 6: 月破 → 逢合/逢值/填实 =====
+    # 《增删卜易》692、708、991 行。临日已解时，值、合只用于取时。
+    resolved = (is_month_break and recoverable and step3.get("month_break_modifier") == 1.0
+                and step1.get("day_branch") == use_god_branch)
+    time_only = "（临日已解，仅取时）" if resolved else ""
+    value_rule = "月破逢值" + time_only if resolved else "月破填实"
+    he_rule = "月破逢合" + time_only
     if is_month_break and recoverable and use_god_branch:
         # 逢值填实
         val_date = _next_date_with_day_branch(base, use_god_branch)
         if val_date:
-            candidates.append(("月破填实", val_date, use_god_branch,
-                               f"月破用神{use_god_branch}填实"))
+            candidates.append((value_rule, val_date, use_god_branch,
+                               f"用神{use_god_branch}逢值{time_only}" if resolved else f"月破用神{use_god_branch}填实"))
         # 逢合（月破逢合为解）
         he_branches = _HE_MAP.get(use_god_branch, [])
         for heb in he_branches:
             he_date = _next_date_with_day_branch(base, heb)
             if he_date:
-                candidates.append(("月破逢合", he_date, heb,
-                                   f"月破用神{use_god_branch}逢合{heb}"))
+                candidates.append((he_rule, he_date, heb, f"月破用神{use_god_branch}逢合{heb}{time_only}"))
 
     # ===== Rule 7: 节奏 timing =====
     # FAST: 用神旺 + 不动/暗动 → 当日或次日
@@ -230,6 +291,17 @@ def calculate_yingqi(
                 return None
         return _next_date_with_day_branch(start, branch)
 
+    # 局中空爻即使不能成局，阶梯仍可独立取其填实日（《增删卜易》643、964 行）。
+    for line in step1.get("yao_lines_detail") or []:
+        if not isinstance(line, dict) or not line.get("is_empty"):
+            continue
+        branch = line.get("earthly_branch")
+        if branch not in SAN_HE.get(use_god_element, ()):
+            continue
+        reason = _BRANCH_LADDER_RULE.get(branch)
+        if reason in ("空亡之支出空填实", YINGQI_TXT["empty_same_element_fill"]["text"]):
+            candidates.append((reason, ladder_date(branch), branch, f"{branch}爻旬空，候值日填实"))
+
     # ===== Deduplicate: if 逢值 == 填实 or 逢冲 == 冲空, keep more specific rule =====
     seen_dates: dict[str, tuple[str, datetime | None, str, str]] = {}
     for rule, dt, br, desc in candidates:
@@ -237,9 +309,9 @@ def calculate_yingqi(
             continue
         key = dt.strftime("%Y-%m-%d")
         # Prefer more specific rules over generic ones
-        priority = {"飞神冲开": 6, "飞神值日(伏得出)": 5, "三合成局": 4,
-                     "月破逢合": 4, "填实(实空)": 3, "冲空": 4, "逢值": 2,
-                     "逢冲": 2, "原神值日": 2, "月破填实": 3,
+        priority = {"飞神冲开": 6, "飞神值日(伏得出)": 5, "三合成局": -1,
+                     he_rule: 4, "填实(实空)": 3, "冲空": 4, "逢值": 2,
+                     "逢冲": 2, "原神值日": 2, value_rule: 3,
                      "速应(旺)": 1, "速应(次日)": 1, "原神旺日(迟应)": 1}
         existing = seen_dates.get(key)
         if existing is None or priority.get(rule, 0) > priority.get(existing[0], 0):
@@ -272,11 +344,14 @@ def calculate_yingqi(
         _hit = next((x for x in top5 if x[2] == _top_b), None)
         if _hit is not None:
             top5 = [_hit] + [x for x in top5 if x is not _hit]
-            # 月破首阶与三合等同日时，沿用选中该支的实际月破规则及说明。
-            if recoverable and not _hit[0].startswith("月破") and _BRANCH_LADDER_RULE[_top_b] in (
+            # 日历去重不能改变阶梯选中首日的实际依据。
+            reason = _BRANCH_LADDER_RULE[_top_b]
+            if recoverable and reason in (
                     YINGQI_TXT["month_break_fill"]["text"], YINGQI_TXT["month_break_he"]["text"]):
                 top5[0] = next((item for item in candidates if item[1:3] == _hit[1:3]
-                                and item[0] in ("月破填实", "月破逢合")), _hit)
+                                and item[0] in (value_rule, he_rule)), _hit)
+            elif reason and (_hit[0] == "三合成局" or _hit[0] in (value_rule, he_rule)):
+                top5[0] = (reason, ladder_date(_top_b) or _hit[1], _top_b, reason)
             # 回头克破除临日救法，但同支仍能按动爻独立取时（《增删卜易》958、971 行）。
             # 此时须列出真正选中该日的依据，不让日历去重后的通用三合标签覆盖它。
             if (is_month_break and not recoverable and _top_b == use_god_branch

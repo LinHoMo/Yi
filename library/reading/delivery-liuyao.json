@@ -6,7 +6,7 @@
     "collaborators": [
       "/root/next_change"
     ],
-    "reviewer_id": "/root/blind_wealth",
+    "reviewer_id": "/root/independent_review_batch999",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "默认问货财、货款、购买实物或转售利润时的题意、取用、规则引用与短答。复查多现和伏藏时的类别与限制。",
@@ -72,7 +72,7 @@
       "liuyao/scripts/timing.py",
       "liuyao/scripts/util.py"
     ],
-    "implementation_sha256": "67bfaefcad6b08258186b0fc1d8c1954e2737ad960133c9ffe5448a407cf07f5",
+    "implementation_sha256": "5a1d2572d50272e13274819c58c5f0831a2b9b1f94f4b697d2a555286c3d638e",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -157,10 +157,16 @@
         "line": 1287,
         "quote": "动休囚而化休囚，待时而进",
         "warrant": "支持在条件未到时说明等待，并列后续机会。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 454,
+        "quote": "凡占金银、买卖都以妻财为用神，须在用神章中细看。",
+        "warrant": "货款求财仍取妻财；本批改动不触题意、取用与短答层。"
       }
     ],
-    "source_evidence_sha256": "ead205f50313158eedb33c4f366f1fed139ccea39e9a046b1f88d58e326be36d",
-    "warrant": "P1.127 限定原 78、30、31 问重审。按《增删》525、528、529、1458、3154 依物与款、本人和他人辨题。31 问的 12 个待核分流已全部复验，实物外套按衣服，书依文书类比取父母，钥匙缺用保留世爻兜底及暂停判读，三问均不挂 B001-A14。自借自还与代问贷款按所偿钱款取财，不启动取得财物的求财覆盖。真实款项回收仍取妻财。默认 18 问 36 份报告均按本人还款称呼，未再误称收款。原适用域异议消除，书与钥匙只核实物分流及限定。",
+    "source_evidence_sha256": "bce17ac18d85f97f4e223a970fdeb9bb41abdac9b57e648d9de2fe7351f66ff6",
+    "warrant": "第999批增量复核（独立补做，失联两路无产物）。本批改动全部落在 step5 应期候选投影（_step5_timing.py 及金标准指纹/测试/台账），未触题意分类、取用规则、建议规则与短答文本。复跑 2026-12-10 15:00 789768 回款盘，取用阶段仍挂 liuyao.wealth_use，用神妻财午火，判词吉、得分 2.91，用神/旺衰/得分与金标准快照一致。288 盘指纹回放 0 异常，use_god/strength/verdict/score 零变化。原14条书证逐字复核仍成立，范围维持不变。",
     "history": [
       {
         "target": "rule/liuyao.wealth_use",
@@ -1004,13 +1010,24 @@
       }
     },
     "delivery_text_observation": "P1.113、116 的称谓、建议问题已在初审复验。P1.127 改动后同一批 18 问、两口径两格式 72 份均含本人还款取妻财、还款进度及待还余额。旧收款标题、误答到账、索逋专条均未在该组再现。",
-    "decision_sha256": "212d2287abe416105ab9dba65deba48c2da1a26f1592811700a7f594ec236bf9"
+    "decision_sha256": "8979355b4baf257e6f06b3e38186cae0ef7239a7618d89ed968e98811dc0f71a",
+    "base_implementation_sha256": "67bfaefcad6b08258186b0fc1d8c1954e2737ad960133c9ffe5448a407cf07f5",
+    "incremental_reviews": [
+      {
+        "target": "rule/liuyao.wealth_use",
+        "reviewer_id": "/root/independent_review_batch999",
+        "decision": "accepted",
+        "warrant": "第999批增量复核（独立补做，失联两路无产物）。本批改动全部落在 step5 应期候选投影（_step5_timing.py 及金标准指纹/测试/台账），未触题意分类、取用规则、建议规则与短答文本。复跑 2026-12-10 15:00 789768 回款盘，取用阶段仍挂 liuyao.wealth_use，用神妻财午火，判词吉、得分 2.91，用神/旺衰/得分与金标准快照一致。288 盘指纹回放 0 异常，use_god/strength/verdict/score 零变化。原14条书证逐字复核仍成立，范围维持不变。",
+        "previous_implementation_sha256": "67bfaefcad6b08258186b0fc1d8c1954e2737ad960133c9ffe5448a407cf07f5",
+        "implementation_sha256": "5a1d2572d50272e13274819c58c5f0831a2b9b1f94f4b697d2a555286c3d638e"
+      }
+    ]
   },
   {
     "target": "rule/liuyao.yuepo",
     "sha256": "e79b63981ba792ef84c4cec12f5643562656428b17f71d76c0bf0a31b8e637a7",
     "author_id": "/root + /root/motion_scope + /root/unit_fix",
-    "reviewer_id": "/root/release_delta",
+    "reviewer_id": "/root/independent_review_batch999",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "默认 B001-A15 动破、静破、日辰与动爻救助，含所选爻、暗动、合住、伏藏、增强、病药、方向判定和报告的跨层一致性。",
@@ -1113,8 +1130,8 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
-    "warrant": "终轮定向增量。沿用本人独立取得的增删692、708、833、991、1480等29条书证，逐行回验。对step4、scripts_labels、chain_tables及rule_trace逆撤四处文件增量，93件交付摘要重现。两独立环境各跑20次。2026年12:00初至上爻，9月14日787777、877787考试临日均1，8月24日878887暗助0.5，均不误用静破无助。11月8日798878旺退合戌净+0.7但只传−0.3，无原神即时助。6月29日777768原神申进酉俱空，候填状态一致，保留待时救助资格。P1.108还款问法会改变取用，两版20次月破标志、系数、可救、待冲及无助字段一致。仅续审原月破范围，动化合普遍外传和综合权重另证。",
+    "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d",
+    "warrant": "第999批增量复核（独立补做）。复核 Rule 6 月破临日标签：仅当可救、系数1.0且日辰即用神支时，逢值/逢合候选追加「（临日已解，仅取时）」，不改可救判定、旺衰与救助结构。789768 午火月破临日、可救、系数1.0、旺，首二候选 2026-12-22 午「月破逢值（临日已解，仅取时）」、2026-12-11 未「月破逢合（临日已解，仅取时）」，与 L708 临日建而不破、L991 实破/合之日不破相符。288 盘 verdict/score/use_god 零变化；未发现临日已解仍按未救月破候值合的反例。",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -1289,9 +1306,27 @@
         "line": 249,
         "quote": "合之日則不破﹐近應日遠應年月。惟而不動又無日辰動爻生助者則到底而破矣。",
         "warrant": "对校增删991行。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 708,
+        "quote": "亥为月破，临日建而不破",
+        "warrant": "月破临日已解，值、合两支只用于取时，不再按未救月破断候。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 692,
+        "quote": "日辰为六爻之主宰",
+        "warrant": "临日救助与月破同权；临日解破后取时口径与旺相救助一致。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 991,
+        "quote": "实破之日则不破，合之日则不破",
+        "warrant": "逢值、逢合为解破取时；临日已解时标签注明仅取时。"
       }
     ],
-    "source_evidence_sha256": "7c6e4f5dbb6368009b1519a7b03e399de4dcac6e086401f37e0bcc6f3034db2b",
+    "source_evidence_sha256": "267b31a39b317711fcc56a5133dd6e4726c5edab3ca7603545740b74e7b9f9d3",
     "history": [
       {
         "target": "rule/liuyao.yuepo",
@@ -2154,7 +2189,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "48ebebfc66b641a60adfe8203b4ba3b3fa96442fc232d462215ef95a787709a6",
+    "decision_sha256": "6ead4e8f0fea88c03ee6065cfc5b74346956e1a454dbf9fabbd39dfdcb0fdc60",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -2220,14 +2255,23 @@
         ],
         "source_evidence_sha256": "dc45a115e2b1d7e6071b891e071678ddabe94fb045dac694ce79ca2d7b3e125c",
         "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
+      },
+      {
+        "target": "rule/liuyao.yuepo",
+        "reviewer_id": "/root/independent_review_batch999",
+        "decision": "accepted",
+        "warrant": "第999批增量复核（独立补做）。复核 Rule 6 月破临日标签：仅当可救、系数1.0且日辰即用神支时，逢值/逢合候选追加「（临日已解，仅取时）」，不改可救判定、旺衰与救助结构。789768 午火月破临日、可救、系数1.0、旺，首二候选 2026-12-22 午「月破逢值（临日已解，仅取时）」、2026-12-11 未「月破逢合（临日已解，仅取时）」，与 L708 临日建而不破、L991 实破/合之日不破相符。288 盘 verdict/score/use_god 零变化；未发现临日已解仍按未救月破候值合的反例。",
+        "previous_implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d"
       }
-    ]
+    ],
+    "collaborators": []
   },
   {
     "target": "rule/liuyao.jintui_shen",
     "sha256": "c8928e7ac7f3d58bad6505573cea6c17fc4f724e2128ddd049225f274519242b",
     "author_id": "/root + /root/motion_scope + /root/unit_fix",
-    "reviewer_id": "/root/release_delta",
+    "reviewer_id": "/root/independent_review_batch999",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "默认 B001-A16 七进七退、喜忌、所选用爻日月失时无扶化进待旺、本变空破候实、明确近事得扶缓退、原神旺退合住及化进遇空。含格局、压档、行人归志、候期与报告的上述条件。",
@@ -2330,8 +2374,8 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
-    "warrant": "P1.111终轮重审。本人原取证44条逐行复验。增删541、542、1287分辨原神有待时之用与当下进势。逆撤本轮四件改动，93件依赖重现上次争议摘要，新旧各20次手动排盘到短答、Markdown和HTML。2026年12:00初至上爻，1月6日768878出行能成吗，寅化卯日月皆囚、无有效生扶，主链+1.4及增强+1.5均归0，撤化进格，报告待旺相，总分0.26平吉转−1.14凶。3月15日同盘旺进保留+1.4，8月15日及9月15日本破或变破仍待实。6月29日777768回款何时到账？申进酉俱空，动变0，增强+2归0，撤化进格，报告、追踪和增强均候填，出空取时保留。3月15日798778未来一周仍有扶暂不退，11月8日798878合住仍候冲。结合此前逐日365次、十四对及行人专条复核，核准默认登记条件。原神待时生用资格仍保留，未据此认定空时即时生效。日周七日界、加减分值和普通题类覆盖属工程实现。",
+    "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d",
+    "warrant": "第999批增量复核（独立补做）。复核 _sanhe_wait 对进退候实的闸门：组内动爻若化墓、进退态 await_fill 或入动墓/日墓，另候冲开/填实，不列入日级三合补缺；进退分类本身仍由 step4 判定，本批未改动变文件。书证 L1287 空破待填实而进、L767 入墓待冲开。789768 五爻申化酉化进、三爻亥化辰回头克，候实路径与既有进退口径一致，报告追踪仍挂 liuyao.jintui_shen。",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -2596,9 +2640,21 @@
         "line": 3068,
         "quote": "此卯木虽为月破，得日辰合补，乃休囚待时而用也",
         "warrant": "与增删1287并读，化进逢破有待时的可能，仍须辨当前与以后。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1287,
+        "quote": "动爻变爻有一而空破，待填实之日而进者",
+        "warrant": "进退候实之爻另候填实，不能仅补第三支即断三合成局。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 767,
+        "quote": "有一爻入墓者待冲开之日成之",
+        "warrant": "化墓动爻另候冲开，排除出日级三合补缺候选。"
       }
     ],
-    "source_evidence_sha256": "a337b58699c1c007a91e245a1f5eea79e4f43d361a542646c6eeea48219136d0",
+    "source_evidence_sha256": "6dea315111ae749bede4b8a06932d9f8fe9094c43f590b080ce1ddbc1bee1af8",
     "history": [
       {
         "target": "rule/liuyao.jintui_shen",
@@ -3560,7 +3616,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "57322b612126b11ee5ba664e0f2cb710d22441562a761bb4ed64e9fd10559369",
+    "decision_sha256": "d6384ae58fba50a8f7756b7839a9f26bef815ab882a4788a0e190ba118a7c6a4",
     "resolution_review": {
       "target": "rule/liuyao.jintui_shen",
       "reviewer_id": "/root/release_delta",
@@ -3632,14 +3688,23 @@
         ],
         "source_evidence_sha256": "190d44c609e4ea226196547cfe5a944fe5483bfb284a32845c3e2f58c583f7f4",
         "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
+      },
+      {
+        "target": "rule/liuyao.jintui_shen",
+        "reviewer_id": "/root/independent_review_batch999",
+        "decision": "accepted",
+        "warrant": "第999批增量复核（独立补做）。复核 _sanhe_wait 对进退候实的闸门：组内动爻若化墓、进退态 await_fill 或入动墓/日墓，另候冲开/填实，不列入日级三合补缺；进退分类本身仍由 step4 判定，本批未改动变文件。书证 L1287 空破待填实而进、L767 入墓待冲开。789768 五爻申化酉化进、三爻亥化辰回头克，候实路径与既有进退口径一致，报告追踪仍挂 liuyao.jintui_shen。",
+        "previous_implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d"
       }
-    ]
+    ],
+    "collaborators": []
   },
   {
     "target": "rule/liuyao.yingqi_rules",
     "sha256": "3648fecdee15451c0197fe33a6c76c8855589913f2b632b3ef366c6c968f86ed",
     "author_id": "/root + /root/motion_scope + /root/unit_fix",
-    "reviewer_id": "/root/release_delta",
+    "reviewer_id": "/root/independent_review_batch999",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "默认 B001-A17 有用月破候值合、无助静破停取、解合分流、明示远近及期限，从日月年阶梯、日期去重与追踪到报告。",
@@ -3742,8 +3807,8 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
-    "warrant": "终轮定向增量。本人独立取证的增删539、963、972、991、1480等42条原文回验，历法、时区与阶梯实现均在93件依赖内。逆撤四件改动后上次实现摘要完整重现。新旧各20次，16次动变与月破日期对照的日期、窗口及旺衰应期追踪逐项一致。2026年12:00初至上爻，9月15日798778问年仍首卯年2035年立春起，问月首卯月2027年3至4月，限定今年仅戌月且撤A17，后置未来三天仅18、17日。11月8日798878未来一周仅14日，8月23日777777无助停取。6月29日777768仍首7月10日出空，7月2日月破逢合在第三项。12月25日15:00 777788我还朋友钱改财项，随取用变更候期，属题意变化。易冒受克措辞去重不改变默认应期挂接。",
+    "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d",
+    "warrant": "第999批增量复核（独立补做）。复核四处应期变更：①日级三合只候有据补缺——组内须两明动或一明一暗（旺相日冲为暗动，休囚日破不充），齐局不虚构缺字，入墓/候实进退另候，仅恰一个缺失或空破支才候该支；②临日已解月破值合仅取时；③组内空爻独立填实不被成局条件否决；④阶梯首项实际依据保留，不被通用三合/去重标签覆盖。复验 789768 候选 22/11/16、无三合误标；886767/886677/688879 保留 2026-12-15 亥「待亥日补缺」；798778 独立填实 18 未、出旬 17 午保留。11 组补缺/空破/齐局/边界单例与缺输入闸门逐一复算通过；288 盘机械指纹 f986dde1cb0dfcdc、措辞指纹 4a2cf6c4ac128e0d 回放一致，235 条变化字段仅限 yingqi_dates/concl_sha/narrate_sha（措辞 5）。288 盘另扫 4 例组内两动者均为已齐三局，正确不候补缺，无误漏。",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -3996,9 +4061,75 @@
         "line": 249,
         "quote": "合之日則不破﹐近應日遠應年月。惟而不動又無日辰動爻生助者則到底而破矣。",
         "warrant": "对校增删991行。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 766,
+        "quote": "若两爻动一爻不动亦成合局者二也",
+        "warrant": "两动一静、内初三/外四六动变出已齐，不另虚构缺字。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 767,
+        "quote": "三爻若有两爻动，不成局，须待后之补凑合成其局，谓之虚三待用",
+        "warrant": "缺字成局须待补凑；一爻明动一爻暗动亦作两爻动。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 767,
+        "quote": "一爻明动一爻暗动亦作两爻动",
+        "warrant": "暗动充第二动爻，限旺相日冲；休囚日破不能充。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 767,
+        "quote": "三合局中若有一空破者，待填满之日月成之",
+        "warrant": "局中空破只候该支填满，不另补第三支。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 767,
+        "quote": "有一爻入墓者待冲开之日成之",
+        "warrant": "入墓另候冲开，不并入补缺候选。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1507,
+        "quote": "虚一待用，待后时之月日可以填之",
+        "warrant": "虚一待用仅候所缺一字。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 1523,
+        "quote": "欲成三合，因少卯字，明年卯月必升，此乃虚一待用",
+        "warrant": "少一字而两动有据，方以补缺日为应期。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 643,
+        "quote": "待至出空之日则不空也",
+        "warrant": "局中空爻不能成局时，独立候其填值日。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 964,
+        "quote": "旬空最爱填冲",
+        "warrant": "旬空填实取时与三合成局分列，不互相覆盖。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 958,
+        "quote": "动而逢合逢值",
+        "warrant": "阶梯首项实际依据保留，不被日历去重后的通用标签覆盖。"
+      },
+      {
+        "book": "zengshan_buyi_dz.dz.txt",
+        "line": 971,
+        "quote": "问有应于变爻动爻",
+        "warrant": "同支动爻仍可按动爻独立取时，不因破除临日救法而混标。"
       }
     ],
-    "source_evidence_sha256": "ca058376d83c3239cb2291b77735f173f3c954b33bfba658f32444453bb2dd37",
+    "source_evidence_sha256": "6face0f56a26526134b9cdb5f3f1379b92fc25d63621675c19f9c3deb6b51b2f",
     "history": [
       {
         "target": "rule/liuyao.yingqi_rules",
@@ -5023,7 +5154,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "511d6b60ff5dcc2f187921a2a257874a6773a2648e61c0fbdd8cfa7c93f69e83",
+    "decision_sha256": "cfb5c783ee2f03b05dc9c96d76434e4d31d7dee6f70d4a9df48a9cfab69421f0",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -5089,8 +5220,17 @@
         ],
         "source_evidence_sha256": "c82163eff8c782685d497575a13a574176a70e1348bbf11d36bf9ae31398489d",
         "delivery_text_observation": "当前新算的本人偿债和代问贷款不再使用求财覆盖。64fea729c75f旧档只按已保存角色渲染，已标付款者改正取用称谓，存档原有判向及覆盖仍保留。旧版误记付款人为收款人时仍会沿用收款话术。此为旧数据与财项交付边界，本次未扩展核准。"
+      },
+      {
+        "target": "rule/liuyao.yingqi_rules",
+        "reviewer_id": "/root/independent_review_batch999",
+        "decision": "accepted",
+        "warrant": "第999批增量复核（独立补做）。复核四处应期变更：①日级三合只候有据补缺——组内须两明动或一明一暗（旺相日冲为暗动，休囚日破不充），齐局不虚构缺字，入墓/候实进退另候，仅恰一个缺失或空破支才候该支；②临日已解月破值合仅取时；③组内空爻独立填实不被成局条件否决；④阶梯首项实际依据保留，不被通用三合/去重标签覆盖。复验 789768 候选 22/11/16、无三合误标；886767/886677/688879 保留 2026-12-15 亥「待亥日补缺」；798778 独立填实 18 未、出旬 17 午保留。11 组补缺/空破/齐局/边界单例与缺输入闸门逐一复算通过；288 盘机械指纹 f986dde1cb0dfcdc、措辞指纹 4a2cf6c4ac128e0d 回放一致，235 条变化字段仅限 yingqi_dates/concl_sha/narrate_sha（措辞 5）。288 盘另扫 4 例组内两动者均为已齐三局，正确不候补缺，无误漏。",
+        "previous_implementation_sha256": "d1d4e853e1799f4f3590a1350311d3e4236aeb9b214f25b9355cd2ee027b081b",
+        "implementation_sha256": "910265f27b70882c7794c8f5bd3b57acd7d75202bb566e8899877948d5ab311d"
       }
-    ]
+    ],
+    "collaborators": []
   },
   {
     "target": "rule/liuyao.yimao.wealth",

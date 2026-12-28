@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -461,3 +462,73 @@ def test_calendar_periods_use_local_wall_time_and_only_tabulated_boundaries():
         assert timing.ranked_periods(pool, "年", local, None)[0]["period"].startswith("2037年")
     assert not timing.ranked_periods(pool, "年", {"datetime": "9999-12-31 16:00"}, None)
     assert not timing.ranked_periods(pool, "年", {}, None)
+
+
+@pytest.mark.parametrize("lines,missing", [
+    ("789768", False), ("886767", True), ("886677", True), ("688879", True),
+])
+def test_sanhe_day_needs_two_distinct_active_branches(lines, missing):
+    question = "客户欠我的这笔货款，本月底前能到账吗？"
+    reading = analyze(chart("manual", question, yao=",".join(lines), datetime_str="2026-12-10 15:00"))
+    chain = reading["thinking_chain"]
+    synth = chain["step5_synthesis"]
+    dates = synth["yingqi_dates"]["dates"]
+    matches = [d for d in dates if d["rule"] == "三合成局"]
+    assert dates[0]["branch"] + "日" == synth["timing"]["yingqi_days"][0]
+    if missing:
+        assert [d["date"] for d in matches] == ["2026-12-15"]
+        assert matches[0]["branch"] == "亥" and "待亥日补缺" in matches[0]["description"]
+        return
+    assert not matches
+    assert reading["conclusion"]["应期窗口"]["候选"] == ["2026-12-22", "2026-12-11", "2026-12-16"]
+    assert [d["rule"] for d in dates[:2]] == ["月破逢值（临日已解，仅取时）", "月破逢合（临日已解，仅取时）"]
+    assert [t["rule_id"] for t in reading["rule_trace"] if t["stage"] == "应期"][:2] == ["liuyao.yingqi_rules"] * 2
+
+
+@pytest.mark.parametrize("branches,month,day,empty,changed,expected", [
+    ("申寅子酉巳午", "巳", "卯", "戌亥", "午", "辰"),  # 两动只缺辰
+    ("申寅申酉巳午", "巳", "卯", "戌亥", "午", ""),   # 同支重复
+    ("申辰子酉巳午", "巳", "卯", "戌亥", "午", ""),   # 两动一静已齐
+    ("申寅子酉巳午", "巳", "辰", "戌亥", "午", ""),   # 日补足
+    ("申寅子酉巳午", "辰", "卯", "戌亥", "午", ""),   # 月补足
+    ("申寅子酉巳午", "巳", "卯", "戌亥", "辰", ""),   # 初三变爻补足
+    ("申寅子酉巳午", "巳", "卯", "申酉", "午", ""),   # 申空，另缺辰
+    ("申寅子酉巳午", "寅", "卯", "戌亥", "午", ""),   # 申破，另缺辰
+    ("申辰子酉巳午", "巳", "卯", "辰巳", "午", "辰"),  # 只候辰填空
+    ("申辰子酉巳午", "戌", "卯", "午未", "午", "辰"),  # 只候辰实破
+    ("申辰子酉巳午", "戌", "卯", "申酉", "午", ""),   # 申空、辰破
+])
+def test_sanhe_fill_checks_one_gap_only(branches, month, day, empty, changed, expected):
+    from _step5_timing import calculate_yingqi
+
+    rows = [_yao(i, b, "", moving=i in (1, 3)) for i, b in enumerate(branches, 1)]
+    one = {"yao_lines_detail": rows, "day_branch": day, "month_branch": month, "empty_branches": list(empty)}
+    three = {"use_god_branch": "子", "use_god_element": "水"}
+    four = {"details": [{"position": 1, "changed_branch": changed}, {"position": 3, "changed_branch": "酉"}]}
+    out = calculate_yingqi(one, {}, three, four, {}, datetime(2026, 12, 19))
+    assert [d["branch"] for d in out["dates"] if d["rule"] == "三合成局"] == list(expected)
+
+
+def test_sanhe_missing_inputs_bound_and_independent_dates():
+    from _step5_timing import calculate_yingqi
+
+    rows = [_yao(i, b, "", moving=i == 2) for i, b in enumerate("巳申卯子午酉", 1)]
+    one = {"yao_lines_detail": rows, "day_branch": "午", "month_branch": "酉", "empty_branches": ["戌", "亥"]}
+    three = {"use_god_branch": "子", "use_god_element": "水", "hidden_movement": [{"branch": "子"}]}
+    four = {"details": [{"position": 2, "changed_branch": "酉"}]}
+
+    def projected(step1=one, step2=None, step3=three, step4=four, ladder=None):
+        result = calculate_yingqi(step1, step2 or {}, step3, step4, {}, datetime(2026, 12, 10), ladder)
+        return {d["branch"]: d["rule"] for d in result["dates"]}
+
+    assert projected()["辰"] == "三合成局"  # 一明一暗
+    assert "辰" not in projected(step1=dict(one, month_branch="巳"))  # 休囚日冲
+    assert "辰" not in projected(step3=dict(three, hidden_movement=[]))
+    assert "辰" not in projected(step1={}) and "辰" not in projected(step4={})
+    for field in one:
+        assert "辰" not in projected(step1={k: v for k, v in one.items() if k != field})
+    for field, value in [("change_type", "化墓"), ("advance_state", "await_fill"), ("retreat_state", "await_fill")]:
+        detail = dict(four["details"][0], **{field: value})
+        assert "辰" not in projected(step4={"details": [detail]})
+    assert projected(ladder=[("辰日", "化出之支值日")])["辰"] == "化出之支值日"
+    assert projected(step2={"yuan_shen": {"positions": [{"earthly_branch": "辰"}]}})["辰"] == "原神值日"

@@ -289,9 +289,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第九百八十七批：应期动态排序（R1-R5）按题类、动静、旺衰与书证机制重排候选，
     # 仅改候选名次，不改候选池、expected 与计分口径；排序机制变化导致机械与措辞指纹
     # 982a57985096218b/f0a61f21f630f542 → 065a201e590c86d1/230aa6282daa83ec，新旧不可比。
-    # 第九百九十七批，进退候实、合住即时效力和静破判定。
-    assert digest["digest"] == "e523eb23f7a70c2f"
-    # 993 批，短答与推演分层，未审引文退出报告。
-    assert digest["narrate_digest"] == "24c9cd54ff3682a3"
-    assert "e523eb23f7a70c2f" in proc.stdout
-    assert "24c9cd54ff3682a3" in proc.stdout
+    # 第九百九十九批，日级三合有据补缺、临日取时、旬空独立取时与阶梯首项依据。
+    assert digest["digest"] == "f986dde1cb0dfcdc"
+    assert digest["narrate_digest"] == "4a2cf6c4ac128e0d"
+    assert "f986dde1cb0dfcdc" in proc.stdout
+    assert "4a2cf6c4ac128e0d" in proc.stdout
