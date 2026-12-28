@@ -125,6 +125,19 @@ def test_brief_uses_the_asked_topic_and_keeps_competing_readings_separate():
     assert "调候主神与扶抑喜用一致" in answer("调候")
 
 
+def test_brief_explains_tiaohou_priority_only_with_matching_trace():
+    a = analyze(chart("调候和扶抑如果意见不同，以哪个为先，为什么？",
+                      datetime_str="1990-02-09 04:30", gender="男"))
+    answer = brief(a)
+    assert "初春还冷" in answer and "没有统一的先后" in answer
+    trace = a.pop("rule_trace")
+    assert "初春还冷" not in brief(a)
+    a["rule_trace"] = trace
+    step = next(item for item in trace if item["rule_id"] == "ming.tiaohou")
+    step["lookup"]["month_branch"] = "酉"
+    assert "初春还冷" not in brief(a)
+
+
 def test_single_topic_report_preserves_question_and_focus():
     import pytest
 
@@ -479,6 +492,44 @@ def test_profile_comparison_runs_each_branch_and_reports_limitations():
     assert "同盘对照" in render(a) and "专题研究" in render(b)
     with pytest.raises(ProfileSelectionError, match="两套不同口径"):
         analyze(c, profile_id=PROFILE, compare_profile=PROFILE)
+
+
+def test_boundary_comparison_reports_both_profiles_without_choosing_pillars():
+    from copy import deepcopy
+    from bazi_factors.qianli import PROFILE
+
+    c = chart("格局与大运", datetime_str="1990-02-04 10:14", gender="男")
+    single = analyze(c)
+    default = single["profile"]["id"]
+    legacy = deepcopy(single)
+    legacy.pop("profile")
+    legacy.pop("rule_trace")
+
+    def reports(a):
+        yield render(a)
+        for view in ("summary", "audit", "default", "full", "evidence", "time"):
+            text = render_view(a, view)
+            assert not validate_view(view, text, a)
+            yield text
+
+    for a in (single, legacy):
+        for text in reports(a):
+            assert "同盘对照" not in text and PROFILE not in text
+            assert "年柱候选" in text and "月柱候选" in text
+    for primary, other in ((default, PROFILE), (PROFILE, default)):
+        a = analyze(c, profile_id=primary, compare_profile=other)
+        assert a["profile_comparison"]["steps"] == [
+            {"step": "四柱", "primary": "未定", "secondary": "未定", "status": "条件不足或未覆盖"}
+        ]
+        original = deepcopy(a)
+        for text in reports(a):
+            assert text.count("同盘对照") == 1
+            assert f"本次口径：{primary}" in text and f"对照口径：{other}" in text
+            assert text.count("停判") == 2 and "专题研究" in text
+            assert all(reason in text for reason in a["conclusion"]["undetermined_reason"])
+            assert "年柱候选" in text and "月柱候选" in text
+            assert "| 四柱 |" not in text and "主格为" not in text and "大运起点" not in text
+        assert a == original
 
 
 def test_qianli_rules_activate_only_under_their_conditions():

@@ -108,8 +108,11 @@ def default_trace(out):
 def _steps(out):
     sp, con = out.get("strength") or {}, out["conclusion"]
     runs, annual = out.get("dayun") or [], con.get("liunian") or []
+    pillars = " ".join(v for v in out["chart_summary"]["四柱"].values() if v)
+    if (out.get("input_status") or {}).get("boundary_fields"):
+        pillars = "未定"
     return {
-        "四柱": " ".join(v for v in out["chart_summary"]["四柱"].values() if v),
+        "四柱": pillars,
         "日主强弱": sp.get("strength"), "取格": con.get("pattern"),
         "格局成败": con.get("pattern_cheng_bai"),
         "扶抑喜用": "、".join(con.get("useful_gods") or []),

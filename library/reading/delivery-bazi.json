@@ -38,7 +38,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "75f6c4f01698eadf20d9c0823396f73bad574f6ae35e7c9454f1f8ae69f0b850",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -128,7 +128,7 @@
       }
     ],
     "source_evidence_sha256": "e690f68052713d837e0c2716088b27cf9fd4174b60470941785da8ef287378ac",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "重核255、257及258至279四例，女命总述与举例异，依315和《命理探原》315取阳男阴女顺、阴男阳女逆。终冻结1984至1993每月15日08:30两性两种写法480盘，按甲子纪年、五虎遁和六十柱顺序独立核3840步；1984、1985年二月男女四例首两运均合。2412个交节时辰留候选，4824个相邻时辰无误报。1995-02-04男命申时停排，15:10首戊寅、15:15首丁丑。无性别无方向，已知性别纯四柱千里仅留方向。三版6516盘方向轨迹相同。",
     "history": [
       {
@@ -274,9 +274,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "8a01b8c2eda7762e55dbb624c773d160d4f49f693bcacf58be6f3f9ba899c318",
+    "decision_sha256": "067f381600a47ecd23c17e463297e64352c511ebe9e1997d80e7eb6204633602",
     "intermediate_review": {
       "target": "rule/qianli.direction",
       "reviewer_id": "/root/next_years",
@@ -312,13 +313,41 @@
       "decision_sha256": "c2a06a96cd77504c7ab2e36c1a81151334c5d171437762ff07653c5fa02f10e7",
       "warrant": "依255、258、265、272、279、294、315及《命理探原》315互证，裁257女命总述讹。1984、1985年2月15日08:30男女首两运逐例符合。1984至1993每月15日08:30两性两种写法共480盘，按甲子年起点与五虎遁另算年月柱、月建外进退八步，3840步相符。表内2412个交节时辰均留候选，4824个相邻时辰无误报。1995-02-04申时男停排，15:10首运戊寅、15:15首运丁丑。无性别无方向轨迹，有性别纯四柱仅留首运方向。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.direction",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "本批仅改叙述/对照/轨迹展示层，未改 dayun.py、qianli.py 等定方向与排运引擎；独立回验 14 条原证逐字相符，registry 底本哈希一致。复跑 1990-02-04 10:14 男交节受限盘：年柱候选 己巳/庚午、月柱候选 丁丑/戊寅、日柱庚子，四向在受限窗口停判，未越边界定向。1990-05-20 12:00 男 2026 大运乙酉、2005 壬午/癸未中途交运，顺逆与步长复现。方向口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/ming.dayun",
     "sha256": "9a33dfeebf84aaa0f74b52fb0390897c17230092103be61b7ed6b3d5a161fb4f",
     "author_id": "legacy:3bb4d0a",
-    "reviewer_id": "/root/p1_decades",
+    "reviewer_id": "/root/round871_bazi",
     "review_status": "independent_model",
     "decision": "accepted",
     "scope": "默认口径取节、四类顺逆、整月余日、八步十年及千里共用的三日折岁，含缺公历与时辰受限处理。",
@@ -421,7 +450,7 @@
         "warrant": "缺公历时距不能从运序反推出具体交运岁数"
       }
     ],
-    "implementation_sha256": "573c68a8c2b4c1fe563086b9e6dabda6d7386495502d74b3003ce1f72bb954bd",
+    "implementation_sha256": "d1264779d9b736625741054b68215a279fd070003c393d7b8c2995e0344319f7",
     "source_evidence_sha256": "1088d48ceb865540e7663aa344b20628626422aa70ca8ab6e53c4b6a8ca68fb7",
     "initial_review": {
       "sha256": "23bb5d630d9984d0f4c30a4f62852be5a1e35c63cd4937a483c583c33350aaa8",
@@ -511,9 +540,37 @@
         ],
         "previous_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
         "implementation_sha256": "573c68a8c2b4c1fe563086b9e6dabda6d7386495502d74b3003ce1f72bb954bd"
+      },
+      {
+        "target": "rule/ming.dayun",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "本批新增交节受限双口径对照渲染：两口径同盘均停判，两条交节原因入文，受限视图不出四柱表/主格/大运起点。复跑 1990-05-20 12:00 男：2026 流年丙午、大运乙酉；2005 大运壬午/癸未并标中途交运。独立回验 10 条原证（含《命理探原》315 行四向、三日一岁、十年一易）逐字相符。取节、四向、整月余日、八步十年口径维持 accepted。",
+        "previous_implementation_sha256": "573c68a8c2b4c1fe563086b9e6dabda6d7386495502d74b3003ce1f72bb954bd",
+        "implementation_sha256": "d1264779d9b736625741054b68215a279fd070003c393d7b8c2995e0344319f7",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
       }
     ],
-    "decision_sha256": "c8437126dd131252e61d3a4640bdd41b45d836a19369ee83e44e5c04ff1d8a49"
+    "decision_sha256": "2a98dc0414ec79e88aad207ddaf07f9b4cd3bd5b5c19e27562340f04b6f3d8a1",
+    "collaborators": [
+      "/root/round871_bazi"
+    ]
   },
   {
     "target": "rule/qianli.start",
@@ -554,7 +611,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "e7b150865b92b5717367737fbfde2e7533f21630a1ece1332fd82b4eefd95f7f",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -596,7 +653,7 @@
       }
     ],
     "source_evidence_sha256": "55913e3873b134601dc6987e54894d594fffba85e41f4c3a7352f61ea05aa621",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "重核213十二节与287、301、308、322、329，作者两例均按足岁再加日。独读交节表用实距秒数乘120拆360日周年，余数加在公历周年后；480盘首交及八步均符，398盘首交与默认折月法有别。36组合成间隔含326小时及388小时，分别为4岁余190日及5岁余140日。37个整分节正刻和前后一分钟千里111次停排，正负两分钟74次放行。1995立春UTC及印度当地午时双双留疑。缺性别、生时或公历时点无千里交运日期。公历、截月末、按秒内插与分钟呈现为工程取舍。",
     "history": [
       {
@@ -736,9 +793,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "7615978740e08afb3a035bbd16e8d8520fcf2df278a2d2c41ef68d63d85888a5",
+    "decision_sha256": "150ad5889f5b3449acee0594dc1d2648b27870ec3a6d162197a44fd16a211ab2",
     "intermediate_review": {
       "target": "rule/qianli.start",
       "reviewer_id": "/root/next_years",
@@ -774,7 +832,35 @@
       "decision_sha256": "96e5ecbabe4528f54b8a65637cefc66522e33994af7d3eb1ea8e50f02355c445",
       "warrant": "依十二节，整三日折足年，再加余日时。480盘独读节表按实距秒数乘120拆分，3840步均符，本组398盘首交时刻与默认整月法有别。闰日与月末双向36组合成间隔含326小时和388小时，分别得4岁余190日和5岁余140日。2000-02-29 12:00男表内首交2001-11-09 01:20，模拟126小时才为11-25 12:00。37个整分节正刻及前后1分钟均停，正负2分钟均排。UTC和印度当地午时复现1995立春歧义。缺性别、生时或公历时点无千里交运日期。北京时间、公历截月末、分秒内插为工程约定。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.start",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "三日折周年、余日时折算引擎未改；本批只在边界受限盘如实呈现出生时刻与交节瞬间的两候选窗口。复跑 1990-02-04 10:14 男：年/月柱各两候选，未据单边起运。原证 6 条（十二节取节、最近未来/已往节距、十六天二时、十三天七时零数）逐字相符。起运折岁口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/qianli.decades",
@@ -815,7 +901,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "0996f343c98a87c388c872107079fe6e84c5deef03399f3e1032a38be6d66bc1",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -851,7 +937,7 @@
       }
     ],
     "source_evidence_sha256": "0aa770ff685bc18804f784ac0be42b199d2a77351e01a81db7c53a22ea76e5e7",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "重核308、322十年一步与1917、1919前后五年交换干支七三侧重。终冻结独校480盘3840个五年切点。以立春年与运段交集核起止及正文，原522组279次匹配298段，新印重与对照105组65次匹配74段。2000-01-01 10:00男问2007无匹配，2008-03-02 11:06交乙亥，2013同月日时分干七支三转干三支七，2018换甲戌恢复七三，2088同刻止。仅审十年分段与相对权重，按公历推进及八步上限为工程约定。",
     "history": [
       {
@@ -973,9 +1059,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "32d01f56c45113436365a4c8c31ba988594448ca730a7cd1c75f53de8cd67782",
+    "decision_sha256": "569e97333d9cf88b39596a2bb9e4eda7cf0bcf31f4a107a95f1abe277e5be5eb",
     "intermediate_review": {
       "target": "rule/qianli.decades",
       "reviewer_id": "/root/next_years",
@@ -1011,7 +1098,35 @@
       "decision_sha256": "0f9d742fa79054db0c58f5a7900987244912faf4e1749972669c92e97f492c3e",
       "warrant": "据1917作者折衷法与1919甲戌例，十年中点交换干支轻重。480盘八步3840个五年切点逐一复算。另522个指定年输入共279次运年匹配、298个区段，逐项核起止、七三权重与正文。2000-01-01 10:00男问2007无运，2008从03-02 11:06入乙亥，2013同月日时刻由干七支三改干三支七，2018改甲戌运干七支三，2088同刻结束。以公历年推进，立春年与运段取交集，按分钟显示，权重只表侧重。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.decades",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "十年运干支与五年中点权重引擎未改；报告视图回归通过。原证 5 条（一运十年、第二部十四岁、干支并看、甲戌七三换位）逐字相符。十年步长口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/qianli.blade",
@@ -1052,7 +1167,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "6e9687bf88376cdb230b4f1855e3f51f5e052b01c9f158cf86f72cb07bfd7696",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -1130,7 +1245,7 @@
       }
     ],
     "source_evidence_sha256": "ff2c808470525088217f4fd20de1b3a1821f25bf3873e25642258727490a7b05",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "依1319、1321阳顺阴逆移一支、1325帝旺及逐干表另算120格，丁己依437、474、1324校1322丁已见已为巳。见刃10格、未见110格，同一支四见全留。十个公历月支见刃盘仅甲卯、庚酉、壬子三组取月刃。1990-02-09 04:30乙日两见寅，1817戊土偏财与346、348表及1397详例有异，实跑取后两处正财，另取何格非本条裁决。1991-09-08 11:24有申刃、11:31无，午时不定。三版6516盘见刃及本条轨迹一致。",
     "history": [
       {
@@ -1264,9 +1379,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "40f9be217385c9d8045edeacfb20a641aaaa88dda232380e5586a2887c2d236d",
+    "decision_sha256": "87506ba114f7e19bd57f16069b17504cde4e2e682a9c3f9f5590c25dbb7adf51",
     "intermediate_review": {
       "target": "rule/qianli.blade",
       "reviewer_id": "/root/next_years",
@@ -1302,7 +1418,35 @@
       "decision_sha256": "0311d3f785381aa80038f8916cab9d1a2a5fbd54b9e54ae97abc7187d9fc42ed",
       "warrant": "据1319、1321、1324、1325及逐干帝旺位复核，丁己取巳校1322形讹。十干十二支120组见刃10、未见110，四处同支保留四处。公历十个月支见刃盘仅甲卯、庚酉、壬子三组取月刃。1990-02-09 04:30乙日两见寅，另查透戊。1817戊土偏财与表346、348和1397详例有异，后者作正财并与实跑相符。本条只审见刃及月刃分界。1991-09-08 11:24有申刃、11:31无，午时两候选阻断单一结论。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.blade",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "刃位帝旺表与阴干分支未改；复跑 1971-09-26 06:00 千里盘，比劫/刃位卡 B010-A07 正常挂证。原证 12 条（禄前一位帝旺、丁己刃在巳、月刃格三组）逐字相符。取刃口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/qianli.season",
@@ -1343,7 +1487,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "344d5159b0e581d7731fc334344c3d859f6674d0adbfeef088379e1af098286d",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -1529,7 +1673,7 @@
       }
     ],
     "source_evidence_sha256": "cf80d1b2f6fe1137547b5a0ababa3defc985ec5b599e52a5dde21b869308b323",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "依383、2042、十干各自长生位与《命理探原》605、675复核。543癸末句重复标盛，依542与其余干前五为盛。120格阶段及得气数相符，四季末月纯干支留空。1900至2100年804界核分钟2412次及四立两侧1608次均符，界日子时804组、其他时辰735组留疑，其余8109组有定值；相邻日子时1608组无误判。6516盘季令与三支阶段三版均同。抽出76个次档、99个印重待辨核正文，B010-A16只支持旺令和支气，次档另列B010-A19，印重未套次档。",
     "history": [
       {
@@ -1753,9 +1897,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "02faa276bac5c03c42c580b308fb66dc4fb246edb5cdd909513ddd905ef1b5b5",
+    "decision_sha256": "876225f05c5e979a14d3e645651ba07870519892299b3c03fed82a6ba5a6f34b",
     "intermediate_review": {
       "target": "rule/qianli.season",
       "reviewer_id": "/root/next_years",
@@ -1791,7 +1936,35 @@
       "decision_sha256": "a0fc8427ad6a522f4289b365da769736b6f4303aed53ae1b5f72f8c269bc4a81",
       "warrant": "季令依四立及其前十八天。逐干复查长生位与阳顺阴逆，543癸末句重复标盛，依542及其余干同构取前五气盛。十干十二支120格及三支计数相符。表内804道季内界各核三分钟共2412次，四立两侧1608次相符。界当日804个子时及735个其他时辰留疑，8109个其余时辰已定，前后日子时1608次无误判。1971-09-26 06:00金旺三支得气，1992-03-19 16:00木旺零支得气。2002-02-03 06:00处土旺窗口。纯四柱末月无日期留空。只核旺令、阶段及计数。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.season",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "四立前十八天、旺令、三支长生阶段表未改；复跑极端/次档千里盘，季节卡 B010-A16 正常挂证。原证 30 条（十二节、土旺十八日、十干长生旺令）逐字相符。季令口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/qianli.years",
@@ -1832,7 +2005,7 @@
       "bazi/scripts/lineage.py"
     ],
     "sha256": "58178a320b60fe2c630fa4c66c98b551f863195c17db5340796ce30e71aa2274",
-    "reviewer_id": "/root/next_years",
+    "reviewer_id": "/root/round871_bazi",
     "decision": "accepted",
     "independent_retrieval": true,
     "evidence": [
@@ -2054,7 +2227,7 @@
       }
     ],
     "source_evidence_sha256": "6277a25d1d65f8c0ab1d3acbd75cead0698c01fc6017dbd639fb4753b5b35e9a",
-    "implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+    "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
     "warrant": "依1983至2013全年并看，2410、2415、2425、2467限制合克裁断，1994生畏存疑。另按五行、干合及六合独算原局、运对岁、运对原局施力字与用神关系。6516盘基线、首轮、终冻结的完整轨迹568、564、479条，运序和同期结构均同。逐项复验其中76个次档与99个印重待辨，原挂4及85条，终版均撤，192次匹配的原局437、直接533、间接475项与正文相符。2023-03-19 14:00男问2035原取财现未定，甲寅运直接4项仍列。另核原522组、三类格局用神540组和印重对照105组，完整轨迹分别27、396、0条。缺格局用神或同期运不引本条，缺性别仍保留原局关系。审定以给定的格局用神为输入，不为其上游认定背书。",
     "history": [
       {
@@ -2312,9 +2485,10 @@
     ],
     "previous_revision": "64fea729c75f",
     "collaborators": [
-      "/root/next_strength"
+      "/root/next_strength",
+      "/root/round871_bazi"
     ],
-    "decision_sha256": "53c9eecbbcf6d1c07f9af74e86848497f928215092aedac5a921ab0e40b47849",
+    "decision_sha256": "dd721733f2e21327ddc85cc4cc4e661c9409b90fcffe09299b0243ed5e5fff26",
     "intermediate_review": {
       "target": "rule/qianli.years",
       "reviewer_id": "/root/next_years",
@@ -2350,7 +2524,35 @@
       "decision_sha256": "5350d107b17f1c944275882958982c078408f2c8a9ff5de068ac170753f885f8",
       "warrant": "依1983至2013全年并看，岁干支对用神、原局克合、运对岁与运对原局施力者分别验。2410、2415、2425、2467限制合去判断，1994生畏存疑，只列配对。另按五行与干合六合逐项核522组输入，279次匹配中27条完整轨迹。再用印、财、比劫各一主盘走60年三种性别输入共540组，396次匹配及轨迹均符。4344组新旧对拍，54组扶抑改变，仅1971-11-01 04:00与1992-02-05 16:00两组格局用神由财、印转空。两盘男问2015，旧各挂一次本条，现均撤引且保留原局与运年关系。1990-01-05 10:00男问2015仍取印土，原局4项、直接3项、间接3项，缺性别保留原局4项。"
     },
-    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca"
+    "intermediate_review_file_sha256": "1f2fbdccbd622bae39016087db8b53f8248af7594b369711dd75e46121b808ca",
+    "incremental_reviews": [
+      {
+        "target": "rule/qianli.years",
+        "reviewer_id": "/root/round871_bazi",
+        "review_status": "independent_model",
+        "decision": "accepted",
+        "warrant": "流年干支并看引擎未改；复跑 1990-05-20 12:00 男 2026 流年丙午，岁干岁支同参，大运乙酉对照。原证 36 条（干支并看、干利支不利、干不利支益助、克合限制）逐字相符。流年并看口径维持 accepted。",
+        "previous_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd",
+        "implementation_sha256": "c0dc13bbca5b6b8db12c626836c10154253372aef03675b1709022946094a36e",
+        "review_date": "2026-12-28",
+        "round": "871",
+        "change_delta": [
+          "bazi/scripts/narrate.py",
+          "bazi/scripts/render.py",
+          "bazi/scripts/bazi_factors/rule_trace.py",
+          "bazi/data/narrative_templates.json",
+          "bazi/tests/report_views_test.py",
+          "bazi/tests/single_source_candidates_test.py"
+        ],
+        "verification": {
+          "pytest": "bazi 全量 152 passed（93.75s）",
+          "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+          "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+          "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+        }
+      }
+    ],
+    "base_implementation_sha256": "0046b9279c13d1368e8bb41a3a76cf8cb494d6cc8178715d533b25a9d5e091dd"
   },
   {
     "target": "rule/ming.strength",
@@ -3089,7 +3291,7 @@
         "warrant": "时柱另链同字。"
       }
     ],
-    "implementation_sha256": "19aa46ee85964dd0c7e5ccda83b2ef926ec8dc58d1571797d5e91794a44351f0",
+    "implementation_sha256": "abf397754ed71354729ff6cbbd467c37395ee6628802ca054d0f46013682389f",
     "source_evidence_sha256": "e78da6a9318b5e4ad6d75bef99b54d182797de43af112ca2cf88498b70b21784",
     "base_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
     "reviewed_state": "最终冻结工作树，交付字节由目标与实现摘要标识。",
@@ -3124,7 +3326,32 @@
         "record_file_sha256": "1373a7abd1dc231808a5d96f15bd921b7d316670e744ab54c68b3b5f845b3a6f"
       }
     },
-    "decision_sha256": "224fa77e673ccbf96d8675f2d993bad63dd30365a06b0a3ec7803c540147ab95"
+    "decision_sha256": "e32fcc0c49eb16ef61308e510bae53898ce0d42a5ce2bb79d4c8177223dd5a9b",
+    "round871_review": {
+      "target": "rule/ming.strength",
+      "reviewer_id": "/root/round871_bazi",
+      "review_date": "2026-12-28",
+      "round": "871",
+      "decision": "disputed",
+      "retained": true,
+      "warrant": "复跑 1989-05-25 20:00（己巳/己巳/乙酉/丙戌，默认口径）：偏弱，从儿真从，喜食伤财，挂 B007-A13，调候 B011-A04；与扶抑强弱口径的分歧仍在。本批未改 strength.py/congrge.py，L1518 旺极喜官杀、L1644 太衰忌金及三盘中和等前两轮反例凭证继续有效。decision 维持 disputed。",
+      "previous_implementation_sha256": "19aa46ee85964dd0c7e5ccda83b2ef926ec8dc58d1571797d5e91794a44351f0",
+      "implementation_sha256": "abf397754ed71354729ff6cbbd467c37395ee6628802ca054d0f46013682389f",
+      "change_delta": [
+        "bazi/scripts/narrate.py",
+        "bazi/scripts/render.py",
+        "bazi/scripts/bazi_factors/rule_trace.py",
+        "bazi/data/narrative_templates.json",
+        "bazi/tests/report_views_test.py",
+        "bazi/tests/single_source_candidates_test.py"
+      ],
+      "verification": {
+        "pytest": "bazi 全量 152 passed（93.75s）",
+        "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+        "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+        "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+      }
+    }
   },
   {
     "target": "rule/qianli.strength",
@@ -3615,7 +3842,7 @@
         "warrant": "同一书例重出，去重后计一次。"
       }
     ],
-    "implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+    "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
     "source_evidence_sha256": "eab7bae56ba9b69ff6456388bc7b08446abfb769f585bd8ce4ff7fe9697c16aa",
     "base_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
     "reviewed_state": "最终冻结工作树，交付字节由目标与实现摘要标识。",
@@ -3650,7 +3877,32 @@
         "record_file_sha256": "1373a7abd1dc231808a5d96f15bd921b7d316670e744ab54c68b3b5f845b3a6f"
       }
     },
-    "decision_sha256": "12767f808d736e729f0104363a9dea507a3c2444964a5bcb57d8f2904e8ef6cd"
+    "decision_sha256": "183b62f69c29de9c9cc3a8ba7571128b132a9b9b4395a0d5ff169eae71f9b3a4",
+    "round871_review": {
+      "target": "rule/qianli.strength",
+      "reviewer_id": "/root/round871_bazi",
+      "review_date": "2026-12-28",
+      "round": "871",
+      "decision": "disputed",
+      "retained": true,
+      "warrant": "复跑 QLC004 乙未/戊寅/戊辰/庚申（千里口径）：偏弱、最弱，喜印比劫（忌食伤），挂 B010-A04/B010-A05；与《千里命稿》L809–810 戊土甚重宜泄冲突仍在。1971-09-26 06:00 次强、1992-03-19 16:00 次弱复现。强弱总判反例保留，decision 维持 disputed。",
+      "previous_implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+      "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
+      "change_delta": [
+        "bazi/scripts/narrate.py",
+        "bazi/scripts/render.py",
+        "bazi/scripts/bazi_factors/rule_trace.py",
+        "bazi/data/narrative_templates.json",
+        "bazi/tests/report_views_test.py",
+        "bazi/tests/single_source_candidates_test.py"
+      ],
+      "verification": {
+        "pytest": "bazi 全量 152 passed（93.75s）",
+        "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+        "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+        "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+      }
+    }
   },
   {
     "target": "rule/qianli.extremes",
@@ -3973,7 +4225,7 @@
         "warrant": "1997-10-26 14:00 判印重待辨，2057-10-11 14:00 判最强。季令无确切书载日期，前者只计保留。"
       }
     ],
-    "implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+    "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
     "source_evidence_sha256": "24495ebbee51792f7bd1a8d2a40f686322127dca7fa5e2c0b3eaf760ede770db",
     "base_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
     "reviewed_state": "最终冻结工作树，交付字节由目标与实现摘要标识。",
@@ -4008,7 +4260,32 @@
         "record_file_sha256": "1373a7abd1dc231808a5d96f15bd921b7d316670e744ab54c68b3b5f845b3a6f"
       }
     },
-    "decision_sha256": "69f143ee46461f23e2182b2cd63bc79ff71374a09e8b925a9883e6435086ea1e"
+    "decision_sha256": "2b516eb6c650e9de4fc8bde6d641fc14ceb5d0259d8be8b1661af19b03439419",
+    "round871_review": {
+      "target": "rule/qianli.extremes",
+      "reviewer_id": "/root/round871_bazi",
+      "review_date": "2026-12-28",
+      "round": "871",
+      "decision": "disputed",
+      "retained": true,
+      "warrant": "复跑 2015-02-21 16:00、2075-02-06 16:00（千里，乙未/戊寅/戊辰/庚申）：均偏弱最弱，挂 B010-A05；L809 寅藏丙戊、庚申受制与 L810 戊土甚重宜泄未被采纳。L1091/1144 印重待辨未挂极端卡。极端档反例保留，decision 维持 disputed。",
+      "previous_implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+      "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
+      "change_delta": [
+        "bazi/scripts/narrate.py",
+        "bazi/scripts/render.py",
+        "bazi/scripts/bazi_factors/rule_trace.py",
+        "bazi/data/narrative_templates.json",
+        "bazi/tests/report_views_test.py",
+        "bazi/tests/single_source_candidates_test.py"
+      ],
+      "verification": {
+        "pytest": "bazi 全量 152 passed（93.75s）",
+        "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+        "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+        "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+      }
+    }
   },
   {
     "target": "rule/ming.cong_er_use",
@@ -4483,7 +4760,7 @@
         "warrant": "时柱另链同字。"
       }
     ],
-    "implementation_sha256": "19aa46ee85964dd0c7e5ccda83b2ef926ec8dc58d1571797d5e91794a44351f0",
+    "implementation_sha256": "abf397754ed71354729ff6cbbd467c37395ee6628802ca054d0f46013682389f",
     "source_evidence_sha256": "8c19457cc3612cac284b6c38b111c38939d976a869762c58813e93230813c415",
     "base_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
     "reviewed_state": "最终冻结工作树，交付字节由目标与实现摘要标识。",
@@ -4520,7 +4797,32 @@
         }
       }
     ],
-    "decision_sha256": "ee31310ee2c28a033f5deb4ae544667182e351690f2fca2956d5efdaa9abd2c5"
+    "decision_sha256": "bd4d90f561cd48c777452c9c80c1e5cd1d9c0d34a29bdd7477c6f8fbebb6d421",
+    "round871_review": {
+      "target": "rule/ming.cong_er_use",
+      "reviewer_id": "/root/round871_bazi",
+      "review_date": "2026-12-28",
+      "round": "871",
+      "decision": "disputed",
+      "retained": true,
+      "warrant": "复跑 1968-07-15 02:00（戊申/己未/丙戌/己丑，默认）：从儿真从，喜食伤财，挂 B007-A13，未取未中丁火；1989-05-25 20:00 同挂从儿食伤财。任注 L2618–2627 未月此造取丁的余气例外仍未纳入。取用争议保留，decision 维持 disputed。",
+      "previous_implementation_sha256": "19aa46ee85964dd0c7e5ccda83b2ef926ec8dc58d1571797d5e91794a44351f0",
+      "implementation_sha256": "abf397754ed71354729ff6cbbd467c37395ee6628802ca054d0f46013682389f",
+      "change_delta": [
+        "bazi/scripts/narrate.py",
+        "bazi/scripts/render.py",
+        "bazi/scripts/bazi_factors/rule_trace.py",
+        "bazi/data/narrative_templates.json",
+        "bazi/tests/report_views_test.py",
+        "bazi/tests/single_source_candidates_test.py"
+      ],
+      "verification": {
+        "pytest": "bazi 全量 152 passed（93.75s）",
+        "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+        "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+        "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+      }
+    }
   },
   {
     "target": "rule/qianli.secondary",
@@ -4855,7 +5157,7 @@
         "warrant": "同一书例重出，去重后计一次。"
       }
     ],
-    "implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+    "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
     "source_evidence_sha256": "66e2f0d5b5a580fcba5c3daf9db7a6df366acdd77d1262eec8169767244a2460",
     "base_revision": "64fea729c75f1d18455f7f4aebdd17c1115addca",
     "reviewed_state": "最终冻结工作树，交付字节由目标与实现摘要标识。",
@@ -4892,6 +5194,31 @@
         }
       }
     ],
-    "decision_sha256": "cdfc3309eb9db28a49bd2d5011c81010e489842057438d0448eeaa06ad2a4749"
+    "decision_sha256": "980901da32d0ad84724b4535b94091207ebc2524e0f56769563044a7a44a99a7",
+    "round871_review": {
+      "target": "rule/qianli.secondary",
+      "reviewer_id": "/root/round871_bazi",
+      "review_date": "2026-12-28",
+      "round": "871",
+      "decision": "disputed",
+      "retained": true,
+      "warrant": "复跑 1919-04-25 16:00（千里，己未/戊辰/丁未/戊申，谷雨后）：偏旺次强，喜官杀伤财，挂 B010-A19；与 L4112 满局皆伤当从伤、L1833 旺在从神、L1730 从儿逢官杀不利冲突仍在。次档误用边界保留，decision 维持 disputed。",
+      "previous_implementation_sha256": "f0412c684efaa3e1ab78c57306a64c4b325b74014beaba391ccfd9445d0e5302",
+      "implementation_sha256": "ab3c229c86d7dc3c5f81130517014b61ba3035fe6f8dcdc6f5ed15fc0a7df530",
+      "change_delta": [
+        "bazi/scripts/narrate.py",
+        "bazi/scripts/render.py",
+        "bazi/scripts/bazi_factors/rule_trace.py",
+        "bazi/data/narrative_templates.json",
+        "bazi/tests/report_views_test.py",
+        "bazi/tests/single_source_candidates_test.py"
+      ],
+      "verification": {
+        "pytest": "bazi 全量 152 passed（93.75s）",
+        "eval": "tune 100.0% n=61；holdout 100.0% n=298（cong_ge 19/20）",
+        "golden": "40 例；机械 9d553357fbd44540；措辞 07e99388cfd18d12；异常 0，与基线一致",
+        "probe": "正常盘 1990-02-09 04:30 男；交节受限盘 1990-02-04 10:14 男；时辰未知盘 1990-02-04；岁运盘 1990-05-20 12:00 男 2026/2005"
+      }
+    }
   }
 ]

@@ -158,9 +158,32 @@ def _research(analyze_out, *, focused=False):
     return lines
 
 
+def _boundary_report(analyze_out: dict, view: str | None = None) -> str:
+    """两套口径共用交节限制，不能把比较表里的代表时刻四柱当成定盘。"""
+    comparison = analyze_out.get("profile_comparison")
+    if view in ("time", "audit"):
+        text = _VIEW_BUILDERS[view](analyze_out) + "\n" + "\n\n".join(boundary_lines(analyze_out)) + "\n"
+    else:
+        text = narrate(analyze_out)
+        if view == "evidence":
+            text += "\n| 字段 | 来源 |\n|---|---|\n| 交节候选 | 交节瞬间与出生时间精度窗口 |\n"
+        if view and not comparison:
+            text += "\n" + _profile_brief(analyze_out) + "\n"
+    if not comparison:
+        return text
+
+    lines = ["", "## 同盘对照", ""]
+    for role, branch in (("本次", analyze_out), ("对照", comparison)):
+        lines.append(f"- {role}{_profile_brief(branch)}。停判。")
+    conclusion = analyze_out.get("conclusion") or {}
+    reasons = conclusion.get("undetermined_reason") or conclusion.get("说明") or "交节候选未定。"
+    lines.extend(["", "共同限制：" + (" ".join(reasons) if isinstance(reasons, list) else reasons)])
+    return text + "\n".join(lines) + "\n"
+
+
 def render(analyze_out: dict) -> str:
     if _view_status(analyze_out).get("boundary_fields"):
-        return narrate(analyze_out)
+        return _boundary_report(analyze_out)
     lines = ["# 八字命局", "", brief(analyze_out).replace("\n", "\n\n"), ""]
     if _view_status(analyze_out).get("time_precision") != PRECISION_UNKNOWN:
         details = narrate(analyze_out, details_only=True)
@@ -987,12 +1010,7 @@ def render_view(analyze_out: dict, view: str) -> str:
     if view not in _VIEW_BUILDERS:
         raise ValueError(f"未知视图：{view}")
     if _view_status(analyze_out).get("boundary_fields"):
-        if view in ("time", "audit"):
-            return _VIEW_BUILDERS[view](analyze_out) + "\n" + "\n\n".join(boundary_lines(analyze_out)) + "\n"
-        text = narrate(analyze_out)
-        if view == "evidence":
-            text += "\n| 字段 | 来源 |\n|---|---|\n| 交节候选 | 交节瞬间与出生时间精度窗口 |\n"
-        return text + "\n" + _profile_brief(analyze_out) + "\n"
+        return _boundary_report(analyze_out, view)
     text = _VIEW_BUILDERS[view](analyze_out)
     if analyze_out.get("profile_comparison") and view != "evidence":
         text += "\n".join(_research(analyze_out)) + "\n"

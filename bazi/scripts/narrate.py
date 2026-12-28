@@ -12,6 +12,7 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
+from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup  # noqa: E402
 from input_normalize import question_year_range, question_years  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
@@ -355,6 +356,20 @@ def _used_child_rule(a: dict) -> bool:
                for step in a.get("rule_trace") or [])
 
 
+def _seasonal_reason(a: dict) -> str:
+    """优先级追问只复述本盘已挂接、且仍与现行索引一致的调候释义。"""
+    lookup = tiaohou_lookup(a)
+    if not lookup:
+        return ""
+    for step in a.get("rule_trace") or []:
+        if step.get("rule_id") != "ming.tiaohou" or step.get("lookup") != lookup:
+            continue
+        for entry in reviewed_rules().get("ming.tiaohou", []):
+            if entry.get("lookup") == lookup and entry in (step.get("evidence") or []):
+                return entry["summary"]
+    return ""
+
+
 def brief(a: dict) -> str:
     """只投影已算事实，供报告开头与宿主工具共用。"""
     s, con, status = a["chart_summary"], a["conclusion"], _status(a)
@@ -550,7 +565,13 @@ def brief(a: dict) -> str:
                 elif compare.get("conflict") or "分歧" in compare.get("label", ""):
                     lines.append("调候看季节的寒暖燥湿，和从儿取用的方向有差别，需分开看。")
             elif "分歧" in (compare.get("label") or "") or compare.get("conflict"):
-                lines.append(_ANSWER["use_conflict"].format(label=compare["label"]))
+                if asks_use and re.search("先|优先|主次|轻重|听谁|听哪|以谁为主|以哪|怎么选|如何取舍", q):
+                    lines.append(_ANSWER["use_priority"].format(label=compare["label"]))
+                    reason = _seasonal_reason(a)
+                    if reason:
+                        lines.append(reason)
+                else:
+                    lines.append(_ANSWER["use_conflict"].format(label=compare["label"]))
             elif compare.get("label") == "一致":
                 lines.append("调候主神与扶抑喜用一致。")
             if asks_use:

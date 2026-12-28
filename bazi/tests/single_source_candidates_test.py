@@ -157,7 +157,8 @@ def check_readers(errs: list[str]) -> None:
     # 第八百六十九批：千里流年简报从 strength.pattern_use 读取已判格局用神。
     # 870 批：简报先取一次强弱提问标志，复用它展示次档依据，三个主题判断合为一处。
     expect = {"chart_summary": 11, "strength": 32, "xunkong": 3, "ming_shen_gong": 0,
-              "conclusion": 15, "tai_yuan": 4, "pillars": 23}
+              # 871 批：交节受限的两口径对照须从已存结论读取共同停判原因。
+              "conclusion": 16, "tai_yuan": 4, "pillars": 23}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)
