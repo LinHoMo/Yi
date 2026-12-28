@@ -71,7 +71,7 @@
       "liuyao/scripts/timing.py",
       "liuyao/scripts/util.py"
     ],
-    "implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
+    "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
     "evidence": [
       {
         "book": "zengshan_buyi_dz.dz.txt",
@@ -773,7 +773,7 @@
       ],
       "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
     },
-    "decision_sha256": "0784376ab14487f71fd8fb00808adf8628ef1c30d7fc05c06bff9e56ab35452c",
+    "decision_sha256": "0c725b41036204ae2b1b427b28a1fe1b46db192a653f20229c4a5b336a0afcd1",
     "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
     "reconsidered_after": "1c4b2ff12e73e63921166def5483ae6fa659d871387c1ad952d972419710b0a4",
     "rechecked_files": [
@@ -781,6 +781,25 @@
       "liuyao/scripts/rule_trace.py",
       "liuyao/data/rules/domain/scripts_labels.json",
       "liuyao/engine/pipeline/step4.py"
+    ],
+    "base_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
+    "incremental_reviews": [
+      {
+        "target": "rule/liuyao.wealth_use",
+        "reviewer_id": "/root/blind_wealth",
+        "decision": "accepted",
+        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 54 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+        "previous_implementation_sha256": "08f78544588aacacd43f5c61e7cbdded8008377206b25532f158fc4f80272208",
+        "implementation_sha256": "5374eeb2ef5145eafc84097e06cb3e115e73a8e381737a6748ffc960cedae90f",
+        "previous_decision_sha256": "0784376ab14487f71fd8fb00808adf8628ef1c30d7fc05c06bff9e56ab35452c",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+      }
     ]
   },
   {
@@ -890,7 +909,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
     "warrant": "终轮定向增量。沿用本人独立取得的增删692、708、833、991、1480等29条书证，逐行回验。对step4、scripts_labels、chain_tables及rule_trace逆撤四处文件增量，93件交付摘要重现。两独立环境各跑20次。2026年12:00初至上爻，9月14日787777、877787考试临日均1，8月24日878887暗助0.5，均不误用静破无助。11月8日798878旺退合戌净+0.7但只传−0.3，无原神即时助。6月29日777768原神申进酉俱空，候填状态一致，保留待时救助资格。P1.108还款问法会改变取用，两版20次月破标志、系数、可救、待冲及无助字段一致。仅续审原月破范围，动化合普遍外传和综合权重另证。",
     "evidence": [
       {
@@ -1931,7 +1950,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "eead55dccc5652fcf352f3fac001fcecf51cb96c3a076996c2a79f0d766558d2",
+    "decision_sha256": "ef5c1f98725ed3371328028867612d0870a39cbbcde4d74ed52375312fc82798",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -1948,6 +1967,21 @@
           "liuyao/scripts/chain_tables.py",
           "liuyao/scripts/rule_trace.py"
         ]
+      },
+      {
+        "target": "rule/liuyao.yuepo",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "previous_implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+        "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "previous_decision_sha256": "eead55dccc5652fcf352f3fac001fcecf51cb96c3a076996c2a79f0d766558d2",
+        "basis_revision": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
+        "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
       }
     ]
   },
@@ -2058,7 +2092,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
     "warrant": "P1.111终轮重审。本人原取证44条逐行复验。增删541、542、1287分辨原神有待时之用与当下进势。逆撤本轮四件改动，93件依赖重现上次争议摘要，新旧各20次手动排盘到短答、Markdown和HTML。2026年12:00初至上爻，1月6日768878出行能成吗，寅化卯日月皆囚、无有效生扶，主链+1.4及增强+1.5均归0，撤化进格，报告待旺相，总分0.26平吉转−1.14凶。3月15日同盘旺进保留+1.4，8月15日及9月15日本破或变破仍待实。6月29日777768回款何时到账？申进酉俱空，动变0，增强+2归0，撤化进格，报告、追踪和增强均候填，出空取时保留。3月15日798778未来一周仍有扶暂不退，11月8日798878合住仍候冲。结合此前逐日365次、十四对及行人专条复核，核准默认登记条件。原神待时生用资格仍保留，未据此认定空时即时生效。日周七日界、加减分值和普通题类覆盖属工程实现。",
     "evidence": [
       {
@@ -3288,7 +3322,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "1e48424312f8d1020a81b77c9bd6003ce8e8be0a33ca47e4e78033f9f60747a4",
+    "decision_sha256": "ca4e994776e7575879f121bd1932f6647442734ffc68fc5acfe0e01099db7fb4",
     "resolution_review": {
       "target": "rule/liuyao.jintui_shen",
       "reviewer_id": "/root/release_delta",
@@ -3303,7 +3337,25 @@
         "liuyao/scripts/chain_tables.py",
         "liuyao/scripts/rule_trace.py"
       ]
-    }
+    },
+    "base_implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+    "incremental_reviews": [
+      {
+        "target": "rule/liuyao.jintui_shen",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "previous_implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+        "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "previous_decision_sha256": "1e48424312f8d1020a81b77c9bd6003ce8e8be0a33ca47e4e78033f9f60747a4",
+        "basis_revision": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
+        "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
+      }
+    ]
   },
   {
     "target": "rule/liuyao.yingqi_rules",
@@ -3412,7 +3464,7 @@
       "liuyao/scripts/xiang.py",
       "liuyao/scripts/yilin_buyi_maps.py"
     ],
-    "implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+    "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
     "warrant": "终轮定向增量。本人独立取证的增删539、963、972、991、1480等42条原文回验，历法、时区与阶梯实现均在93件依赖内。逆撤四件改动后上次实现摘要完整重现。新旧各20次，16次动变与月破日期对照的日期、窗口及旺衰应期追踪逐项一致。2026年12:00初至上爻，9月15日798778问年仍首卯年2035年立春起，问月首卯月2027年3至4月，限定今年仅戌月且撤A17，后置未来三天仅18、17日。11月8日798878未来一周仅14日，8月23日777777无助停取。6月29日777768仍首7月10日出空，7月2日月破逢合在第三项。12月25日15:00 777788我还朋友钱改财项，随取用变更候期，属题意变化。易冒受克措辞去重不改变默认应期挂接。",
     "evidence": [
       {
@@ -4693,7 +4745,7 @@
       }
     ],
     "review_basis": "本人独立底本复核、首次与返工历史、最后冻结增量逐文件核对及两个隔离环境定向对照。",
-    "decision_sha256": "6f0b862ef988b597f202ac8b314124d4d611a1a6e7c80c6c7e95ce7ff4ff2124",
+    "decision_sha256": "7fd1fb7893569fa7ab3bf80fb830126619129832fb13a48d442f1d5e6e2d9ae2",
     "base_implementation_sha256": "47ac6ae1ba2c367a9735aed561239c0dab143b7f0b4aa28994fa47a64375b93c",
     "incremental_reviews": [
       {
@@ -4710,6 +4762,21 @@
           "liuyao/scripts/chain_tables.py",
           "liuyao/scripts/rule_trace.py"
         ]
+      },
+      {
+        "target": "rule/liuyao.yingqi_rules",
+        "reviewer_id": "/root/release_delta",
+        "decision": "accepted",
+        "previous_implementation_sha256": "3546338cda006d04c082a538023236222eba8ff04d1da3101de5e132e9b365af",
+        "implementation_sha256": "119d3125a968aa6887b64ae1cd1797edb290366f203133ad34421be38d29e647",
+        "previous_decision_sha256": "6f0b862ef988b597f202ac8b314124d4d611a1a6e7c80c6c7e95ce7ff4ff2124",
+        "basis_revision": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553",
+        "warrant": "P1.114 定位元数据独立复核。逐件比对 f9a5abd36229 的93件交付依赖，唯一变化为 judgment_table.json 的 OV08 至 OV27 共20个 line 字段均加4，首项1558至1562、末项1650至1654。逐行及JSON全对象还原相符。step5.py 与 git show HEAD 字节一致，check_judgment_table._inventory 的20个条件、28条登记赋值及新行号均逐项吻合。原目标、主张、底本与决定链复验通过；本次仅核准该定位变化，沿用原审范围及例外。"
       }
     ]
   },
@@ -4778,7 +4845,7 @@
       "liuyao/scripts/util.py",
       "liuyao/scripts/yimao.py"
     ],
-    "implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+    "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -5501,13 +5568,32 @@
       ],
       "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
     },
-    "decision_sha256": "08ccee677ebd47f03d82d9c09162e33bfe5b9f9a8fd46c09a416006ad93e7388",
+    "decision_sha256": "b5e30eb51add0b73cd753607876357fac87c6782a99d64edb4e8ed358ca29538",
     "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
     "reconsidered_after": "2889f31666a30528d52b2840b888ff5a0eb9a11c6ef1d60e232f140b1fcb0d22",
     "rechecked_files": [
       "liuyao/scripts/chain_tables.py",
       "liuyao/scripts/rule_trace.py",
       "liuyao/data/rules/domain/scripts_labels.json"
+    ],
+    "base_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+    "incremental_reviews": [
+      {
+        "target": "rule/liuyao.yimao.wealth",
+        "reviewer_id": "/root/blind_wealth",
+        "decision": "accepted",
+        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+        "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+        "previous_decision_sha256": "08ccee677ebd47f03d82d9c09162e33bfe5b9f9a8fd46c09a416006ad93e7388",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
+      }
     ]
   },
   {
@@ -6589,7 +6675,7 @@
       "liuyao/scripts/util.py",
       "liuyao/scripts/yimao.py"
     ],
-    "implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+    "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
     "evidence": [
       {
         "book": "yimao_dz.dz.txt",
@@ -6976,7 +7062,7 @@
       ],
       "final_method": "复跑原三组与 targeted_recheck。追加两题沿该时刻 777788 双口径执行，核实 payer、追收专断、短答、研究与报告。附加诊断按 2026-06-10 12:00 易冒 787797 何时收到回款？与 2026-06-29 12:00 默认 777768 回款何时到账？复核。"
     },
-    "decision_sha256": "6ce50bb8811094b882b79be58737c719ca97a5dad6672169600e05d920204e10",
+    "decision_sha256": "6ac70225a3ab3ebad63813f209a9f4536b44ac1455d56f541ddea7f536ee0efe",
     "delivery_text_observation": "保留交付文案异议。本人还款组 15 问及 P1.108 三问均为 payer=true，报告主答显示还款进度，判据所本却沿用款项收回取妻财。两口径各 18 份 Markdown 及 18 份 HTML 均复现。该问题影响角色称谓；所取六亲、付款标志、主答、依据编号和索逋适用域均与预期一致。定位 liuyao/scripts/rule_trace.py 的取用条件，以及易冒 _select 的 summary_text。",
     "base_implementation_sha256": "1f0f5da1726c3a15b38e83c4d9f431b7c1eea2cd6d92a1a0fcc5e329152016fb",
     "incremental_reviews": [
@@ -6993,6 +7079,22 @@
           "liuyao/scripts/rule_trace.py",
           "liuyao/data/rules/domain/scripts_labels.json"
         ]
+      },
+      {
+        "target": "rule/liuyao.yimao.collection",
+        "reviewer_id": "/root/blind_wealth",
+        "decision": "accepted",
+        "warrant": "P1.114 定位复核。对照 f9a5abd36229 的 47 件交付依赖，唯一字节变化为 judgment_table.json 的覆写定位。OV08 至 OV27 共 20 个 line 均加 4，首尾由 1558、1650 移至 1562、1654。逐项对照 HEAD 与当前 step5.py 的 check_judgment_table._inventory，20 组条件及赋值完全一致。将旧表仅平移上述位置后与当前整表相等。原目标、主张、审定范围及已登记文案异议继续有效。",
+        "previous_implementation_sha256": "33c827ee2cac973be1b1825954c1e1dc410ebd53ee2e8878dc0fe84c36b9f240",
+        "implementation_sha256": "0f72b231a2aa110062a6d21ff5418de11fd34174cb5e38cf599a3c569e615560",
+        "previous_decision_sha256": "6ce50bb8811094b882b79be58737c719ca97a5dad6672169600e05d920204e10",
+        "changed_files": [
+          "liuyao/data/rules/domain/judgment_table.json"
+        ],
+        "patch_sha256": "567e1a550c9508956a9ea98f1d4fca80e0003202a1a67f38226e1cc0df243ab6",
+        "base_commit": "f9a5abd36229f72d53f94df76cc7ec40876fc912",
+        "previous_file_sha256": "2b96d3b6a3d382995566b04e4b95f480b0da87e97812a70559162f8bc345b5cc",
+        "file_sha256": "bb25b1931a342f12e1a2cb1a3f83feadc0df27f102a3471ecba099fa5db91553"
       }
     ]
   },
