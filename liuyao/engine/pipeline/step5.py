@@ -120,7 +120,7 @@ def step5_synthesize(r: dict) -> dict:
     strength_level = safe_get(step3_data, "strength_level", default="中和")
 
     # ---------- 5.2: 动变效应加成 ----------
-    change_net_effect = safe_get(step4_data, "net_effect", default=0.0)
+    change_net_effect = step4_data.get("current_effect", step4_data.get("net_effect", 0.0))
 
     # ---------- 5.2b: 克神待解（第二零九批）----------
     # 《增删卜易》dz L965 逐字：「大象吉而受克，须待克神受克：如用神临辰土，
@@ -1250,10 +1250,14 @@ def compute_classical_adjustment(
     #     父已归矣）。故归期占用神化退时抵回 step4 用神化退 −1.0 的衰价。
     if _is_travel_return:
         _s4d = safe_get(r, "_step4_data", default={}) or {}
-        if any(d.get("line_role") == "用神" and d.get("position") == ug_sel.get("position")
-               and d.get("change_type") == "化退神" for d in _s4d.get("details") or []):
-            classical_adj += 1.0
-            classical_notes.append(note_text("travel_huatui_guizhi"))
+        retreat = next((d for d in _s4d.get("details") or [] if d.get("line_role") == "用神"
+                        and d.get("position") == ug_sel.get("position") and d.get("change_type") == "化退神"), None)
+        if retreat:
+            if retreat.get("retreat_state"):
+                classical_notes.append(note_text("travel_huatui_pending"))
+            else:
+                classical_adj += 1.0
+                classical_notes.append(note_text("travel_huatui_guizhi"))
             pattern_flags.append("travel_huatui_guizhi")
 
     # 《增删卜易》1708 行，《黄金策》266 行注文另辨动生世与静生世的迟速。
@@ -1525,7 +1529,7 @@ def apply_verdict_overrides(
     # 并回收 verdict/desc/score；reason_key 非空才换判词文案，空串（he_then_chong_daxiong）
     # 只改 verdict 不动 desc。_fired 仅对旧代码里显式置 True 的四档生效。
     from rule_engine import evaluate_verdict_overrides as _eval_ovr
-    _net_eff = (step4_data.get("net_effect") if isinstance(step4_data, dict) else 0.0) or 0.0
+    _net_eff = step4_data.get("current_effect", step4_data.get("net_effect")) or 0.0
     _cv = {
         "verdict": verdict,
         "final_score": final_score,
@@ -1726,7 +1730,7 @@ def _assess_signal_strength(
         strength -= 10
 
     # 动变一致性
-    net_effect = step4_data.get("net_effect", 0)
+    net_effect = step4_data.get("current_effect", step4_data.get("net_effect", 0))
     if abs(net_effect) > 1.5:
         strength += 5  # 动变方向明确
     elif abs(net_effect) < 0.3:

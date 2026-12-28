@@ -76,6 +76,11 @@ def _reading_status(result: dict) -> tuple[str, str]:
     receipt = context.get("advice") == "回款"
     if receipt and context.get("payer"):
         return "还款进度", tpl["receipt"]["payer"]
+    if window.get("所问单位"):
+        unit = window["所问单位"]
+        if not window.get("分级候选"):
+            return "应期受限", f"本次没有符合条件的{unit}份线索，无法判断具体{unit}份。"
+        return f"{unit}份参考", f"{focus}可先关注{window['分级候选'][0]['period']}这个时段。"
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
     if window.get("所问时段") and not window.get("候选"):
@@ -162,12 +167,12 @@ def _change_sentence(s4: dict) -> str:
         bits.append(f"{name}{rel}{change}" + (f"，{effect}" if effect else ""))
     net = s4.get("net_effect_description")
     if net:
-        bits.append(f"动变合看为{net}")
+        bits.append(f"动变合看，{net}")
     return "。".join(bits) + "。" if bits else ""
 
 
 def timing_sentence(result: dict) -> str:
-    """只读 analyze 选出的候选日。对应规则按同一次序列在研究层。"""
+    """只读 analyze 按所问单位选出的候选。对应规则按同一次序列在研究层。"""
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     context = s2.get("question_context") or {}
     if context.get("advice") in ("疾病", "胎产"):
@@ -182,6 +187,12 @@ def timing_sentence(result: dict) -> str:
     if limit:
         interval = limit["起"] + (f" 至 {limit['止']}" if limit["起"] != limit["止"] else "")
         prefix = f"所问{limit['原词']}为 {interval}。"
+    if window.get("所问单位"):
+        periods = window.get("分级候选") or []
+        if not periods:
+            return prefix + "单凭日期线索无法推出相应的月份或年份。"
+        items = "、".join(f"{row['token']}（{row['period']}）" for row in periods)
+        return prefix + f"按推演优先顺序，各候选地支最近对应的时段为{items}。范围按节气划分，只供核对进展。"
     if not dates:
         if window.get("候选月"):
             return prefix + _NARRATIVE_TPL["reading"]["months"].format(items="、".join(window["候选月"]))
@@ -204,11 +215,15 @@ def _build_explain_summary(factor_contribs: list, changes: list | None = None) -
         raw = _strip_internal_scores(fc.get("reason"))
         reason = re.split(r"[，。；,;]", re.sub(r"【[^】]*】", "", raw), maxsplit=1)[0].strip()
         if fc.get("factor") == "change" and changes:
-            rows = [row for row in changes if (row.get("effect_score") or 0) * polarity > 0]
+            rows = [row for row in changes if not row.get("support_bound")
+                    and (row.get("effect_score") or 0) * polarity > 0]
             if rows:
                 row = max(rows, key=lambda x: abs(x["effect_score"]))
                 reason = _line_effect(row)
                 name = row.get("name") or _pos_name(row.get("position"))
+            elif polarity > 0 and any(row.get("support_bound") for row in changes):
+                # 历史分析的动变因子仍可能按本位正分标为助力。
+                continue
         if reason and reason != name:
             name += f"（{reason}）"
         if name and name not in sides[polarity]:
@@ -383,6 +398,8 @@ def build_human_narrative(result: dict) -> dict:
     if context.get("ask") == "地点":
         limited = True
     reading_label, answer = _reading_status(result)
+    if not limited and not context.get("payer"):
+        answer += s5.get("collection_note") or ""
 
     title_bits = []
     if question:

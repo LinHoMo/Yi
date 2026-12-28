@@ -627,6 +627,62 @@
       ],
       "review_status": "independent_model",
       "review_sha256": "38acb32021f596467d63cd9cda40677e22109e27e735c7c382355deb6a22a729"
+    },
+    {
+      "claim_id": "B009-A13",
+      "rule_id": "liuyao.yimao.growth",
+      "kind": "rule",
+      "summary": "只看明动的这一爻和它自己变出的地支。先核实变支能不能施力。若它落空或月破而尚未填实，长生和绝都不成立，普通的回生回克也受阻。变支有效时，先查原爻在该支是否逢长生或绝。比如变出巳，原爻属金就取长生，原爻属土就取绝。若巳是本卦中另外发动的一爻，它对金起克制作用，对土起生助作用。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J04-C001-P0005",
+          "chapter": "长生章第三十一",
+          "line": 462
+        },
+        {
+          "anchor": "B009#J04-C001-P0006",
+          "chapter": "长生章第三十一",
+          "line": 463
+        },
+        {
+          "anchor": "B009#J04-C001-P0015",
+          "chapter": "长生章第三十一",
+          "line": 472
+        },
+        {
+          "anchor": "B009#J04-C001-P0016",
+          "chapter": "长生章第三十一",
+          "line": 473
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "a6cf4602b9c86566b8b90b51b5747075286344b6b4510a8ef22607ca0250e184"
+    },
+    {
+      "claim_id": "B009-A14",
+      "rule_id": "liuyao.yimao.collection",
+      "kind": "rule",
+      "summary": "债权人问旧款能否到账，可从妻财看这笔钱，再看世所代表的收款人和应所代表的欠款人如何相待。应爻克世爻，提示欠款人有失约的风险，单凭这一点还断不了钱最终能否收回。这个判断限于向别人催款，自己还钱和转卖赚差价另论。",
+      "book": "易冒",
+      "edition": "yimao_dz.dz.txt",
+      "source_sha256": "644999682f836f55bc2b73b582890229545cbb20ed084f06b9cff0109547f7e7",
+      "locations": [
+        {
+          "anchor": "B009#J08-C001-P0002",
+          "chapter": "理财章第六十六",
+          "line": 1290
+        },
+        {
+          "anchor": "B009#J08-C001-P0021",
+          "chapter": "理财章第六十六",
+          "line": 1309
+        }
+      ],
+      "review_status": "independent_model",
+      "review_sha256": "7814d51460059ca952510bba5e19210e40410b8c8b6e7583d8c3accfc468fee4"
     }
   ]
 }

@@ -103,6 +103,13 @@ def step3_analyze_strength(r: dict) -> dict:
         can_emerge=_real_hidden_can_emerge(r, use_god_category),
     )
     if handled:
+        # 伏神先过引出条件，再辨临日是否另受动克。飞伏计分仍由本段独立计算。
+        if (fu_result.get("month_break_recoverable") and selected_use_god
+                and selected_use_god.get("is_at_day") and month_break_support(
+                    selected_use_god, day_branch, day_element, fu_result["use_god_element"],
+                    yao_lines, month_branch=month_branch) == "on_day"):
+            fu_result["month_break_modifier"] = 1.0
+            fu_result["month_break_modifier_reason"] = "伏神有引出条件，月冲临日，按不破论"
         fu_result["moving_births_use"] = moving_births_use(
             yao_lines, fu_result.get("use_god_element", ""), month_branch, day_branch)
         fu_result["hidden_births_use"] = hidden_births_use(

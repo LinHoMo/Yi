@@ -190,8 +190,18 @@ QUESTION_CLASS_DEFAULT = _QUESTIONS["default"]
 PARTNER_KEYS = _QUESTIONS["partner_keys"]
 TIME_WORDS = _QUESTIONS["time_words"]
 _REFERENCE_ATTRIBUTES = "|".join(map(re.escape, _QUESTIONS["purchase"]["reference_attributes"]))
-_PAID = r"(?:已(?:经)?(?:支)?付(?:清|完)?了?|(?:支)?付(?:清了?|完了?|了))"
-_PAID_GOODS = re.compile(rf"(?:{_PAID}货款|货款{_PAID})(?:\s*[，,。；;]|之?后|以后)")
+_PAY_AMOUNT = r"(?:全部|全额|所有|全数)"
+_PAID = (rf"(?:已(?:经)?|早就|早已){_PAY_AMOUNT}?(?:支付|付|交)(?:清|完)?了?|"
+         rf"{_PAY_AMOUNT}?(?:支付|付|交)(?:清了?|完了?|了)")
+_WHEN_PAID = r"(?:刚才|刚刚|早先|之前|[前昨今]天|上(?:个?月|周|星期)[一二三四五六日天]?)"
+_PAID_GOODS = re.compile(
+    rf"(?:(?:{_PAID})(?:{_PAY_AMOUNT}的?|这笔)?货款|货款(?:我们?)?{_WHEN_PAID}?(?:{_PAID}))(?:之?后|以后)?"
+)
+_REPAY_TIME = r"(?:在|到)?(?:[今明后]天|[本这下]个?月|[本这下]?(?:周|星期)[一二三四五六日天]?|月底|月末|何时|什么时候)前?"
+_SELF_REPAY = re.compile(
+    rf"(?:我们?|自己)(?:能否|能不能|可以|可否|按时|准时|如期|提前|{_REPAY_TIME}|要|想|能|会|把|将|的|这笔|欠款|债务){{0,6}}"
+    r"(?:还?欠|还款|还(?:朋友|同事|家人|他|她|对方)?钱|还债|还清|还上|偿还|归还|结清)|还清(?:债|贷款)|还给(?:他|她|对方)"
+)
 
 
 def _purchase_reference_unit(obj: str, purchase: dict) -> str | None:
@@ -213,30 +223,28 @@ def _purchase_reference_unit(obj: str, purchase: dict) -> str | None:
     return count[1] if count else None
 
 
-def _paid_before_purchase(q: str) -> bool:
-    """已完成的付款陈述只能让位给后续求购，退款、收款等诉求保留原优先级。"""
+def _main_request(q: str) -> str:
+    """只在另有明确诉求时略去已付款的背景，保留尚待退还或追收的款项。"""
     purchase = _QUESTIONS["purchase"]
-    paid = _PAID_GOODS.search(q)
-    if not paid:
-        return False
-    rest = q[paid.end():]
-    remainder = q[:paid.start()] + " " + rest
-    for row in _QUESTIONS["phrases"]:
-        if row["topic"] == "款项收回" and any(word in remainder for word in row["keywords"]):
-            return False
-    if any(word in remainder for word in purchase["payment_request"]):
-        return False
-    # 不能让交易经过中的“买车”盖过末句追问钱款。
-    last = re.split(r"[，,。；;？！?!]", rest.rstrip("。；;？！?! "))[-1]
-    if any(word in last for word in purchase["profit"]):
-        return True
-    return "钱" not in last and any(verb in last.replace("买卖", "") for verb in purchase["verbs"])
+    remainder, count = _PAID_GOODS.subn(" ", q)
+    request = remainder.replace("买回来", "买回").replace("买卖", "")
+    if not count or any(word in request for word in purchase["payment_request"]):
+        return q
+    if re.search(r"发货|到货|送到|没收到|未收到|签收", request) and not re.search(r"钱|款|账|发票", request):
+        return remainder.strip(" ，,。；;？！?!")
+    if any(verb in request for verb in purchase["verbs"]) or any(word in request for word in purchase["profit"]):
+        return remainder.strip(" ，,。；;？！?!")
+    return q
 
 
 def _purchase_focus(q: str) -> tuple[str, str] | None:
     """《增删卜易》525、528–529 行，《易冒》1302 行。只看求购的宾语，渠道名不作宾语。"""
     purchase = _QUESTIONS["purchase"]
-    if not any(verb in q for verb in purchase["verbs"]) and "卖" not in q:
+    if re.search(r"发货|到货|送到|没收到|未收到|签收", q) and not any(word in q for word in purchase["exclude"]):
+        for item in purchase["objects"]:
+            if any(word in q for word in item["keywords"]):
+                return "物品交付", item["use_key"]
+    if not any(verb in q for verb in purchase["verbs"] + purchase["sale"]):
         return None
     if any(word in q for word in purchase["profit"]):
         return "买卖获利", "求财"
@@ -258,6 +266,8 @@ def _purchase_focus(q: str) -> tuple[str, str] | None:
         if unit and unit not in row["units"]:
             continue
         if any(word in obj for word in row["keywords"]):
+            if text[:end].endswith(("索回", "取回")):
+                return "取回物品", row["use_key"]
             return row["topic"], row["use_key"]
     return None
 
@@ -265,7 +275,7 @@ def _purchase_focus(q: str) -> tuple[str, str] | None:
 def question_context(text: str) -> dict:
     """整词优先。传统题类驱动计分，主题分别投影到持世、判定、解读与建议。"""
     from yishu_core.symbols import normalize_question_text
-    q = normalize_question_text(str(text or "")).casefold()
+    q = _main_request(normalize_question_text(str(text or "")).casefold())
 
     def hits(words):
         return any(word and word in q for word in words)
@@ -294,22 +304,45 @@ def question_context(text: str) -> dict:
             cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
             key = row.get("use_key")
             break
-    if focus in ("财务往来", "所问之事", "行人归期", "天气") or (
-            focus == "款项收回" and _paid_before_purchase(q)):
+    collection = _QUESTIONS["collection"]
+    # “我还朋友钱”的称谓是收款人。付款角色和收款主题共用同一笔还款事实。
+    repayment = _SELF_REPAY.search(q)
+    if (focus in ("人际沟通", "所问之事", "财务往来") and repayment
+            and repayment[0].endswith("钱") and not hits(collection["creditor"])):
+        focus, key = "款项收回", "讨债"
+        cls = _QUESTIONS["topics"][focus]["class"]
+    if focus == "款项收回" and "人情" in q and not re.search(r"款|钱|元|账|借贷", q):
+        focus, key, cls = "人际沟通", None, QUESTION_CLASS_DEFAULT
+    # “欠我”也可能是欠人情，只在明示为金钱时补作收款题。
+    if focus in ("所问之事", "行人归期", "人际沟通") and re.search(
+            r"欠我(?:们)?(?:钱|款|[零〇一二三四五六七八九十百千万亿两0-9.,]+(?:元|块))", q):
+        focus, key = "款项收回", "讨债"
+        cls = _QUESTIONS["topics"][focus]["class"]
+    if (focus in ("款项收回", "合作", "所问之事") and hits(collection["cooperation"])
+            and not hits(collection["payment"])):
+        focus, key = "合作", "对方履约"
+        cls = QUESTION_CLASS_DEFAULT
+    if focus in ("财务往来", "所问之事", "行人归期", "天气"):
         purchase = _purchase_focus(q)
         if purchase:
             focus, key = purchase
             cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
+        elif focus == "财务往来" and key is None and re.search(r"价.{0,4}[涨跌]|[涨跌]价", q):
+            key = "价格"
     topic = _QUESTIONS["topics"][focus]
     if chronic and topic.get("domain") == "疾病":
         cls = "疾病·久病"
     ask = ("地点" if hits(_QUESTIONS["location_words"]) and cls == "失物" else
            "时间" if hits(TIME_WORDS) else "趋势")
-    return {"class": cls, "focus": focus, "ask": ask, "scenario": topic.get("scenario", ""),
-            "domain": topic.get("domain", ""), "advice": topic.get("advice", ""),
-            "use_key": key,
-            "payer": focus == "款项收回" and hits(("还清债", "我还款", "我还债", "还清贷款", "我欠的"))
-            and not hits(("欠我", "还给我", "借我的", "他还", "她还"))}
+    receipt = focus == "款项收回"
+    payer = receipt and bool(repayment) and not hits(collection["creditor"])
+    context = {"class": cls, "focus": focus, "ask": ask, "scenario": topic.get("scenario", ""),
+               "domain": topic.get("domain", ""), "advice": topic.get("advice", ""),
+               "use_key": key, "payer": payer}
+    recovering_loan = "借款" in q and hits(collection["creditor"])
+    if receipt and not payer and (hits(collection["debt"]) or recovering_loan) and not hits(collection["refund"]):
+        context["collecting"] = True
+    return context
 
 
 def classify_question(text: str) -> str:

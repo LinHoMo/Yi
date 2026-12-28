@@ -205,6 +205,7 @@ def test_static_break_requires_effective_moving_source(date, lines, kind, active
         assert not changes
     assert strength["moving_births_use"] == active
     assert ("yuan_moving" in reading["bing_yao"]["medicine_codes"]) == active
+
     assert ("原神生用" in chain["pattern_tags"]) == active
     assert ("动空" in chain["pattern_tags"]) == (lines == "787767")
     assert ("动则生而不为空" in chain["pattern_tags"]) == (active and lines == "787767")
@@ -348,3 +349,115 @@ def test_current_support_is_distinct_from_change_score(day, question, lines, kin
     assert chain["step3_strength_analysis"]["moving_births_use"] == active
     assert ("原神生用" in chain["pattern_tags"]) == active
     assert ("yuan_moving" in reading["bing_yao"]["medicine_codes"]) == active
+
+
+@pytest.mark.parametrize("day,lines,state,reason", [
+    ("03-15", "798778", "near_supported", "暂不作退论"),
+    ("08-15", "798778", "await_fill", "变爻寅月破"),
+    ("09-15", "798778", "await_fill", "本爻卯月破"),
+    ("11-08", "798878", "bound_source", "合住"),
+])
+def test_deferred_retreat_is_consistent_across_all_steps(day, lines, state, reason):
+    question = "回款何时到账？" if state == "bound_source" else "近三日回款能到账吗？"
+    a = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"2026-{day} 12:00"))
+    chain = a["thinking_chain"]
+    row = chain["step4_change_analysis"]["details"][0]
+    assert row["retreat_state"] == state and reason in row["effect_on_usegod"]
+    assert reason in a["advanced_analysis"]["advance_retreat"]["summary"]
+    assert "化退神" not in chain["pattern_tags"]
+    result = chain["step5_synthesis"]
+    assert not {r["pattern"] for r in result["classical_quotes"]} & {"退神", "回头生"}
+    assert not result["verdict_change"]
+    effect = next(r for r in result["factor_contributions"] if r["factor"] == "change")
+    assert effect["polarity"] == 0
+    if state == "bound_source":
+        assert chain["step4_change_analysis"]["net_effect"] == 0.7 and not row["generates_use"]
+        assert chain["step4_change_analysis"]["current_effect"] == effect["score"] == -0.3
+    else:
+        assert row["effect_score"] == 0
+        window = a["conclusion"]["应期窗口"]
+        period = window["所问时段"]
+        assert period["止"] == f"2026-{day[:2]}-18"
+        assert window["候选"] and all(period["起"] <= d <= period["止"] for d in window["候选"])
+        assert "忌值忌冲" not in str(result["yingqi_dates"])
+
+
+@pytest.mark.parametrize("question,near", [
+    ("今天回款能到账吗", True), ("近三日，回款能到账吗？", True), ("未来三天内回款何时到账？", True),
+    ("接下来7日回款能到账吗", True), ("未来八天内回款能到账吗？", False), ("回款能到账吗？", False),
+    ("近三日一直未到账，回款何时到账？", False), ("最近三日没收到钱，何时到账？", False),
+])
+def test_retreat_short_window_uses_calendar_days(question, near):
+    a = analyze(chart("manual", question, yao="7,9,8,7,7,8", datetime_str="2026-03-15 12:00"))
+    row = a["thinking_chain"]["step4_change_analysis"]["details"][0]
+    assert (row.get("retreat_state") == "near_supported") == near
+    assert row["effect_score"] == (0 if near else -1)
+
+
+@pytest.mark.parametrize("question,day,lines,end,expected", [
+    ("未来一周回款能到账吗", "11-08", "798878", "11-15", ["11-14"]),
+    ("接下来一个星期回款能到账吗", "11-08", "798878", "11-15", ["11-14"]),
+    ("回款何时到账，未来三天吗？", "09-15", "798778", "09-18", ["09-18", "09-17"]),
+    ("回款何时到账，三天内吗？", "09-15", "798778", "09-18", ["09-18", "09-17"]),
+])
+def test_explicit_duration_applies_before_and_after_time_question(question, day, lines, end, expected):
+    from narrate import brief
+    from render import render, render_html
+
+    a = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"2026-{day} 12:00"))
+    window = a["conclusion"]["应期窗口"]
+    assert window["所问时段"]["止"] == f"2026-{end}"
+    assert window["候选"] == [f"2026-{date}" for date in expected]
+    for report in (brief(a), render(a), render_html(a)):
+        assert "2026-09-26" not in report and "2026-11-19" not in report
+        assert all(date in report for date in window["候选"])
+
+
+@pytest.mark.parametrize("question,unit,token,period", [
+    ("回款哪年能到账？", "年", "卯年", "2035年立春"),
+    ("回款哪一年到账？", "年", "卯年", "2035年立春"),
+    ("回款几月份到账？", "月", "卯月", "2027年3月至4月"),
+    ("明年回款哪个月到账？", "月", "卯月", "2027年3月至4月"),
+])
+def test_time_unit_matches_selected_ladder_and_trace(question, unit, token, period):
+    from narrate import brief
+    from render import render, render_html
+
+    source = chart("manual", question, yao="7,9,8,7,7,8", datetime_str="2026-09-15 12:00")
+    a = analyze(source, compare_profile_id="liuyao.profile.yimao")
+    con = a["conclusion"]
+    window = con["应期窗口"]
+    assert window["所问单位"] == unit and not window["候选"] and not con["应期明细"]
+    assert window["分级候选"][0]["token"] == token
+    trace = [r for r in a["rule_trace"] if r["stage"] == "应期"]
+    assert trace[0]["rule_id"] == "liuyao.yingqi_rules" and token in trace[0]["condition"]
+    assert not any(r["rule_id"] for r in trace[1:])
+    for report in (brief(a), render(a), render_html(a)):
+        assert token in report and period in report
+        assert "候选日按" not in report and "2026-09-26" not in report
+    other = a["profile_comparison"]
+    assert not other["conclusion"]["应期窗口"]["分级候选"]
+    assert not any(r["rule_id"] for r in other["rule_trace"] if r["stage"] == "应期")
+    assert "应期受限" in brief(analyze(source, profile_id="liuyao.profile.yimao"))
+
+
+def test_month_period_is_filtered_before_ranking_and_day_questions_keep_their_unit():
+    a = analyze(chart("manual", "今年回款几月份到账？", yao="7,9,8,7,7,8", datetime_str="2026-09-15 12:00"))
+    window = a["conclusion"]["应期窗口"]
+    assert [row["token"] for row in window["分级候选"]] == ["戌月"]
+    assert not any(row["rule_id"] == "liuyao.yingqi_rules" for row in a["rule_trace"])
+    assert not timing.requested_unit("回款几月几日到账")
+    assert not timing.requested_unit("回款何年月日到账")
+
+
+def test_calendar_periods_use_local_wall_time_and_only_tabulated_boundaries():
+    # 2026 立春在北京时间 2 月 4 日 04:01:51，对应纽约 2 月 3 日 15:01:51。
+    pool = {"yingqi_years": ["巳年"]}
+    moment = {"datetime": "2026-02-03 16:00"}
+    assert timing.ranked_periods(pool, "年", moment, None)[0]["period"].startswith("2025年")
+    for local in (dict(moment, time_base={"tz": "America/New_York"}),
+                  dict(moment, time_base={"utcoffset_min": -300}),
+                  {"datetime": "2026-02-03T16:00:00-05:00"}):
+        assert timing.ranked_periods(pool, "年", local, None)[0]["period"].startswith("2037年")
+    assert not timing.ranked_periods(pool, "年", {"datetime": "9999-12-31 16:00"}, None)
+    assert not timing.ranked_periods(pool, "年", {}, None)

@@ -244,7 +244,9 @@ _REL_TOKEN = (r"(?:今天|今日|今晚|明天|明日|明晚|后天|大后天|"
               + _WEEKDAY_TOKEN + r")")
 _DURATION_TOKEN = r"(?:\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(?:天|日|周|星期|礼拜|月|年)"
 _WINDOW_TOKEN = re.compile(
-    rf"(?:(?P<dur>{_DURATION_TOKEN})(?:之内|以内|内)|(?P<rel>{_REL_TOKEN})(?:之前|以前|以内|内|前)?)"
+    rf"(?:(?P<dur>{_DURATION_TOKEN})(?:之内|以内|内)|"
+    rf"(?P<ahead>(?<!最)近|未来|接下来)(?P<span>{_DURATION_TOKEN})(?:之内|以内|内)?|"
+    rf"(?P<rel>{_REL_TOKEN})(?:之前|以前|以内|内|前)?)"
 )
 #: 「明年春节」「今年中秋」这类“年份限定 + 农历节日”：年份词只用来选节日所在农历年。
 _YEAR_QUALIFIED_LUNAR = re.compile(
@@ -397,17 +399,33 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
     found = []
     for match in _WINDOW_TOKEN.finditer(text):
         token = match.group(0)
-        base = match.group("dur") or match.group("rel")
+        base = match.group("dur") or match.group("span") or match.group("rel")
         if base in ("周", "星期", "礼拜"):
             continue
+        if match.group("ahead") == "近":
+            # “近三日一直没到账”是已经发生的背景；只有问接下来会怎样才设截止日。
+            clause = re.split(r"[，,。；;？！?!]", text[match.end():].lstrip(" ，,"), maxsplit=1)[0]
+            if not re.search(r"能|会|可以|可否|有望|是否|哪天|何时|何日|几号|吗|么", clause):
+                continue
+            if re.search(r"一直|已经|以来|没(?:有)?[收到]|未(?:能)?到账|过去", clause):
+                continue
         if time_question:
-            tail = text[match.end():]
-            if not re.match(
+            tail = text[match.end():].lstrip(" ，,")
+            # 明示的将来时段可隔着所问对象，如“未来三日内货款何时到账”。
+            if match.group("span") or match.group("dur") or base in ("今年", "明年"):
+                tail = re.split(r"[，,。；;？！?!]", tail, maxsplit=1)[0]
+                # “回款何时到账，未来三天吗”反过来限定前面的时间问句。
+                previous = re.split(r"[。；;？！?!]", text[:match.start()])[-1]
+                postfix = (re.fullmatch(r"(?:之?内|左右)?(?:吗|么|呢|吧)?\s*", tail)
+                           and any(word in previous for word in TIME_WORDS))
+                if not postfix and not any(word in tail for word in TIME_WORDS):
+                    continue
+            elif not re.match(
                 r"^(?:内|里|的|大概|最早|最晚|具体|大约|\s)*(?:"
                 + "|".join(map(re.escape, TIME_WORDS)) + ")", tail
             ):
                 continue
-        found.append((base, token, bool(match.group("dur"))))
+        found.append((base, token, bool(match.group("dur") or match.group("span"))))
     if len({item[1] for item in found}) != 1 or not instant:
         return None
     try:
@@ -439,6 +457,77 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
     else:
         return None
     return {"原词": token, "起": anchor.isoformat(), "止": hi.isoformat()}
+
+
+def requested_unit(question: str) -> str:
+    """只按明确所问单位选阶梯。时长、年内截止与问哪一年含义不同。"""
+    text = question or ""
+    if re.search(r"(?:哪一?个?|何|几)月(?!几日|几号|哪天|哪日)", text):
+        return "月"
+    if re.search(r"(?:哪一?|何)年(?!月|几月|哪月|何月)", text):
+        return "年"
+    return ""
+
+
+def ranked_periods(timing: dict, unit: str, moment: dict, limit: dict | None) -> list[dict]:
+    """将该级候选支映射到最近一次相应节令区间，顺序仍按本级推演。"""
+    from datetime import timezone
+    from time_tz import BEIJING_STD_OFFSET, resolve_zone
+    from yishu_core.ganzhi_calendar import TWELVE_JIE, year_ganzhi_index
+    from yishu_core.solar_terms import table_instant, table_range, term_order
+
+    pool = timing.get("yingqi_months" if unit == "月" else "yingqi_years") or []
+    instant = moment.get("datetime")
+    if not pool or not instant:
+        return []
+    rules = {r["token"]: r["rule"] for r in timing.get("timing_rules") or [] if r["unit"] == unit}
+    anchor = datetime.fromisoformat(instant)
+    base = moment.get("time_base") or {}
+    zone = anchor.tzinfo or BEIJING_STD_OFFSET
+    if base.get("tz"):
+        zone = resolve_zone(base["tz"])
+    elif base.get("utcoffset_min") is not None:
+        zone = timezone(timedelta(minutes=base["utcoffset_min"]))
+    anchor = anchor.replace(tzinfo=None)
+    start = max(anchor, datetime.fromisoformat(limit["起"])) if limit else anchor
+    first_year, last_year = table_range()
+    if first_year is None or last_year is None or not first_year <= start.year <= last_year:
+        return []
+    stop = datetime.fromisoformat(limit["止"]) + timedelta(days=1) if limit else None
+    periods = {}
+    # 两端均须有表内交节时刻。先在北京轴定支，再把区间换回起卦地民用时间。
+    boundaries = []
+    order = term_order()
+    for year in range(start.year - 1, start.year + (3 if unit == "月" else 14)):
+        for name, _, index in TWELVE_JIE:
+            if unit == "年" and name != "立春":
+                continue
+            term = table_instant(year, order.index(name))
+            if term is None:
+                boundaries.append((None, None))
+                continue
+            if unit == "年":
+                index = year_ganzhi_index(term, "instant") % 12
+            local = term.replace(tzinfo=BEIJING_STD_OFFSET).astimezone(zone).replace(tzinfo=None)
+            boundaries.append((local, index))
+    for (begin, index), (end, _) in zip(boundaries, boundaries[1:]):
+        if begin is None or end is None or end <= start or (stop and begin >= stop):
+            continue
+        token = EARTHLY_BRANCHES[index] + unit
+        if token not in pool or token in periods:
+            continue
+        if unit == "年" and not limit:
+            label = f"{begin.year}年立春至{end.year}年立春前"
+        else:
+            first, last = max(begin, start), min(end, stop) if stop else end
+            last -= timedelta(seconds=1)
+            label = f"{first.year}年{first.month}月"
+            if first.year != last.year:
+                label += f"至{last.year}年{last.month}月"
+            elif first.month != last.month:
+                label += f"至{last.month}月"
+        periods[token] = {"token": token, "period": label, "rule": rules.get(token, "")}
+    return [periods[t] for t in pool if t in periods][:3]
 
 
 # ────────────────────────────────────────────────────────────────
@@ -1042,7 +1131,9 @@ def _rank_candidates(r: dict, use_god_branch: str, use_god_element: str, strengt
     # 用神化退神：《增删卜易》源L969 逐字「化退神、忌值忌冲：如酉化申，乃为退神」，同条又逐字
     # 「有应申月日者，有应寅日月者」——「值」（变出之支，已在上方化出之支档排）与「冲」并列两支，
     # 旧实现只有值一支。604 批已证应期层只能改「支在不在表里」，故此处只补一支、不动名次。
-    if _ks_os.environ.get("YI_HUATUI", "1") != "0" and _chg_ug:
+    retreat_pending = any(d.get("retreat_state") and d.get("line_role") == "用神"
+                          for d in (r.get("_step4_data") or {}).get("details", []))
+    if _ks_os.environ.get("YI_HUATUI", "1") != "0" and _chg_ug and not retreat_pending:
         _ht = huatui_chong_branch(use_god_branch, _chg_ug)
         if _ht:
             _rank(ranked, _ht, "用神化退神，忌值忌冲")

@@ -417,10 +417,7 @@ class _Ctx:
 
     @property
     def yongshen_first_change_type(self) -> str:
-        yms = self.yongshen_moving_lines()
-        if not yms:
-            return ""
-        return (self.changes.get(int(yms[0].get("position", -1)), {}) or {}).get("change_type", "")
+        return next(self.effective_use_changes(), "")
 
     # ── 变鬼三分支互斥派生 ──
     @property
@@ -537,6 +534,16 @@ class _Ctx:
         return [y for y in self.lines
                 if y.get("six_relation") == self.ug_cat and y.get("is_moving")]
 
+    def effective_use_changes(self):
+        """压档只看实际所选用爻。近事有扶、空破候填的退形尚未发生。"""
+        for change in self.changes.values():
+            if change.get("line_role") == "用神" and not change.get("retreat_state") and not change.get("advance_state"):
+                yield change.get("change_type") or ""
+        # 老版本输入仅有爻位与变化类型，仍按原位置表解析。
+        if not any("line_role" in change for change in self.changes.values()):
+            for line in self.yongshen_moving_lines():
+                yield self.changes.get(int(line.get("position", -1)), {}).get("change_type") or ""
+
     # ── 主象随自占/代占换位（第九十二批 cap）────────────────────────
     @property
     def role(self) -> str:
@@ -614,8 +621,7 @@ def _eval_predicate(ctx: _Ctx, key: str, want) -> bool:
     if key == "yongshen_moving":
         return bool(ctx.yongshen_moving_lines())
     if key == "yongshen_change_type_contains":
-        return any(want in (ctx.changes.get(int(y.get("position", -1)), {}) or {}).get("change_type", "")
-                   for y in ctx.yongshen_moving_lines())
+        return any(want in kind for kind in ctx.effective_use_changes())
     if key == "world_six_relation":
         return ctx.world_six_rel == want
     if key == "world_changed_relation":
@@ -688,8 +694,7 @@ def _eval_predicate(ctx: _Ctx, key: str, want) -> bool:
     if key == "yuan_moved_bad":
         return ctx.yuan_moved_bad == bool(want)
     if key == "yongshen_moving_change_type_in":
-        return any((ctx.changes.get(int(y.get("position", -1)), {}) or {}).get("change_type") in (want or [])
-                   for y in ctx.yongshen_moving_lines())
+        return any(kind in (want or []) for kind in ctx.effective_use_changes())
     if key == "shihua_branch2_active":
         return ctx.shihua_branch2_active == bool(want)
     # ── 救应格局谓词（A1/A2）──

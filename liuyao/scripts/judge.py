@@ -30,7 +30,7 @@ from kernel_path import ensure_kernel_on_path as _ensure  # noqa: E402
 
 _ensure(__file__)
 
-from yishu_core.symbols import BRANCH_ELEMENTS  # noqa: E402  五行真值源，不在本模块复制
+from yishu_core.symbols import BRANCH_ELEMENTS, normalize_question_text  # noqa: E402  五行真值源，不在本模块复制
 from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE, question_context, reading_context  # noqa: E402  六冲/六合卦表真值源
 
 # 方向三态；置信三档。与 data/rules/judgment_table.json 的 axes 同义。
@@ -89,10 +89,12 @@ def facts(result: dict) -> dict:
     # 「有气」不是单看月令标签：日辰生扶（书证 A3：日辰能生克卦爻）也算有气，
     # 这正是标 极弱 却书判吉的那批例子的入口（见 judge_shadow 的逐例事实表）。
     rooted = level in ROOTED or day_mod > 1.0
-    net = s4.get("net_effect")
+    net = s4.get("current_effect", s4.get("net_effect"))
     net = float(net) if isinstance(net, (int, float)) else 0.0
     rescued = bool(s4.get("favorable_changes")) or float(s4.get("greedy_harmony_score") or 0) > 0
-    month_break = bool(s3.get("is_month_break"))
+    # 《增删》991 行。临日已解、静而有助、无助静破须与旺衰步骤一致。
+    month_break = bool(s3.get("is_month_break")) and s3.get("month_break_modifier") != 1.0
+    unsupported = s3.get("month_break_unsupported", not s3.get("month_break_recoverable"))
     moving = bool(sel.get("is_moving"))
     true_void = bool(s3.get("is_true_void"))
     ji_moving = any(p.get("is_moving") for p in ji_positions if isinstance(p, dict))
@@ -112,9 +114,9 @@ def facts(result: dict) -> dict:
     yuan_el = yuan.get("element") or ""
     ji_el = ji.get("element") or ""
     yuan_ke_ji = bool(yuan_el and ji_el and KE.get(yuan_el) == ji_el)
-    yuan_ji_both = yuan_moving and ji_moving
-    # 元神有力：动（书证 Z8）或接续相生克忌（书证 Z11）
-    yuan_power = yuan_moving or yuan_ke_ji
+    # 旧档缺逐位传生结论时沿用原判。新档以实际明暗生扶为准（《增删》551、1480 行）。
+    yuan_power = s3.get("moving_births_use", yuan_moving or yuan_ke_ji) or s3.get("hidden_births_use", False)
+    yuan_ji_both = yuan_power and yuan_moving and ji_moving
     # 忌神无力：静临空破／与元神同动（书证 Z9）／忌神反生元神（接续相生，书证 Z11）
     # 321 批修 bug：此处原写成 `... or ji_pos`，而 ji_pos 是**列表**——
     # 于是 `if 忌神无力` 恒真（任何忌神都在位即成立）。此处必须是 bool。
@@ -144,6 +146,7 @@ def facts(result: dict) -> dict:
         "用神克世": world_killed_by_god, "忌神克世": world_killed_by_ji,
         "用神现": present, "用神有根": rooted, "动变净效": net, "有救有帮": rescued,
         "用神月破": month_break, "用神发动": moving, "用神真空": true_void,
+        "静破无助": month_break and not moving and unsupported,
         "忌神发动": ji_moving, "合处逢冲": he_chong, "冲中逢合": chong_he,
         "原神发动": yuan_moving, "原神有力": yuan_power, "忌神无力": ji_no_power,
         "接续相生": yuan_ke_ji, "元神忌神同动": yuan_ji_both,
@@ -262,9 +265,9 @@ def judge(result: dict) -> dict:
     else:
         dissent.append("用神无根：旺衰不足（书证 E1 后半）")
     if f["动变净效"] > 0:
-        support.append("动变净生用：净效 %+.2f" % f["动变净效"])
+        support.append("动变合计加分：净效 %+.2f" % f["动变净效"])
     elif f["动变净效"] < 0:
-        dissent.append("动变净克用：净效 %+.2f" % f["动变净效"])
+        dissent.append("动变合计减分：净效 %+.2f" % f["动变净效"])
     if f["有救有帮"]:
         support.append("有救有帮（书证 E2）")
     if f["用神月破"]:
@@ -308,7 +311,7 @@ def judge(result: dict) -> dict:
     if (not f["用神有根"]) and f["动变净效"] < 0 and not f["有救有帮"] and not f["忌神无力"]:
         return cell("不成", "高", "用神无根而受克，无救，且忌神有力", ["E1", "Z9"])
     # ── R2 不成·中：月破而静（F2 的分界：破而动仍能伤，破而静到底破）──
-    if f["用神月破"] and not f["用神发动"]:
+    if f["静破无助"]:
         return cell("不成", "中", "用神月破而静、无发动自救", ["F1", "F2"])
     # ── R3 不成·低：忌神发动无制，或用神不现 ──
     # “无制”须以忌神并非无力为前提；同动受制时不能一边列“忌神无力”一边按无制压凶。
@@ -339,6 +342,14 @@ def judge(result: dict) -> dict:
     return cell("滞", "低", "九格未覆盖，按未决处理（不冒充平吉）", ["F5"])
 
 
+def is_price_question(question: str, context: dict) -> bool:
+    """两口径共用。求利、退差价与涨薪各有所问，不能只凭「价」「涨」判市场涨落。"""
+    if context.get("domain") != "求财" or context.get("focus") not in (None, "财务往来"):
+        return False
+    q = normalize_question_text(question or "")
+    return any(key in q for key in PRICE_KEYS)
+
+
 def axis_of(result: dict) -> tuple[str, str]:
     """判断这道题属不属于"吉凶轴"。
 
@@ -353,7 +364,7 @@ def axis_of(result: dict) -> tuple[str, str]:
         return "取用未定", "需确认取用关系，不作成败复核"
     if context["advice"] in ("天气", "寻人", "胎产"):
         return context["advice"], "本题不宜按一般成败复核"
-    if context["domain"] == "求财" and any(k in q for k in PRICE_KEYS):
+    if is_price_question(q, context):
         return "价势", "题问价势（涨落），方向轴是价不是事成败"
     if context.get("ask") == "地点":
         return "地点", "问寻物方位，不按成败判定"

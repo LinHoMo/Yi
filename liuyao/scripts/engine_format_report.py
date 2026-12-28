@@ -164,7 +164,7 @@ def _step3_body(step3: dict) -> list:
 
 
 def _step4_body(step4: dict) -> list:
-    net_eff = step4.get("net_effect", 0)
+    net_eff = step4.get("current_effect", step4.get("net_effect", 0))
     net_desc = step4.get("net_effect_description", "无动爻")
     lines = [f"  │ 动变净效应：{net_eff:+.2f}（{net_desc}）"]
     desc4 = step4.get("description", "")

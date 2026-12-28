@@ -365,8 +365,8 @@ def step2_identify_use_god(r: dict) -> dict:
                 "is_month_break": _is_chong(fu_shen_tmp.get("branch"), month_branch),
                 "is_moving": False,
                 "is_world": False,
-                "is_at_month": False,
-                "is_at_day": False,
+                "is_at_month": bool(month_branch and fu_shen_tmp.get("branch") == month_branch),
+                "is_at_day": bool(day_branch and fu_shen_tmp.get("branch") == day_branch),
                 # 638 批：伏藏用神不作空论——《卜筮全书》源L3398 逐字「空在旁宫不断空，
                 # （即伏藏不论空亡也）」。伏神本在旁宫，旬空不折其力。
                 "is_empty": (fu_shen_tmp.get("branch", "") in (r.get("empty_branches") or []))
@@ -705,7 +705,10 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
     # 《增删卜易》源L3154「兄弟爻持世，索财不予」「应财生世，定怀忠」。
     if context["focus"] == "款项收回" and context.get("use_key") == "讨债":
         return _layer("索还款项→妻财", _QUESTION_USE_GOD_MAP["讨债"])
-    if context["focus"] in ("购买衣物", "购买车船", "购买动物", "买卖获利"):
+    # 《增删卜易》1458 行，问对方肯否配合与问钱款到账分开。
+    if context.get("use_key") == "对方履约":
+        return _layer("问对方配合→应爻", "应爻")
+    if context["focus"] in ("购买衣物", "购买车船", "购买动物", "求购珠宝", "取回物品", "物品交付", "买卖获利"):
         key = context["use_key"]
         return _layer(f"{context['focus']}按「{key}」取用", _QUESTION_USE_GOD_MAP[key])
 

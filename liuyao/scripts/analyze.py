@@ -144,12 +144,19 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
     # 不引入新事实、不改任何既有键；断言窗化的结构底座（181 批读数：支池 top-3 对
     # 书载应支覆盖 52.3%/47.6%，top-1 仅 27.3%/33.3%——信息在窗不在点）。
     # 本键是事实容器：无概率、无吉凶、无「必应」措辞（AGENTS.md §一.3 在结构层的落点）。
-    from timing import requested_window
+    from timing import ranked_periods, requested_unit, requested_window
     context = (chain.get("step2_use_god_identification") or {}).get("question_context") or {}
+    instant = (result.get("divination_time") or {}).get("datetime")
+    unit = requested_unit(result.get("question")) if context.get("ask") == "时间" else ""
     limit = None
     if context.get("ask") != "地点":
-        limit = requested_window(result.get("question"), (result.get("divination_time") or {}).get("datetime"),
+        limit = requested_window(result.get("question"), instant,
                                  time_question=context.get("ask") == "时间")
+    if unit:
+        # 问具体年月只投影相应阶梯。日池仍在思维链内，不能拿来填补缺失的月年依据。
+        periods = ranked_periods(step5.get("timing") or {}, unit, result.get("divination_time") or {}, limit)
+        yingqi_list = [f"{row['token']}（{row['period']}）" for row in periods]
+        yingqi_items = []
     win_dates: list[str] = []
     _seen_d = set()
     for _it in yingqi_items:
@@ -176,7 +183,9 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
     if limit:
         window["所问时段"] = limit
     # 月级参考只在没有匹配日，且期限覆盖自然月时作补充，不反推具体日。
-    if not win_dates and isinstance(yingqi_dates, dict):
+    if unit:
+        window.update(所问单位=unit, 分级候选=periods)
+    elif not win_dates and isinstance(yingqi_dates, dict):
         from calendar import monthrange
         months = []
         for month in yingqi_dates.get("peak_months") or []:

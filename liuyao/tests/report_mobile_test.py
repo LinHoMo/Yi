@@ -88,6 +88,30 @@ def test_purchase_subject_and_receipt_trace(question, god):
     ("货款已经付了，没买到这辆车，能退吗？", "款项收回", "妻财"),
     ("已付货款，买车的钱能否返还？", "款项收回", "妻财"),
     ("这件外套转卖有利可图，尾款能收回吗？", "款项收回", "妻财"),
+    ("货款已经付了还能买到这件衣服吗", "购买衣物", "父母"),
+    ("我已经付了全部货款，能买到这件衣服吗", "购买衣物", "父母"),
+    ("这件衣服能买到吗？货款已经付了。", "购买衣物", "父母"),
+    ("我能买到这辆车吗？货款已经付了。", "购买车船", "父母"),
+    ("这只猫能买到吗？货款已经付了。", "购买动物", "子孙"),
+    ("货款我已经付清了，能买到这辆车吗", "购买车船", "父母"),
+    ("能从二手买卖平台买到这件雨衣吗", "购买衣物", "父母"),
+    ("买车转卖能赚差价吗", "买卖获利", "妻财"),
+    ("交了货款后能买回这件衣服吗", "购买衣物", "父母"),
+    ("向他索回寄放的衣服能拿到吗", "取回物品", "父母"),
+    ("能取回寄存的车吗", "取回物品", "父母"),
+    ("已付清货款，车何时能到货", "物品交付", "父母"),
+    ("货款已全额支付，我的衣服怎么还没收到", "物品交付", "父母"),
+    ("这袋蚕种买得到吗", "购买动物", "子孙"),
+    ("养蚕出售能获利吗", "买卖获利", "妻财"),
+    ("已付清货款，能退差价吗", "款项收回", "妻财"),
+    ("货款已全部付清了，能买到这件衣服吗？", "购买衣物", "父母"),
+    ("货款我昨天已经付清了，能买到这艘船吗？", "购买车船", "父母"),
+    ("我买这件雨衣的货款已全额支付，能买到吗？", "购买衣物", "父母"),
+    ("这只兔子今天还能买到吗？货款早就付了。", "购买动物", "子孙"),
+    ("我已经付了货款，能把这辆车买回来吗？", "购买车船", "父母"),
+    ("我已经付了货款，买回来的车能退差价吗？", "款项收回", "妻财"),
+    ("买车再出售可以赚取差价吗？", "买卖获利", "妻财"),
+    ("买车转手能挣到差价吗？", "买卖获利", "妻财"),
 ])
 def test_purchase_reference_payment_and_intent(question, focus, god):
     source = chart("manual", question, yao="7,7,7,7,7,7", datetime_str="2026-12-25 15:00")
@@ -100,6 +124,120 @@ def test_purchase_reference_payment_and_intent(question, focus, god):
         trace = a["rule_trace"][0]
         assert trace["rule_id"] == (rule if god == "妻财" else None)
         assert (claim in {e["claim_id"] for e in trace["evidence"]}) == (god == "妻财")
+        assert "价势" not in brief(a) and (s2.get("use_god_policy") or {}).get("reason") != "scope"
+
+
+@pytest.mark.parametrize("question", ["我能在买卖平台买到一件雨具吗？", "能从二手买卖平台买到这把雨伞吗？"])
+def test_purchase_rain_gear_uses_protective_object(question):
+    source = chart("manual", question, yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+    for profile in (None, "liuyao.profile.yimao"):
+        result = analyze(source, profile_id=profile)
+        s2 = result["thinking_chain"]["step2_use_god_identification"]
+        assert s2["question_context"]["use_key"] == "雨具"
+        assert s2["use_god_category"] == "父母"
+        assert result["rule_trace"][0]["rule_id"] is None
+
+
+@pytest.mark.parametrize("question,role", [
+    ("对方欠我一万元，什么时候能还？", "追收"), ("何日能收回这笔借款？", "追收"),
+    ("我能讨回旧账吗？", "追收"), ("欠款人同意对账后，能收回欠款吗？", "追收"),
+    ("我能在周五还清欠款吗？", "本人还款"), ("我下个月能还清欠款吗？", "本人还款"),
+    ("这笔欠款我明天能还上吗？", "本人还款"), ("我还欠他货款，能按时还清吗？", "本人还款"),
+    ("欠款人能和我对账吗？", "对账"), ("对方会配合我对账核实欠款吗？", "对账"),
+    ("欠款人能否一起对账？", "对账"), ("对方愿意核对欠款明细吗？", "对账"),
+    ("欠款人会跟我对账吗？", "对账"), ("客户愿意和我核对欠款吗？", "对账"),
+    ("对方愿意配合我核账吗？", "对账"),
+])
+def test_debt_direction_and_reconciliation(question, role):
+    source = chart("manual", question, yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+    for profile in (None, "liuyao.profile.yimao"):
+        result = analyze(source, profile_id=profile)
+        s2 = result["thinking_chain"]["step2_use_god_identification"]
+        if role == "对账":
+            assert s2["use_god_category"] == (None if profile else "应爻")
+            assert "到账" not in brief(result)
+        else:
+            assert s2["use_god_category"] == "妻财"
+        assert ("还款进度" in brief(result)) == (role == "本人还款")
+        collection = role == "追收" and profile is not None
+        assert ("collection" in result["thinking_chain"]["step5_synthesis"]) == collection
+        assert ("B009-A14" in render(result)) == collection
+
+
+@pytest.mark.parametrize("lines,controls", [("777788", True), ("777777", False), ("777778", None)])
+def test_yimao_collection_requires_a_selected_wealth_line(lines, controls):
+    source = chart("manual", "索债能否收回欠款", yao=",".join(lines), datetime_str="2026-12-25 15:00")
+    a = analyze(source, profile_id="liuyao.profile.yimao")
+    s5 = a["thinking_chain"]["step5_synthesis"]
+    if controls is None:
+        assert "collection" not in s5 and a["conclusion"]["方向"] == "未定"
+    else:
+        assert s5["collection"]["controls"] is controls
+    for report in (brief(a), render(a), render_html(a)):
+        assert ("对方能否按约付款" in report) == bool(controls)
+    for report in (render(a), render_html(a)):
+        assert ("B009-A14" in report) == (controls is not None)
+    assert "B009-A14" not in render(analyze(source))
+
+
+@pytest.mark.parametrize("question,payer", [
+    ("我还钱能顺利吗", True), ("我向朋友借的钱我能还清吗", True), ("这笔钱我能还给他吗", True),
+    ("货款月底前能到账吗", False), ("买车转卖能赚价差吗", False), ("我还给他衣服他会收吗", False),
+    ("对方欠我的人情，何时能还", False), ("我欠他的人情能还清吗", False), ("我还朋友钱能还清吗", True),
+    ("我还朋友钱", True), ("我还同事钱能按时吗", True),
+    ("欠款人肯配合对账吗", False), ("通过起诉追债能收回欠款吗", False), ("车价会涨吗", False),
+])
+def test_yimao_collection_excludes_other_requests(question, payer):
+    source = chart("manual", question, yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+    a = analyze(source, profile_id="liuyao.profile.yimao")
+    assert "collection" not in a["thinking_chain"]["step5_synthesis"]
+    assert "B009-A14" not in render(a)
+    assert ("还款进度" in brief(a)) == payer
+    if "对账" in question:
+        assert analyze(source)["thinking_chain"]["step2_use_god_identification"]["use_god_category"] == "应爻"
+        assert "到账" not in brief(a)
+    if "车价" in question:
+        assert "价势" in brief(analyze(source)) and "口径受限" in brief(a)
+
+
+@pytest.mark.parametrize("day,lines,kind,score", [
+    ("08-10", "787686", "动化长生", 1), ("11-12", "787686", "巳月破", 0),
+    ("06-10", "787797", "月生能否解救存疑", 0), ("09-07", "787797", "未旬空", 0),
+])
+def test_yimao_growth_requires_an_effective_changed_branch(day, lines, kind, score):
+    source = chart("manual", "合同能签成吗", yao=",".join(lines), datetime_str=f"2026-{day} 12:00")
+    a = analyze(source, profile_id="liuyao.profile.yimao")
+    rows = a["thinking_chain"]["step4_change_analysis"]["details"]
+    row = next(r for r in rows if r["changed_branch"] in ("巳", "未"))
+    assert kind in row["change_type"]
+    if row["line_role"] == "用神":
+        assert row["effect_score"] == score
+    for report in (render(a), render_html(a)):
+        assert ("B009-A13" in report) == (kind == "动化长生")
+    assert all(r["changed_branch"] is None and not r["change_growth"] for r in rows if r["change_type"] == "暗动")
+
+
+def test_reversing_debt_roles_changes_the_collection_check():
+    for question, payer in (("我还朋友钱", True), ("朋友还我钱了吗", False)):
+        source = chart("manual", question, yao="7,7,7,7,8,8", datetime_str="2026-12-25 15:00")
+        for profile in (None, "liuyao.profile.yimao"):
+            a = analyze(source, profile_id=profile)
+            s2 = a["thinking_chain"]["step2_use_god_identification"]
+            assert s2["use_god_category"] == "妻财" and s2["question_context"]["payer"] == payer
+            assert ("B009-A14" in render(a)) == (bool(profile) and not payer)
+
+
+def test_yimao_changed_fire_and_other_moving_fire_have_distinct_targets():
+    from yimao import _changes
+    scene = dict(day_branch="卯", day_element="木", month_branch="申", month_element="金", empty_branches=[])
+    lines = [dict(position=1, six_relation="父母", earthly_branch="丑", changed_branch="巳", is_moving=True),
+             dict(position=2, six_relation="官鬼", earthly_branch="巳", changed_branch="午", is_moving=True)]
+    use = dict(position=1, element="土")
+    main, other = _changes(lines, scene, use)["details"]
+    assert main["change_growth"] == "绝" and main["effect_score"] == -1
+    assert other["effect_on_usegod"] == "生用" and other["effect_score"] == 1
+    scattered = _changes(lines, dict(scene, day_branch="未", day_element="土"), use)["details"][0]
+    assert scattered["scattered"] and not scattered["change_growth"] and not scattered["effect_score"]
 
 
 @pytest.mark.parametrize("question", [
@@ -515,6 +653,8 @@ def test_modern_application_and_draw_questions_are_routed():
         "验收能过吗": ("项目进展", "妻财", "交付清单"),
         "能不能按时上线": ("项目进展", "妻财", "交付清单"),
         "什么时候能生孩子": ("胎产", "子孙", "产科"),
+        "何年生子": ("胎产", "子孙", "产科"),
+        "哪年能生孩子": ("胎产", "子孙", "产科"),
         "什么时候能拿到毕业证": ("文书进度", "父母", "受理回执"),
     }
     for question, (focus, god, advice_word) in expected.items():
@@ -522,6 +662,12 @@ def test_modern_application_and_draw_questions_are_routed():
         s2 = a["thinking_chain"]["step2_use_god_identification"]
         assert (s2["question_context"]["focus"], s2["use_god_category"]) == (focus, god), question
         assert advice_word in brief(a), question
+
+
+def test_birth_terms_do_not_match_unrelated_words():
+    for question in ("一生子女缘如何", "哪年出生子时"):
+        a = _reading(question)
+        assert a["thinking_chain"]["step2_use_god_identification"]["question_context"]["focus"] != "胎产"
 
 
 def test_unclear_marriage_partner_never_falls_back_to_world_line():

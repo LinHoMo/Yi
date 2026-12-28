@@ -48,6 +48,21 @@ DEFAULT_PROFILE = "liuyao.profile.zengshan_yelhe"
 YIMAO_PROFILE = "liuyao.profile.yimao"
 
 
+def _sync_deferred_changes(advanced: dict, changes: dict) -> None:
+    """增强层先辨进退形态，第四步定角色和时限后才知道能否当下论进退。"""
+    pending = {d["position"]: d for d in changes.get("details", []) if d.get("retreat_state") or d.get("advance_state")}
+    analysis = advanced.get("advance_retreat") or {}
+    rows = analysis.get("details") or []
+    if not pending or not rows:
+        return
+    for row in rows:
+        change = pending.get(row.get("position"))
+        if change and row.get("type") in ("化退", "化进"):
+            row["advance_score"] = 0.0
+            row["description"] = change["name"] + change["change_detail"]
+    analysis["summary"] = "；".join(row["description"] for row in rows)
+
+
 def run_thinking_chain(hex_result: dict, profile_id: str = DEFAULT_PROFILE) -> dict:
     """
     执行完整的五步六爻思维链分析。
@@ -142,6 +157,7 @@ def run_thinking_chain(hex_result: dict, profile_id: str = DEFAULT_PROFILE) -> d
                 "attach_desperate_relief 失败：绝处逢生段本次按 step1 前的空结论处理。", exc_info=True)
     context["_step3_data"] = step3_analyze_strength(context)
     context["_step4_data"] = step4_analyze_changes(context)
+    _sync_deferred_changes(context["advanced_analysis"], context["_step4_data"])
     context["_step5_data"] = step5_synthesize(context)
 
     # 构建最终输出

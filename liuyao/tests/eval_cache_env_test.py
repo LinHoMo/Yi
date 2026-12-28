@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""评测缓存键必须区分 Yi_* 行为开关。
+"""评测缓存区分 Yi_* 行为开关，评测统计保留无候选的样本。
 
 YI_YINGQI_DYN 等开关真实改变推演输出；若缓存键只看 git 状态，切换开关会命中
 同一缓存而读到错误读数。本测试守住开关进入内容寻址键与无关变量不影响键。
@@ -17,6 +17,18 @@ if str(DISC / "eval") not in sys.path:
     sys.path.insert(0, str(DISC / "eval"))
 
 import evaluate  # noqa: E402
+
+
+def test_empty_candidate_pools_count_in_random_coverage(monkeypatch):
+    cases = [{"id": key, "expected": {"yingqi": "寅年", "yingqi_branches": ["寅"]}} for key in ("a", "b")]
+    monkeypatch.setattr(evaluate.case_runner, "load_cases", lambda: cases)
+    rows = [{"id": "a", "yingqi_branches": ["寅日"]}, {"id": "b"}]
+    for years, expected, hits in (([], 0.0, 0), (["寅年"], 4.2, 1)):
+        rows[1]["yingqi_years"] = years
+        stats = evaluate.yingqi_discrimination({"cases": rows}, ["a", "b"])
+        assert stats["coverage_by_k"]["top1"]["n"] == 2
+        assert stats["random_full_coverage_expectancy"] == expected
+        assert stats["ranked_cases"] == hits
 
 
 def _key(monkeypatch, env):

@@ -10,6 +10,19 @@
  },
  "step4": {
   "jing_dong": "卦中没有动爻，事情安静，吉凶主要看用神自身，而不是中途杀出的变数。",
+  "current_motion": {
+   "positive": "当前另有助力",
+   "neutral": "当前未见明显倾向",
+   "negative": "当前仍有阻力"
+  },
+  "retreat_await_fill": "用神化退，{conditions}，待填实再论退",
+  "advance_await_fill": "用神化进，{conditions}，待填实再论进",
+  "advance_await_strength": "用神化进，日月失时，未得动爻生扶，待旺相再论进",
+  "source_advance_await_fill": "原神化进逢空，待填实再论进",
+  "advance_change_on_day": "。变爻临日，待原爻出空或解破后仍有推进条件",
+  "advance_change_join": "。变爻得日合补，待空破解除后仍有推进条件",
+  "retreat_near_supported": "用神化退，近事得时有扶，暂不作退论",
+  "source_bound_retreat": "原神旺相化退，本位尚有力，与{bound}合住，须待冲开后再看生扶",
   "huitou_sheng": "用神动化回头生，大吉",
   "huitou_ke": "用神动化回头克，大凶",
   "ji_ke_fanzhi": "忌神动化回头克，凶性反制（大吉）",

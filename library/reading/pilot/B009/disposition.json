@@ -167,8 +167,10 @@
     },
     {
       "chapter_id": "J04-C001",
-      "status": "not_read",
-      "reason": "本次仅按通占推演专题查读相关章段，本章未纳入。"
+      "status": "read_cited",
+      "cited_by": [
+        "B009-A13"
+      ]
     },
     {
       "chapter_id": "J04-C002",
@@ -354,7 +356,8 @@
       "status": "read_cited",
       "cited_by": [
         "B009-A01",
-        "B009-A07"
+        "B009-A07",
+        "B009-A14"
       ]
     },
     {

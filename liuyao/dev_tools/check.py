@@ -78,7 +78,7 @@ BASELINE = {
     "ordering": 23,        # 爻序断言通过项数（共 23）——P0 事故看门狗
     "smoke": 36,           # 有产出的分析段（361 批：s5_10 改为走 narrative_assembly 重建推理链、
                            # 恒真断言改成目标键/非空后 36/36，基线抬到全量；渲染面由 [25] 守）
-    "classical_tables": 34,  # 582 批挂闸：古籍歌诀／结构对账用例数（`tests/classical_tables_test.py`）。
+    "classical_tables": 36,  # 997 批增临日解破与进退候实（`tests/classical_tables_test.py`）。
                              # 此前 580–582 三批把「书上有、代码无」的规则都做成了断言，却没有
                              # 任何门在跑——写进文档的保险从未兑现。例数由脚本汇总行给出，
                              # 这里只做地板；新增用例须同步抬基线（只准前进）。

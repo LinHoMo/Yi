@@ -68,6 +68,8 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
     rule = ""
     if category == "妻财" and context.get("advice") in ("回款", "薪酬", "投资"):
         rule = "yimao.wealth" if alternate else "wealth_use"
+    elif not alternate and category == "妻财" and context.get("use_key") == "珠宝":
+        rule = "wealth_use"  # 《增删卜易》用神章 528 行明确包含珠宝。
     elif alternate and category != "未定" and focus in ("项目进展", "合同签署", "文书进度"):
         rule = "yimao.plan"
     where = f"，{sel['name']}{sel['earthly_branch']}" if sel.get("name") and sel.get("earthly_branch") else ""
@@ -82,6 +84,12 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
         add("取用", "用神多现，按默认口径选择", "use_god_multi", "两现异说仍待裁定")
     if not alternate and sel.get("is_fu_cang"):
         add("取用", "取伏神", "fucang")
+    collection = synth.get("collection") if alternate else None
+    if collection:
+        relation = "应克世" if collection["controls"] else "未见应克世"
+        add("兼看", f"追收旧欠，应爻在第{collection['response_position']}爻{collection['response']}，"
+            f"世爻在第{collection['world_position']}爻{collection['world']}，{relation}",
+            "yimao.collection", "只核履约阻力，收款与否须合看财爻")
     if strength:
         calendar = f"{scene.get('month_branch', '')}月{scene.get('day_branch', '')}日"
         status = f"月{strength.get('god_month_strength') or '未定'}、日{strength.get('god_day_strength') or '未定'}"
@@ -109,6 +117,9 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
             add("动变", name + "日冲，" + row["moving_day_clash"], "yimao.scatter")
         if alternate and row.get("changed_branch"):
             rule = "yimao.change"
+            if row.get("change_growth"):
+                add("动变", f"{name}{row['original_branch']}化{row['changed_branch']}，本位取{row['change_growth']}",
+                    "yimao.growth", "只记本位生绝关系，临建免伤和旁爻传生另判")
         elif not alternate and kind in ("化进神", "化退神"):
             rule = "jintui_shen"
         branches = row.get("original_branch") or ""
@@ -116,8 +127,25 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
             branches += "变" + row["changed_branch"]
         add("动变", f"{name}{branches}，{kind}，{_effect_label(row)}", rule)
     if alternate and synth.get("priority"):
-        add("综合", synth["priority"] + "，" + synth["verdict_description"], "yimao.priority", "轻重分档属工程归并")
+        priority = synth["priority"]
+        description = synth["verdict_description"]
+        if not description.startswith(priority):
+            description = priority + "，" + description
+        add("综合", description, "yimao.priority", "轻重分档属工程归并")
     window = con["应期窗口"]
+    if window.get("所问单位"):
+        unit = window["所问单位"]
+        periods = window["分级候选"]
+        if not periods:
+            add("应期", f"缺少符合条件的{unit}级候选", limit="不从日级候选推算")
+        for rank, row in enumerate(periods, 1):
+            key = ""
+            if (not alternate and strength.get("is_month_break") and strength.get("month_break_recoverable")
+                    and row["token"] == strength.get("use_god_branch", "") + unit
+                    and row["rule"].startswith("月破出月")):
+                key = "yingqi_rules"
+            add("应期", f"候选{rank}，{row['token']}，{row['rule'] or '原记录缺少规则名'}", key)
+        return trace
     days = window.get("候选") or []
     if not days:
         add("应期", "没有匹配的候选日", limit="有月份线索" if window.get("候选月") else "暂缓定日")
@@ -140,13 +168,15 @@ def _comparison_facts(result: dict) -> dict:
     changes = chain["step4_change_analysis"].get("details") or []
     con = result["conclusion"]
     limited = next((t["limitation"] for t in result["rule_trace"] if t["stage"] == "限制"), None)
-    return {
+    facts = {
         "取用": (use.get("use_god_category") or "未定") + (sel.get("name") or "") + (sel.get("earthly_branch") or ""),
         "旺衰": result["chart_summary"].get("旺衰") or "未定",
         "动变": "、".join(f"{r.get('name')} {_effect_label(r)}" for r in changes) or "无明动",
         "判断": limited or con["方向"],
-        "应期": [] if limited else con["应期窗口"]["候选"],
+        "应期": [] if limited else (con["应期"] if con["应期窗口"].get("所问单位") else con["应期窗口"]["候选"]),
     }
+    facts["兼看"] = next((t["condition"] for t in result["rule_trace"] if t["stage"] == "兼看"), "无此专项")
+    return facts
 
 
 def compare_readings(primary: dict, other: dict) -> dict:

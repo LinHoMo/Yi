@@ -186,6 +186,56 @@ def test_compare_profile_cli(tmp_path):
     assert result["profile_comparison"]["profile"]["id"] == other
 
 
+def _yimao_chain(tmp_path, day, lines, question="买狗能如愿吗？"):
+    chart = tmp_path / "manual.json"
+    proc = subprocess.run(
+        [sys.executable, "-X", "utf8", str(SCRIPTS / "chart.py"), "--mode", "manual",
+         "--datetime", f"2026-{day} 12:00", "--question", question, "--yao", ",".join(lines), "-o", str(chart)],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 0, proc.stderr
+    proc, out = _run_analyze(chart, tmp_path, profile="liuyao.profile.yimao")
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(out.read_text(encoding="utf-8"))["thinking_chain"]
+
+
+def test_yimao_change_clash_respects_calendar(tmp_path):
+    for day, protected in (("05-08", True), ("08-11", True), ("08-12", False)):
+        chain = _yimao_chain(tmp_path, day, "777899")
+        main = chain["step4_change_analysis"]["details"][0]
+        assert main["original_branch"] == "巳" and main["changed_branch"] == "亥"
+        assert main["scattered"] != protected
+        assert chain["step5_synthesis"]["priority"] == ("临建" if protected else "散")
+
+
+def test_yimao_mutual_clash_compares_both_moving_lines(tmp_path):
+    equal = _yimao_chain(tmp_path, "09-05", "776776")["step4_change_analysis"]
+    assert [row["original_branch"] for row in equal["details"]] == ["丑", "未"]
+    assert all(row["scattered"] and row["effect_score"] == 0 for row in equal["details"])
+    stronger = _yimao_chain(tmp_path, "09-05", "798798")["step4_change_analysis"]
+    assert [(row["original_branch"], row["scattered"]) for row in stronger["details"]] == [("卯", True), ("酉", False)]
+
+
+def test_yimao_moving_source_cannot_pass_on_private_relief_when_broken(tmp_path):
+    for day, score in (("03-10", 0), ("03-11", 0), ("08-10", 1)):
+        chain = _yimao_chain(tmp_path, day, "778686", "何时收到回款？")
+        source = chain["step4_change_analysis"]["details"][-1]
+        assert source["line_role"] == "旁爻" and source["change_growth"] == "长生"
+        assert source["effect_score"] == score
+        assert ("月破" in source["effect_on_usegod"]) == (score == 0)
+
+
+def test_yimao_growth_preserves_form_and_calendar_exception(tmp_path):
+    for day, score in (("10-11", 0), ("08-14", -1)):
+        chain = _yimao_chain(tmp_path, day, "788786", "这个项目自己办能成吗？")
+        main = chain["step4_change_analysis"]["details"][0]
+        assert main["change_growth"] == "绝" and main["effect_score"] == score
+        assert ("作用受限" in chain["step4_change_analysis"]["summary_text"]) == (score < 0)
+        other = _yimao_chain(tmp_path, day, "777786")["step4_change_analysis"]["details"][0]
+        assert other["line_role"] == "旁爻" and other["change_growth"] == "绝"
+        assert other["effect_score"] == (1 if day == "10-11" else 0)
+
+
 def test_default_path_golden_fingerprint_unchanged():
     proc = subprocess.run(
         [sys.executable, "-X", "utf8", str(GOLDEN), "verify"],
@@ -205,9 +255,9 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第九百八十七批：应期动态排序（R1-R5）按题类、动静、旺衰与书证机制重排候选，
     # 仅改候选名次，不改候选池、expected 与计分口径；排序机制变化导致机械与措辞指纹
     # 982a57985096218b/f0a61f21f630f542 → 065a201e590c86d1/230aa6282daa83ec，新旧不可比。
-    # 第九百九十五批，世应、化出用神月破，生扶与无助静破的取时分流。
-    assert digest["digest"] == "65535cc3ff3e660a"
+    # 第九百九十七批，进退候实、合住即时效力和静破判定。
+    assert digest["digest"] == "e523eb23f7a70c2f"
     # 993 批，短答与推演分层，未审引文退出报告。
     assert digest["narrate_digest"] == "24c9cd54ff3682a3"
-    assert "65535cc3ff3e660a" in proc.stdout
+    assert "e523eb23f7a70c2f" in proc.stdout
     assert "24c9cd54ff3682a3" in proc.stdout

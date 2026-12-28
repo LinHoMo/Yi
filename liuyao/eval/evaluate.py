@@ -619,6 +619,8 @@ def yingqi_discrimination(engine_out: dict, ids: list[str]) -> dict:
         u["n"] += 1
         if not offered:
             hit_positions.append(None)
+            # 书载应支非空，随机列出零个候选的覆盖概率也是零，分母仍取全体。
+            random_p.append(0.0)
             continue
         k, n = len(needed), len(offered)
         p = 1.0
@@ -834,8 +836,8 @@ def main() -> int:
         strict_rank = disc.get("avg_rank_of_correct")
         ranked_n = disc.get("ranked_cases")
         if yq_mode in ("strict", "both"):
-            print(f"  strict top-1 命中 {strict_top1}%；基准应支平均排在第 {strict_rank} 位"
-                  f"（{ranked_n} 例可定位）← 这一项才见真章")
+            rank_text = f"基准应支平均排在第 {strict_rank} 位" if ranked_n else "基准应支均未进入候选池"
+            print(f"  strict top-1 命中 {strict_top1}%；{rank_text}（{ranked_n} 例可定位）")
         if yq_mode in ("loose", "both") and loose_top1 is not None:
             rel_rate = disc.get("loose_rel_hit_rate") or 0
             abs_rate = disc.get("loose_abs_hit_rate") or 0

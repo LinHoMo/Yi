@@ -151,6 +151,8 @@ narrate／render 只读、不重算、不据它反推结论。
 
 第九百九十六批起，六爻默认分析的旺衰步骤用 `moving_births_use` 和 `hidden_births_use` 分别标记可传生的明动和暗动原神。静破候解合用 `waiting_for_source` 标记。察变明细的 `support_bound` 保存限制传生的合支，`generates_use` 记录原神传生资格，动变分另计本位作用并扣除已计入救绝的化扶。综合步骤的 `pattern_flags` 记录实际参与的判断，`timing.bound_source_only` 只在专候冲开时出现。日期投影和报告复用原判及其依据，缺少新字段的历史记录按已存内容显示。
 
+第九百九十七批起，六爻取用的 question_context.collecting 只标追收旧欠。易冒在主财已选且可定位世应时写入 step5_synthesis.collection，保存双方位置、地支和应克世判断，遇克再给 collection_note。察变明细 change_growth 只标本位实际成立的长生或绝。默认察变按需记录 retreat_state，near_supported 表示明确短窗得扶，await_fill 表示本变空破候实，bound_source 表示旺退原神合住。化进空破则记 advance_state 为 await_fill，日月失时无动助的用神化进记 await_strength。合住保留 net_effect 本位净分，current_effect 只计当下作用，综合分、极性和判定表均使用后者。增强摘要、格局、日期与引证沿用该判断。旧记录无此字段时按存档呈现。明确问年或月时，分析段在结论应期窗口写入所问单位和分级候选，每项用 token、rule、period 保存候选支、规则及按起卦地换算的节令范围。日级候选留在分析链内。
+
 ### §四-quinqu `warnings`／`rule_set_version`／`lineage` 元数据面（808 批）
 
 这三键是 analyze 段产出的**工程元数据**，不是推演结论、不是叙述文案，也不进评分面；

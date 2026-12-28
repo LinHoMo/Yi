@@ -39,9 +39,11 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 
 
 import re
+from datetime import date, datetime
 
 
 from chain_tables import _BRANCH_CLASH_MAP, _HE_MAP, _HEXAGRAM_HARMONY_SET
+from timing import requested_window
 
 
 from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §六-6）
@@ -64,6 +66,57 @@ _USE_GOD_RULES: list[dict] | None = None
 from step2 import _element_to_relation  # 跨文件引用
 
 # ═══ chain_step4.py ═══
+
+
+def current_change_effect(net_effect: float, details: list[dict]) -> float:
+    """本位仍有力的合住原神，须冲开才能生用。日月合绊已经计入净分。"""
+    bound_strength = sum(
+        row["effect_score"] for row in details
+        if row.get("support_bound") and not row.get("generates_use") and row.get("effect_score", 0) > 0
+    )
+    return round(net_effect - bound_strength, 2)
+
+
+def _deferred_change(r: dict, original: str, changed: str, month: str, day: str, kind: str) -> tuple[str, str]:
+    """《增删卜易》1287、1182 行。进退遇空破先候填，近事得时暂不退。"""
+    strength = r.get("_step3_data") or {}
+    empty = r.get("empty_branches") or []
+    pending = []
+    for label, branch in (("本爻", original), ("变爻", changed)):
+        # 692、991 行。冲空为实，破临日建另辨本爻有无旁克。
+        if branch in empty and _BRANCH_CLASH_MAP.get(day) != branch:
+            pending.append(f"{label}{branch}旬空")
+        if _BRANCH_CLASH_MAP.get(month) == branch:
+            if branch != day or (branch == original and strength.get("month_break_modifier") != 1.0):
+                pending.append(f"{label}{branch}月破")
+    if pending:
+        key = "advance_await_fill" if kind == "化进神" else "retreat_await_fill"
+        reason = _S4[key].format(conditions="、".join(pending))
+        # 《增删》1238 与《卜筮正宗》3068。保留后续可进的条件，不预支即时分。
+        if kind == "化进神":
+            if changed == day:
+                reason += _S4["advance_change_on_day"]
+            elif _BRANCH_CLASH_MAP.get(month) == changed and day in _HE_MAP.get(changed, ()):
+                reason += _S4["advance_change_join"]
+        return "await_fill", reason
+    # 进退均为同五行，月、日的旺相判据共用旺衰步骤。明暗生扶只取实际能传生者。
+    supported = (strength.get("god_month_strength") in ("旺", "相")
+                 or strength.get("god_day_strength") in ("旺", "相")
+                 or strength.get("moving_births_use") or strength.get("hidden_births_use"))
+    if kind == "化进神":
+        if not supported and strength.get("god_month_strength") and strength.get("god_day_strength"):
+            return "await_strength", _S4["advance_await_strength"]
+        return "", ""
+    context = (r.get("_step2_data") or {}).get("question_context") or {}
+    if not supported or context.get("ask") == "地点":
+        return "", ""
+    instant = (r.get("divination_time") or {}).get("datetime")
+    window = requested_window(r.get("question"), instant, time_question=context.get("ask") == "时间")
+    # 972 行按日时、年月分近远。本实现只认明确的日、周短窗，七日为工程取界。
+    if (window and not re.search(r"[年月季]", window["原词"])
+            and 0 <= (date.fromisoformat(window["止"]) - datetime.fromisoformat(instant).date()).days <= 7):
+        return "near_supported", _S4["retreat_near_supported"]
+    return "", ""
 
 
 def step4_analyze_changes(r: dict) -> dict:
@@ -110,6 +163,7 @@ def step4_analyze_changes(r: dict) -> dict:
             "greedy_harmony_issues": [],
             "greedy_harmony_score": 0.0,
             "net_effect": 0.0,
+            "current_effect": 0.0,
             "net_effect_description": "静卦无动爻，以用神旺衰论吉凶",
             "summary_text": "静卦，无动爻变化。吉凶专凭用神旺衰断之。",
         }
@@ -190,20 +244,32 @@ def step4_analyze_changes(r: dict) -> dict:
             active_branches=[yl.get("earthly_branch", "") for yl in moving_lines],
         )
 
+        deferred_state = ""
+        kind = change_type["type"]
+        if line_role == "用神" and kind in ("化进神", "化退神"):
+            deferred_state, reason = _deferred_change(r, orig_branch, chg_branch, month_branch, day_branch, kind)
+            if deferred_state:
+                effect_on_usegod = {"score": 0.0, "description": reason}
+                change_type["detail"] = f"{orig_branch}化{chg_branch}，{reason}"
+
         # 本位动变有力与能否立刻向他爻传生是两件事。《增删卜易》539、738、1480 行。
         bound = ""
         can_support = line_role == "原神" and effect_on_usegod["score"] > 0
         if can_support:
             bound = source_binding(yao, yao_lines, use_god_element, month_branch, day_branch)
             if bound and change_type["type"] == "化退神":
+                deferred_state = "bound_source"
                 # 1287 行的旺相暂不退与 1480 行的合住待冲并存。保留本位旺相，
                 # 4.3b 另计日月合绊，仍不向月破、病药传递立即生用。
-                effect_on_usegod["description"] = f"原神旺相化退，本位尚有力，与{bound}合住待冲开"
+                effect_on_usegod["description"] = _S4["source_bound_retreat"].format(bound=bound)
+                change_type["detail"] = f"{orig_branch}化{chg_branch}退，本位旺相，合住待冲"
             elif bound:
                 effect_on_usegod = {"score": 0.0, "description": f"原神与{bound}合住，待冲开后再看生扶"}
             elif change_type["type"] == "化进神" and (orig_branch in empty or chg_branch in empty):
                 # 541、542 行旺动临空可用，1287 行进神有一空破须待实。不能先加化进分。
-                effect_on_usegod = {"score": 0.0, "description": "原神化进逢空，待填实再论进"}
+                deferred_state = "await_fill"
+                effect_on_usegod = {"score": 0.0, "description": _S4["source_advance_await_fill"]}
+                change_type["detail"] = f"{orig_branch}化{chg_branch}，{effect_on_usegod['description']}"
             elif change_type["type"] == "六合" and relief.get("score_modifier", 0) > 0:
                 # 本位化扶（738 行）与救绝（1706 行）共用同一动爻，旺衰已计生扶。
                 effect_on_usegod = {"score": 0.0, "description": "原神本位化扶，生用已计入绝处逢生"}
@@ -225,11 +291,13 @@ def step4_analyze_changes(r: dict) -> dict:
             "effect_on_usegod": effect_on_usegod["description"],
             "effect_score": effect_on_usegod["score"],
         }
+        if deferred_state:
+            detail["advance_state" if kind == "化进神" else "retreat_state"] = deferred_state
         details.append(detail)
 
         net_effect += effect_on_usegod["score"]
 
-        if effect_on_usegod["score"] > 0:
+        if effect_on_usegod["score"] > 0 and not bound:
             favorable_changes.append(detail)
         elif effect_on_usegod["score"] < 0:
             unfavorable_changes.append(detail)
@@ -300,7 +368,12 @@ def step4_analyze_changes(r: dict) -> dict:
     # 五档描述与「符号」都从 net_effect_band 一处出：以前回归断言里另写了一套
     # ±0.3 的符号阈值，与引擎自述的 ±0.5 中性带互相打架（同一个 -0.4，引擎说中性、
     # 断言算负），见 docs/CHANGELOG.md 第十七批「阈值统一」一条。
-    net_description = NET_BAND_TEXT[net_effect_band(net_effect)]
+    current = current_change_effect(net_effect, details)
+    deferred = [d for d in details if d["support_bound"] or d.get("retreat_state") or d.get("advance_state")]
+    if deferred:
+        net_description = _S4["current_motion"][net_effect_sign(current)]
+    else:
+        net_description = NET_BAND_TEXT[net_effect_band(net_effect)]
 
     greedy_harmony_summary = ""
     if greedy_harmony_issues:
@@ -322,11 +395,12 @@ def step4_analyze_changes(r: dict) -> dict:
         "greedy_harmony_issues": greedy_harmony_issues,
         "greedy_harmony_score": greedy_harmony_score,
         "net_effect": net_effect,
+        "current_effect": current,
         "net_effect_description": net_description if moving_lines else "无明动，另见暗动",
         "summary_text": "无明动，另见暗动。" if not moving_lines else _compose_change_summary(
             moving_lines, favorable_changes, unfavorable_changes,
             tan_sheng_wan_ke, tan_he_wan_sheng_ke, greedy_harmony_summary,
-            net_effect, net_description,
+            current, net_description, deferred=deferred,
         ),
     }
 
@@ -375,11 +449,15 @@ __all__ = [
 
 def _compose_change_summary(moving_lines, favorable_changes, unfavorable_changes,
                             tan_sheng_wan_ke, tan_he_wan_sheng_ke, greedy_harmony_summary,
-                            net_effect, net_description) -> str:
+                            net_effect, net_description, *, deferred=()) -> str:
     n = len(moving_lines or [])
     if n == 0:
         return _S4["jing_dong"]
     parts = [f"卦中有{n}个动爻。"]
+    if deferred:
+        parts.extend(f"{d['name']}{d['effect_on_usegod']}。" for d in deferred)
+        parts.append(f"{net_description}。")
+        return "".join(parts)
     fav, unfav = len(favorable_changes or []), len(unfavorable_changes or [])
     if fav and not unfav:
         parts.append("动处总体是帮事情的。")

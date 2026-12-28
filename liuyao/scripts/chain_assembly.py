@@ -166,25 +166,15 @@ def _pattern_matches(pattern_str, advanced, result):
             if not isinstance(d, dict):
                 continue
             ct = d.get("change_type", "")
-            if pattern_str == "进神" and "进" in ct:
+            if pattern_str == "进神" and "进" in ct and not d.get("advance_state"):
                 return True
-            if pattern_str == "退神" and "退" in ct:
+            if pattern_str == "退神" and "退" in ct and not d.get("retreat_state"):
                 return True
         return False
     if pattern_str in ("回头生",):
-        step4 = result.get("thinking_chain", {}).get("step4_change_analysis", {})
-        details = step4.get("details", []) if isinstance(step4, dict) else []
-        for d in details:
-            if isinstance(d, dict) and d.get("change_type") == "回头生":
-                return True
-        # 兜底：检查 advanced_analysis 的动爻数据（thinking_chain 构建完成前也能工作）
-        yaos = (result.get("original_hexagram") or {}).get("yao_lines") or []
-        for y in yaos:
-            if isinstance(y, dict) and y.get("is_moving"):
-                # 动爻五行生用神五行 → 回头生（简化判断：动爻 six_relation == use_god 且 回头）
-                # 这里只检查是否有动爻 → 配合 step5 调用时 thinking_chain 已就绪
-                return True
-        return False
+        step4 = result.get("_step4_data") or result.get("thinking_chain", {}).get("step4_change_analysis", {})
+        return any(isinstance(d, dict) and d.get("change_type") == "回头生"
+                   for d in step4.get("details") or [])
     if pattern_str == "三合成局":
         tc = advanced.get("triple_combo", {})
         if isinstance(tc, dict):
@@ -258,9 +248,9 @@ def _pattern_matches(pattern_str, advanced, result):
                 continue
             if d.get("position") == 1 and d.get("line_role") == "世爻":
                 ct = d.get("change_type", "")
-                if pattern_str == "世动化退" and "退" in ct:
+                if pattern_str == "世动化退" and "退" in ct and not d.get("retreat_state"):
                     return True
-                if pattern_str == "世动化进" and "进" in ct:
+                if pattern_str == "世动化进" and "进" in ct and not d.get("advance_state"):
                     return True
         return False
     # 旺衰休囚
@@ -497,7 +487,7 @@ def _build_overall_summary(context: dict) -> str:
         f"【本卦】{step1.get('hexagram_name', '?')}（{step1.get('palace', '?')}，{step1.get('palace_element', '?')}）",
         f"【用神】{step2.get('use_god_category', '?')}（{step2.get('use_god_element', '?')}）",
         f"【旺衰】{step3.get('strength_level', '?')}（评分：{step3.get('effective_score', '?')}）",
-        f"【动变】{step4.get('net_effect_description', '无动爻')}（效应：{step4.get('net_effect', 0):+.2f}）",
+        f"【动变】{step4.get('net_effect_description', '无动爻')}（效应：{step4.get('current_effect', step4.get('net_effect', 0)):+.2f}）",
         f"【最终】{step5.get('verdict', '?')} — {step5.get('verdict_description', '')}",
         f"【信号强度】{step5.get('signal_strength', step5.get('confidence', '?'))}（{step5.get('signal_strength_description', step5.get('confidence_description', ''))}）",
         f"【应期】{step5.get('timing', {}).get('summary_text', '待断')}",
@@ -596,9 +586,9 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                 _add("格局-回头生", "回头生")
             if "化合" in ct or "六合" in ct:
                 _add("格局-化合", "化合", "六合")
-            if "化退" in ct:
+            if "化退" in ct and not d.get("retreat_state"):
                 _add("格局-化退神", "化退神", "化退")
-            if "化进" in ct:
+            if "化进" in ct and not d.get("advance_state"):
                 _add("格局-化进神", "化进神", "化进")
             if "反吟" in ct:
                 _add("格局-反吟", "反吟")
@@ -987,9 +977,9 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                 if not isinstance(d, dict):
                     continue
                 ct = str(d.get("change_type") or "")
-                if "化退" in ct:
+                if "化退" in ct and not d.get("retreat_state"):
                     _add("格局-化退神", "化退神", "化退")
-                if "化进" in ct:
+                if "化进" in ct and not d.get("advance_state"):
                     _add("格局-化进神", "化进神", "化进")
                 if "暗动" in ct:
                     _add("格局-暗动", "暗动")

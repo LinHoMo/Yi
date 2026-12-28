@@ -155,14 +155,14 @@
     {
       "rule_id": "liuyao.jintui_shen", "claim_id": "B001-A16", "claim_scope": "进退与喜忌、旺衰空破的关系",
       "domain": "进退神",
-      "impl": "engine/classical/classical_enhancements.py:analyze_advance_retreat(1390)；五行力量量化同文件(1395)",
+      "impl": "engine/classical/classical_enhancements.py:analyze_advance_retreat；engine/pipeline/step4.py:_deferred_change",
       "source": {
         "book": "《增删卜易》",
         "locator": "进神/退神（化进势盛、化退势衰；量化判据见实现注释）",
         "quote_in_code": "liuyao/engine/classical/classical_enhancements.py#进退神五行力量量化（《增删卜易》）",
         "verified": true
       },
-      "applicability": "动爻化进（支序递进）势盛、化退势衰；回头生/克/合/泄单列；量化按月日旺衰，非统一加减",
+      "applicability": "逐支查进退，按角色定作用。用神化进退本变空破候实，明确日周短窗内得扶暂不退（七日为工程取界）。原神旺退合住待冲。回头生克等另判。",
       "evaluation": {
         "status": "classical_holdout",
         "splits": [
@@ -1156,6 +1156,38 @@
       "evaluation": {
         "status": "unassessed",
         "gap": "独立古籍案例按专题逐项评测，须与默认口径分列。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.growth",
+      "claim_id": "B009-A13",
+      "domain": "易冒·本位动化生绝",
+      "impl": "scripts/yimao.py:_changed_effect",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:472",
+        "verified": false
+      },
+      "applicability": "明动本爻对有效变支论生绝。变支空破失效及本卦旁动另辨。",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "本位与旁动的结构对照仅作回归，独立书载判词仍待核。"
+      }
+    },
+    {
+      "rule_id": "liuyao.yimao.collection",
+      "claim_id": "B009-A14",
+      "domain": "易冒·索逋兼察应世",
+      "impl": "scripts/yimao.py:_collection",
+      "source": {
+        "book": "《易冒》",
+        "locator": "yimao_dz.dz.txt:1309",
+        "verified": false
+      },
+      "applicability": "追收旧欠且财爻取定，兼察应世。应克世提示履约阻力，单项不足以改判收款成败。",
+      "evaluation": {
+        "status": "unassessed",
+        "gap": "追收、偿还及普通交易隔离验收，独立收款结果仍待核。"
       }
     }
   ]

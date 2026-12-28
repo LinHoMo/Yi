@@ -62,10 +62,15 @@ def cn2int(s: str) -> int:
 
 
 def int2cn(n: int) -> str:
-    """整数转中文批号（本门只需 3 位数，够用到第 999 批）。"""
+    """整数转中文批号，包含跨入千位的跳号负例。"""
     digits = "零一二三四五六七八九"
     out = ""
-    h, rest = divmod(n, 100)
+    thousands, rest = divmod(n, 1000)
+    if thousands:
+        out = digits[thousands] + "千"
+        if 0 < rest < 100:
+            out += "零"
+    h, rest = divmod(rest, 100)
     t_, u = divmod(rest, 10)
     if h:
         out += digits[h] + "百"
@@ -74,7 +79,7 @@ def int2cn(n: int) -> str:
         if not t_:
             out += "零"
     if t_:
-        out += ("" if t_ == 1 and not h else digits[t_]) + "十"
+        out += ("" if t_ == 1 and not out else digits[t_]) + "十"
     if u:
         out += digits[u]
     return out

@@ -685,6 +685,56 @@ def test_ji_shen_tong_dong_chou_shen():
     assert alone["score"] == -0.3, alone
 
 
+def test_month_break_reuses_strength_in_judgment():
+    from analyze import analyze
+    from chart import chart
+    from judge import facts
+
+    for day, lines in (("09-14", "787777"), ("09-14", "877787"), ("08-24", "878887")):
+        a = analyze(chart("manual", "我能通过考试吗", yao=",".join(lines), datetime_str=f"2026-{day} 12:00"))
+        assert not facts(a)["静破无助"]
+        assert "无发动自救" not in a["conclusion"]["judgment"]["why"]
+        if day == "09-14":
+            assert "month_break" not in a["bing_yao"]["illness_codes"]
+            assert "heal_break" not in a["bing_yao"]["medicine_codes"]
+            assert not facts(a)["用神月破"]
+        else:
+            assert facts(a)["原神有力"]
+    bound = analyze(chart("manual", "回款能到账吗", yao="7,9,8,8,7,8", datetime_str="2026-11-08 12:00"))
+    assert not facts(bound)["原神有力"] and facts(bound)["动变净效"] == -0.3
+    assert bound["thinking_chain"]["step5_synthesis"]["change_net_effect"] == -0.3
+
+
+def test_pending_advance_and_travel_intent():
+    from analyze import analyze
+    from chart import chart
+
+    for month, reason in (("08", "本爻寅月破"), ("09", "变爻卯月破")):
+        a = analyze(chart("manual", "出行能成吗", yao="7,6,8,8,7,8", datetime_str=f"2026-{month}-15 12:00"))
+        chain = a["thinking_chain"]
+        line = chain["step4_change_analysis"]["details"][0]
+        assert line["advance_state"] == "await_fill" and line["effect_score"] == 0
+        assert reason in a["advanced_analysis"]["advance_retreat"]["summary"]
+        assert "化进神" not in chain["pattern_tags"]
+        assert all(x["pattern"] != "进神" for x in chain["step5_synthesis"]["classical_quotes"])
+    a = analyze(chart("manual", "占伯何日回", yao="7,6,7,7,9,8", datetime_str="2024-02-05 10:30"))
+    chain = a["thinking_chain"]
+    assert "travel_huatui_guizhi" in chain["step5_synthesis"]["pattern_flags"]
+    assert chain["step4_change_analysis"]["details"][-1]["retreat_state"] == "await_fill"
+    for date, reason in (("2024-08-19", "变爻临日"), ("2026-10-03", "变爻得日合补")):
+        a = analyze(chart("manual", "出行能成吗", yao="7,6,8,8,7,8", datetime_str=date + " 12:00"))
+        line = a["thinking_chain"]["step4_change_analysis"]["details"][0]
+        assert reason in line["effect_on_usegod"] and line["effect_score"] == 0
+    for date, lines, question, state in (("01-06", "768878", "出行能成吗", "await_strength"),
+                                         ("06-29", "777768", "回款何时到账？", "await_fill")):
+        a = analyze(chart("manual", question, yao=",".join(lines), datetime_str=f"2026-{date} 12:00"))
+        chain = a["thinking_chain"]
+        line = chain["step4_change_analysis"]["details"][0]
+        assert line["advance_state"] == state and line["effect_score"] == 0
+        assert "化进神" not in chain["pattern_tags"]
+        assert a["advanced_analysis"]["advance_retreat"]["details"][0]["advance_score"] == 0
+
+
 def _run_all() -> int:
     """自跑入口（582 批挂进 `dev_tools/check.py` 前的必要件）。
 
