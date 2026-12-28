@@ -1,7 +1,7 @@
-# 用神三套口径：仲裁层只比「调候 vs 扶抑」（621 批立，780 批改名实）
+# 调候与扶抑、从儿喜忌的对照
 
 > 同一份 `conclusion` 并列三套「用神」口径，只有一处仲裁；621 批查出它名实不符，
-> 780 批按「改名实」收口，并把佐神参比补成对称。
+> 780 批补齐佐神参比。870 批按分析层的实际取法标明扶抑或从儿。
 > 机器断言：`bazi/tests/yongshen_arbitration_test.py`（`bridge_test.py` 的 `MAIN_STYLE_TESTS` 名单内，5 组）。
 > **附底本**：`data/sources/ziping_zhenquan_pingzhu_dz.dz.txt`（《子平真诠评注》dz）、
 > `data/sources/qiong_tong_bao_jian_dz.dz.txt`（《穷通宝鉴》dz）。行号即各自文件行号。
@@ -25,9 +25,11 @@
 
 ```python
 def resolve_tiaohou_vs_fuyi(strength_result, day_stem, tiaohou_result=None):
-    useful = strength_result.get("useful_gods")     # 扶抑喜
-    taboo  = strength_result.get("taboo_gods")      # 扶抑忌
-    fuyi_desc = "扶抑口径：强弱=…，喜用=…，忌=…"
+    useful = strength_result.get("useful_gods")
+    taboo = strength_result.get("taboo_gods")
+    follows_child = strength_result.get("from_kind") == "从儿" and strength_result.get("from_type") == "真从"
+    method = "从儿" if follows_child else "扶抑"
+    fuyi_desc = f"{method}口径：强弱=…，喜用=…，忌=…"
 ```
 
 - 函数名：`resolve_tiaohou_vs_fuyi`；旧名 `resolve_tiaohou_vs_pattern` 只留 import 别名，不再作语义声明。
@@ -36,7 +38,9 @@ def resolve_tiaohou_vs_fuyi(strength_result, day_stem, tiaohou_result=None):
   （如建禄格 `ji=("印",)` 而扶抑 `useful_gods` 含印）**不在本层裁决**，作为已知边界登记；
   若要升三方仲裁，须另批并先定「专求月令」与扶抑的先后。
 
-## 三、佐神在两分支对称参比（780 补）
+己巳／己巳／乙酉／丙戌的分析结果为真从儿。调候主癸为印，从儿取食伤、财，忌印、官杀。对照结果标为「调候与从儿分歧」，`fuyi_perspective` 以「从儿口径」开头。该字段及 `scope` 供旧记录读取。真从儿取用条件的适用范围见 P1.133。
+
+## 三、扶抑盘的佐神参比
 
 | 分支 | 主神 | 佐神 | 标签 |
 |---|---|---|---|
@@ -97,11 +101,11 @@ def resolve_tiaohou_vs_fuyi(strength_result, day_stem, tiaohou_result=None):
 3. 佐神两分支对称：一致分支有 `assist_role`，落忌分支有 `assist_role` 且三种标签齐全；
 4. 实证盘：建禄格 `ji` 含印、`useful_gods` 含印、basis 含「忌神透:印」、仲裁
    `conflict=True`／`label=主神分歧·佐神一致`／detail 二次提到佐神；旧字段 `pattern_perspective` 不存；
-5. 变异自证四类：改书句、往仲裁层塞 `PATTERN_CB_RULES`、实证盘换偏财格、佐神三分支标签压回一个。
+   另核从儿盘的取用名称、分歧标签、详情和兼容键。
+5. 六种变异分别改书句、塞入格局表、换偏财格、合并佐神标签、固定取法和固定前缀。
 
 ## 八、读数与金标
 
-- 分数不变：holdout n=298／100.0%，tune 61／100.0%。
+- 第八百七十批的默认古籍案例对齐均分按一位小数计。调参集 61 例 100.0，内部保留集 298 例 100.0。
 - 文案与字段名变更会动 40 例金标指纹，780 批已 `golden.py capture` 并在 `digest.json` 记
   from／to／reason；`CAPABILITY.md` T1 与账台同步。
-</content>

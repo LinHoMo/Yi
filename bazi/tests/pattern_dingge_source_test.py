@@ -39,7 +39,6 @@
 from __future__ import annotations
 
 import sys
-import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +50,11 @@ for _p in (str(BAZI / "scripts"), str(BAZI / "core")):
         sys.path.insert(0, _p)
 
 from bazi_factors import _common as CM  # noqa: E402
+
+if __package__:
+    from .strength_citation_anchor_test import src_hits
+else:
+    from strength_citation_anchor_test import src_hits
 
 ZP = BAZI / "data" / "sources" / "ziping_zhenquan_pingzhu_dz.dz.txt"
 STRENGTH_PY = BAZI / "scripts" / "bazi_factors" / "strength.py"
@@ -92,28 +96,6 @@ def _line(n: int) -> str:
     return _text(ZP).splitlines()[n - 1]
 
 
-def _bad_lines(src: str, word: str) -> list[tuple[int, str]]:
-    """742 批：位置判据——token 只许出现在登记型核查函数体内，或带「核查／登记型」的注释行。
-
-    旧判据是「全文出现即红」，642／643／644／649 批加了登记型核查的书证文案后随即误报。
-    收窄后仍能抓：token 落进打分代码、裸注释、`pattern` 被后置覆盖（见 check_engine 的结构断言）。
-    """
-    out = []
-    inside = False
-    for n, line in enumerate(src.split("\n"), 1):
-        if line.startswith("def "):
-            name = line[4:].split("(")[0]
-            inside = name.endswith("_check")
-        h = line.find("#")
-        in_comment = h >= 0 and ("核查" in line[h:] or "登记型" in line[h:])
-        for m in re.finditer(word, line):
-            ok = inside or (in_comment and m.start() > h)
-            if not ok:
-                out.append((n, line.strip()))
-                break
-    return out
-
-
 def _report(errs: list[str]) -> int:
     if errs:
         print("× 定格层核对未过：")
@@ -142,9 +124,9 @@ def check_engine(errs: list[str]) -> None:
     target = 'pattern = PATTERN_BY_MONTH_GOD.get(month_main_god, "")'
     if target not in src:
         errs.append("定格那一行不在了——若已改成透干/会支取用，**请同步改写 616 登记**")
-    for word in ("透干", "会支", "会局", "司令", "兼格"):
-        for n, line in _bad_lines(src, word):
-            errs.append(f"strength.py:{n} 出现「{word}」且不在登记型核查里——引擎可能已做改取，616 登记须重核")
+    for n, word, allowed in src_hits(src.splitlines()):
+        if word != "源L" and not allowed:
+            errs.append(f"strength.py:{n} 的「{word}」超出登记位置，616 定格须重核")
     # 结构断言：登记型核查各写自己的键，`pattern` 必须先赋值、且不被回写
     if src.count('"pattern": pattern,') != 1:
         errs.append("返回体里 `pattern` 不再是唯一写入点——登记型不能覆盖定格")

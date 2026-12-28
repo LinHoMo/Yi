@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""用神三套口径：仲裁层已改名实为「调候 vs 扶抑」，佐神两分支对称参比（621 立，780 改判）。
+"""调候与分析层喜忌对照，真从儿单列取法，佐神两分支对称参比（621 立，780、870 更新）。
 
 同一份 `conclusion` 里有三套「用神」口径：
 
@@ -60,9 +60,10 @@ BOOK = {
 }
 
 P_CONFLICT = {"year": "壬午", "month": "戊寅", "day": "甲申", "hour": "庚午"}
+P_CHILD = {"year": "己巳", "month": "己巳", "day": "乙酉", "hour": "丙戌"}
 
 _OK = ("√ 用神三套口径核对：书源L121「八字用神，专求月令」与源L347「月令，本也；外格，末也」逐字在位；"
-       "仲裁层已改名实为「调候 vs 扶抑」（`tiaohou_fuyi_conflict`／`fuyi_perspective`），格局 ji 仍不进场；"
+       "调候分别对照扶抑、从儿喜忌，兼容字段一致，格局 ji 仍不进场；"
        "佐神在「主神一致」与「主神落忌」两分支对称参比；实证盘的「印」在格局是忌、扶抑是喜、调候是佐神，"
        "仲裁标「主神分歧·佐神一致」")
 
@@ -113,8 +114,8 @@ def check_params(errs: list[str]) -> None:
         errs.append("结果里没有 scope=tiaohou_vs_fuyi——名实仍不清")
     if "fuyi_perspective" not in src or "pattern_perspective" in src:
         errs.append("结果字段仍是 pattern_perspective／缺 fuyi_perspective——改名实未完成")
-    if "扶抑口径：" not in src:
-        errs.append("fuyi_perspective 文案里没有「扶抑口径：」——定位断了")
+    if 'method = "从儿" if follows_child else "扶抑"' not in src or 'f"{method}口径：' not in src:
+        errs.append("取用口径未按真从儿与扶抑分派，须核对显示名称")
     # 真源与产物必须同源（改真源才会同步，手改产物会被 [35] 判红）
     if _text(ARB_SRC) != src:
         errs.append("产物 core 与 kernel 真源不一致——请先跑 sync_kernel，再复算本批")
@@ -147,8 +148,9 @@ def check_probe(errs: list[str]) -> None:
     from analyze import analyze
     from bazi_factors import _common as CM
 
-    s = analyze(chart_from_pillars(dict(P_CONFLICT)))["strength"]
-    concl = analyze(chart_from_pillars(dict(P_CONFLICT)))["conclusion"]
+    result = analyze(chart_from_pillars(dict(P_CONFLICT)))
+    s = result["strength"]
+    concl = result["conclusion"]
     if s.get("pattern") != "建禄格":
         errs.append(f"实证盘定格＝{s.get('pattern')}（登记建禄格）")
     if "印" not in CM.PATTERN_CB_RULES["建禄格"]["ji"]:
@@ -166,13 +168,24 @@ def check_probe(errs: list[str]) -> None:
         errs.append(f"实证盘标签＝{tpc.get('label')!r}，应为「主神分歧·佐神一致」")
     if "佐神" not in str(tpc.get("tiaohou_perspective") or ""):
         errs.append("tiaohou_perspective 里没有佐神——调候佐神的前提断了")
-    if "扶抑口径" not in str(tpc.get("fuyi_perspective") or ""):
-        errs.append("fuyi_perspective 里没有「扶抑口径」——780 改名实的前提断了")
+    if not str(tpc.get("fuyi_perspective") or "").startswith("扶抑口径："):
+        errs.append("建禄盘取用说明须标明扶抑口径")
     # 分歧分支的 detail 必须二次提到佐神（描述串一次＋参比一次），且写明「佐神一致」
     if str(tpc.get("detail") or "").count("佐神") < 2 or "佐神一致" not in str(tpc.get("detail") or ""):
         errs.append("分歧分支的 detail 未记录佐神参比——780 的对称补丁没落")
     if "pattern_perspective" in tpc:
         errs.append("旧字段 pattern_perspective 仍在——780 改名实未清干净")
+
+    child = analyze(chart_from_pillars(dict(P_CHILD)))
+    comparison = child["conclusion"].get("tiaohou_fuyi_conflict") or {}
+    if (child["strength"].get("from_type"), child["strength"].get("from_kind")) != ("真从", "从儿"):
+        errs.append("从儿盘不再满足真从儿前提")
+    if comparison.get("scope") != "tiaohou_vs_fuyi" or not comparison.get("conflict"):
+        errs.append("从儿盘须沿用原 scope 并登记分歧")
+    if not (comparison.get("fuyi_perspective") or "").startswith("从儿口径："):
+        errs.append("从儿盘取用说明须标明从儿口径")
+    if comparison.get("label") != "调候与从儿分歧" or "从儿喜用食伤、财" not in comparison.get("detail", ""):
+        errs.append("从儿盘的标签与详情须说明调候和从儿喜用的分歧")
 
 
 # ============================================================ ⑤ 变异自证
@@ -223,6 +236,17 @@ def check_mutations(errs: list[str]) -> None:
         _CACHE[str(ARB)] = saved_arb2
     if not e:
         errs.append("变异④未被识别：佐神三分支标签被压回一个仍判通过")
+
+    # 同步变异真源与副本，排除仅被同源比对拦截的情况。
+    for old, new in (('"从儿" if follows_child else "扶抑"', '"扶抑"'), ('{method}口径：', '扶抑口径：')):
+        e = []
+        try:
+            _CACHE[str(ARB_SRC)] = _CACHE[str(ARB)] = saved_arb.replace(old, new)
+            check_params(e)
+        finally:
+            _CACHE[str(ARB_SRC)] = _CACHE[str(ARB)] = saved_arb
+        if not any("未按真从儿与扶抑分派" in msg for msg in e):
+            errs.append(f"变异未被识别：{old} 固定为扶抑仍判通过")
 
 
 def main() -> int:
