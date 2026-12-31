@@ -54,7 +54,7 @@
 | `qiong-tong-bao-jian.wikitext.txt` | 穷通宝鉴 | 1296 | 25 | 5/20 | 1.93% | 293 | dev_tools/build_tiaohou.py(5) |
 | `qiong_tong_bao_jian_dz.dz.txt` | 穷通宝鉴 | 1143 | 29 | 17/20 | 2.54% | 0 | references/bazi_tiaohou_gaps.md(37), eval/evaluate.py(1) |
 
-**现场小结（本工具生成，勿手改）**：扫描 551 份源码/数据文件、底本 23 份；零引 0 份：（无）。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 192 处（不存在的书、千里明镜、命理探原、损益生长四药说类）；未路由案例书 7 例。
+**现场小结（本工具生成，勿手改）**：扫描 552 份源码/数据文件、底本 23 份；零引 0 份：（无）。低引（≤15 行）9 份：sanming_zhimi_fu_dz.dz.txt(2)、sanming_tonghui_siku.dz.txt(1)、wuxing_dayi_dz.dz.txt(4)、lantai_miaoxuan_dz.dz.txt(2)、yimao_dz.dz.txt(3)、yiin_dz.dz.txt(4)、lixuzhong_mingshu_dz.dz.txt(1)、yuzhao_dingzhen_dz.dz.txt(1)、huangji_jingshi_shu_dz.dz.txt(1)。未归属书名指针 192 处（不存在的书、千里明镜、命理探原、损益生长四药说类）；未路由案例书 7 例。
 
 <!-- COVERAGE-TABLE-END -->
 

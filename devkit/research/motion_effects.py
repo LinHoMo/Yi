@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from statistics import fmean, pvariance
 import sys
@@ -85,9 +86,10 @@ def sign(answer):
 
 
 def guard(event, args):
-    if event == "open":
-        path = "/" + str(args[0]).casefold().replace("\\", "/")
-        if any(p in path for p in ("/cases/", "/case_library.", "/feedback/", "/logs/", "/out/")):
+    if event == "open" and isinstance(args[0], (str, bytes)):
+        # 按目录分量检查，兼容相对路径、两种分隔符与字节路径。
+        parts = os.fsdecode(args[0]).casefold().replace("\\", "/").split("/")
+        if {"cases", "feedback", "logs", "out"}.intersection(parts) or parts[-1].startswith("case_library."):
             raise RuntimeError("合成研究禁止读取案例或实际记录")
 
 
@@ -129,6 +131,17 @@ def run(instant):
 
 
 def selftest():
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as temp:
+        for folder in ("logs", "out", "feedback", "cases"):
+            probe = Path(temp) / folder / "_no_such_probe"
+            for path in (str(probe), os.fsencode(probe)):
+                try:
+                    guard("open", (path,))
+                except RuntimeError:
+                    continue
+                raise ValueError("未拦截非合成资料")
+        guard("open", (str(Path(temp) / "catalogs" / "rules.json"),))
     def grid(fn):
         return {g: {m: Point(fn(g, m)) for m in MASKS} for g in MASKS}
 
