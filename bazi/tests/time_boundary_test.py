@@ -128,7 +128,7 @@ def test_jie_windows() -> list[str]:
             if row["candidates"]["before"] == row["candidates"]["after"]:
                 fails.append(f"{stamp} 交节前后候选重复")
         for profile in (None, PROFILE):
-            result = analyze(data, profile, year=2026)
+            result = analyze(data, profile, year=max(2026, int(stamp[:4]) + 1))
             conclusion = result["conclusion"]
             if fields:
                 if (result.get("dayun") or conclusion.get("dayun") or conclusion.get("liunian")
@@ -157,6 +157,35 @@ def test_jie_windows() -> list[str]:
             check(chart(datetime_str=dt.strftime("%Y-%m-%d %H:%M"), gender="男"),
                   fields if abs(delta) <= 1 else [])
     check(chart(datetime_str="1991-12-07 22:56", gender="男", boundary="day"), ["month"])
+    # 表内两源分别落在相邻时辰。补候选后仍用主源时刻、主源前后两柱。
+    def branch_chart(date, branch, boundary="instant"):
+        args = Namespace(datetime=None, date=date, hour_branch=branch, period=None,
+                         gender="男", longitude=None)
+        norm = normalize_cli(args, question="t")
+        norm.boundary = boundary
+        return chart_from_normalized(norm)
+
+    for date, first, second, stamp, fields in (
+        ("2045-10-08", "寅", "卯", "04:59:56", ["month"]),
+        ("2056-04-04", "辰", "巳", "08:59:13", ["month"]),
+        ("2100-02-04", "丑", "寅", "02:59:45", ["year", "month"]),
+    ):
+        source, alternate = branch_chart(date, first), branch_chart(date, second)
+        check(source, fields)
+        check(alternate, fields)
+        rows = source["calendar_policy"]["boundary_ambiguities"]
+        more = alternate["calendar_policy"]["boundary_ambiguities"]
+        if (any("校核源" in row["reason"] for row in rows)
+                or any("仅校核源" not in row["reason"] or row["instant"] != f"{date} {stamp}"
+                       for row in more)
+                or [row["candidates"] for row in rows] != [row["candidates"] for row in more]):
+            fails.append(f"{date} 主源与校核源的候选或说明有误")
+        if branch_chart(date, second, "day")["calendar_policy"]["boundary_ambiguities"]:
+            fails.append(f"{date} day 口径不应扩大歧义窗口")
+    # 寒露校核源 05:00:43，05:01 已离主源 64 秒，仍应确定。
+    check(chart(datetime_str="2045-10-08 05:00", gender="男"), ["month"])
+    check(chart(datetime_str="2045-10-08 05:01", gender="男"), [])
+    check(chart(datetime_str="2026-02-04 04:02", gender="男"), ["year", "month"])
     # 交节恰在时辰分界只落入新时辰，首秒和末秒均覆盖。
     center = datetime(1995, 2, 4, 16)
     for seconds, hit in ((-3601, False), (-3600, True), (3599, True), (3600, False)):
@@ -231,6 +260,16 @@ def test_dst_and_sun() -> list[str]:
                                      civil_dt=civil, tz="Asia/Kolkata")
         if [row["kind"] for row in rows] != expected:
             fails.append(f"半小时时区：加尔各答 {civil} 的交节候选有误")
+    # 小寒折到加尔各答跨 03:00，小暑折到纽约跨当地午夜。仅第二侧附校核源说明。
+    for zone, precision, times, offset in (
+        ("Asia/Kolkata", "branch", [datetime(2020, 1, 6, h) for h in (2, 4, 6)], timedelta(minutes=150)),
+        ("America/New_York", "unknown", [datetime(2076, 7, d) for d in (5, 6, 7)], timedelta(hours=12)),
+    ):
+        for i, civil in enumerate(times):
+            rows = _boundary_ambiguities(civil + offset, precision, "instant", civil_dt=civil, tz=zone)
+            if ([row["kind"] for row in rows] != (["month"] if i < 2 else [])
+                    or any(("仅校核源" in row["reason"]) != (i == 1) for row in rows)):
+                fails.append(f"{zone} {civil} 两源跨界的当地交节候选有误")
     return fails
 
 

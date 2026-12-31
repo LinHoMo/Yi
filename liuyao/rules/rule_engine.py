@@ -479,7 +479,7 @@ class _Ctx:
 
     @property
     def moving_ke_yongshen_exists(self) -> bool:
-        """存在动爻（非世、非用神）五行克用神。"""
+        """存在能克用的动爻（非世、非用神）。只排除察变已在同一爻明示受制者。"""
         uge = self.ug_el_resolved
         if not uge:
             return False
@@ -492,6 +492,18 @@ class _Ctx:
                 continue
             ye = y.get("element") or BRANCH_ELEMENTS.get(y.get("earthly_branch", ""), "")
             if ye and KE_CYCLE.get(ye) == uge:
+                # 《增删卜易》553、991、3107 行。明动受制或动破待复，不能再当作眼下的克神。
+                # 逐位对齐本、变两支。旧盘缺证或错位时仍按原判，别位动克独立检查。
+                pos = y.get("position")
+                detail = self.changes.get(pos, {})
+                changed = y.get("changed_branch") or y.get("changed_earthly_branch")
+                if (pos in range(1, 7) and detail.get("position") == pos
+                        and detail.get("line_role") == "忌神"
+                        and y.get("earthly_branch") and detail.get("original_branch") == y["earthly_branch"]
+                        and changed and detail.get("changed_branch") == changed
+                        and detail.get("ji_restraint") in (
+                            "day_tomb", "weak_control", "await_break_recovery", "change_disabled")):
+                    continue
                 return True
         return False
 

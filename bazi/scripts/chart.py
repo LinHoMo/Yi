@@ -34,6 +34,7 @@ from yishu_core.ming_tables import (  # noqa: E402
 )
 from yishu_core.relations import ten_god as _stem_ten_god  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+from yishu_core.solar_terms import table_check_instant  # noqa: E402
 from yishu_core.shensha import shensha_of_chart  # noqa: E402  命卜两科共用
 from yishu_core.symbols import nayin_of, xunkong_of  # noqa: E402
 
@@ -153,7 +154,13 @@ def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str, *,
         if approximate and precision != PRECISION_MINUTE:
             margin = timedelta(minutes=15)
             probes.extend((instant - margin, instant + margin))
-        for probe in probes:
+        elif term["in_table"] and boundary == "instant" and precision in (PRECISION_BRANCH, PRECISION_UNKNOWN):
+            # 表内秒差可能跨时辰或当地午夜。主源优先，校核源只补候选，不移动换柱点。
+            check_at = table_check_instant(dt.year, name)
+            if check_at is not None and check_at != instant:
+                probes.append(check_at)
+        for source_time in probes:
+            probe = source_time
             if zone:
                 probe = probe.replace(tzinfo=BEIJING_STD_OFFSET).astimezone(zone).replace(tzinfo=None)
             hit, window = _in_window(precision, clock, probe, approximate=approximate)
@@ -161,13 +168,21 @@ def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str, *,
                 break
         else:
             continue
+        check_only = not approximate and source_time != instant
+        if check_only:
+            interval = "时辰" if precision == PRECISION_BRANCH else "日期"
+            note = f"交节主源与校核源跨越当地{interval}边界，仅校核源时刻落入所给{interval}，"
         if name == "立春":
             reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），年柱归属不确定。"
                       if approximate else "出生时刻与立春交节瞬间落在同一不确定窗口内，年柱归属存在两候选。")
+            if check_only:
+                reason = note + "年柱归属存在两候选。"
             entries.append(_ambiguity_entry(
                 "year", name, instant, term["precision"], window, reason, boundary))
         reason = ("表外年份交节时刻为 Meeus 回退近似（±15 分钟），月柱归属不确定。"
                   if approximate else "出生时刻与该节交节瞬间落在同一不确定窗口内，月柱归属存在两候选。")
+        if check_only:
+            reason = note + "月柱归属存在两候选。"
         entries.append(_ambiguity_entry(
             "month", name, instant, term["precision"], window, reason, boundary))
     return entries

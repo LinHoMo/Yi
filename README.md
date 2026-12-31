@@ -21,6 +21,7 @@
 | `plugins/codex/` | Codex 本地市场和 MCP 配置，随包附带与 DSH 同源的引擎和技能 |
 | `plugins/magpie/` | Codex 与本机 Magpie 共用的标准输入输出入口，复用上述四个工具 |
 | `CAPABILITY.md` | 能力边界与全部读数（每行带集合名、n 与出处） |
+| [时辰边界与前瞻验证](docs/BOUNDARY-RESEARCH.md) | 古籍归属、子时三种算法、交节与取整敏感性、配对检验及盲评设计 |
 | `LICENSE` | 代码许可证（MIT）；随发布包各包附带 |
 | `NOTICE.md` | 第三方概念借鉴声明与书证来源性质；随发布包各包附带 |
 

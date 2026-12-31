@@ -220,3 +220,53 @@ def test_disabled_ji_cannot_rescue_rootless_use(date, yao, kind):
     assert "不能据此转吉" in row["effect_on_usegod"]
     for output in (row["effect_on_usegod"], render(result), render_html(result)):
         assert not any(term in output for term in ("化凶为吉", "凶性反制", "动变合看，大吉"))
+
+
+def _cap_has_attacker(result, details):
+    from rule_engine import _Ctx
+
+    chain = result["thinking_chain"]
+    scene = chain["step1_situational_reading"]
+    return _Ctx(result["original_hexagram"]["yao_lines"], chain["step2_use_god_identification"],
+                {"details": details}, scene["month_branch"], scene["day_branch"],
+                result["empty_branches"]).moving_ke_yongshen_exists
+
+
+@pytest.mark.parametrize("yao,date,reason", [
+    ("886786", "2026-06-14", "change_disabled"),
+    ("678788", "2026-06-14", "day_tomb"),
+    ("987877", "2026-07-09", "weak_control"),
+    ("987877", "2026-09-10", "await_break_recovery"),
+])
+def test_cap_requires_effective_attack_on_use(yao, date, reason):
+    """《增删卜易》553、991、3107 行。唯一明动忌神受制，不再按有效动克压档。"""
+    result = analyze(chart("manual", "客户会回款吗", yao=",".join(yao), datetime_str=f"{date} 12:00"))
+    chain = result["thinking_chain"]
+    details = chain["step4_change_analysis"]["details"]
+    attack, = [d for d in details if d["line_role"] == "忌神"]
+    assert attack["ji_restraint"] == reason
+    assert not _cap_has_attacker(result, details)
+    assert _cap_has_attacker(result, [])  # 旧盘没有察变依据，仍按动克处理。
+    assert all(c["rule_id"] != "liuyao.yongshen_ke_yougen_chongjie"
+               for c in chain["step5_synthesis"]["direction_caps"])
+
+
+def test_cap_does_not_borrow_another_line_or_unverified_restraint():
+    result = analyze(chart("manual", "客户会回款吗", yao="8,8,6,7,8,6", datetime_str="2026-06-14 12:00"))
+    details = result["thinking_chain"]["step4_change_analysis"]["details"]
+    attack, = [d for d in details if d["line_role"] == "忌神"]
+    assert (attack["position"], attack["original_branch"], attack["changed_branch"]) == (3, "卯", "申")
+    for mismatch in ({"position": 6}, {"original_branch": "酉"}, {"changed_branch": "亥"},
+                     {"line_role": "原神"}, {"ji_restraint": "unknown"}, {"ji_restraint": ""}):
+        assert _cap_has_attacker(result, [{**attack, **mismatch}]), mismatch
+
+
+def test_cap_preserves_second_attacker_when_only_one_is_disabled():
+    result = analyze(chart("manual", "客户会回款吗", yao="7,9,7,8,7,9", datetime_str="2026-06-14 12:00"))
+    chain = result["thinking_chain"]
+    details = chain["step4_change_analysis"]["details"]
+    assert {(d["position"], d.get("ji_restraint")) for d in details if d["line_role"] == "忌神"} == {
+        (2, "change_disabled"), (6, None)}
+    assert _cap_has_attacker(result, details)
+    assert _cap_has_attacker(result, list(reversed(details)))
+    assert chain["step5_synthesis"]["verdict_change"]["rule_id"] == "liuyao.yongshen_ke_yougen_chongjie"

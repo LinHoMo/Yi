@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -82,6 +82,15 @@ def table_instant(year: int, index: int) -> datetime | None:
     if entry is None:
         return None
     return datetime.strptime(entry[2], "%Y-%m-%dT%H:%M:%S")
+
+
+def table_check_instant(year: int, name: str) -> datetime | None:
+    """从表内 ab_diff_sec（主源减校核源）还原校核时刻，仅供边界复核。"""
+    order = term_order()
+    entry = _entry(year, order.index(name)) if name in order else None
+    if entry is None:
+        return None
+    return datetime.fromisoformat(entry[2]) - timedelta(seconds=entry[3])
 
 
 def _meeus_instant(year: int, index: int) -> datetime:

@@ -162,3 +162,10 @@ codex plugin add yi@yi-local
 重新打开 Codex 会话，先用 `yi_kb` 检索“用神”确认工具可用。包内的 MCP 入口通过标准输入输出连接。已由 Magpie 提供这四个工具时，保留原接入方式即可，避免同时加载两份。Codex 插件和 Magpie 默认沿用 `~/.yi/magpie`，可用 `YI_MCP_WORKSPACE` 指定其他位置。显式设置的 `YI_DSH_WORKSPACE` 优先于两端默认路径。按原编号调取历史报告时使用生成它的记录目录，升级不会自动合并不同目录。
 
 本地市场目录采用 [OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins) 的结构。解压后的入口、引擎和技能一起保留，切换版本时在新目录加载整包。
+
+
+### 核对两次古籍评测之间的差异
+
+分别用同一学科的 `eval/evaluate.py --split holdout --save` 生成两份报告，运行后先将输出另存至独立位置，避免下次覆盖。用 `python devkit/paired_scores.py OLD.json NEW.json --json` 比较同一具名集合，调参集与保留集分别运行。报告只用严格计分。运行 `python devkit/paired_scores.py --selftest` 可核对拒算条件。
+
+工具按 ID 等权。只核对报告带出的输入和版本标记，不做同案聚类。极小概率低于浮点范围时，JSON 中的 p 留空，p_exact 提供精确表达。先看有多少例升、降或持平，再看去掉任何一例后的均差范围。若范围触及零，整体改善可能由单例支撑。逐项权重相同也不能证明题意、书载期望和评测器版本没变，仍须核对两次来源。双侧[符号检验](https://www.statsmodels.org/stable/generated/statsmodels.stats.descriptivestats.sign_test.html)在非零配对差独立、正负等可能的假设下，使用[精确二项分布](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html)计算。全部平分时无可检验的差异。该检验不度量改善幅度，不能用于宣称实际预测能力。

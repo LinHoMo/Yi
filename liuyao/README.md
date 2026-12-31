@@ -101,7 +101,7 @@ L2084→ZD214、L2431→ZD222）／非单点 3／不升 3／待回原文 3／新
 | `scripts/analyze.py` | 结论层含 `应期窗口` 结构键（第一百九十二批，纯派生；正文给窗不升格必应） |
 | `eval/` | 评测层（356 批起物理隔离）：`case_runner.py`（案例装载/时刻还原）、`evaluate.py`（唯一评分器）、`build_portal_assets.py`（门户/样例报告）；`scripts/` 下同名兼容 shim 已于 521 批删除，入口统一为 `python liuyao/eval/evaluate.py ...`（与八字科同口径） |
 | `data/cases/` | 古籍案例 + tune/holdout/external_holdout 分层 |
-| 现实反馈三通道（第一百九十五批划界，均不并入古籍评分面） | `feedback_store.py`＝一键闭环（yi_liuyao）落的**应期反馈记录**（schema 在内核 feedback.py）；`outcome.py`＝**回填与统计出口**（Wilson、n<30 拒判），读 events 不写封存；`prospective.py`＝**前瞻封存判卷**（哈希链、口径现算、门 [28]）。三者职责正交、当前均不合并；合并须带迁移与回归另批议。在册全为 0——通道存在≠证据存在。 |
+| 现实反馈三通道（第一百九十五批划界，均不并入古籍评分面） | `feedback_store.py`＝一键闭环（yi_liuyao）落的**应期反馈记录**（schema 在内核 feedback.py）；`outcome.py`＝**回填与统计出口**（Wilson、n<30 拒判），读 events 不写封存；`prospective.py`＝**前瞻封存判卷**（哈希链、口径现算、门 [28]）。三者职责正交、当前均不合并；合并须带迁移与回归另批议。运行 `python dev_tools/prospective.py report` 核对实际登记。到期事项按题类和封存版本另列弃权及未知结果的上下界。 |
 | `data/rules/`·`data/sources/` | 判据表与古籍底本（引文逐字可回查书源） |
 | `dev_tools/` | 质量门（`check.py` 一条命令跑全部） |
 | `tests/` | 思维链用例、古籍回归、冒烟（由 `check.py` 调度） |

@@ -157,6 +157,8 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/build_school_index.py", "--selftest"], "F 注册面", 300),
 
     # ── G. 三级评测对拍（L0/L1/L2；非现实命中率）────────────────────────
+    Step("paired_scores_selftest", "两科同集合配对统计与不可比输入拒绝",
+         ["-python-", "devkit/paired_scores.py", "--selftest"], "G 三级评测", 120),
     Step("tiered_bazi", "八字三级评测 --split all（L0 否决/L1 古籍对齐/L2 措辞卫生）",
          ["-python-", "bazi/eval/tiered_eval.py", "--split", "all"], "G 三级评测", 600),
     Step("tiered_ly", "六爻三级评测 --split all（L0 否决/L1 古籍对齐/L2 措辞卫生）",
