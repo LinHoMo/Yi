@@ -406,6 +406,18 @@ def main() -> int:
     action.add_argument("--selftest", action="store_true", help="漏证、未完成与缺口反例")
     args = parser.parse_args()
     if args.selftest:
+        # 同步走实际取件路径，防止规则定位符缺分隔符，只到打包时才报错。
+        for subject in builder.SUBJECTS:
+            if not inventory(subject)["review_targets"]:
+                return 1
+        invalid = {"rules": [{"rule_id": "probe", "impl": "scripts/_missing_probe.py（位置）"}]}
+        try:
+            rule_inventory("bazi", invalid, [])
+        except FileNotFoundError as exc:
+            if "_missing_probe.py" not in str(exc):
+                raise
+        else:
+            return 1
         sample = {"eligible_alternatives": ["example"], "rules_without_review": [],
                   "rules_pending_full_review": [], "legacy_texts_pending_review": []}
         if blockers(sample):

@@ -18,7 +18,7 @@
     {
       "rule_id": "liuyao.sanhui",
       "domain": "三会局",
-      "impl": "engine/pipeline/step4.py（check 3b，SAN_HUI_GROUPS 判定；三会成立不再按三合破局论）",
+      "impl": "engine/pipeline/step4.py:1474（check 3b，SAN_HUI_GROUPS 判定；三会成立不再按三合破局论）",
       "source": {
         "book": "《三命通会》",
         "locator": "属象仅支持方位配支。六爻取局、旺衰门槛与分值为项目归纳",
