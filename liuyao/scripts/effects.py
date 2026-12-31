@@ -342,30 +342,24 @@ def analyze_officer_tomb(result):
 
     # 1. 找世爻地支
     world_branch = None
-    world_pos = None
     for yao in yao_lines:
         if yao.get("is_world"):
             world_branch = yao.get("earthly_branch", "")
-            world_pos = yao.get("position")
             break
 
     # 2. 推断用神类别并找用神地支
     use_god_category = _infer_use_god_category(question)
     use_god_branch = None
-    use_god_pos = None
     if use_god_category == "世爻":
         use_god_branch = world_branch
-        use_god_pos = world_pos
     else:
         for yao in yao_lines:
             if yao.get("six_relation") == use_god_category:
                 use_god_branch = yao.get("earthly_branch", "")
-                use_god_pos = yao.get("position")
                 break
         # 用神不现则fallback到世爻
         if use_god_branch is None:
             use_god_branch = world_branch
-            use_god_pos = world_pos
 
     # 3. 收集卦中所有地支（本卦 + 变卦 + 日月）
     present_branches = set()
@@ -538,10 +532,7 @@ def analyze_officer_tomb(result):
                         ctpl("crt_086", off_name, off_branch, chg_branch)
                     ),
                 })
-                if worst_severity in ("none", "mild"):
-                    worst_severity = "severe"
-                else:
-                    worst_severity = "severe"
+                worst_severity = "severe"
                 total_score_modifier += -1.0
 
     # 6. 综合输出
@@ -902,66 +893,31 @@ def analyze_repetition(result):
             "hexagram_level": None,
         }
 
-    # 判断伏吟：如果所有爻都没变（理论上在变卦时有changed_lines，说明有变爻）
-    # 伏吟的判定：变卦=本卦（不可能，因为有changed_lines）
-    # 或者：内卦或外卦的三爻全部变化但变后相同（如乾→乾，但动爻变了又变回）
-    # 这里准确判定：变卦各爻的地支与本卦对比
+    # 逐爻比对本卦与变卦地支，同时记录相冲的爻和变后同支的动爻。
     yao_by_pos = {y["position"]: y for y in yao_lines}
 
     chong_pairs = []
-    same_count = 0
-    diff_count = 0
+    unchanged_moving = set()
 
     for pos in range(1, 7):
         orig_branch = yao_by_pos.get(pos, {}).get("earthly_branch", "")
         chg_branch = get_changed_hexagram_branch(changed_name, pos)
 
-        if orig_branch and chg_branch:
-            if is_ba_zu_chong(orig_branch, chg_branch):
-                chong_pairs.append({
-                    "position": pos,
-                    "original_branch": orig_branch,
-                    "changed_branch": chg_branch,
-                    "description": (
-                        ctpl("crt_083", _pos_to_name(pos), orig_branch, chg_branch)
-                    ),
-                })
-                diff_count += 1
-            elif orig_branch == chg_branch:
-                same_count += 1
-            else:
-                diff_count += 1
+        if pos in changed_lines and orig_branch == chg_branch:
+            unchanged_moving.add(pos)
+        if orig_branch and chg_branch and is_ba_zu_chong(orig_branch, chg_branch):
+            chong_pairs.append({
+                "position": pos,
+                "original_branch": orig_branch,
+                "changed_branch": chg_branch,
+                "description": ctpl("crt_083", _pos_to_name(pos), orig_branch, chg_branch),
+            })
 
-    # 反吟判定：有地支相冲的变爻对
-    has_fanyin = len(chong_pairs) > 0
-
-    # 伏吟判定：内卦或外卦三爻变化后地支不变
-    # 内卦(1-3)全部变化且变后分支不变
-    inner_same = True
-    inner_all_changed = True
-    for pos in range(1, 4):
-        in_changed = pos in changed_lines
-        if not in_changed:
-            inner_all_changed = False
-            break
-        orig_branch = yao_by_pos.get(pos, {}).get("earthly_branch", "")
-        chg_branch = get_changed_hexagram_branch(changed_name, pos)
-        if orig_branch != chg_branch:
-            inner_same = False
-
-    outer_same = True
-    outer_all_changed = True
-    for pos in range(4, 7):
-        in_changed = pos in changed_lines
-        if not in_changed:
-            outer_all_changed = False
-            break
-        orig_branch = yao_by_pos.get(pos, {}).get("earthly_branch", "")
-        chg_branch = get_changed_hexagram_branch(changed_name, pos)
-        if orig_branch != chg_branch:
-            outer_same = False
-
-    has_fuyin = (inner_all_changed and inner_same) or (outer_all_changed and outer_same)
+    has_fanyin = bool(chong_pairs)
+    # 内卦或外卦三爻全动且各自变后同支，才记该卦伏吟。
+    inner_fuyin = {1, 2, 3} <= unchanged_moving
+    outer_fuyin = {4, 5, 6} <= unchanged_moving
+    has_fuyin = inner_fuyin or outer_fuyin
 
     if has_fanyin and has_fuyin:
         repetition_type = EFFECT_LABELS["fan_yin_and_fu_yin"]
@@ -993,7 +949,7 @@ def analyze_repetition(result):
             ctpl("crt_023", len(chong_pairs), '、'.join((d['description'] for d in chong_pairs)))
         )
     if has_fuyin:
-        trigram = EFFECT_LABELS["inner"] if inner_all_changed and inner_same else EFFECT_LABELS["outer"]
+        trigram = EFFECT_LABELS["inner"] if inner_fuyin else EFFECT_LABELS["outer"]
         summary_parts.append(ctpl("crt_024", trigram))
 
     summary = "；".join(summary_parts) if summary_parts else EFFECT_LABELS["fan_fu_none_summary"]
@@ -1001,8 +957,7 @@ def analyze_repetition(result):
     return {
         "repetition_type": repetition_type,
         "chong_pairs": chong_pairs,
-        "fuyin_trigram": ("内卦" if inner_all_changed and inner_same else
-                         "外卦" if outer_all_changed and outer_same else None),
+        "fuyin_trigram": "内卦" if inner_fuyin else "外卦" if outer_fuyin else None,
         "summary": summary,
         "meaning": meaning,
         # 卦级反吟/伏吟：本卦与变卦逐位比对地支（内核 hexagram_level_relations）。
@@ -1053,21 +1008,16 @@ def analyze_repetition_deep(result):
     scope_info = hl.get("scope") or {}
     full_hexagram = bool(hl.get("full_clash") or hl.get("full_same"))
 
+    chong_pairs = basic.get("chong_pairs", [])
     level = "爻"
-    if original_name and changed_name and original_name != changed_name:
-        yao_lines = hex_info.get("yao_lines", [])
-        changed_lines = changed.get("changed_lines", [])
-        if len(changed_lines) >= 3:
-            # 检查是否内外卦地支全冲
-            chong_count = basic.get("chong_pairs", [])
-            if len(chong_count) >= 4:
-                level = "卦"
     if full_hexagram:
         level = "卦"
+    elif original_name and changed_name and original_name != changed_name:
+        if len(changed.get("changed_lines", [])) >= 3 and len(chong_pairs) >= 4:
+            level = "卦"
 
     # 判断 scope
     scope = None
-    chong_pairs = basic.get("chong_pairs", [])
     fuyin_trigram = basic.get("fuyin_trigram")
 
     generation_str = hex_info.get("generation", "")

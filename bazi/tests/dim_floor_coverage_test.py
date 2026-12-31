@@ -1,9 +1,7 @@
 # -*- utf-8 -*-
 """有适用例的维度，不许"只在旁边看"（第七百三十三批）。
 
-`[7]` 判维度的写法是 `for dim in sorted(set(want) | seen)`：`want` 是 `DIM_HITS[split]`，
-`seen` 是缓存里 `applicable` 非零的维度。于是出现一个静默区：**`seen` 里有、`want` 里没有**的
-维度只打印「本次未设下限；扩样后请把实测命中数登记进 DIM_HITS」——它回落多少都不判红。
+旧版 `[7]` 对有适用例却未登记的维度只打印提示。现由 `[7]` 当场核对本次评测报告。
 
 733 实测（`data/cache/eval_tune.json`）：
 
@@ -16,28 +14,26 @@
 | holdout | 7 维 | — | 都有 |
 
 处置：给 `DIM_HITS["tune"]` 补 `"pillars": 1`（等于实测值，§四.2 只准前进）。
-另外 `dayun` 是 `evaluate.py` 权重表里没有的第 8 个维度名，两科都 0/0——本门只记它存在，不设下限。
+`dayun` 属于八字 `evaluate.py` 的 `WEIGHTS`。没有适用例时不设下限。
 
 判据：
-1. `DIM_HITS` 的键必须是 `evaluate.py` 权重表里出现过的维度名（不许凭空设下限、也不许把
-   `dayun` 这种未入权重的名字混进来）；
-2. 缓存可用时，**每个 split 里 `applicable > 0` 的维度都必须在 `DIM_HITS` 有下限**——这条正是
-   733 抓到的缺口，补完后应无遗漏；
+1. `DIM_HITS` 的键必须是 `evaluate.py` 权重表里出现过的维度名；
+2. 每个 split 里 `applicable > 0` 的维度都必须在 `DIM_HITS` 有下限；
 3. `FULL_CASES` 的值不得大于同 split 的 `BASELINE_N`（满分例数不可能多于案例数）；
-4. 缓存不可用（干净克隆）时降级为只跑第 1、3 条，并在输出里写明"缓存不在盘，第 2 条未跑"。
+4. 直接向 `[7]` 注入合成报告验证正反例，不依赖手动评测明细是否存在。
 
-负例自证（`--selftest`，只改内存）：① 删掉 tune 的 `pillars` 下限；② `DIM_HITS` 出现野名；
-③ `FULL_CASES` 超过 `BASELINE_N`；④ 缓存被换成 `applicable=0` 的维度却仍有下限（幽灵下限）。
-
-注意：`dayun` **不是**野名——它在 `evaluate.py` 的 `WEIGHTS` 里（权重 12，行 89），两科只是暂无适用例。
-第一版负例②拿 `dayun` 当野名，判不红正是判据在说真话。
+负例自证使用内存及临时目录，覆盖缺登记、野名、满分例数超过分母、零适用维度仍有下限，
+以及均分和逐例分不在有效范围等情况。
 """
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import importlib.util
 import io
 import json
 import re
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
@@ -46,7 +42,6 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "bazi" / "dev_tools" / "check.py"
 EVAL = ROOT / "bazi" / "eval" / "evaluate.py"
-CACHE = ROOT / "bazi" / "data" / "cache"
 
 
 def literals(src: str, head: str) -> dict:
@@ -101,37 +96,69 @@ def judge(ck: str, eval_src: str, dims_by_split: dict[str, dict] | None) -> list
     return fails
 
 
-def read_cache() -> dict[str, dict] | None:
-    out = {}
-    for split in ("tune", "holdout"):
-        p = CACHE / f"eval_{split}.json"
-        if not p.is_file():
-            return None
-        d = json.loads(io.open(p, encoding="utf-8").read())
-        out[split] = (d.get("results") or {}).get("dims") or {}
-    return out
+def exercise_gate() -> list[str]:
+    """在隔离模块里调用实际 [7]，避免共享报告掩盖新维度或兜底缺失。"""
+    spec = importlib.util.spec_from_file_location("fixture_check", CHECK)
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    splits = ("tune", "holdout")
+    gate.BASELINE_N = gate.FULL_CASES = dict.fromkeys(splits, 3)
+    gate.DIM_HITS = {s: {"x": 1} for s in splits}
+    gate.DIM_APPLICABLE = {s: {"x": 2} for s in splits}
+    good = {"x": {"full": 1, "applicable": 2}, "na": {"full": 0, "applicable": 0}}
+    fails = []
+    with TemporaryDirectory() as td, redirect_stdout(io.StringIO()):
+        gate.DISC = Path(td)
+        gate.CASES_FILE = gate.DISC / "fixture.json"
+        gate.CASES_FILE.write_text(json.dumps({"splits": {s: [1, 2, 3] for s in splits}}), encoding="utf-8")
+        def probe(expected, *, dims=good, nrows=3, avg=100, pct=100, floor=100):
+            gate.eval_metrics = lambda *a, **kw: dict(n=3, avg=avg, dims=dims, rows=[{"pct": pct}] * nrows)
+            errors = []
+            gate._alignment_floor(dict.fromkeys(splits, floor), errors, {})
+            if expected is None:
+                fails.extend(errors)
+            elif len(errors) != len(splits) or not all(expected in error for error in errors):
+                fails.append(f"[7] 合成负例未按预期拒收 {expected}，实际 {errors}")
+
+        for dims, nrows, expected in (
+            (good, 3, None), (dict(good, extra={"full": 1, "applicable": 1}), 3, "DIM_HITS"),
+            ({"na": good["na"]}, 3, "缺少维度"), (None, 3, "缺少维度"),
+            ({"x": {"full": 1, "applicable": 1}}, 3, "尺子变短"),
+            ({"x": {"full": 1, "applicable": 3}}, 3, "稀释"),
+            (good, 0, "缺少逐例明细"),
+        ):
+            probe(expected, dims=dims, nrows=nrows)
+        for invalid in (120, -1, float("inf"), float("-inf"), float("nan"), True, "100", None):
+            probe("均分 avg", avg=invalid)
+            probe("逐例 pct", pct=invalid)
+        gate.FULL_CASES = dict.fromkeys(splits, 0)
+        probe(None, avg=0, pct=0, floor=0)
+        gate.DIM_HITS = {s: {"x": 0} for s in splits}
+        gate.DIM_APPLICABLE = {s: {"x": 0} for s in splits}
+        probe("幽灵下限", dims={"x": {"full": 0, "applicable": 0}})
+    return fails
 
 
 def main() -> int:
     ck = io.open(CHECK, encoding="utf-8", errors="replace").read()
     ev = io.open(EVAL, encoding="utf-8", errors="replace").read()
-    cache = read_cache()
+    fails = judge(ck, ev, None) + exercise_gate()
 
     if "--selftest" in sys.argv:
-        base = judge(ck, ev, cache)
-        if base:
+        if fails:
             print("✗ 正例未过：")
-            for f in base:
+            for f in fails:
                 print("  ", f)
             return 1
         print(f"  正例：DIM_HITS={literals(ck, 'DIM_HITS = {')}｜FULL_CASES={literals(ck, 'FULL_CASES = {')}"
-              f"｜缓存{'在' if cache else '不在'}")
+              "｜已核 [7] 合成报告")
         v1 = ck.replace(', "pillars": 1},', "},", 1)
         v2 = ck.replace('"cong_ge": 1, "pillars": 1}', '"cong_ge": 1, "pillars": 1, "zz_dim": 9}', 1)
         v3 = ck.replace('FULL_CASES = {\n    "tune": 61,', 'FULL_CASES = {\n    "tune": 99,', 1)
         fake = {"tune": {"zz_dim": {"applicable": 1, "full": 0}},
                 "holdout": {"pillars": {"applicable": 0, "full": 0}}}
-        f1, f2, f3, f4 = judge(v1, ev, cache), judge(v2, ev, cache), judge(v3, ev, cache), judge(ck, ev, fake)
+        sample = {"tune": {"pillars": {"applicable": 1}}}
+        f1, f2, f3, f4 = judge(v1, ev, sample), judge(v2, ev, None), judge(v3, ev, None), judge(ck, ev, fake)
         ok1 = any("pillars" in x and "没有下限" in x for x in f1)
         ok2 = any("野名" in x for x in f2)
         ok3 = any("大于 `BASELINE_N`" in x for x in f3)
@@ -143,14 +170,11 @@ def main() -> int:
         print(f"[selftest] {'√ 四个负例都判红' if ok else '× 负例自证未过'}")
         return 0 if ok else 1
 
-    fails = judge(ck, ev, cache)
     for f in fails:
         print("×", f)
     if fails:
         return 1
-    note = "" if cache else "（缓存不在盘，第 2 条未跑：干净克隆态只核维度名与满分例数）"
-    print(f"√ 维度下限无静默区：有适用例的维度都有下限，下限都是权重表里的真名，"
-          f"满分例数不超过案例数{note}")
+    print("√ 维度登记与 [7] 合成报告正反例通过，实际适用例数由 [7] 核对当次报告")
     return 0
 
 

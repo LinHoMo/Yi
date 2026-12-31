@@ -26,6 +26,7 @@ _SEVERITY_TEXT = _STATUS_TPL.get("severity_text", {})
 _VIEWS_TPL = _TEMPLATES["report_views"]
 _LABELS = _VIEWS_TPL["labels"]
 
+from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 from narrate import _topics, boundary_lines, brief, comparison_lines, narrate, report_clashes, report_years
@@ -447,7 +448,6 @@ def render_audit(analyze_out: dict) -> str:
     """审计视图：输入假设／warnings／引文位置／字段来源／版本信息／不可给结论。"""
     v = _VIEWS_TPL["audit"]
     status = _view_status(analyze_out)
-    con = analyze_out.get("conclusion") or {}
     lines = [f"# {v['title']}", ""]
 
     # 输入假设
@@ -1053,25 +1053,6 @@ def validate_view(view: str, text: str, analyze_out: dict) -> list[str]:
             if f"强弱档：{level}" in text:
                 problems.append(f"unknown 盘出现强弱结论档：{level}")
     return problems
-
-
-class _OnceAction(argparse.Action):
-    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        seen = getattr(parser, "_once_seen", None)
-        if seen is None:
-            seen = set()
-            parser._once_seen = seen
-        if self.dest in seen:
-            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
-        seen.add(self.dest)
-        setattr(namespace, self.dest, values)
-
-
-def _fail(msg: str) -> int:
-    print(f"× {msg}", file=sys.stderr)
-    return 2
 
 
 def main() -> int:

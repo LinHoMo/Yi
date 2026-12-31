@@ -35,7 +35,6 @@ import argparse
 import json
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):

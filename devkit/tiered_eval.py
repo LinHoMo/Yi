@@ -30,7 +30,7 @@ import json
 import math
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 # ── L0 否决原因码 ────────────────────────────────────────────────────────────
 CODE_NOT_DICT = "not_dict"                # 输出不是可解析的 dict

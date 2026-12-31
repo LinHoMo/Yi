@@ -102,7 +102,6 @@ def step2_identify_use_god(r: dict) -> dict:
     day_stem_branch = safe_get(div_time, "day_stem_branch", default="")
     month_branch = month_stem_branch[1:] if len(month_stem_branch) >= 2 else ""
     day_branch = day_stem_branch[1:] if len(day_stem_branch) >= 2 else ""
-    month_element = _branch_element(month_branch)
 
     # 获取旬空
     empty = safe_get(r, "empty_branches", default=[])
@@ -1168,7 +1167,6 @@ def _detect_wild_crane_reverse(use_god_positions, empty_branches):
     if not use_god_positions or len(use_god_positions) < 2:
         return out
 
-    empty_set = set(empty_branches or [])
     # 检测是否有「一空/一不空」或「一破/一不破」结构
     has_empty_one = any(p.get("is_empty") for p in use_god_positions)
     has_non_empty = any(not p.get("is_empty") for p in use_god_positions)

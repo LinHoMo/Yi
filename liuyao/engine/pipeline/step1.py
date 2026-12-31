@@ -62,7 +62,6 @@ def step1_read_situation(r: dict) -> dict:
     day_stem_branch = safe_get(div_time, "day_stem_branch", default="")
     # 提取日干（用于旬空计算）
     day_stem = day_stem_branch[:1] if day_stem_branch else ""
-    month_stem = month_stem_branch[:1] if month_stem_branch else ""
     month_branch = month_stem_branch[1:] if month_stem_branch else ""
     day_branch = day_stem_branch[1:] if day_stem_branch else ""
 

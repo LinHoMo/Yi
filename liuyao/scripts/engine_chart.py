@@ -545,12 +545,11 @@ def build_hexagram_result(yao_values, question, method, year, month, day, hour,
     # 9. 变卦信息
     changed_hex_name = None
     changed_judgment = None
-    changed_changed_lines = []
     
     if moving_yaos:
-        new_hex_info, changed_changed_lines = find_changed_hexagram(yao_values)
+        new_hex_info, _ = find_changed_hexagram(yao_values)
         if new_hex_info:
-            changed_seq, changed_hex_name, changed_judgment = new_hex_info
+            _, changed_hex_name, changed_judgment = new_hex_info
 
     # 动爻所化之支与所化六亲属于"装卦"这一步的事实，必须记进爻数据。
     # 此前引擎只给 changed_hexagram.name，爻上没有变出支，于是思维链里

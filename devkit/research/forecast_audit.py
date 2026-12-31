@@ -9,16 +9,18 @@ occurred 的 resolved_at 指窗内发生时刻，其他已结状态记录窗末�
 import argparse
 from collections import Counter
 from copy import deepcopy
-from datetime import datetime, timezone
 import json
 from pathlib import Path
 from random import Random
-import re
 import sys
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from . import study_common as common
+else:
+    import study_common as common
 
-GROUP = ("subject", "topic", "version")
+GROUP, require, timestamp, read_study = common.GROUP, common.require, common.timestamp, common.read_study
 DATES = ("train_end", "registered_at", "validation_start", "validation_end")
 TOP = {*GROUP, *DATES, "unit_definition", "event_definition", "history", "pairs"}
 HISTORY = {*GROUP, "unit_id", "observed_at", "outcome"}
@@ -28,33 +30,6 @@ OUTCOMES = {"occurred": 1, "not_occurred": 0}
 STATES = (*OUTCOMES, "lost", "unverifiable", "pending")
 BOOTSTRAP_SEED = 20261231
 BOOTSTRAP_REPS = 10_000
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def timestamp(value):
-    pattern = (r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"
-               r"(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
-    require(isinstance(value, str) and re.fullmatch(pattern, value), "须提供带时区的 ISO 时间")
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
-    except (ValueError, OverflowError) as exc:
-        raise ValueError("无效日期或时间") from exc
-
-
-def read_study(path):
-    def reject_number(_):
-        raise ValueError("不接受浮点数或非有限数")
-
-    def unique(items):
-        require(len(dict(items)) == len(items), "JSON 键重复")
-        return dict(items)
-
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique,
-                      parse_float=reject_number, parse_constant=reject_number)
 
 
 def exact_p(b, c):
@@ -142,27 +117,17 @@ def audit(study: dict, as_of: str) -> dict:
     require(isinstance(study, dict) and set(study) == TOP, "研究字段缺失或多余")
     require(study["subject"] in ("bazi", "liuyao"), "科别无效")
     for key in (*GROUP, "unit_definition", "event_definition"):
-        v = study[key]
-        require(isinstance(v, str) and v and v == v.strip(), f"{key} 需为非空文字且首尾无空白")
+        require(common.valid_name(study[key]), f"{key} 需为非空文字且首尾无空白")
     train, registered, start, end = (timestamp(study[k]) for k in DATES)
     require(train <= registered < start < end and start <= cutoff, "训练、登记、验证或统计时间倒置")
     seen = set()
     positives = 0
     mature = []
     for name, schema in (("history", HISTORY), ("pairs", PAIR)):
-        rows = study[name]
-        require(isinstance(rows, list) and rows, f"{name} 须为非空数组")
-        for index, row in enumerate(rows):
-            where = f"{name}[{index}] "
-            require(isinstance(row, dict) and set(row) == schema, where + "字段缺失或多余")
-            require(all(row[k] == study[k] for k in GROUP), where + "跨科、跨专题或跨版本")
-            uid = row["unit_id"]
-            require(isinstance(uid, str) and uid and uid.strip() == uid and uid not in seen,
-                    where + "独立单位标识无效或重复")
-            seen.add(uid)
+        for where, row in common.checked_rows(study[name], name, schema, study, seen):
             for key in (("outcome",) if name == "history" else ("model", "baseline")):
                 v = row[key]
-                require((v is None and key != "outcome") or (type(v) is int and v in (0, 1)),
+                require((v is None and key != "outcome") or common.binary(v),
                         where + key + " 仅接受 0、1，只有预测可用 null 弃权")
             if name == "history":
                 require(timestamp(row["observed_at"]) <= train, where + "历史结局晚于训练截止")
@@ -181,8 +146,8 @@ def audit(study: dict, as_of: str) -> dict:
             if hi <= cutoff:
                 mature.append(row)
 
-    n = len(study["history"])
-    majority = int(2 * positives >= n)
+    history = common.history_summary(len(study["history"]), positives)
+    majority = history["majority"]
     counts = Counter(row["state"] for row in mature)
     pre_fallback = {}
     for arm in ("model", "baseline"):
@@ -192,7 +157,7 @@ def audit(study: dict, as_of: str) -> dict:
     return {
         **{k: study[k] for k in (*GROUP, *DATES, "unit_definition", "event_definition")},
         "as_of": cutoff.isoformat(),
-        "history": {"n": n, "positives": positives, "rate": positives / n, "majority": majority},
+        "history": history,
         "enrolled": len(study["pairs"]), "mature": len(mature), "not_due": len(study["pairs"]) - len(mature),
         "states": {s: counts[s] for s in STATES},
         "pre_fallback": pre_fallback,
@@ -205,7 +170,7 @@ def audit(study: dict, as_of: str) -> dict:
             "错判率降幅为对照减模型，正值有利于模型。双侧精确 McNemar 只用已核实分歧对。缺失上下界不是置信区间。",
             "v1 限一人首件、各人独立，不支持相关簇。配对百分位区间仅重抽已核验者，无法消除失访偏差。",
             "少于 30 件、无分歧或配对差恒定时不报区间。稀疏分歧时区间可能不稳，30 件不保证检验力。",
-            "null 合并弃权与未能作答，需另核原因。工具不训练背景模型、不检查分层、负对照或预注册门槛。",
+            "null 合并弃权与未能作答，需另核原因。基础审计不训练背景模型，分层错配另见配对复核。预注册门槛需独立检查。",
             "离线校验无法证明真实封存、独立性、盲核、基线公正或样本完整。分析仅供复核，不自动验收。",
         ],
     }
@@ -275,15 +240,6 @@ def selftest():
             skipped = run(dict(study, pairs=cohort))["background_with_fallback"]["bootstrap"]
             require(skipped["reason"] == reason and skipped["ci95"] is None, "退化区间自检失败")
 
-        def reject(data):
-            nonlocal rejected
-            try:
-                run(data)
-            except ValueError:
-                rejected += 1
-                return
-            raise AssertionError(f"负例 {rejected + 1} 被接收")
-
         for key, value in (("subject", "bazi"), ("topic", "different"), ("version", "v2"),
                            ("unit_id", "h0"), ("unit_id", "1"), ("sealed_at", t(5)),
                            ("window_end", t(16)), ("window_start", t(3)), ("resolved_at", t(11)),
@@ -293,15 +249,16 @@ def selftest():
                            ("sealed_at", "2020-01-04T00:00:00"), ("resolved_at", None)):
             invalid = deepcopy(study)
             invalid["pairs"][0][key] = value
-            reject(invalid)
+            rejected += common.check_rejection(run, invalid)
         for patch in (dict(history=[]), dict(pairs=[]), dict(train_end=t(5)), dict(registered_at=t(4)),
                       dict(train_end="2020-02-31T00:00:00Z")):
-            reject(dict(study, **patch))
-        reject(dict(study, history=[dict(study["history"][0], observed_at=t(3))]))
+            rejected += common.check_rejection(run, dict(study, **patch))
+        late = dict(study["history"][0], observed_at=t(3))
+        rejected += common.check_rejection(run, dict(study, history=[late]))
         raw = json.dumps(study)
         for number in ("NaN", "Infinity", "-Infinity", "1e999", "1.0"):
-            reject(raw.replace('"model": 1', '"model": ' + number, 1))
-        reject(raw.replace('"model": 1', '"model": 1, "model": 1', 1))
+            rejected += common.check_rejection(run, raw.replace('"model": 1', '"model": ' + number, 1))
+        rejected += common.check_rejection(run, raw.replace('"model": 1', '"model": 1, "model": 1', 1))
     return {"selftest": "ok", "synthetic_positive": accepted, "rejected_negative": rejected}
 
 
@@ -319,7 +276,7 @@ def main():
         result = selftest() if args.selftest else audit(read_study(args.input), args.as_of)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=None if args.json else 2))
+    common.print_report(result, args.json)
 
 
 if __name__ == "__main__":

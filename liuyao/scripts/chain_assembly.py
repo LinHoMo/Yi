@@ -513,12 +513,8 @@ def _build_overall_summary(context: dict) -> str:
 
         tp = adv.get("transformation_pattern", {})
         if isinstance(tp, dict) and tp.get("patterns"):
-            pattern_strs = []
-            for p in tp["patterns"]:
-                weight = tp.get("total_weight", 1.0)
-                pattern_strs.append(p)
             parts.append(
-                f"【变爻格局】{'、'.join(pattern_strs)}（综合权重：{tp.get('total_weight', 1.0):.1f}）"
+                f"【变爻格局】{'、'.join(tp['patterns'])}（综合权重：{tp.get('total_weight', 1.0):.1f}）"
             )
             if tp.get("interpretation"):
                 parts.append(f"  断曰：{tp['interpretation']}")
@@ -951,7 +947,6 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         dt = context.get("divination_time") or {}
         msb = dt.get("month_stem_branch") or ""
         mb = msb[-1] if msb else ""
-        ug_br = ""
         if mb and "临月" in str((step3 or {}).get("summary_text") or ""):
             _add("格局-用神临月建", "用神临月建", "临月建")
         s2ctx = context.get("thinking_chain") or {}
@@ -1145,7 +1140,6 @@ def _yilin_locate_lines(context) -> list:
     ctx = context or {}
     q = str(ctx.get("question") or ctx.get("question_category") or "")
     hex_info = ctx.get("original_hexagram") or {}
-    yao_lines = hex_info.get("yao_lines") or []
 
     # 逃亡/失脱问：外卦定方（源 L2234「专以外卦推详」）
     if any(k in q for k in ("逃亡", "失脱", "走失", "寻人", "被擒")):

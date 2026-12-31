@@ -123,7 +123,7 @@ WRITE_LINES: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/check.py": ('3d5105109b62', '6e0bd27d268b', '75fd71e4d855', '75fd71e4d855', '81e51434f600', 'bbef5d12478b', 'd25d82209aa9', 'f7533f778d11', 'fb71962a9b67'),
     "bazi/dev_tools/check_case_dupes.py": ('f41ec35e816e',),
     "bazi/dev_tools/check_case_isolation.py": ('47eb5e699c95', 'cd688b1b0e0a', 'f5a07272dbb8'),
-    "bazi/dev_tools/check_cli_encoding.py": ('0a89e4f84f32', '1725e9a3fc25', '3dfd0b68697d', '9dcf5842d7fa', 'bacbf579b320'),
+    "bazi/dev_tools/check_cli_encoding.py": ('0a89e4f84f32', '1725e9a3fc25', '3dfd0b68697d', '9dcf5842d7fa', 'bacbf579b320', 'c74817cee8f5', 'fbed709ed4fc'),
     "bazi/dev_tools/check_dayun_cases.py": ('f849b17566ab', 'f849b17566ab', 'f849b17566ab'),
     "bazi/dev_tools/check_determinism.py": ('21248b912b5b',),
     "bazi/dev_tools/check_dim_lock.py": ('528996aa8e30',),
@@ -150,7 +150,8 @@ WRITE_LINES: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/scan_siku_gaps.py": ('6361b127a101', 'bc3b1e6a9c85'),
     "bazi/dev_tools/sync_tiaohou_engine.py": ('3b83f1d02a26',),
     "bazi/dev_tools/verdict_audit.py": ('753b0f8ac6b0',),
-    "bazi/eval/evaluate.py": ('28b118414c1f', '827a6d785285', '83db85ab6aa9', 'a84defc52815', 'b6d9e92992cd', 'ceae32f14b3a'),
+    # 本地 --save 默认目录不变，门禁创建独立临时报告目录。
+    "bazi/eval/evaluate.py": ('1dd5ab8a4e8f', '827a6d785285', '83db85ab6aa9', 'a84defc52815', 'b6d9e92992cd', 'ceae32f14b3a'),
     "bazi/scripts/analyze.py": ('6a7217e20646', '7379358bcdf1'),
     "bazi/scripts/chart.py": ('b82ed9219257', 'd347bf7085e7'),
     "bazi/scripts/narrate.py": ('6a7217e20646', '7379358bcdf1'),

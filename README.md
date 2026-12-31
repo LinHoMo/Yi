@@ -20,29 +20,20 @@ python -B devkit/research_status.py --replay liuyao
 
 默认列出研究范围与下一步。重放命令只运行本科结构实验和合成自检，不读取真实登记。当前提供本地开发版，Codex 和 DSH 共享引擎。用户输入、日志与推演记录留在本地。
 
-## 目录
+## 目录与入口
 
-| 路径 | 内容 |
-|---|---|
-| `bazi/` | 八字四柱：推演逻辑在 `scripts/`（本科**无** `engine/` 目录），另有 `data/`、`references/`、`eval/`、`dev_tools/`、`tests/` |
-| `liuyao/` | 六爻纳甲：`engine/` 推演引擎、`scripts/` 四段薄适配，另有 `data/`、`references/`、`eval/`、`dev_tools/`、`tests/` |
-| `kernel/` | 两科共用内核的唯一真源（同步生成各科 `core/yishu_core/`） |
-| `devkit/` | 门禁内核单一真源（`shared/` 共享门，分发到各科 `dev_tools/`） |
-| `AGENTS.md` | 铁律与目录/依赖契约（改代码前必读） |
-| `CONTRACT.md` | 四段契约 `chart → analyze → narrate → render` 的判据本体 |
-| `CONTRACT-READING.md` | 阅读契约：AI 真实阅读古籍的五步分工与判据本体 |
-| `library/` | 书证真源：底本登记册（`library/books/registry.json`）与阅读流水线产物（quote/rule/case/concept 四类卡片） |
-| `protocol/` | 智能体解耦面：各 agent 的输入/输出/禁触面登记 |
-| `plugins/dsh/` | DeepSeek Harness 插件：把两科引擎包成四个工具（`yi_liuyao`／`yi_bazi`／`yi_kb`／`yi_report`）＋随包技能；`engine/` 与 `skills/` 为构建产物 |
-| `plugins/codex/` | Codex 本地市场和 MCP 配置，随包附带与 DSH 同源的引擎和技能 |
-| `plugins/magpie/` | Codex 与本机 Magpie 共用的标准输入输出入口，复用上述四个工具 |
-| `CAPABILITY.md` | 能力边界与全部读数（每行带集合名、n 与出处） |
-| [时辰边界与前瞻验证](docs/BOUNDARY-RESEARCH.md) | 古籍归属、子时三种算法、交节与取整敏感性、配对检验及盲评设计 |
-| `LICENSE` | 代码许可证（MIT）；随发布包各包附带 |
-| `NOTICE.md` | 第三方概念借鉴声明与书证来源性质；随发布包各包附带 |
+从[文档导航](docs/INDEX.md)查找研究方法、书证和变更记录。改代码前先读[贡献规程](AGENTS.md)和[四段契约](CONTRACT.md)。
 
-两科相互独立、零耦合，不存在合参层。各科 `core/` 与 `dev_tools/` 里的共享件是**生成产物**：
-改内核改 `kernel/`，改共享门改 `devkit/shared/`，再跑同步脚本，不要手改产物。
+| 要做的事 | 从这里开始 | 边界 |
+|---|---|---|
+| 推演和出报告 | `bazi/scripts/`、`liuyao/engine/` 与 `liuyao/scripts/` | 两科独立。案例只供各科 `eval/` 评测 |
+| 查古籍与引文 | [书库](library/README.md)、[阅读契约](CONTRACT-READING.md)、`protocol/` | 底本、阅读记录和书证审核分开保存 |
+| 检验预测 | `devkit/research/`、[验证协议](docs/FORECAST-PROTOCOL.md) | 逐科比较同题背景，真实登记留在仓库外 |
+| 修改内核与共用检查 | `kernel/`、`devkit/shared/` | 同步生成本科 `core/` 与 `dev_tools/` 中的共享文件 |
+| 运行回归 | `scripts/ci_fast.py`、`scripts/ci_full.py` | 根目录的 pytest 入口用子进程隔离两科 |
+| 构建与接入 | `bin/`、`runtime_template/`、`plugins/` | 发行 Codex 与 DSH。Magpie 复用 DSH 工具定义 |
+
+**本地文件**　`dist/` 存构建包，`scratch/` 存临时实验。运行区 `workspace/` 同时保存引擎、配置、报告、日志和本地归档，清理构建缓存时须保留用户资料。历史设计及复现记录可从[归档索引](docs/archive/README.md)查找。代码许可与材料来源见 [LICENSE](LICENSE) 和 [NOTICE.md](NOTICE.md)。
 
 ## 使用者路径（首次成功）
 
@@ -51,8 +42,7 @@ python -B devkit/research_status.py --replay liuyao
 
 本地排盘、推演与报告导出使用 Python 3.12–3.14 标准库，可以离线运行。
 
-**先初始化（只需一次）**：`workspace/` 与 `dist/` 都是可从源码重建的生成物、不入库，
-所以全新克隆后必须先跑一次初始化，它会把模板复制成运行区、构建发布面、安装两科技能包：
+**首次初始化**会按模板创建运行区、构建并安装两科技能包。
 
 ```bash
 python bin/yi-init.py          # 构建新代并切换，已有本地配置和报告保留

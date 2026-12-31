@@ -12,9 +12,11 @@
 """
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import hashlib
 import json
+import math
 import os
 import platform
 import subprocess
@@ -149,8 +151,16 @@ def _load_cache(path: Path) -> dict | None:
             return None
         if data.get("schema") != "yi-ci-cache/1":
             return None
+        # 旧版可能已落盘失败结果。只回放本版本写方能产生的完整成功记录。
+        if type(data.get("rc")) is not int or data["rc"] != 0:
+            return None
+        elapsed = data.get("elapsed")
+        if type(elapsed) not in (int, float) or elapsed < 0 or not math.isfinite(elapsed):
+            return None
+        if not all(isinstance(data.get(k), str) for k in ("stdout", "stderr")):
+            return None
         return data
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, OverflowError):
         return None
 
 
@@ -195,10 +205,8 @@ def _run_one(step: Step, env: dict[str, str], use_cache: bool) -> StepResult:
     if key:
         cached = _load_cache(_cache_path(key))
         if cached is not None:
-            return StepResult(step, int(cached.get("rc", 1)),
-                              float(cached.get("elapsed", 0.0)),
-                              str(cached.get("stdout", "")),
-                              str(cached.get("stderr", "")), cached=True)
+            return StepResult(step, cached["rc"], float(cached["elapsed"]),
+                              cached["stdout"], cached["stderr"], cached=True)
     t0 = time.perf_counter()
     try:
         proc = subprocess.run(
@@ -213,7 +221,7 @@ def _run_one(step: Step, env: dict[str, str], use_cache: bool) -> StepResult:
         stderr += f"\n× 步超时：超过 {step.timeout}s 未返回（TimeoutExpired）\n"
         result = StepResult(step, 124, time.perf_counter() - t0,
                             _decode_stream(exc.stdout), stderr)
-    if key and result.rc != 124:
+    if key:
         _save_cache(_cache_path(key), result)
     return result
 
@@ -247,6 +255,9 @@ def run_steps(steps: list[Step], *, only: set[str] | None = None,
         run_list = [s for s in steps if s.id in only]
     else:
         run_list = list(steps)
+    if not run_list:
+        print("× 没有可执行的 CI 步骤，请检查步骤清单和 --only 参数。", file=sys.stderr)
+        return 2
 
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
@@ -306,24 +317,38 @@ def run_steps(steps: list[Step], *, only: set[str] | None = None,
     return 0
 
 
-def parse_only(argv: list[str]) -> set[str] | None:
-    """从 --only a,b 解析子集；无该参数返回 None。"""
-    if "--only" not in argv:
-        return None
-    i = argv.index("--only")
-    raw = argv[i + 1] if i + 1 < len(argv) else ""
-    return {tok.strip() for tok in raw.replace(",", " ").split() if tok.strip()}
+def parse_only(raw: str) -> set[str]:
+    """argparse 只在指定 --only 时调用。空选择必须报错。"""
+    selected = set(raw.replace(",", " ").split())
+    if not selected:
+        raise argparse.ArgumentTypeError("--only 至少需要一个步骤 id")
+    return selected
 
 
 def selftest() -> int:
-    """负例自证（840 批）：**失败结果不得进缓存**。
+    """负例自证（840 批起）：失败结果不得进缓存或回放，空步骤不得报绿。
 
     828 批实踩：并行竞争造出的假红被内容寻址缓存永久回放，单独重跑却全绿——
     「重跑也复现不了」的假失败。本自检只改内存与系统临时目录，不碰真缓存。
     """
+    from contextlib import redirect_stderr
+    from io import StringIO
+    from unittest.mock import patch
+
     fails: list[str] = []
     step = Step(id="probe", label="自检夹具", argv=["-python-", "-c", "raise SystemExit(1)"],
                 group="selftest", timeout=60, cacheable=True)
+    if parse_only("a, b a c") != {"a", "b", "c"}:
+        fails.append("--only 未正确解析逗号和空格分隔的步骤")
+    for raw in ("", "  ", " , , "):
+        try:
+            parse_only(raw)
+        except argparse.ArgumentTypeError:
+            continue
+        fails.append(f"--only 接受了空选择 {raw!r}")
+    with redirect_stderr(StringIO()):
+        if run_steps([], use_cache=False) != 2 or run_steps([step], only=set(), use_cache=False) != 2:
+            fails.append("零步执行未返回退出码 2")
     with tempfile.TemporaryDirectory(prefix="yi_ci_cache_st_") as td:
         global CACHE_DIR
         original = CACHE_DIR
@@ -337,7 +362,24 @@ def selftest() -> int:
             _save_cache(target, ok_result)
             pos1 = target.exists() and _load_cache(target) is not None
             loaded = _load_cache(target) or {}
-            pos2 = int(loaded.get("rc", 1)) == 0
+            pos2 = loaded.get("rc") == 0
+            for override in ({"rc": 1}, {"rc": False}, {"rc": "bad"}, {"elapsed": -1},
+                             {"elapsed": float("nan")}, {"elapsed": float("inf")},
+                             {"elapsed": False}, {"elapsed": "bad"}, {"elapsed": 10**400},
+                             {"stdout": []}, {"stderr": None}):
+                target.write_text(json.dumps({**loaded, **override}), encoding="utf-8")
+                if _load_cache(target) is not None:
+                    fails.append(f"错误回放异常记录 {override!r}")
+            # 只固定临时键，真实启动一个不访问仓库的合成子进程，验证先重跑再命中。
+            target.write_text(json.dumps({**loaded, "rc": 1}), encoding="utf-8")
+            probe = Step("fresh", "缓存重算", ["-python-", "-I", "-B", "-c", "print('fresh')"],
+                         cacheable=True)
+            with patch.object(sys.modules[__name__], "_cache_key", return_value="probe"):
+                fresh = _run_one(probe, dict(os.environ), True)
+                replay = _run_one(probe, dict(os.environ), True)
+            if (fresh.cached or not replay.cached or
+                    any(r.rc != 0 or r.stdout.strip() != "fresh" for r in (fresh, replay))):
+                fails.append("旧失败缓存未触发重跑，或成功重跑后未正常回放")
         finally:
             CACHE_DIR = original
     print(f"  负例①（rc=1 结果不写缓存）判红={neg1}")
@@ -353,14 +395,13 @@ def selftest() -> int:
         for f in fails:
             print("  ×", f)
         return 1
-    print("√ ci_common 负例自证通过（失败不入缓存，成功可回放）")
+    print("√ ci_common 负例自证通过（拒绝零步，失败不入缓存，异常缓存重跑，成功可回放）")
     return 0
 
 
 if __name__ == "__main__":
-    import argparse
     _ap = argparse.ArgumentParser(description="CI 编排公共层（自检入口）")
-    _ap.add_argument("--selftest", action="store_true", help="缓存判据负例自证")
+    _ap.add_argument("--selftest", action="store_true", help="步骤选择与缓存判据负例自证")
     _args = _ap.parse_args()
     if _args.selftest:
         raise SystemExit(selftest())

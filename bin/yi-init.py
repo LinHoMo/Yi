@@ -272,7 +272,6 @@ def _stale_by_manifest(dist: Path, src_root: Path, files: list[dict]) -> list[st
     for entry in files:
         arc = entry.get("arc") or ""
         src_rel = entry.get("path") or ""
-        want = entry.get("source_sha256") or entry.get("sha256") or ""
         if not arc or not src_rel:
             continue
         packed = dist / arc
@@ -601,7 +600,7 @@ def selftest() -> int:
         before_entry = (ws / "bin" / "yi.py").read_bytes()
         if _check_workspace(ws, template):
             fails.append("正例体检误报：" + "；".join(_check_workspace(ws, template)))
-        a = workspace_entry = ws / "bin" / "yi.py"
+        workspace_entry = ws / "bin" / "yi.py"
         g3 = rollback_generation(ws, template=template)
         if g3 != g1 or workspace_entry.read_bytes() != before_entry:
             fails.append("回滚：未切到上一代或破坏入口")

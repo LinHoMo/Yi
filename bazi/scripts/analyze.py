@@ -109,6 +109,7 @@ def resolve_profile(explicit_id: str | None = None) -> dict:
         block["maturity"] = selected["maturity"]
     return block
 
+from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.relations import LIUQIN_TO_SHISHEN  # noqa: E402  单源：官鬼=夫星、子孙=子星
 from yishu_core.ming_tables import nayin_xiangge_matched  # noqa: E402  纳音取象物性标签旁证
@@ -703,25 +704,6 @@ def _analyze_one(chart_json: dict, profile_block: dict, year: int | None) -> dic
     status.setdefault("unavailable_outputs", [])
     out["input_status"] = status
     return out
-
-
-class _OnceAction(argparse.Action):
-    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        seen = getattr(parser, "_once_seen", None)
-        if seen is None:
-            seen = set()
-            parser._once_seen = seen
-        if self.dest in seen:
-            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
-        seen.add(self.dest)
-        setattr(namespace, self.dest, values)
-
-
-def _fail(msg: str) -> int:
-    print(f"× {msg}", file=sys.stderr)
-    return 2
 
 
 def main() -> int:

@@ -3,7 +3,7 @@
 
 ## 为什么
 
-对标调研（`docs/GITHUB-BENCHMARK-2026-12-14.md` §2.1 / 采纳表 #13）发现 Nhat Nguyet
+对标调研（`docs/archive/2026-12/GITHUB-BENCHMARK-2026-12-14.md` §2.1 / 采纳表 #13）发现 Nhat Nguyet
 用「输入／期望」双列向量文件让任意语言实现跨仓对拍自证等价（Port Challenge 形态）。
 Yi 的 holdout 案例本就是机读的，导出成同样形态可让外部实现与我们对拍。
 

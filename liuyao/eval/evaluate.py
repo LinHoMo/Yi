@@ -56,6 +56,7 @@ for _p in (str(EVAL_DIR), str(ROOT / "scripts"), str(kernel_dir(__file__))):
         sys.path.insert(0, _p)
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+from yishu_core.gate_kit import eval_report_dir  # noqa: E402
 from yishu_core.eval import verdict_direction, run_eval, report as _report  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402  地支序唯一真值源
 from timing import relative_window, resolve_case_anchor, date_in_window  # noqa: E402
@@ -861,8 +862,9 @@ def main() -> int:
     print("提示：本分数衡量与古籍案例要点的一致性，不代表现实预测命中率。")
 
     if args.save:
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        out = OUT_DIR / f"eval_{label}{suffix}.json"
+        report_dir = eval_report_dir(OUT_DIR)
+        report_dir.mkdir(parents=True, exist_ok=True)
+        out = report_dir / f"eval_{label}{suffix}.json"
         _atomic_write_text(out, json.dumps({"results": results, "engine_output": engine_out},
                                            ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)

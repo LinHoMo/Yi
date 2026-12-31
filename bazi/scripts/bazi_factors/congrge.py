@@ -107,15 +107,10 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
 
     # 支本气角色
     main_roles = {}
-    main_gods = {}
     weight_by_role = {"印": 0.0, "比劫": 0.0, "官杀": 0.0, "食伤": 0.0, "财": 0.0}
-    branch_main_elems = []
-    branch_list = []
-    for pname in ("year", "month", "day", "hour"):
-        br = (pillars.get(pname) or {}).get("branch") or ""
-        if br:
-            branch_list.append(br)
-            branch_main_elems.append(BRANCH_ELEMENTS.get(br) or "")
+    branch_at = {p: (pillars.get(p) or {}).get("branch") or ""
+                 for p in ("year", "month", "day", "hour")}
+    branches = set(branch_at.values()) - {""}
     for d in details:
         role = d.get("role") or ""
         if role not in weight_by_role:
@@ -124,31 +119,29 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
         weight_by_role[role] += w
         if d.get("layer") == "本气":
             main_roles[d.get("pillar") or ""] = role
-            main_gods[d.get("pillar") or ""] = d.get("god") or ""
 
     # 地支互动
     sanhe_branches: set = set()
     sanhe_elem = ""
     for elem, grp in SAN_HE_GROUPS.items():
-        if set(grp) <= set(branch_list):
+        if branches.issuperset(grp):
             sanhe_elem = elem
-            sanhe_branches = {b for b in branch_list if b in grp}
+            sanhe_branches = set(grp)
             break
     # 395 批：三会方局（寅卯辰／巳午未／申酉戌／亥子丑）与三合同为「成局」，
     # 从格 role_score 若只认三合，会把「申酉戌财局」的从财例判成从势（QH-C1 实测）。
     sanhui_elem = ""
     sanhui_branches: set = set()
     for elem, grp in SAN_HUI_GROUPS.items():
-        if set(grp) <= set(branch_list):
+        if branches.issuperset(grp):
             sanhui_elem = elem
-            sanhui_branches = {b for b in branch_list if b in grp}
+            sanhui_branches = set(grp)
             break
     chong_map: dict = {}
-    for b in branch_list:
-        for o in branch_list:
-            if o != b and ((b, o) in CHONG_PAIRS or (o, b) in CHONG_PAIRS):
-                chong_map.setdefault(b, set()).add(o)
-    chonged: set = set(chong_map)
+    for b, o in CHONG_PAIRS:
+        if b in branches and o in branches:
+            chong_map.setdefault(b, set()).add(o)
+            chong_map.setdefault(o, set()).add(b)
 
     def _eff(br: str) -> bool:
         if br in sanhe_branches:
@@ -162,32 +155,32 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
                    for o in chong_map.get(br, ()))
 
     # 月令有效
-    month_branch = (pillars.get("month") or {}).get("branch") or ""
+    month_branch = branch_at["month"]
     month_elem = BRANCH_ELEMENTS.get(month_branch, "")
     ling_effective = bool(
         month_elem and day_elem and _eff(month_branch) and
         (month_elem == day_elem or SHENG_CYCLE.get(month_elem) == day_elem))
 
     # 透干十神与坐支根气
-    dry_has_yinbi = False
+    _yin_elem = {v: k for k, v in SHENG_CYCLE.items()}.get(day_elem, "")
+    dry_roles = []
     dry_strong_yinbi = False
+    dry_yinbi_zhongqi = False
     for pname in ("year", "month", "hour"):
-        p = pillars.get(pname) or {}
-        tg = p.get("ten_god") or ""
-        br = p.get("branch") or ""
-        st = p.get("stem") or ""
-        if tg in ("正印", "偏印", "比肩", "劫财"):
-            dry_has_yinbi = True
-            if not _eff(br):
-                continue
-            want_elem = ({v: k for k, v in SHENG_CYCLE.items()}.get(day_elem)
-                         if tg in ("正印", "偏印") else day_elem)
-            f = (chart_json.get("factors") or {}).get(pname) or {}
-            hidden = f.get("hidden_stems") or []
-            if hidden and want_elem:
-                if STEM_ELEMENTS.get(hidden[0]) == want_elem or (
-                        len(hidden) > 1 and STEM_ELEMENTS.get(hidden[1]) == want_elem):
-                    dry_strong_yinbi = True
+        role = _role((pillars.get(pname) or {}).get("ten_god") or "")
+        dry_roles.append(role)  # 每柱各算一次，双透、三透仍保留重数
+        if role not in ("印", "比劫") or not _eff(branch_at[pname]):
+            continue
+        want_elem = _yin_elem if role == "印" else day_elem
+        f = (chart_json.get("factors") or {}).get(pname) or {}
+        hidden = f.get("hidden_stems") or []
+        if hidden and want_elem:
+            middle = len(hidden) > 1 and STEM_ELEMENTS.get(hidden[1]) == want_elem
+            if STEM_ELEMENTS.get(hidden[0]) == want_elem or middle:
+                dry_strong_yinbi = True
+            if role == "印" and middle:
+                dry_yinbi_zhongqi = True
+    dry_has_yinbi = "印" in dry_roles or "比劫" in dry_roles
 
     # 日主本气根
     day_root = any(r == "比劫" and _eff(br) for p, r in main_roles.items()
@@ -197,9 +190,6 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
         twelve_growth(day_elem, br) in ("临官", "帝旺")
         for p, r in main_roles.items()
         for br in [(pillars.get(p) or {}).get("branch") or ""])
-    hidden_strong_yinbi = any(
-        r in ("印", "比劫") and _eff((pillars.get(p) or {}).get("branch") or "")
-        for p, r in main_roles.items())
     hidden_benqi_yin = any(
         r == "印" and _eff((pillars.get(p) or {}).get("branch") or "")
         for p, r in main_roles.items())
@@ -207,19 +197,7 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
         d.get("role") == "印" and d.get("layer") in ("本气", "中气")
         and _eff((pillars.get(d.get("pillar") or "") or {}).get("branch") or "")
         for d in details)
-    strong_yinbi = dry_strong_yinbi or hidden_strong_yinbi
-    dry_yinbi_zhongqi = False
-    for pname in ("year", "month", "hour"):
-        p = pillars.get(pname) or {}
-        tg = p.get("ten_god") or ""
-        br = p.get("branch") or ""
-        if tg not in ("正印", "偏印") or not _eff(br):
-            continue
-        want_elem = {v: k for k, v in SHENG_CYCLE.items()}.get(day_elem)
-        f = (chart_json.get("factors") or {}).get(pname) or {}
-        hidden = f.get("hidden_stems") or []
-        if len(hidden) > 1 and STEM_ELEMENTS.get(hidden[1]) == want_elem:
-            dry_yinbi_zhongqi = True
+    strong_yinbi = dry_strong_yinbi or day_root or hidden_benqi_yin
 
     # ── 日主「有气生扶」判定（从/不从的真正分界）───────────────────────
     # 《滴天髓·从象》原注：「绝无一毫生扶之意，财官等强甚，乃为真从」；
@@ -233,7 +211,11 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     # 反之 ZP004 己辛透而通根、ZP015 戌戌两重本气根、ZP020 癸禄在子（建禄格
     # 本属《子平真诠》正格）、ZP029 卯印相于子月 —— 皆书不作从论。
     _ADJ = (("year", "month"), ("month", "day"), ("day", "hour"))
-    _yin_elem = {v: k for k, v in SHENG_CYCLE.items()}.get(day_elem, "")
+    # 只记紧贴之冲涉及的柱位。同支若在两柱出现，不能把一处的紧贴冲移到另一处。
+    tightly_clashed = set()
+    for left, right in _ADJ:
+        if branch_at[right] in chong_map.get(branch_at[left], ()):
+            tightly_clashed.update((left, right))
 
     def _hidden(pname: str) -> list[str]:
         return ((chart_json.get("factors") or {}).get(pname) or {}).get("hidden_stems") or []
@@ -254,24 +236,12 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
             return "囚"
         return ""
 
-    def _tightly_clashed(pname: str) -> bool:
-        """该支是否被相邻柱之支相冲（紧贴之冲力专，隔位之冲不作拔根论）。"""
-        br = (pillars.get(pname) or {}).get("branch") or ""
-        if not br:
-            return False
-        for a, b in _ADJ:
-            for x, y in ((a, b), (b, a)):
-                bx, by = (pillars.get(x) or {}).get("branch") or "", (pillars.get(y) or {}).get("branch") or ""
-                if x == pname and bx and by and ((bx, by) in CHONG_PAIRS or (by, bx) in CHONG_PAIRS):
-                    return True
-        return False
-
     def _root_pillars(elem: str) -> list[str]:
         """elem 通根（本气或中气）且未被合化/紧贴冲拔的柱。"""
         hits = []
         for pn in ("year", "month", "day", "hour"):
-            br = (pillars.get(pn) or {}).get("branch") or ""
-            if not br or br in sanhe_branches or _tightly_clashed(pn):
+            br = branch_at[pn]
+            if not br or br in sanhe_branches or pn in tightly_clashed:
                 continue
             hid = _hidden(pn)
             if len(hid) >= 2 and (STEM_ELEMENTS.get(hid[0]) == elem
@@ -304,7 +274,7 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
             continue
         br = p.get("branch") or ""
         e = STEM_ELEMENTS.get(p.get("stem") or "") or ""
-        if not e or not br or _tightly_clashed(pname):
+        if not e or not br or pname in tightly_clashed:
             continue
         if _yinyang_state(e) not in ("旺", "相", "休"):
             continue
@@ -318,9 +288,8 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
 
     # 从神权重
     from_weight = weight_by_role["财"] + weight_by_role["官杀"] + weight_by_role["食伤"]
-    for pname in ("year", "month", "hour"):
-        tg = (pillars.get(pname) or {}).get("ten_god") or ""
-        if tg in ("正财", "偏财", "正官", "偏官", "七杀", "食神", "伤官"):
+    for role in dry_roles:
+        if role in ("财", "官杀", "食伤"):
             from_weight += 1.0
     if (sanhe_elem or sanhui_elem) and day_elem:
         from_weight += 2.0
@@ -343,9 +312,9 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     _guan_br = any(
         (BRANCH_ELEMENTS.get(b) or "") == _guan
         and b not in sanhe_branches and b not in sanhui_branches
-        for b in branch_list)
+        for b in branches)
     _zw_group = (sanhe_elem == day_elem or sanhui_elem == day_elem
-                 or (day_elem == "土" and all(BRANCH_ELEMENTS.get(b) == "土" for b in branch_list)))
+                 or (day_elem == "土" and all(BRANCH_ELEMENTS.get(b) == "土" for b in branches)))
     if (day_elem in _zw_name and month_branch in _zw_season.get(day_elem, ())
             and _zw_group and not _guan_tou and not _guan_br):
         kind = _zw_name[day_elem]
@@ -355,15 +324,9 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
 
     # ── 从旺/从强
     branch_roles = list(main_roles.values())
-    dry_has_caiguansha = any(
-        (pillars.get(p) or {}).get("ten_god") in ("正财", "偏财", "正官", "偏官", "七杀")
-        for p in ("year", "month", "hour"))
-    dry_has_shishang = any(
-        (pillars.get(p) or {}).get("ten_god") in ("食神", "伤官")
-        for p in ("year", "month", "hour"))
     if ling_effective and sheng_fu >= 5.0 and day_root and branch_roles \
             and all(r in ("印", "比劫") for r in branch_roles) \
-            and not dry_has_caiguansha and not dry_has_shishang:
+            and not any(r in ("财", "官杀", "食伤") for r in dry_roles):
         bj = sum(1 for r in branch_roles if r == "比劫")
         yin = sum(1 for r in branch_roles if r == "印")
         kind = "从旺" if bj >= yin else "从强"
@@ -373,8 +336,8 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
         return kind, "真从", basis, label
 
     # ── 从气
-    if not ling_effective and day_root and branch_main_elems:
-        elems = {e for e in branch_main_elems if e}
+    if not ling_effective and day_root and branches:
+        elems = {BRANCH_ELEMENTS[b] for b in branches if BRANCH_ELEMENTS.get(b)}
         if (elems and elems <= {"金", "水"}) or (elems and elems <= {"木", "火"}):
             kind = "从气"
             label = f"{kind}（真从）"
@@ -385,14 +348,9 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     # 从神权重（从儿/从势共用：底权重 + 透干 +1 + 三合 +2）
     role_score = {"财": weight_by_role["财"], "官杀": weight_by_role["官杀"],
                   "食伤": weight_by_role["食伤"]}
-    for pname in ("year", "month", "hour"):
-        tg = (pillars.get(pname) or {}).get("ten_god") or ""
-        if tg in ("正财", "偏财"):
-            role_score["财"] += 1.0
-        elif tg in ("正官", "偏官", "七杀"):
-            role_score["官杀"] += 1.0
-        elif tg in ("食神", "伤官"):
-            role_score["食伤"] += 1.0
+    for role in dry_roles:
+        if role in role_score:
+            role_score[role] += 1.0
     ju_elem = sanhe_elem or sanhui_elem
     if ju_elem and day_elem:
         ju_role = _role_of_elem(day_elem, ju_elem)
@@ -400,7 +358,7 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
             role_score[ju_role] += 2.0
     ordered = sorted(role_score.items(), key=lambda kv: kv[1], reverse=True)
     top_role, top_w = ordered[0]
-    second_role, second_w = ordered[1] if len(ordered) > 1 else ("", 0.0)
+    second_role, second_w = ordered[1]  # role_score 固定含财、官杀、食伤
 
     # ── 从儿（顺局，《滴天髓》十六）：食伤成气 ＋ 财为儿之儿（388 批）──
     # 书证：《顺局》诗（dz 源L5265）「从儿不管身强弱，只要吾儿又得儿」＋任注「只见儿者，
@@ -415,11 +373,11 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     #      纯透干虚浮的食伤不算成气（MT533 食伤底权重 0 → 不作从儿）。
     #   ③ 顺局链（食伤＋财）≥4.0 且 > 印＋比劫：「只见儿」「食伤多也」是量级判据。
     #   ④ 食伤须成气：≥3.5；或 ≥3.0 且财紧贴（差 <0.8）；或财居首而食伤第二且差 <0.8。
-    tou_gods = {(pillars.get(pn) or {}).get("ten_god") or ""
-                for pn in ("year", "month", "hour")}
-    yin_tou = bool(tou_gods & {"正印", "偏印"})
-    guan_tou = bool(tou_gods & {"正官", "偏官", "七杀"})
+    yin_tou = "印" in dry_roles
+    guan_tou = "官杀" in dry_roles
     chain_w = role_score["食伤"] + role_score["财"]
+    # 从儿、从势与从神压倒共用。strong_yinbi 已包含日主本气根。
+    ftype = "假从" if strong_yinbi or dry_yinbi_youqi else "真从"
     if (strength == "偏弱" and weight_by_role["食伤"] >= 1.5
             and not yin_tou and not guan_tou
             and role_score["食伤"] > 0 and role_score["财"] > 0
@@ -431,18 +389,12 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
                  or (top_role == "财" and second_role == "食伤"
                      and top_w - second_w < 0.8 and role_score["食伤"] >= 2.5))):
         kind = "从儿"
-        ftype = "真从" if (not day_root and not strong_yinbi
-                           and not dry_yinbi_youqi) else "假从"
         label = f"{kind}·{ftype}"
         basis = ("食伤成气（%.1f）＋财（%.1f）成顺局，印/官不透干，日主强弱不论——%s"
                  % (role_score["食伤"], role_score["财"], _CONG["cong_er"]))
         if ftype == "真从" and dry_has_yinbi:
             basis += "；" + _CONG["yinbi_wuqi"]
         return kind, ftype, basis, label
-
-    dry_bijie_count = sum(
-        1 for pname in ("year", "month", "hour")
-        if (pillars.get(pname) or {}).get("ten_god") in ("比肩", "劫财"))
 
     # ── 从弱侧 ──
     # 旧末项写作 `(not day_root or strong_yinbi)`，与本函数 docstring 自述的口径
@@ -452,29 +404,19 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
     # 不构成自立生扶。书证：《滴天髓·假从》任注「局中虽有劫印，亦自顾不暇」；《子平真诠·
     # 论偏官》只以「有伤食则煞受制、有印则化煞」排除从煞，未以比劫透干排除。
     # 反例守：三比劫任一通根（本气/中气）即仍按「生扶有力」排除，见 ZC 各假从例。
-    dry_bijie_rooted = False
-    for pname in ("year", "month", "hour"):
-        p = pillars.get(pname) or {}
-        if p.get("ten_god") not in ("比肩", "劫财"):
-            continue
-        br = p.get("branch") or ""
-        if not br or br in sanhe_branches or _tightly_clashed(pname):
-            continue
-        hid = _hidden(pname)[:2]
-        if any(STEM_ELEMENTS.get(h) == day_elem for h in hid):
-            dry_bijie_rooted = True
-            break
+    three_bijie_rooted = dry_roles.count("比劫") == 3 and any(
+        branch_at[p] and branch_at[p] not in sanhe_branches and p not in tightly_clashed
+        and any(STEM_ELEMENTS.get(h) == day_elem for h in _hidden(p)[:2])
+        for p in ("year", "month", "hour"))
 
     if from_weight >= 4.0 and not ling_effective and not day_root_strong \
             and not hidden_benqi_yin \
-            and (dry_bijie_count < 3 or not dry_bijie_rooted) \
+            and not three_bijie_rooted \
             and not (dry_yinbi_zhongqi or yin_zhongqi_hidden) \
             and not support_strong:
         if top_w - second_w < 0.8:
             kind = "从势"
-            guansha_chou = sum(
-                1 for pname in ("year", "month", "hour")
-                if (pillars.get(pname) or {}).get("ten_god") in ("正官", "偏官", "七杀"))
+            guansha_chou = dry_roles.count("官杀")
             sha_dangling_tou = (main_roles.get("month") == "官杀" and guansha_chou >= 1)
             sha_shuang_tou = guansha_chou >= 2
             if sha_dangling_tou or sha_shuang_tou:
@@ -485,8 +427,6 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
             else:
                 basis = ("日主失令无自立，财官食伤并旺（主导差 <0.8）——"
                          + _CONG["cong_shi"])
-            ftype = "真从" if (not day_root and not strong_yinbi
-                               and not dry_yinbi_youqi) else "假从"
             label = f"{kind}·{ftype}"
             basis += "；生扶口径：%s" % (
                 _CONG["yinbi_wuqi"] if (ftype == "真从" and dry_has_yinbi)
@@ -507,8 +447,6 @@ def _from_judge(chart_json: dict, details: list[dict], day_stem: str,
                 basis += "；" + _CONG["cong_shen_chong"]
             return kind, ftype, basis, label
         kind = {"财": "从财", "官杀": "从官杀", "食伤": "从儿"}[top_role]
-        ftype = "真从" if (not day_root and not strong_yinbi
-                           and not dry_yinbi_youqi) else "假从"
         label = f"{kind}·{ftype}"
         basis = ("从神压倒（%s=%.1f），日主失令%s——%s" % (
             top_role, top_w,

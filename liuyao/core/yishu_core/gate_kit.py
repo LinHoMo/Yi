@@ -8,7 +8,7 @@ argv 前缀（内置 `sys.executable` 与否）、超时（无/60/120/300）、�
 
     run_step(cmd, *, cwd, timeout=None, python=False) -> (rc, 合并文本)
     measure(name, out, patterns)                      -> float | None
-    eval_metrics(disc_root, split, *, model_key=None) -> dict
+    eval_metrics(split, *, eval_file, cwd, model_key=None) -> dict
 
 子进程环境一律带 `utf8_subprocess_env()`：不传则中文 Windows 上子进程按 GBK 出字节、
 父进程按 UTF-8 解码，中文断言恒红（见 `yishu_core.runtime` 的说明）——那是假红，
@@ -17,17 +17,26 @@ argv 前缀（内置 `sys.executable` 与否）、超时（无/60/120/300）、�
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
-import time
+import tempfile
 from pathlib import Path
 
 from yishu_core.runtime import utf8_subprocess_env
 
+# 六爻以 YI_* 行为开关作为引擎缓存键的一部分。报告目录只影响落盘，不能改变缓存键。
+_REPORT_DIR = "YISHU_GATE_REPORT_DIR"
+
+
+def eval_report_dir(default: Path) -> Path:
+    """仅重定向 --save 的明细。手动评测和引擎缓存沿用学科默认目录。"""
+    return Path(os.environ.get(_REPORT_DIR) or default)
+
 
 def run_step(cmd: list[str], *, cwd, timeout: float | None = None,
-             python: bool = False) -> tuple[int, str]:
+             python: bool = False, extra_env: dict[str, str] | None = None) -> tuple[int, str]:
     """跑一步子进程，返回 (退出码, stdout+stderr 合并文本)。
 
     python=True 时在 argv 前补 `sys.executable`（调用方给的是脚本相对路径）。
@@ -35,7 +44,7 @@ def run_step(cmd: list[str], *, cwd, timeout: float | None = None,
     argv = [sys.executable, *cmd] if python else list(cmd)
     proc = subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True,
                           encoding="utf-8", errors="replace",
-                          timeout=timeout, env=utf8_subprocess_env())
+                          timeout=timeout, env=utf8_subprocess_env({**os.environ, **(extra_env or {})}))
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
@@ -50,33 +59,40 @@ def measure(name: str, out: str, patterns: dict) -> float | None:
 
 def eval_metrics(split: str, *, eval_file, cwd,
                  model_key: str | None = None) -> dict:
-    """跑 `eval/evaluate.py --split <split> --save`，返回 {avg, n, rc, top1, rank}。
+    """跑 `eval/evaluate.py --split <split> --save`，一次取回汇总、维度和逐行结果。
 
-    `eval_file` 必须由调用方传入：内核不得知道评测落盘目录（铁律二
-    「解读路径不得触达案例库」由 `dev_tools/check_case_isolation.py` 机械守，
-    内核里出现该路径字面量会直接把门判红）。
+    eval_file 仅提供预期文件名。每个子进程独占新建的空目录，不删、不读共享报告；
+    子进程未写出本次报告就判失败。调用方必须复用返回值，不能按原路径二次打开。
 
-    新鲜度守卫（P0 教训）：先删上一次的落盘文件，跑完若文件不在或 mtime 早于起跑时刻，
-    说明评测没产出新结果（崩溃时旧文件会冒充本次分数）→ 返回 error，不拿旧值充数。
-
-    model_key=None 用于只出一种计分模型的学科（其 `results` 即汇总本体）；
+    model_key=None 取平铺的 strict 报告（其 `results` 即汇总本体）；
     给 "strict" 则取 `results[model_key]`，并顺带取 `results.yingqi_discrimination` 的
     主应期命中率与平均名次（无该键的学科为 None）。
     """
-    path = Path(eval_file)
-    started = time.time()
-    if path.exists():
-        path.unlink()
-    rc, out = run_step(["eval/evaluate.py", "--split", split, "--save"],
-                       cwd=cwd, python=True)
-    if rc != 0:
-        return {"error": "evaluate.py 退出码 %d：%s" % (rc, " ".join(out.split())[-400:])}
-    if not path.exists() or path.stat().st_mtime < started:
-        return {"error": "评测未产出新文件（未落盘或路径不对）"}
-    results = (json.loads(path.read_text(encoding="utf-8")) or {}).get("results") or {}
-    agg = results if model_key is None else (results.get(model_key) or {})
-    disc = results.get("yingqi_discrimination") or {}
+    try:
+        with tempfile.TemporaryDirectory(prefix="yi-gate-") as work:
+            folder = Path(work).resolve()
+            path = folder / Path(eval_file).name
+            rc, out = run_step(["eval/evaluate.py", "--split", split, "--save"],
+                               cwd=cwd, python=True, extra_env={_REPORT_DIR: str(folder)})
+            if rc != 0:
+                return {"error": "evaluate.py 退出码 %d：%s" % (rc, " ".join(out.split())[-400:])}
+            if not path.is_file():
+                return {"error": "评测未产出新文件（未落盘或路径不对）"}
+            report = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(report, dict) or not all(
+                    isinstance(report.get(key), dict) for key in ("results", "engine_output")):
+                return {"error": "评测报告缺少有效的 results 或 engine_output 对象"}
+            results = report["results"]
+        agg = results if model_key is None else results[model_key]
+        disc = results.get("yingqi_discrimination") or {}
+        if agg["label"] != split or agg["model"] != ("strict" if model_key is None else model_key):
+            return {"error": "评测报告的集合或计分模型与请求不符"}
+        if not isinstance(agg["dims"], dict) or not isinstance(agg["rows"], list) or not isinstance(disc, dict):
+            return {"error": "评测报告的维度、明细或应期汇总格式错误"}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return {"error": f"本次评测报告不可用（{type(exc).__name__}）：{exc}"}
     return {"avg": agg.get("avg"), "n": agg.get("n"), "rc": rc,
+            "dims": agg["dims"], "rows": agg["rows"],
             "top1": disc.get("top1_hit_rate"), "rank": disc.get("avg_rank_of_correct")}
 
 # ── 四段契约判据（第三百一十批，CONTRACT.md §四／§三）────────────────────────

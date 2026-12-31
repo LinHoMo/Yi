@@ -8,15 +8,14 @@
 - 门**照样绿**（EXIT=0，`tune 加权均分 100.0%`）；
 - 跑完文件回到 **4,220,918 字节**，sha256 前缀 **`8745173dd42a`**——与截断前**逐字节相同**。
 
-结论：缓存是**纯派生**的。`check.py:237` 的 `eval_metrics(...)` 不是"读缓存里的分数"，而是**重算**
-（`eval/evaluate.py --save` 覆盖写），所以缓存坏了不会悄悄改分，只会被重算盖回去；重算还是确定性的
-（字节级相同）。这条实测同时给了"21MB 生成物可删、可坏、可重生"的硬证据。
+上述覆盖写是当时的行为。现在 `eval_metrics(...)` 每次重算到私有临时目录，
+不会改写手动报告。此处用并发合成进程核对目录隔离、失败处理和清理。
 
 原先 `evaluate.py` 的 `--save` 是 **`write_text` 直接写**（非原子），若某次跑到一半被杀，
 留下的半截 JSON 在**下一次重算前**被别的东西读到就是"坏数据"；第八百五十四批起改为
 进程唯一临时文件 + `os.replace`（带短暂占用重试）。所以本门钉三件事：
 
-  ① 三份缓存在盘、可解析、结构键在位（`results` / `engine_output`）；
+  ① 在盘的手动缓存可解析、结构键在位（`results` / `engine_output`）；
   ② 写方唯一：全仓只有 `bazi/eval/evaluate.py` 写 `eval_*.json`（新增写方即红）；
   ③ 直接写缓存登记在册（当前应为 0 处），新增一处即红。
 
@@ -25,11 +24,12 @@
 """
 from __future__ import annotations
 
-import io
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -80,7 +80,83 @@ def nonatomic(sites: dict[tuple[str, str], str], known: dict[tuple[str, str], st
     return fails
 
 
+def gate_isolation() -> list[str]:
+    """同名并发调用只能取到各自子进程的结果，现存手动报告始终保持原样。"""
+    core = ROOT / "bazi" / "core"
+    sys.path.insert(0, str(core))
+    try:
+        from yishu_core.gate_kit import eval_metrics, eval_report_dir
+    finally:
+        sys.path.pop(0)
+    child = f"import sys\nsys.path.insert(0, {str(core)!r})\n" + """
+import json
+from pathlib import Path
+from yishu_core.gate_kit import eval_report_dir
+folder = eval_report_dir(Path.cwd())
+split = sys.argv[2]
+if split == "missing":
+    sys.exit(0)
+worker = int(Path.cwd().name)
+row = {"id": worker, "folder": str(folder), "pct": worker}
+agg = dict(label="other" if split == "wrong" else split, model="strict", n=1, avg=worker,
+           dims={"probe": worker}, rows=[row])
+if split == "legacy":
+    agg["model"] = "legacy"
+if worker:
+    agg = dict(strict=agg, yingqi_discrimination=dict(top1_hit_rate=42, avg_rank_of_correct=3))
+report = dict(results=agg, engine_output={"cases": [{"id": worker}]})
+if split in ("results", "engine_output"):
+    del report[split]
+if split == "null_engine":
+    report["engine_output"] = None
+payload = "{" if split == "broken" else json.dumps(report)
+(folder / ("eval_" + split + ".json")).write_text(payload, encoding="utf-8")
+sys.exit(1 if split == "failed" else 0)
+"""
+    fails = []
+    with TemporaryDirectory() as td:
+        root = Path(td)
+        if eval_report_dir(root) != root:
+            fails.append("手动评测目录被覆盖")
+        shared = root / "eval_test.json"
+        shared.write_text("sentinel", encoding="utf-8")
+        for worker in ("0", "1"):
+            folder = root / worker / "eval"
+            folder.mkdir(parents=True)
+            (folder / "evaluate.py").write_text(child, encoding="utf-8")
+
+        def run(worker):
+            return eval_metrics("test", cwd=root / str(worker), eval_file=shared,
+                                model_key="strict" if worker else None)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(run, (0, 1)))
+        folders = set()
+        for i, item in enumerate(results):
+            if (item.get("avg") != i or item.get("dims") != {"probe": i}
+                    or item["rows"][0]["id"] != i or item["n"] != 1
+                    or (i and (item["top1"], item["rank"]) != (42, 3))):
+                fails.append(f"并发评测 {i} 未取回自身报告")
+            else:
+                folders.add(Path(item["rows"][0]["folder"]))
+        if len(folders) != 2 or any(path.exists() for path in folders):
+            fails.append("评测报告目录未隔离或未清理")
+        for split in ("missing", "broken", "wrong", "failed", "results", "engine_output", "null_engine", "legacy"):
+            path = root / ("eval_" + split + ".json")
+            path.write_text("sentinel", encoding="utf-8")
+            result = eval_metrics(split, cwd=root / "0", eval_file=path)
+            if not result.get("error") or not path.is_file() or path.read_text() != "sentinel":
+                fails.append(f"{split} 负例静默通过或改写手动报告")
+        if not shared.is_file() or shared.read_text() != "sentinel":
+            fails.append("本次运行改写了共享报告")
+    return fails
+
+
 def main() -> int:
+    gate_errors = gate_isolation()
+    if gate_errors:
+        print("×", "；".join(gate_errors))
+        return 1
     paths = {n: (CACHE / n).read_bytes() for n in SPLITS if (CACHE / n).is_file()}
     # 判"写方"的口径：先有一行把 `f"eval_{…}.json"` 赋给某个变量，随后 **3 行内** 对该变量
     # `write_text`——只看"文件里出现过 eval_ 与 write_text"会把**读方**（check.py 也在拼这个路径）

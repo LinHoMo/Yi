@@ -14,7 +14,7 @@ PROGRAM = {
     "liuyao": ("动静变化、得分交互及改档条件", "核对用神、方向与约定期限的对应关系",
                ("motion_effects",)),
 }
-COMMON = ("paired_power", "background", "forecast_audit", "verify_study")
+COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control", "verify_study")
 
 
 def inventory(root=ROOT):

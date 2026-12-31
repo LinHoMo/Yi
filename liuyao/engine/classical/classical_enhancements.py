@@ -22,8 +22,6 @@ from _bootstrap import setup as _ks_setup  # noqa: E402
 _ks_setup(__file__)
 
 
-from yishu_core.symbols import SHENG_WO  # noqa: E402  原神（生我者）五行唯一真值源
-
 from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
     ADVANCE_PAIRS,
     BRANCH_ELEMENTS,
@@ -383,7 +381,6 @@ def _get_use_god_strength_level(result):
 
     hex_info = result.get("original_hexagram", {})
     yao_lines = hex_info.get("yao_lines", [])
-    palace_element = hex_info.get("palace_element", "")
 
     use_positions = _find_use_god_positions_by_question(result)
     if not use_positions:
@@ -404,11 +401,7 @@ def _get_use_god_strength_level(result):
                 # 综合判断
                 if month_strength == "旺" or day_strength == "旺":
                     return "旺"
-                elif month_strength == "死" or day_strength == "死":
-                    return "衰"
-                elif is_empty:
-                    return "衰"
-                elif month_strength == "囚" or day_strength == "囚":
+                elif is_empty or month_strength in ("死", "囚") or day_strength in ("死", "囚"):
                     return "衰"
                 elif month_strength == "相" or day_strength == "相":
                     return "旺"
@@ -949,6 +942,7 @@ def analyze_hidden_spirit_emergence(result):
             _b = yao.get("earthly_branch", "")
             if _b and _b not in moving_branches:
                 moving_branches.append(_b)
+    moving_elems = [_branch_element(b) for b in moving_branches]
 
     yao_by_position = {yao["position"]: yao for yao in yao_lines}
 
@@ -980,13 +974,13 @@ def analyze_hidden_spirit_emergence(result):
         #   伏神得飞神生者三也；伏神得动爻生者四；伏神得遇日月动爻冲克飞神者五也；
         #   伏神得遇飞神空破休囚墓绝者六也。」与源L1058 逐字「又伏神终不得出者有五」——
         #   **书只给条件不给分值**，故权重是引擎设计量，集中留在判据路一处，不再有两套。
-        can_emerge, reason_text, emerge_score, emerge_reasons, block_reasons = (
+        can_emerge, _, emerge_score, emerge_reasons, block_reasons = (
             _evaluate_hidden_spirit_emergence(
                 hidden_element, hidden_branch,
                 determine_six_relation(covering_branch, palace_element),
                 covering_branch, covering_element, month_branch, day_branch,
                 month_element, day_element, empty_branches, covering_yao,
-                moving_elems=[_branch_element(b) for b in moving_branches if b]))
+                moving_elems=moving_elems))
         cov_strength = element_strength_in_month(covering_element, month_element)
         hid_strength = element_strength_in_month(hidden_element, month_element)
         if emerge_score >= 4:
@@ -999,10 +993,6 @@ def analyze_hidden_spirit_emergence(result):
             emerge_level = "难出"
         else:
             emerge_level = "不得出"
-        all_reasons = emerge_reasons + block_reasons
-        reason_text = "；".join(all_reasons) if all_reasons else "条件平淡"
-
-        spirit_pos_name = _pos_to_name(hidden_pos)
         spirits.append({
             "missing_relation": missing_rel,
             "hidden_branch": hidden_branch,
@@ -1230,7 +1220,6 @@ def analyze_wandering_returning_soul(result):
         }
     """
     hex_info = result.get("original_hexagram", {})
-    hex_name = hex_info.get("name", "")
     generation = hex_info.get("generation", "")
 
     # 游魂/归魂的卦类特质
@@ -1636,7 +1625,6 @@ def analyze_triple_combo(result):
     # 收集每个位置的地支和是否明动/暗动
     pos_branch = {}
     pos_moving = {}
-    pos_hidden_move = {}  # 是否是暗动
 
     moving_positions = set()
     for yao in yao_lines:
@@ -1657,10 +1645,6 @@ def analyze_triple_combo(result):
         branch = yao.get("earthly_branch", "")
         if branch and is_ba_zu_chong(branch, day_branch):
             hidden_move.add(pos)
-
-    # 所有有力爻的位置（明动 + 暗动）
-    active_positions = moving_positions | hidden_move
-    # 也包括静爻（三合可以以静爻参与），但我们只需要确认静爻有对应地支即可
 
     details = []
 
@@ -1835,7 +1819,6 @@ def analyze_twelve_growth(result):
                 "summary": ctext("cr_019"), "key_lines": [], "weak_lines": []}
 
     day_element = _branch_element(day_branch)
-    empty_branches = result.get("empty_branches", [])
 
     # 关键阶段含义
     stage_meaning = {

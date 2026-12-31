@@ -33,6 +33,7 @@ from yishu_core.ming_tables import (  # noqa: E402
     ming_shen_gong,
 )
 from yishu_core.relations import ten_god as _stem_ten_god  # noqa: E402
+from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.solar_terms import table_check_instant  # noqa: E402
 from yishu_core.shensha import shensha_of_chart  # noqa: E402  命卜两科共用
@@ -678,25 +679,6 @@ def _write_json(payload: dict, out: Path | None) -> None:
         out.write_text(text, encoding="utf-8")
     else:
         print(text)
-
-
-class _OnceAction(argparse.Action):
-    """单值旗标只接受一次：重复给出即报错 rc=2（parser.error），不再静默取后者。"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        seen = getattr(parser, "_once_seen", None)
-        if seen is None:
-            seen = set()
-            parser._once_seen = seen
-        if self.dest in seen:
-            parser.error(f"参数 {option_string or self.dest} 重复指定：该参数只能给出一次")
-        seen.add(self.dest)
-        setattr(namespace, self.dest, values)
-
-
-def _fail(msg: str) -> int:
-    print(f"× {msg}", file=sys.stderr)
-    return 2
 
 
 def main() -> int:

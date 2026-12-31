@@ -438,25 +438,6 @@ def _user_reason(text: str, fallback: str = "") -> str:
     return s if s else fallback
 
 
-__all__ = [
-    "_compose_change_summary",
-    "_classify_line_role",
-    "net_effect_band",
-    "net_effect_sign",
-    "_determine_change_type",
-    "_analyze_effect_on_use_god",
-    "_check_tan_sheng_wan_ke",
-    "_check_tan_he_wan_sheng_ke",
-    "_detect_classical_illness_pattern",
-    "_detect_hexagram_harmony_clash_pattern",
-    "_detect_special_pattern",
-    "_forms_hexagram_harmony",
-    "_check_greedy_harmony",
-    "step4_analyze_changes",
-    "_user_reason",
-]
-
-
 # ═══ chain_step4_changes.py ═══
 
 
@@ -1198,9 +1179,6 @@ def _detect_hexagram_harmony_clash_pattern(question: str, hex_result: dict, step
     hex_kind = _hexagram_he_chong_kind(hex_name)
     is_he = hex_kind == HEXAGRAM_KIND_LIUHE or "六合" in hex_type
     is_chong = hex_kind == HEXAGRAM_KIND_LIUCHONG or "六冲" in hex_type
-
-    # Empty branches (for checking if world/response is void)
-    empty = hex_result.get("empty_branches", [])
 
     # --- 冲中逢合可解 ---
     if is_chong:

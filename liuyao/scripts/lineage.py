@@ -322,7 +322,6 @@ def engine_revision() -> tuple[str, str | None]:
         if (cached and head_token and cached.get("stat_sig") == sig
                 and cached.get("head_token") == head_token):
             rev_c = cached.get("rev")
-            dirty_c = cached.get("dirty")
             reason_c = cached.get("reason")
             if isinstance(rev_c, str) and rev_c and len(rev_c) >= 7:
                 _engine_cache = (rev_c, reason_c if reason_c else None)

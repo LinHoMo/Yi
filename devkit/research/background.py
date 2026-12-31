@@ -10,15 +10,18 @@ history 每行 unit_id, observed_at, x, outcome。predict 每行 unit_id, as_of,
 import argparse
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import datetime, timezone
 import json
 from math import exp, fsum, isfinite, log, log1p, sqrt
 from pathlib import Path
-import re
 import sys
 
+if __package__:
+    from . import study_common as common
+else:
+    import study_common as common
 
-GROUP = {"subject", "topic", "version"}
+require, timestamp = common.require, common.timestamp
+GROUP = set(common.GROUP)
 TOP = GROUP | {"train_end", "features", "history", "predict"}
 FIELDS = {
     "liuyao": ("channel_flag", "sent_hour", "wait_hours", "message_type_flag",
@@ -34,41 +37,12 @@ TOL = 1e-8
 MAX_ITER = 80
 
 
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
-
-
-def timestamp(v):
-    iso = (r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"
-           r"(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
-    require(isinstance(v, str) and re.fullmatch(iso, v), "须提供带时区的 ISO 时间")
-    try:
-        return datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(timezone.utc)
-    except (ValueError, OverflowError) as exc:
-        raise ValueError("无效日期或时间") from exc
-
-
 def _loads(text):
-    def unique(pairs):
-        result = dict(pairs)
-        require(len(result) == len(pairs), "重复 JSON 键")
-        return result
-
-    def finite(s):
-        n = float(s)
-        require(isfinite(n), "非有限数")
-        return n
-
-    return json.loads(text, object_pairs_hook=unique, parse_constant=finite, parse_float=finite)
+    return common.loads(text, background=True)
 
 
 def read_study(path):
-    return _loads(Path(path).read_text(encoding="utf-8-sig"))
-
-
-def _name(v):
-    return isinstance(v, str) and v and v == v.strip() and v.isprintable()
+    return common.read_study(path, background=True)
 
 
 def _rows(rows, group, cutoff, features, seen, training):
@@ -76,20 +50,11 @@ def _rows(rows, group, cutoff, features, seen, training):
     required = {"unit_id", "x", date_key}
     if training:
         required.add("outcome")
-    require(isinstance(rows, list) and rows, f"{label} 须为非空数组")
-    for i, row in enumerate(rows):
-        where = f"{label}[{i}] "
-        require(isinstance(row, dict) and set(row) in (required, required | GROUP),
-                where + "字段缺失或多余")
-        require(all(row.get(k, v) == v for k, v in group.items()), where + "跨科、专题或版本")
-        uid = row["unit_id"]
-        require(_name(uid) and uid not in seen, where + "单位无效或重复")
-        seen.add(uid)
+    for where, row in common.checked_rows(rows, label, required, group, seen, background=True):
         when = timestamp(row[date_key])
         require(when <= cutoff if training else when > cutoff, where + "时间越过分集边界")
         if training:
-            require(type(row["outcome"]) is int and row["outcome"] in (0, 1),
-                    where + "结局须为整数 0 或 1")
+            require(common.binary(row["outcome"]), where + "结局须为整数 0 或 1")
         x = row["x"]
         require(isinstance(x, dict) and set(x) == set(features), where + "x 与预选字段不符")
         for key in features:
@@ -191,7 +156,8 @@ class Model:
 def fit(*, subject, topic, version, train_end, features, history):
     """只接收历史集。冻结特征顺序、历史均值、总体标准差及回归参数。"""
     group = dict(subject=subject, topic=topic, version=version)
-    require(all(_name(v) for v in group.values()) and subject in FIELDS, "无效科别、专题或版本")
+    require(all(common.valid_name(v, printable=True) for v in group.values()) and subject in FIELDS,
+            "无效科别、专题或版本")
     require(isinstance(features, list) and features and all(k in FIELDS[subject] for k in features)
             and len(set(features)) == len(features), "须选本科允许的非重复背景字段")
     seen = set()
@@ -234,7 +200,7 @@ def run(study):
     n, pos = len(model.units), model.positives
     return dict(subject=model.subject, topic=model.topic, version=model.version,
                 train_end=model.train_end, features=list(model.features),
-                history=dict(n=n, positives=pos, rate=pos/n, majority=int(pos*2 >= n)),
+                history=common.history_summary(n, pos),
                 fit=dict(loss="sum_logloss", l2=1.0, penalize_intercept=False,
                          mean=dict(zip(model.features, model.means)),
                          scale=dict(zip(model.features, model.scales)),
@@ -286,15 +252,6 @@ def selftest():
             multi["fit"]["scale"]["prior_reply_hours"] == 3, "共线多字段验证失败")
     rejected = 0
 
-    def reject(call):
-        nonlocal rejected
-        try:
-            call()
-        except ValueError:
-            rejected += 1
-            return
-        raise AssertionError(f"未拒绝负例 {rejected+1}")
-
     for part, key, value in (
             ("history", "version", "v2"), ("history", "topic", "other"),
             ("history", "subject", "bazi"), ("history", "observed_at", later),
@@ -309,19 +266,19 @@ def selftest():
             ("predict", "x", {"wait_hours": 1, "pillar": 0})):
         bad = deepcopy(study)
         bad[part][0][key] = value
-        reject(lambda: run(bad))
+        rejected += common.check_rejection(run, bad)
     for key in ("outcome", "pillars", "age_band"):
         bad = deepcopy(study)
         bad["features"] = [key]
         for row in bad["history"] + bad["predict"]:
             row["x"] = {key: 0}
-        reject(lambda: run(bad))
+        rejected += common.check_rejection(run, bad)
     for patch in (dict(history=study["history"][:2]), dict(history=[]), dict(predict=[]),
                   dict(features=[]), dict(features=["wait_hours"]*2), dict(extra=1)):
-        reject(lambda: run(dict(study, **patch)))
+        rejected += common.check_rejection(run, dict(study, **patch))
     for raw in ('{"x":0,"x":1}', "NaN", "Infinity", "-Infinity", "1e999"):
-        reject(lambda: _loads(raw))
-    reject(lambda: _optimize([(1, -1), (1, 1)], [0, 1], max_iter=0))
+        rejected += common.check_rejection(_loads, raw)
+    rejected += common.check_rejection(_optimize, [(1, -1), (1, 1)], [0, 1], max_iter=0)
     return dict(selftest="ok", synthetic_positive=4, rejected_negative=rejected)
 
 
@@ -336,7 +293,7 @@ def main():
     args = parser.parse_args()
     try:
         output = selftest() if args.selftest else run(read_study(args.input))
-        print(json.dumps(output, ensure_ascii=False, allow_nan=False, indent=None if args.json else 2))
+        common.print_report(output, args.json)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

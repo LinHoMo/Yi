@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures
 import pathlib
 import re
@@ -112,32 +113,19 @@ def discover(roots_dir: pathlib.Path) -> tuple[list[str], list[str]]:
     """返回 (可自动跑的 argparse 入口, 只能人工确认的非 argparse 中文入口)。"""
     auto: list[str] = []
     manual: list[str] = []
-    for r in ROOTS:
-        d = roots_dir / r
-        if not d.exists():
-            continue
-        for p in sorted(d.glob("*.py")):
+    # 运行区模板相对学科根记名。纯 Action 定义没有命令行，不能把它当入口跑 --help。
+    for r in (*ROOTS, *("../" + k for k in EXTRA_ROOTS)):
+        for p in sorted((roots_dir / r).glob("*.py")):
             t = p.read_text(encoding="utf-8", errors="replace")
-            if "__main__" not in t and "argparse" not in t:
+            if not CJK_RE.search(t) or ("__main__" not in t and "argparse" not in t):
                 continue
-            if not CJK_RE.search(t):
-                continue
-            rel = str(p.relative_to(roots_dir)).replace("\\", "/")
-            (auto if "argparse" in t else manual).append(rel)
-    # 科根之外（仓根下的交付入口）：相对记名 "../<EXTRA_ROOTS>/<name>"，
-    # probe/guards_missing 都以 DISC 为基准解析，故 ".." 形式的相对路径可直接用。
-    for r in EXTRA_ROOTS:
-        d = roots_dir.parent / r
-        if not d.exists():
-            continue
-        for p in sorted(d.glob("*.py")):
-            t = p.read_text(encoding="utf-8", errors="replace")
-            if "__main__" not in t and "argparse" not in t:
-                continue
-            if not CJK_RE.search(t):
-                continue
-            rel = "../" + r + "/" + p.name
-            (auto if "argparse" in t else manual).append(rel)
+            if "__main__" not in t and "argparse.Action" in t and "ArgumentParser" not in t:
+                tree = ast.parse(t, filename=str(p))
+                body = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
+                if all(isinstance(node, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.FunctionDef))
+                       for node in body):
+                    continue
+            (auto if "argparse" in t else manual).append(f"{r}/{p.name}")
     return auto, manual
 
 
@@ -183,6 +171,15 @@ def negative_selftest(problems: list[str]) -> None:
                         "try:\n    sys.stdout.reconfigure(encoding='utf-8', errors='replace')\n"
                         "except Exception:\n    pass\n"
                         "argparse.ArgumentParser(description='中文说明').parse_args()\n", encoding="utf-8")
+        helper = root / "scripts" / "action.py"
+        helper.write_text("import argparse\nclass Single(argparse.Action): pass  # 中文\n", encoding="utf-8")
+        auto, _ = discover(root)
+        helper_rel = helper.relative_to(root).as_posix()
+        if helper_rel in auto or bad.relative_to(root).as_posix() not in auto:
+            problems.append("入口发现误判纯参数类或漏掉模块级解析器")
+        helper.write_text(helper.read_text(encoding="utf-8") + "print('中文')\n", encoding="utf-8")
+        if helper_rel not in discover(root)[0]:
+            problems.append("入口发现忽略了含参数类的可执行脚本")
         st, msg = probe(root, "scripts/" + "bad_cli.py")
         if st != "fail":
             problems.append(f"负例自证失效：GBK 产物没被抓到 → {st}｜{msg}")

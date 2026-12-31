@@ -25,7 +25,6 @@ import argparse
 import ast
 import json
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path

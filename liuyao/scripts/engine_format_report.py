@@ -124,8 +124,8 @@ def _step1_body(step1: dict) -> list:
 
 
 def _step2_body(step2: dict) -> list:
-    lines = [f"  │ 用神：{step2.get('use_god_category', '?')}　"
-             f"五行：{step2.get('use_god_element', '?')}"]
+    lines = [f"  │ 用神：{step2.get('use_god_category') or '待定'}　"
+             f"五行：{step2.get('use_god_element') or '待定'}"]
     pos2 = step2.get("selected_position")
     if pos2:
         lines.append(f"  │ 位置：第{pos2}爻　"
@@ -148,8 +148,9 @@ def _step2_body(step2: dict) -> list:
 
 def _step3_body(step3: dict) -> list:
     strength = step3.get("strength_level", "?")
-    eff_score = step3.get("effective_score", 0)
-    lines = [f"  │ 旺衰等级：{strength}（评分 {eff_score:.2f}）"]
+    eff_score = step3.get("effective_score")
+    score_text = f"（评分 {eff_score:.2f}）" if eff_score is not None else ""
+    lines = [f"  │ 旺衰等级：{strength}{score_text}"]
     desc3 = step3.get("description", "")
     if desc3:
         for para in desc3.split("。"):
@@ -192,17 +193,26 @@ def _step4_body(step4: dict) -> list:
     return lines
 
 
+def _signal_text(step5: dict) -> str:
+    strength = step5.get("signal_strength", step5.get("confidence"))
+    if strength is None:
+        return ""
+    desc = step5.get("signal_strength_description", step5.get("confidence_description"))
+    return f"{strength}（{desc}）" if desc else str(strength)
+
+
 def _step5_body(step5: dict) -> list:
     verdict = step5.get("verdict", "?")
-    final_score = step5.get("final_score", 0)
+    final_score = step5.get("final_score")
     verdict_desc = step5.get("verdict_description", "")
-    strength = step5.get("signal_strength", step5.get("confidence", "?"))
-    conf_desc = step5.get("signal_strength_description", step5.get("confidence_description", ""))
+    signal = _signal_text(step5)
 
-    lines = [f"  │ 判　语：{verdict}（{final_score:.2f}分）"]
+    score_text = f"（{final_score:.2f}分）" if final_score is not None else ""
+    lines = [f"  │ 判　语：{verdict}{score_text}"]
     if verdict_desc:
         lines.append(f"  │ 说　明：{verdict_desc}")
-    lines.append(f"  │ 信号强度：{strength}（{conf_desc}）")
+    if signal:
+        lines.append(f"  │ 信号强度：{signal}")
 
     # 格局识别
     sp = step5.get("special_pattern", {})
@@ -210,9 +220,10 @@ def _step5_body(step5: dict) -> list:
         lines.append(f"  │ 格　局：{sp['pattern']} — {sp.get('description', '')}")
 
     # 各项调整明细
-    adj_items = []
-    bc = step5.get("base_score", 0)
-    adj_items.append(f"基础旺衰 {bc:.2f}")
+    bc = step5.get("base_score")
+    if final_score is None or bc is None:
+        return lines
+    adj_items = [f"基础旺衰 {bc:.2f}"]
     ce = step5.get("change_net_effect", 0)
     if ce != 0:
         adj_items.append(f"动变 {ce:+.2f}")
@@ -249,8 +260,7 @@ def _step5_body(step5: dict) -> list:
     if pa != 0:
         adj_items.append(f"格局 {pa:+.1f}")
 
-    if adj_items:
-        lines.append(f"  │ 评分明细：{' + '.join(adj_items)} = {final_score:.2f}")
+    lines.append(f"  │ 评分明细：{' + '.join(adj_items)} = {final_score:.2f}")
     return lines
 
 
@@ -373,7 +383,8 @@ def build_timing(step5: dict, W: int = REPORT_WIDTH) -> list:
         yq_summary = ying_dates.get("summary_text", "")
         if yq_summary:
             lines.append(f"  小　　结：{yq_summary}")
-    elif step5 and step5.get("verdict"):
+    elif step5 and step5.get("verdict") and "priority" not in step5:
+        # 易冒按优先顺序定向，未给日期时保持无日期，不套用通用应期。
         # fallback: use step5 verdict to estimate timing
         verdict_now = step5.get("verdict", "")
         if verdict_now in ("大吉", "吉"):
@@ -394,10 +405,9 @@ def build_verdict(step5: dict, W: int = REPORT_WIDTH) -> list:
 
     if step5:
         verdict = step5.get("verdict", "待定")
-        final_score = step5.get("final_score", 0)
+        final_score = step5.get("final_score")
         verdict_desc = step5.get("verdict_description", "")
-        strength = step5.get("signal_strength", step5.get("confidence", "?"))
-        conf_desc = step5.get("signal_strength_description", step5.get("confidence_description", ""))
+        signal = _signal_text(step5)
 
         # 判语大字
         lines.append(f"　　　　　　◖ {verdict} ◗")
@@ -405,8 +415,10 @@ def build_verdict(step5: dict, W: int = REPORT_WIDTH) -> list:
         if verdict_desc:
             lines.append(f"　　{verdict_desc}")
         lines.append("")
-        lines.append(f"　　综合评分：{final_score:.2f} / 5.00")
-        lines.append(f"　　信号　强度：{strength}（{conf_desc}）")
+        if final_score is not None:
+            lines.append(f"　　综合评分：{final_score:.2f} / 5.00")
+        if signal:
+            lines.append(f"　　信号　强度：{signal}")
 
         # pattern override notes
         pvn = step5.get("pattern_verdict_note", "")

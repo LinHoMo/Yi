@@ -161,7 +161,8 @@ def check_readers(errs: list[str]) -> None:
     # 各须区分同名规则的 strength / use 域，新增 3 个域名，非三份强弱计算。
     expect = {"chart_summary": 12, "strength": 35, "xunkong": 3, "ming_shen_gong": 0,
               # 871 批：交节受限的两口径对照须从已存结论读取共同停判原因。
-              "conclusion": 16, "tai_yuan": 4, "pillars": 22}
+              # 审计视图移除一次未使用的 con 赋值，保留格局与喜用投影。
+              "conclusion": 15, "tai_yuan": 4, "pillars": 22}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)

@@ -549,7 +549,7 @@ def selftest() -> int:
 
     # 负例⑧：affected_fields 契约白名单外字段 → 判红。
     contract = {"stages": {"analyze": {"allowed": ["strength", "conclusion"]}}}
-    p8, pend8 = check_affected_fields(
+    p8, _ = check_affected_fields(
         [{"id": "bazi.f1", "affected_fields": ["nonexistent_field"]}], contract, "bazi")
     if not any("白名单外" in x for x in p8):
         fails.append("负例⑧：白名单外 affected_field 未被判红")

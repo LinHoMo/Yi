@@ -179,7 +179,7 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/check_root_docs_refs.py", "--full"], "H 根面", 120),
     Step("root_pytest", "根 pytest 全量（bridge 主式桥接＋分科子进程 runner）",
          ["-python-", "-m", "pytest", "-q"], "H 根面", 900),
-    Step("ci_cache_selftest", "CI 缓存判据负例自证（失败结果不得进缓存）",
+    Step("ci_cache_selftest", "CI 步骤选择与缓存判据负例自证",
          ["-python-", "scripts/ci_common.py", "--selftest"], "H 根面", 120),
 ]
 
@@ -216,7 +216,7 @@ FULL_STEPS = [_tag(s) for s in FULL_STEPS]
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="完整档 CI 入口（dispatch/定时/发布前）")
-    ap.add_argument("--only", help="只跑指定步 id（逗号/空格分隔；对不上即退出 2）")
+    ap.add_argument("--only", type=parse_only, help="只跑指定步 id（逗号/空格分隔；空值或未知步骤退出 2）")
     ap.add_argument("--list", action="store_true", help="列出完整档步清单后退出")
     ap.add_argument("--stop-on-error", action="store_true", help="一步失败即停止")
     ap.add_argument("--no-cache", action="store_true", help="禁用内容寻址缓存，强制实跑")
@@ -227,8 +227,7 @@ def main() -> int:
             print(f"{s.id:<24} {s.group:<14} {s.label}")
         return 0
 
-    only = parse_only(["--only", args.only] if args.only else [])
-    return run_steps(FULL_STEPS, only=only, stop_on_error=args.stop_on_error,
+    return run_steps(FULL_STEPS, only=args.only, stop_on_error=args.stop_on_error,
                      use_cache=not args.no_cache)
 
 

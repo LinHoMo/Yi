@@ -377,6 +377,11 @@ UNWIRED_CORPORA = {
 }
 
 
+def _valid_percentage(value) -> bool:
+    """只有闭区间内的 JSON 数值有效，排除布尔值、NaN 和无穷大。"""
+    return type(value) in (int, float) and 0 <= value <= 100
+
+
 def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
                      fast: bool = False) -> None:
     """[7] 对齐分下限：加权均分 + 维度绝对命中数，两条各判一次（口径见模块 docstring）。"""
@@ -398,8 +403,7 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
                          f"禁止用清空案例集的方式过门")
             print(f"  × {split} n=0 → 无法比对基线")
             continue
-        eval_file = DISC / "data" / "cache" / f"eval_{split}.json"
-        m = eval_metrics(split, eval_file=eval_file, cwd=DISC, model_key=None)
+        m = eval_metrics(split, eval_file=f"eval_{split}.json", cwd=DISC, model_key=None)
         if m.get("error"):
             fails.append(f"{split} 评测未跑成：{str(m['error'])[:200]}")
             print(f"  × {split} 评测失败：{str(m['error'])[:120]}")
@@ -408,10 +412,13 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
         floor = baseline[split]
         base_n = BASELINE_N.get(split)
         # 736 批：分母要三方对账（splits 登记例数 = 实评 n = BASELINE_N）。
-        # `eval_metrics` 先删旧落盘再重跑，n 不会拿旧值冒充；但 `splits` 里若有指向
+        # `eval_metrics` 只读本次私有报告，n 不会拿旧值冒充；但 `splits` 里若有指向
         # 不存在案例的孤儿 id，评测会静默跳过它——n 比登记少，而 `n < BASELINE_N`
         # 的判红文案会把它说成"删例"。差在这里，责任方就分得清。
         n_ids = len(ids)
+        if type(n) is not int:
+            fails.append(f"{split} 本次报告缺少有效实评分母")
+            continue
         if n is not None and n != n_ids:
             fails.append(f"{split} 分母对不上：splits 登记 {n_ids} 例、实评 {n} 例——"
                          f"splits 与 cases 不同步（孤儿 id 会被静默丢弃），先跑台账核对"
@@ -423,6 +430,16 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
             fails.append(f"{split} 分母由登记的 {base_n} 缩到 {n}：删例属口径变更，"
                          f"须同批改 BASELINE_N 并登记 CHANGELOG，不得静默缩水")
             continue
+        if not _valid_percentage(avg):
+            fails.append(f"{split} 均分 avg 必须是 [0, 100] 内的有限数值")
+            continue
+        rows = m.get("rows")
+        if not isinstance(rows, list) or len(rows) != n:
+            fails.append(f"{split} 本次报告缺少逐例明细或条数与实评 n={n} 不符")
+            continue
+        if any(not isinstance(r, dict) or not _valid_percentage(r.get("pct")) for r in rows):
+            fails.append(f"{split} 逐例 pct 必须是 [0, 100] 内的有限数值")
+            continue
         grew = base_n is not None and n is not None and n > base_n
         if grew:
             # 扩样：均分与登记值不可比，不作门槛（§四.2）。绝对量门槛照跑。
@@ -431,22 +448,35 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
             measured.setdefault("_note", {})[split] = f"n={n}≠{base_n}，均分未登记"
         else:
             measured[split] = avg
-            ok = avg is not None and avg >= floor - 1e-9
+            ok = avg >= floor - 1e-9
             print(f"  {'√' if ok else '×'} {split} 加权均分 {avg}%（n={n}，基线 ≥{floor:g}）")
             if not ok:
                 fails.append(f"{split} 对齐分均分 {avg} 低于基线 {floor}（n={n}；"
                              f"分数是古籍案例对齐分，非预测率——铁律三）")
                 continue
-        dims = (json.loads(eval_file.read_text(encoding="utf-8")).get("results")
-                or {}).get("dims") or {}
+        dims = m.get("dims")
+        if not isinstance(dims, dict) or not dims:
+            fails.append(f"{split} 本次报告缺少维度明细")
+            continue
         want = DIM_HITS.get(split) or {}
-        seen = {k for k, v in dims.items() if v.get("applicable")}
+        registered = DIM_APPLICABLE.get(split) or {}
+        seen = set(registered) | set(dims)
         for dim in sorted(set(want) | seen):
-            cell = dims.get(dim) or {}
-            full, applicable, rate = cell.get("full"), cell.get("applicable", 0), cell.get("rate")
-            if dim in want:
+            cell = dims.get(dim)
+            if not isinstance(cell, dict):
+                cell = {}
+            full, applicable, rate = cell.get("full"), cell.get("applicable"), cell.get("rate")
+            if type(applicable) is not int:
+                fails.append(f"{split}/{dim} 本次报告缺少维度或适用例数")
+            elif not 0 <= applicable <= n or type(full) is not int or not 0 <= full <= applicable:
+                fails.append(f"{split}/{dim} 满分或适用例数无效 {full}/{applicable}（n={n}）")
+            elif dim in want and applicable == 0:
+                fails.append(f"{split}/{dim} 有 DIM_HITS 下限但适用例数为 0（幽灵下限）")
+            elif dim in want:
                 need = want[dim]
-                reg_app = (DIM_APPLICABLE.get(split) or {}).get(dim)
+                reg_app = registered.get(dim)
+                if reg_app is None:
+                    fails.append(f"{split}/{dim} 未登记 DIM_APPLICABLE 适用例数")
                 if reg_app is not None and applicable != reg_app:
                     if applicable < reg_app:
                         fails.append(f"{split}/{dim} 适用例数缩水 {applicable} < 登记 {reg_app}——"
@@ -460,15 +490,12 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
                 if not hit_ok:
                     fails.append(f"{split}/{dim} 绝对命中数 {full} 低于下限 {need}"
                                  f"（适用 {applicable} 例）")
-            else:
-                print(f"      · {dim:<13s} 满分 {full}/{applicable}（{rate}%）"
-                      f"—— 本次未设下限；扩样后请把实测命中数登记进 DIM_HITS")
+            elif applicable or dim in registered:
+                fails.append(f"{split}/{dim} 适用 {applicable} 例却没有 DIM_HITS 下限")
 
         # 满分例数（368 批）：均分四舍五入到 100.0 时，唯一还能看见余量的读数是这个。
-        rows = (json.loads(eval_file.read_text(encoding="utf-8")).get("results")
-                or {}).get("rows") or []
         if rows:
-            perfect = sum(1 for r in rows if float(r.get("pct") or 0) >= 100.0 - 1e-9)
+            perfect = sum(1 for r in rows if r["pct"] >= 100.0 - 1e-9)
             need_full = FULL_CASES.get(split)
             if need_full is None:
                 print(f"      · 满分例数 {perfect}/{len(rows)} —— 本次未设下限")
@@ -479,8 +506,7 @@ def _alignment_floor(baseline: dict, fails: list[str], measured: dict,
                 if not ok_full:
                     fails.append(f"{split} 满分例数 {perfect} 低于下限 {need_full}"
                                  f"（n={len(rows)}）：有案例回落但均分被四舍五入掩盖")
-            below = sorted((r for r in rows if float(r.get("pct") or 0) < 100.0 - 1e-9),
-                           key=lambda r: float(r.get("pct") or 0))
+            below = sorted((r for r in rows if r["pct"] < 100.0 - 1e-9), key=lambda r: r["pct"])
             for r in below[:5]:
                 lost = [f"{k}:{v[0]}/{v[1]}" for k, v in (r.get("dims") or {}).items()
                         if v[1] and v[0] < v[1]]

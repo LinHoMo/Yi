@@ -264,7 +264,7 @@ def _judgment_block_with_warn(chain: dict, result: dict) -> tuple[dict, str | No
     """
     try:
         from judge import judge_with_overlay
-    except Exception as exc:  # pragma: no cover - 导入失败路径
+    except Exception:  # pragma: no cover - 导入失败路径
         import logging
         logging.getLogger(__name__).warning(
             "judge 导入失败：判定块跳过（verdict 不受影响）。排查 sys.path 是否含 scripts/。",
@@ -276,7 +276,7 @@ def _judgment_block_with_warn(chain: dict, result: dict) -> tuple[dict, str | No
             "question": result.get("question"),
             "original_hexagram": result.get("original_hexagram"),
         })
-    except Exception as exc:  # pragma: no cover - 运行失败路径
+    except Exception:  # pragma: no cover - 运行失败路径
         import logging
         logging.getLogger(__name__).warning("判定块生成失败：跳过（verdict 不受影响）。", exc_info=True)
         return {}, "JUDGMENT_BLOCK_SKIPPED"

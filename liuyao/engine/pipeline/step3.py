@@ -55,7 +55,6 @@ from step2 import _element_to_relation  # 跨文件引用
 def step3_analyze_strength(r: dict) -> dict:
     """Step 3 断旺：旺相休囚死 + 日辰修正（生+1/克-1/同+0.5）+ 旬空/月破/暗动。"""
     # 获取分析上下文
-    step1_data = safe_get(r, "_step1_data", default={})
     step2_data = safe_get(r, "_step2_data", default={})
     hex_info = safe_get(r, "original_hexagram", default={})
     yao_lines = safe_get(hex_info, "yao_lines", default=[])
@@ -499,9 +498,9 @@ def _compose_strength_summary(**kw) -> str:
     name = (kw.get("selected_use_god") or {}).get("name") or ""
     elem = kw.get("use_god_element") or ""
     mb, me = kw.get("month_branch") or "", kw.get("month_element") or ""
-    ms, msc = kw.get("god_month_strength") or "", kw.get("god_month_score")
+    ms = kw.get("god_month_strength") or ""
     db, de = kw.get("day_branch") or "", kw.get("day_element") or ""
-    ds, dsc = kw.get("god_day_strength") or "", kw.get("god_day_score")
+    ds = kw.get("god_day_strength") or ""
     level = kw.get("strength_level") or ""
     score = kw.get("effective_score")
     parts = [f"{ug}在{name}，五行{elem}。"]
@@ -591,7 +590,9 @@ def resolve_fu_cang_result(
         fu_results = fu_detail.get("results", [])
         fu_entry = fu_results[0] if fu_results else {}
         fu_shen_info = fu_entry.get("fu_shen", {})
-        fei_shen_info = fu_entry.get("fei_shen") or {}
+        fu_element = fu_shen_info.get("element", "")
+        month_strength = element_strength_in_month(fu_element, month_element) if fu_element else "未知"
+        day_strength = element_strength_in_month(fu_element, day_element) if fu_element else "未知"
         # 真实结构判据（advanced 缺席时退回 entry 值：step2 已不再写 can_emerge，
         # 故退回默认等价于「不作不得出压制」，与修复前的占位行为一致，不新增猜测）
         can_emerge_val = (can_emerge if can_emerge is not None
@@ -607,31 +608,21 @@ def resolve_fu_cang_result(
             "use_god_position": fu_shen_info.get("position"),
             "use_god_name": fu_shen_info.get("name", ""),
             "use_god_branch": fu_shen_info.get("branch", ""),
-            "use_god_element": fu_shen_info.get("element", ""),
+            "use_god_element": fu_element,
             "parent_strength_god": use_god_category,
             "month_element": month_element,
             "day_element": day_element,
-            "god_month_strength": element_strength_in_month(
-                fu_shen_info.get("element", ""), month_element
-            ) if fu_shen_info.get("element") else "未知",
-            "god_month_score": strength_to_score(
-                element_strength_in_month(fu_shen_info.get("element", ""), month_element)
-            ) if fu_shen_info.get("element") else 0,
-            "god_day_strength": element_strength_in_month(
-                fu_shen_info.get("element", ""), day_element
-            ) if fu_shen_info.get("element") else "未知",
-            "god_day_score": strength_to_score(
-                element_strength_in_month(fu_shen_info.get("element", ""), day_element)
-            ) if fu_shen_info.get("element") else 0,
+            "god_month_strength": month_strength,
+            "god_month_score": strength_to_score(month_strength) if fu_element else 0,
+            "god_day_strength": day_strength,
+            "god_day_score": strength_to_score(day_strength) if fu_element else 0,
             "is_empty": fu_shen_info.get("branch", "") in empty,
             "is_month_break": broken,
             "month_break_recoverable": recoverable,
             "month_break_unsupported": broken and not recoverable,
             "month_break_modifier_reason": break_reason,
             "is_an_dong": False,
-            "twelve_growth_stage": _twelve_growth_at_day(
-                fu_shen_info.get("element", ""), day_branch
-            ),
+            "twelve_growth_stage": _twelve_growth_at_day(fu_element, day_branch),
             "base_score": fu_score["score"],
             "adjusted_score": fu_score["score"],
             "effective_score": fu_score["score"],
@@ -916,7 +907,7 @@ def compute_twelve_growth(use_god_element: str, day_branch: str, step2_data: dic
     desperate_relief_from_stage_modifier = 0.0
     desperate_relief_from_stage_reason = ""
     if twelve_growth:
-        stage_name, stage_idx = twelve_growth
+        stage_name, _ = twelve_growth
         if stage_name == "帝旺":
             twelve_growth_modifier = 0.5
             twelve_growth_reason = "用神临帝旺，极盛之象"

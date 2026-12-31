@@ -257,7 +257,6 @@ def scan_disk(fast: bool) -> tuple[list[str], int]:
         except OSError as exc:
             problems.append(f"{rel} 读不到：{exc}")
             continue
-        before = len(problems)
         problems.extend(scan_text(text, rel))
         examined += 1
     return problems, examined

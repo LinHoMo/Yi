@@ -60,6 +60,43 @@ def test_timing_report_excludes_favorable_fallback_for_other_verdicts(verdict):
     assert load_labels("advice")["yingqi_sushi"] not in build_timing({"verdict": verdict})
 
 
+@pytest.mark.parametrize("question,yao,when", [
+    ("客户会回款吗", "886786", "2026-06-14 12:00"),
+    ("合同能签吗", "777777", "2026-12-10 15:00"),
+    ("何时收到回款？", "787797", "2026-06-10 12:00"),
+])
+def test_unscored_yimao_text_preserves_verdict_without_fabricating_scores(question, yao, when):
+    from engine_format import format_reading_output
+
+    source = chart("manual", question, yao=",".join(yao), datetime_str=when)
+    result = analyze(source, profile_id="liuyao.profile.yimao")
+    chain = result["thinking_chain"]
+    step = chain["step5_synthesis"]
+    assert step["final_score"] is None
+    report = format_reading_output(result)
+    assert f"判　语：{step['verdict']}" in report and f"◖ {step['verdict']} ◗" in report
+    assert step["verdict_description"] in report
+    assert not any(s in report for s in ("评分", "0.00分", "信号强度", "信号　强度", "None"))
+    if chain["step3_strength_analysis"]:
+        assert "旺衰等级" in report
+    if step["yingqi_dates"]["dates"]:
+        assert step["yingqi_dates"]["dates"][0]["date"] in report
+    else:
+        assert "应期推断：待定" in report
+
+
+def test_text_report_distinguishes_missing_score_from_zero():
+    from engine_format import format_reading_output
+
+    step = {"verdict": "平", "base_score": 0, "signal_strength": 0}
+    chain = {"step5_synthesis": step}
+    assert "评分" not in format_reading_output({}, chain)
+    step["final_score"] = 0
+    report = format_reading_output({}, chain)
+    assert "平（0.00分）" in report and "综合评分：0.00" in report
+    assert "评分明细：基础旺衰 0.00" in report and "信号强度：0" in report
+
+
 @pytest.mark.parametrize("question,god", [
     ("能从二手买卖平台买到这件衣服吗？", "父母"),
     ("我能买到那艘船吗？", "父母"),

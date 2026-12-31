@@ -363,15 +363,9 @@ def _apply_depth_to_result(result: dict, depth: str) -> dict:
     if depth == "full":
         return result
 
-    # Fields in result that contain long descriptive text
-    long_fields_top = ["summary_text"]
-    thinking_keys = ["thinking_chain", "step5_synthesis"]
-
-    # Truncate top-level long fields
-    for field in long_fields_top:
-        val = result.get(field, "")
-        if isinstance(val, str) and len(val) > 200:
-            result[field] = apply_depth_limit(val, "brief")
+    val = result.get("summary_text", "")
+    if isinstance(val, str) and len(val) > 200:
+        result["summary_text"] = apply_depth_limit(val, "brief")
 
     # Walk into thinking_chain → step5_synthesis
     tc = result.get("thinking_chain", {})

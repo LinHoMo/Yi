@@ -76,6 +76,7 @@ for _p in (str(DISC / "scripts"), str(CORE)):
 
 from yishu_core.eval import run_eval, report  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
+from yishu_core.gate_kit import eval_report_dir  # noqa: E402
 
 import analyze as analyze_mod  # noqa: E402
 import chart as chart_mod  # noqa: E402
@@ -785,8 +786,9 @@ def main() -> int:
         print(f"\n引擎报错 {len(errored)} 例：{', '.join(errored)}")
 
     if args.save:
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        out = OUT_DIR / f"eval_{label}{suffix}.json"
+        report_dir = eval_report_dir(OUT_DIR)
+        report_dir.mkdir(parents=True, exist_ok=True)
+        out = report_dir / f"eval_{label}{suffix}.json"
         _atomic_write_text(out, json.dumps({"results": res, "engine_output": engine_out},
                                            ensure_ascii=False, indent=2) + "\n")
         print("明细 →", out)

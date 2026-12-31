@@ -17,7 +17,7 @@
    （有下限却没登记尺子长度＝那条下限无底）；
 2. 每维登记值 **≤** `BASELINE_N`（尺子不可能比案例集还长）；
 3. `[7]` 里同时有"缩水"与"扩样"两个分支，文案分别点明"尺子变短"与"稀释"；
-4. 缓存可用时，实测 `applicable` 与登记值逐格相等（缓存不在盘则记为未证，不判红）。
+4. `[7]` 核对本次报告的适用例数。此处只用合成反例验证差异能被发现，不读手动报告。
 
 负例自证（`--selftest`）：① 抽掉缩水分支；② `DIM_APPLICABLE` 少登记一个 holdout 维度；
 ③ 登记值超过 `BASELINE_N`；④ 实测与登记差 1（喂假缓存）。
@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import ast
 import io
-import json
 import sys
 from pathlib import Path
 
@@ -35,7 +34,6 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "bazi" / "dev_tools" / "check.py"
-CACHE = ROOT / "bazi" / "data" / "cache"
 
 
 def tables(src: str) -> dict:
@@ -88,40 +86,26 @@ def judge(src: str, measured: dict | None) -> list[str]:
     return fails
 
 
-def load_measured() -> dict | None:
-    out = {}
-    for split in ("tune", "holdout"):
-        p = CACHE / f"eval_{split}.json"
-        if not p.is_file():
-            return None
-        dims = (json.loads(p.read_text(encoding="utf-8")).get("results") or {}).get("dims") or {}
-        out[split] = {k: v.get("applicable") for k, v in dims.items() if v.get("applicable")}
-    return out
-
-
 def main() -> int:
     src = io.open(CHECK, encoding="utf-8", errors="replace").read()
-    measured = load_measured()
+    fails = judge(src, None)
 
     if "--selftest" in sys.argv:
-        base = judge(src, measured)
-        if base:
+        if fails:
             print("✗ 正例未过：")
-            for f in base:
+            for f in fails:
                 print("  ", f)
             return 1
-        print(f"  正例：尺子长度逐维与实测相等"
-              f"（缓存{'在盘' if measured else '不在盘→降级'}）")
+        print("  正例：逐维登记齐全，实测对拍由 [7] 核对当次报告")
         v1 = src.replace("                    if applicable < reg_app:", "                    if False:", 1)
         v1 = v1.replace("                if reg_app is not None and applicable != reg_app:", "                if False:", 1)
         tb = tables(src)
         v2s = dict(tb["DIM_APPLICABLE"])
         v2s["holdout"] = {k: v for k, v in v2s["holdout"].items() if k != "shensha"}
-        src2 = src + "\n"
         v3s = dict(tb["DIM_APPLICABLE"])
         v3s["tune"] = dict(v3s["tune"], tiaohou=99)
         v4 = {"tune": {"tiaohou": 59}, "holdout": {"pillars": 212}}
-        f1 = judge(v1, measured)
+        f1 = judge(v1, None)
         f2 = judge_patched(src, v2s)
         f3 = judge_patched(src, v3s)
         f4 = judge(src, v4)
@@ -136,13 +120,11 @@ def main() -> int:
         print(f"[selftest] {'√ 四个负例都判红' if ok else '× 负例自证未过'}")
         return 0 if ok else 1
 
-    fails = judge(src, measured)
     for f in fails:
         print("×", f)
     if fails:
         return 1
-    note = "" if measured else "（缓存不在盘，实测对拍未证）"
-    print(f"√ 尺子长度只准增：`DIM_APPLICABLE` 逐维覆盖 `DIM_HITS`，缩水与扩样双向判红{note}")
+    print("√ DIM_APPLICABLE 逐维覆盖 DIM_HITS，缩水与扩样双向判红由 [7] 核对当次报告")
     return 0
 
 

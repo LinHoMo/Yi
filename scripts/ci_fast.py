@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ci_common import ROOT, Step, parse_only, run_steps  # noqa: E402
+from ci_common import Step, parse_only, run_steps  # noqa: E402
 
 FAST_STEPS: list[Step] = [
     Step(
@@ -95,7 +95,7 @@ FAST_STEPS: list[Step] = [
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="快档 CI 入口（push/PR；Windows）")
-    ap.add_argument("--only", help="只跑指定步 id（逗号/空格分隔；对不上即退出 2）")
+    ap.add_argument("--only", type=parse_only, help="只跑指定步 id（逗号/空格分隔；空值或未知步骤退出 2）")
     ap.add_argument("--list", action="store_true", help="列出快档步清单后退出")
     ap.add_argument("--stop-on-error", action="store_true", help="一步失败即停止")
     ap.add_argument("--no-cache", action="store_true", help="禁用内容寻址缓存，强制实跑")
@@ -106,8 +106,7 @@ def main() -> int:
             print(f"{s.id:<22} {s.group:<10} {s.label}")
         return 0
 
-    only = parse_only(["--only", args.only] if args.only else [])
-    return run_steps(FAST_STEPS, only=only, stop_on_error=args.stop_on_error,
+    return run_steps(FAST_STEPS, only=args.only, stop_on_error=args.stop_on_error,
                      use_cache=not args.no_cache)
 
 

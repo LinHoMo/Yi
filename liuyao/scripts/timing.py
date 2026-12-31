@@ -1828,7 +1828,6 @@ def _assemble_timing(ranked: list, timing_methods: list, speed: str,
                     + (f"若事应迟，则看月级：{month_text}。" if month_text else "")
                     + (f"久案应于年：{year_text}。" if year_text else "")
                     + (f"依据：{detail}。" if detail else ""))
-    timing_reasons = [summary_text]  # 本地列表，不进返回字典
 
     return {
         "timing_methods": timing_methods,
