@@ -17,7 +17,7 @@ PROGRAM = {
                ("motion_effects", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
-          "verify_study", "nonlinear", "event_pilot")
+          "verify_study", "nonlinear", "event_pilot", "social_context")
 
 
 def inventory(root=ROOT, subject=None):
@@ -26,7 +26,7 @@ def inventory(root=ROOT, subject=None):
     for name in subjects:
         scope, candidate, next_step, scripts = PROGRAM[name]
         paths = [f"{name}/docs/MATH-MODEL.md", f"{name}/docs/EVENT-PILOT.md",
-                 "docs/FORECAST-PROTOCOL.md",
+                 "docs/FORECAST-PROTOCOL.md", "docs/INTERDISCIPLINARY.md",
                  *(f"devkit/research/{script}.py" for script in (*scripts, *COMMON))]
         if name == "liuyao":
             paths.append("docs/EVENT-HORIZONS.md")
@@ -49,6 +49,8 @@ def selftest(root=ROOT):
     # 独立列出归属，避免新增材料从清单中漏掉时，负例也随之消失。
     modules = {"bazi": "bazi_features", "liuyao": "liuyao_direction"}
     owners = {"docs/FORECAST-PROTOCOL.md": set(modules),
+              "docs/INTERDISCIPLINARY.md": set(modules),
+              "devkit/research/social_context.py": set(modules),
               "devkit/research/event_pilot.py": set(modules),
               "devkit/research/nonlinear.py": set(modules),
               "devkit/research/horizon.py": {"liuyao"},

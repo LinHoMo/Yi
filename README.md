@@ -12,7 +12,7 @@ Yi 分开研究八字与六爻。核心问题是**在同一批未见结局的事
 | 逐条核对执行依据 | [八字原文、限制及反例](bazi/docs/RULE-EVIDENCE.md) | [六爻原文、限制及反例](liuyao/docs/RULE-EVIDENCE.md) |
 | 相对背景的增益 | 尚未证实 | 尚未证实 |
 
-[能力声明与验收阶段](CAPABILITY.md) · [同题背景对照协议](docs/FORECAST-PROTOCOL.md) · [子时研究与复算](docs/BOUNDARY-RESEARCH.md)
+[能力声明与验收阶段](CAPABILITY.md) · [同题背景对照协议](docs/FORECAST-PROTOCOL.md) · [子时研究与复算](docs/BOUNDARY-RESEARCH.md) · [古籍命题与跨学科检验](docs/INTERDISCIPLINARY.md)
 
 ```powershell
 python -B devkit/research_status.py

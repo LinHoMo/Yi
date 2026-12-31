@@ -69,7 +69,7 @@ def paired_bootstrap(n, wins, losses):
     return result
 
 
-def compare(rows, majority, *, historical=False, fallback=False):
+def compare(rows, majority, *, historical=False, fallback=False, descriptive=False):
     cells = dict.fromkeys(("both_correct", "model_only", "baseline_only", "both_wrong"), 0)
     abstain = dict.fromkeys(("model_only", "baseline_only", "both"), 0)
     missing = dict.fromkeys(("lost", "unverifiable", "pending"), 0)
@@ -97,21 +97,23 @@ def compare(rows, majority, *, historical=False, fallback=False):
     wins, losses = cells["model_only"], cells["baseline_only"]
     diff = wins - losses
     # 同方向缺失项无论结局如何均抵消。只有分歧缺失项能令净胜数上下浮动。
-    p = exact_p(wins, losses)
-    return {
+    result = {
         "joint": joint, "coverage": joint / len(rows) if rows else None,
         "abstentions": abstain, "verified": verified, "missing": sum(missing.values()),
         "missing_by_state": missing, "missing_discordant": unknown_discordant,
         "cells": cells, "discordant": wins + losses,
-        "p_two_sided": p if p != 0 else None, "p_underflow": p == 0,
         "observed_delta": diff / verified if verified else None,
-        "bootstrap": paired_bootstrap(verified, wins, losses),
         "delta_bounds": [(diff - unknown_discordant) / joint,
                          (diff + unknown_discordant) / joint] if joint else None,
     }
+    if not descriptive:
+        p = exact_p(wins, losses)
+        result.update(p_two_sided=p if p != 0 else None, p_underflow=p == 0,
+                      bootstrap=paired_bootstrap(verified, wins, losses))
+    return result
 
 
-def audit(study: dict, as_of: str) -> dict:
+def audit(study: dict, as_of: str, *, descriptive=False) -> dict:
     """按给定统计截止时刻重算。拒收未来信息、重复单位、混组、分数及多余字段。"""
     cutoff = timestamp(as_of)
     require(isinstance(study, dict) and set(study) == TOP, "研究字段缺失或多余")
@@ -162,15 +164,17 @@ def audit(study: dict, as_of: str) -> dict:
         "states": {s: counts[s] for s in STATES},
         "pre_fallback": pre_fallback,
         "primary": "background_with_fallback",
-        "background": compare(mature, majority),
-        "background_with_fallback": compare(mature, majority, fallback=True),
-        "historical": compare(mature, majority, historical=True),
+        "background": compare(mature, majority, descriptive=descriptive),
+        "background_with_fallback": compare(mature, majority, fallback=True, descriptive=descriptive),
+        "historical": compare(mature, majority, historical=True, descriptive=descriptive),
         "notes": [
             "主比较对双方弃权分别补历史多数类，平票取 1。共同作答仅供诊断，次比较为补位后模型对历史多数类。",
-            "错判率降幅为对照减模型，正值有利于模型。双侧精确 McNemar 只用已核实分歧对。缺失上下界不是置信区间。",
-            "v1 限一人首件、各人独立，不支持相关簇。配对百分位区间仅重抽已核验者，无法消除失访偏差。",
-            "少于 30 件、无分歧或配对差恒定时不报区间。稀疏分歧时区间可能不稳，30 件不保证检验力。",
-            "null 合并弃权与未能作答，需另核原因。基础审计不训练背景模型，分层错配另见配对复核。预注册门槛需独立检查。",
+            "错判率降幅为对照减模型，正值有利于模型。缺失上下界不表示置信区间。",
+            *(["同簇事件可能相关，仅报告描述统计。"] if descriptive else [
+                "限一人首件、各人独立。双侧精确 McNemar 只用已核实分歧对，配对百分位区间仅重抽已核验者。",
+                "少于 30 件、无分歧或配对差恒定时不报区间。稀疏分歧时区间可能不稳，30 件不保证检验力。",
+            ]),
+            "null 合并弃权与未能作答，需另核原因。基础审计不训练背景模型。预注册门槛需独立检查。",
             "离线校验无法证明真实封存、独立性、盲核、基线公正或样本完整。分析仅供复核，不自动验收。",
         ],
     }

@@ -9,12 +9,13 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from . import background, nonlinear, verify_study
+    from . import background, nonlinear, social_context, verify_study
     from .forecast_audit import DATES, OUTCOMES, audit
     from .study_common import GROUP, check_analysis, check_rejection, print_report, read_study, require, timestamp
 else:
     import background
     import nonlinear
+    import social_context
     import verify_study
     from forecast_audit import DATES, OUTCOMES, audit
     from study_common import GROUP, check_analysis, check_rejection, print_report, read_study, require, timestamp
@@ -48,7 +49,7 @@ def _digest(value):
 
 def _revision(module):
     files = ("event_pilot", "background", "nonlinear", "study_common", "verify_study",
-             "matched_control", "forecast_audit", Path(module.__file__).stem)
+             "matched_control", "forecast_audit", "social_context", Path(module.__file__).stem)
     return _digest({name: Path(__file__).with_name(name + ".py").read_text(encoding="utf-8")
                     for name in files})
 
@@ -83,7 +84,9 @@ def _check_adult(analysis, sealed_at):
 
 
 def _prepare(plan):
-    require(type(plan) is dict and set(plan) == PLAN, "计划字段缺失或多余")
+    require(type(plan) is dict and set(plan) in (PLAN, PLAN | {"social_context"}), "计划字段缺失或多余")
+    grouped = "social_context" in plan
+    require(not grouped or plan["social_context"] is True, "社群诊断须事前显式启用")
     group = {k: plan[k] for k in GROUP}
     subject = group["subject"]
     require(isinstance(subject, str) and subject in PILOTS, "无效科别")
@@ -111,12 +114,21 @@ def _prepare(plan):
                       window_end=(timestamp(seal) + duration).isoformat())
 
     shared = {"unit_id", "sealed_at", "x"}
+    if grouped:
+        shared.update(("cluster", "source"))
     history = _index(plan["history"], shared | {"outcome", "observed_at"} | ({"analysis"} if learned else set()))
     future = _index(plan["predict"], shared | {"analysis"})
     require(not history.keys() & future.keys(), "训练和验证单位重叠")
     design = dict(**group, features=plan["features"], train_end=plan["train_end"], history=[], predict=[])
     study = dict(**group, **{k: plan[k] for k in DATES}, unit_definition="独立匿名单位首件",
                  event_definition=event, history=[], pairs=[])
+    units = None
+    if grouped:
+        # 只绑定在各自的历史或个人收据中。不进入学习器，也不向结果文件回显分组。
+        units = [{key: row[key] for key in ("unit_id", "cluster", "source")}
+                 for rows in (history, future) for row in rows.values()]
+        social_context.validate_units(dict(group, history=history.values(), pairs=future.values()), units)
+        study["unit_definition"] = "每人首件，允许同簇相关"
     extra = {}
     for uid, row in history.items():
         # observed_at 指全窗结束后的核定时刻。提前发生者也须等窗结束，避免右删失选择。
@@ -172,7 +184,7 @@ def _prepare(plan):
         row["baseline"] = primary[uid]
         if learned:
             row["model"] = candidate.get(uid)
-    audit(study, plan["analysis_at"])
+    audit(study, plan["analysis_at"], descriptive=grouped)
     answered = sum(r["model"] is not None for r in study["pairs"])
     require(answered + sum(reasons.values()) == len(future), "弃权与实际覆盖不一致")
     inputs = verify_study._fingerprint(study, design)
@@ -198,7 +210,9 @@ def _prepare(plan):
             limits="非主终点。按背景及加结构后的精确取值分格，支持不足则弃权。"
                    "增强侧未支持数含结构缺失。净少错只比较四路共同作答且结局已核验者，"
                    "按背景错数减增强错数计算，不补位，不能外推或认定结构有独立贡献。")
-    return report, study, design, inputs, stratified
+    if grouped:
+        report["social_context"] = dict(scope="descriptive_only")
+    return report, study, design, inputs, stratified, units
 
 
 def _sensitivity(pairs, stratified, primary):
@@ -261,7 +275,7 @@ def run(plan, *, outcomes=None, sealed_sha256=None, registry=None):
     require(outcomes is not None or sealed_sha256 is None, "须同时给结局表和原始摘要")
     require(outcomes is None or registry is not None or sealed_sha256 is not None,
             "须同时给结局表和原始登记表或摘要")
-    report, study, design, inputs, stratified = _prepare(plan)
+    report, study, design, inputs, stratified, units = _prepare(plan)
     pairs = study["pairs"]
     batches = len({timestamp(row["sealed_at"]) for row in pairs})
     matched = _match_registry(registry, report, pairs) if registry is not None else None
@@ -282,8 +296,15 @@ def run(plan, *, outcomes=None, sealed_sha256=None, registry=None):
         outcome = by_id[row["unit_id"]]
         require(outcome["receipt"] == receipt, "核验行与该单位的原始封存不符")
         row.update(state=outcome["state"], resolved_at=outcome["resolved_at"])
-    result = verify_study.verify(study, design, plan["analysis_at"], sealed_sha256=inputs)
+    result = verify_study.verify(study, design, plan["analysis_at"], sealed_sha256=inputs, descriptive=units is not None)
     report["audit"] = result
+    if units is not None:
+        context = social_context.diagnose(study, plan["analysis_at"], units=units)
+        primary = result[result["primary"]]
+        require(context["mature"] == result["mature"] and context["verified"] == primary["verified"]
+                and all(context["person"][k] == primary[k] for k in ("observed_delta", "delta_bounds")),
+                "社群诊断与主项不一致")
+        report["social_context"] = context
     if stratified:
         comparison = _sensitivity(study["pairs"], stratified, result[result["primary"]])
         report["nonlinear"]["audit"] = comparison
@@ -298,6 +319,10 @@ def run(plan, *, outcomes=None, sealed_sha256=None, registry=None):
         report["interpretation"] = "没有可核实的共同作答，无法检验本人结构的贡献。"
     else:
         report["interpretation"] = "仅供先导排错。须独立确认，不能据此更新推演权重。"
+    if units is not None and any(report["social_context"][group][key]
+                                 for group in ("cluster", "source")
+                                 for key in ("equal_weight_flip", "leave_one_out_flip")):
+        report["interpretation"] += "群组等权或去掉单组可使结果反向，不能外推至其他人群。"
     return report
 
 
@@ -408,6 +433,39 @@ def _check_registry(plan, outcomes):
     return rejected
 
 
+def _check_context(plan, outcomes, ordinary):
+    """启用分组只改变报告与封存。不能靠分组泄漏信息、换人或删失访者。"""
+    p, o = deepcopy(plan), deepcopy(outcomes)
+    p["social_context"] = True
+    for kind in ("history", "predict"):
+        for i, row in enumerate(p[kind]):
+            row.update(cluster=f"private_{kind}_{i//2}", source=f"private_site_{i%2}")
+    _bind_fixture(p, o)
+    before = run(p)
+    digest = before["sealed_sha256"]
+    require(before["social_context"] == {"scope": "descriptive_only"}
+            and digest != ordinary["sealed_sha256"], "分组未封存或过早计算")
+    receipts = [registry_entry(dict(p, predict=[r]))["entries"][0] for r in p["predict"]]
+    registry = dict({key: p[key] for key in GROUP}, entries=receipts)
+    observed = run(p, outcomes=o, registry=registry)
+    audit = observed["audit"]
+    require(observed["social_context"]["missing"] == 1 and "private_" not in json.dumps(observed)
+            and "matched_control" not in audit, "分组复算泄漏标签或删除缺失者")
+    for key in ("background", "background_with_fallback", "historical"):
+        expected = {k: v for k, v in ordinary["audit"][key].items()
+                    if k not in ("p_two_sided", "p_underflow", "bootstrap")}
+        require(audit[key] == expected, "引入分组改变配对或保留了独立性推断")
+    rejected = check_rejection(run, dict(p, social_context=1))
+    for kind, key in (("history", "source"), ("predict", "cluster")):
+        altered = deepcopy(p)
+        altered[kind][0][key] = "changed"
+        rejected += check_rejection(run, altered, registry=registry)
+        del altered[kind][0][key]
+        rejected += check_rejection(run, altered)
+    p["predict"][0]["cluster"] = p["history"][0]["cluster"]
+    return rejected + check_rejection(run, p)
+
+
 def _check(subject, *, learned_reply=False):
     plan, outcomes = fixture(subject, learned_reply=learned_reply)
     before = run(plan)
@@ -442,7 +500,7 @@ def _check(subject, *, learned_reply=False):
                 and empty["nonlinear"]["audit"]["linear_net"] is None
                 and empty["nonlinear"]["audit"]["flags"] == ["insufficient_support"]
                 and empty["nonlinear"]["audit"]["nonlinear_net"] is None, "无支持仍比较或影响了主分析")
-    rejected = _check_registry(plan, outcomes)
+    rejected = _check_context(plan, outcomes, data) + _check_registry(plan, outcomes)
     for rows in (plan["history"], plan["predict"], outcomes["results"]):
         rows.reverse()
     require(replay() == data, "行顺序改变封存复算")
@@ -530,7 +588,7 @@ def selftest(subject=None):
         checks[name] = dict(adapter=_adapter(name).selftest(), integrated=_check(name))
         if name == "liuyao":
             checks[name]["learned"] = _check(name, learned_reply=True)
-    return dict(selftest="ok", synthetic=True, checks=checks)
+    return dict(selftest="ok", synthetic=True, checks=checks, social_context=social_context.selftest())
 
 
 def main():

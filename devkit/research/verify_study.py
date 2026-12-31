@@ -77,10 +77,10 @@ def _diagnostics(study, design, result):
     return check
 
 
-def verify(study, design, as_of, *, sealed_sha256=None):
+def verify(study, design, as_of, *, sealed_sha256=None, descriptive=False):
     # 先由两端各自的输入校验处理重复 ID、时间区间和类型。
     pred = background.run(design)
-    result = audit(study, as_of)
+    result = audit(study, as_of, descriptive=descriptive)
     for key in GROUP:
         require(study[key] == pred[key], f"背景与预测的 {key} 不一致")
     require(timestamp(study["train_end"]) == timestamp(pred["train_end"]), "两侧训练截止不同")
@@ -102,10 +102,11 @@ def verify(study, design, as_of, *, sealed_sha256=None):
         require(fingerprint == sealed_sha256, "研究输入与提供的事前摘要不符")
     result["inputs_sha256"] = fingerprint
     result["input_check"] = "unverified" if sealed_sha256 is None else "matched"
-    result["matched_control"] = _diagnostics(study, design, result)
-    result["notes"].append(
-        "配对复核另做探索性错配。固定全部背景取值、UTC 封存日与小时、窗长和模型弃权。"
-        "p_ge 只检验可变层内关联。层内可交换性、独立性及事前摘要真实性仍须外部审查。")
+    if not descriptive:
+        result["matched_control"] = _diagnostics(study, design, result)
+        result["notes"].append(
+            "配对复核另做探索性错配。固定全部背景取值、UTC 封存日与小时、窗长和模型弃权。"
+            "p_ge 只检验可变层内关联。层内可交换性、独立性及事前摘要真实性仍须外部审查。")
     result["background_replay"] = {
         "matched": len(by_id), "features": pred["features"],
         "limits": "仅复核给定特征与记录的一致性。无法认定封存真实、特征采集无泄漏或事件相互独立。",
