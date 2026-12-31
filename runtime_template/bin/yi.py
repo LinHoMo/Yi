@@ -18,6 +18,7 @@
 子命令：``bazi``／``liuyao``。参数透传给包内 ``scripts/chart.py``、
 ``analyze.py``、``render.py``；``-o`` 一律重定向到 ``out/<YYYY-MM-DD>/``。
 宿主可用 ``--save-run`` 独立保存每盘并返回 JSON，``--from-run 记录编号`` 只导出原盘。
+默认单进程执行，可显式用 ``--subprocess`` 逐段隔离。任一步失败都直接退出，避免再次起卦。
 报告格式：``--fmt md|html``（两科；缺省 md）。
 使用旧版难以重放的新字段时，保存记录同时留存两种格式，回滚后仍可按原编号读取。
 """
@@ -30,6 +31,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -182,25 +184,49 @@ def show_version(subject: str) -> int:
     return 0
 
 
+@contextmanager
+def _skill_imports(skill: Path):
+    """同一次调用复用本科模块。退出时还原调用方，防止连续调用串科或沿用旧代。"""
+    # 脚本及其子目录使用裸导入，两科有同名模块，内核也各带私有副本。
+    roots = {"yishu_core", "tzdata"}
+    for folder in ("scripts", "engine", "rules"):
+        for source in (skill / folder).rglob("*.py"):
+            roots.add(source.parent.name if source.name == "__init__.py" else source.stem)
+
+    def detach():
+        return {name: sys.modules.pop(name) for name in tuple(sys.modules)
+                if name.partition(".")[0] in roots}
+
+    previous = detach()
+    old_bytecode = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        yield
+    finally:
+        detach()
+        sys.modules.update(previous)
+        sys.dont_write_bytecode = old_bytecode
+
+
 def run_inproc(argv: list[str], skill: Path) -> tuple[int, str, str]:
     """在本进程内跑一段脚本（--inproc）。
 
     用 runpy 以 ``__main__`` 身份执行目标脚本，捕获 stdout/stderr 与退出码；
-    四段之间仍只经 JSON 文件（信封）传递，不共享进程内状态——契约不因性能而破。
+    脚本之间仍只经 JSON 文件传递盘面和推演结果。
     """
     import contextlib
     import io
     import runpy
 
     script = argv[1]
-    old_argv = sys.argv[:]
+    old_argv = sys.argv
     old_path = sys.path[:]
     old_cwd = Path.cwd()
     out, err = io.StringIO(), io.StringIO()
     rc = 0
     try:
         sys.argv = [script] + argv[2:]
-        sys.path.insert(0, str((skill / script).parent))
+        sys.path[:0] = [str((skill / script).parent), str(skill / "core"), str(skill)]
         os.chdir(skill)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
@@ -329,19 +355,23 @@ def parse_args() -> argparse.Namespace:
                     help="两科均可选 md 默认报告或 html 单文件网页")
     ap.add_argument("--print-paths", action="store_true",
                     help="打印解析后的技能目录/产物/日志路径后照常运行")
-    ap.add_argument("--inproc", action="store_true",
-                    help="单进程模式：四段在本解释器内依次调用（省 2×解释器启动；"
-                         "四段仍只经 JSON 信封传递，契约不破）")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--inproc", action="store_const", const=True,
+                      help="默认使用单进程，脚本之间仍通过 JSON 文件传递结果")
+    mode.add_argument("--subprocess", dest="inproc", action="store_const", const=False,
+                      help="让排盘、推演和报告脚本各自使用独立进程，失败时不重试")
     ap.add_argument("--serve", action="store_true",
                     help="本机只读预览服务（127.0.0.1）：浏览 out/ 报告与 logs/；不写盘")
     ap.add_argument("--port", type=int, default=0,
                     help="--serve 的端口（默认 0＝随机可用端口）")
     args = ap.parse_args()
+    if args.inproc is None:
+        args.inproc = True
     given = _flags_given(sys.argv[1:])
     if args.from_run is not None:
         if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9a-f]{32}", args.from_run):
             ap.error("记录编号格式不正确，请使用原工具返回的 run_id")
-        if given - {"--from-run", "--fmt", "--inproc"}:
+        if given - {"--from-run", "--fmt", "--inproc", "--subprocess"}:
             ap.error("导出只接受原记录编号和报告格式，不能同时更改问题或排盘参数")
     if args.save_run and given & {"--print-paths", "--serve", "--version"}:
         ap.error("--save-run 与路径、预览或版本查询不兼容")
@@ -387,7 +417,6 @@ def needs_companion_report(analysis: dict) -> bool:
 
 def main() -> int:
     _force_utf8_stdio()
-    sys.dont_write_bytecode = True
     args = parse_args()
     subject = args.subject
 
@@ -532,40 +561,42 @@ def write_reports(args: argparse.Namespace, skill: Path, logs_dir: Path, run_id:
     log_lines = [f"workspace = {WORKSPACE}", f"skill_dir = {skill}", f"out_dir = {out_dir}",
                  f"chart = {out_dir / chart_out.name}", f"analyze = {out_dir / analyze_out.name}", f"report = {report_out}"]
     brief = ""
-    for label, argv, artifact in steps:
-        if label == "companion":
-            analysis = json.loads(analyze_out.read_text(encoding="utf-8"))
-            if not needs_companion_report(analysis):
-                continue
-        if args.inproc:
-            rc, out, err = run_inproc(argv, skill)
-        else:
-            r = run_step(argv, skill)
-            rc, out, err = r.returncode, r.stdout, r.stderr
-        if not rc and (not artifact.is_file() or not artifact.stat().st_size):
-            rc, err = 2, f"缺少 {label} 产物"
-        if not rc and label == "render" and args.save_run:
-            brief = out.strip()
-            if not brief:
-                rc, err = 2, "未读取到解读要点"
-        # 宿主日志不另存用户问句、出生时间或解读内容。
-        log_lines.append(f"[{label}] rc={rc}")
-        if not run_id:
-            log_lines.append("argv=" + " ".join(argv))
-            if out.strip():
-                log_lines.append("[stdout] " + out.strip()[-500:])
-            if err.strip():
-                log_lines.append("[stderr] " + err.strip()[-500:])
-        if rc:
-            message = (err or out).strip()[-500:]
-            if label == "chart" and not message and chart_out.is_file():
-                try:
-                    error = json.loads(chart_out.read_text(encoding="utf-8")).get("error") or {}
-                    message = error.get("message") or ""
-                except (OSError, ValueError):
-                    pass
-            print(message or f"× [{label}] 失败 rc={rc}", file=sys.stderr)
-            break
+    # 原编号命中已有报告时无需枚举源码，也不应改动调用方的模块缓存。
+    with _skill_imports(skill) if args.inproc else nullcontext():
+        for label, argv, artifact in steps:
+            if label == "companion":
+                analysis = json.loads(analyze_out.read_text(encoding="utf-8"))
+                if not needs_companion_report(analysis):
+                    continue
+            if args.inproc:
+                rc, out, err = run_inproc(argv, skill)
+            else:
+                r = run_step(argv, skill)
+                rc, out, err = r.returncode, r.stdout, r.stderr
+            if not rc and (not artifact.is_file() or not artifact.stat().st_size):
+                rc, err = 2, f"缺少 {label} 产物"
+            if not rc and label == "render" and args.save_run:
+                brief = out.strip()
+                if not brief:
+                    rc, err = 2, "未读取到解读要点"
+            # 宿主日志不另存用户问句、出生时间或解读内容。
+            log_lines.append(f"[{label}] rc={rc}")
+            if not run_id:
+                log_lines.append("argv=" + " ".join(argv))
+                if out.strip():
+                    log_lines.append("[stdout] " + out.strip()[-500:])
+                if err.strip():
+                    log_lines.append("[stderr] " + err.strip()[-500:])
+            if rc:
+                message = (err or out).strip()[-500:]
+                if label == "chart" and not message and chart_out.is_file():
+                    try:
+                        error = json.loads(chart_out.read_text(encoding="utf-8")).get("error") or {}
+                        message = error.get("message") or ""
+                    except (OSError, ValueError):
+                        pass
+                print(message or f"× [{label}] 失败 rc={rc}", file=sys.stderr)
+                break
 
     if args.from_run:
         try:

@@ -109,7 +109,7 @@ def _reading_status(result: dict) -> tuple[str, str]:
     # 判定表只供并行复核，不让其覆盖原 verdict（CONTRACT §四）。
     direction = (con.get("judgment") or {}).get("direction")
     if (direction in ("滞", "不成") and "吉" in verdict) or (direction == "成" and "凶" in verdict):
-        return "判断有分歧", tpl["conflict"].format(focus=focus)
+        return "判断有分歧", tpl["conflict"].format(focus=focus, verdict=verdict, direction=direction)
     if receipt:
         period = (window.get("所问时段") or {}).get("原词") or ""
         kind = "uncertain"
@@ -182,7 +182,7 @@ def _change_sentence(s4: dict) -> str:
     return "。".join(bits) + "。" if bits else ""
 
 
-def timing_sentence(result: dict) -> str:
+def timing_sentence(result: dict, *, comparison: bool = False) -> str:
     """只读 analyze 按所问单位选出的候选。对应规则按同一次序列在研究层。"""
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     context = s2.get("question_context") or {}
@@ -200,19 +200,41 @@ def timing_sentence(result: dict) -> str:
     if limit:
         interval = limit["起"] + (f" 至 {limit['止']}" if limit["起"] != limit["止"] else "")
         prefix = f"所问{limit['原词']}为 {interval}。"
-    if window.get("所问单位"):
-        periods = window.get("分级候选") or []
+    unit = window.get("所问单位")
+    periods = window.get("分级候选") or []
+    months = window.get("候选月") or []
+    tpl = _NARRATIVE_TPL["reading"]["comparison"]
+    name = tpl["names"].get((result.get("profile") or {}).get("id")) if comparison else None
+    if comparison and not (dates or periods or months):
+        # 主盘停取时，只标明有候选的口径和粒度，不移用对照盘的具体时段。
+        peer = result.get("profile_comparison") or {}
+        other = (peer.get("conclusion") or {}).get("应期窗口") or {}
+        peer_name = tpl["names"].get((peer.get("profile") or {}).get("id"))
+        if peer_name and other.get("所问单位") == unit and not other.get("期限限制"):
+            if unit and other.get("分级候选"):
+                return prefix + tpl["timing"].format(name=peer_name, level=unit + "份")
+            if not unit and (other.get("候选") or other.get("候选月")):
+                level = "日" if other.get("候选") else "月份"
+                return prefix + tpl["timing"].format(name=peer_name, level=level)
+        if con.get("方向") == "未定":
+            return prefix
+    if unit:
         if not periods:
             return prefix + "单凭日期线索无法推出相应的月份或年份。"
         items = "、".join(f"{row['token']}（{row['period']}）" for row in periods)
+        if name:
+            return prefix + tpl["periods"].format(name=name, unit=unit, items=items)
         return prefix + f"按推演优先顺序，各候选地支最近对应的时段为{items}。范围按节气划分，只供核对进展。"
     if not dates:
-        if window.get("候选月"):
-            return prefix + _NARRATIVE_TPL["reading"]["months"].format(items="、".join(window["候选月"]))
+        if months:
+            wording = tpl["months"] if name else _NARRATIVE_TPL["reading"]["months"]
+            return prefix + wording.format(name=name, items="、".join(months))
         return prefix or _NARRATIVE_TPL["reading"]["no_dates"]
     if window.get("日支复现"):
         prefix += _NARRATIVE_TPL["reading"]["recurrence"]
     items = "、".join(dates)
+    if name:
+        return prefix + tpl["dates"].format(name=name, items=items)
     return prefix + _NARRATIVE_TPL["reading"]["dates"].format(items=items)
 
 
@@ -369,16 +391,17 @@ def _ensure_thinking_chain(result: dict) -> dict:
     )
 
 
-def _comparison_note(result: dict) -> str:
-    """只读原盘保存的分歧和实际执行条件，不补算旧档，不把等级差说成反向。"""
+def _comparison_note(result: dict) -> tuple[str, bool]:
+    """返回原盘对照说明及是否已明确主判或停判。旧档不补算，等级差不作反向。"""
     peer = result.get("profile_comparison") or {}
     diff = {item["stage"] for item in peer.get("differences") or []}
     if "判断" not in diff and not {"取用", "应期"} <= diff:
-        return ""
+        return "", False
     tpl = _NARRATIVE_TPL["reading"]["comparison"]
     notes = []
     labels = []
     pending = False
+    covers_primary = False
     for side in (result, peer):
         name = tpl["names"].get((side.get("profile") or {}).get("id"))
         trace = side.get("rule_trace") or []
@@ -387,10 +410,10 @@ def _comparison_note(result: dict) -> str:
             trace = reviewed_conditions(side)
         direction = (side.get("conclusion") or {}).get("方向")
         if not name or not trace or not direction:
-            return ""
+            return "", False
         restriction = next((r.get("limitation") for r in trace if r.get("stage") == "限制"), "")
         if restriction:
-            return tpl["limit"].format(name=name, reason=restriction.rstrip("。") + "。")
+            return tpl["limit"].format(name=name, reason=restriction.rstrip("。") + "。"), False
         labels.append((name, direction))
         evidence = {}
         for row in trace:
@@ -408,28 +431,29 @@ def _comparison_note(result: dict) -> str:
             if "动变" in diff or not strength:
                 moves = evidence.get("动变") or []
                 if moves:
-                    facts.append(next((m for m in moves if "用神" in m), moves[0]))
+                    # 旁爻也会提及用神。仅从本侧可用的记录中优先取用神本爻。
+                    pos = _pos_name((side.get("chart_summary") or {}).get("用神爻"))
+                    facts.append(next((m for m in moves if pos and m.startswith(pos)), moves[0]))
         if not facts:
-            return ""
+            return "", False
         paused = direction == "未定"
         pending |= paused
-        notes.append(tpl["pause" if paused else "side"].format(
-            name=name, direction=direction, facts="，".join(facts)))
+        key = "pause" if paused else "side"
+        # 已存综合条件中带有停判句。只将这句提到书名旁，保留前后条件及附注。
+        pause = tpl["pause_marker"]
+        if paused and pause in facts[-1]:
+            key = "pause_dates"
+            facts[-1] = facts[-1].removeprefix("变支待裁，").replace(pause, "", 1)
+        if side is result:
+            covers_primary = key in ("side", "pause_dates")
+        notes.append(tpl[key].format(name=name, direction=direction, facts="，".join(facts)))
     (left, a), (right, b) = labels
     same = a == b or any(k in a and k in b for k in ("吉", "凶"))
-    periods = [side["conclusion"].get("应期窗口") or {} for side in (result, peer)]
-    different_dates = (not any(win.get("所问单位") for win in periods)
-                       and bool(periods[0].get("候选")) != bool(periods[1].get("候选")))
     if same and a != b:
         notes = [tpl["same"].format(left=left, a=a, right=right, b=b)]
-    if pending:
-        if result["conclusion"]["方向"] != "未定":
-            notes.append(tpl["pending"])
-    elif "取用" in diff and different_dates:
-        notes.append(tpl["timing"])
-    elif not same:
+    elif not pending and not same:
         notes.append(tpl["different"])
-    return "".join(notes)
+    return "".join(notes), covers_primary
 
 
 def build_human_narrative(result: dict) -> dict:
@@ -476,6 +500,16 @@ def build_human_narrative(result: dict) -> dict:
     if context.get("ask") == "地点":
         limited = True
     reading_label, answer = _reading_status(result)
+    note, covers_primary = "", False
+    if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
+        note, covers_primary = _comparison_note(result)
+    if covers_primary and reading_label == "判断有分歧":
+        # 对照已经说明主判和暂停条件，只补题类反证。单侧受限时仍需保留原答。
+        tpl = _NARRATIVE_TPL["reading"]["comparison"]
+        if s4.get("rescue_dispute"):
+            answer = ""
+        else:
+            answer = tpl["conflict"].format(focus=focus, direction=result["conclusion"]["judgment"]["direction"])
     # 用神的推进条件只说明后续机会，不能替代当下综合判词或推定日期。
     if not limited and context.get("ask") == "趋势" and not context.get("payer"):
         advance = next((row for row in s4.get("details", [])
@@ -489,10 +523,7 @@ def build_human_narrative(result: dict) -> dict:
                 answer += outlook
     if not limited and not context.get("payer"):
         answer += s5.get("collection_note") or ""
-    note = ""
-    if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
-        note = _comparison_note(result)
-        answer += note
+    answer += note
 
     title_bits = []
     if question:
@@ -519,9 +550,7 @@ def build_human_narrative(result: dict) -> dict:
         scene += f"，{empty_desc}"
     scene += "。"
     p2 = _strength_sentence(s2, s3)
-    timing_plain = timing_sentence(result)
-    if note and (result["conclusion"].get("应期窗口") or {}).get("候选"):
-        timing_plain = _NARRATIVE_TPL["reading"]["comparison"]["dates"] + timing_plain
+    timing_plain = timing_sentence(result, comparison=bool(note))
     if timing_plain == answer:
         timing_plain = ""
     advice = ensure_section_advice(dict(result))

@@ -1,7 +1,7 @@
 # -*- utf-8 -*-
 """两科 core／dev_tools 里的生成物，追得到真源吗（第七百二十六批）。
 
-`bazi/core/yishu_core/`（16 份）与 `bazi/dev_tools/` 里的共享门（16 份）都是**生成物**：
+`bazi/core/yishu_core/` 与 `bazi/dev_tools/` 里的共享门都是**生成物**，数量登记见 KNOWN_N：
 `kernel/sync_kernel.py` 与 `devkit/sync_devkit.py` 从 `kernel/`／`devkit/shared/` 分发过来。
 `[35]`／`[37]` 会按字节比对，手改必红——但红的是"字节不一致"，**不会告诉你该去哪改**。
 
@@ -9,7 +9,7 @@
 每份都能报出它的真源路径，并且盘上两处**字节一致**。门直接把"该改哪"点出来，而不是只喊"不一致"。
 
 真源清单不写死：从 `kernel/MANIFEST.json` 与 `devkit/MANIFEST.json` 现算——manifest 是真源，
-本门只按它核对产物。四份 devkit 真源在 `variants/<名>.bazi.py`（两科逻辑不同的在册分叉），
+本门只按它核对产物。部分 devkit 真源在 `variants/<名>.bazi.py`（两科逻辑不同的在册分叉），
 不在 `shared/<名>`，所以查找顺序是"shared 优先、variants 兜底"。
 
 负例自证（`--selftest`，只改内存）：① 真源缺失；② 字节不一致；③ 条目数变了没登记；④ 扫描面清空。
@@ -33,7 +33,8 @@ DEV = ROOT / "bazi" / "dev_tools"
 # dev_tools 14 份（10 份 shared 直发 ＋4 份真源在 variants 的在册分叉；
 # 805 批 shared 增 expected_tx_core／check_expected_transcription 两件誊抄静态门骨架与变体；
 # 817 批再增 collate_editions／check_edition_register 两件版本对勘件）
-KNOWN_N = {"core": 16, "dev_tools": 16}
+# 873 批将两科既有 check_warnings_lineage 校验纳入共享分发。
+KNOWN_N = {"core": 16, "dev_tools": 17}
 
 
 def sha(p: Path) -> str:
@@ -119,7 +120,7 @@ def main() -> int:
         f1 = judge(missing)
         drift = rows[:1] + [(rows[0][0], rows[0][1], rows[1][2])]
         f2 = judge(drift)
-        f3 = judge(rows, known_n={"core": 99, "dev_tools": 16})
+        f3 = judge(rows, known_n={**KNOWN_N, "core": 99})
         f4 = judge([])
         ok1 = any("真源不在盘" in x for x in f1)
         ok2 = any("字节不一致" in x for x in f2)

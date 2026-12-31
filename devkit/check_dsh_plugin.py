@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""DSH 插件包门（第八百三十三批）。
+"""DSH 与 Codex 插件归档检查。
 
-判据本体在 `plugins/dsh/scripts/selftest.mjs`（五段：产物／案例隔离／口径措辞／
-引擎真跑／负例自证）。本器只是把它接进 `scripts/ci_fast.py` 的 Python 侧包装：
+临时构建并核验 DSH 归档、升级回滚和 Codex 的独立启动。在 `scripts/ci_fast.py`
+中仍用原步骤名 dsh_plugin，以便已有命令继续选择这一步。
 
   1. 定位 `node`（`DSH_NODE_EXECUTABLE` → PATH 的 node）；找不到即判红——
      插件是 node 侧交付物，「没装 node」不等于「跳过检查」；
@@ -25,6 +25,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -39,6 +40,8 @@ BUILD = PLUGIN / "scripts" / "build.mjs"
 ENTRY = PLUGIN / "src" / "index.js"
 PATCH = PLUGIN / "cordis.patch.yml"
 PKG = PLUGIN / "package.json"
+CODEX = ROOT / "plugins/codex"
+MCP = ROOT / "plugins/magpie/server.mjs"
 
 
 def find_node() -> str | None:
@@ -51,7 +54,8 @@ def find_node() -> str | None:
 def preflight() -> list[str]:
     """插件壳齐备性：壳文件必须在盘（engine/ 与 skills/ 是产物，由自检段判）。"""
     problems = []
-    for p in (PKG, PATCH, ENTRY, SELFTEST, BUILD):
+    for p in (PKG, PATCH, ENTRY, SELFTEST, BUILD, MCP, CODEX / "marketplace.json",
+              CODEX / "mcp.json", CODEX / "selftest.mjs"):
         if not p.is_file():
             problems.append(f"缺件：{p.relative_to(ROOT).as_posix()}")
     if not PKG.is_file():
@@ -97,7 +101,7 @@ def run_node(node: str, script: Path, *args: str, timeout: int = 600) -> tuple[i
 
 def selftest() -> int:
     """本器负例自证：改坏一份壳路径 → preflight 必须判红（只改内存常量）。"""
-    global ENTRY
+    global ENTRY, MCP
     fails = []
     original = ENTRY
     try:
@@ -107,6 +111,13 @@ def selftest() -> int:
         ENTRY = original
     if not neg1:
         fails.append("负例①未被抓到：壳文件缺失没判红")
+    original_mcp = MCP
+    try:
+        MCP = CODEX / "_no_such_entry.mjs"
+        if not any(MCP.name in p for p in preflight()):
+            fails.append("Codex 入口缺失没判红")
+    finally:
+        MCP = original_mcp
     real = preflight()
     if real:
         fails.append("正例未过：真盘插件壳不齐——" + "；".join(real))
@@ -124,7 +135,7 @@ def selftest() -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="DSH 插件包门（第八百三十三批）")
+    ap = argparse.ArgumentParser(description="DSH 与 Codex 插件归档检查")
     ap.add_argument("--check", action="store_true", help="只校验构建产物齐备（不跑引擎）")
     ap.add_argument("--selftest", action="store_true", help="本器负例自证（不碰真盘产物）")
     args = ap.parse_args()
@@ -145,6 +156,9 @@ def main() -> int:
         print("  补救：装 Node.js 22+，或设 DSH_NODE_EXECUTABLE 指向 node 可执行文件")
         return 1
 
+    # 打包器还会启动 npm，Codex 归档则按 mcp.json 中的 node 启动。
+    node = str(Path(node).resolve())
+    os.environ["PATH"] = str(Path(node).parent) + os.pathsep + os.environ.get("PATH", "")
     if args.check:
         code, out = run_node(node, BUILD, "--check")
         print(out.strip())
@@ -152,13 +166,17 @@ def main() -> int:
             print("× 构建产物不齐——跑 node plugins/dsh/scripts/build.mjs")
         return 0 if code == 0 else 1
 
-    # 从当前源码在新临时包中构建并自检；干净的 CI 树不依赖历史生成物。
-    code, out = run_node(node, BUILD, "--stage-selftest", timeout=900)
-    print(out.strip())
-    if code != 0:
-        print("× DSH 插件自检未过")
-        return 1
-    print("√ DSH 插件包门全绿（产物／案例隔离／口径措辞／引擎真跑／负例）")
+    # 一次临时构建，先验实际 npm 归档，再用其中的引擎打包并启动 Codex。
+    from release_candidate import pack_codex, verify_plugin
+    with tempfile.TemporaryDirectory(prefix="yi-plugins-") as tmp:
+        target = Path(tmp) / "release"
+        code, out = run_node(node, BUILD, "--pack", str(target), timeout=900)
+        print(out.strip())
+        if code != 0:
+            return 1
+        archive, = target.glob("*.tgz")
+        pack_codex(archive, verify_plugin(archive, target), node=node)
+    print("√ DSH 与 Codex 插件归档、升级回滚和引擎调用通过")
     return 0
 
 

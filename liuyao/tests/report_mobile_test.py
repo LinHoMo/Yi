@@ -516,6 +516,71 @@ def test_material_comparison_is_visible_without_changing_primary(date, values, c
         assert brief(old) == brief(analyze(src, profile_id=first))
 
 
+def test_comparison_names_the_paused_school_and_keeps_dates_with_their_owner():
+    from copy import deepcopy
+    src = chart("manual", "月底前客户能回款吗", yao="9,6,9,7,9,7", datetime_str="2026-06-10 12:00")
+    primary = analyze(src, auto_review=True)
+    other = analyze(src, profile_id="liuyao.profile.yimao", compare_profile_id="liuyao.profile.zengshan_yelhe")
+    dates = primary["conclusion"]["应期窗口"]["候选"]
+    assert dates and not other["conclusion"]["应期窗口"]["候选"]
+    for a in (primary, other):
+        before = deepcopy(a)
+        for text in (brief(a), render(a), render_html(a)):
+            assert "《易冒》暂缓判断和取期" in text
+            assert "按失效论为受克，若能恢复作用则为有玷" in text
+            if a is primary:
+                assert "按《增删卜易》的取法，候选日" in text
+                assert "按题类复核为「滞」" in text
+                assert all(text.count(day) == 1 for day in dates)
+            else:
+                assert "只有《增删卜易》列出候选日" in text
+                assert "五爻申变未，回头生，用神动化回头生" in text
+        short = brief(a)
+        assert short.count("有分歧") == short.count("暂缓判断和取期") == 1
+        assert "本次口径" not in short
+        if a is other:
+            assert not any(day in short for day in dates)
+        assert a == before
+
+    for q, asked in (("客户什么时候回款", True), ("客户能回款吗", False)):
+        src = chart("manual", q, yao="9,6,9,7,9,7", datetime_str="2026-06-10 12:00")
+        answer = brief(analyze(src, profile_id="liuyao.profile.yimao",
+                               compare_profile_id="liuyao.profile.zengshan_yelhe"))
+        assert ("只有《增删卜易》列出候选日" in answer) is asked
+        assert "没有足够的应期依据" not in answer
+        assert "三爻亥变午" not in answer
+
+
+@pytest.mark.parametrize("question,level", [
+    ("客户哪月回款", "月份"), ("客户何年回款", "年份"), ("明年客户能回款吗", "月份"),
+])
+def test_comparison_attributes_periods_without_borrowing_them(question, level):
+    from copy import deepcopy
+    src = chart("manual", question, yao="9,6,9,7,9,7", datetime_str="2026-06-10 12:00")
+    primary = analyze(src, auto_review=True)
+    other = analyze(src, profile_id="liuyao.profile.yimao", compare_profile_id="liuyao.profile.zengshan_yelhe")
+    window = primary["conclusion"]["应期窗口"]
+    periods = window.get("候选月") or [row["period"] for row in window["分级候选"]]
+    assert periods and not window["候选"]
+    for fn in (brief, render, render_html):
+        text, reverse = fn(primary), fn(other)
+        assert f"按《增删卜易》的取法，候选{level}" in text
+        assert all(period in text for period in periods)
+        assert f"只有《增删卜易》列出候选{level}" in reverse
+        assert "《易冒》暂缓判断和取期" in reverse
+    short = brief(other)
+    limit = window.get("所问时段")
+    if limit:
+        # 起止日的年月可能恰好也是对照月份，先核实完整范围再排除它。
+        span = f"{limit['起']} 至 {limit['止']}"
+        assert span in short
+        short = short.replace(span, "")
+    assert not any(period in short for period in periods)
+    expired = deepcopy(primary)
+    expired["profile_comparison"].pop("rule_trace")
+    assert brief(expired) == brief(analyze(src))
+
+
 @pytest.mark.parametrize("q,yao", [
     ("货款月底前能否到账", "789768"), ("合同能签吗", "777777"),
     ("这次手术顺利吗", "787797"), ("明天会下雨吗", "798778"),

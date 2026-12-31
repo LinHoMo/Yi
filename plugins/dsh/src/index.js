@@ -65,7 +65,9 @@ export function engineWorkspace() {
  * 跑一次引擎。返回 {ok, stdout, stderr, code}。
  * 超时 180s：六爻带全量古籍增强时实测最慢约 20s，留足余量。
  */
-export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {}) {
+export async function runEngine(argv, {
+  cwd = PKG_ROOT, timeoutMs = 180000, python = resolvePython(), workspace = engineWorkspace(),
+} = {}) {
   const entry = engineEntry()
   if (!existsSync(entry)) {
     return {
@@ -77,15 +79,14 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
         '源码安装请先跑 `node scripts/build.mjs`；发布版请重装插件包。',
     }
   }
-  const py = resolvePython()
   const { spawn } = await import('node:child_process')
   return await new Promise((res) => {
     let stdout = ''
     let stderr = ''
     let done = false
-    const child = spawn(py.cmd, [...py.args, entry, ...argv], {
+    const child = spawn(python.cmd, [...python.args, entry, ...argv], {
       cwd,
-      env: { ...process.env, YI_DSH_WORKSPACE: engineWorkspace(), YI_RUNTIME_WORKSPACE: engineWorkspace(),
+      env: { ...process.env, YI_DSH_WORKSPACE: workspace, YI_RUNTIME_WORKSPACE: workspace,
         YI_RUNTIME_GENERATION: ENGINE_DIR, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
       windowsHide: true,
     })
@@ -106,7 +107,7 @@ export async function runEngine(argv, { cwd = PKG_ROOT, timeoutMs = 180000 } = {
         code: -3,
         stdout,
         stderr:
-          `找不到可用的 Python 解释器（试过 ${py.cmd}）：${err.message}\n` +
+          `找不到可用的 Python 解释器（试过 ${python.cmd}）：${err.message}\n` +
           '补救：装 Python 3.12+，或设 DSH_PYTHON 指向解释器绝对路径。',
       })
     })
@@ -207,8 +208,8 @@ function toArgv(args, schema) {
 
 const RUN_ID = /^\d{4}-\d{2}-\d{2}\/[0-9a-f]{32}$/u
 
-async function resultOf(subject, flags, runId) {
-  const r = await runEngine([subject, '--inproc', ...flags])
+async function resultOf(run, subject, flags, runId) {
+  const r = await run([subject, '--inproc', ...flags])
   if (!r.ok) throw new Error((r.stderr || r.stdout || '引擎调用失败').trim().slice(-1200))
   let data
   try { data = JSON.parse(r.stdout) } catch { throw new Error('引擎未返回有效的记录，请检查插件构建。') }
@@ -224,7 +225,7 @@ async function resultOf(subject, flags, runId) {
   return data
 }
 
-async function runChart(subject, input = {}) {
+async function runChart(run, subject, input = {}) {
   const args = { ...input }
   try {
     const schema = subject === 'liuyao' ? LIUYAO_PARAMS : BAZI_PARAMS
@@ -240,14 +241,14 @@ async function runChart(subject, input = {}) {
     } else if (args.lunar && !args.calendar) {
       args.calendar = 'lunar'
     }
-    const data = await resultOf(subject, ['--save-run', ...toArgv(args, schema)])
+    const data = await resultOf(run, subject, ['--save-run', ...toArgv(args, schema)])
     return [data.brief, `run_id：${data.run_id}`, `报告：${data.report_path}`].join('\n')
   } catch (err) {
     return `${subject === 'liuyao' ? '六爻' : '八字'}未完成。${err.message}`
   }
 }
 
-async function exportReport(args, enableBazi) {
+async function exportReport(run, args, enableBazi) {
   const { discipline, run_id: runId, format = 'md' } = args ?? {}
   if (!['bazi', 'liuyao'].includes(discipline) || (!enableBazi && discipline === 'bazi')) return '请指定已启用的科目。'
   if (!RUN_ID.test(runId)) return '请提供原盘的 run_id，不能通过重新排盘导出。'
@@ -256,14 +257,14 @@ async function exportReport(args, enableBazi) {
     return '导出只接受 discipline、run_id 和 format，请勿重复传入排盘参数。'
   }
   try {
-    const data = await resultOf(discipline, ['--from-run', runId, '--fmt', format], runId)
+    const data = await resultOf(run, discipline, ['--from-run', runId, '--fmt', format], runId)
     return `报告：${data.report_path}`
   } catch (err) {
     return `报告导出失败。${err.message}`
   }
 }
 
-function sectionText(enableBazi) {
+export function sectionText(enableBazi = true) {
   const bazi = enableBazi ? '八字调用 yi_bazi，单问流年传 year，未知时辰用 date。' : ''
   return `## Yi 易学工具
 先确定用户所问的一件事。六爻调用 yi_liuyao。` + bazi + `原问题写入 question。
@@ -296,6 +297,61 @@ function readSkillMeta() {
 // 插件主体
 // ---------------------------------------------------------------------------
 
+/** 两个宿主共享参数、校验和执行逻辑，解释器和记录目录由各自入口选择。 */
+export function createYiTools({ enableBazi = true, run = runEngine } = {}) {
+  const tools = [
+    {
+      name: 'yi_liuyao',
+      description: '六爻纳甲排盘与推演：起卦、装卦、世应六亲六神、旬空伏藏、动变格局与应期。返回要点与报告路径。',
+      parameters: LIUYAO_PARAMS,
+      execute: (args) => runChart(run, 'liuyao', args),
+    },
+  ]
+
+  if (enableBazi) {
+    tools.push({
+      name: 'yi_bazi',
+      description: '八字四柱排盘与机械推演：四柱、藏干十神、空亡、强弱、格局、大运流年。返回要点与报告路径。',
+      parameters: BAZI_PARAMS,
+      execute: (args) => runChart(run, 'bazi', args),
+    })
+  }
+
+  tools.push({
+    name: 'yi_kb',
+    description: '按关键词或规则编号检索独立复核的释义和出处。',
+    parameters: {
+      type: 'object',
+      properties: {
+        rule_id: { type: 'string', description: '推演记录中的完整规则编号。' },
+        query: { type: 'string', description: '检索关键词（如 纳甲、用神、应期、调候）。' },
+        discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
+        limit: { type: 'integer', description: '最多返回条数，默认 8。' },
+      },
+      additionalProperties: false,
+    },
+    execute: async (args) => searchKnowledge(args, enableBazi),
+  })
+
+  tools.push({
+    name: 'yi_report',
+    description: '用推演工具返回的 run_id 导出原盘。不会再起卦或重排。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '原科目。' },
+        run_id: { type: 'string', description: '原工具返回的完整记录编号。' },
+        format: { type: 'string', enum: ['md', 'html'], description: '默认 md，可选 html 单文件报告。' },
+      },
+      required: ['discipline', 'run_id'],
+    },
+    execute: (args) => exportReport(run, args, enableBazi),
+  })
+
+  return tools
+}
+
 export function apply(ctx, config = {}) {
   const defineTool = loadDefineTool()
   const enableBazi = config.enableBazi !== false
@@ -307,14 +363,13 @@ export function apply(ctx, config = {}) {
    * 两条路都带齐 ToolDefinition 必需字段（name/description/parameters/output/execute），
    * 不依赖宿主补字段，避免「少一个字段 → 整条工具不注册」。
    */
-  const make = (schema, execute) => {
+  const tools = createYiTools({ enableBazi }).map((tool) => {
     const base = {
-      ...schema,
+      ...tool,
       output: {
         schema: { type: 'string' },
         render: (_a, v) => [{ type: 'text', text: String(v) }],
       },
-      execute,
     }
     if (!defineTool) return base
     try {
@@ -322,65 +377,7 @@ export function apply(ctx, config = {}) {
     } catch {
       return base
     }
-  }
-
-  const tools = [
-    make(
-      {
-        name: 'yi_liuyao',
-        description: '六爻纳甲排盘与推演：起卦、装卦、世应六亲六神、旬空伏藏、动变格局与应期。返回要点与报告路径。',
-        parameters: LIUYAO_PARAMS,
-      },
-      async (args) => runChart('liuyao', args),
-    ),
-  ]
-
-  if (enableBazi) {
-    tools.push(make(
-      {
-        name: 'yi_bazi',
-        description: '八字四柱排盘与机械推演：四柱、藏干十神、空亡、强弱、格局、大运流年。返回要点与报告路径。',
-        parameters: BAZI_PARAMS,
-      },
-      async (args) => runChart('bazi', args),
-    ))
-  }
-
-  tools.push(make(
-    {
-      name: 'yi_kb',
-      description: '按关键词或规则编号检索独立复核的释义和出处。',
-      parameters: {
-        type: 'object',
-        properties: {
-          rule_id: { type: 'string', description: '推演记录中的完整规则编号。' },
-          query: { type: 'string', description: '检索关键词（如 纳甲、用神、应期、调候）。' },
-          discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
-          limit: { type: 'integer', description: '最多返回条数，默认 8。' },
-        },
-        additionalProperties: false,
-      },
-    },
-    async (args) => searchKnowledge(args, enableBazi),
-  ))
-
-  tools.push(make(
-    {
-      name: 'yi_report',
-      description: '用推演工具返回的 run_id 导出原盘。不会再起卦或重排。',
-      parameters: {
-        type: 'object',
-        additionalProperties: false,
-        properties: {
-          discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '原科目。' },
-          run_id: { type: 'string', description: '原工具返回的完整记录编号。' },
-          format: { type: 'string', enum: ['md', 'html'], description: '默认 md，可选 html 单文件报告。' },
-        },
-        required: ['discipline', 'run_id'],
-      },
-    },
-    async (args) => exportReport(args, enableBazi),
-  ))
+  })
 
   ctx.effect(() => {
     const disposers = tools.map((t) => ctx.tools.register(t))

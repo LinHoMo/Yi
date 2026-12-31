@@ -1,0 +1,11 @@
+{
+  "name": "yi-local",
+  "plugins": [
+    {
+      "name": "yi",
+      "source": { "source": "local", "path": "./plugins/yi" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

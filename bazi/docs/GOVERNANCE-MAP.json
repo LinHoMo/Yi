@@ -304,7 +304,7 @@
    "tier": "blocking",
    "guards": "warnings 码表 + 版本血缘门（[48]；808 批新增）：码表 code 唯一／severity 枚举／含义非断语词，analyze 三键齐备、版本哈希可复现、chart 不扩面、两次运行一致",
    "run_by_check_py": true,
-   "doc": "warnings 码表 + 版本血缘门（808 批，八字侧）。"
+   "doc": "warnings 码表 + 版本血缘门（两科共享）。"
   },
   {
    "script": "check_xiang.py",

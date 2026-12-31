@@ -78,10 +78,13 @@ Yi/
 │   ├── eval/            # 评测层（359 批起）：评测器实现；入口统一走 eval/，scripts/ 无兼容 shim
 │   ├── scripts/ data/ references/ dev_tools/ docs/ tests/   # tests/ 335 批补建（smoke+regression）
 │   └── README.md  SKILL.md
-├── plugins/dsh/         # **对外插件形态（833 批）**：DSH 插件壳（src/locale/docs/icon 入库；
-│                        #   engine/ 与 skills/ 是 build.mjs 产物、gitignore）；只保留 DSH 一个宿主，
-│                        #   claude/codex/gemini/yan 四家适配器已于 497 批删除、不复活
+├── plugins/dsh/         # DSH 宿主与两端共用的工具定义，engine/ 与 skills/ 为构建产物
+├── plugins/codex/       # Codex 插件的本地市场配置、MCP 声明与独立归档验收
+└── plugins/magpie/      # Codex 与本机 Magpie 共用的 stdio 入口，复用 DSH 工具
 ```
+
+插件发行目标只有 **Codex 与 DSH**。两端共用同一轮构建的引擎、工具定义与技能。
+Magpie 用作本机接入方式。旧的其他宿主适配器不恢复。
 
 依赖方向单向（**`engine/` 仅六爻有；八字推演逻辑在 `bazi/scripts/`，无 `engine/` 目录**）：
 六爻 `engine/** → scripts(扁平模块) + rules + core`、`scripts → engine + core`；

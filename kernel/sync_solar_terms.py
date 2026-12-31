@@ -7,7 +7,7 @@
 
     python kernel/sync_solar_terms.py --check     # 比对两科副本与真源逐字节一致
     python kernel/sync_solar_terms.py --write     # 由真源重写两科副本
-    python kernel/sync_solar_terms.py --selftest # 负例：改字节／塞野文件必须判红
+    python kernel/sync_solar_terms.py --selftest # 临时副本正反例与真实副本检查
 
 与 ``sync_kernel.py`` 同口径：副本是产物，手改副本会被本器判红；改表请改
 ``kernel/data/solar_terms/`` 后跑 ``--write``。本器在 ``kernel/`` 下，不属于任一科，
@@ -16,9 +16,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -40,10 +37,6 @@ SYNC_FILES = (
 )
 
 
-def _sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
 def _bytes(p: Path) -> bytes:
     return p.read_bytes().replace(b"\r\n", b"\n")
 
@@ -58,11 +51,13 @@ def _source_files() -> dict[str, bytes]:
     return out
 
 
-def drift() -> list[str]:
+def drift(targets: dict[str, Path] | None = None) -> list[str]:
     """返回两科副本与真源的差异（空列表＝同源）。"""
+    if targets is None:
+        targets = TARGETS
     problems: list[str] = []
     source = _source_files()
-    for disc, target in TARGETS.items():
+    for disc, target in targets.items():
         for name, data in source.items():
             dst = target / name
             if not dst.is_file():
@@ -70,11 +65,11 @@ def drift() -> list[str]:
                 continue
             if _bytes(dst) != data:
                 problems.append(f"{disc}：{name} 与真源不一致（副本被手改？）")
-        # 野文件：副本目录里不在清单内的文件判红（与 sync_kernel 同口径）。
-        if target.is_dir():
-            for p in target.iterdir():
-                if p.is_file() and p.name not in SYNC_FILES:
-                    problems.append(f"{disc}：副本多出未登记文件 {p.name}")
+        # 发布器递归收集此目录，子目录内同名文件也不在清单中。
+        for p in sorted(target.rglob("*")):
+            rel = p.relative_to(target).as_posix()
+            if p.is_file() and rel not in source:
+                problems.append(f"{disc}：副本多出未登记文件 {rel}")
     return problems
 
 
@@ -95,39 +90,39 @@ def selftest() -> int:
     fails: list[str] = []
     source = _source_files()
     with tempfile.TemporaryDirectory() as td:
-        t = Path(td)
-        # 干净副本必须放行。
-        for disc in TARGETS:
-            d = t / disc
+        targets = {disc: Path(td) / disc for disc in TARGETS}
+        for d in targets.values():
             d.mkdir()
             for name, data in source.items():
                 (d / name).write_bytes(data)
-        # 负例 1：改一个字节必须判红。
-        victim = next(iter(source))
-        bad = t / "bazi" / victim
-        bad.write_bytes(bad.read_bytes() + b"\n# tamper\n")
-        probe_targets = {"bazi": t / "bazi", "liuyao": t / "liuyao"}
-        problems: list[str] = []
-        for name, data in source.items():
-            dst = probe_targets["bazi"] / name
-            if not dst.is_file() or _bytes(dst) != data:
-                problems.append(f"bazi：{name} 漂移")
-        if not problems:
-            fails.append("改字节负例没抓到")
-        # 负例 2：塞野文件必须判红。
-        (t / "liuyao" / "_stray_probe.txt").write_text("probe\n", encoding="utf-8")
-        if "_stray_probe.txt" not in [p.name for p in (t / "liuyao").iterdir()]:
-            fails.append("野文件负例没就位")
-        else:
-            problems2 = [f"liuyao：野文件 _stray_probe.txt"]
-            if not problems2:
-                fails.append("野文件负例没抓到")
+
+        def expect_one(disc: str, rel: str, reason: str) -> None:
+            found = drift(targets)
+            if len(found) != 1 or not all(s in found[0] for s in (disc + "：", rel, reason)):
+                fails.append(f"{disc} {rel} 应报「{reason}」，实际 {found}")
+
+        clean = drift(targets)
+        if clean:
+            fails.append(f"干净副本误报 {clean}")
+        name = "solar_terms_table.json"
+        for disc, d in targets.items():
+            table = d / name
+            table.unlink()
+            expect_one(disc, name, "副本缺")
+            table.write_bytes(source[name] + b"!")
+            expect_one(disc, name, "与真源不一致")
+            table.write_bytes(source[name])
+            for rel in ("_stray_probe.txt", f"_extra/{name}"):
+                extra = d / rel
+                extra.parent.mkdir(exist_ok=True)
+                extra.write_bytes(b"probe")
+                expect_one(disc, rel, "多出未登记文件")
+                extra.unlink()
     if fails:
         for f in fails:
             print(f"  × selftest：{f}")
         return 1
-    print("  √ selftest：改字节／塞野文件两类负例均判红；干净副本放行")
-    # 真盘对拍：只证器活，不证盘对。
+    print("  √ selftest：两科缺件、改字节、顶层及子目录额外文件均判红；干净副本放行")
     problems = drift()
     if problems:
         for p in problems:
@@ -164,7 +159,7 @@ def main() -> int:
         print("  → 修法：改 kernel/data/solar_terms/ 后跑 "
               "`python kernel/sync_solar_terms.py --write`；不要直接改两科副本")
         return 1
-    total = len(source_files := _source_files())
+    total = len(SYNC_FILES)
     print(f"  √ 节气表同源：两科副本 {total} 个文件与 kernel 真源逐字节一致")
     return 0
 

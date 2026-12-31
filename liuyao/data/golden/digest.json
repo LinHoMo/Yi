@@ -4,7 +4,7 @@
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化，措辞层漂移=narrate 断语变化（两层分列归因）"
   },
   "digest": "f986dde1cb0dfcdc",
-  "narrate_digest": "4a2cf6c4ac128e0d",
+  "narrate_digest": "45aa81562b3f2fff",
   "drift_log": [
     {
       "from": "758c0482ed9688fa",
@@ -129,12 +129,6 @@
   ],
   "narrate_drift_log": [
     {
-      "from": "25c5eeea2fa7e3b9",
-      "to": "caed6b98cf4b50b9",
-      "date": "2026-10-08",
-      "reason": "OPT-yiin_dz-01/yimao_dz-02/zengshan_buyi_dz-03/zengshan_buyi_dz-04 四项新增结构格局标签，只标象不打分，不改主判"
-    },
-    {
       "from": "caed6b98cf4b50b9",
       "to": "7200af9a70d2df8f",
       "date": "2026-10-08",
@@ -247,6 +241,12 @@
       "to": "4a2cf6c4ac128e0d",
       "date": "2026-12-28",
       "reason": "第九百九十九批：日级三合只候有据补缺，临日已解月破仅取时，保留独立旬空填实与阶梯首项实际依据"
+    },
+    {
+      "from": "4a2cf6c4ac128e0d",
+      "to": "45aa81562b3f2fff",
+      "date": "2026-12-31",
+      "reason": "第一千零一批，288 盘机械层逐项不变。抽查措辞的 6 盘中仅中孚求财 1 盘及小过升迁 2 盘首句改为列明综合倾向与题类反证，去除重复分歧提示。新旧措辞指纹不可比。"
     }
   ]
 }

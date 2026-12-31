@@ -290,7 +290,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # 仅改候选名次，不改候选池、expected 与计分口径；排序机制变化导致机械与措辞指纹
     # 982a57985096218b/f0a61f21f630f542 → 065a201e590c86d1/230aa6282daa83ec，新旧不可比。
     # 第九百九十九批，日级三合有据补缺、临日取时、旬空独立取时与阶梯首项依据。
+    # 第一千零一批，首句直列综合倾向与题类反证。六条措辞抽样中三条改变，机械指纹不变。
     assert digest["digest"] == "f986dde1cb0dfcdc"
-    assert digest["narrate_digest"] == "4a2cf6c4ac128e0d"
+    assert digest["narrate_digest"] == "45aa81562b3f2fff"
     assert "f986dde1cb0dfcdc" in proc.stdout
-    assert "4a2cf6c4ac128e0d" in proc.stdout
+    assert "45aa81562b3f2fff" in proc.stdout

@@ -233,7 +233,8 @@ function main() {
   try {
     if (pack >= 0) {
       const target = resolve(process.argv[3])
-      const { archive, dist } = stagePackage(root, true)
+      const { archive, dist, pkg } = stagePackage(root, true)
+      testUpgrade(pkg, root)
       mkdirSync(target)
       cpSync(archive, join(target, basename(archive)))
       for (const rel of ['bazi-skill.zip', 'liuyao-skill.zip', 'manifest.json']) {

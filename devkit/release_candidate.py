@@ -46,7 +46,20 @@ def plugin_shell() -> dict[str, str]:
     return shell
 
 
+def codex_manifest() -> bytes:
+    manifest = {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+                "name": "yi", "version": read(ROOT / "plugins/dsh/package.json")["version"],
+                "description": "六爻与八字排盘、推演、书证检索与原盘导出"}
+    return (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+
+
 def delivery_texts(subject: str) -> dict[str, str]:
+    if subject == "codex":
+        # 工具定义与技能随 DSH 同批复核，另登记 Codex 独有的接入文件。
+        texts = {name: builder._sha256_file(ROOT / name) for name in (
+            "plugins/magpie/server.mjs", "plugins/codex/mcp.json", "plugins/codex/marketplace.json")}
+        texts["plugins/codex/plugin.json"] = builder._sha256_bytes(codex_manifest())
+        return texts
     if subject == "dsh":
         return {"plugins/dsh/" + name: sha for name, sha in plugin_shell().items()
                 if name.startswith(("docs/", "locale/", "skills/", "src/")) or name == "README.md"}
@@ -195,7 +208,7 @@ def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dic
         if refs:
             if row.get("independent_retrieval") is not True:
                 continue
-        elif row.get("scope") != "usage_only" or not (name.startswith("plugins/dsh/")
+        elif row.get("scope") != "usage_only" or not (name.startswith(("plugins/dsh/", "plugins/codex/", "plugins/magpie/"))
                 or name.endswith(("/README.md", "/SKILL.md", "/api_spec.md", "/cli_usage.md"))):
             continue
         accepted.add(name)
@@ -292,6 +305,41 @@ def verify_plugin(archive: Path, folder: Path) -> dict[str, str]:
     return hashes
 
 
+def pack_codex(archive: Path, hashes: dict[str, str], *, node: str = "node") -> Path:
+    """从验过的 npm 包取同一份引擎和技能，独立启动归档里的 MCP。"""
+    base = "plugins/yi/"
+    src = ROOT / "plugins/codex"
+    files = {
+        ".agents/plugins/marketplace.json": (src / "marketplace.json").read_bytes(),
+        base + "plugin.json": codex_manifest(),
+        base + "mcp.json": (src / "mcp.json").read_bytes(),
+        base + "magpie/server.mjs": (ROOT / "plugins/magpie/server.mjs").read_bytes(),
+    }
+    # 只复制已核验的运行依赖，保持 stdio 入口在源码树中的相对路径。
+    with tarfile.open(archive) as package:
+        for name, expected in hashes.items():
+            if name in ("LICENSE", "NOTICE.md", "skills/yi-divination/SKILL.md"):
+                dest = base + name
+            elif name == "package.json" or name.startswith(("src/", "engine/")):
+                if name == "engine/build-manifest.json":
+                    continue  # DSH 原安装清单采用另一套目录结构。
+                dest = base + "dsh/" + name
+            else:
+                continue
+            data = package.extractfile("package/" + name).read()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f"插件归档内容已变更 {name}")
+            files[dest] = data
+    result = archive.with_name("yi-codex.zip")
+    with zipfile.ZipFile(result, "x") as pkg:
+        for name, data in sorted(files.items()):
+            pkg.writestr(builder._zip_info(name, builder.EPOCH), data)
+    with tempfile.TemporaryDirectory(prefix="yi-codex-") as tmp:
+        builder.safe_extractall(result, Path(tmp))
+        subprocess.run([node, str(src / "selftest.mjs"), tmp], check=True, timeout=180)
+    return result
+
+
 def assemble(report: dict, revision: str) -> Path:
     parent = ROOT / "dist"
     parent.mkdir(exist_ok=True)
@@ -305,6 +353,7 @@ def assemble(report: dict, revision: str) -> Path:
         target = parent / version
         plugin, = out.glob("*.tgz")
         report["plugin_files"] = verify_plugin(plugin, out)
+        pack_codex(plugin, report["plugin_files"])
         report["version"] = version
         report["revision"] = revision
         for name in ("LICENSE", "NOTICE.md", "CAPABILITY.md"):
@@ -397,12 +446,13 @@ def main() -> int:
     report = {s: inventory(s) for s in builder.SUBJECTS}
     for name, info in report.items():
         errors.extend(f"{name} {msg}" for msg in blockers(info))
-    texts = delivery_texts("dsh")
     entries = [e for s in builder.SUBJECTS for e in read(ROOT / s / "data/rules/reviewed.json")["entries"]]
-    pending = sorted(texts.keys() - review_coverage("dsh", entries, texts, {}))
-    report["dsh"] = {"legacy_texts_pending_review": pending, "review_targets": texts}
-    if pending:
-        errors.append(f"DSH 插件文案待逐件审定 {len(pending)} 项")
+    for host in ("dsh", "codex"):
+        texts = delivery_texts(host)
+        pending = sorted(texts.keys() - review_coverage(host, entries, texts, {}))
+        report[host] = {"legacy_texts_pending_review": pending, "review_targets": texts}
+        if pending:
+            errors.append(f"{host} 插件文案待逐件审定 {len(pending)} 项")
     for error in errors:
         print("正式发行阻断项 · " + error)
     if args.check:

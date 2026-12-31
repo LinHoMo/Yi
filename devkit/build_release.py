@@ -2,7 +2,7 @@
 """发布面可复现生成器（第七百九十二批·三层物理边界 L2）。
 
 从仓库真源产出可离线分发的学科发布包：按依赖闭包收集运行所需文件，
-先过内核／门禁同步门，再打成固定时间戳、固定权限、条目排序的 zip，
+先过内核、门禁和节气表同步检查，再打成固定时间戳、固定权限、条目排序的 zip，
 最后解压到临时目录跑最小四段自检；自检不过即构建失败。
 
 发布包是**产物**，不是第二事实源：包内 `core/yishu_core/` 必须与
@@ -1054,17 +1054,23 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
     source = (source_identity(rev_full) if snapshot_date is None else
               {"kind": "commit", "base_revision": rev_full, "dirty": False, "snapshot": "git-archive"})
 
-    # 前置同步门：内核产物与门禁产物必须与真源逐字节一致，红则拒绝构建。
-    kernel_check = run_sync_check([sys.executable, "kernel/sync_kernel.py", "--check"])
-    devkit_check = run_sync_check([sys.executable, "devkit/sync_devkit.py", "--check"])
-    if not kernel_check["ok"]:
-        print("× 内核同步门未绿，拒绝构建：")
-        print(kernel_check["detail"])
-        return 1
-    if not devkit_check["ok"]:
-        print("× 门禁同步门未绿，拒绝构建：")
-        print(devkit_check["detail"])
-        return 1
+    # 工作树总是检查节气表。仅兼容尚无节气表和同步脚本的旧提交快照。
+    gates = [
+        ("kernel_sync_check", "内核", "kernel/sync_kernel.py"),
+        ("devkit_sync_check", "门禁", "devkit/sync_devkit.py"),
+    ]
+    solar_script = "kernel/sync_solar_terms.py"
+    if snapshot_date is None or (ROOT / solar_script).exists() or any(
+            (ROOT / base / "data/solar_terms").exists() for base in ("kernel", *SUBJECTS)):
+        gates.append(("solar_terms_sync_check", "节气表", solar_script))
+    sync_checks = {}
+    for key, label, script in gates:
+        check = run_sync_check([sys.executable, script, "--check"])
+        if not check["ok"]:
+            print(f"× {label}同步门未绿，拒绝构建：")
+            print(check["detail"])
+            return 1
+        sync_checks[key] = check
 
     # 旧快照尚无复核索引。支持审定流程的版本须从同一底本重建，避免打包过期凭证。
     if (ROOT / "library/reading/layer.py").is_file() or any(
@@ -1190,8 +1196,7 @@ def build(args: argparse.Namespace, *, snapshot_date: str | None = None) -> int:
         "files": [{k: v for k, v in r.items() if k != "data"} for r in all_records],
         "total_bytes": sum(r["bytes"] for r in all_records),
         "excluded": all_excluded,
-        "kernel_sync_check": kernel_check,
-        "devkit_sync_check": devkit_check,
+        **sync_checks,
         "minimal_selfcheck": selfcheck,
         "feedback_import_probe": feedback_probe,
         "license_sources": {
@@ -1418,6 +1423,10 @@ def selftest() -> int:
             if rc != 0:
                 fails.append(f"正例失效：{label} 真实构建 rc={rc}")
                 break
+            manifest = json.loads((Path(td) / "manifest.json").read_text(encoding="utf-8"))
+            for key in ("kernel_sync_check", "devkit_sync_check", "solar_terms_sync_check"):
+                if manifest.get(key, {}).get("ok") is not True:
+                    fails.append(f"正例失效：{label} 发布清单缺少通过记录 {key}")
         if not fails:
             z1 = sorted(p.name for p in Path(td1).glob("*.zip"))
             z2 = sorted(p.name for p in Path(td2).glob("*.zip"))

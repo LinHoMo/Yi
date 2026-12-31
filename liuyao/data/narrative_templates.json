@@ -293,7 +293,7 @@
       "payer": "能否按期还清，要看剩余欠款、还款日和可用资金。",
       "payer_action": "请先核对待还余额和每次付款的截止日，再按还款记录逐笔确认。"
     },
-    "conflict": "关于{focus}，整体趋势和具体条件给出的信号有分歧，暂时难以确定结果。",
+    "conflict": "{focus}的综合倾向为「{verdict}」，按题类复核为「{direction}」，暂难定论。",
     "limited": "所问对象还不够明确，暂不据此判断结果或日期。",
     "weak": "只凭「{key}」字取用容易误读，暂不据此判断结果或日期。",
     "location": "这张卦无法定位具体地点。",
@@ -309,14 +309,18 @@
     "recurrence": "近次候选在所问时段之前。以下只核对原盘日支在期内的再次出现，不能据此认定事情会推迟到那一天。",
     "comparison": {
       "names": {"liuyao.profile.zengshan_yelhe": "《增删卜易》", "liuyao.profile.yimao": "《易冒》"},
-      "side": "{name}取「{direction}」，本盘需核对的条件是{facts}。",
+      "side": "{name}取「{direction}」。需核对{facts}。",
+      "conflict": "{focus}按题类复核为「{direction}」，暂难定论。",
       "same": "{left}取「{a}」，{right}取「{b}」。两者倾向相同，程度有差异。",
       "pause": "{name}暂不定案。{facts}。",
+      "pause_dates": "{name}暂缓判断和取期。{facts}。",
+      "pause_marker": "。两种取法有分歧，暂缓判断和取期",
       "limit": "{name}未作判断。{reason}这项限制不能作为相反的判断。",
-      "pending": "这处条件尚有争议，只能保留本次口径的倾向。",
-      "timing": "两边取用不同，只有一侧列出了候选日。",
+      "timing": "只有{name}列出候选{level}。",
+      "periods": "按{name}的取法，候选{unit}份依次为{items}。范围按节气划分，只供核对进展。",
+      "months": "按{name}的取法，候选月份为{items}，无法细定到日。",
       "different": "两种取法的判断有差异，不能把其中一方的倾向当成定论。",
-      "dates": "以下列本次口径的日期。"
+      "dates": "按{name}的取法，候选日依次为{items}，只供核对进展。"
     },
     "dates": "候选日按推演顺序为{items}。这些日期供核对进展，不代表确定日期。",
     "months": "可留意{items}，目前只能把时间缩小到这些月份。",

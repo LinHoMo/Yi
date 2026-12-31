@@ -43,7 +43,8 @@ def resolve_zone(name: str):
     _ensure_tzdata_on_path()
     from zoneinfo import ZoneInfo
 
-    return ZoneInfo(name)
+    # 同一解释器切换安装代时，同名时区的 TZif 可能已经更新。
+    return ZoneInfo.no_cache(name)
 
 
 def wall_fold_state(dt: datetime, zi) -> dict | None:

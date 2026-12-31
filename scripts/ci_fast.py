@@ -74,7 +74,7 @@ FAST_STEPS: list[Step] = [
     ),
     Step(
         id="dsh_plugin",
-        label="DSH 插件包门（产物齐备／案例隔离／口径措辞／引擎真跑／负例自证）",
+        label="DSH 与 Codex 插件归档、引擎实跑、案例隔离及升级回滚",
         argv=["-python-", "devkit/check_dsh_plugin.py"],
         group="插件门",
         timeout=600,

@@ -34,6 +34,8 @@ python bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --question "自检"
 python bin/yi.py bazi --print-paths
 ```
 
+- 默认使用单进程，保留 `--inproc` 供旧命令使用。若需让排盘、推演和报告各用独立进程，改用 `--subprocess`。两个选项互斥，任一步失败都会停止，不会自动重排。
+- 两种模式都可加 `--save-run` 保存独立记录。用 `--from-run` 搭配原编号和 `--fmt` 导出时，只读取已有报告或用已存分析补出缺少的格式。
 - 工作目录固定为技能包目录；所有 `-o` 产物落 `<out_dir>/<YYYY-MM-DD>/`；
   运行摘要写 `<logs_dir>/run-<UTC时间>.log`；
 - 找不到 `skills/<科>` 或包不完整 → rc=2 明确报错，不回落 L1 源码树；

@@ -18,6 +18,8 @@
 | `library/` | 书证真源：底本登记册（`library/books/registry.json`）与阅读流水线产物（quote/rule/case/concept 四类卡片） |
 | `protocol/` | 智能体解耦面：各 agent 的输入/输出/禁触面登记 |
 | `plugins/dsh/` | DeepSeek Harness 插件：把两科引擎包成四个工具（`yi_liuyao`／`yi_bazi`／`yi_kb`／`yi_report`）＋随包技能；`engine/` 与 `skills/` 为构建产物 |
+| `plugins/codex/` | Codex 本地市场和 MCP 配置，随包附带与 DSH 同源的引擎和技能 |
+| `plugins/magpie/` | Codex 与本机 Magpie 共用的标准输入输出入口，复用上述四个工具 |
 | `CAPABILITY.md` | 能力边界与全部读数（每行带集合名、n 与出处） |
 | `LICENSE` | 代码许可证（MIT）；随发布包各包附带 |
 | `NOTICE.md` | 第三方概念借鉴声明与书证来源性质；随发布包各包附带 |
@@ -26,6 +28,9 @@
 改内核改 `kernel/`，改共享门改 `devkit/shared/`，再跑同步脚本，不要手改产物。
 
 ## 使用者路径（首次成功）
+
+**插件支持 Codex 和 DSH**。安装包分别为 `yi-codex.zip` 和 DSH 的 `.tgz`。
+构建、安装和回滚见 [发行说明](devkit/RELEASE.md#离线安装和回滚)。已通过 Magpie 接入 Yi 的宿主无需再启用同名工具。
 
 本地排盘、推演与报告导出使用 Python 3.12–3.14 标准库，可以离线运行。
 
@@ -59,6 +64,7 @@ python workspace/bin/yi.py liuyao --from-run "记录号" --fmt html
 python workspace/bin/yi.py bazi --print-paths
 ```
 
+- 离线命令默认用单进程完成排盘、推演和报告，旧命令里的 `--inproc` 仍可保留。需要逐段隔离时可加 `--subprocess`。两种模式遇错都停止，不会自动换模式重排。
 - 报告在 `workspace/out/<日期>/<科>_report.md`（两科加 `--fmt html` 时为 `.html`）；同目录留有盘面与推演 JSON 供复核。
 - 安装走**不可变版本代**：`dist/` 校验后整体装入 `workspace/runtime/generations/<id>/`，
   `runtime/current.json` 原子指针同时选择两科与入口；升级失败时旧代不动，

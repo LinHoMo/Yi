@@ -1,10 +1,7 @@
 # plugins/dsh — 易（Yi）的 DeepSeek Harness 插件
 
-两科（六爻／八字）对外分发的**唯一插件形态**。本目录是插件壳（入库）；`engine/` 与
-`skills/` 是构建产物（gitignore），由 `scripts/build.mjs` 从 L1 真源生成。
-
-> 第 833 批起只保留 DSH 一个宿主：claude / codex / gemini / yan 四家适配器与
-> `plugins/` 共享层已在第 497、557 批删除，不复活。
+本目录提供 DSH 插件和 Codex 共用的工具定义。`scripts/build.mjs` 从源码生成
+`engine/` 与 `skills/`。发行时 DSH 使用 npm 包，Codex 使用独立的本地市场压缩包。
 
 ```
 plugins/dsh/

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""warnings 码表 + 版本血缘门（808 批，八字侧）。
+"""warnings 码表 + 版本血缘门（两科共享）。
 
 判据：
   ① 码表 `data/rules/warnings.json`：code 唯一；severity ∈ info/notice/caution；
@@ -28,7 +28,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
-DISC = ROOT.name  # "bazi"
+DISC = ROOT.name
 REG_PATH = ROOT / "data" / "rules" / "warnings.json"
 SEVERITIES = {"info", "notice", "caution"}
 FORBIDDEN_MEANING_WORDS = ("吉", "凶", "必", "一定", "注定", "必定", "肯定")
@@ -36,7 +36,10 @@ RULE_VERSION_RE = re.compile(r"^%s\.rules@[0-9a-f]{12}$" % re.escape(DISC))
 SOURCES_VERSION_RE = re.compile(r"^%s\.sources@[0-9a-f]{12}$" % re.escape(DISC))
 
 # 夹具 CLI 入参（与契约门／账台探针同族；只跑 chart→analyze 两条 CLI）
-CHART_ARGS = ["--datetime", "1990-06-15 10:00", "--gender", "男"]
+CHART_ARGS = {
+    "bazi": ["--datetime", "1990-06-15 10:00", "--gender", "男"],
+    "liuyao": ["--mode", "manual", "--yao", "7,8,9,7,6,8", "--question", "占病"],
+}[DISC]
 
 
 def load_registry() -> dict:

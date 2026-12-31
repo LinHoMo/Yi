@@ -64,8 +64,10 @@ Windows 盘符（`C:/`、`d:\`）、任何 `..` 路径段；规范化后的落�
 
 ## 如何校验
 
-1. 前置同步门：`python kernel/sync_kernel.py --check`、`python devkit/sync_devkit.py --check`，
-   构建时已自动跑；结果记在 manifest 的 `kernel_sync_check`／`devkit_sync_check`。
+1. 构建时先运行 `python kernel/sync_kernel.py --check`、`python devkit/sync_devkit.py --check`
+   和 `python kernel/sync_solar_terms.py --check`，结果依次记在 manifest 的 `kernel_sync_check`、
+   `devkit_sync_check` 和 `solar_terms_sync_check`。只有显式指定 `--revision` 的旧提交同时
+   缺少节气同步脚本、源表目录和两科副本目录时，才跳过节气表检查。
 2. 清单核对：`manifest.json` 的 `files[]` 逐条给出 `{path, arc, sha256, bytes}`，
    可与 zip 内实际文件逐项对拍；`SHA256SUMS` 给两 zip 与 manifest 的校验和。
 3. 最小自检：构建器把 zip 解压到系统临时目录，跑
@@ -125,11 +127,11 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
 
 执行 `python devkit/release_candidate.py --check` 查看正式发行的阻断项。按逐条凭证重建审定索引，评估第二口径、规则登记、六爻执行表和随包材料。无缓存回归和支持环境验收另行执行。
 
-使用开发包 candidate.json 按科目的 review_targets 领取任务。文档按链接裁剪后的入包字节核对，插件技能按生成后的正文核对。规则目标以 rule/ 开头，摘要覆盖同编号各登记项和所指实现文件。复核者需检查原文上下文、适用范围、反例及执行条件，给出独立意见。逐件记录存放在 library/reading 下，文件名为 delivery-学科代号.json，代号取 bazi、liuyao 或 dsh。缺件按零条处理。
+使用开发包 candidate.json 按科目的 review_targets 领取任务。文档按链接裁剪后的入包字节核对，插件技能按生成后的正文核对。规则目标以 rule/ 开头，摘要覆盖同编号各登记项和所指实现文件。复核者需检查原文上下文、适用范围、反例及执行条件，给出独立意见。逐件记录存放在 library/reading 下，文件名为 delivery-学科代号.json，代号取 bazi、liuyao、dsh 或 codex。缺件按零条处理。
 
 文件为数组，每条记录包含 target、sha256、author_id、reviewer_id、review_status、decision、scope、warrant、claims。前两项取任务名与摘要。作者和复核者须为不同身份，审核方式为 independent_model 或 external。scope 说明核对范围，warrant 说明具体理由，只有 accepted 进入计数。独立取证后记录 independent_retrieval 为 true，claims 将每一项所据 claim_id 映射至当前已审卡的 review_sha256。执行规则须包含其反向绑定的主张。纯操作说明经逐件审阅确认后允许使用 usage_only 和空 claims。内容、实现或所据复核摘要改变时须重新审查。独立性和语义判断由实际复核者负责。
 
-执行 `python devkit/release_candidate.py --development` 从干净提交构建本机开发包。产物位于 `dist` 下以 dev 和提交短号命名的目录。插件、离线命令和两科技能取自同一轮构建。`manifest.json` 登记技能文件，`candidate.json` 登记插件文件、提交、审定覆盖和缺口。正式版本标识采用 `skill-vYYYY.MM.DD-提交短号`。
+执行 `python devkit/release_candidate.py --development` 从干净提交构建本机开发包。产物位于 `dist` 下以 dev 和提交短号命名的目录。Codex 与 DSH 发行包、离线命令和两科技能取自同一轮构建。先核对 DSH 的 npm 实际归档与两科技能，再从这份归档组装 Codex 插件。两端共用的工具与技能在 DSH 侧复核，Codex 接入文件单独登记。`manifest.json` 登记技能文件，`candidate.json` 登记插件文件、提交、审定覆盖和缺口。正式版本标识采用 `skill-vYYYY.MM.DD-提交短号`。
 
 候选口径的证据在 devkit/school_research.json 的 verified 字段分 sources、coverage、differences、validation 四组。每组按主干名指向本科 tests 目录下的凭据 JSON。相同主干用同一份文件，登记 subject、profile、module、rule_id、claim_id、review_sha256、impl、impl_sha256、test、test_sha256、holdout_ids。test 用从仓根起算的测试文件路径和双冒号后的函数名定位，同盘测试须断言命中规则及应相同和应不同的结果。候选的 scores 指向分集记录，含 subject、profile、evaluator_sha256、tune、holdout。两集各取严格口径的 label、model、n、avg 和 rows 中的 id、pct。索引工具静态核对，分科回归负责执行测试，样本独立性须另行核实。
 
@@ -149,3 +151,14 @@ python bin/yi.py liuyao --mode manual --yao "7,8,9,7,6,8" --datetime "2026-12-10
 含新增书证、分级时段、千里岁运关系或新版收付与动变说明的记录，保存时会按同一分析结果一并生成 Markdown 与 HTML。回滚时用原编号直接读取。对于仅存一种格式的旧记录，回滚前请用原生成版本导出另一种格式，避免旧渲染器省略新书证和时段。
 
 使用 AI 技能时分别解压 bazi-skill.zip 或 liuyao-skill.zip，按宿主方式加载包含 SKILL.md 的学科目录。使用 DSH 时将 tgz 解压至独立目录，在 Node.js 22 或更高版本、DSH 的插件管理器中安装解压出的 package 目录。切换版本时选取相应的安装目录，默认运行资料位于用户目录的 .yi/dsh 下。
+
+**Codex** 使用 `yi-codex.zip`。需要 Node.js 22 或更新版本及上述 Python 环境。将压缩包完整解压到独立目录，保留隐藏的 `.agents` 子目录。进入解压目录后，用支持插件的 Codex CLI 加载本地市场和插件。
+
+```powershell
+codex plugin marketplace add (Get-Location).Path
+codex plugin add yi@yi-local
+```
+
+重新打开 Codex 会话，先用 `yi_kb` 检索“用神”确认工具可用。包内的 MCP 入口通过标准输入输出连接。已由 Magpie 提供这四个工具时，保留原接入方式即可，避免同时加载两份。Codex 插件和 Magpie 默认沿用 `~/.yi/magpie`，可用 `YI_MCP_WORKSPACE` 指定其他位置。显式设置的 `YI_DSH_WORKSPACE` 优先于两端默认路径。按原编号调取历史报告时使用生成它的记录目录，升级不会自动合并不同目录。
+
+本地市场目录采用 [OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins) 的结构。解压后的入口、引擎和技能一起保留，切换版本时在新目录加载整包。

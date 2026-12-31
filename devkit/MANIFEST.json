@@ -19,6 +19,7 @@
       "check_source_provenance.py",
       "expected_tx_core.py",
       "check_expected_transcription.py",
+      "check_warnings_lineage.py",
       "collate_editions.py",
       "check_edition_register.py"
     ],
@@ -93,6 +94,10 @@
     "check_expected_transcription.py": {
       "liuyao": 52,
       "bazi": 47
+    },
+    "check_warnings_lineage.py": {
+      "liuyao": 53,
+      "bazi": 48
     },
     "check_edition_register.py": {
       "liuyao": 55,
