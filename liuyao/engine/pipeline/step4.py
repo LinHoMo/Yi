@@ -113,8 +113,8 @@ def _deferred_change(r: dict, original: str, changed: str, month: str, day: str,
     if not supported or context.get("ask") == "地点":
         return "", "", ""
     instant = (r.get("divination_time") or {}).get("datetime")
-    window = requested_window(r.get("question"), instant, time_question=context.get("ask") == "时间")
-    # 972 行按日时、年月分近远。本实现只认明确的日、周短窗，七日为工程取界。
+    window = requested_window(r.get("question"), instant, chart=r, time_question=context.get("ask") == "时间")
+    # 972 行按日时、年月分近远。本实现只认明确的小时、日、周短窗，七日为工程取界。
     if short_day_window(window, instant):
         return "near_supported", _S4["retreat_near_supported"], ""
     return "", "", ""

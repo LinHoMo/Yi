@@ -1104,6 +1104,105 @@ def test_bad_dates_stop_instead_of_falling_back_to_unrestricted_days(token, reas
             assert "期限待" in text and "候选日按" not in text and "2026-12-22" not in text
 
 
+@pytest.mark.parametrize("token", ["168小时内", "一百六十八个小时之内", "未来168小时", "接下来168小时以内"])
+def test_elapsed_week_matches_seven_days_for_retreat_and_report(token):
+    from engine_format import format_reading_output
+    from feedback_store import extract_yingqi_dates
+
+    def predict(limit):
+        src = chart("manual", f"这位朋友会在{limit}回复我的消息吗？", yao="7,7,9,7,8,8",
+                    datetime_str="2026-06-14 12:00", utc_offset_min=480)
+        return analyze(src)
+
+    day = predict("七天内")
+    hourly = predict(token)
+    for obj in (day, hourly):
+        row = obj["thinking_chain"]["step4_change_analysis"]["details"][0]
+        assert row["retreat_state"] == "near_supported"
+    left, right = day["conclusion"], hourly["conclusion"]
+    for key in ("方向", "最终得分", "judgment", "应期"):
+        assert left[key] == right[key]
+    assert left["应期窗口"]["候选"] == right["应期窗口"]["候选"]
+    assert extract_yingqi_dates(day) == extract_yingqi_dates(hourly)
+    for report in (brief(hourly), render(hourly), render_html(hourly), format_reading_output(hourly)):
+        assert "首尾日期" in report and "具体小时" in report
+        assert all(d in report for d in right["应期窗口"]["候选"])
+
+    longer = predict("169小时内")
+    assert longer["conclusion"]["应期窗口"]["所问时段"]["止"] == right["应期窗口"]["所问时段"]["止"]
+    assert longer["thinking_chain"]["step4_change_analysis"]["details"][0].get("retreat_state") != "near_supported"
+
+
+@pytest.mark.parametrize("token,stop,near", [
+    ("一小时内", "2026-12-31", True), ("两小时内", "2027-01-01", True),
+    ("二十四个小时内", "2027-01-01", True), ("168小时内", "2027-01-07", True),
+    ("169小时内", "2027-01-07", False), ("999小时内", "2027-02-11", False),
+])
+def test_elapsed_hour_bounds_use_the_clock(token, stop, near):
+    from timing import requested_window, short_day_window
+    when = "2026-12-31 22:30"
+    win = requested_window(token + "能见面吗", when)
+    assert win == {"原词": token, "起": "2026-12-31", "止": stop}
+    assert short_day_window(win, when) is near
+
+
+@pytest.mark.parametrize("token,issue", [
+    ("0小时内", "hours"), ("-24小时内", "hours"), ("1.5小时内", "hours"),
+    ("半小时内", "hours"), ("1000小时内", "hours"), ("999999999小时内", "hours"),
+    ("12小时内或48小时内", "ambiguous"), ("1到3小时内", "ambiguous"),
+    ("24小时内还是三天内", "ambiguous"), ("12月20日或24小时内", "ambiguous"),
+])
+def test_invalid_hour_windows_do_not_release_unbounded_dates(token, issue):
+    from engine_format import format_reading_output
+    from feedback_store import extract_yingqi_dates
+    a = _reading(f"这位朋友会在{token}回复我的消息吗？")
+    win = a["conclusion"]["应期窗口"]
+    assert win["期限限制"]["限制"] == issue
+    assert not win["候选"] and not a["conclusion"]["应期"] and not extract_yingqi_dates(a)
+    for report in (brief(a), render(a), render_html(a), format_reading_output(a)):
+        assert "期限待确认" in report and "候选日按" not in report
+
+
+def test_hour_window_background_clock_precision_and_dst():
+    from timing import requested_window
+    when = "2026-06-14 12:00"
+    q = "过去48小时内没收到回复，未来24小时内能回复吗？"
+    assert requested_window(q, when)["原词"] == "未来24小时内"
+    assert requested_window("近两小时一直没回，何时能回复？", when, time_question=True) is None
+    for missing in ("2026-06-14", "", None, "2026-06-14 12"):
+        assert requested_window("24小时内能收到吗", missing)["限制"] == "clock"
+    for options in ({"datetime_str": when, "certainty": "branch"},
+                    {"datetime_str": "2023-11-05 01:30", "tz": "America/New_York"}):
+        src = chart("manual", "朋友会在24小时内回复我吗？", yao="7,7,9,7,8,8", **options)
+        assert analyze(src)["conclusion"]["应期窗口"]["期限限制"]["限制"] == "clock"
+    src = chart("manual", "朋友会在24小时内回复我吗？", yao="7,7,9,7,8,8",
+                datetime_str="2026-03-07 23:30", tz="America/New_York")
+    assert analyze(src)["conclusion"]["应期窗口"]["所问时段"]["止"] == "2026-03-09"
+
+
+@pytest.mark.parametrize("profile,question", [
+    (None, "这位朋友会在1小时内回复我的消息吗？"),
+    (None, "这位朋友会在一天内回复我的消息吗？"),
+    ("liuyao.profile.yimao", "客户会在1小时内回款吗？"),
+])
+def test_empty_window_stops_public_answer_and_dates(profile, question):
+    from copy import deepcopy
+    from engine_format import format_reading_output
+    from feedback_store import extract_yingqi_dates
+    src = chart("manual", question, yao="7,7,7,7,8,7",
+                datetime_str="2026-06-14 12:00")
+    a = analyze(src, profile_id=profile)
+    assert not a["conclusion"]["应期窗口"]["候选"] and not a["conclusion"]["应期"]
+    assert not extract_yingqi_dates(a)
+    original = deepcopy(a)
+    detail = format_reading_output(a)
+    assert a == original
+    assert "五步思维链分析" in detail and "判　语：期内无候选" in detail
+    assert "综合评分" not in detail and "◖ 吉 ◗" not in detail
+    for report in (brief(a), render(a), render_html(a), detail):
+        assert "期内无候选" in report and "候选日按" not in report and "2026-06-16" not in report
+
+
 def test_background_date_does_not_replace_the_actual_deadline():
     from timing import requested_window
     when = "2026-12-10 15:00"

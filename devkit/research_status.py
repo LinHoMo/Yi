@@ -9,52 +9,87 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAM = {
-    "bazi": ("强弱及格局对日界和时干的敏感性", "明确结构到限期事件的映射和弃权条件",
-             ("zi_boundary", "check_zi_series", "zi_effects", "calendar_sensitivity")),
-    "liuyao": ("动静变化、得分交互及改档条件", "核对用神、方向与约定期限的对应关系",
-               ("motion_effects",)),
+    "bazi": ("强弱及格局对日界和时干的敏感性", "用八字结构特征研究首门兴趣课能否在 90 天内结课",
+             "在注册前核对特征、弃权条件和原始出生信息对照",
+             ("zi_boundary", "check_zi_series", "zi_effects", "calendar_sensitivity", "bazi_features")),
+    "liuyao": ("动静变化、得分交互及改档条件", "用六爻方向研究指定朋友能否在 7 天内以文字回复私信",
+               "在注册前核对取用、判向、弃权和期限的一致性",
+               ("motion_effects", "liuyao_direction")),
 }
-COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control", "verify_study")
+COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
+          "verify_study", "event_pilot")
 
 
-def inventory(root=ROOT):
+def inventory(root=ROOT, subject=None):
     result = {}
-    for subject, (scope, next_step, scripts) in PROGRAM.items():
-        paths = [f"{subject}/docs/MATH-MODEL.md", "docs/FORECAST-PROTOCOL.md",
-                 *(f"devkit/research/{name}.py" for name in (*scripts, *COMMON))]
+    subjects = PROGRAM if subject is None else (subject,)
+    for name in subjects:
+        scope, candidate, next_step, scripts = PROGRAM[name]
+        paths = [f"{name}/docs/MATH-MODEL.md", f"{name}/docs/EVENT-PILOT.md",
+                 "docs/FORECAST-PROTOCOL.md",
+                 *(f"devkit/research/{script}.py" for script in (*scripts, *COMMON))]
         files = {}
         for path in paths:
             data = (root / path).read_bytes()
             if not data.strip():
                 raise ValueError(f"研究材料为空 {path}")
             files[path] = hashlib.sha256(data).hexdigest()
-        result[subject] = dict(structural_scope=scope, files=files, next_step=next_step,
-                               primary="background_with_fallback", secondary="historical",
-                               release_scope="research_only", real_world_gain="not_established")
+        result[name] = dict(structural_scope=scope, files=files, next_step=next_step,
+                            event_candidate=candidate, coverage_check="synthetic_only",
+                            registered=False, confirmatory=False,
+                            primary="background_with_fallback", secondary="historical",
+                            release_scope="research_only", real_world_gain="not_established")
     return result
 
 
-def selftest():
+def selftest(root=ROOT):
+    catalog = inventory(root)
+    # 独立列出归属，避免新增材料从清单中漏掉时，负例也随之消失。
+    modules = {"bazi": "bazi_features", "liuyao": "liuyao_direction"}
+    shared = "devkit/research/event_pilot.py"
+    owners = {shared: set(modules)}
+    for subject, module in modules.items():
+        for path in (f"{subject}/docs/MATH-MODEL.md", f"{subject}/docs/EVENT-PILOT.md",
+                     f"devkit/research/{module}.py"):
+            owners[path] = {subject}
+    for path, expected in owners.items():
+        actual = {s for s, item in catalog.items() if path in item["files"]}
+        if actual != expected:
+            raise ValueError(f"研究材料归属有误 {path}")
     with tempfile.TemporaryDirectory() as work:
         base = Path(work)
-        catalog = inventory()
         for item in catalog.values():
             for path in item["files"]:
                 f = base / path
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_bytes(b"sample")
-        for subject in PROGRAM:
-            p = base / subject / "docs/MATH-MODEL.md"
+        clean = inventory(base)
+        for path, expected in owners.items():
+            p = base / path
             p.unlink()
+            for subject in PROGRAM:
+                if subject not in expected:
+                    if inventory(base, subject) != {subject: clean[subject]}:
+                        raise ValueError(f"{subject} 清单受其它学科影响 {path}")
+                    continue
+                try:
+                    inventory(base, subject)
+                except FileNotFoundError as exc:
+                    if Path(exc.filename) != p:
+                        raise
+                else:
+                    raise ValueError(f"{subject} 材料缺失未拒绝 {path}")
+            p.write_bytes(b"  \n")
             try:
                 inventory(base)
-            except FileNotFoundError as exc:
-                if Path(exc.filename) != p:
+            except ValueError as exc:
+                if path not in str(exc):
                     raise
             else:
-                raise ValueError(f"{subject} 模型说明缺失未拒绝")
+                raise ValueError(f"空白材料未拒绝 {path}")
             p.write_bytes(b"sample")
-    return {"selftest": "ok", "missing_documents_rejected": list(PROGRAM)}
+    return {"selftest": "ok", "missing_documents_rejected": list(PROGRAM),
+            "missing_and_empty_rejected": sorted(owners), "subject_isolation": "ok"}
 
 
 def replay(subject):
@@ -73,30 +108,33 @@ def replay(subject):
         else:
             run("motion_effects")
         for script in ("devkit/research/background.py", "devkit/research/forecast_audit.py",
-                       "devkit/research/verify_study.py"):
-            subprocess.run([sys.executable, "-B", script, "--selftest"], cwd=ROOT, check=True)
+                       "devkit/research/verify_study.py", "devkit/research/event_pilot.py"):
+            flags = ["--subject", subject] if script.endswith("/event_pilot.py") else []
+            subprocess.run([sys.executable, "-B", script, "--selftest", *flags], cwd=ROOT, check=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     modes = ap.add_mutually_exclusive_group()
-    modes.add_argument("--selftest", action="store_true", help="仅用临时目录检查漏件")
+    modes.add_argument("--selftest", action="store_true", help="核对材料归属，在临时目录验证缺件与空白拒绝")
     modes.add_argument("--json", action="store_true", help="列出工具与资料的文件摘要")
-    modes.add_argument("--replay", choices=PROGRAM, help="重放本科结构实验及背景对照工具合成自检")
+    modes.add_argument("--replay", choices=PROGRAM, help="重放本科结构实验、事件候选覆盖检验和公共合成自检")
     args = ap.parse_args()
     try:
         if args.selftest:
             print(json.dumps(selftest()))
             return
-        catalog = inventory()
+        catalog = inventory(subject=args.replay)
         if args.json:
             print(json.dumps(catalog, ensure_ascii=False, indent=2))
             return
         if args.replay:
             replay(args.replay)
-        print("研究资料清单，主比较为同题背景基线。未评阅任何个人结果。")
+        print("主比较采用同题背景基线。覆盖检验仅使用合成输入，未评阅个人结果。")
+        print("研究方案未注册，现实增益未证实，暂不作确认性结论。")
         for subject, data in catalog.items():
-            print(subject, data["structural_scope"], "｜下一步", data["next_step"], "｜现实增益未证实")
+            print(subject, data["structural_scope"], "｜研究候选", data["event_candidate"],
+                  "｜下一步", data["next_step"])
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         ap.error(str(exc))
 

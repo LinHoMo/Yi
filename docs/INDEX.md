@@ -10,6 +10,7 @@
 |---|---|---|
 | 复算推演过程 | [强弱与格局](../bazi/docs/MATH-MODEL.md) | [得分与改档](../liuyao/docs/MATH-MODEL.md) |
 | 追溯规则分歧 | [八字流派与异说](../docs/SCHOOL-INDEX.bazi.md) | [六爻流派与异说](../docs/SCHOOL-INDEX.liuyao.md) |
+| 核对事件映射与停判 | [兴趣课结课](../bazi/docs/EVENT-PILOT.md) | [指定朋友回复](../liuyao/docs/EVENT-PILOT.md) |
 | 查修复结论和口径变更 | [八字变更日志](../bazi/docs/CHANGELOG.md) | [六爻变更日志](../liuyao/docs/CHANGELOG.md) |
 
 比较子时分日规则时，先看[边界研究与复算](../docs/BOUNDARY-RESEARCH.md)，再用[八字配对盲评预注册模板](../docs/BOUNDARY-PREREGISTRATION.md)区分历法、主观贴合感和前瞻事件。

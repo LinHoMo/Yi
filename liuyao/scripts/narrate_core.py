@@ -200,6 +200,8 @@ def timing_sentence(result: dict, *, comparison: bool = False) -> str:
     if limit:
         interval = limit["起"] + (f" 至 {limit['止']}" if limit["起"] != limit["止"] else "")
         prefix = f"所问{limit['原词']}为 {interval}。"
+        if "小时" in limit["原词"]:
+            prefix += _NARRATIVE_TPL["reading"]["hour_projection"]
     unit = window.get("所问单位")
     periods = window.get("分级候选") or []
     months = window.get("候选月") or []

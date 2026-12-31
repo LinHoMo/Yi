@@ -369,7 +369,7 @@ def _dates(h: dict, step2: dict, strength: dict, branch_case: str) -> list[dict]
     else:
         rule, targets = "衰待扶", [b for b in EARTHLY_BRANCHES if BRANCH_ELEMENTS[b] == el]
     start = datetime.fromisoformat(when)
-    limit = requested_window(h.get("question"), when, time_question=step2["question_context"]["ask"] == "时间")
+    limit = requested_window(h.get("question"), when, chart=h, time_question=step2["question_context"]["ask"] == "时间")
     if limit and limit.get("限制"):
         return []
     if limit:

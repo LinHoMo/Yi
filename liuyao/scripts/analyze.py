@@ -150,7 +150,7 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
     unit = requested_unit(result.get("question")) if context.get("ask") == "时间" else ""
     limit = None
     if context.get("ask") != "地点":
-        limit = requested_window(result.get("question"), instant,
+        limit = requested_window(result.get("question"), instant, chart=result,
                                  time_question=context.get("ask") == "时间")
     rejected = limit if limit and limit.get("限制") else None
     projected = []

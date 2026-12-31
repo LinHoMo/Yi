@@ -480,7 +480,87 @@ def _civil_window(text: str, anchor: date) -> dict | None:
     return found[0] if found else None
 
 
-def requested_window(question: str, instant: str, *, time_question: bool = False) -> dict | None:
+_HOUR_TOKEN = re.compile(
+    r"(?P<ahead>未来|接下来|(?<!最)近)?"
+    r"(?P<count>[-+−－负\d.．点零〇一二两三四五六七八九十百千万半]+)个?小时"
+    r"(?P<within>之内|以内|内)?"
+)
+
+
+def _hours(token: str) -> int | None:
+    """与日时长相同，至多三位整数。整段校验，避免把负数、小数或长数字截尾。"""
+    match = _HOUR_TOKEN.fullmatch(token)
+    if not match:
+        return None
+    raw = match["count"]
+    if re.fullmatch(r"\d{1,3}", raw):
+        return int(raw) or None
+    digit = "[一二两三四五六七八九]"
+    if not re.fullmatch(rf"(?:{digit}百(?:[零〇]{digit}|{digit}十{digit}?)?|{digit}?十{digit}?|{digit})", raw):
+        return None
+    hundreds, sep, rest = raw.partition("百")
+    return 100 * _CN_NUM[hundreds] + _parse_count(rest) if sep else _parse_count(raw)
+
+
+def _hour_end(instant: str, hours: int, chart: dict | None) -> datetime | None:
+    if not isinstance(instant, str) or not re.search(r"[T ]\d{2}:\d{2}", instant):
+        return None
+    policy = (chart or {}).get("calendar_policy") or {}
+    base = ((chart or {}).get("divination_time") or {}).get("time_base") or {}
+    if (chart is not None and policy.get("anchor_uncertainty") != "minute") or "dst_fold" in base:
+        return None
+    try:
+        start = datetime.fromisoformat(instant)
+        delta = timedelta(hours=hours)
+        if base.get("tz"):
+            # 有夏令时的地区按真实经过时长推进，再转回原地民用日期。
+            from datetime import timezone
+            from time_tz import resolve_zone
+            zone = resolve_zone(base["tz"])
+            utc = datetime.fromisoformat(base["instant_utc"]).replace(tzinfo=timezone.utc)
+            if utc.astimezone(zone).replace(tzinfo=None) != start:
+                return None
+            return (utc + delta).astimezone(zone)
+        return start + delta
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return None
+
+
+def requested_window(question: str, instant: str, *, time_question: bool = False,
+                     chart: dict | None = None) -> dict | None:
+    """小时窗只投影为覆盖到的民用日期，近事另按实际时长判断。"""
+    if "小时" not in (question or ""):
+        return _calendar_window(question, instant, time_question=time_question)
+    text = re.sub(r"\s+", "", question)
+    tokens = []
+    for m in _HOUR_TOKEN.finditer(text):
+        head, tail = text[:m.start()], text[m.end():]
+        if head.endswith(("过去", "最近", "此前", "之前", "已等", "已经等了")):
+            continue
+        if re.match(r"(?:一直|已经|曾经|刚刚|已|没|未|前)", tail):
+            continue
+        if (re.search(r"[\d一二两三四五六七八九十](?:到|至|或|还是|天|日|周|小时或|小时还是)$", head)
+                or tail.startswith(("半", "零"))):
+            return {"原词": m[0], "限制": "ambiguous"}
+        if not (m["ahead"] or m["within"]):
+            continue
+        tokens.append(m[0])
+    other = _calendar_window(_HOUR_TOKEN.sub("", text), instant, time_question=time_question)
+    if not tokens:
+        return other
+    if other or len(tokens) != 1:
+        return {"原词": "、".join(tokens + ([other["原词"]] if other else [])), "限制": "ambiguous"}
+    token = tokens[0]
+    hours = _hours(token)
+    if not hours:
+        return {"原词": token, "限制": "hours"}
+    end = _hour_end(instant, hours, chart)
+    if end is None:
+        return {"原词": token, "限制": "clock"}
+    return {"原词": token, "起": datetime.fromisoformat(instant).date().isoformat(), "止": end.date().isoformat()}
+
+
+def _calendar_window(question: str, instant: str, *, time_question: bool = False) -> dict | None:
     """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
     # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
     text = re.sub(r"\s+", "", question or "")
@@ -605,10 +685,13 @@ def requested_unit(question: str) -> str:
 
 
 def short_day_window(window: dict | None, instant: str) -> bool:
-    """近事按起卦日至截止日的距离判定。具体日号不因带年月前缀变为远事。"""
+    """近事按所问小时数或起卦日至截止日的距离判定。具体日号不因带年月前缀变为远事。"""
     if not window or window.get("限制"):
         return False
     token = window["原词"]
+    if "小时" in token:
+        hours = _hours(token)
+        return hours is not None and hours <= 7 * 24
     if re.search(r"[年月季]", token) and not re.search(r"[日号]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}", token):
         return False
     return 0 <= (date.fromisoformat(window["止"]) - datetime.fromisoformat(instant).date()).days <= 7

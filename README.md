@@ -7,13 +7,14 @@ Yi 分开研究八字与六爻。核心问题是**在同一批未见结局的事
 | 工作 | 八字 | 六爻 |
 |---|---|---|
 | 数学定义与复算 | [强弱和格局](bazi/docs/MATH-MODEL.md)已按日界和时干分解 | [得分与改档](liuyao/docs/MATH-MODEL.md)已检验单爻变化和多爻交互 |
-| 首项现实验证 | 需定义结构到限期事件的可检验映射及弃权条件 | 需核实取用、判向和问题期限能否同时满足 |
+| 限期事件候选 | [90 天结课](bazi/docs/EVENT-PILOT.md)比较同一背景模型加入生扶、克泄耗前后的错判 | [七天回复](liuyao/docs/EVENT-PILOT.md)直接判断证据不足，另设仅用合格历史学习的对照 |
 | 相对背景的增益 | 尚未证实 | 尚未证实 |
 
 [能力声明与验收阶段](CAPABILITY.md) · [同题背景对照协议](docs/FORECAST-PROTOCOL.md) · [子时研究与复算](docs/BOUNDARY-RESEARCH.md)
 
 ```powershell
 python -B devkit/research_status.py
+python -B devkit/research/event_pilot.py --selftest --json
 python -B devkit/research_status.py --replay bazi
 python -B devkit/research_status.py --replay liuyao
 ```

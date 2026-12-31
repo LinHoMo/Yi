@@ -1,3 +1,9 @@
+## 2026-12-31 · 第八百七十八批（结课试点与逐人封存复核）
+
+- [结课先导设计](EVENT-PILOT.md)从原生分析取生扶、克泄耗两项，在同一训练集、相同预处理和惩罚下与仅背景比较。按 2,160 小时窗核定，历史不完整时停止，验证缺结构仍保留人和弃权。候选不进入交付路径。
+- 以 29b3780d 为起点复核 108 个合成时刻，得到 72 对不同取值。另以正式程序产生 192 份合成结构，平衡标签时两臂各错 48/96。人为绑定与反转验证标签时结果相反，说明该设计允许失败，不构成现实增益证据。
+- 研究入口按人绑定训练资料、版本、背景、结构与双臂方向，核验按收据拒收换人或改窗。原基线字段白名单不变。书源覆盖表新增受扫描文件为本科试点文档。原古籍计分与真值不变，限期事件的错判差不能与书证对齐分比较。
+
 ## 2026-12-31 · 第八百七十七批（从格计算精简与同题错配对照）
 
 - 合并从格的重复遍历、透干与相邻冲检查。五个命令行入口共用单次传参检查和报错逻辑。以 6515cc7e 作对照，20,736 组合成强弱对象、72 份完整报告及另 8,000 组从格结果一致。书源覆盖工具重算后只增加一份受扫描源码。
@@ -118,14 +124,6 @@
 - **基线、账台与登记同步**：`bazi/dev_tools/check.py` 的 `BASELINE.holdout` 99.5→100.0、`DIM_HITS.holdout`（pillars 227→232、ten_gods/hidden_stems 208→213）、`FULL_CASES.holdout` 292→297；`bazi/dev_tools/check_floors.snapshot.json` 同批上抬（batch `2026-12-27-mp-instant`）；`bazi/README.md`、`bazi/docs/EVAL-PLAN.md`、`CAPABILITY.md`、`liuyao/dev_tools/readout_ledger.py`（bazi.holdout 与分维）同步回挂。账台 `QUICK_SKIP` 的 bazi.holdout 分维标签自上批改标签后陈旧未匹配、导致名义跳过 5 实跑 43，本批修正为现行标签（232/232 213/213×2 51/51 53/53 19/20）；`bazi/tests/write_sites_test.py` 写点指纹按新增同步写行补为两条。**全量账台另抓一处 863 批遗留登记**：`bazi(tiaohou94.1 … b39c0)` 自调候修正后实际已是 tiaohou 100.0／b=42 c=0，但该项在 quick 跳过集内未显形；本批按实重挂为 `bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)`。复跑全量账台 **47/47 全一致（bad=0）**；quick 为 41/47、跳过 6、bad=0。
 - **验证**：`floor_ratchet_test.py`、`write_sites_test.py`（46 写方／105 行写操作）、`entry_docs_test.py`、`chlog_window_test.py`（滑窗第864→850批、索引最大第849批）全过；`bazi/dev_tools/check.py` 全量 rc=0；`scripts/ci_fast.py --stop-on-error` 6 步全过；根 pytest 171 passed／1 failed，唯一红为既知 `data_tracking_test` 报 `bazi/data/cases/qianli_candidates.json` 尚未 git 入库（本批未 commit/stage，不放宽门）。
 - 未改引擎判据、案例书载真值、expected、计分口径与金标准指纹；旧 99.5／98.9 及更早读数归档，与本批不可比。
-
-## 2026-12-27 · 第八百六十三批（调候案例 instant 反查修正：tiaohou 满分）
-
-- **修 `dev_tools/build_tiaohou_cases.py` 的调候案例反查口径**：`find_datetimes()` 旧用内核默认 `day` 边界扫 1984–2003 的公历时刻，而引擎 `chart` 用 **instant** 边界。结果八例调候案例的 `pillars.datetime` 落在交节当天 10:00，在 instant 口径下仍属上月，`tiaohou` 表取错月令——tune 掉 3 例（MT455/464/474）、holdout 掉 3 例（MT034/035/045）。
-- **修复与同步**：构建器改走 `ganzhi_of(..., boundary="instant")`，新增 `sync_existing_datetimes` 与 `--sync-only`（只同步存量 datetime，不新增案例），并同步 **8 例** `bazi_classical_cases.json` 的 datetime；不改 `expected`、`source_quote`、`content_key`。
-- **实测读数（第八百六十三批，新旧不可比）**：`bazi/eval/evaluate.py --split tune` **95.1% → 100.0%**（n=61，tiaohou 60/60）；`--split holdout` **98.9% → 99.5%**（n=298，tiaohou 51/51，pattern 53/53，pillars 227/232、ten_gods/hidden_stems 208/213）。这些是古籍案例对齐分，不代表现实预测命中率。
-- **基线与登记同步**：`bazi/dev_tools/check.py` 的 `BASELINE` 按实测重挂（tune 95.1→100.0、holdout 98.9→99.5）、`DIM_HITS`（tune tiaohou 57→60、holdout 48→51）、`FULL_CASES`（tune 58→61、holdout 289→292）；`bazi/README.md`、`bazi/docs/EVAL-PLAN.md`、`CAPABILITY.md`、`liuyao/dev_tools/readout_ledger.py`（bazi.holdout 与分维）同步回挂；quick ledger bad=0。构建器 UTF-8 守卫提前到 argparse 前，修 CLI 编码门。`bazi/dev_tools/check_floors.snapshot.json` 同步上抬到同批实测值（batch `2026-12-27-tiaohou-instant`），`floor_ratchet_test.py` 由红转绿；`check.py` 顶部口径注释同步改为 100.0/99.5 与 292/298。
-- 未改引擎判据、案例书载真值与计分口径；旧 98.9／95.1 归档，与 863 后不可比。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

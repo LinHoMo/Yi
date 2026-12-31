@@ -161,6 +161,8 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/paired_scores.py", "--selftest"], "G 三级评测", 120),
     Step("math_materials", "两科模型说明与研究工具漏件反例",
          ["-python-", "devkit/research_status.py", "--selftest"], "G 三级评测", 120),
+    Step("event_pilot", "按科检验事件研究候选的合成输入覆盖与弃权",
+         ["-python-", "devkit/research/event_pilot.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("motion_math", "六爻动静的一阶效应、纯交互、零方差与缺格",
          ["-python-", "devkit/research/motion_effects.py", "--selftest"], "G 三级评测", 120),
     Step("background_model", "背景对照拟合和时间隔离",

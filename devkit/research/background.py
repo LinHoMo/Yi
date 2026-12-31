@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import json
 from math import exp, fsum, isfinite, log, log1p, sqrt
 from pathlib import Path
+import re
 import sys
 
 if __package__:
@@ -45,7 +46,7 @@ def read_study(path):
     return common.read_study(path, background=True)
 
 
-def _rows(rows, group, cutoff, features, seen, training):
+def _rows(rows, group, cutoff, features, seen, training, *, names=(), extra=None):
     label, date_key = ("history", "observed_at") if training else ("predict", "as_of")
     required = {"unit_id", "x", date_key}
     if training:
@@ -62,7 +63,19 @@ def _rows(rows, group, cutoff, features, seen, training):
             low, high = BOUNDS.get(key, (0, float("inf")))
             require(type(v) in (int, float) and isfinite(v) and low <= v <= high
                     and (key not in INTEGER or type(v) is int), where + key + " 非法或缺失")
-        yield tuple(float(x[k]) for k in features)
+        values = tuple(float(x[k]) for k in features)
+        if names:
+            # 仅在背景行通过原校验后按单位取值，不能依赖附加表的行序或键序。
+            fields = extra.get(row["unit_id"])
+            require(isinstance(fields, dict) and set(fields) == set(names), where + "附加字段缺失或多余")
+            for name in names:
+                v = fields[name]
+                if group["subject"] == "liuyao":
+                    require(common.binary(v), where + name + " 须为整数 0 或 1")
+                else:
+                    require(type(v) in (int, float) and isfinite(v), where + name + " 须为有限数值")
+            values += tuple(float(fields[k]) for k in names)
+        yield values
 
 
 def _dot(a, b):
@@ -155,13 +168,18 @@ class Model:
 
 def fit(*, subject, topic, version, train_end, features, history):
     """只接收历史集。冻结特征顺序、历史均值、总体标准差及回归参数。"""
+    return _fit(subject=subject, topic=topic, version=version, train_end=train_end,
+                features=features, history=history)
+
+
+def _fit(*, subject, topic, version, train_end, features, history, names=(), extra=None):
     group = dict(subject=subject, topic=topic, version=version)
     require(all(common.valid_name(v, printable=True) for v in group.values()) and subject in FIELDS,
             "无效科别、专题或版本")
     require(isinstance(features, list) and features and all(k in FIELDS[subject] for k in features)
             and len(set(features)) == len(features), "须选本科允许的非重复背景字段")
     seen = set()
-    data = list(_rows(history, group, timestamp(train_end), features, seen, True))
+    data = list(_rows(history, group, timestamp(train_end), features, seen, True, names=names, extra=extra))
     y = [r["outcome"] for r in history]
     require(set(y) == {0, 1}, "历史须同时包含 0 和 1，未建立背景模型")
     means, scales = [], []
@@ -174,14 +192,26 @@ def fit(*, subject, topic, version, train_end, features, history):
         scales.append(deviation)
     design = [_transform(r, means, scales) for r in data]
     beta, count, gradient = _optimize(design, y)
-    return Model(subject, topic, version, train_end, tuple(features), frozenset(seen), sum(y),
+    return Model(subject, topic, version, train_end, tuple(features) + names, frozenset(seen), sum(y),
                  tuple(means), tuple(scales), beta, count, gradient)
 
 
 def predict(model, rows):
     """同批预测绑定匿名单位。只使用已冻结的模型，不读结局。"""
+    return _predict(model, rows)
+
+
+def _predict(model, rows, *, names=(), extra=None):
     group = {k: getattr(model, k) for k in GROUP}
-    data = list(_rows(rows, group, timestamp(model.train_end), model.features, set(model.units), False))
+    seen = set(model.units)
+    features = model.features[:-len(names)] if names else model.features
+    if names and isinstance(rows, list) and not rows:
+        data = []  # 仅增强入口允许外层已把全部预测行标为弃权。
+    else:
+        data = list(_rows(rows, group, timestamp(model.train_end), features, seen, False,
+                          names=names, extra=extra))
+    if names:
+        require(extra.keys() == seen, "附加表须恰好覆盖历史和预测单位")
     result = []
     for row, x in zip(rows, data):
         p = _sigmoid(_dot(_transform(x, model.means, model.scales), model.beta))
@@ -191,10 +221,35 @@ def predict(model, rows):
 
 
 def run(study):
+    return _run(study)
+
+
+def run_augmented(design, feature_names, extra_by_id) -> dict:
+    """仅供研究模块传入事前定义的结构特征。调用方负责来源、历史完整窗口及弃权记录。
+
+    六爻只允许七天回复学习专题使用一列通用方向。方向作为协变量，系数由历史结局拟合。
+    同一份筛选后的设计中，每个历史及预测单位均须有完整特征。允许筛选后预测集为空。
+    不接受将这些列直接放进背景 x，也不从命令行或用户文件提取附加列名。
+    """
+    require(isinstance(design, dict) and design.get("subject") in ("bazi", "liuyao"), "无效增强比较科别")
+    if design["subject"] == "liuyao":
+        require(design.get("topic") == "reply_7d_learned" and feature_names == ("liuyao_proxy",),
+                "六爻增强比较仅允许 reply_7d_learned 的 liuyao_proxy 单列")
+    reserved = TOP.union(*FIELDS.values(), {"unit_id", "outcome", "observed_at", "as_of", "x",
+                                           "model", "baseline", "probability", "state", "resolved_at"})
+    require(isinstance(feature_names, tuple) and 1 <= len(feature_names) <= 3
+            and all(isinstance(k, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", k)
+                    and k.lower() not in reserved for k in feature_names)
+            and len(set(feature_names)) == len(feature_names), "附加字段须为 1 至 3 个独立英文标识")
+    require(isinstance(extra_by_id, dict), "附加表须按匿名单位编号索引")
+    return _run(design, names=feature_names, extra=extra_by_id)
+
+
+def _run(study, *, names=(), extra=None):
     require(isinstance(study, dict) and set(study) == TOP, "研究字段缺失或多余")
     try:
-        model = fit(**{k: v for k, v in study.items() if k != "predict"})
-        predictions = predict(model, study["predict"])
+        model = _fit(**{k: v for k, v in study.items() if k != "predict"}, names=names, extra=extra)
+        predictions = _predict(model, study["predict"], names=names, extra=extra)
     except ArithmeticError as exc:
         raise ValueError("数值超出可计算范围") from exc
     n, pos = len(model.units), model.positives
@@ -207,6 +262,92 @@ def run(study):
                          intercept=model.beta[0], slopes=dict(zip(model.features, model.beta[1:])),
                          iterations=model.iterations, gradient_inf=model.gradient, tolerance=TOL,
                          threshold=0.5), predictions=predictions)
+
+
+def _test_augmented(study, reference):
+    # 背景列与附加列在历史中均为常数。预测列即使变化，也只能输出原历史方向。
+    history = study["history"]
+    rows = history + study["predict"]
+    constant = {r["unit_id"]: {"fixed": 0.25} for r in rows}
+    constant["p0"]["fixed"] = -1
+    no_gain = run_augmented(study, ("fixed",), constant)
+    require(no_gain["predictions"] == reference["predictions"] and no_gain["fit"]["scale"]["fixed"] == 0
+            and all(p["baseline"] == 0 for p in no_gain["predictions"]), "常数特征改变方向")
+
+    balanced = deepcopy(study)
+    balanced["history"][-1]["outcome"] = 1
+    names = ("z_fixed", "signal", "a_fixed")
+    extra = {r["unit_id"]: {"a_fixed": 2, "signal": value, "z_fixed": -0.5}
+             for r, value in zip(rows, (-1, -1, 1, 1, -1, 0, 1))}
+    extra = dict(reversed(extra.items()))
+    original = deepcopy((balanced, extra))
+    base = run(balanced)
+    result = run_augmented(balanced, names, extra)
+    slope = result["fit"]["slopes"]["signal"]
+    require(result["features"] == balanced["features"] + list(names)
+            and abs(slope - 4/(1+exp(slope))) < 1e-7
+            and [r["baseline"] for r in base["predictions"]] == [1, 1, 1]
+            and [r["baseline"] for r in result["predictions"]] == [0, 1, 1]
+            and (balanced, extra) == original, "附加特征未按指定单位和列序拟合")
+    changed = run_augmented(balanced, names, dict(extra, p2=dict(extra["p2"], signal=-10)))
+    require(result["fit"] == changed["fit"] and result["predictions"][:2] == changed["predictions"][:2]
+            and changed["predictions"][2]["baseline"] == 0, "预测特征泄漏到拟合或其他预测")
+    alone = run_augmented(dict(balanced, predict=[]), names, {r["unit_id"]: extra[r["unit_id"]] for r in history})
+    require(alone["fit"] == result["fit"] and alone["predictions"] == [], "全弃权预测集影响拟合")
+
+    rejected = 0
+    for invalid in ((), ["a"], ("a", "a"), ("a", "b", "c", "d"), ("outcome",),
+                    ("course_hours",), ("age_band",), ("非法",), (" field",)):
+        rejected += common.check_rejection(run_augmented, balanced, invalid,
+                                           {uid: dict.fromkeys(invalid, 1) for uid in extra})
+    for bad in (None, dict(extra, foreign=extra["p0"]), dict(extra, h0={}),
+                dict(extra, p1=dict(extra["p1"], outcome=1)),
+                {k: v for k, v in extra.items() if k != "h1"},
+                {k: v for k, v in extra.items() if k != "p2"}):
+        rejected += common.check_rejection(run_augmented, balanced, names, bad)
+    for value in (None, True, "1", float("nan"), float("inf"), float("-inf"), 10**400):
+        for uid in ("h1", "p0"):
+            bad = {**extra, uid: dict(extra[uid], signal=value)}
+            rejected += common.check_rejection(run_augmented, balanced, names, bad)
+    for part, patch in (("history", {"observed_at": rows[-1]["as_of"]}), ("history", {"x": {}}),
+                        ("predict", {"unit_id": "h0"}), ("predict", {"outcome": 1}),
+                        ("predict", {"as_of": study["train_end"]})):
+        bad = deepcopy(balanced)
+        bad[part][0].update(patch)
+        rejected += common.check_rejection(run_augmented, bad, names, extra)
+    rejected += common.check_rejection(run_augmented, dict(study, subject="liuyao"), names, extra)
+    bad = deepcopy(study)
+    bad["features"].append("signal")
+    for row in bad["history"] + bad["predict"]:
+        row["x"]["signal"] = 1
+    rejected += common.check_rejection(run, bad)
+    return rejected
+
+
+def _test_liuyao_proxy(study):
+    plan = deepcopy(study)
+    plan["topic"] = "reply_7d_learned"
+    rows = plan["history"] + plan["predict"]
+    for row in rows:
+        if "topic" in row:
+            row["topic"] = plan["topic"]
+        row["x"] = {"wait_hours": 1}
+    names = ("liuyao_proxy",)
+    # 合成历史中代理方向与结局相反。若把通用方向直接当成七天预测，方向断言会失败。
+    extra = {r["unit_id"]: {"liuyao_proxy": v} for r, v in zip(rows, (1, 1, 0, 0, 1, 0, 1))}
+    result = run_augmented(plan, names, extra)
+    require(result["fit"]["slopes"]["liuyao_proxy"] < 0 and result["history"] == run(plan)["history"]
+            and [r["baseline"] for r in result["predictions"]] == [0, 1, 0], "六爻代理列未按历史拟合")
+    rejected = common.check_rejection(run_augmented, study, names, extra)
+    for wrong in (("proxy",), ("liuyao_proxy", "other"), ["liuyao_proxy"]):
+        rejected += common.check_rejection(run_augmented, plan, wrong, {k: dict.fromkeys(wrong, 0) for k in extra})
+    for uid in ("h0", "p0"):
+        for value in (True, 1.0, -1, 2, "1", None):
+            rejected += common.check_rejection(run_augmented, plan, names, {**extra, uid: {"liuyao_proxy": value}})
+    plan["features"].extend(names)
+    for row in rows:
+        row["x"].update(extra[row["unit_id"]])
+    return rejected + common.check_rejection(run, plan)
 
 
 def selftest():
@@ -279,7 +420,9 @@ def selftest():
     for raw in ('{"x":0,"x":1}', "NaN", "Infinity", "-Infinity", "1e999"):
         rejected += common.check_rejection(_loads, raw)
     rejected += common.check_rejection(_optimize, [(1, -1), (1, 1)], [0, 1], max_iter=0)
-    return dict(selftest="ok", synthetic_positive=4, rejected_negative=rejected)
+    rejected += _test_augmented(other, fit2)
+    rejected += _test_liuyao_proxy(study)
+    return dict(selftest="ok", synthetic_positive=9, rejected_negative=rejected)
 
 
 def main():

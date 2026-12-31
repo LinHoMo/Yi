@@ -288,7 +288,10 @@ def format_reading_output(result, chain=None):
     str
         格式化的中文报告文本。
     """
-    if chain is None:
+    window = (result.get("conclusion") or {}).get("应期窗口") or {}
+    bounded = bool(result.get("thinking_chain") and (
+        window.get("所问时段") or window.get("期限限制") or window.get("所问单位")))
+    if chain is None or bounded:
         chain = result.get("thinking_chain", {})
 
     step1 = chain.get("step1_situational_reading", {})
@@ -296,6 +299,13 @@ def format_reading_output(result, chain=None):
     step3 = chain.get("step3_strength_analysis", {})
     step4 = chain.get("step4_change_analysis", {})
     step5 = chain.get("step5_synthesis", {})
+    if bounded:
+        # 完整分析已有时限与停断状态。保留盘面、前四步和引文，不把原始吉凶或未截窗日池当作限时回答。
+        from narrate_core import build_human_narrative
+        narrative = build_human_narrative(result)
+        step5 = {key: step5[key] for key in ("classical_quotes", "hexagram_body_note", "special_pattern")
+                 if key in step5}
+        step5.update(verdict=narrative["reading_label"], verdict_description=narrative["headline"])
 
     dt = result.get("divination_time", {})
     oh = result.get("original_hexagram", {})
@@ -315,7 +325,10 @@ def format_reading_output(result, chain=None):
     lines.extend(build_steps(step1, step2, step3, step4, step5, W))
     lines.extend(build_patterns(aa, step5, sp, W))
     lines.extend(build_trigram(result, W))
-    lines.extend(build_timing(step5, W))
+    if not bounded:
+        lines.extend(build_timing(step5, W))
+    elif narrative["timing_plain"]:
+        lines.extend(["─" * W, "【应期推断】", narrative["timing_plain"], ""])
     lines.extend(build_verdict(step5, W))
 
     return "\n".join(lines)
