@@ -77,7 +77,7 @@ class TestCase(NamedTuple):
     question: str
     expected_use_god: str
     expected_strength_pattern: str
-    expected_verdict_band: str
+    expected_verdict_band: Optional[str]
     key_reasoning_checks: list = []
     expected_net_effect_sign: Optional[str] = None  # 'positive' | 'negative' | 'neutral' | None
     expected_is_liuhe: bool = False
@@ -326,32 +326,20 @@ TEST_CASES = [
     ),
 
     # ------------------------------------------------------------------
-    # Case 09 — 从格检测·用神极弱顺势从强
-    # 当用神极弱(<1.0)且原神无援时,引擎应识别从格并反转判断
-    # ------------------------------------------------------------------
+    # Case 09 — 与 regression_test.py 第三百六十二批校勘的同一合成输入。
+    # 没有书载方向。原注把小过写成鼎，且把未见明爻原神等同无援。
     TestCase(
         id="case_09",
-        name="从格检测·用神极弱",
-        description=(
-            "午月甲午日 测事业。火风鼎（离宫二世卦）。用神官鬼水临日月"
-            "极弱(1.40→可更低于1.0的特殊构造)——水囚于午月(水克火为囚)。"
-            "原神妻财木静而不动。step5特殊格局识别应检测到从格条件:"
-            "用神极弱+原神无援 → 用神弃命从强旺之神。"
-            "此例验证引擎格局识别功能是否正常工作(运行chain并检查"
-            "special_pattern字段)。"
-        ),
-        # 火风鼎 = 上离(101) + 下巽(110); 二爻(9)动(阳动), 五爻(6)动(阴动)
-        date=(2024, 6, 15, 10),      # ≈午月
-        yao_values=[8, 8, 7, 7, 8, 8],  # mostly static Metal(金), use-god Fire(火) weak in Summer
+        name="静卦·原神伏藏·格局边界",
+        description="用神官鬼，六爻安静。原神伏藏不能单独触发失源或反断。",
+        date=(2024, 6, 15, 10),
+        yao_values=[8, 8, 7, 7, 8, 8],
         question="测事业",
         expected_use_god="官鬼",
-        expected_strength_pattern="weak",          # 官鬼极弱
-        expected_verdict_band="inauspicious",       # 常规断法为凶
+        expected_strength_pattern="weak",
+        expected_verdict_band=None,
         expected_net_effect_sign="neutral",
-        key_reasoning_checks=[
-            "从格检测为思维链推理的一部分",
-            "special_pattern字段应存在于step5输出中",
-        ],
+        key_reasoning_checks=["原神伏藏不能直接断失源", "不得按从格反转"],
     ),
 
     # ------------------------------------------------------------------
@@ -509,19 +497,29 @@ def run_test_case(tc: TestCase, verbose: bool = False) -> dict:
     verdict = s5.get("verdict", "")
     fscore = s5.get("final_score", 2.5)
     fscore_val = fscore if isinstance(fscore, (int, float)) else 2.5
-    if tc.expected_verdict_band == "auspicious":
-        verdict_ok = ("吉" in verdict) and fscore_val >= 2.0
-    elif tc.expected_verdict_band == "mixed-fav":
-        verdict_ok = (fscore_val >= 0.5) and ("大凶" not in verdict)
-    elif tc.expected_verdict_band == "mixed-unfav":
-        verdict_ok = ("凶" in verdict) and (fscore_val >= 0.5)
-    else:  # inauspicious
-        verdict_ok = ("凶" in verdict) or fscore_val < 1.5
-    checks.append((
-        "吉凶定性",
-        verdict_ok,
-        f"expected={tc.expected_verdict_band}, verdict={verdict}, score={fscore_val}",
-    ))
+    if tc.expected_verdict_band is None:
+        # 与同一输入的已校勘回归一致，改验可证的结构，不拿引擎输出填吉凶。
+        yuan = s2.get("yuan_shen") or {}
+        special = s5.get("special_pattern") or {}
+        checks.append(("原神伏藏", bool(yuan.get("fu_cang")) and not yuan.get("positions"), str(yuan)))
+        checks.append(("无凭不反断", "pattern" in special
+                       and special["pattern"] not in ("原神绝位·用神失源", "从格")
+                       and special.get("score_adjustment") == s5.get("pattern_adjustment") == 0,
+                       str(special)))
+    else:
+        if tc.expected_verdict_band == "auspicious":
+            verdict_ok = ("吉" in verdict) and fscore_val >= 2.0
+        elif tc.expected_verdict_band == "mixed-fav":
+            verdict_ok = (fscore_val >= 0.5) and ("大凶" not in verdict)
+        elif tc.expected_verdict_band == "mixed-unfav":
+            verdict_ok = ("凶" in verdict) and (fscore_val >= 0.5)
+        else:  # inauspicious
+            verdict_ok = ("凶" in verdict) or fscore_val < 1.5
+        checks.append((
+            "吉凶定性",
+            verdict_ok,
+            f"expected={tc.expected_verdict_band}, verdict={verdict}, score={fscore_val}",
+        ))
 
     # ── Check 4: Net effect sign (if specified) ──
     if tc.expected_net_effect_sign is not None:

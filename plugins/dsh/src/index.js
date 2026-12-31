@@ -12,6 +12,7 @@
  *  · 找不到 Python 时**不装作能用**：插件照常加载，工具如实报错并给出补救路径。
  */
 import { homedir } from 'node:os'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -319,12 +320,12 @@ export function createYiTools({ enableBazi = true, run = runEngine } = {}) {
 
   tools.push({
     name: 'yi_kb',
-    description: '按关键词或规则编号检索独立复核的释义和出处。',
+    description: '检索经独立复核的释义与直接出处。按完整规则或书证编号查询时另列复核参照行，可能包含反例。',
     parameters: {
       type: 'object',
       properties: {
         rule_id: { type: 'string', description: '推演记录中的完整规则编号。' },
-        query: { type: 'string', description: '检索关键词（如 纳甲、用神、应期、调候）。' },
+        query: { type: 'string', description: '关键词或完整书证编号（如 B001-A07）。' },
         discipline: { type: 'string', enum: enableBazi ? ['liuyao', 'bazi'] : ['liuyao'], description: '限定科目，默认搜已启用的科目。' },
         limit: { type: 'integer', description: '最多返回条数，默认 8。' },
       },
@@ -431,6 +432,16 @@ export function apply(ctx, config = {}) {
 // 知识库检索
 // ---------------------------------------------------------------------------
 
+// 索引只含文本、整数、布尔值和空值。按生成器的顺序排列对象键，保留数组顺序。
+function catalogDigest(index) {
+  const { catalog_sha256, ...payload } = index
+  const text = JSON.stringify(payload, (_, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+      : value)
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
 function searchKnowledge(args = {}, enableBazi) {
   const query = String(args.query ?? '').trim()
   const rule = String(args.rule_id ?? '').trim()
@@ -439,10 +450,15 @@ function searchKnowledge(args = {}, enableBazi) {
   const enabled = enableBazi ? ['liuyao', 'bazi'] : ['liuyao']
   if (args.discipline && !enabled.includes(args.discipline)) return '请指定已启用的科目。'
   const hits = []
+  const unavailable = []
   for (const subject of args.discipline ? [args.discipline] : enabled) {
     const file = join(ENGINE_DIR, 'skills', subject, 'data', 'rules', 'reviewed.json')
     const index = readJsonIfExists(file)
-    if (index?.schema !== 'yi-reviewed/1' || index.subject !== subject || !Array.isArray(index.entries)) continue
+    if (index?.schema !== 'yi-reviewed/1' || index.subject !== subject || !Array.isArray(index.entries)
+        || !index.catalog_sha256 || catalogDigest(index) !== index.catalog_sha256) {
+      unavailable.push(subject === 'bazi' ? '八字' : '六爻')
+      continue
+    }
     for (const entry of index.entries) {
       if (!['independent_model', 'external'].includes(entry?.review_status)) continue
       if (!['concept', 'quote', 'rule'].includes(entry.kind)) continue
@@ -453,11 +469,16 @@ function searchKnowledge(args = {}, enableBazi) {
       if (rule && rule !== entry.rule_id) continue
       const source = entry.locations.map(p => p.chapter + ' 第' + p.line + '行').join('、')
       const label = [entry.rule_id, entry.claim_id].filter(Boolean).join(' · ')
-      const hit = [label, entry.summary, entry.book + ' ' + entry.edition + ' ' + source].join('\n')
-      if (!hit.includes(query)) continue
+      let hit = [label, entry.summary, entry.book + ' ' + entry.edition + ' ' + source].join('\n')
+      if (/^B\d{3,}-A\d{2,}$/u.test(query) ? entry.claim_id !== query : !hit.includes(query)) continue
+      const refs = index.review_lines?.[entry.claim_id]
+      if ((rule || query === entry.claim_id || query === entry.rule_id) && Array.isArray(refs) && refs.length) {
+        hit += '\n复核参照（含上下文或反例）　同版第' + refs.join('、') + '行'
+      }
       hits.push(hit)
       if (hits.length >= limit) return hits.join('\n\n')
     }
   }
+  if (unavailable.length) hits.push(unavailable.join('、') + '书证索引缺失或校验失败，暂不引用。')
   return hits.join('\n\n') || '已复核的知识索引中没有匹配条目。'
 }

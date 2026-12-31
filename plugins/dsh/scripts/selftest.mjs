@@ -146,6 +146,17 @@ async function checkEngineRuns() {
       assert(!Object.hasOwn(parameters, 'anyOf'), 'DSH 对象参数不支持 anyOf')
     }
     assert.match(await call('kb', {}), /检索关键词或规则编号/u)
+    const query = { discipline: 'liuyao', query: 'B001-A07' }
+    assert.match(await call('kb', query), /用神章第八 第525行\n复核参照.*第452、527行/u)
+    assert.doesNotMatch(await call('kb', { ...query, query: '用神' }), /复核参照/u)
+    assert.match(await call('kb', { discipline: 'bazi', rule_id: 'qianli.pattern' }), /B010-A08[^]*复核参照.*1385、1386行/u)
+    const catalog = join(skills, 'liuyao', 'data', 'rules', 'reviewed.json')
+    const originalCatalog = readFileSync(catalog)
+    const changed = JSON.parse(originalCatalog)
+    changed.entries[0].summary = '未经审定的替代内容'
+    writeFileSync(catalog, JSON.stringify(changed))
+    assert.match(await call('kb', query), /校验失败/u)
+    writeFileSync(catalog, originalCatalog)
     const run = async (name, args) => {
       const brief = await call(name, args)
       const id = /^run_id：(.+)$/mu.exec(brief)?.[1]

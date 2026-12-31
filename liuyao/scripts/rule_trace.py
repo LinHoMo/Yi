@@ -1,8 +1,9 @@
 """按本次确实执行的分支附上审定材料。领域名、关键词与书名都不能代替规则编号。"""
 from __future__ import annotations
 
-import json
 import re
+
+from yishu_core.review_index import load_rules
 
 from chain_tables import question_subject
 from kernel_path import data_path
@@ -10,40 +11,22 @@ from thinking_chain import YIMAO_PROFILE
 
 
 def reviewed_rules() -> dict[str, list[dict]]:
-    path = data_path("rules", "reviewed.json")
-    try:
-        index = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if (not isinstance(index, dict) or index.get("schema") != "yi-reviewed/1"
-            or index.get("subject") != "liuyao" or not isinstance(index.get("entries"), list)):
-        return {}
-    by_rule = {}
-    for card in index["entries"]:
-        if not isinstance(card, dict) or card.get("kind") != "rule":
-            continue
-        if card.get("review_status") not in ("external", "independent_model"):
-            continue
-        if not all(isinstance(card.get(k), str) and card[k].strip()
-                   for k in ("rule_id", "claim_id", "summary", "book", "edition")):
-            continue
-        if not all(re.fullmatch("[0-9a-f]{64}", str(card.get(k))) for k in ("source_sha256", "review_sha256")):
-            continue
-        refs = card.get("locations")
-        if not isinstance(refs, list) or not refs or not all(
-                isinstance(loc, dict) and loc.get("anchor") and loc.get("chapter")
-                and isinstance(loc.get("line"), int) and loc["line"] > 0 for loc in refs):
-            continue
-        by_rule.setdefault(card["rule_id"], []).append(card)
-    return by_rule
+    return load_rules(data_path("rules", "reviewed.json"), "liuyao")
 
 
 def reviewed_conditions(reading: dict) -> list[dict]:
     """自动对照只引用实际触发且仍能回验的判断依据。单有题类或择日书证不够。"""
     index = reviewed_rules()
-    return [row for row in reading.get("rule_trace") or []
+    rows = [row for row in reading.get("rule_trace") or []
             if row.get("stage") in ("旺衰", "动变", "综合") and (row.get("condition") or "").strip()
             and any(card in index.get(row.get("rule_id"), []) for card in row.get("evidence") or [])]
+    # 变支救应有两解才会在自动复核中停判。仅有旺衰旁证不能说明停判的原因。
+    if ((reading.get("profile") or {}).get("id") == YIMAO_PROFILE
+            and (reading.get("conclusion") or {}).get("方向") == "未定"):
+        active = {(row["stage"], row["rule_id"]) for row in rows}
+        if not {("动变", "liuyao.yimao.change"), ("综合", "liuyao.yimao.priority")} <= active:
+            return []
+    return rows
 
 
 def _effect_label(row: dict) -> str:
@@ -140,6 +123,49 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
         if row.get("changed_branch"):
             branches += "变" + row["changed_branch"]
         add("动变", f"{name}{branches}，{kind}，{_effect_label(row)}", rule)
+
+    # 旁证只解释已触发的局部关系，既不作自动复核依据，也不占用同盘对照的“兼看”。
+    from thinking_chain import DEFAULT_PROFILE
+    if profile_id == DEFAULT_PROFILE:
+        from util import _is_he
+
+        # 《增删卜易》738、1480 行。step4 的日月检查还包括暗动和变支，
+        # 此处只取与明动明细同位、同支的本动爻。泛称“化合”也不等于本位六合。
+        for row in rows:
+            pos, branch = row.get("position"), row.get("original_branch")
+            if not pos or not branch:
+                continue
+            label = row.get("name") or f"第{pos}爻"
+            for hit in changes.get("greedy_harmony_issues") or []:
+                if (hit.get("position") != pos or hit.get("branch") != branch
+                        or hit.get("type") not in ("原神贪合忘生", "忌神贪合忘克", "用神被合", "合绊")):
+                    continue
+                for when, partner in (("日辰", scene.get("day_branch")), ("月建", scene.get("month_branch"))):
+                    if partner and hit.get("harmony_with") == when + partner and _is_he(branch, partner):
+                        add("旁证", f"{label}{branch}发动，逢{when}{partner}合绊", "heban",
+                            "只说明本动爻受合，后逢冲开另看，分值为项目设定")
+            # 只有原神分支明确按本位化扶解释。其他角色的贪合修正不借此作证。
+            changed = row.get("changed_branch")
+            if row.get("line_role") == "原神" and row.get("change_type") == "六合" and _is_he(branch, changed):
+                add("旁证", f"原神{label}{branch}动化{changed}，本位回头相合，称化扶", "heban",
+                    "只说明本位关系，能否立即生用另看")
+
+        # 419、1593、3012、3025 行。先核实同名规则命中，另排除世化财、兄子同动和官动。
+        # 久病专用的 yuan_shen_wu_li 已在限制处返回，泛用的缺源标志不能代替它。
+        caps = {cap.get("rule_id") for cap in synth.get("direction_caps") or []}
+        if ("liuyao.qiu_cai_xiong_chi_shi" in caps and use.get("question_class") == "求财"
+                and category == "妻财" and focus in ("款项收回", "薪酬", "买卖获利", "财务往来")
+                and context.get("use_key") != "价格"):
+            world = next((line for line in scene.get("yao_lines_detail") or []
+                          if line.get("is_world") and line.get("position") == scene.get("world_position")), {})
+            active = {row.get("original_relation") for row in rows}
+            to_wealth = any(row.get("position") == world.get("position") and row.get("changed_relation") == "妻财"
+                            for row in rows)
+            if (world.get("six_relation") == "兄弟" and world.get("earthly_branch") and world.get("name")
+                    and world.get("position") and not to_wealth
+                    and "官鬼" not in active and not {"兄弟", "子孙"} <= active):
+                add("旁证", f"占求财，{world['name']}兄弟{world['earthly_branch']}持世", "qiu_cai_xiong_chi_shi",
+                    "只取争财受阻之象，动静分档不据此条，不能据此断定得失")
     if alternate and synth.get("priority"):
         priority = synth["priority"]
         description = synth["verdict_description"]

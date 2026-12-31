@@ -216,11 +216,7 @@ def step5_synthesize(r: dict) -> dict:
     # ---------- 5.5b: 特殊格局识别 ----------
     special_pattern = _detect_special_pattern(step3_data, step2_data, step4_data, r)
     pattern_adjustment = special_pattern.get("score_adjustment", 0.0)
-    # For 从格: reverse the verdict direction by capping the negative and boosting
-    if special_pattern.get("pattern") == "从格":
-        # 从格 reverses the verdict: a weak use-god is actually good
-        pattern_verdict_note = f"【从格特殊断法】{special_pattern['description']}——{special_pattern['impact_on_verdict']}"
-    elif special_pattern.get("pattern"):
+    if special_pattern.get("pattern"):
         pattern_verdict_note = f"格局【{special_pattern['pattern']}】：{special_pattern['description']}——{special_pattern['impact_on_verdict']}"
     else:
         pattern_verdict_note = ""

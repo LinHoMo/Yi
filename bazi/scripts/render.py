@@ -29,7 +29,7 @@ _LABELS = _VIEWS_TPL["labels"]
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 from narrate import _topics, boundary_lines, brief, comparison_lines, narrate, report_clashes, report_years
-from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup
+from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup, trace_evidence_allowed
 from yishu_core.report.html import report_page_from_markdown
 
 PRECISION_UNKNOWN = "unknown"
@@ -119,6 +119,9 @@ def _trace_lines(trace, topics=None, *, analysis=None):
         if not step.get("evidence"):
             lines.append("  暂无已复核书证。")
         for entry in step.get("evidence") or []:
+            if not trace_evidence_allowed(entry):
+                lines.append("  该条释义仅供检索，不能作为本盘的已复核书证。")
+                continue
             lookup = step.get("lookup")
             if (entry not in current.get(step["rule_id"], [])
                     or (step["rule_id"] == "ming.tiaohou" and (

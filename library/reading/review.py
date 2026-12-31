@@ -66,12 +66,19 @@ def reviewed_claims(asset: dict, parents: dict, directory: Path) -> tuple[dict, 
             continue
         if record.get("decision") in ("hold", "disputed"):
             continue
-        if record.get("decision") != "accepted" or not str(record.get("summary") or "").strip():
+        if (record.get("decision") != "accepted" or not isinstance(record.get("summary"), str)
+                or not record["summary"].strip()):
             problems.append(f"[复核] {cid} 缺有效结论或独立释义")
             continue
+        if not isinstance(record.get("evidence"), list):
+            problems.append(f"[复核] {cid} 证据须为逐条数组")
+            continue
         found = set()
-        for ev in record.get("evidence") or []:
-            parent = by_line.get(ev.get("line"))
+        for ev in record["evidence"]:
+            if not isinstance(ev, dict) or type(ev.get("line")) is not int or ev["line"] < 1:
+                problems.append(f"[复核] {cid} 物理行须为正整数")
+                break
+            parent = by_line.get(ev["line"])
             quote, warrant = ev.get("quote"), ev.get("warrant")
             if (not parent or not isinstance(quote, str) or not quote.strip()
                     or quote not in parent["text"] or not isinstance(warrant, str) or not warrant.strip()):

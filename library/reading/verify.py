@@ -152,7 +152,7 @@ def check_verbatim(asset: dict, parents: dict[str, dict]) -> list[str]:
                 problems.append(
                     f"[逐字] {cid} 引文不是底本逐字子串（{a}）：{quote[:30]!r}")
             # 行号一致
-            if ev.get("line") is not None and ev["line"] != p["line"]:
+            if ev.get("line") is not None and (type(ev["line"]) is not int or ev["line"] != p["line"]):
                 problems.append(
                     f"[逐字] {cid} 行号不符：登记 {ev['line']} ≠ parents {p['line']}")
     return problems
@@ -432,7 +432,10 @@ def selftest() -> int:
             (Path(tmp) / "disp.json").write_bytes((d / "disp.json").read_bytes())
             for update, expected in [({}, ""), ({"reviewer_id": "writer"}, "存在自评"),
                                      ({"decision": "disputed"}, "缺全套"), ({"evidence": []}, "未覆盖"),
-                                     ({"content_sha256": "0" * 64}, "须重新复核")]:
+                                     ({"content_sha256": "0" * 64}, "须重新复核"),
+                                     ({"summary": True}, "独立释义"), ({"evidence": {}}, "逐条数组"),
+                                     ({"evidence": [None]}, "正整数"),
+                                     ({"evidence": [record["evidence"][0] | {"line": 10.0}]}, "正整数")]:
                 sidecar.write_text(json.dumps([dict(record, **update)]), encoding="utf-8")
                 issues = audit(reviewed, manifest, parents, Path(tmp))
                 if (not expected and issues) or (expected and not any(expected in s for s in issues)):

@@ -16,6 +16,7 @@
       "gate_kit.py",
       "golden_kit.py",
       "relations.py",
+      "review_index.py",
       "runtime.py",
       "solar_terms.py",
       "yingqi.py"

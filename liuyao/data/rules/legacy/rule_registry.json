@@ -18,12 +18,12 @@
     {
       "rule_id": "liuyao.sanhui",
       "domain": "三会局",
-      "impl": "engine/pipeline/step4.py:1174（check 3b，SAN_HUI_GROUPS 判定；三会成立不再按三合破局论）",
+      "impl": "engine/pipeline/step4.py（check 3b，SAN_HUI_GROUPS 判定；三会成立不再按三合破局论）",
       "source": {
         "book": "《三命通会》",
-        "locator": "三会方局",
+        "locator": "属象仅支持方位配支。六爻取局、旺衰门槛与分值为项目归纳",
         "quote_in_code": "liuyao/engine/pipeline/step4.py#三会方局：寅卯辰会木",
-        "verified": true
+        "verified": false
       },
       "applicability": "三会三支俱现于本卦，或月建/日辰补足一字；用神旺（分≥3.5）+0.5、衰（分≤1.5）−0.5、中和 0。寒暖燥湿为取象，不作加减依据",
       "evaluation": {
@@ -363,6 +363,8 @@
     },
     {
       "rule_id": "liuyao.heban",
+      "claim_id": "B001-A23",
+      "claim_scope": "动爻与日月合绊和本位回头合的区别，不涵盖减力幅度和定日",
       "domain": "合绊/贪合忘生",
       "impl": "engine/pipeline/step4.py:4.3/4.3b（贪合忘生克效应减半＋日月合绊检查，进方向聚合）",
       "source": {
@@ -884,6 +886,8 @@
     },
     {
       "rule_id": "liuyao.yuan_shen_wu_li",
+      "claim_id": "B001-A22",
+      "claim_scope": "休囚静止或休囚发动又受伤克的元神生助不足，不含整套定级或压档",
       "domain": "方向凶格·用神化凶而元神无力（源绝）",
       "impl": "rules/direction.py:detect_direction_caps 第4条 → rules/registry.json#liuyao.yuan_shen_wu_li（rule_engine.evaluate_caps 求值）",
       "source": {
@@ -936,6 +940,8 @@
     },
     {
       "rule_id": "liuyao.qiu_cai_xiong_chi_shi",
+      "claim_id": "B001-A21",
+      "claim_scope": "求财时兄弟持世的通常阻力，不涵盖动静赋档或救应例外",
       "domain": "方向凶格·兄弟持世占求财（压档，不加和）",
       "impl": "rules/direction.py:detect_direction_caps 第5条 → rules/registry.json#liuyao.qiu_cai_xiong_chi_shi（rule_engine.evaluate_caps 求值）",
       "source": {

@@ -30,6 +30,8 @@ for _p in (_DISC / "scripts", _DISC / "core"):
 
 from chart import chart  # noqa: E402
 from analyze import analyze  # noqa: E402
+from engine_format_report import build_timing  # noqa: E402
+from labels_loader import load as load_labels  # noqa: E402
 from narrate import brief  # noqa: E402
 from render import render, render_html  # noqa: E402
 from visualization import generate_hexagram_diagram  # noqa: E402
@@ -41,6 +43,21 @@ PAPER_BACKGROUNDS = ("#efe7d5", "#faf6ec", "#fdfaf2", "#f6f2e7", "#f4ecd9")
 
 def _reading(q, yao="7,8,9,7,6,8"):
     return analyze(chart("manual", q, yao=yao, datetime_str="2026-12-10 15:00"))
+
+
+@pytest.mark.parametrize("verdict", ["吉", "大吉"])
+def test_timing_report_uses_favorable_fallback_only_without_dates(verdict):
+    fallback = load_labels("advice")["yingqi_sushi"]
+    assert fallback in build_timing({"verdict": verdict, "yingqi_dates": {"dates": []}})
+
+    dated = build_timing({"verdict": verdict, "yingqi_dates": {"dates": [{"date": "2026-06-15"}]}})
+    assert any("2026-06-15" in line for line in dated)
+    assert fallback not in dated
+
+
+@pytest.mark.parametrize("verdict", ["凶", "平凶", "平", ""])
+def test_timing_report_excludes_favorable_fallback_for_other_verdicts(verdict):
+    assert load_labels("advice")["yingqi_sushi"] not in build_timing({"verdict": verdict})
 
 
 @pytest.mark.parametrize("question,god", [
@@ -627,6 +644,20 @@ def test_auto_review_requires_current_material_evidence_on_both_sides(monkeypatc
     monkeypatch.setattr(rule_trace, "reviewed_rules", lambda: {})
     assert "profile_comparison" not in analyze(src, auto_review=True)
     assert "《易冒》" not in brief(valid)
+
+
+@pytest.mark.parametrize("missing", ["liuyao.yimao.change", "liuyao.yimao.priority"])
+def test_paused_review_needs_both_change_and_priority_evidence(monkeypatch, missing):
+    import rule_trace
+    src = chart("manual", "月底前客户能回款吗", yao="9,6,9,7,9,7", datetime_str="2026-06-10 12:00")
+    saved = analyze(src, auto_review=True)
+    assert "《易冒》暂缓判断和取期" in brief(saved)
+    remaining = rule_trace.reviewed_rules()
+    remaining.pop(missing)
+    assert remaining["liuyao.yimao.strength"]
+    monkeypatch.setattr(rule_trace, "reviewed_rules", lambda: remaining)
+    assert "profile_comparison" not in analyze(src, auto_review=True)
+    assert brief(saved) == brief(analyze(src))
 
 
 def test_yimao_missing_and_frozen_use_do_not_fall_back():
@@ -1240,3 +1271,48 @@ def test_markdown_heading_is_escaped():
     out = md_to_html("## <img src=x onerror=alert(1)> & 标题")
     assert "<img" not in out
     assert "&lt;img" in out and "&amp;" in out
+
+
+@pytest.mark.parametrize("yao", ["778887", "787887", "778888"])
+def test_following_pattern_is_descriptive_without_verdict_reversal(yao):
+    """从格仅标结构，不能凭爻位数加分或断为反吉。"""
+    from engine_format import format_reading_output
+
+    doc = analyze(chart("manual", "客户会回款吗", yao=",".join(yao),
+                        datetime_str="2026-06-14 12:00"))
+    step = doc["thinking_chain"]["step5_synthesis"]
+    pattern = step["special_pattern"]
+    assert pattern["pattern"] == "从格"
+    assert pattern["score_adjustment"] == step["pattern_adjustment"] == 0
+    assert not any(f["factor"] == "pattern" for f in step["factor_contributions"])
+    assert "归纳" in pattern["rule_applied"] and "《" not in pattern["rule_applied"]
+    assert "吉" not in step["verdict"]
+    for text in (str(pattern), step["pattern_verdict_note"], format_reading_output(doc),
+                 render(doc, fmt="md"), render_html(doc)):
+        assert "从格" in text
+        for phrase in ("弱极反旺", "本应判凶反为吉", "弃命从强", "从格特殊断法"):
+            assert phrase not in text
+
+
+@pytest.mark.parametrize("yao", ["777877", "777787", "777888"])
+def test_sanhui_strength_branches_identify_project_interpretation(yao):
+    """用神旺、中、弱三条路径均不得借命理书名给六爻判断背书。"""
+    doc = analyze(chart("manual", "客户会回款吗", yao=",".join(yao),
+                        datetime_str="2026-06-14 12:00"))
+    pattern = doc["thinking_chain"]["step5_synthesis"]["special_pattern"]
+    assert pattern["pattern"] == "三会局"
+    assert "归纳" in pattern["rule_applied"] and "《" not in pattern["rule_applied"]
+
+
+@pytest.mark.parametrize("elements,name", [("木木木木水水", "专旺格"), ("木木木水水水", "两神成象")])
+def test_element_distribution_is_not_a_classical_quotation(elements, name):
+    """给识别器直接传入五行分布，独立核对两条归纳的署名和动变条件。"""
+    from step4 import _detect_special_pattern
+
+    data = {"original_hexagram": {"yao_lines": [{"element": e} for e in elements]}}
+    pattern = _detect_special_pattern({}, {}, {"details": []}, data)
+    assert pattern["pattern"] == name
+    assert "归纳" in pattern["rule_applied"] and "《" not in pattern["rule_applied"]
+    if name == "两神成象":
+        changes = {"details": [{"change_type": "回头克"}]}
+        assert _detect_special_pattern({}, {}, changes, data)["pattern"] != name

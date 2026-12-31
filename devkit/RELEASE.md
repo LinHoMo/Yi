@@ -129,7 +129,7 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
 
 使用开发包 candidate.json 按科目的 review_targets 领取任务。文档按链接裁剪后的入包字节核对，插件技能按生成后的正文核对。规则目标以 rule/ 开头，摘要覆盖同编号各登记项和所指实现文件。复核者需检查原文上下文、适用范围、反例及执行条件，给出独立意见。逐件记录存放在 library/reading 下，文件名为 delivery-学科代号.json，代号取 bazi、liuyao、dsh 或 codex。缺件按零条处理。
 
-文件为数组，每条记录包含 target、sha256、author_id、reviewer_id、review_status、decision、scope、warrant、claims。前两项取任务名与摘要。作者和复核者须为不同身份，审核方式为 independent_model 或 external。scope 说明核对范围，warrant 说明具体理由，只有 accepted 进入计数。独立取证后记录 independent_retrieval 为 true，claims 将每一项所据 claim_id 映射至当前已审卡的 review_sha256。执行规则须包含其反向绑定的主张。纯操作说明经逐件审阅确认后允许使用 usage_only 和空 claims。内容、实现或所据复核摘要改变时须重新审查。独立性和语义判断由实际复核者负责。
+文件为数组，每条记录包含 target、sha256、author_id、reviewer_id、review_status、decision、scope、warrant、claims。前两项取任务名与摘要。作者和复核者须为不同身份，审核方式为 independent_model 或 external。scope 说明核对范围，warrant 说明具体理由，只有 accepted 进入计数。独立取证后记录 independent_retrieval 为 true，claims 将每一项所据 claim_id 映射至当前已审卡的 review_sha256。执行规则须包含其反向绑定的主张，且每条主张的直接引文都要由同一底本的对应行号覆盖。复核参照可含上下文或反例，仅供定位。单条释义通过不代表整条执行规则已通过。纯操作说明经逐件审阅确认后允许使用 usage_only 和空 claims。内容、实现或所据复核摘要改变时须重新审查。独立性和语义判断由实际复核者负责。
 
 执行 `python devkit/release_candidate.py --development` 从干净提交构建本机开发包。产物位于 `dist` 下以 dev 和提交短号命名的目录。Codex 与 DSH 发行包、离线命令和两科技能取自同一轮构建。先核对 DSH 的 npm 实际归档与两科技能，再从这份归档组装 Codex 插件。两端共用的工具与技能在 DSH 侧复核，Codex 接入文件单独登记。`manifest.json` 登记技能文件，`candidate.json` 登记插件文件、提交、审定覆盖和缺口。正式版本标识采用 `skill-vYYYY.MM.DD-提交短号`。
 

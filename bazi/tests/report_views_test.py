@@ -601,6 +601,27 @@ def test_auto_review_keeps_only_supported_differences_for_the_actual_question(tm
     assert json.loads(raw)["profile_comparison"]["steps"] == comparison["steps"]
 
 
+def test_auto_review_tracks_the_subject_of_strength_and_explicit_exclusions():
+    def ask(q):
+        return analyze(chart(q, datetime_str="1982-03-03 12:00", gender="男"), auto_review=True)
+    for q in ("不问身强身弱，只问五行缺什么", "财星的旺衰如何", "事业运势强弱如何", "五行旺衰如何"):
+        result = ask(q)
+        assert "profile_comparison" not in result
+        assert "按默认口径，日主" not in brief(result)
+    assert "本身计数" in brief(ask("不用看身强身弱只问五行缺什么"))
+    assert "profile_comparison" in ask("不问财星旺衰，只看日主强弱")
+    assert "profile_comparison" in ask("财星旺衰和日主强弱都看")
+    wealth = brief(ask("只问财星的旺衰"))
+    assert "月支余气" in wealth and "财星旺衰暂不定" in wealth
+    assert "月令、通根与生克" in wealth
+    assert "财星旺衰暂不定" not in brief(ask("不问财星旺衰，只问收入"))
+    assert "偏财旺衰暂不定" in brief(ask("只问偏财强弱"))
+    assert "为正财" not in brief(ask("只问偏财强弱"))
+    assert brief(ask("事业与官杀旺衰")).count("命局中的官杀") == 1
+    for star in ("正印", "七杀", "食神", "比肩"):
+        assert star + "旺衰暂不定" in brief(ask("只问" + star + "旺衰"))
+
+
 def test_auto_review_compares_overlapping_runs_not_birth_offset_alone():
     def read(q):
         return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"), auto_review=True)
@@ -609,6 +630,10 @@ def test_auto_review_compares_overlapping_runs_not_birth_offset_alone():
         {"step": "所问运段", "primary": "甲申", "secondary": "乙酉", "status": "不同"}]
     for text in (brief(a), render(a)):
         assert "甲申" in text and "乙酉" in text and "四个公历月" in text and "一百二十天" in text
+    step = a["profile_comparison"]["steps"][0]
+    step["secondary"] = step["primary"]
+    assert "《千里命稿》专题" not in brief(a)
+    assert "## 关键分歧" not in render_view(a, "evidence")
     for q in ("2025年12月19日大运", "2025年12月25日大运", "2026年走哪一步大运", "2025年12月22日五行缺什么"):
         assert "profile_comparison" not in read(q)
 
@@ -877,6 +902,7 @@ def test_qianli_official_does_not_infer_pair_break_from_zi_you():
 
 def test_evidence_uses_reviewed_matching_rule_only(monkeypatch, tmp_path):
     from bazi_factors import rule_trace
+    from yishu_core.review_index import catalog_digest
 
     monkeypatch.setattr(rule_trace, "_MING_DATA", tmp_path)
     folder = tmp_path / "rules"
@@ -889,6 +915,7 @@ def test_evidence_uses_reviewed_matching_rule_only(monkeypatch, tmp_path):
                dict(entry, claim_id="__pending", review_status="engineering"),
                dict(entry, claim_id="__missing", review_sha256=""),
                dict(entry, claim_id="__unused", rule_id="qianli.pattern")]}
+    payload["catalog_sha256"] = catalog_digest(payload)
     (folder / "reviewed.json").write_text(json.dumps(payload), encoding="utf-8")
     a = _minute()
     text = render(a)
@@ -896,6 +923,16 @@ def test_evidence_uses_reviewed_matching_rule_only(monkeypatch, tmp_path):
     assert all(key not in text for key in ("__pending", "__missing", "__unused"))
     for view in ("summary", "default", "full", "evidence", "audit"):
         assert "源L" not in render_view(a, view)
+    for key, value in (("rule_id", "qianli.strength"), ("summary", "改写"), ("review_sha256", "c" * 64)):
+        broken = dict(payload, entries=[dict(entry, **{key: value}), *payload["entries"][1:]])
+        (folder / "reviewed.json").write_text(json.dumps(broken), encoding="utf-8")
+        assert rule_trace.reviewed_rules() == {}
+    malformed = dict(entry, locations=[dict(entry["locations"][0], line=True)])
+    invalid = dict(payload, entries=[malformed])
+    del invalid["catalog_sha256"]
+    invalid["catalog_sha256"] = catalog_digest(invalid)
+    (folder / "reviewed.json").write_text(json.dumps(invalid), encoding="utf-8")
+    assert rule_trace.reviewed_rules() == {}
     monkeypatch.setattr(rule_trace, "_MING_DATA", tmp_path / "absent")
     assert "__verified" not in render(a) and "原复核凭证已失效" in render(a)
 

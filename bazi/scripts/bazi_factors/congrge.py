@@ -531,7 +531,7 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
 
     判定顺序（书源「何谓成→何谓败→何谓救应」三层）：
       1. 成条件满足且无忌神 → 成格
-      2. 忌神透干：救应透 → 救应成格；无救 → 破格
+      2. 忌神透干：救应有效 → 救应成格；正官格另看财伤先后与财、正印隔位。
       3. 忌神未透且成条件未中 → 成格（忌神未犯）
     """
     # 第三百二十批：从格「试探档」不再吞正格成败——《子平真诠》格局法以月令定格
@@ -555,6 +555,16 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     basis_parts = [f"月令本气十神定格={pattern}"]
     if tentative_from:
         basis_parts.append("另有从格试探未定，成败按正格论备参")
+    # 《子平真诠评注》第261行 的戊为辛日正印。官、正印、伤恰各透一干，
+    # 这三种透干间无合伤，正印须隔开官伤才有此救应。偏印等其余情况仍按原判。
+    if (pattern == "正官格" and ji_hit and jiu_hit
+            and {g["god"] for g in gods_detail} == {"正官", "正印", "伤官"}):
+        if gods_detail[1]["god"] != "正印":
+            basis_parts.append("正印未隔官伤（《子平真诠评注》第261行）")
+            jiu_hit = []
+            cheng_hit = []
+        else:
+            basis_parts.append("正印隔官伤（《子平真诠评注》第261行）")
     if cheng_hit:
         basis_parts.append(f"成条件透:{'/'.join(cheng_hit)}")
     if ji_hit:
@@ -659,6 +669,33 @@ def judge_pattern_cheng_bai(pattern: str, chart_json: dict,
     # 上面三条书明言的特判（煞刃破格、伤官带煞透印成格、伤官比劫合煞）先判。
     if ji_hit and jiu_hit:
         return _cb("救应成格", _CB["jiu_cheng"])
+
+    # 《子平真诠评注》第142、251行：正官用财又逢伤，财与伤出现的先后决定能否解伤。
+    # 第259行另辨官也透干的情形。第251行举偏财、第259行举正财，按书中「财」类推。
+    # 只取明确的单财、单伤，印救已在上面处理。
+    if pattern == "正官格" and ji_hit and "财" in roles:
+        gods = [g["god"] for g in gods_detail]  # _god_detail 按年、月、时取透干
+        wealth = [i for i, god in enumerate(gods) if _role(god) == "财"]
+        # 第251行仅论财伤两透。食伤同现时另有食神生财的路径，不能仅按
+        # 财伤两干顺序断破。第219、221、233行另要求杂气月先辨透干会支。
+        if "食神" in gods and "伤官" in gods:
+            basis_parts.append("食伤并透，财伤先后不足以定成败，仅列结构")
+        elif (len(wealth) == gods.count("伤官") == 1
+              and not {"偏官", "七杀"}.intersection(gods)
+              and ("正官" in gods or gods.index("伤官") < wealth[0]
+                   or ((chart_json.get("pillars") or {}).get("hour") or {}).get("ten_god") == "伤官")):
+            if "正官" in gods:
+                rescued = wealth[0] == 1  # 三干官、财、伤皆透，须财在两者之间
+                order = "财隔官伤" if rescued else "官伤之间无财"
+                source = 259
+            else:
+                rescued = gods.index("伤官") < wealth[0]
+                order = "伤先财后" if rescued else "财先伤后"
+                source = 251
+            basis_parts.append(f"财伤先后:{order}（《子平真诠评注》第{source}行）")
+            if rescued:
+                return _cb("救应成格", _CB["jiu_cheng"])
+            return _cb("破格", _CB["po_no_jiu"])
 
     # 七杀格食伤制煞：身弱时不算成条件
     if pattern == "偏官格" and "食伤" in roles and weak:

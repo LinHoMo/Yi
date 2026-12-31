@@ -54,7 +54,7 @@ INVOKE = {"run", "Popen", "call", "check_call", "check_output", "system",
 DYNAMIC = {
     ("liuyao/dev_tools/sweep_selftests.py", 91):
         "遍历 `declared_files()` 返回的登记表，目标不在字面量里；覆盖面由该脚本自身的 sweep 保证",
-    ("bazi/tests/selftest_face_test.py", 127):
+    ("bazi/tests/selftest_face_test.py", 129):
         "`--deep` 分支遍历本门刚扫出的 `with_st` 列表（都是自己注册了旗标的那批），目标不在字面量里",
     ("liuyao/dev_tools/check.py", 1083):
         "门控并行化后，注册组闭包 `_one(_k,_title,_script)` 的目标 `_script` 来自 `_items` 元组表"

@@ -32,6 +32,7 @@ _ensure(__file__)
 
 from yishu_core.symbols import BRANCH_ELEMENTS, normalize_question_text  # noqa: E402  五行真值源，不在本模块复制
 from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE, question_context, reading_context  # noqa: E402  六冲/六合卦表真值源
+from util import use_day_support, use_has_root  # noqa: E402
 
 # 方向三态；置信三档。与 data/rules/judgment_table.json 的 axes 同义。
 DIRECTIONS = ("成", "滞", "不成")
@@ -51,9 +52,6 @@ DOMAIN_DEFAULT = {
 PRICE_KEYS = ("价", "贵贱", "涨跌", "市价", "大例", "行情", "涨", "跌", "走势")
 KE = {"木": "土", "土": "水", "水": "火", "火": "金", "金": "木"}  # 克
 SHENG = {"木": "火", "火": "土", "土": "金", "金": "水", "水": "木"}  # 生
-
-# 月令旺衰里算"有根"的档（书证 E1：用神旺相可以敌之；原文见 judgment_table.json）
-ROOTED = {"旺", "相", "极旺"}   # 「有气」＝旺相（书证 F5 注文：旺相为有气，休囚为无气）
 
 
 def _s2(tc: dict) -> dict:
@@ -78,17 +76,16 @@ def facts(result: dict) -> dict:
     s2, s3, s4, s5 = _s2(tc), _s3(tc), _s4(tc), _s5(tc)
     sel = s2.get("selected_use_god") or {}
     ji = (s2.get("ji_shen") or {})
-    ji_positions = ji.get("positions") or []
+    ji_pos = ji.get("positions") or []
     sp = s5.get("special_pattern")
     sp_text = str(sp.get("pattern") if isinstance(sp, dict) else sp or "")
 
-    present = bool(s2.get("has_use_god_in_hexagram")) or bool(sel)
+    # 《增删卜易》1054–1059 行。已选中伏神并不表示它能出伏。
+    present = (s3.get("can_emerge") is True if sel.get("is_fu_cang")
+               else bool(s2.get("has_use_god_in_hexagram")) or bool(sel))
     level = str(s3.get("strength_level") or "")
-    day_mod = s3.get("day_modifier")
-    day_mod = float(day_mod) if isinstance(day_mod, (int, float)) else 1.0
-    # 「有气」不是单看月令标签：日辰生扶（书证 A3：日辰能生克卦爻）也算有气，
-    # 这正是标 极弱 却书判吉的那批例子的入口（见 judge_shadow 的逐例事实表）。
-    rooted = level in ROOTED or day_mod > 1.0
+    day_branch = (tc.get("step1_situational_reading") or {}).get("day_branch", "")
+    rooted = use_has_root(s3, day_branch)
     net = s4.get("current_effect", s4.get("net_effect"))
     net = float(net) if isinstance(net, (int, float)) else 0.0
     rescued = bool(s4.get("favorable_changes")) or float(s4.get("greedy_harmony_score") or 0) > 0
@@ -97,18 +94,21 @@ def facts(result: dict) -> dict:
     unsupported = s3.get("month_break_unsupported", not s3.get("month_break_recoverable"))
     moving = bool(sel.get("is_moving"))
     true_void = bool(s3.get("is_true_void"))
-    ji_moving = any(p.get("is_moving") for p in ji_positions if isinstance(p, dict))
     he_chong = "合处逢冲" in sp_text
     chong_he = "冲中逢合" in sp_text
 
     # ── 二级事实（319 批）：原神有力／忌神无力 ──
     # 书证：Z8（元神能生用神者有五）／Z9（忌神不能克用神者有七）／Z11（接续相生化凶为吉）
     yuan = s2.get("yuan_shen") or {}
-    ji = s2.get("ji_shen") or {}
     yuan_pos = yuan.get("positions") or []
-    ji_pos = ji.get("positions") or []
     yuan_moving = any(p.get("is_moving") for p in yuan_pos if isinstance(p, dict))
-    ji_moving = any(p.get("is_moving") for p in ji_pos if isinstance(p, dict))
+    ji_moves = {p.get("position") for p in ji_pos if isinstance(p, dict) and p.get("is_moving")}
+    ji_moving = bool(ji_moves)
+    # 《增删卜易》553 行第一、三款。逐位对齐明动忌神，缺记录或仅一位受困都不能推作全部受制。
+    constrained = {d["position"]: d["ji_restraint"] for d in s4.get("details") or []
+                   if d.get("position") in ji_moves and d.get("line_role") == "忌神"
+                   and d.get("ji_restraint") in ("day_tomb", "weak_control", "await_break_recovery", "change_disabled")}
+    all_constrained = ji_moving and ji_moves == constrained.keys()
     ji_void = any(p.get("is_empty") for p in ji_pos if isinstance(p, dict))
     ji_hidden = bool(ji.get("fu_cang")) and not ji_pos
     yuan_el = yuan.get("element") or ""
@@ -121,13 +121,10 @@ def facts(result: dict) -> dict:
     # 321 批修 bug：此处原写成 `... or ji_pos`，而 ji_pos 是**列表**——
     # 于是 `if 忌神无力` 恒真（任何忌神都在位即成立）。此处必须是 bool。
     ji_no_power = bool((ji_void or ji_hidden or (not ji_moving and ji_pos))
-                       or yuan_ji_both or yuan_ke_ji)
+                       or yuan_ji_both or yuan_ke_ji or all_constrained)
 
     # 世应关系（321 批）：用神持世 / 用神生世
-    wl = _world_line(result)
-    w_el = BRANCH_ELEMENTS.get(wl.get("earthly_branch") or "") or ""
-    ug_el = s2.get("use_god_element") or ""
-    holds = bool(sel.get("position")) and sel.get("position") == s2.get("world_position")
+    wl, w_el, ug_el, holds = _world_reference(result, s2, s3)
     sheng_world = bool(ug_el and w_el and SHENG.get(ug_el) == w_el)
     # 世爻六亲与兄爻发动（322 批：合伙题覆盖层用）
     ji_el = (s2.get("ji_shen") or {}).get("element") or ""
@@ -139,7 +136,7 @@ def facts(result: dict) -> dict:
     changed_liuhe = (result.get("changed_hexagram") or {}).get("name") in HEXAGRAM_LIUHE
 
     return {
-        "旺衰标签": level, "日辰生扶": day_mod > 1.0, "题类": reading_context(result)["domain"],
+        "旺衰标签": level, "日辰生扶": use_day_support(s3, day_branch), "题类": reading_context(result)["domain"],
         "用神持世": holds, "用神生世": sheng_world,
         "世临兄弟": world_is_brother, "兄弟爻发动": brother_moving, "变卦六合": changed_liuhe,
         "世受克": (world_killed_by_god or world_killed_by_ji),
@@ -149,6 +146,10 @@ def facts(result: dict) -> dict:
         "静破无助": month_break and not moving and unsupported,
         "忌神发动": ji_moving, "合处逢冲": he_chong, "冲中逢合": chong_he,
         "原神发动": yuan_moving, "原神有力": yuan_power, "忌神无力": ji_no_power,
+        "动忌皆受制": all_constrained, "忌神入日墓": "day_tomb" in constrained.values(),
+        "忌神休囚受克": "weak_control" in constrained.values(),
+        "动忌化而无力": "change_disabled" in constrained.values(),
+        "动忌月破待复": "await_break_recovery" in constrained.values(),
         "接续相生": yuan_ke_ji, "元神忌神同动": yuan_ji_both,
         "特殊格局": sp_text,
     }
@@ -164,10 +165,28 @@ def domain_of(question: str) -> str:
 
 
 def _world_line(result: dict) -> dict:
-    for y in (result.get("original_hexagram") or {}).get("yao_lines") or []:
+    tc = result.get("thinking_chain") or result
+    scene = tc.get("step1_situational_reading") or {}
+    lines = (result.get("original_hexagram") or {}).get("yao_lines") or scene.get("yao_lines_detail") or []
+    for y in lines:
         if y.get("is_world"):
             return y
     return {}
+
+
+def _world_reference(result: dict, s2: dict, s3: dict) -> tuple[dict, str, str, bool]:
+    """《增删卜易》419、421、1054–1059 行。持世看本卦明爻，伏神能出才论生克。"""
+    wl = _world_line(result)
+    w_el = BRANCH_ELEMENTS.get(wl.get("earthly_branch")) or ""
+    sel = s2.get("selected_use_god") or {}
+    hidden = bool(sel.get("is_fu_cang"))
+    # 同一爻位下的伏神即使有用，也不能借飞神的世字作持世。
+    holds = bool(w_el and not hidden and sel.get("position")
+                 and sel["position"] == wl.get("position") == s2.get("world_position")
+                 and sel.get("earthly_branch") == wl.get("earthly_branch"))
+    effective = bool(sel) and (not hidden or s3.get("can_emerge") is True)
+    ug_el = (s2.get("use_god_element") or "") if effective else ""
+    return wl, w_el, ug_el, holds
 
 
 def overlay(result: dict) -> dict | None:
@@ -178,18 +197,13 @@ def overlay(result: dict) -> dict | None:
     if not dom:
         return None
     s2, s3 = _s2(tc), _s3(tc)
-    sel = s2.get("selected_use_god") or {}
     cat = s2.get("use_god_category") or ""
-    ug_el = s2.get("use_god_element") or ""
-    wl = _world_line(result)
-    w_el = BRANCH_ELEMENTS.get(wl.get("earthly_branch") or "") or ""
-    holds = bool(sel.get("position")) and sel.get("position") == s2.get("world_position")
+    wl, w_el, ug_el, holds = _world_reference(result, s2, s3)
     kills_world = bool(ug_el and w_el and KE.get(ug_el) == w_el)
     world_kills = bool(ug_el and w_el and KE.get(w_el) == ug_el)
     liuchong = (result.get("original_hexagram") or {}).get("name") in HEXAGRAM_LIUCHONG
     void = bool(s3.get("is_true_void"))
-    _wl = _world_line(result)
-    f_brother_world = (_wl.get("six_relation") or "") == "兄弟"
+    f_brother_world = (wl.get("six_relation") or "") == "兄弟"
     f_brother_moving = any((y.get("six_relation") or "") == "兄弟" and y.get("is_moving")
                             for y in (result.get("original_hexagram") or {}).get("yao_lines") or [])
     f_changed_liuhe = (result.get("changed_hexagram") or {}).get("name") in HEXAGRAM_LIUHE
@@ -218,6 +232,8 @@ def overlay(result: dict) -> dict | None:
             return rule("OV-C2", dom, "成", "中", "财爻克世者必得（用克世不作凶看）", ["Z5"])
         if holds and cat == "兄弟":
             return rule("OV-C3", dom, "不成", "低", "兄弟持世者难求", ["Z4"])
+        if cat == "妻财" and (s2.get("selected_use_god") or {}).get("is_fu_cang"):
+            return rule("OV-求财-DEF", dom, "滞", "低", "妻财伏藏，未见明财持世，得财与否未定", ["Z4"])
     if dom == "合伙":
         # 书证 Z14：世应临兄不吉、兄爻发动不吉（除非日月作财星冲克世，反为吉也——例外未实现）
         if f_brother_world or f_brother_moving:
@@ -260,7 +276,9 @@ def judge(result: dict) -> dict:
                 "why": why, "cites": cites, "facts": f, "support": support, "dissent": dissent}
 
     # ── 支持/反证两侧先各自登记（供叙述层"两面都讲"用，也供对拍时看判定依据）──
-    if f["用神有根"]:
+    if f["日辰生扶"]:
+        support.append("用神有根，明爻得日辰生扶（《增删卜易》692、1443 行）")
+    elif f["用神有根"]:
         support.append("用神有根：旺衰=%s（书证 E1）" % f.get("旺衰标签", ""))
     else:
         dissent.append("用神无根：旺衰不足（书证 E1 后半）")
@@ -274,7 +292,7 @@ def judge(result: dict) -> dict:
         dissent.append("用神月破（书证 F1／F2 分破而静与破而动）")
     if f["用神真空"]:
         dissent.append("用神真空（书证 F3 仅近病论空不论克）")
-    if f["忌神发动"]:
+    if f["忌神发动"] and not f["动忌皆受制"]:
         dissent.append("忌神发动（书证 E1 末句：忌得动助则不可敌）")
     if f["合处逢冲"]:
         dissent.append("合处逢冲（书证 D1／F4 合被冲破则无功）")
@@ -282,9 +300,17 @@ def judge(result: dict) -> dict:
         support.append("冲中逢合（书证 D1 贪合忘冲）")
     if f["原神有力"]:
         support.append("原神有力：发动或接续相生（书证 Z8）")
-    if f["忌神无力"]:
+    if f["忌神入日墓"]:
+        support.append("忌神入日墓，暂不能克用，冲开后另看（《增删卜易》553、961 行）")
+    if f["忌神休囚受克"]:
+        support.append("忌神休囚又受日月克制，暂不能克用（《增删卜易》553 行）")
+    if f["动忌化而无力"]:
+        support.append("动忌因变爻受制，暂不能克用（《增删卜易》553 行）")
+    if f["动忌月破待复"]:
+        support.append("动忌月破，目前暂不计克，逢值、逢合或出月仍可有力（《增删卜易》991 行）")
+    if f["忌神无力"] and not f["动忌皆受制"]:
         support.append("忌神无力：静临空破／与元神同动／反生元神（书证 Z9、Z11）")
-    else:
+    elif not f["忌神无力"]:
         dissent.append("忌神有力：可克害用神（书证 Z9 反面）")
     if not f["用神现"]:
         dissent.append("用神不现（书证 B2 以日月为用，须另判）")
@@ -296,7 +322,7 @@ def judge(result: dict) -> dict:
     # 事实仍保留（判断块会报"世受克/用神克世/忌神克世"），供后续按题类取用。
     # ── R4c 不成·中：忌神发动而用神无根，虽有生世亦不吉 ──
     # 书证反面条款：Z13「谓忌神既旺，用衰矣，世虽逢生何益」（忌旺用衰时不因生世转吉）
-    if (not f["用神有根"]) and f["忌神发动"] and (f["用神生世"] or f["用神持世"]):
+    if (not f["用神有根"]) and f["忌神发动"] and not f["动忌皆受制"] and (f["用神生世"] or f["用神持世"]):
         return cell("不成", "中", "忌神既旺、用神无根，虽生世亦无益", ["Z13"])
     # ── R4d 成·中：生世或持世（书证 Z12：生世者反得其济）──
     if (not f["用神有根"]) and (f["用神生世"] or f["用神持世"]) and not f["忌神发动"]:
@@ -304,7 +330,7 @@ def judge(result: dict) -> dict:
     # ── R0′ 成·低：无根，但原神有力且忌神无力（接续相生）──
     # 书证两面：Z8 元神能生用神者有五；Z10 末句「倘若用神无根，谓之元神有力亦难生」
     # → 方向可成，但**置信只能是低**（无根难生）。这正是 v0 漏掉的那类事实。
-    if (not f["用神有根"]) and f["原神有力"] and f["忌神无力"]:
+    if f["用神现"] and (not f["用神有根"]) and f["原神有力"] and f["忌神无力"]:
         return cell("成", "低", "用神无根，然原神有力且忌神无力，接续相生（无根难生，故置信低）",
                     ["Z8", "Z9", "Z10", "Z11"])
     # ── R1 不成·高：无根 + 受克 + 无救 + 忌神有力 ──
@@ -325,7 +351,10 @@ def judge(result: dict) -> dict:
         return cell("不成", "低", why, ["E1", "B2"])
     # ── R4 成·高：有根 + 净效不逆 + 无合冲 ──
     if f["用神有根"] and f["动变净效"] >= 0 and not f["合处逢冲"] and not f["用神真空"]:
-        return cell("成", "高", "用神旺相有根，动变不逆，无合冲", ["E1", "F4"])
+        if f["用神月破"]:
+            return cell("滞", "中", "用神月破尚未解除，虽有根，仍待值、合或出月再看", ["F1", "F2"])
+        root = "用神得日辰生扶而有根" if f["日辰生扶"] else "用神旺相有根"
+        return cell("成", "高", root + "，动变不逆，无合冲", ["E1", "F4"])
     # ── R4b 成·中：用神有根，而忌神无力（化凶为吉）──
     if f["用神有根"] and f["忌神无力"] and f["动变净效"] >= 0:
         return cell("成", "中", "用神有根，忌神无力，化凶为吉", ["Z9", "Z11"])

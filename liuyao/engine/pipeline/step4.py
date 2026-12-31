@@ -31,7 +31,6 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
     KE_CYCLE,
     RETREAT_PAIRS,
     SHENG_CYCLE,
-    TOMB_MAP,
     hexagram_branches,
     hexagram_he_chong_kind,
     SAN_HUI_GROUPS,
@@ -51,9 +50,12 @@ from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §
     element_strength_in_month,
     get_changed_hexagram_branch,
     get_relation_from_element,
+    ji_change_disabled,
+    ji_restraint,
     motion_kind,
     safe_get,
     source_binding,
+    use_has_root,
     yuan_can_generate,
     yuan_tomb,
 )
@@ -243,6 +245,12 @@ def step4_analyze_changes(r: dict) -> dict:
             active_branches=[yl.get("earthly_branch", "") for yl in moving_lines],
         )
 
+        if (effect_on_usegod.get("ji_restraint") in ("day_tomb", "weak_control", "change_disabled")
+                and not use_has_root(step3_hm_data, day_branch)):
+            # 《增删卜易》553 行末，忌神受困不等于用神得救。无根时只撤去克伤。
+            effect_on_usegod["score"] = 0.0
+            effect_on_usegod["description"] += "，用神无根，不能据此转吉"
+
         deferred_state = ""
         advance_support = ""
         kind = change_type["type"]
@@ -296,6 +304,8 @@ def step4_analyze_changes(r: dict) -> dict:
             detail["advance_state" if kind == "化进神" else "retreat_state"] = deferred_state
         if advance_support:
             detail["advance_support"] = advance_support
+        if effect_on_usegod.get("ji_restraint"):
+            detail["ji_restraint"] = effect_on_usegod["ji_restraint"]
         details.append(detail)
 
         net_effect += effect_on_usegod["score"]
@@ -782,8 +792,7 @@ def _analyze_effect_on_use_god(
             score = -1.5
             description_parts.append("忌神动化回头生，克用更甚")
         elif ct == "回头克":
-            score = 1.5
-            description_parts.append(_S4["ji_ke_fanzhi"])
+            return {"score": 1.5, "ji_restraint": "change_disabled", "description": _S4["ji_ke_fanzhi"]}
         elif ct == "化进神":
             score = -1.0
             description_parts.append("忌神化进，克用有力")
@@ -791,24 +800,22 @@ def _analyze_effect_on_use_god(
             score = 0.5
             description_parts.append("忌神化退，克力渐消")
         elif ct == "化墓":
-            score = 1.0
-            description_parts.append(_S4["ji_hua_mu"])
+            return {"score": 1.0, "ji_restraint": "change_disabled", "description": _S4["ji_hua_mu"]}
         elif ct == "化绝":
             # 书据《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七…忌神动化绝化破、化克、化散六也」
             # ——同句结论「此忌神者乃无力之忌神也，诸占化凶为吉」。旧实现无此档，落到默认 −0.3
             # （「忌神动，有意克用」），与书义相反。
-            score = 1.0
-            description_parts.append("忌神动化绝，无力克用，诸占化凶为吉")
+            return {"score": 1.0, "ji_restraint": "change_disabled",
+                    "description": "忌神动化绝，无力克用"}
         elif ct in ("化破", "化散"):
             # 642 批：《增删卜易》源L553 逐字「忌神动化绝化破、化克、化散六也」——同条判
             # 「此忌神者乃无力之忌神也，诸占化凶为吉」。旺相忌神化破/化散者仅损其力。
-            _jst = element_strength_in_month(orig_element, _branch_element(month_branch)) if month_branch else ""
-            if _jst in ("旺", "相"):
+            if not ji_change_disabled(ct, orig_element, month_branch):
                 score = -0.3
                 description_parts.append("忌神旺相化破/化散，克力犹存")
             else:
-                score = 0.5
-                description_parts.append("忌神化破/化散，无力克用（化凶为吉）")
+                return {"score": 0.5, "ji_restraint": "change_disabled",
+                        "description": "忌神化破/化散，无力克用"}
         elif ct == "六合":
             score = 0.3
             description_parts.append(_S4["ji_he_ban"])
@@ -823,30 +830,18 @@ def _analyze_effect_on_use_god(
             # 如斧戟之忌神，诸占大凶」——忌神得仇神同动为最有力量之忌神，故重于单动默认档。
             score = -0.8
             description_parts.append("忌神与仇神同动，如斧戟之忌神，力大克用")
-        elif (__import__("os").environ.get("YI_RI_MU", "1") != "0"
-              and day_branch and orig_branch and TOMB_MAP.get(orig_element) == orig_branch
-              and day_branch == orig_branch):
-            # 643 批：《增删卜易》源L553 逐字「忌神入三墓三也」；同书源L952 逐字「三墓即用爻入日墓、入动墓、动而化墓，非古法之世墓、身墓、命墓」
-            # 「三墓即用爻入日墓、入动墓、动而化墓」——化墓档早已有，日墓/动墓缺。
-            # 本档先落日墓：忌神本支即其五行墓支、且恰值日辰。
-            score = 1.0
-            description_parts.append("忌神入日墓，受困不能克用")
-        elif (month_branch and day_branch and orig_element
-              and __import__("os").environ.get("YI_JISHEN_RUIQIU_KE", "1") != "0"):
-            # 639 批：《增删卜易》源L553 逐字「忌神虽动，不能克用神者有七：忌神休囚不动，
-            # 而动休囚被日、月动爻克者一也」——忌神动而五行休囚、又被日或月克制者，属无力之忌神，
-            # 该条收尾逐字「此忌神者乃无力之忌神也，诸占化凶为吉」——旧实现落到默认 −0.3
-            # （有意克用），与书义相反。
-            _js_state = element_strength_in_month(orig_element, _branch_element(month_branch))
-            _me_ke = KE_CYCLE.get(_branch_element(month_branch)) == orig_element
-            _de_ke = KE_CYCLE.get(_branch_element(day_branch)) == orig_element
-            if _js_state in ("休", "囚", "死") and (_me_ke or _de_ke):
-                score = 0.3
-                description_parts.append("忌神休囚又被日月克制，无力克用（化凶为吉）")
-            else:
-                score = -0.3
-                description_parts.append("忌神动，有意克用")
         else:
+            # 《增删卜易》553、934、952 行。日墓看五行墓支，不要求原支就是墓支。
+            cause = ji_restraint(ct, orig_branch, orig_element, day_branch, active_branches or [], month_branch)
+            if cause == "await_break_recovery":
+                return {"score": 0.0, "ji_restraint": cause,
+                        "description": "忌神发动而月破，暂不计克，待值、合或出月再看"}
+            if cause == "day_tomb":
+                return {"score": 1.0, "ji_restraint": cause,
+                        "description": f"忌神入日墓（{orig_element}墓于{day_branch}），暂不能克用"}
+            if cause == "weak_control":
+                return {"score": 0.3, "ji_restraint": cause,
+                        "description": "忌神休囚又被日月克制，无力克用"}
             score = -0.3
             description_parts.append("忌神动，有意克用")
 
@@ -1347,7 +1342,7 @@ def _detect_hexagram_harmony_clash_pattern(question: str, hex_result: dict, step
 
 
 def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict, hex_result: dict) -> dict:
-    """特殊格局识别：从格/专旺格/两神成象/化格（旺衰逆转时触发）。"""
+    """特殊格局识别：从格/专旺格/两神成象/化格（按各自条件识别）。"""
     # --- 优先检查古籍经典格局（这些格局优先于从格等高级格局） ---
     question = hex_result.get("question", "")
     empty_branches = hex_result.get("empty_branches", [])
@@ -1395,9 +1390,7 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
             elem_counts[elem] = elem_counts.get(elem, 0) + 1
 
     # ── Check 1: 从格 (Following Pattern) ──
-    # Condition: 用神极弱(<-1.0), 原神无援(<1.5), 忌神极旺(>3.5) or absent,
-    #            all moving lines trend toward 忌神, NO 冲中逢合救应
-    # 从格为极端罕见格局，必须严格判定，避免误判正常弱卦
+    # 项目结构标签。用神极弱、原神明爻少动、忌神多见且无下列救应，不自动逆转方向。
     if use_god_score < -1.0:
         yuan_shen = step2_data.get("yuan_shen", {}) or {}
         ji_shen = step2_data.get("ji_shen", {}) or {}
@@ -1426,41 +1419,16 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
         elif ji_shen_strong and yuan_shen_weak:
             return {
                 "pattern": "从格",
-                "description": f"用神极弱（{use_god_score:.2f}）原神无援，忌神独旺（{len(ji_positions)}位），顺势从之",
-                "impact_on_verdict": "反转标准判断——本应判凶反为吉，用神弃命从强",
-                "rule_applied": "《增删易》'弱极反旺，从格为用'",
-                "score_adjustment": 3.0,
+                "description": f"用神极弱（{use_god_score:.2f}），本卦明爻中原神少动，忌神见{len(ji_positions)}位",
+                "impact_on_verdict": _S4["cong_note"],
+                "rule_applied": _S4["cong_rule"],
+                "score_adjustment": 0.0,
             }
 
-    # ── Check 1b: 原神绝位·用神失源 (绝处逢生反断为凶) ──
-    # 条件：用神偏弱(score<2.0) + 原神不现或极弱(无实际爻位) + 无动变救援 → 大凶
-    # 区别于从格：不反转方向(不加分)，而是强化凶断(减分)
-    # 《增删易》"绝处逢生反断为凶"：原神无援→用神气绝→断凶不疑
-    if use_god_score < 2.0:
-        yuan_shen2 = step2_data.get("yuan_shen", {}) or {}
-        yuan_positions2 = yuan_shen2.get("positions", []) or []
-        yuan_fucang2 = yuan_shen2.get("fu_cang", None)
-        # 原神不现：完全无位置，或仅有伏藏(飞神下的隐藏原神)
-        _yuan_absent = len(yuan_positions2) == 0
-        # 无动变内生救援(step4无正面力量)
-        step4_details2 = step4_data.get("details", []) if step4_data else []
-        _has_positive_change = any(
-            isinstance(m, dict) and m.get("effect_score", 0) > 0.3
-            for m in step4_details2
-        )
-        net_effect2 = step4_data.get("net_effect", 0) if step4_data else 0
-        # 触发条件：原神完全不现 + 用神偏弱 + 无动变正面效应 + net_effect不显著正
-        if _yuan_absent and not _has_positive_change and (isinstance(net_effect2, (int, float)) and net_effect2 <= 0.1):
-            return {
-                "pattern": "原神绝位·用神失源",
-                "description": f"用神弱（{use_god_score:.2f}" + _S4["frag_yuan_shen"],
-                "impact_on_verdict": _S4["yuan_shen_jue"],
-                "rule_applied": "《增删易》'原神无援，用神气绝，断凶不疑'",
-                "score_adjustment": -2.0,
-            }
-
+    # 《增删卜易》541、551、553、1054–1059 行须分辨元神有无生助及伏神能否得出。
+    # 本卦未现元神不证明断绝生扶，不再据此跳过后续格局或另扣两分。
     # ── Check 2: 专旺格 (Dominant Element Pattern) ──
-    # Condition: one element >= 4 of 6 yao, score >= 4.0
+    # 只统计六爻中同一五行的位数。
     if elem_counts:
         max_elem = max(elem_counts, key=elem_counts.get)
         max_count = elem_counts[max_elem]
@@ -1469,8 +1437,8 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
                 "pattern": "专旺格",
                 "description": f"{max_elem}气独旺（{max_count}/6爻）",
                 "impact_on_verdict": _S4["zhuan_wang"],
-                "rule_applied": "《卜筮正宗》'专旺喜泄不喜克'",
-                "score_adjustment": 0.0,  # 不直接加分，而是降低忌神惩罚
+                "rule_applied": "项目归纳，按本卦五行集中程度识别",
+                "score_adjustment": 0.0,
             }
 
     # ── Check 3: 两神成象格 (Two Element Coexistence) ──
@@ -1479,7 +1447,7 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
         elems = list(elem_counts.keys())
         if abs(elem_counts[elems[0]] - elem_counts[elems[1]]) <= 1:
             has_major_attack = False
-            for m in moving_analysis:
+            for m in (step4_data or {}).get("details") or []:
                 ct = m.get("change_type", "")
                 if ct in ("回头克", "化墓", "化绝"):
                     has_major_attack = True
@@ -1488,8 +1456,8 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
                 return {
                     "pattern": "两神成象",
                     "description": f"{elems[0]}（{elem_counts[elems[0]]}）与{elems[1]}（{elem_counts[elems[1]]}）各据一方，势均力敌",
-                    "impact_on_verdict": "视用神所在方之旺衰定吉凶——用神方旺则吉",
-                    "rule_applied": "《增删易》'两象平衡以用神方取'",
+                    "impact_on_verdict": _S4["dual_note"],
+                    "rule_applied": "项目归纳，按两种五行的分布及动变识别",
                     "score_adjustment": 0.0,
                 }
 
@@ -1517,7 +1485,7 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
                 "pattern": "三会局",
                 "description": f"{_hui_desc}{PATTERN_NOTES_EXTRA['sanhui_use_strong']}",
                 "impact_on_verdict": "三会力大于三合，用神旺则局助其势，事有可成之基",
-                "rule_applied": "《三命通会》三会方局：寅卯辰会木、巳午未会火、申酉戌会金、亥子丑会水",
+                "rule_applied": "项目归纳的三会方局：寅卯辰会木、巳午未会火、申酉戌会金、亥子丑会水",
                 "score_adjustment": 0.5,
             }
         if use_god_score <= 1.5:
@@ -1526,14 +1494,14 @@ def _detect_special_pattern(step3_data: dict, step2_data: dict, step4_data: dict
                 # 断语尾巴的唯一真值_source 在 pattern_notes_extra，此处只做拼装
                 "description": f"{_hui_desc}{PATTERN_NOTES_EXTRA['sanhui_use_weak']}",
                 "impact_on_verdict": _S4["ju_qi_wu_yuan"],
-                "rule_applied": "《三命通会》三会方局；用神衰则不受局助",
+                "rule_applied": _S4["sanhui_weak_rule"],
                 "score_adjustment": -0.5,
             }
         return {
             "pattern": "三会局",
             "description": f"{_hui_desc}，用神中和，随局而尚未定",
             "impact_on_verdict": "三会成局而不偏枯，成事之机在用神得力之时",
-            "rule_applied": "《三命通会》三会方局",
+            "rule_applied": "项目归纳的三会方局",
             "score_adjustment": 0.0,
         }
 

@@ -143,6 +143,75 @@ def motion_kind(source: str, changed: str | None, source_element: str, changed_e
     return "化合"
 
 
+def use_day_support(strength: dict, day_branch: str = "") -> bool:
+    """《增删卜易》692、1443 行。明爻实受日生或同气扶助，须能受生。"""
+    if strength.get("has_fu_cang") or strength.get("is_true_void"):
+        return False
+    if strength.get("is_month_break") and not strength.get("month_break_recoverable"):
+        return False
+    source = strength.get("day_element")
+    target = strength.get("use_god_element")
+    branch = strength.get("use_god_branch")
+    day_mod = strength.get("day_modifier")
+    if not branch or not isinstance(day_mod, (int, float)) or day_mod <= 0:
+        return False
+    # 同气和制日均可能记 +0.5，制日不是日生。冲支另有暗动、日破专判。
+    return (source in SHENG_CYCLE and target in (source, SHENG_CYCLE[source])
+            and not _is_chong(branch, day_branch))
+
+
+def use_has_root(strength: dict, day_branch: str = "") -> bool:
+    """综合旺相或明爻实得日辰生扶。月破再受克者不凭表面生扶升档（561 行）。"""
+    return strength.get("strength_level") in ("旺", "相", "极旺") or use_day_support(strength, day_branch)
+
+
+def _unbroken_day_tomb(element: str, day_branch: str, active_branches: list, month_branch: str) -> bool:
+    """《增删卜易》934、952、1306、1330 行。日墓取本五行，旺相或墓被冲开另辨。"""
+    tomb = TOMB_MAP.get(element)
+    if not tomb or tomb != day_branch or _ks_os.environ.get("YI_RI_MU", "1") == "0":
+        return False
+    month_state = element_strength_in_month(element, _branch_element(month_branch))
+    broken = _is_chong(month_branch, tomb) or any(_is_chong(b, tomb) for b in active_branches)
+    return month_state not in ("旺", "相") and not broken
+
+
+def ji_change_disabled(kind: str, element: str, month_branch: str) -> bool:
+    """《增删卜易》553 行。化破、化散沿用察变中本位旺相仍有余力的例外。"""
+    if kind in ("回头克", "化墓", "化绝"):
+        return True
+    if kind not in ("化破", "化散"):
+        return False
+    return not month_branch or element_strength_in_month(element, _branch_element(month_branch)) not in ("旺", "相")
+
+
+def ji_restraint(kind: str, source: str, element: str, day_branch: str, active_branches: list,
+                 month_branch: str) -> str:
+    """《增删卜易》552、553 行。只在无专论的动变中，逐位辨日墓与休囚受克。"""
+    if kind not in ("化合", "反吟", "无变爻", "其他") or not month_branch or not day_branch:
+        return ""
+    # 仇神生扶、原神同动另判，勿让月破复核越过察变的优先序。
+    if any(SHENG_CYCLE.get(BRANCH_ELEMENTS.get(b)) == element
+           or SHENG_CYCLE.get(element) == BRANCH_ELEMENTS.get(b) for b in active_branches):
+        return ""
+    # 552、692、991 行。临日、月破逢日合优先。金墓于丑须按 935 行先辨墓破及土动。
+    if source == day_branch or (_is_chong(source, month_branch) and _is_he(source, day_branch)):
+        return ""
+    if _unbroken_day_tomb(element, day_branch, active_branches, month_branch):
+        return "day_tomb"
+    # 《增删卜易》989–991 行。动破有后效，得日生扶不等于已经逢值、逢合。
+    if _is_chong(source, month_branch):
+        return "await_break_recovery"
+    day_element = _branch_element(day_branch)
+    if not _is_chong(source, day_branch) and element in (day_element, SHENG_CYCLE.get(day_element)):
+        return ""
+    month_element = _branch_element(month_branch)
+    if (_ks_os.environ.get("YI_JISHEN_RUIQIU_KE", "1") != "0"
+            and element_strength_in_month(element, month_element) in ("休", "囚", "死")
+            and element in (KE_CYCLE.get(month_element), KE_CYCLE.get(day_element))):
+        return "weak_control"
+    return ""
+
+
 def yuan_tomb(kind: str, source: str, element: str, day_branch: str, active_branches: list,
               month_branch: str = "") -> str:
     """与察变的优先序一致。入动墓看别位动支，不能取本动支自己。"""
@@ -153,12 +222,8 @@ def yuan_tomb(kind: str, source: str, element: str, day_branch: str, active_bran
         return ""
     if tomb != source and tomb in active_branches and _ks_os.environ.get("YI_DONG_MU", "1") != "0":
         return "动墓"
-    if tomb == day_branch and _ks_os.environ.get("YI_RI_MU", "1") != "0":
-        # 《增删卜易》952、1306、1330 行。日墓看本五行，旺相或冲破墓支另辨。
-        month_state = element_strength_in_month(element, _branch_element(month_branch))
-        broken = _is_chong(month_branch, tomb) or any(_is_chong(b, tomb) for b in active_branches)
-        if month_state not in ("旺", "相") and not broken:
-            return "日墓"
+    if _unbroken_day_tomb(element, day_branch, active_branches, month_branch):
+        return "日墓"
     return ""
 
 
@@ -238,6 +303,7 @@ def month_break_support(line: dict, day_branch: str, day_element: str, element: 
     """月冲已定后，区分当值、日合、生扶、动变与无助。《增删卜易》692、991、1493 行。"""
     branch = line.get("earthly_branch")
     moving_support = False
+    active = [y.get("earthly_branch") for y in yao_lines if y.get("is_moving")]
     for other in yao_lines:
         if not other.get("is_moving"):
             continue
@@ -255,7 +321,12 @@ def month_break_support(line: dict, day_branch: str, day_element: str, element: 
         if return_control:
             continue
         if KE_CYCLE.get(source_element) == element:
-            opposed = True
+            # 《增删卜易》553、692 行。受制者不能一边无力、一边又作克伤用神的旁爻。
+            kind = motion_kind(source, changed, source_element, BRANCH_ELEMENTS.get(changed),
+                               month_branch, day_branch)
+            if (not ji_change_disabled(kind, source_element, month_branch)
+                    and not ji_restraint(kind, source, source_element, day_branch, active, month_branch)):
+                opposed = True
         if source_element == element:
             moving_support = True
     if opposed:

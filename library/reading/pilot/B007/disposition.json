@@ -255,8 +255,11 @@
     },
     {
       "chapter_id": "J00-C047",
-      "status": "not_read",
-      "reason": "thematic 范围外：本试点主题为体用/精神/月令/生时/中和五章（J00-C013~C016、C018），本章「十四、假从」未纳入本次精读范围"
+      "status": "read_cited",
+      "reason": "假从专题核读原注及任注中暗助与生扶受制的条件。",
+      "cited_by": [
+        "B007-A14"
+      ]
     },
     {
       "chapter_id": "J00-C048",

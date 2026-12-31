@@ -392,7 +392,8 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
             # 年度表仍可查，整年引动不能直接套给立春前或交运前的单日。
             result["rule_trace"] = [s for s in result["rule_trace"] if s["domain"] != "year"]
         for step in result["rule_trace"]:
-            evidence = index.get(step["rule_id"], [])
+            evidence = [entry for entry in index.get(step["rule_id"], [])
+                        if rule_trace.trace_evidence_allowed(entry)]
             if step["rule_id"] == "ming.tiaohou":
                 lookup = step.get("lookup")
                 evidence = [entry for entry in evidence if lookup and entry.get("lookup") == lookup]

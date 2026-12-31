@@ -1,39 +1,15 @@
 """按执行步骤绑定规则。只取已发布且仍可核对的释义。"""
 from __future__ import annotations
 
-import json
 import re
 
 from ._common import _MING_DATA
+from yishu_core.review_index import load_rules
 
 
 def reviewed_rules() -> dict:
-    source = _MING_DATA / "rules" / "reviewed.json"
-    try:
-        index = json.loads(source.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if (not isinstance(index, dict) or index.get("schema") != "yi-reviewed/1"
-            or index.get("subject") != "bazi" or not isinstance(index.get("entries"), list)):
-        return {}
-    by_rule = {}
-    for card in index["entries"]:
-        if not isinstance(card, dict) or card.get("kind") != "rule":
-            continue
-        if card.get("review_status") not in ("external", "independent_model"):
-            continue
-        if not all(isinstance(card.get(k), str) and card[k].strip()
-                   for k in ("rule_id", "claim_id", "summary", "book", "edition")):
-            continue
-        if not all(re.fullmatch("[0-9a-f]{64}", str(card.get(k))) for k in ("source_sha256", "review_sha256")):
-            continue
-        refs = card.get("locations")
-        if not isinstance(refs, list) or not refs or not all(
-                isinstance(loc, dict) and loc.get("anchor") and loc.get("chapter")
-                and isinstance(loc.get("line"), int) and loc["line"] > 0 for loc in refs):
-            continue
-        by_rule.setdefault(card["rule_id"], []).append(card)
-    return by_rule
+    return load_rules(_MING_DATA / "rules" / "reviewed.json", "bazi")
+
 
 
 def tiaohou_lookup(out):
@@ -45,6 +21,15 @@ def tiaohou_lookup(out):
         return {"month_branch": month, "day_stem": day,
                 "main": th["main"], "assist": th.get("assist") or ""}
     return None
+
+
+def trace_evidence_allowed(entry):
+    """《滴天髓阐微》5123–5124 行的假从原理暂只供检索。
+
+    _from_judge 可因从神受冲标为假从。藏透和权重也不能证明比劫暗助、
+    财破印或官制劫后日主确实无援。新分析与旧轨迹回放共用此限制。
+    """
+    return entry.get("claim_id") != "B007-A14"
 
 
 def default_trace(out):
@@ -67,8 +52,15 @@ def default_trace(out):
         add("ming.pattern", "pattern", sp["pattern_basis"] + check, sp["pattern"],
             "月令与透干互参，格局成败与救应另判")
     if sp.get("from_kind") or sp.get("hua_kind"):
-        add("ming.cong_ge", "pattern", "另核从化条件", sp.get("from_kind") or sp["hua_kind"],
-            "外格线索与正格分列")
+        condition, limits = "另核从化条件", "外格线索与正格分列"
+        if sp.get("from_type") == "假从" and sp.get("from_kind") in ("从财", "从官杀"):
+            month = next((d["god"] for d in sp.get("details") or []
+                          if d.get("pillar") == "month" and d.get("layer") == "本气"
+                          and d.get("god")), "未明")
+            condition = f"日主{sp['strength']}，月支本气十神{month}，按项目规则列为假从"
+            limits = ("仍需核实财官是否得令成势、印比能否扶身。"
+                      "未核实比劫暗助、食神生财破印或官星制劫的实际作用")
+        add("ming.cong_ge", "pattern", condition, sp.get("from_kind") or sp["hua_kind"], limits)
     if sp.get("from_type") == "真从" and sp.get("from_kind") == "从儿":
         add("ming.cong_er_use", "use", sp["useful_basis"], "、".join(sp["useful_gods"]) or "未定",
             "从儿另判。以月支本气和印官透干作初筛是项目约定，藏透力量仍需辨别")
@@ -130,13 +122,23 @@ def _steps(out):
     }
 
 
+def question_focus(question: str, *, keep_strength: bool = False) -> str:
+    """过滤明确排除的分句。其他对象的旺衰不代表在问日主。原问题仍按原样展示。"""
+    question = re.sub(r"(?:不问|不看|不谈|别谈|别看|不讨论|不用看|不想看|不想问|不要分析)"
+                      r".*?(?=只(?:问|看|说|谈|想|分析)|[，,。；;？！?!\n]|$)", "", question)
+    if keep_strength:
+        return question
+    return re.sub(r"(五行|财星|财运|正财|偏财|印星|印绶|正印|偏印|官杀|官星|七杀|正官|"
+                  r"食神|伤官|食伤|比肩|劫财|比劫|事业|运势|大运|流年)(?:的)?(?:旺衰|强弱)", r"\1", question)
+
+
 def review_topics(out):
     """只复核原问涉及、且千里专题有可比取法的维度。"""
     status = out.get("input_status") or {}
     if (status.get("boundary_fields") or status.get("time_precision") in ("unknown", "branch")
             or not isinstance((out.get("strength") or {}).get("strength"), str)):
         return set()
-    q = out.get("question") or ""
+    q = question_focus(out.get("question") or "")
     topics = set()
     if re.search(r"身[强弱旺衰]|强弱|旺衰|日[主元].{0,4}[旺弱强衰]|扶抑|喜忌|喜用", q):
         topics.add("strength")

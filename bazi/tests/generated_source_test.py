@@ -34,7 +34,8 @@ DEV = ROOT / "bazi" / "dev_tools"
 # 805 批 shared 增 expected_tx_core／check_expected_transcription 两件誊抄静态门骨架与变体；
 # 817 批再增 collate_editions／check_edition_register 两件版本对勘件）
 # 873 批将两科既有 check_warnings_lineage 校验纳入共享分发。
-KNOWN_N = {"core": 16, "dev_tools": 17}
+# 共享内核新增 review_index.py，跟随 kernel/MANIFEST.json 分发。
+KNOWN_N = {"core": 17, "dev_tools": 17}
 
 
 def sha(p: Path) -> str:

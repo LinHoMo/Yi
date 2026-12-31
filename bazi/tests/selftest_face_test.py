@@ -41,7 +41,9 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "bazi" / "tests"
 WITH_SELFTEST_N = 80      # 700 批实测 35 ＋ 本门；770 批新增 bc016_evidence_test；803 批按磁盘实测核为 80（判据逻辑未改）
-NO_SELFTEST_N = 97        # 700 批实测 117 份里 82 份没有 --selftest；791 批新增 3 份原生 pytest；794/797 批再增 2 份原生 pytest（divergence_registry／profile_selection）；803 批因新增原生测试按磁盘实测上调至 89；804 批按磁盘实测核为 90；2026-11-24 时间边界批新增 time_boundary_test.py（回归测试，非门）；B-1 收口新增 entry_passthrough_test.py（L3 入口透传回归，非门；棘轮：只许把"不带"往外搬；判据逻辑未改）；2026-12-12 全局审计批次新增 3 份原生 pytest 回归（fail_loud_delivery／lineage_coverage／dst_fold）——均非门，负例以 pytest.raises 注入异常自证，按磁盘实测上调 92→95；同批再增 standalone_export_test.py（导出包回归，非门）→ 96；859 批新增 qianli_candidates_test.py（原生 pytest 回归，非门）→ 97
+# 700 批实测 117 份里 82 份没有 --selftest；791 批新增 3 份原生 pytest；794/797 批再增 2 份原生 pytest（divergence_registry／profile_selection）；803 批因新增原生测试按磁盘实测上调至 89；804 批按磁盘实测核为 90；2026-11-24 时间边界批新增 time_boundary_test.py（回归测试，非门）；B-1 收口新增 entry_passthrough_test.py（L3 入口透传回归，非门；棘轮：只许把"不带"往外搬；判据逻辑未改）；2026-12-12 全局审计批次新增 3 份原生 pytest 回归（fail_loud_delivery／lineage_coverage／dst_fold）——均非门，负例以 pytest.raises 注入异常自证，按磁盘实测上调 92→95；同批再增 standalone_export_test.py（导出包回归，非门）→ 96；859 批新增 qianli_candidates_test.py（原生 pytest 回归，非门）→ 97
+# 新增 cong_evidence、official_order、qianli_jianlu 三份原生 pytest 回归，均非门。
+NO_SELFTEST_N = 100
 FAIL_EXIT = re.compile(r"return 1|SystemExit\(1\)|exit\(1\)")
 
 # 791 批：只调用别的脚本 --selftest、自身不收旗标的文件（见上 CALLERS_ONLY 口径）。

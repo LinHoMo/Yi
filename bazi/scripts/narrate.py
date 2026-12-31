@@ -12,7 +12,7 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
-from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup  # noqa: E402
+from bazi_factors.rule_trace import question_focus, reviewed_rules, tiaohou_lookup  # noqa: E402
 from input_normalize import question_year_range, question_years  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 from yishu_core.symbols import EARTHLY_BRANCHES  # noqa: E402
@@ -356,11 +356,11 @@ def _year_lines(a: dict) -> list[str]:
 
 
 def _topics(a: dict) -> set[str]:
-    q = a.get("question") or ""
+    q = question_focus(a.get("question") or "")
     topics = {
         "run": "大运|起运|交运|行运|岁运",
         "year": "流年|流月|岁运",
-        "pattern": "格局|取格|成格|破格|从格|化格|什么格",
+        "pattern": "格局|取格|成格|破格|从格|化格|什么格|建禄|月刃格",
         "strength": "身强|身弱|身旺|强弱|日主.{0,4}[强弱旺衰]|日元.{0,4}[强弱旺衰]|八字.{0,4}[强弱旺衰]|旺衰|身.{0,2}偏[强弱旺]",
         "use": "用神|调候|扶抑|喜忌|喜用|忌神",
         "pillar": "十神|藏干|六亲",
@@ -421,11 +421,16 @@ def _review_steps(a: dict) -> dict:
 
     valid = {}
     strength = steps.get("日主强弱")
-    if (strength and supported(a, "ming.strength", "strength", strength["primary"])
+    if (strength and strength.get("status") == "不同"
+            and {strength.get("primary"), strength.get("secondary")} == {"偏旺", "偏弱"}
+            and supported(a, "ming.strength", "strength", strength["primary"])
             and supported(other, "qianli.strength", "strength", strength["secondary"])):
         valid["日主强弱"] = strength
     runs = a.get("dayun") or []
-    if ("所问运段" in steps and runs and supported(a, "ming.dayun", "run", runs[0].get("start_datetime"))
+    run = steps.get("所问运段") or {}
+    if (run.get("status") == "不同" and run.get("primary") and run.get("secondary")
+            and run["primary"] != run["secondary"]
+            and runs and supported(a, "ming.dayun", "run", runs[0].get("start_datetime"))
             and supported(other, "qianli.start", "run", None)):
         valid["所问运段"] = steps["所问运段"]
     return valid
@@ -459,6 +464,27 @@ def comparison_lines(a: dict, steps: dict | None = None) -> list[str]:
             lines.append(tpl["limited" if "未定" in (strength["primary"], strength["secondary"]) else "switch"])
     if other.get("auto_review") and "所问运段" in steps:
         lines.append(tpl["run"].format(**steps["所问运段"]))
+    return lines
+
+
+def _role_lines(a: dict, question: str, label: str, gods: tuple, pattern: str) -> list[str]:
+    """仅展示分析已有的透藏、月支层位，未核全局时不把位置数量折作旺衰。"""
+    targets = re.findall(r"(" + pattern + r")(?:的)?(?:强弱|旺衰)", question)
+    if targets and set(targets) <= set(gods) and len(set(targets)) == 1:
+        label, gods = targets[0], (targets[0],)
+    roles = []
+    for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
+        info = (a.get("factors") or {}).get(key) or {}
+        if key != "day" and info.get("stem_ten_god") in gods:
+            roles.append(f"{cn}干{a['pillars'][key]['stem']}为{info['stem_ten_god']}")
+        for hidden in info.get("ten_gods") or []:
+            if hidden["ten_god"] in gods:
+                layer = hidden.get("layer") if targets and key == "month" else ""
+                suffix = f"（月支{layer}）" if layer else ""
+                roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}{suffix}")
+    lines = [f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。"]
+    if targets:
+        lines.append(f"{label}旺衰暂不定。这里只核了透干和藏干，尚未综合月令、通根与生克。")
     return lines
 
 
@@ -673,48 +699,35 @@ def brief(a: dict) -> str:
             elif compare.get("label") == "一致":
                 lines.append("调候主神与扶抑喜用一致。")
             if asks_use:
-                if "pattern_use" in sp:
+                if "pattern_use" in sp and s["格局"] == "建禄格" and not sp["pattern_use"]:
+                    lines.append("本专题尚未按建禄格另取用神。")
+                elif "pattern_use" in sp:
                     lines.append("格局用神：" + ("、".join(sp["pattern_use"]) or "所核举例条件不足，暂未定") + "。")
                 elif not follows_child:
                     lines.append(_ANSWER["use_scope"])
-        for topic, label, gods in (("work", "官杀", ("正官", "七杀")), ("money", "财星", ("正财", "偏财"))):
-            if topic not in topics:
+        focus = question_focus(q, keep_strength=True)
+        for topic, label, gods, pattern in (
+                ("work", "官杀", ("正官", "七杀"), r"官杀|官星|正官|七杀"),
+                ("money", "财星", ("正财", "偏财"), r"财星|正财|偏财"),
+                ("ten_god", "印星", ("正印", "偏印"), r"印星|印绶|正印|偏印"),
+                ("ten_god", "食伤", ("食神", "伤官"), r"食伤|食神|伤官"),
+                ("ten_god", "比劫", ("比肩", "劫财"), r"比劫|比肩|劫财")):
+            explicit = "ten_god" in topics and re.search(pattern, focus)
+            if topic not in topics and not explicit:
                 continue
-            roles = []
-            for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
-                info = (a.get("factors") or {}).get(key) or {}
-                if key != "day" and info.get("stem_ten_god") in gods:
-                    roles.append(f"{cn}干{a['pillars'][key]['stem']}为{info['stem_ten_god']}")
-                for hidden in info.get("ten_gods") or []:
-                    if hidden["ten_god"] in gods:
-                        roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}")
-            lines.append(f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。")
-            if topic == "work":
-                if re.search("换工作|跳槽|换岗", q):
+            if topic == "ten_god" and not explicit:
+                continue
+            lines.extend(_role_lines(a, focus, label, gods, pattern))
+            if topic == "work" and "work" in topics:
+                if re.search("换工作|跳槽|换岗", focus):
                     lines.append("官杀可用来观察岗位职责，不能单凭岁运决定去留。换岗前可对照新旧岗位的职责、试用条件和书面待遇。")
-                elif re.search("还是|选择|创业|考公", q):
+                elif re.search("还是|选择|创业|考公", focus):
                     lines.append("官杀只能说明命局中的职分关系，不能替你选职业。可分别核对准入要求、投入和退路。")
                 else:
                     lines.append("这些结构不能确定录用或晋升结果，仍要核对岗位要求和实际评审。")
-            else:
+            elif topic == "money":
                 lines.append("财星是十神关系，不能据其多寡判断收入或投资回报。")
-        if "ten_god" in topics:
-            for label, gods, pattern in (
-                    ("印星", ("正印", "偏印"), r"印星|印绶|正印|偏印"),
-                    ("官杀", ("正官", "七杀"), r"官杀|官星|正官|七杀"),
-                    ("食伤", ("食神", "伤官"), r"食伤|食神|伤官"),
-                    ("比劫", ("比肩", "劫财"), r"比劫|比肩|劫财")):
-                if not re.search(pattern, q):
-                    continue
-                roles = []
-                for key, cn in (("year", "年"), ("month", "月"), ("day", "日"), ("hour", "时")):
-                    info = (a.get("factors") or {}).get(key) or {}
-                    if key != "day" and info.get("stem_ten_god") in gods:
-                        roles.append(f"{cn}干{a['pillars'][key]['stem']}为{info['stem_ten_god']}")
-                    for hidden in info.get("ten_gods") or []:
-                        if hidden["ten_god"] in gods:
-                            roles.append(f"{cn}支藏{hidden['stem']}为{hidden['ten_god']}")
-                lines.append(f"命局中的{label}：" + ("、".join(roles) or "天干与支中藏干均未见") + "。")
+            else:
                 lines.append(f"{label}是十神关系，不能单凭其多少判断吉凶或结果。")
         if "xiaoyun" in topics:
             xys = a.get("xiao_yun") or []
@@ -727,7 +740,7 @@ def brief(a: dict) -> str:
     if re.search("官司|诉讼|投资|理财|股票|买房|创业|重大决策", q):
         lines.append("涉及医疗、法律、投资或重大决策，请以相应专业意见为准。")
     if (a.get("profile") or {}).get("maturity") == "research":
-        lines.append("《千里命稿》专题研究口径。强弱核极端档和部分次档，成败仅核正官格，外格仅核从杀和丁壬化木的部分条件。")
+        lines.append("《千里命稿》专题研究口径。强弱核极端档和部分次档，成败仅核正官格。外格核建禄、月刃的构成及从杀、丁壬化木的部分条件。")
     lines.append(chart_line)
     seen = set()
     for source in (status, a.get("time_input") or {}, a):

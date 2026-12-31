@@ -213,7 +213,7 @@
       "when": {"zhu_xiang_hurt": true},
       "cap": "平吉",
       "detail_tmpl": "{zhu_role}·主象在{zhu_branch_pos}爻 {zhu_branch} 受日月动爻之克",
-      "source": {"book": "卜筮全书", "locator": "bushi_quanshu_dz.dz.txt:7034"}
+      "source": {"book": "卜筮全书", "locator": "bushi_quanshu_dz.dz.txt:7033"}
     },
     {
       "rule_id": "liuyao.hex_liuhe",
@@ -221,7 +221,7 @@
       "when": {"original_he": true},
       "score_delta": 0.5,
       "detail_tmpl": "卦得六合，主合和聚气",
-      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:780"}
+      "source": {"book": "增删卜易", "locator": "zengshan_buyi_dz.dz.txt:739"}
     },
     {
       "rule_id": "liuyao.hex_liuchong",

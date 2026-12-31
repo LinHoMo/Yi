@@ -55,7 +55,10 @@ def eligible(card: dict, registry: dict, divergences: dict) -> bool:
     if target.get("publication") == "research_only" or target.get("status") in (
             "open", "frozen_by_user", "registered_not_implemented"):
         return False
-    return all(rule.get(k) for k in ("judgment", "book", "conditions", "counter_examples"))
+    return (all(isinstance(rule.get(k), str) and rule[k].strip() for k in ("judgment", "book"))
+            and all(isinstance(rule.get(k), list) and rule[k]
+                    and all(isinstance(text, str) and text.strip() for text in rule[k])
+                    for k in ("conditions", "counter_examples")))
 
 
 def index_for(subject: str, books: list[dict]) -> dict:
@@ -68,6 +71,7 @@ def index_for(subject: str, books: list[dict]) -> dict:
         raise ValueError(f"{subject} 注册表存在重复 rule_id")
     issues = {r["id"]: r["status"] for r in read_json(directory / "divergences.json")["entries"]}
     entries = []
+    review_lines = {}
     for book in books:
         source = book["source"]
         if subject != source["subject"] or book["progress"]["structure"] == "low":
@@ -79,6 +83,11 @@ def index_for(subject: str, books: list[dict]) -> dict:
             if original is None:
                 original = normalize((BOOKS / subject / source["edition"]).read_text(encoding="utf-8"))
             review = card["review"]
+            # 复核者还会查异说、反例及前后文。单列参照行，不并入主张的直接出处。
+            direct = {p["line"] for p in card["locations"]}
+            extra = sorted({ev["line"] for ev in review["evidence"]} - direct)
+            if extra:
+                review_lines[card["claim_id"]] = extra
             lookup = (card.get("rule") or {}).get("lookup")
             if not public_summary(review["summary"], original):
                 raise ValueError(f"{card['claim_id']} 释义须独立表述，禁止照录底本")
@@ -88,7 +97,9 @@ def index_for(subject: str, books: list[dict]) -> dict:
                             "book": source["book"], "edition": source["edition"],
                             "source_sha256": source["source_sha256"], "locations": card["locations"],
                             "review_status": review["review_status"], "review_sha256": digest(review)})
-    return {"schema": "yi-reviewed/1", "subject": subject, "entries": entries}
+    index = {"schema": "yi-reviewed/1", "subject": subject, "entries": entries,
+             "review_lines": review_lines}
+    return {**index, "catalog_sha256": digest(index)}
 
 
 def main() -> int:

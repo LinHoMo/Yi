@@ -466,7 +466,7 @@
       "choices": ["an_star_only", "boshi_reject"],
       "affected_fields": ["shensha"],
       "evidence": [
-        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L119", "anchor": "原取名之不据理出", "verbatim": true}
+        {"book": "《神峰通考》", "ref": "bazi/data/rules/rule_registry.json#L121", "anchor": "原取名之不据理出", "verbatim": true}
       ],
       "evidence_status": "verbatim",
       "references": ["bazi/data/rules/rule_registry.json"]

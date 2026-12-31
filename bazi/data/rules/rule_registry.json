@@ -45,7 +45,7 @@
     "quote_placement_note": "该锚点落在《子平真诠评注》在库底本的原文行（成败章），不是代码字面量——本字段读作「原文在实现文件里可指回的位置」，不读作「引文住在代码里」；运行时判据只取本表 applicability 描述的机械主干（§三：断语/引文进 data）",
     "verified": true
    },
-   "applicability": "只取透干十神有无的主干判据；判定顺序：成条件满足→成格，忌神透→有救应则救成、无救则破，忌未透→成格；地支会合/位置/合化等徐注细节机械层不做",
+   "applicability": "按透干校验成破救应。正官格限单财单伤、无印食混杀，依《子平真诠评注》251 行辨先后。官同透时依 259 行辨财隔，官印伤各一且为正印时依 261 行辨印隔。地支会合与其他透干位置不据此扩断。",
    "evaluation": {
     "status": "classical_holdout",
     "splits": [
@@ -58,6 +58,8 @@
   },
   {
    "rule_id": "ming.cong_ge",
+   "claim_id": "B007-A14",
+   "claim_scope": "假从中财官当令、日主难以自立且印比受制的条件，不涵盖其他从化格或工程阈值",
    "domain": "从格（special_pattern）",
    "impl": "scripts/bazi_factors/congrge.py:_from_judge（tentative_special / from_kind / from_type；原记 scripts/pattern.py，该文件已拆为薄 re-export 壳，此处改指真实定义处）",
    "source": {

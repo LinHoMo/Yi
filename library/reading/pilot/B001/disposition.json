@@ -5,7 +5,8 @@
       "chapter_id": "J01-C001",
       "status": "read_cited",
       "cited_by": [
-        "B001-A14"
+        "B001-A14",
+        "B001-A21"
       ]
     },
     {
@@ -38,7 +39,8 @@
         "B001-A10",
         "B001-A11",
         "B001-A14",
-        "B001-A20"
+        "B001-A20",
+        "B001-A21"
       ]
     },
     {
@@ -46,13 +48,16 @@
       "status": "read_cited",
       "cited_by": [
         "B001-A12",
-        "B001-A13"
+        "B001-A13",
+        "B001-A23"
       ]
     },
     {
       "chapter_id": "J01-C008",
-      "status": "not_read",
-      "reason": "专题范围外，本版未读"
+      "status": "read_cited",
+      "cited_by": [
+        "B001-A22"
+      ]
     },
     {
       "chapter_id": "J01-C009",
@@ -110,8 +115,10 @@
     },
     {
       "chapter_id": "J01-C018",
-      "status": "not_read",
-      "reason": "专题范围外，本版未读"
+      "status": "read_cited",
+      "cited_by": [
+        "B001-A23"
+      ]
     },
     {
       "chapter_id": "J01-C019",

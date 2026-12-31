@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from input_normalize import birth_side_of_boundary
 from yishu_core.ganzhi_calendar import qualified_term
 from yishu_core.relations import element_of, wuxing_relation
-from yishu_core.symbols import TWELVE_GROWTH_STAGES
+from yishu_core.symbols import THREE_PUNISHMENTS_CYCLIC, TWELVE_GROWTH_STAGES
 from ._common import (
     CHONG_PAIRS, EARTHLY_BRANCHES, HARM_PAIRS, HE_PAIRS,
     PATTERN_BY_MONTH_GOD, SHENG_CYCLE, STEM_ELEMENTS, _role,
@@ -118,7 +118,15 @@ def blade(pillars, trace):
 def pattern(chart, trace):
     pillars = chart["pillars"]
     day, month = pillars["day"]["stem"], pillars["month"]["branch"]
-    if twelve_growth_stem(day, month) == "帝旺":
+    stage = twelve_growth_stem(day, month)
+    # 《千里命稿》1319 列十干禄，1382 排除禄刃，1798 以月支得禄立建禄。
+    # 先查干级临官，含阴干逆行和戊己寄禄。不能删去比劫后再取月内其他藏干。
+    if stage == "临官":
+        info = f"月支{month}为日干{day}之禄，归外格，不另取八格"
+        _record(trace, "qianli.pattern", "pattern", info, "建禄格",
+                "仅核建禄结构，建禄格用神另核。从化等外格不据此确定")
+        return "建禄格", info, []
+    if stage == "帝旺":
         eligible = day in "甲庚壬"
         _record(trace, "qianli.month_blade", "pattern", f"{day}日、{month}月见刃",
                 "月刃格" if eligible else "另查月支藏干")
@@ -142,6 +150,16 @@ def pattern(chart, trace):
     return name, info, names
 
 
+def _month_xing(month, other):
+    """《千里命稿》2476–2482：两支可刑，循环中相冲的两支单列冲。"""
+    if sanxing_hits([month, other]):  # 子卯及自刑
+        return True
+    pair = {month, other}
+    return (len(pair) == 2
+            and any(pair.issubset(cycle) for cycle in THREE_PUNISHMENTS_CYCLIC.values())
+            and not any(pair == set(clash) for clash in CHONG_PAIRS))
+
+
 def official(pillars, sp, gods, roles, trace):
     """只列正官已能检验的成败条件，成破并见不强裁。"""
     good, bad = [], []
@@ -161,15 +179,19 @@ def official(pillars, sp, gods, roles, trace):
     for kind, pairs in (("冲", CHONG_PAIRS), ("害", HARM_PAIRS)):
         if any(month in pair and set(pair) <= set(branches) for pair in pairs):
             bad.append(f"月支逢{kind}")
-    others = [pillars[k]["branch"] for k in ("year", "day", "hour")]
-    if set(sanxing_hits(branches)) - set(sanxing_hits(others)):
-        bad.append("月支涉刑")
+    # 1540 并举刑冲破害，2482 又说刑力轻。只作反证，不单凭刑判破。
+    # 逐支核月支，以免局中已有同名的刑时漏掉该月支。
+    involved = [k for k in ("year", "day", "hour") if _month_xing(month, pillars[k]["branch"])]
+    caution = []
+    if involved:
+        extent = "仅与时支相隔而刑，作用尤轻" if involved == ["hour"] else "刑力轻"
+        caution.append(f"月支涉刑（{extent}，不单凭刑判破）")
     label = "未定"
-    if good and not bad:
+    if good and not bad and not caution:
         label = "有成格条件"
     elif bad and not good:
         label = "有破格条件"
-    reason = "、".join(good + bad) or "所核成破条件均未见"
+    reason = "、".join(good + bad + caution) or "所核成破条件均未见"
     _record(trace, "qianli.official", "pattern", reason, label,
             "透干与本气为检验范围，正官重暂按过半。底本未列地支相破的配对，破这一项留待核实。"
             "成破并见或条件不足不定成败，救应另核")

@@ -170,10 +170,12 @@ def verified_chain(record: dict) -> bool:
 
 
 def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dict, *,
-                     subject: str, implementations: dict) -> set[str]:
+                     subject: str, implementations: dict, claim_locations: dict | None = None) -> set[str]:
     """原理卡只支持该主张。整条规则、逐件文案另核内容、适用范围和例外。"""
     if not isinstance(records, list):
         raise ValueError("交付复核须为记录数组")
+    if claim_locations is None and subject in builder.SUBJECTS:
+        claim_locations = direct_locations(read(ROOT / subject / "data/rules/reviewed.json")["entries"])
     accepted, seen = set(), set()
     for row in records:
         if not isinstance(row, dict) or not isinstance(row.get("target"), str):
@@ -202,6 +204,12 @@ def reviewed_targets(records: list, targets: dict, evidence: dict, bindings: dic
                 if (row.get("implementation_sha256") != implementation_digest(subject, files)
                         or not implementations[rid].issubset(files)
                         or row.get("source_evidence_sha256") != source_digest(subject, row.get("evidence"))):
+                    continue
+                # 同科真引文未必支持这条规则。独立复核须覆盖所据各主张的直接出处，
+                # 可以增列反例及异文，不能用旁证替换原书或漏掉其中一行。
+                found = {(e["book"], e["line"]) for e in row["evidence"]}
+                if not claim_locations or any(not claim_locations.get(cid)
+                                              or not claim_locations[cid] <= found for cid in refs):
                     continue
             except (ValueError, OSError):
                 continue
@@ -249,12 +257,18 @@ def inventory(subject: str) -> dict:
             "review_targets": targets}
 
 
+def direct_locations(entries: list[dict]) -> dict:
+    return {entry["claim_id"]: {(entry["edition"], loc["line"]) for loc in entry["locations"]}
+            for entry in entries}
+
+
 def review_coverage(subject: str, entries: list[dict], targets: dict, bindings: dict,
                     implementations: dict | None = None) -> set[str]:
     path = ROOT / "library/reading" / f"delivery-{subject}.json"
     records = read(path) if path.is_file() else []
     evidence = {e["claim_id"]: e["review_sha256"] for e in entries}
-    return reviewed_targets(records, targets, evidence, bindings, subject=subject, implementations=implementations or {})
+    return reviewed_targets(records, targets, evidence, bindings, subject=subject,
+                            implementations=implementations or {}, claim_locations=direct_locations(entries))
 
 
 def blockers(info: dict) -> list[str]:
@@ -409,13 +423,19 @@ def main() -> int:
                "implementation_files": files, "implementation_sha256": implementation_digest("bazi", files),
                "evidence": evidence, "source_evidence_sha256": source_digest("bazi", evidence),
                "independent_retrieval": True, "warrant": "夹具", "claims": {"C1": "b" * 64, "C2": "c" * 64}}
-        def valid(record):
+        direct = {(evidence[0]["book"], 100)}
+        def valid(record, second=direct):
             return reviewed_targets([record], {target: row["sha256"]}, row["claims"], {"example": {"C1", "C2"}},
-                                    subject="bazi", implementations={"example": {files[0]}})
+                                    subject="bazi", implementations={"example": {files[0]}},
+                                    claim_locations={"C1": direct, "C2": second})
 
         row["decision_sha256"] = decision_digest(row)
         if valid(row) != {target} or valid(row | {"scope": "另一范围"}):
             return 1
+        for needed in (set(), {("ditian_sui_chanwei_dz.dz.txt", 100)}, direct | {(evidence[0]["book"], 101)}):
+            if valid(row, needed):
+                print(f"× 所据主张的直接出处未覆盖仍通过 {needed}")
+                return 1
         for change in ({"reviewer_id": "first"}, {"decision": "hold"}, {"sha256": "x"},
                        {"claims": {"C1": "b" * 64}}, {"evidence": []}, {"independent_retrieval": False},
                        {"base_implementation_sha256": "missing", "incremental_reviews": []},

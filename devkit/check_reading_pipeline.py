@@ -132,6 +132,11 @@ def selftest() -> int:
             fails.append(f"分发泄漏 {changes}")
     probe = dict(item, card_kind="rule", rule_id="example",
                  rule={"judgment": "例", "book": "书", "conditions": ["条件"], "counter_examples": ["反例"]})
+    for field in ("conditions", "counter_examples"):
+        for invalid in (True, " ", [" "], ["有效", None]):
+            broken = probe | {"rule": probe["rule"] | {field: invalid}}
+            if layer.eligible(broken, {"example": {"rule_id": "example", "claim_id": item["claim_id"]}}, {}):
+                fails.append(f"无有效条件或反例仍准入 {field} {invalid!r}")
     for claim in (None, "B000-A02", "B000-A01"):
         target = {"rule_id": "example"}
         if claim:

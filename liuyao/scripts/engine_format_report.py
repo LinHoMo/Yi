@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+import labels_loader as _labels
+
 REPORT_WIDTH = 52  # 报告宽度
 
 
