@@ -187,9 +187,9 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第八百六十六批，四例强弱计算依据补列合局加项。
     # 第八百六十八批，纯四柱不推公历起运年龄与流年，调候章节按月归季。
     assert digest["digest"] == "9d553357fbd44540"
-    assert digest["narrate_digest"] == "07e99388cfd18d12"
+    assert digest["narrate_digest"] == "5db7fbd956619e88"
     assert "9d553357fbd44540" in proc.stdout
-    assert "07e99388cfd18d12" in proc.stdout
+    assert "5db7fbd956619e88" in proc.stdout
 
 
 def test_compare_cli_and_standalone_html(tmp_path):

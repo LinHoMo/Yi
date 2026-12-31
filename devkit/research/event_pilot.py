@@ -9,14 +9,15 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from . import background, verify_study
-    from .forecast_audit import DATES, audit
-    from .study_common import GROUP, check_rejection, print_report, read_study, require, timestamp
+    from . import background, nonlinear, verify_study
+    from .forecast_audit import DATES, OUTCOMES, audit
+    from .study_common import GROUP, check_analysis, check_rejection, print_report, read_study, require, timestamp
 else:
     import background
+    import nonlinear
     import verify_study
-    from forecast_audit import DATES, audit
-    from study_common import GROUP, check_rejection, print_report, read_study, require, timestamp
+    from forecast_audit import DATES, OUTCOMES, audit
+    from study_common import GROUP, check_analysis, check_rejection, print_report, read_study, require, timestamp
 
 
 PILOTS = {
@@ -46,7 +47,7 @@ def _digest(value):
 
 
 def _revision(module):
-    files = ("event_pilot", "background", "study_common", "verify_study",
+    files = ("event_pilot", "background", "nonlinear", "study_common", "verify_study",
              "matched_control", "forecast_audit", Path(module.__file__).stem)
     return _digest({name: Path(__file__).with_name(name + ".py").read_text(encoding="utf-8")
                     for name in files})
@@ -62,6 +63,23 @@ def _index(rows, fields):
                 and uid not in result, f"第 {i+1} 行匿名单位无效或重复")
         result[uid] = row
     return dict(sorted(result.items()))
+
+
+def _check_adult(analysis, sealed_at):
+    """两处日期各自核验。转日或字段错位导致的弃权不能把未达年龄者送去补位。"""
+    when = timestamp(sealed_at).date()
+    for section, field in (("birth", "datetime"), ("input_status", "birth_date")):
+        block = analysis.get(section)
+        raw = block.get(field) if isinstance(block, dict) else None
+        if not isinstance(raw, str):
+            continue
+        try:
+            born = date.fromisoformat(raw.strip()[:10])
+        except ValueError:
+            continue  # 资料缺失或畸形仍由提取器弃权，入组资格须外部核实。
+        # 无出生地时区，UTC 日期仍在十八岁生日当天也需暂停。
+        require((when.year - born.year, when.month, when.day) > (18, born.month, born.day),
+                "出生与封存日期不满足成年试点的保守筛查")
 
 
 def _prepare(plan):
@@ -80,16 +98,13 @@ def _prepare(plan):
     train = timestamp(plan["train_end"])
     require(cutoff >= end, "统计时间不得早于最后观察窗")
     adapter = _adapter(subject)
+    versions = set()
+
     def extract(row):
+        check_analysis(row["analysis"], versions)
         if bazi:
-            value = adapter.extract(row["analysis"])
-            if value["status"] == "ok":
-                born = date.fromisoformat(row["analysis"]["birth"]["datetime"][:10])
-                when = timestamp(row["sealed_at"]).date()
-                # 无出生地时区的生日当日留给人工核实。资格须在两臂入组前统一检查。
-                require((when.year - born.year, when.month, when.day) > (18, born.month, born.day),
-                        "出生与封存日期不满足成年试点的保守筛查")
-            return value
+            _check_adult(row["analysis"], row["sealed_at"])
+            return adapter.extract(row["analysis"])
         method = adapter.research_feature if learned else adapter.extract
         seal = row["sealed_at"]
         return method(row["analysis"], sealed_at=seal,
@@ -140,6 +155,7 @@ def _prepare(plan):
     base = background.run(design)
     primary = {r["unit_id"]: r["baseline"] for r in base["predictions"]}
     constant = []
+    stratified = {}
     if learned:
         # 两臂使用完全相同的训练人群。只有预测阶段允许单侧缺失，原分母及回退由 audit 管理。
         eligible = [r for r in design["predict"] if r["unit_id"] in extra]
@@ -147,6 +163,10 @@ def _prepare(plan):
         constant = [k for k in adapter.FEATURES if augmented["fit"]["scale"][k] == 0]
         candidate = {r["unit_id"]: r["baseline"] for r in augmented["predictions"]}
         require(candidate.keys() == extra.keys() - history.keys(), "结构预测与合格单位不一致")
+        stratified, support = nonlinear.compare(design, adapter.FEATURES, extra)
+        require(stratified.keys() == future.keys(), "非线性对照须保留所有验证单位")
+        require(all(p["model"] is None or (p["baseline"] is not None and uid in candidate)
+                    for uid, p in stratified.items()), "非线性配对缺背景或合格结构")
     for row in study["pairs"]:
         uid = row["unit_id"]
         row["baseline"] = primary[uid]
@@ -158,8 +178,9 @@ def _prepare(plan):
     inputs = verify_study._fingerprint(study, design)
     code = _revision(adapter)
     # 每份收据可在该人入组时单独生成，不依赖其他验证人。全组摘要可由独立保管的收据重建。
-    training = _digest(["yi-event-pilot/1", code, dict(plan, history=history, predict=[])])
-    receipts = [_digest([training, future[row["unit_id"]], row]) for row in study["pairs"]]
+    training = _digest(["yi-event-pilot/2", code, dict(plan, history=history, predict=[])])
+    receipts = [_digest([training, future[row["unit_id"]], row, stratified.get(row["unit_id"])])
+                for row in study["pairs"]]
     seal = _digest(sorted(receipts))
     report = dict(**group, scope="feasibility_only", real_world_gain="not_established",
                   hours=hours, analysis_at=plan["analysis_at"], mapping_sha256=code,
@@ -169,16 +190,58 @@ def _prepare(plan):
                   candidate_features=list(adapter.FEATURES) if learned else [],
                   constant_in_training=constant,
                   limits="只核对给定材料。无法证明已事前封存、盘面真实、样本独立或没有泄漏。")
-    return report, study, design, inputs
+    if bazi:
+        report["limits"] += "须在入组前独立核验成年资格，包括缺出生资料和结构弃权者。"
+    if learned:
+        report["nonlinear"] = dict(
+            scope="sensitivity_only", support=support,
+            limits="非主终点。按背景及加结构后的精确取值分格，支持不足则弃权。"
+                   "增强侧未支持数含结构缺失。净少错只比较四路共同作答且结局已核验者，"
+                   "按背景错数减增强错数计算，不补位，不能外推或认定结构有独立贡献。")
+    return report, study, design, inputs, stratified
+
+
+def _sensitivity(pairs, stratified, primary):
+    """只在已经核对封存和结局的同一批人上复算两种错判差。"""
+    missing = dict(lost=0, unverifiable=0, pending=0)
+    verified = 0
+    errors = dict(nonlinear_baseline=0, nonlinear_model=0, linear_baseline=0, linear_model=0)
+    for row in pairs:
+        exact = stratified[row["unit_id"]]
+        if exact["model"] is None:
+            continue
+        y = OUTCOMES.get(row["state"])
+        if y is None:
+            missing[row["state"]] += 1
+            continue
+        verified += 1
+        for arm in ("baseline", "model"):
+            errors["nonlinear_" + arm] += exact[arm] != y
+            errors["linear_" + arm] += row[arm] != y
+    cells = primary["cells"]
+    main_net = cells["model_only"] - cells["baseline_only"] if primary["verified"] else None
+    net = errors["nonlinear_baseline"] - errors["nonlinear_model"] if verified else None
+    flags = []
+    if any(r["model"] is not None and stratified[r["unit_id"]]["model"] is None for r in pairs):
+        flags.append("insufficient_support")
+    if net is not None and main_net is not None and net * main_net < 0:
+        flags.append("opposes_primary")
+    return dict(joint=verified + sum(missing.values()), verified=verified, missing_by_state=missing,
+                primary_verified=primary["verified"], primary_net=main_net, flags=flags,
+                errors=errors if verified else None,
+                nonlinear_net=net,
+                linear_net=errors["linear_baseline"] - errors["linear_model"] if verified else None)
 
 
 def run(plan, *, outcomes=None, sealed_sha256=None):
     """结局保存在单独的盲核表中。先复算事前摘要，匹配后才接入结局。"""
     require((outcomes is None) == (sealed_sha256 is None), "核验必须同时给结局表和原始摘要")
-    report, study, design, inputs = _prepare(plan)
+    report, study, design, inputs, stratified = _prepare(plan)
     if outcomes is None:
         return report
     require(sealed_sha256 == report["sealed_sha256"], "输入、版本或方向已偏离封存")
+    if isinstance(outcomes, Path):
+        outcomes = read_study(outcomes)
     require(type(outcomes) is dict and set(outcomes) == {*GROUP, "results"}
             and all(outcomes[k] == plan[k] for k in GROUP), "核验表与试点分组不符")
     by_id = _index(outcomes["results"], {"unit_id", "state", "resolved_at", "receipt"})
@@ -189,6 +252,12 @@ def run(plan, *, outcomes=None, sealed_sha256=None):
         row.update(state=outcome["state"], resolved_at=outcome["resolved_at"])
     result = verify_study.verify(study, design, plan["analysis_at"], sealed_sha256=inputs)
     report["audit"] = result
+    if stratified:
+        comparison = _sensitivity(study["pairs"], stratified, result[result["primary"]])
+        report["nonlinear"]["audit"] = comparison
+        if "opposes_primary" in comparison["flags"]:
+            report["nonlinear"]["warning"] = (
+                "分层净少错与全体已核验主项方向相反。分层为非主终点，须核对支持范围和回退影响。")
     if not report["answered"]:
         report["interpretation"] = "全部弃权。主比较只反映历史多数类回退，不能归因于推演。"
     elif report["candidate_features"] and report["constant_in_training"] == report["candidate_features"]:
@@ -274,10 +343,36 @@ def _check(subject, *, learned_reply=False):
     require(report["input_check"] == "matched" and report["mature"] == 4
             and report["background_with_fallback"]["verified"] == 3
             and "valid-0" not in json.dumps(data), "封存分母或匿名性错误")
+    if plan["topic"] == "reply_7d":
+        require("nonlinear" not in data, "直接判向混入了学习组")
+    else:
+        support = before["nonlinear"]["support"]
+        check = data["nonlinear"]["audit"]
+        require("audit" not in before["nonlinear"] and support["baseline_supported"] == 4
+                and support["model_supported"] == 3 and support["missing_structure"] == 1
+                and check["joint"] == 3 and check["verified"] == 2 and check["missing_by_state"]["lost"] == 1
+                and check["linear_net"] == check["nonlinear_net"] == 0, "同人支持量或失访分母错误")
+        sparse = deepcopy(plan)
+        for row in sparse["predict"]:
+            row["x"][plan["features"][0]] = 3  # 历史未见的背景，候选结构仍可用。
+        updated = deepcopy(outcomes)
+        _bind_fixture(sparse, updated)
+        empty = run(sparse, outcomes=updated, sealed_sha256=run(sparse)["sealed_sha256"])
+        require(empty["answered"] == 3 and empty["nonlinear"]["support"]["baseline_supported"] == 0
+                and empty["nonlinear"]["audit"]["linear_net"] is None
+                and empty["nonlinear"]["audit"]["flags"] == ["insufficient_support"]
+                and empty["nonlinear"]["audit"]["nonlinear_net"] is None, "无支持仍比较或影响了主分析")
     for rows in (plan["history"], plan["predict"], outcomes["results"]):
         rows.reverse()
     require(replay() == data, "行顺序改变封存复算")
     rejected = 0
+    for patch in ({"extra": [{"resolved_at": plan["analysis_at"]}]}, {"extra": {"firstReplyAt": None}},
+                  {"lineage": dict(engine_revision="changed", sources_revision="different",
+                                   rule_set_version=plan["predict"][-1]["analysis"].get("rule_set_version", "test"))}):
+        bad = deepcopy(plan)
+        row = bad["predict"][-1]
+        row["analysis"] = dict(row["analysis"], **patch)
+        rejected += check_rejection(run, bad)
     for area, patch in [
         ("predict", {"window_end": plan["validation_end"]}),
         ("predict", {"model": 1}), ("predict", {"outcome": 0}),
@@ -292,10 +387,24 @@ def _check(subject, *, learned_reply=False):
         bad = deepcopy(plan)
         bad["history"][0]["analysis"] = None
         rejected += check_rejection(run, bad)
+        rejected += check_rejection(run, dict(plan, nonlinear=before["nonlinear"]))
+        rejected += check_rejection(replay, sparse, updated)
     if subject == "bazi":
         bad = deepcopy(plan)
         bad["history"][0]["sealed_at"] = "1999-01-01T00:00:00Z"
         rejected += check_rejection(run, bad)
+        # 预测行即使因子时、日期错位或结构不全弃权，也不能绕开入组年龄要求。
+        for clock, day in (("2010-06-15 23:30", "2010-06-15"), ("2030-06-15 12:30", "2000-06-15"),
+                           ("2000-06-15 12:30", "2010-06-15"), (None, "2008-06-14")):
+            probe = _adapter(subject).fixture_analysis()
+            probe["birth"]["datetime"] = clock
+            probe["input_status"].update(birth_date=day, representative_time="23:30")
+            bad = deepcopy(plan)
+            bad["predict"][0]["analysis"] = probe
+            rejected += check_rejection(run, bad)
+        probe["birth"]["datetime"] = "2000-06-16 12:30"
+        probe["input_status"].update(birth_date="2000-06-15", representative_time="12:30")
+        require(run(bad)["abstentions"].get("time_mismatch") == 1, "成年日期错位须保留一般弃权")
     if learned_reply:
         bad = deepcopy(plan)
         bad["history"][0]["sealed_at"] = "2026-06-15T03:59:00Z"
@@ -319,10 +428,23 @@ def _check(subject, *, learned_reply=False):
     fallback = run(plan, outcomes=outcomes, sealed_sha256=blank["sealed_sha256"])
     require(fallback["answered"] == 0 and fallback["audit"]["background"]["joint"] == 0
             and fallback["audit"]["background_with_fallback"]["joint"] == 4, "全弃权删掉了单位")
+    if "nonlinear" in fallback:
+        require(fallback["nonlinear"]["support"]["missing_structure"] == 4
+                and fallback["nonlinear"]["audit"]["joint"] == 0, "结构全缺仍有可比单位")
     return dict(rejected=rejected, answered=before["answered"], abstentions=before["abstentions"])
 
 
 def selftest(subject=None):
+    # 同一封存下，仅改变人工结局，净少错必须反号。没有结局不能算作零收益。
+    pairs = [dict(unit_id="one", baseline=1, model=0)]
+    exact = {"one": dict(baseline=0, model=1)}
+    for state, expected in (("occurred", (1, -1)), ("not_occurred", (-1, 1)), ("lost", (None, None))):
+        pairs[0]["state"] = state
+        primary = dict(verified=int(state != "lost"),
+                       cells=dict(model_only=int(state == "not_occurred"), baseline_only=int(state == "occurred")))
+        observed = _sensitivity(pairs, exact, primary)
+        require((observed["nonlinear_net"], observed["linear_net"]) == expected, "同人错判差方向错误")
+        require(observed["flags"] == ([] if state == "lost" else ["opposes_primary"]), "主项反号诊断错误")
     checks = {}
     for name in ([subject] if subject else PILOTS):
         checks[name] = dict(adapter=_adapter(name).selftest(), integrated=_check(name))
@@ -352,10 +474,7 @@ def main():
             result = selftest(args.subject)
         else:
             plan = read_study(args.plan, background=True)
-            facts = read_study(args.outcomes) if args.outcomes is not None else None
-            if args.outcomes is not None:
-                require(isinstance(facts, dict), "核验表格式不符")
-            result = run(plan, outcomes=facts, sealed_sha256=args.sealed_sha256)
+            result = run(plan, outcomes=args.outcomes, sealed_sha256=args.sealed_sha256)
         print_report(result, args.json)
     except (OSError, ValueError, ArithmeticError) as exc:
         ap.error(str(exc))

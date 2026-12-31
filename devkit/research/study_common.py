@@ -53,6 +53,34 @@ def binary(value):
     return type(value) is int and value in (0, 1)
 
 
+def check_analysis(analysis, versions):
+    """仅核验送入研究的事前结构。禁止把无版本精简投影与具名版本混算。"""
+    require(type(analysis) is dict, "分析须为对象")
+    pending = [analysis]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            require(not any(isinstance(k, str) and k.replace("_", "").casefold() in OBSERVATION_KEYS
+                            for k in value), "分析混入核验状态或结局")
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+    if "lineage" not in analysis and "rule_set_version" not in analysis:
+        versions.add(None)
+    else:
+        lineage = analysis.get("lineage")
+        keys = ("engine_revision", "rule_set_version", "sources_revision")
+        require(isinstance(lineage, dict) and all(valid_name(lineage.get(k), printable=True) for k in keys)
+                and analysis.get("rule_set_version", lineage["rule_set_version"]) == lineage["rule_set_version"],
+                "原盘版本字段不完整或相互冲突")
+        versions.add(tuple(lineage[k] for k in keys))
+    require(len(versions) == 1, "原盘的引擎、规则或书源版本混用")
+
+
+OBSERVATION_KEYS = frozenset(("outcome", "observedat", "firstreplyat", "followeduntil",
+                              "resolvedat", "state", "receipt"))
+
+
 def checked_rows(rows, label, schema, group, seen, *, background=False):
     """逐行核对字段和独立单位。背景表可整体省略分组字段，提供时必须与顶层一致。"""
     require(isinstance(rows, list) and rows, f"{label} 须为非空数组")

@@ -7,7 +7,7 @@ import sys
 
 FEATURES = ("bazi_support", "bazi_drain")
 _PILLARS = ("year", "month", "day", "hour")
-_RULES = "bazi.rules@158fe9c3b028"
+_RULES = "bazi.rules@521691825867"
 _NOTICES = {
     "DAYUN_SKIPPED_NO_GENDER": ("caution", "dayun"),
     "XIANG_LAYER_SKIPPED": ("notice", "xiang"),

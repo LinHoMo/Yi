@@ -31,7 +31,8 @@ def _clock(analysis, start, end):
     offset = base["utcoffset_min"]
     if (dt["time_basis"] != "local_standard_offset" or dt["notice"] != []
             or type(offset) is not int or not -720 <= offset <= 840
-            or base["standard_offset_min"] != offset or base["dst_min"] != 0
+            or type(base["standard_offset_min"]) is not int or base["standard_offset_min"] != offset
+            or type(base["dst_min"]) is not int or base["dst_min"] != 0
             or base["tz"] is not None or "dst_fold" in base
             or policy["anchor_uncertainty"] != "minute" or policy["boundary_certainty"] != "certain"
             or start.second or start.microsecond):
@@ -70,7 +71,9 @@ def _use_bound(analysis, use):
     if not isinstance(lines, list) or len(lines) != 6:
         return False
     for i, line in enumerate(lines, 1):
+        branch = line["earthly_branch"]
         if (type(line["position"]) is not int or line["position"] != i
+                or type(branch) is not str or len(branch) != 1 or not branch.isalpha()
                 or type(line["value"]) is not int or line["value"] not in (6, 7, 8, 9)):
             return False
     strength = analysis["thinking_chain"]["step3_strength_analysis"]
@@ -80,7 +83,6 @@ def _use_bound(analysis, use):
             and all(type(n) is int and n == pos for n in
                     (pos, summary["用神爻"], strength["use_god_position"]))
             and [line["position"] for line in lines if line["six_relation"] == "兄弟"] == [pos]
-            and bool(selected["earthly_branch"])
             and selected["earthly_branch"] == lines[pos-1]["earthly_branch"] == strength["use_god_branch"])
 
 
@@ -98,7 +100,9 @@ def _direction(chain, conclusion):
     primary = synthesis["verdict"]
     if primary not in ("吉", "大吉", "凶", "大凶"):
         return _skip("unclear_primary")
+    # 默认口径的三处主判同源。精简投影可省略分支，显式分歧不能压成单一特征。
     if (chain["step4_change_analysis"].get("rescue_dispute")
+            or any(synthesis.get(key, primary) != primary for key in ("present_verdict", "rescue_verdict"))
             or not (primary == conclusion["方向"] == conclusion["verdict"] == judgment["verdict_now"])
             or (direction == "成") != (primary in ("吉", "大吉"))):
         return _skip("conflict")
@@ -121,8 +125,12 @@ def _screen(analysis, sealed_at, window_end):
         if (profile["id"] != PROFILE or profile["implemented"] is not True
                 or use["question_class"] != "其他" or use["question_context"] != CONTEXT):
             return _skip("unsupported_topic")
+        warnings = analysis.get("warnings", [])
+        if isinstance(warnings, list) and any(isinstance(w, dict) and w.get("code") == "HEXAGRAM_CLASS_CONFLICT"
+                                              for w in warnings):
+            return _skip("hexagram_class_conflict")
         trace = analysis["rule_trace"]
-        if (analysis["warnings"] != [] or "profile_comparison" in analysis
+        if (warnings != [] or "profile_comparison" in analysis
                 or not isinstance(trace, list) or not trace or any(r["stage"] == "限制" for r in trace)):
             return _skip("restricted")
         reason = _clock(analysis, start, end)
@@ -211,6 +219,10 @@ def selftest():
                        and type(proxy["x"]["liuyao_proxy"]) is int, "通用方向映射错误")
         common.require(extract(row, sealed_at=seal, window_end=end) == _skip("unbound_horizon"),
                        "通用方向被误作限时事件主判")
+        row["thinking_chain"]["step5_synthesis"] = {"verdict": primary}
+        del row["warnings"]
+        common.require(research_feature(row, sealed_at=seal, window_end=end) == proxy,
+                       "精简投影省略同源主判或警告键时应保持原映射")
     common.require(extract(analysis, sealed_at="2026-06-15T04:00Z", window_end="2026-06-21T23:00-05:00")
                    == _skip("unbound_horizon"), "等价偏移表示不一致")
     common.require(analysis == original, "输入被改写")
@@ -227,8 +239,15 @@ def selftest():
         ("chart_summary.用神爻", True, "unresolved_use"),
         ("original_hexagram.yao_lines", [], "unresolved_use"),
         ("rule_trace", [{"stage": "限制"}], "restricted"),
+        ("warnings", [{"code": "HEXAGRAM_CLASS_CONFLICT"}], "hexagram_class_conflict"),
+        ("warnings", [{"code": "OTHER"}, {"code": "HEXAGRAM_CLASS_CONFLICT"}], "hexagram_class_conflict"),
+        ("warnings", [{"code": "OTHER"}], "restricted"),
+        ("warnings", None, "restricted"),
         ("profile_comparison", {}, "restricted"),
         ("divination_time.time_base.instant_utc", "2026-06-15 04:01:00", "clock_mismatch"),
+        ("divination_time.time_base.standard_offset_min", 480.0, "ambiguous_clock"),
+        ("divination_time.time_base.utcoffset_min", 480.0, "ambiguous_clock"),
+        ("divination_time.time_base.dst_min", False, "ambiguous_clock"),
         ("divination_time.time_basis", "assumed_asia_shanghai", "ambiguous_clock"),
         ("conclusion.应期窗口.所问时段.止", "2026-06-21", "unbound_period"),
         ("conclusion.应期窗口.期限限制", {"限制": "ambiguous"}, "unbound_period"),
@@ -239,6 +258,9 @@ def selftest():
         ("conclusion.judgment.verdict_now", "凶", "conflict"),
         ("thinking_chain.step4_change_analysis.rescue_dispute", True, "conflict"),
         ("thinking_chain.step5_synthesis.verdict", "平吉", "unclear_primary"),
+        ("thinking_chain.step5_synthesis.present_verdict", "凶", "conflict"),
+        ("thinking_chain.step5_synthesis.rescue_verdict", "凶", "conflict"),
+        ("thinking_chain.step5_synthesis.rescue_verdict", None, "conflict"),
         ("conclusion.judgment", None, "invalid_structure"),
     ]
     for path, value, reason in cases:
@@ -250,12 +272,23 @@ def selftest():
         common.require(extract(row, sealed_at=seal, window_end=end) == _skip(reason), path)
         common.require(research_feature(row, sealed_at=seal, window_end=end) ==
                        dict(status="abstain", reason=reason, x=None), path)
+    bad_branches = (["申"], "申申", "1")
+    for branch in bad_branches:
+        row = deepcopy(analysis)
+        chain = row["thinking_chain"]
+        use = chain[USE]
+        for item in (use["selected_use_god"], use["use_god_positions"][0],
+                     row["original_hexagram"]["yao_lines"][4]):
+            item["earthly_branch"] = branch
+        chain["step3_strength_analysis"]["use_god_branch"] = branch
+        common.require(research_feature(row, sealed_at=seal, window_end=end) ==
+                       dict(status="abstain", reason="unresolved_use", x=None), "同值错型爻支穿透筛查")
     for stop, reason in (("2026-06-22T12:00", "invalid_timestamp"),
                          ("2026-06-22T11:59:59+08:00", "wrong_duration"),
                          ("2026-06-22T12:00:01+08:00", "wrong_duration")):
         common.require(extract(analysis, sealed_at=seal, window_end=stop) == _skip(reason), stop)
     return dict(selftest="ok", synthetic=True, proxy_directions=2, event_directions=0,
-                rejected_negative=len(cases)+3)
+                rejected_negative=len(cases)+len(bad_branches)+3)
 
 
 def main():

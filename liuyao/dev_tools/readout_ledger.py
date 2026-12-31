@@ -309,9 +309,9 @@ def checks():
     add("liuyao.golden", "第一千零二批，逐盘复核动忌受制、伏神、日辰生扶与撤销失源扣分。",
         lambda t: _golden("liuyao"),
         ("8b33f47ccb361c42", "d44aec6e7fb4c32d"))
-    add("bazi.golden", "第八百六十八批，撤下缺公历锚点的占位岁数和流年，调整月表季名。跨科只读，不写八字目录。",
+    add("bazi.golden", "第八百七十九批，真从财取用分列，五份措辞变化，机械层不变。跨科只读，不写八字目录。",
         lambda t: _golden("bazi"),
-        ("9d553357fbd44540", "07e99388cfd18d12"))
+        ("9d553357fbd44540", "5db7fbd956619e88"))
 
     def _cap_expect():
         """期望值直接取两科 digest.json 实值，不在账台再抄一份指纹清单。"""
@@ -325,7 +325,8 @@ def checks():
         "539 批新增：CAPABILITY T1 双科双指纹声明 ↔ golden/digest.json 实值（466 批正文未回流）；"
         "期望值现场取 digest 真源，不新增 check.py 门号、不新增门文件（守 528 约定）",
         lambda t: _capability_golden(), _cap_expect())
-    add("governance(104/70, blk 42/36)",
+    add("governance(105/71, blk 42/36)",
+        "第一千零七批、第八百七十九批各增加 check_rule_evidence，接入根 CI，按单科治理归 ondemand。"
         "**656 批：六爻 89→90** 是补登 641 批自建却从未入表的 `ab_golden.py`（金标准 288 行逐行指纹导出/比对，tier=ondemand 非 blocking）——地图长期报「未分类」、账台期望停在旧值，属登记欠账不是回归；"
         "194批（312 补 310；315 补 314/315 两门；317 补 judge_shadow；329 补 fetch_zengshan_dz_cases；"
         "331 批 check_docs_index 上提到 devkit/root → 六爻 blk 28→27、脚本仍 63；"
@@ -415,7 +416,7 @@ def checks():
         "（bazi [50]／liuyao [55]，blocking）与它的共享对勘内核 `collate_editions`（tool 档，无独立闸门）——"
         "两者都是 devkit/shared 分发件，落库即入 CURATED（511 批「未分类」教训）：liuyao 102→104、blk 41→42，"
         "bazi 66→68、blk 35→36；同批下线的是 499 批 `cross_version_collate` 的 40 字定步长尺子（文件名与 tier 未变，故不计数）",
-        lambda t: _gov_counts(), ("104", "70", "42", "36"))  # 859 批：八字新增 mine/verify_qianli 入 CURATED，68→70
+        lambda t: _gov_counts(), ("105", "71", "42", "36"))
 
     # 344 批：expected 书证/机械派生字段的覆盖生存线（门 [38]）。
     # 1592923 的事故证明「聚合分掉 6 分、所有门全绿」可以并存；本项把非空计数

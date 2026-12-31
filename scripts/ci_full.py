@@ -6,11 +6,12 @@
 - 两科 `--full`／全量门禁：案例对齐分下限（tune/holdout）、全测面 [46]/[51]、
   古籍回归与外部集、账台全量对拍。
 - 读数账台：`readout_ledger.py` 全量（登记值 vs HEAD 重放值）。
-- 候选池复验：两科候选池挖掘/复验/开放池只读复验（沿用现有 CI 17 条命令）。
-- 八字书源对齐：覆盖台账 reconcile/selftest、verdict 文本逐字回验。
+- 候选池复验：两科候选池挖掘、复验与开放池只读检查（见 `--list` 的 C 组）。
+- 两科规则书证复核，八字覆盖台账 reconcile/selftest 与 verdict 文本逐字回验。
 - 三层同步全量：kernel/devkit 同源 --check、三层物理边界 --full、调候/纳音表同步。
 - 许可/闭包/分歧注册面全量：许可登记、发布包闭包、流派分歧注册面、流派索引。
 - 三级评测对拍：两科 `eval/tiered_eval.py --split all`（L0 否决/L1 古籍对齐/L2 措辞卫生）。
+- 事件研究合成检验：同题背景、非线性分层对照与六爻首次回复的多期限估计。
 - 根文档门 full（docs/*.md ＋ 根 README/NOTICE/LICENSE）；根 pytest 全量。
 
 ## 用法
@@ -101,7 +102,15 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
     Step("cand_yingqi_order", "应期次序探针自检",
          ["-python-", "liuyao/dev_tools/yingqi_order_probe.py", "--selftest"], "C 候选池复验", 300),
 
-    # ── D. 八字书源对齐门 ──────────────────────────────────────────────
+    # ── D. 两科书源对齐门 ──────────────────────────────────────────────
+    Step("bz_rule_evidence", "八字执行规则与原文定位复核",
+         ["-python-", "bazi/dev_tools/check_rule_evidence.py"], "D 书源对齐", 120),
+    Step("bz_rule_evidence_selftest", "八字规则书证负例自证",
+         ["-python-", "bazi/dev_tools/check_rule_evidence.py", "--selftest"], "D 书源对齐", 120),
+    Step("ly_rule_evidence", "六爻执行规则与原文定位复核",
+         ["-python-", "liuyao/dev_tools/check_rule_evidence.py"], "D 书源对齐", 120),
+    Step("ly_rule_evidence_selftest", "六爻规则书证负例自证",
+         ["-python-", "liuyao/dev_tools/check_rule_evidence.py", "--selftest"], "D 书源对齐", 120),
     Step("book_coverage_reconcile", "八字书源覆盖台账对账",
          ["-python-", "bazi/dev_tools/book_coverage.py", "--reconcile"], "D 书源对齐", 300),
     Step("book_coverage_selftest", "八字书源覆盖台账负例自证",
@@ -167,6 +176,10 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/research/motion_effects.py", "--selftest"], "G 三级评测", 120),
     Step("background_model", "背景对照拟合和时间隔离",
          ["-python-", "devkit/research/background.py", "--selftest"], "G 三级评测", 120),
+    Step("nonlinear", "两科背景精确分层及结构增量反例",
+         ["-python-", "devkit/research/nonlinear.py", "--selftest", "--json"], "G 三级评测", 120),
+    Step("horizon", "六爻首次回复的多期限估计与删失边界",
+         ["-python-", "devkit/research/horizon.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("forecast_audit", "同题配对、补位、缺失界与非法时间拒绝",
          ["-python-", "devkit/research/forecast_audit.py", "--selftest"], "G 三级评测", 120),
     Step("study_link", "两科分别复算背景方向并核对封存单位",

@@ -1,3 +1,9 @@
+## 2026-12-31 · 第八百七十九批（强弱与神煞证据复核、背景分层反证）
+
+- [开发复核](RULE-EVIDENCE.md)记录 9 条规则、112 处书证，辨明将星同章异文及真从财与普通扶抑冲突。默认报告将普通扶抑的喜忌限定在印比能扶、不从时，从财成立时另看所从财势。模板新增 2 项，旧值不变。黄金样本 40 份逐项对拍，5 份真从财只替换取用句，机械层及完整结论相同。新旧措辞指纹不可比。模板是唯一变化的规则源，研究适配器同步版本。
+- 可解析的出生日期在时辰等结构筛查前先核入组年龄。两科都核对原盘版本、事前材料和嵌套核验字段。背景支持不足与方向反号分报。新增证据表仅用于开发检验，独立审定缺口保留。神煞另列程序约定与可复算书证，天医与童子煞暂无充分依据。两科检查器只在系统临时目录运行变异负例。
+- 八字结课学习组在原主项外，按相同背景与相同背景加结构分别查历史频数。合成奇偶反例中，线性对照少错 8/16，精确分层后净少错为零。支持不足或无核验者时不报增益。分层诊断只比较共同可答子集，与全员主项不可直接比较。收据格式更新为 `yi-event-pilot/2`，旧收据沿用原提交复算。古籍分集与计分不变，现实增益尚未证实。
+
 ## 2026-12-31 · 第八百七十八批（结课试点与逐人封存复核）
 
 - [结课先导设计](EVENT-PILOT.md)从原生分析取生扶、克泄耗两项，在同一训练集、相同预处理和惩罚下与仅背景比较。按 2,160 小时窗核定，历史不完整时停止，验证缺结构仍保留人和弃权。候选不进入交付路径。
@@ -114,16 +120,6 @@
 - **第二本八字类阅读试点 B008**：`library/reading/pilot/B008` 用《渊海子平》真实精读五行生剋制化（J00-C003）、日为主（J00-C004）、月令（J00-C005）、大运（J00-C008）、弃命从杀论（J00-C071）五章，**10 条原文主张、13 条逐字引文**，其余 72 章 `not_read`。定界读数 **77 章 / 2366 段、正文起 L27、structure_confidence=high**，无一章 0 段；`verify.py` 与 `check_reading_pipeline.py` 全绿，八本合计 **690 章、106 条主张**。
 - **边界与诚实**：B008 只确认定界结构与选章可复现，不宣称已精读全书；`reader_status=engineering`，未做隔离模型交叉验证或真人盲评。未改推演判据、案例 expected、计分口径、金标准指纹与既有阅读试点的定界清单。
 - **验证**：`prepare.py --selftest` 16 条、`verify.py --selftest` 十三类、`check_reading_pipeline.py --selftest` 三类全过；`check_reading_pipeline.py` 全绿（8 本、690 章、106 条主张）；`readout_ledger.py --quick` bad=0（41/47、跳 6）；`chlog_window_test`（第865→851批、索引最大850）、`floor_ratchet_test`、`write_sites_test`、`entry_docs_test`、根 docs fast 全过；`scripts/ci_fast.py --stop-on-error` 6 步全过（首次并发组内 dsh_plugin 因既有并发竞态偶发红，单独复跑与二次 CI 均 rc=0）。根 pytest 171 passed／1 failed，唯一红仍为既知未入库 `bazi/data/cases/qianli_candidates.json`（未 commit/stage，不放宽门）。
-
-## 2026-12-27 · 第八百六十四批（穷通宝鉴命例 instant 反查修正：四柱／十神／藏干满格）
-
-- **真实缺陷（《穷通宝鉴》命例 datetime 反查口径）**：`bazi/dev_tools/build_bazili_cases.py` 的 `build_datetime_index()` 旧用 `boundary="day"`，先按午时三柱筛日、再直接取时支代表中点。引擎 `chart` 既已走 **instant**，5 例 MP 命例的 `pillars.datetime` 落在交节当天但时支在交节时刻之前，instant 下仍属旧月／旧年，四柱取错：MP100（2072-11-06 00:30，立冬前）月柱庚戌≠辛亥；MP118（2060-02-04 03:30，立春前）年柱己卯／月柱丁丑≠庚辰／戊寅；MP176（2003-03-06 07:30，惊蛰前）月柱甲寅≠乙卯；MP178（2003-03-06 00:30，同上）月柱甲寅≠乙卯；MP374（2046-04-04 03:30，清明前）月柱辛卯≠壬辰。四柱之外，月柱十神与月支藏干随之失真。
-- **通用修复**：新增 `candidate_clock_times()`（时支内取两小时中点 `:30` 与首尾安全边 `:05`／`:55`；子时含 00 时与 23 时两段），`build_datetime_options()` 改为在 1900–2100 先按年柱每 60 年筛候选公历年、再以 `day_ganzhi_of` 筛日柱、命中日才用完整 `ganzhi_of(..., boundary="instant")` 复核四柱；`build_datetime_index()` 取首个合法候选，新增 `sync_existing_datetimes()` 与 `--sync-only`（只同步存量 MP 命例）。存量已在合法候选内者保留；不合法者取「日历日差最小、再钟点差最小」的合法候选，优先 `:30` 锚点。正常增行改用 `(book, source_quote)` 判重避免重复追加。不改 `expected`、`source_quote`、`note`、`id` 与计分口径。
-- **同步 5 例（仅 `pillars.datetime`）**：MP100 2072-11-06 00:30→23:30；MP118 2060-02-04 03:30→2000-02-19 03:30；MP176 2003-03-06 07:30→08:30；MP178 2003-03-06 00:30→23:30；MP374 2046-04-04 03:30→1986-04-19 03:30。逐例独立核验：`ganzhi_of(..., boundary="instant")` 对 `expected.pillars` 174/174 命例全等，案例总数仍 359（tune 61／holdout 298），无增删。
-- **实测读数（第八百六十四批，新旧不可比）**：`bazi/eval/evaluate.py --split tune` **100.0%**（n=61，tiaohou 60/60）持平；`--split holdout` **99.5%→100.0%**（一位小数，n=298；pillars **227/232→232/232**、ten_gods／hidden_stems **208/213→213/213**、tiaohou 51/51、pattern 53/53、cong_ge 19/20、shensha 5/5）；**满分例数 292→297/298，仅剩 ZC014 98.1%**（从格真假），均分四舍五入 100.0 不代表满分饱和。这些是古籍案例对齐分，不代表现实预测命中率。
-- **基线、账台与登记同步**：`bazi/dev_tools/check.py` 的 `BASELINE.holdout` 99.5→100.0、`DIM_HITS.holdout`（pillars 227→232、ten_gods/hidden_stems 208→213）、`FULL_CASES.holdout` 292→297；`bazi/dev_tools/check_floors.snapshot.json` 同批上抬（batch `2026-12-27-mp-instant`）；`bazi/README.md`、`bazi/docs/EVAL-PLAN.md`、`CAPABILITY.md`、`liuyao/dev_tools/readout_ledger.py`（bazi.holdout 与分维）同步回挂。账台 `QUICK_SKIP` 的 bazi.holdout 分维标签自上批改标签后陈旧未匹配、导致名义跳过 5 实跑 43，本批修正为现行标签（232/232 213/213×2 51/51 53/53 19/20）；`bazi/tests/write_sites_test.py` 写点指纹按新增同步写行补为两条。**全量账台另抓一处 863 批遗留登记**：`bazi(tiaohou94.1 … b39c0)` 自调候修正后实际已是 tiaohou 100.0／b=42 c=0，但该项在 quick 跳过集内未显形；本批按实重挂为 `bazi(tiaohou100.0 pattern100.0 常数从100 b42c0)`。复跑全量账台 **47/47 全一致（bad=0）**；quick 为 41/47、跳过 6、bad=0。
-- **验证**：`floor_ratchet_test.py`、`write_sites_test.py`（46 写方／105 行写操作）、`entry_docs_test.py`、`chlog_window_test.py`（滑窗第864→850批、索引最大第849批）全过；`bazi/dev_tools/check.py` 全量 rc=0；`scripts/ci_fast.py --stop-on-error` 6 步全过；根 pytest 171 passed／1 failed，唯一红为既知 `data_tracking_test` 报 `bazi/data/cases/qianli_candidates.json` 尚未 git 入库（本批未 commit/stage，不放宽门）。
-- 未改引擎判据、案例书载真值、expected、计分口径与金标准指纹；旧 99.5／98.9 及更早读数归档，与本批不可比。
 
 ## 2026-11-25 · 账台登记回挂：金标双指纹与 api 合同键面（登记闭环，非行为变更）
 

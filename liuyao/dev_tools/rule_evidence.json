@@ -1,0 +1,473 @@
+{
+  "revision": "372e23f9967555fd9e9282cff9729d50efdc96be",
+  "sources": {
+    "z948": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 948,
+      "quote": "用神化凶：凡用神原神动化回头克、化绝、化墓、化空、化鬼、化退神皆为化凶。",
+      "warrant": "化凶总则，另受退法限制"
+    },
+    "z1287": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 1287,
+      "quote": "退神之法有四：动旺相而化旺相或有日月动爻生扶，占近事得时而不退者一也；动休囚而化休囚及时而退者二也；动爻变爻有一而旺相待休囚之时而退者三也；动爻变爻有一而逢空破待填实之日而退者四也。",
+      "warrant": "本变空破与得时不退的条件"
+    },
+    "b3048": {
+      "book": "bushi_zhengzong_dz.dz.txt",
+      "line": 3048,
+      "quote": "旺相者或有日月动爻生扶，占近事暂时而不退者一也．",
+      "warrant": "近事暂缓的异书旁证"
+    },
+    "b3050": {
+      "book": "bushi_zhengzong_dz.dz.txt",
+      "line": 3050,
+      "quote": "动爻变爻有一而逄空破冲合者，待期填补合冲而退三也．",
+      "warrant": "另含冲合，异文不得混同"
+    },
+    "z3298": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 3298,
+      "quote": "动化进神不返，用神化退而归",
+      "warrant": "行人归期例外"
+    },
+    "b371": {
+      "book": "bushi_zhengzong_dz.dz.txt",
+      "line": 371,
+      "quote": "子孙化退神，人财不称情",
+      "warrant": "子孙全面豁免的反向材料"
+    },
+    "z972": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 972,
+      "quote": "勿谓爻之不验，远近当分：远事定之以年月，近事应之于日时。再问有占远应近，占近应远，占月应年，占日应时，亦所当知。",
+      "warrant": "远近有别且允许反例"
+    },
+    "z1120": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 1120,
+      "quote": "亥化子  寅化卯  巳化午  申化酉  丑化辰  辰化未  未化戌",
+      "warrant": "进支表"
+    },
+    "z1122": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 1122,
+      "quote": "子化亥  卯化寅  午化巳  酉化申  辰化丑  未化辰  戌化未",
+      "warrant": "退支表"
+    },
+    "z969": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 969,
+      "quote": "化退神、忌值忌冲：如酉化申，乃为退神，为凶为吉，有应申月日者，有应寅日月者，余仿此。",
+      "warrant": "退例值冲并列"
+    },
+    "z778": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 778,
+      "quote": "子午相冲、丑未相冲、寅申相冲、卯酉相冲、辰戌相冲、巳亥相冲。",
+      "warrant": "冲支对照"
+    },
+    "z737": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 737,
+      "quote": "子与丑合、寅与亥合、卯与戌合、辰与酉合、巳与申合，午与未合。",
+      "warrant": "合支及冲变合分类"
+    },
+    "z738": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 738,
+      "quote": "静而逢合，谓之合起。动而逢合，合谓之合绊。",
+      "warrant": "动静逢合不同"
+    },
+    "z3284": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 3284,
+      "quote": "世爻动而化合或被日月动爻合者，必有事故，阻滞不行。",
+      "warrant": "出行受阻"
+    },
+    "z3285": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 3285,
+      "quote": "亦有应在冲开之日而行。",
+      "warrant": "冲开可行"
+    },
+    "z893": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 893,
+      "quote": "旺不为空，动不为空，有日建动爻生扶者不为空，动而化空、伏而旺相皆不为空。",
+      "warrant": "旺动及季节限定"
+    },
+    "b353": {
+      "book": "bushi_zhengzong_dz.dz.txt",
+      "line": 353,
+      "quote": "春土夏金秋树木，三冬逢火是真空，旬空又值真空象，再遇爻伤到底空．",
+      "warrant": "真空另论四季与爻伤"
+    },
+    "z1345": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 1345,
+      "quote": "五爻俱动，一爻不动，谓之独静；五爻不动，一爻独动，谓之独发。事之成败，由乎用神；应期迟速，亦由乎用神；独发独静，古有验之，余试亦有验也，皆在验事应之后，如会神机，非初敢执之而断祸福与应期也。况卦得独静虽少，而独发者多，如舍其用神，执之而决事者，谬也，过也。",
+      "warrant": "独发独静定义与用神限制"
+    },
+    "m439": {
+      "book": "yimao_dz.dz.txt",
+      "line": 439,
+      "quote": "独发独静可以定时日、察事应，若遂以定吉凶，则须审用爻，不可执也。",
+      "warrant": "定时不独决吉凶"
+    },
+    "z833": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 833,
+      "quote": "静爻旺相日辰冲之为暗动，静爻休囚日辰冲之为破，暗动者有喜有忌。",
+      "warrant": "旺相休囚分判"
+    },
+    "z1476": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 1476,
+      "quote": "旬空得遇日辰冲者，谓之冲空，实不为空，反为有用。",
+      "warrant": "冲空另论"
+    },
+    "z739": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 739,
+      "quote": "凡得诸合，诸占皆以为吉，占名成，占利利就，占婚必成，占身发福，占宅兴旺，占风水聚气藏风、占求谋遂心合意，然必用神有气相宜，用若失陷无益。卜书曰：万事若得三六合，诸事必得久远，有始有终。但宜吉事逢之，事必就，不宜凶事逢之，事之难结。",
+      "warrant": "用神与事类限制"
+    },
+    "z780": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 780,
+      "quote": "冲者散也，凡占凶事宜于冲散、占吉事而不宜，必兼用神而言，用神旺虽冲不破，用神失陷凶而又凶",
+      "warrant": "冲散有宜忌和用旺例外"
+    },
+    "t2827": {
+      "book": "duanyi_tianji_dz.dz.txt",
+      "line": 2827,
+      "quote": "2、卦逢六冲二也；（虎易注：六冲卦有：乾、坎、艮、震、巽、离、坤、兑、无妄、大壮，共十卦。）",
+      "warrant": "虎易注所列十卦，属注者"
+    },
+    "z756": {
+      "book": "zengshan_buyi_dz.dz.txt",
+      "line": 756,
+      "quote": "诸合皆以用神旺者为吉，独此六冲卦变六合得不看用神，竟以吉断。占婚姻先吴越而后朱陈，占夫妻先参商后必合好，占功名始则艰驻，终顷荣显。占求谋先难后易，占身命先困后显，占风水巧处奇逢，占家宅先衰后盛。",
+      "warrant": "冲变合例外及适用范围"
+    },
+    "h300": {
+      "book": "huangjince_dz.dz.txt",
+      "line": 300,
+      "quote": "卦中父动主有雨，财动主晴。",
+      "warrant": "括注父财动静"
+    },
+    "q5721": {
+      "book": "bushi_quanshu_dz.dz.txt",
+      "line": 5721,
+      "quote": "卦中父动，主雨；财动，主晴。",
+      "warrant": "父动与财动"
+    },
+    "q5770": {
+      "book": "bushi_quanshu_dz.dz.txt",
+      "line": 5770,
+      "quote": "此爻空亡，或休囚不动，雨未可望。若遇动爻，化出父母，则主有雨；化出财爻，则主晴也。",
+      "warrant": "变爻与静父的条件"
+    },
+    "q5773": {
+      "book": "bushi_quanshu_dz.dz.txt",
+      "line": 5773,
+      "quote": "故遇财化鬼，或鬼化财，或鬼财皆动，必主阴晴未定。",
+      "warrant": "财化鬼的反例"
+    },
+    "y1541": {
+      "book": "yiin_dz.dz.txt",
+      "line": 1541,
+      "quote": "父财同动者，半晴半雨也。",
+      "warrant": "父财同动的反例"
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "liuyao.yongshen_hua_tui",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "264bf266c61c86abce3b1f592f4a2b4d56274e0d037bf3dcc0ada39be4cda12d",
+      "refs": [
+        "z948",
+        "z1287",
+        "b3048",
+        "b3050",
+        "z3298",
+        "b371",
+        "z972"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/rules/predicates.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/rules/direction.py",
+        "liuyao/engine/pipeline/step4.py",
+        "liuyao/scripts/timing.py",
+        "liuyao/scripts/util.py",
+        "liuyao/scripts/chain_tables.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "step4:257–262,303–304 → rule_engine:549–557,633–636,795–828",
+      "scope": "带角色的所选用爻化退，临时状态阻止本条压档。",
+      "limit": "空破先候填。行人归期有例外，子孙也有不利反证。旧格式按位置回退。",
+      "flip": "同为得扶，七天暂缓，八天本条可压凶。",
+      "assumption": "无直接书证支持七日切点、地点排除、子孙和行人整类豁免或远事立即压档。",
+      "binding_sha256": "9aa56885681a1973c56249751788c26c8a383d88030fcce3b35f334c9bf3b4c4"
+    },
+    {
+      "rule_id": "liuyao.jintui_shen",
+      "candidate_group": "rules_pending_full_review",
+      "target_sha256": "bc41f7d068578d5e4edd37394dde17b8f86766ab4a79813df2603fbf4080bea1",
+      "refs": [
+        "z1120",
+        "z1122",
+        "z1287",
+        "b3048",
+        "b3050",
+        "z972"
+      ],
+      "files": [
+        "liuyao/engine/classical/classical_enhancements.py",
+        "liuyao/engine/pipeline/step4.py",
+        "liuyao/scripts/util.py",
+        "liuyao/scripts/timing.py",
+        "liuyao/core/yishu_core/symbols.py",
+        "liuyao/scripts/chain_tables.py"
+      ],
+      "execution": "util.motion_kind → step4:81–120；classical_enhancements.analyze_advance_retreat",
+      "scope": "七进七退据增删表逐对取。",
+      "limit": "卜筮正宗另计冲合。增强层标签不能替代即时效力。",
+      "flip": "近事有扶再令变支空，暂不退转候填。",
+      "assumption": "用神层以旺相或有效动暗生扶代理得时。",
+      "binding_sha256": "28f078473af9b28dac7a9baaf0d953d4ff1bb4d8fda980acf2e2cc2c122f991f"
+    },
+    {
+      "rule_id": "liuyao.yingqi_rules",
+      "candidate_group": "rules_pending_full_review",
+      "target_sha256": "f888fed147b3561d20bc0810ad6116b90c4b0e07ecccc8cc7d1c23b7a789ac68",
+      "refs": [
+        "z969",
+        "z778",
+        "z972",
+        "z1122"
+      ],
+      "files": [
+        "liuyao/scripts/timing.py",
+        "liuyao/engine/pipeline/step4.py",
+        "liuyao/scripts/chain_tables.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "timing:505–560,687–697,1203–1214,1384–1389,1748–1751",
+      "scope": "酉化申可取申、寅，日月并论。",
+      "limit": "同一截止日不保证小时窗相同。暂缓只撤专属冲日，通用冲月仍可见。",
+      "flip": "具分钟锚时168与169小时翻转，失分钟锚不取小时近窗。",
+      "assumption": "书无七日界、日月排序、必应日或民用时区算法。",
+      "binding_sha256": "82d032bdc7441af3e783841ced1793e6d570657dde4a9fd3410aa750d4b8f78d"
+    },
+    {
+      "rule_id": "liuyao.chuxing_shi_dong_fenghe",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "858682218737b646df45e75ac0c2942a2a7f077a1b415ed36684cd10612c0e19",
+      "refs": [
+        "z737",
+        "z738",
+        "z3284",
+        "z3285"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/rules/predicates.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/rules/direction.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "rule_engine:241–250,268–275,626–627,795–828 → step5:145",
+      "scope": "出行世动遇日月合有阻。",
+      "limit": "冲开可行。化合与他爻合未由本条覆盖。",
+      "flip": "改静、去合、改妻财或仅说启程，本条不触发。",
+      "assumption": "词表、排除妻财和固定凶档缺直接书证。",
+      "binding_sha256": "7772372ce4573217b6baa33cc8bf8f89fe946b5508c6ad77b8285bc88be1d385"
+    },
+    {
+      "rule_id": "liuyao.xunkong_zhenjia",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "2b958258622788a589208ddc9c7b88229288f603b3f5af9a0e909f9c9c61aea0",
+      "refs": [
+        "z893",
+        "b353",
+        "z972"
+      ],
+      "files": [
+        "liuyao/engine/pipeline/step3.py",
+        "liuyao/scripts/util.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "step3.compute_empty_modifier:740–782",
+      "scope": "动空、有扶与月弱日克无生分判。",
+      "limit": "四时真空另有条件，程序不直接按四时表判。",
+      "flip": "静戌月弱日克无生改明动，真转假。仅改功名科举则标签不变。",
+      "assumption": "远近不推出两问类名单或0.3、0.55、0.7系数。",
+      "binding_sha256": "7df7384f887721ce6c9ed2931f4261b9c78b94478ec6225afd1277b649f83456"
+    },
+    {
+      "rule_id": "liuyao.dufa_dujing",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "ae49333c7b881a74232f8f6b09b90566ae6ec529143a67367d5b375c4fcc25da",
+      "refs": [
+        "z1345",
+        "m439"
+      ],
+      "files": [
+        "liuyao/engine/classical/classical_enhancements_dufa.py",
+        "liuyao/scripts/timing.py"
+      ],
+      "execution": "classical_enhancements_dufa:71–98；timing:1663–1666",
+      "scope": "五静一动与五动一静各取少数爻。",
+      "limit": "舍用神不可独断。缺支的第二动爻会被候选层漏数。",
+      "flip": "非用独动补值日，再加有支动爻即撤。",
+      "assumption": "异位同支视为临用及候选次序均欠直接依据。",
+      "binding_sha256": "87c0b31c3eb5840386c6149400d52b1bf9c25c5f5c77c1987ea71e96373dfb15"
+    },
+    {
+      "rule_id": "liuyao.andong",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "7ace29835056ffedcb09271b63e1d455786baf2660a4bb4c64e45703bbc6e9fe",
+      "refs": [
+        "z833",
+        "z778",
+        "z1476"
+      ],
+      "files": [
+        "liuyao/engine/classical/classical_enhancements.py",
+        "liuyao/engine/pipeline/step3.py",
+        "liuyao/scripts/util.py",
+        "liuyao/scripts/timing.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "classical_enhancements:1105–1181；step3.compute_an_dong；timing:1068",
+      "scope": "静旺相遇日冲取暗动，休囚分破，冲空另辨。",
+      "limit": "合档和月档有异判，日破也可能令增强总标为真。",
+      "flip": "改明动或去日冲不再作为静爻暗动。",
+      "assumption": "月分阈值、月日合档与乘数均属实现选择。",
+      "binding_sha256": "f99da0ff19a9b6272ee8af8e7ccdb5199fb6d7ed8a04d6cbb6d2b9b2ece1ada7"
+    },
+    {
+      "rule_id": "liuyao.hex_liuhe",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "8b5f17f83ed7e62a55c22834facbb9d2c130635c6a2cec1d0af0be53bacbec21",
+      "refs": [
+        "z737",
+        "z739"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/rules/predicates.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/rules/direction.py",
+        "liuyao/scripts/chain_tables.py",
+        "liuyao/core/yishu_core/najia.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "chain_tables:106 → rule_engine:284–286 → step5:155",
+      "scope": "六合有聚意。",
+      "limit": "用神失陷、所忧之事不宜一概作利。",
+      "flip": "独立按三对支复算有节无小畜，执行表相反。",
+      "assumption": "一律加0.5与扩列小畜缺直接书据。",
+      "binding_sha256": "3241ddb748509d247d072fcfd059ef2d07d4d2c22aa88cc269f8ef4b0ebbfac5"
+    },
+    {
+      "rule_id": "liuyao.hex_liuchong",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "08e39c9c91e4009df0c4745d6f6ea8cecd612c7245aa48643dc7d25a6b0c91e3",
+      "refs": [
+        "z778",
+        "z780",
+        "t2827"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/rules/predicates.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/rules/direction.py",
+        "liuyao/scripts/chain_tables.py",
+        "liuyao/core/yishu_core/najia.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "chain_tables:113–115 → rule_engine:279–281,457–459 → step5:155",
+      "scope": "冲主散，用旺例外。",
+      "limit": "所忧宜散。执行表较十卦另多十名。",
+      "flip": "酉月乾卦，用木换金，本条扣分撤销。",
+      "assumption": "月相同旺、固定扣0.5与扩列名单未获此注支持。",
+      "binding_sha256": "9c28d3ff7075e34c9b2018de76a552fd1408d551e8dda08d52a87f766d2396fa"
+    },
+    {
+      "rule_id": "liuyao.liuchong_bian_liuhe",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "15d25e3668136bfb14b55e83159f63acc63b95ee43c4029d956129617c83c6ab",
+      "refs": [
+        "z737",
+        "z756",
+        "z778",
+        "t2827"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/rules/predicates.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/rules/direction.py",
+        "liuyao/scripts/chain_tables.py",
+        "liuyao/core/yishu_core/najia.py",
+        "liuyao/core/yishu_core/symbols.py"
+      ],
+      "execution": "rule_engine:279–291 → direction:93–119 → step5:350",
+      "scope": "婚姻遇冲变合可取先离后聚。",
+      "limit": "原文兼举多域。上游名表有异，非任意变合均成立。",
+      "flip": "乾变泰婚姻触发，换问类撤销。乾变节按执行表漏取。",
+      "assumption": "仅婚姻与压后抬档顺序均属模型约束。",
+      "binding_sha256": "a2c5b81cc2b986303a7a30b56936a412c25a6857d8ee3b5e5185b39a8c08478d"
+    },
+    {
+      "rule_id": "liuyao.tianqi_zhan_yu",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "8a4a643001f198a11b1215f60bd6acb0fbd6e77ced84a3e450a9a6f0699f8d21",
+      "refs": [
+        "h300",
+        "q5770",
+        "y1541"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/engine/pipeline/_step5_weather.py"
+      ],
+      "execution": "rule_engine:674–682；step5:143–145,277–282 → _step5_weather:40–60",
+      "scope": "父动化父有雨意，财动主晴。",
+      "limit": "天气绕开登记方向上限。父财同动有半晴半雨异说。",
+      "flip": "单财动再添父动，问雨由-1.9转1.6。",
+      "assumption": "静父无差别判无雨、动变同权、固定分值无据。",
+      "binding_sha256": "f10af54574a455190dd7a4f1d262b6c0479bbb18d3975d2c26533d7a8bbe3649"
+    },
+    {
+      "rule_id": "liuyao.tianqi_zhan_qing",
+      "candidate_group": "rules_without_review",
+      "target_sha256": "063873406aa5ca1a0351908c1442c45e6e68ad20bcbbe35de3c897b0bb0c1611",
+      "refs": [
+        "q5721",
+        "q5770",
+        "q5773",
+        "y1541"
+      ],
+      "files": [
+        "liuyao/rules/rule_engine.py",
+        "liuyao/engine/pipeline/step5.py",
+        "liuyao/engine/pipeline/_step5_weather.py"
+      ],
+      "execution": "rule_engine:674–682；step5:143–145,306–310 → _step5_weather:61–67",
+      "scope": "财动取晴，父动取雨。",
+      "limit": "财化鬼未定。父财并动仍可命中登记凶档，但实际绕开。",
+      "flip": "单父动加财动，问晴由-1.9转1.6。",
+      "assumption": "财子等权、矛盾时先取所问方向及固定分值缺据。",
+      "binding_sha256": "64c8ecc1cbd77be23ad3435cafb38dedcf59d325586c0ef9d51e2ae91f5e5da3"
+    }
+  ]
+}

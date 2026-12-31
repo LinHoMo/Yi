@@ -9,6 +9,12 @@
   ],
   "codes": [
     {
+      "code": "HEXAGRAM_CLASS_CONFLICT",
+      "severity": "caution",
+      "meaning": "本卦的合冲名单与对应爻支复核结果不同，暂不据此断成败。须核对初四、二五、三上三对地支。",
+      "source": "advanced_analysis.clash_harmony.hexagram_type 与推演名单交叉核对"
+    },
+    {
       "code": "boundary_day_no_source",
       "severity": "notice",
       "meaning": "交节日整日切换口径无古籍明文，属排盘软件惯例，非天文精确口径。",

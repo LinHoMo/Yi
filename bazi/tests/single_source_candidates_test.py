@@ -159,10 +159,13 @@ def check_readers(errs: list[str]) -> None:
     # 870 批：简报先取一次强弱提问标志，复用它展示次档依据，三个主题判断合为一处。
     # 872 批：comparison_lines 的日主投影增 1 处；两侧重放验据及实际取条件
     # 各须区分同名规则的 strength / use 域，新增 3 个域名，非三份强弱计算。
-    expect = {"chart_summary": 12, "strength": 35, "xunkong": 3, "ming_shen_gong": 0,
+    # 第八百七十九批：narrate 的 _used_child_rule 从 strength 排除从财误读，
+    # wealth_use_lines 再读一次 strength 区分真从财，从 conclusion 取已判正格喜忌。
+    # render 复用这组说明。两处只按既有标签分流，未重算强弱、从格或喜忌。
+    expect = {"chart_summary": 12, "strength": 37, "xunkong": 3, "ming_shen_gong": 0,
               # 871 批：交节受限的两口径对照须从已存结论读取共同停判原因。
               # 审计视图移除一次未使用的 con 赋值，保留格局与喜用投影。
-              "conclusion": 15, "tai_yuan": 4, "pillars": 22}
+              "conclusion": 16, "tai_yuan": 4, "pillars": 22}
     for k, n in expect.items():
         pat = re.compile(r'[\[\(]?\s*["\']%s["\']' % re.escape(k))
         got = sum(len(pat.findall(t)) for t in texts)

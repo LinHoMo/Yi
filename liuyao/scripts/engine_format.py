@@ -289,8 +289,9 @@ def format_reading_output(result, chain=None):
         格式化的中文报告文本。
     """
     window = (result.get("conclusion") or {}).get("应期窗口") or {}
+    disputed = any(w.get("code") == "HEXAGRAM_CLASS_CONFLICT" for w in result.get("warnings") or [])
     bounded = bool(result.get("thinking_chain") and (
-        window.get("所问时段") or window.get("期限限制") or window.get("所问单位")))
+        window.get("所问时段") or window.get("期限限制") or window.get("所问单位") or disputed))
     if chain is None or bounded:
         chain = result.get("thinking_chain", {})
 

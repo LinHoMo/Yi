@@ -14,10 +14,10 @@ PROGRAM = {
              ("zi_boundary", "check_zi_series", "zi_effects", "calendar_sensitivity", "bazi_features")),
     "liuyao": ("动静变化、得分交互及改档条件", "用六爻方向研究指定朋友能否在 7 天内以文字回复私信",
                "在注册前核对取用、判向、弃权和期限的一致性",
-               ("motion_effects", "liuyao_direction")),
+               ("motion_effects", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
-          "verify_study", "event_pilot")
+          "verify_study", "nonlinear", "event_pilot")
 
 
 def inventory(root=ROOT, subject=None):
@@ -28,6 +28,8 @@ def inventory(root=ROOT, subject=None):
         paths = [f"{name}/docs/MATH-MODEL.md", f"{name}/docs/EVENT-PILOT.md",
                  "docs/FORECAST-PROTOCOL.md",
                  *(f"devkit/research/{script}.py" for script in (*scripts, *COMMON))]
+        if name == "liuyao":
+            paths.append("docs/EVENT-HORIZONS.md")
         files = {}
         for path in paths:
             data = (root / path).read_bytes()
@@ -46,8 +48,11 @@ def selftest(root=ROOT):
     catalog = inventory(root)
     # 独立列出归属，避免新增材料从清单中漏掉时，负例也随之消失。
     modules = {"bazi": "bazi_features", "liuyao": "liuyao_direction"}
-    shared = "devkit/research/event_pilot.py"
-    owners = {shared: set(modules)}
+    owners = {"docs/FORECAST-PROTOCOL.md": set(modules),
+              "devkit/research/event_pilot.py": set(modules),
+              "devkit/research/nonlinear.py": set(modules),
+              "devkit/research/horizon.py": {"liuyao"},
+              "docs/EVENT-HORIZONS.md": {"liuyao"}}
     for subject, module in modules.items():
         for path in (f"{subject}/docs/MATH-MODEL.md", f"{subject}/docs/EVENT-PILOT.md",
                      f"devkit/research/{module}.py"):
@@ -87,30 +92,36 @@ def selftest(root=ROOT):
                     raise
             else:
                 raise ValueError(f"空白材料未拒绝 {path}")
+            p.write_bytes(b"change")  # 等长改动也必须让受影响科目的摘要失效。
+            changed = inventory(base)
+            if {s for s in PROGRAM if clean[s] != changed[s]} != expected:
+                raise ValueError(f"材料摘要未按科更新 {path}")
             p.write_bytes(b"sample")
     return {"selftest": "ok", "missing_documents_rejected": list(PROGRAM),
-            "missing_and_empty_rejected": sorted(owners), "subject_isolation": "ok"}
+            "missing_and_empty_rejected": sorted(owners), "subject_isolation": "ok",
+            "content_change_detected": "ok"}
 
 
 def replay(subject):
     # 每科以单独进程重放，不共享排盘模块。合成明细只落临时目录。
     with tempfile.TemporaryDirectory() as td:
-        def run(name, *args):
-            subprocess.run([sys.executable, "-B", str(ROOT / "devkit/research" / (name + ".py")),
-                            *args], cwd=ROOT, check=True)
+        def run(script, *args):
+            subprocess.run([sys.executable, "-B", str(ROOT / script), *args], cwd=ROOT, check=True)
 
         if subject == "bazi":
             csv = str(Path(td) / "series.csv")
-            run("zi_boundary", "--output", csv)
-            run("check_zi_series", csv)
-            run("zi_effects")
-            run("calendar_sensitivity")
+            run("devkit/research/zi_boundary.py", "--output", csv)
+            run("devkit/research/check_zi_series.py", csv)
+            run("devkit/research/zi_effects.py")
+            run("devkit/research/calendar_sensitivity.py")
         else:
-            run("motion_effects")
+            run("devkit/research/motion_effects.py")
+            run("devkit/research/horizon.py", "--selftest", "--json")
         for script in ("devkit/research/background.py", "devkit/research/forecast_audit.py",
-                       "devkit/research/verify_study.py", "devkit/research/event_pilot.py"):
-            flags = ["--subject", subject] if script.endswith("/event_pilot.py") else []
-            subprocess.run([sys.executable, "-B", script, "--selftest", *flags], cwd=ROOT, check=True)
+                       "devkit/research/verify_study.py"):
+            run(script, "--selftest")
+        run("devkit/research/nonlinear.py", "--selftest", "--json")
+        run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
 
 
 def main():

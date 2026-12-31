@@ -1203,6 +1203,33 @@ def test_empty_window_stops_public_answer_and_dates(profile, question):
         assert "期内无候选" in report and "候选日按" not in report and "2026-06-16" not in report
 
 
+@pytest.mark.parametrize("yao,listed,pairs", [
+    ("777877", "六合卦、六冲卦", "无明确合冲"),
+    ("778777", "六冲卦", "无明确合冲"),
+    ("778878", "未列合冲", "六合卦"),
+])
+def test_clash_table_dispute_stops_one_sided_answer(yao, listed, pairs):
+    from engine_format import format_reading_output
+    from copy import deepcopy
+    src = chart("manual", "这位朋友会回复我的消息吗？", yao=",".join(yao),
+                datetime_str="2026-06-15 12:00", utc_offset_min=480)
+    a = analyze(src)
+    before = deepcopy(a)
+    alerts = [w for w in a["warnings"] if w["code"] == "HEXAGRAM_CLASS_CONFLICT"]
+    assert len(alerts) == 1 and alerts[0]["severity"] == "caution"
+    assert listed in alerts[0]["message"] and pairs in alerts[0]["message"]
+    assert brief(a).count("暂不据此断成败") == 1
+    for view in (brief(a), render(a), render_html(a), format_reading_output(a)):
+        assert "卦体待核" in view and "暂不据此断成败" in view
+    assert a == before
+
+
+def test_matching_hexagram_class_does_not_raise_a_dispute():
+    a = _reading("这位朋友会回复我的消息吗？", yao="7,7,7,7,7,7")
+    assert a["advanced_analysis"]["clash_harmony"]["hexagram_type"] == "六冲卦"
+    assert all(w["code"] != "HEXAGRAM_CLASS_CONFLICT" for w in a["warnings"])
+
+
 def test_background_date_does_not_replace_the_actual_deadline():
     from timing import requested_window
     when = "2026-12-10 15:00"

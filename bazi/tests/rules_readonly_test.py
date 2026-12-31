@@ -41,6 +41,7 @@ WRITE_OP = re.compile(r"write_text\(|write_bytes\(|json\.dump\(|\.mkdir\(|"
 RULES_MENTIONED = {
     "bazi/dev_tools/check_doc_refs.py": "只读引用：`data/rules/domain` 里找死链门的白名单；写的是自检临时文件",
     "bazi/dev_tools/check_layer_contract.py": "只读引用：读 `data/rules/layer_contract.json` 判层界；写的是冒烟临时盘",
+    "bazi/dev_tools/check_rule_evidence.py": "只读核对 `data/rules/rule_registry.json`，自检只在系统临时目录写 negative.json",
     "bazi/dev_tools/check_rule_registry.py": "只读引用：读 `rule_registry.json` 并跑 selftest 夹具",
     "bazi/scripts/render.py": "790 批只读引用：读 `data/rules/layer_contract.json` 取契约 batch；写操作只落 args.out",
     "bazi/scripts/analyze.py": "797 批只读引用：读 `data/rules/schools.json` 解析 profile 决策；写操作只落 args.out",

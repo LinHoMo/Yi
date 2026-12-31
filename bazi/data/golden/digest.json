@@ -4,7 +4,7 @@
     "how": "改动引擎行为后跑 python dev_tools/golden.py capture \"理由\"；机械层漂移=行为变化（含 conclusion_sha，任何字段都算），措辞层漂移=narrate 断语变化（两层分列归因）"
   },
   "digest": "9d553357fbd44540",
-  "narrate_digest": "07e99388cfd18d12",
+  "narrate_digest": "5db7fbd956619e88",
   "drift_log": [
     {
       "from": "1b2c1236ea089c4f",
@@ -129,12 +129,6 @@
   ],
   "narrate_drift_log": [
     {
-      "from": "081d93e081f54b2b",
-      "to": "c9faa1033d85303c",
-      "date": "2026-11-01",
-      "reason": "八字·接线补G桶：narrate 十神取象块增印能力/构成/注旁证（liushen_image 7/35→19/35，G 61→51）；措辞层有意变更，机械层零漂移"
-    },
-    {
       "from": "c9faa1033d85303c",
       "to": "6f08c10ff74f4d05",
       "date": "2026-11-01",
@@ -247,6 +241,12 @@
       "to": "07e99388cfd18d12",
       "date": "2026-12-27",
       "reason": "第八百六十八批：九个纯四柱样本历史大运标题统一改为只列运序，起运岁数未定。"
+    },
+    {
+      "from": "07e99388cfd18d12",
+      "to": "5db7fbd956619e88",
+      "date": "2026-12-31",
+      "reason": "第八百七十九批：真从财备参与正格扶抑分列，五份报告仅替换取用句，四十份机械字段和完整结论不变。"
     }
   ]
 }

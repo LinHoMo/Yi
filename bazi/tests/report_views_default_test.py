@@ -51,6 +51,32 @@ def _minute() -> dict:
     return analyze(c)
 
 
+def test_true_wealth_distinguishes_regular_and_conditional_use():
+    from copy import deepcopy
+    from narrate import brief, narrate
+
+    def report(hour, **kwargs):
+        return analyze(chart("喜用神和忌神是什么？", datetime_str=f"1993-09-13 {hour}:30"), **kwargs)
+
+    a = report(18, auto_review=True)
+    before = deepcopy(a)
+    assert a["strength"]["from_type"] == "真从" and a["strength"]["from_kind"] == "从财"
+    for text in (brief(a), narrate(a), render(a),
+                 *(render_view(a, view) for view in ("default", "summary", "full", "evidence"))):
+        assert "若印比能扶身" in text and "正格扶抑" in text
+        assert "真从财在本盘仅作备参" in text and "以财为主" in text and "从象第4906行" in text
+        assert "按扶抑看，日主偏弱" not in text and "从儿" not in text
+    assert a == before
+    for hour, kind in ((12, None), (14, "假从")):
+        regular = report(hour)
+        assert regular["strength"]["from_type"] == kind
+        assert "按扶抑看，日主偏弱" in brief(regular) and "从象第4906行" not in render(regular)
+    assert "从象第4906行" not in brief(report(18, profile_id="bazi.profile.qianli_minggao"))
+    a["rule_trace"].append({"rule_id": "ming.cong_ge", "domain": "use",
+                            "condition": "旧档", "result": "从财"})
+    assert "从儿" not in render(a)
+
+
 def _run_cli(*args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     return subprocess.run(

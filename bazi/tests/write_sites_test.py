@@ -81,6 +81,7 @@ WRITERS: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/check_house_conventions.py": (),
     "bazi/dev_tools/check_layer_contract.py": ("data/",),
     "bazi/dev_tools/check_regex_lists.py": (),
+    "bazi/dev_tools/check_rule_evidence.py": (),  # 仅自检在 TemporaryDirectory 中写 negative.json。
     "bazi/dev_tools/check_source_provenance.py": ("data/",),
     "bazi/dev_tools/check_source_readings.py": ("data/",),
     "bazi/dev_tools/corpus_reports.py": ("docs/", "data/"),
@@ -132,6 +133,7 @@ WRITE_LINES: dict[str, tuple[str, ...]] = {
     "bazi/dev_tools/check_house_conventions.py": ('018f610a5a3a', '7a0045f6d285'),
     "bazi/dev_tools/check_layer_contract.py": ('477b35cbf0af',),
     "bazi/dev_tools/check_regex_lists.py": ('0fd1e569fd9a', '10143c961e77', 'e7a1d2fbcd9a'),
+    "bazi/dev_tools/check_rule_evidence.py": ('66645a593e00',),
     "bazi/dev_tools/check_source_provenance.py": ('087a81baa228', '0c2628a36a9f', '1751a97f3307', '3c25abd88300', '41309926cc71', '45d42512afcb', '45d42512afcb', '6a5727a2cb28', '6ef73b6b3f2a', '76f725dec86b', 'f93d1ec30279'),
     "bazi/dev_tools/check_source_readings.py": ('0678221364e4', '41fdabe11661', '90568e911a57', 'a74998a56fe2'),
     "bazi/dev_tools/corpus_reports.py": ('0a5c5c380a8e', '636de4244bc3'),

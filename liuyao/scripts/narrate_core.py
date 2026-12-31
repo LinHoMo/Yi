@@ -110,6 +110,9 @@ def _reading_status(result: dict) -> tuple[str, str]:
     direction = (con.get("judgment") or {}).get("direction")
     if (direction in ("滞", "不成") and "吉" in verdict) or (direction == "成" and "凶" in verdict):
         return "判断有分歧", tpl["conflict"].format(focus=focus, verdict=verdict, direction=direction)
+    for warning in result.get("warnings") or []:
+        if warning.get("code") == "HEXAGRAM_CLASS_CONFLICT" and warning.get("message"):
+            return "卦体待核", warning["message"]
     if receipt:
         period = (window.get("所问时段") or {}).get("原词") or ""
         kind = "uncertain"
@@ -502,6 +505,8 @@ def build_human_narrative(result: dict) -> dict:
     if context.get("ask") == "地点":
         limited = True
     reading_label, answer = _reading_status(result)
+    if reading_label == "卦体待核":
+        limited = True
     note, covers_primary = "", False
     if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
         note, covers_primary = _comparison_note(result)
@@ -555,7 +560,7 @@ def build_human_narrative(result: dict) -> dict:
     timing_plain = timing_sentence(result, comparison=bool(note))
     if timing_plain == answer:
         timing_plain = ""
-    advice = ensure_section_advice(dict(result))
+    advice = [] if reading_label == "卦体待核" else ensure_section_advice(dict(result))
     plain_reason = ""
     if not limited and context.get("advice") == "回款" and not context.get("payer"):
         plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]

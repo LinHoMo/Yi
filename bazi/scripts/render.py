@@ -29,7 +29,8 @@ _LABELS = _VIEWS_TPL["labels"]
 from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
-from narrate import _topics, boundary_lines, brief, comparison_lines, narrate, report_clashes, report_years
+from narrate import (_topics, boundary_lines, brief, comparison_lines, narrate, report_clashes,
+                     report_years, wealth_use_lines)
 from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup, trace_evidence_allowed
 from yishu_core.report.html import report_page_from_markdown
 
@@ -114,6 +115,8 @@ def _trace_lines(trace, topics=None, *, analysis=None):
         if topics and step["domain"] not in topics:
             continue
         explanation = step["condition"].replace("=", "为") if step["domain"] == "pattern" else step["condition"]
+        if step["domain"] == "use" and step["rule_id"] == "ming.strength" and wealth_use_lines(analysis or {}):
+            explanation = "仅按正格扶抑，" + explanation
         lines.append(f"- {step['rule_id']} · {explanation} → {step['result']}。")
         if step.get("limits"):
             lines.append("  " + step["limits"].rstrip("。") + "。")
@@ -271,10 +274,12 @@ def render_summary(analyze_out: dict) -> str:
         names = "、".join(b["label"] for b in layers["backup"])
         pending = "（引擎标为未定论，按正格论）" if layers.get("pending") else "（备参）"
         pattern_line += f"；另有从格/化格试探：{names}{pending}"
+    wealth = [] if unknown else wealth_use_lines(analyze_out)
     lines += ["", f"## {v['sec_structure']}", "",
               f"- 强弱档：{unavailable if unknown else s.get('强弱')}",
               pattern_line,
-              f"- 喜用：{unavailable if unknown else s.get('喜用') or '未定'}",
+              *([f"- {line}" for line in wealth] if wealth else
+                [f"- 喜用：{unavailable if unknown else s.get('喜用') or '未定'}"]),
               f"- {dayun_line}"]
 
     # 关键依据
@@ -757,7 +762,10 @@ def render_tier_default(analyze_out: dict, *, show_score: bool = True) -> str:
     lines += ["", f"## {t['sec_useful']}", ""]
     ug = con.get("useful_gods") or sp.get("useful_gods") or []
     tg = con.get("taboo_gods") or sp.get("taboo_gods") or []
-    if not ug and sp.get("from_kind") == "从儿" and sp.get("useful_basis"):
+    wealth = [] if unknown else wealth_use_lines(analyze_out)
+    if wealth:
+        lines.extend(wealth)
+    elif not ug and sp.get("from_kind") == "从儿" and sp.get("useful_basis"):
         lines.append("喜用未定。" + sp["useful_basis"] + "。")
     elif unknown or not ug:
         lines.append(t["line_useful_empty"])

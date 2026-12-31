@@ -438,7 +438,7 @@ def _analyze_one(chart_json: dict, judgment_enabled: bool, profile_block: dict) 
     if is_default_engine:
         result["bing_yao"] = evaluate_bing_yao(step2, step3, chain.get("step5_synthesis") or {})
         result["shensha_panel"] = attach_shensha(result, step3)
-
+        _warn_hexagram_class(result, warnings)
     # 354 批：`section_advice` 从 analyze 迁呈现层（render/output 用
     # advice_framework.ensure_section_advice 补出）；analyze 不再产这段成句。
 
@@ -530,6 +530,26 @@ def main() -> int:
     except OSError as exc:
         return _fail(f"写出失败：{args.out}：{exc.strerror or exc}；目标目录只读或不可写时，请改用 -o 指定可写路径")
     return 0
+
+
+def _warn_hexagram_class(result: dict, warnings: list[dict]) -> None:
+    """只核对本卦名单与已算出的三对爻支分类。单对有合或有冲不等于整卦六合或六冲。"""
+    from chain_tables import HEXAGRAM_LIUHE, HEXAGRAM_LIUCHONG
+
+    name = (result.get("original_hexagram") or {}).get("name")
+    harmony = (result.get("advanced_analysis") or {}).get("clash_harmony") or {}
+    actual = harmony.get("hexagram_type")
+    if not name or not actual or actual == "未知":
+        return
+    classes = {"六合卦": HEXAGRAM_LIUHE, "六冲卦": HEXAGRAM_LIUCHONG}
+    listed = [label for label, names in classes.items() if name in names]
+    if listed != ([actual] if actual in classes else []):
+        registered = "、".join(listed) or "未列合冲"
+        warnings.append(make_warning(
+            "HEXAGRAM_CLASS_CONFLICT",
+            message=f"卦体合冲依据冲突，暂不据此断成败。本卦{name}，推演名单为{registered}，对应爻支为{actual}。",
+            evidence=f"original_hexagram.name={name}，chain_tables={registered}，"
+                     f"advanced_analysis.clash_harmony.hexagram_type={actual}"))
 
 
 if __name__ == "__main__":

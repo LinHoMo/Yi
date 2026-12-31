@@ -388,8 +388,23 @@ def _topics(a: dict) -> set[str]:
 
 def _used_child_rule(a: dict) -> bool:
     """旧档即使出现从儿标签，也可能只用过普通扶抑。"""
+    if (a.get("strength") or {}).get("from_kind") == "从财":
+        return False
     return any(step.get("rule_id") in ("ming.cong_ge", "ming.cong_er_use") and step.get("domain") == "use"
                for step in a.get("rule_trace") or [])
+
+
+def wealth_use_lines(a: dict) -> list[str]:
+    """只分列已有的正格取用与从财备参，不以局部书证另算全格喜忌。"""
+    sp = a.get("strength") or {}
+    if ((a.get("profile") or {}).get("id") != "bazi.profile.engine_default"
+            or sp.get("from_type") != "真从" or sp.get("from_kind") != "从财"):
+        return []
+    con = a.get("conclusion") or {}
+    return [_ANSWER["wealth_regular"].format(
+                useful="、".join(con.get("useful_gods") or []) or "未定",
+                taboo="、".join(con.get("taboo_gods") or []) or "未列"),
+            _ANSWER["wealth_follow"]]
 
 
 def _seasonal_reason(a: dict) -> str:
@@ -673,7 +688,10 @@ def brief(a: dict) -> str:
             taboo = "、".join(con.get("taboo_gods") or []) or "未列"
             if asks_use and not asks_strength and not reviewed_strength:
                 lines.append(_ANSWER["strength"].format(day=s["日主"], level=level, meaning=meaning))
-            if follows_child and not con.get("useful_gods"):
+            wealth = wealth_use_lines(a)
+            if wealth:
+                lines.extend(wealth)
+            elif follows_child and not con.get("useful_gods"):
                 lines.append(sp["useful_basis"] + "，暂不定喜忌。")
             elif not con.get("useful_gods"):
                 lines.append(_ANSWER["use_withhold"])
@@ -704,7 +722,7 @@ def brief(a: dict) -> str:
                     lines.append("本专题尚未按建禄格另取用神。")
                 elif "pattern_use" in sp:
                     lines.append("格局用神：" + ("、".join(sp["pattern_use"]) or "所核举例条件不足，暂未定") + "。")
-                elif not follows_child:
+                elif not follows_child and not wealth:
                     lines.append(_ANSWER["use_scope"])
         focus = question_focus(q, keep_strength=True)
         for topic, label, gods, pattern in (
@@ -931,11 +949,11 @@ def narrate(a: dict, *, details_only: bool = False) -> str:
             f"**格局成败**（《子平真诠》主干判据，机械判定）：{cb}"
             + (f"　— {cb_basis}。" if cb_basis else "。")
         )
-    lines += [
+    lines += wealth_use_lines(a) or [
         f"**喜用**：{'、'.join(con.get('useful_gods') or []) or '—'}；"
         f"忌：{'、'.join(con.get('taboo_gods') or []) or '—'}。",
-        "",
     ]
+    lines.append("")
     lines += _dts_line("體用論", "体用所本")
     lines += _kanming_block()
     lines.append("")
