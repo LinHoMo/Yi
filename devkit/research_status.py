@@ -72,8 +72,9 @@ def replay(subject):
             run("calendar_sensitivity")
         else:
             run("motion_effects")
-        for name in COMMON[1:]:
-            run(name, "--selftest")
+        for script in ("devkit/research/background.py", "devkit/research/forecast_audit.py",
+                       "devkit/research/verify_study.py"):
+            subprocess.run([sys.executable, "-B", script, "--selftest"], cwd=ROOT, check=True)
 
 
 def main():
