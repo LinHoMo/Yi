@@ -42,15 +42,18 @@ DSH 中将原问题传给 `question`。问指定流年时传 `year`，与出生�
 
 ```bash
 python scripts/chart.py --datetime "1990-05-20 12:00" --gender 男 --question "2026 年走哪一步大运" -o "$RUN/chart.json"
-python scripts/analyze.py "$RUN/chart.json" --year 2026 -o "$RUN/analyze.json"
+python scripts/analyze.py "$RUN/chart.json" --year 2026 --auto-review -o "$RUN/analyze.json"
 python scripts/render.py "$RUN/analyze.json" --print-brief -o "$RUN/report.md"
 ```
 
 `render` 已调用 `narrate`。按简答先说结论，再用一两条命局事实解释，最后说明影响判断的限制。需要细节再查同一份分析或报告。
 
+日常直调用 --auto-review 在同一原盘按原问复核。两侧都有依据且强弱相反或所问运段有差异时，先说明默认依据，再列《千里命稿》专题的相反条件或交运折算差异。无提示不表示两套口径都认可。指定口径或要求完整对照时以显式参数为准。
+
 - 问格局先交代主格和取格依据。备选从格、化格不能替代主格，格局成败不能推成现实事件成败。
 - 问喜用要区分调候和扶抑。两者冲突时分别讲清取法和分歧，不自行合并或选优。
 - 问某年时按当年立春至次年立春对照。只谈重叠的大运，遇年内交运分段说明。不能拿出生初年的默认流年表回答当下，也不能把大运干与流年干的十神混作日主十神。
+- 指定公历日期、月份或季度时，先读 `question_calendar.segments`。按北京时分段，起点计入，终点归下一段。交节或交运当天要说清交界前后，1 月可能仍属上一个立春年。年表和月中取样都不能代替分段，时段超出已排大运时不延用末运。
 
 ## 报告与异常处理
 

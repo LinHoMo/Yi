@@ -31,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from thinking_chain import DEFAULT_PROFILE, YIMAO_PROFILE, run_thinking_chain  # noqa: E402
-from rule_trace import build_trace, compare_readings  # noqa: E402
+from rule_trace import build_trace, compare_readings, reviewed_conditions  # noqa: E402
 from bing_yao_shensha import evaluate_bing_yao, attach_shensha  # noqa: E402
 from lineage import build_lineage, make_warning  # noqa: E402
 
@@ -140,11 +140,11 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
         if speed and str(speed).strip():
             yingqi_list.append(str(speed))
 
-    # 应期窗口（第一百九十二批·D1 第一半）：从名次前 3 的日历候选纯派生——
+    # 应期窗口：保留期内前三条。原始近次日期在 step5，日支复现另作显式标记。
     # 不引入新事实、不改任何既有键；断言窗化的结构底座（181 批读数：支池 top-3 对
     # 书载应支覆盖 52.3%/47.6%，top-1 仅 27.3%/33.3%——信息在窗不在点）。
     # 本键是事实容器：无概率、无吉凶、无「必应」措辞（AGENTS.md §一.3 在结构层的落点）。
-    from timing import ranked_periods, requested_unit, requested_window
+    from timing import later_branch_dates, ranked_periods, requested_unit, requested_window
     context = (chain.get("step2_use_god_identification") or {}).get("question_context") or {}
     instant = (result.get("divination_time") or {}).get("datetime")
     unit = requested_unit(result.get("question")) if context.get("ask") == "时间" else ""
@@ -152,11 +152,21 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
     if context.get("ask") != "地点":
         limit = requested_window(result.get("question"), instant,
                                  time_question=context.get("ask") == "时间")
-    if unit:
+    rejected = limit if limit and limit.get("限制") else None
+    projected = []
+    if rejected:
+        limit, unit = None, ""
+        yingqi_list, yingqi_items = [], []
+    elif unit:
         # 问具体年月只投影相应阶梯。日池仍在思维链内，不能拿来填补缺失的月年依据。
         periods = ranked_periods(step5.get("timing") or {}, unit, result.get("divination_time") or {}, limit)
         yingqi_list = [f"{row['token']}（{row['period']}）" for row in periods]
         yingqi_items = []
+    elif limit and yingqi_items and not any(limit["起"] <= it["date"] <= limit["止"] for it in yingqi_items):
+        projected = later_branch_dates(yingqi_dates["dates"], limit, instant,
+                                       time_question=context.get("ask") == "时间")
+        if projected:
+            yingqi_items = projected
     win_dates: list[str] = []
     _seen_d = set()
     for _it in yingqi_items:
@@ -182,8 +192,16 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
               "跨日": _span}
     if limit:
         window["所问时段"] = limit
+        if not unit:
+            # 明细保留推演依据（如出旬、出空后的先后），对外摘要只列期内日。
+            yingqi_list = [f"{it['date']}（{it['rule']}）" if it["rule"] else it["date"]
+                           for it in yingqi_items if it["date"] in win_dates]
+    if projected:
+        window["日支复现"] = True
     # 月级参考只在没有匹配日，且期限覆盖自然月时作补充，不反推具体日。
-    if unit:
+    if rejected:
+        window["期限限制"] = rejected
+    elif unit:
         window.update(所问单位=unit, 分级候选=periods)
     elif not win_dates and isinstance(yingqi_dates, dict):
         from calendar import monthrange
@@ -202,7 +220,7 @@ def _conclusion_from(chain: dict, result: dict) -> dict:
         "最终得分": step5.get("final_score"),
         "信号强度": step5.get("signal_strength", step5.get("confidence")),
         "应期": yingqi_list,
-        # 结构化应期候选（date+rule），供现实回填评分（dev_tools/outcome.py 通道）；按引擎给出顺序即名次
+        # 结构化日历依据（date+rule），有期限时反馈与报告均以「应期窗口」为准。
         "应期明细": yingqi_items,
         "应期窗口": window,
         "病药": (result.get("bing_yao") or {}),
@@ -284,8 +302,45 @@ def _judgment_block(chain: dict, result: dict) -> dict:
     return block
 
 
+def _reviewable(reading: dict) -> bool:
+    use = reading["thinking_chain"]["step2_use_god_identification"]
+    ctx = use.get("question_context") or {}
+    win = reading["conclusion"]["应期窗口"]
+    return bool(use.get("selected_use_god") and not use.get("use_god_policy")
+                and ctx.get("advice") not in ("疾病", "寻人", "胎产", "天气")
+                and ctx.get("ask") != "地点" and not win.get("期限限制")
+                and not any(row["stage"] == "限制" for row in reading["rule_trace"])
+                and reviewed_conditions(reading))
+
+
+def _material_difference(primary: dict, other: dict) -> bool:
+    """同盘已取用后才比较。等级、称谓或候选日期不同，不能独自触发复核提示。"""
+    if not _reviewable(other):
+        return False
+    if other["thinking_chain"]["step4_change_analysis"].get("rescue_dispute"):
+        return True
+
+    def polarity(reading):
+        verdict = reading["conclusion"]["方向"]
+        return 1 if "吉" in verdict else -1 if "凶" in verdict or verdict == "平/不利" else 0
+
+    a, b = polarity(primary), polarity(other)
+    if not a or not b:
+        return False
+    if a != b:
+        return True
+    # 取用不同，仅在直接影响时间问题能否给日期时提示，不以名次不同为冲突。
+    ctx = primary["thinking_chain"]["step2_use_god_identification"]["question_context"]
+    key = ("用神", "用神爻")
+    windows = [r["conclusion"]["应期窗口"] for r in (primary, other)]
+    return (ctx.get("ask") == "时间" and not windows[0].get("所问单位")
+            and any(primary["chart_summary"][k] != other["chart_summary"][k] for k in key)
+            and bool(windows[0]["候选"]) != bool(windows[1]["候选"]))
+
+
 def analyze(chart_json: dict, judgment_enabled: bool = True,
-            profile_id: str | None = None, compare_profile_id: str | None = None) -> dict:
+            profile_id: str | None = None, compare_profile_id: str | None = None, *,
+            auto_review: bool = False) -> dict:
     """chart JSON → analyze JSON（含 thinking_chain + conclusion）。
 
     `judgment_enabled`（第三百二十批）：是否在 `conclusion` 里附上**判定块**
@@ -305,6 +360,10 @@ def analyze(chart_json: dict, judgment_enabled: bool = True,
     if second:
         other = _analyze_one(chart_json, judgment_enabled, second)
         primary["profile_comparison"] = compare_readings(primary, other)
+    elif auto_review and profile_id is None and profile_block["id"] == DEFAULT_PROFILE and _reviewable(primary):
+        other = _analyze_one(chart_json, judgment_enabled, resolve_profile(YIMAO_PROFILE))
+        if _material_difference(primary, other):
+            primary["profile_comparison"] = {**compare_readings(primary, other), "auto_review": True}
     return primary
 
 
@@ -436,6 +495,8 @@ def main() -> int:
                          "未登记或登记未实现的口径拒绝选用（rc=2，不回落默认）")
     ap.add_argument("--compare-profile", metavar="<profile_id>", action=_OnceAction,
                     help="在同一原盘独立运行第二套口径，对照取用、旺衰、动变与结论")
+    ap.add_argument("--auto-review", action="store_true",
+                    help="未指定口径时对同盘复核，只提示有据的关键分歧")
     args = ap.parse_args()
 
     if args.chart_json:
@@ -454,7 +515,8 @@ def main() -> int:
 
     try:
         out = analyze(chart_data, judgment_enabled=not args.no_judgment,
-                      profile_id=args.profile, compare_profile_id=args.compare_profile)
+                      profile_id=args.profile, compare_profile_id=args.compare_profile,
+                      auto_review=args.auto_review)
     except ProfileSelectionError as exc:
         print(f"× 口径选择失败：{exc}", file=sys.stderr)
         return 2

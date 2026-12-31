@@ -258,6 +258,10 @@ def report_years(a: dict) -> list[dict]:
     """旧四柱盘可能保存了占位纪元，重放时只展示有日期锚点的年份。"""
     if (a.get("birth") or {}).get("datetime_source") == "ganzhi":
         return []
+    segments = (a.get("question_calendar") or {}).get("segments")
+    if segments:
+        return list({s["year"]: {"year": s["year"], "ganzhi": s["year_ganzhi"],
+                                "ten_god": s["year_ten_god"]} for s in segments}.values())
     return (a.get("conclusion") or {}).get("liunian") or []
 
 
@@ -271,7 +275,38 @@ def report_clashes(a: dict):
     return [row for row in clashes if isinstance(row, dict) and row.get("kind") == "dayun"]
 
 
+def _calendar_lines(calendar: dict) -> list[str]:
+    """每行沿用分析保存的交界和同期运，不从运行时年表重推。"""
+    rows = calendar["segments"]
+    months = calendar["months"]
+    if months:
+        label = "所问月份按公历分段，交节前后以具体日期为准"
+    else:
+        label = calendar["date"] + (" " + calendar["time"] + " 这一分钟" if calendar["time"] else " 当天")
+    lines = [label + "（北京时，含起点、不含终点）。"]
+    states = {"unknown": "大运未定", "before": "尚未起运", "after": "超出已排大运"}
+    for row in rows:
+        changes = [row["term"]] if row["term"] else []
+        if row["transition"]:
+            changes.append("交运" if row["dayun"] else "已排运段结束")
+        change = "（" + "、".join(changes) + "）" if changes else ""
+        run = "大运" + row["dayun"] if row["dayun"] else states[row["run_state"]]
+        start, stop = (row[k].replace("T", " ") for k in ("start", "stop"))
+        if start[:10] == stop[:10]:
+            stop = stop[11:]
+        lines.append(f"{start}{change} 至 {stop}，{row['year']} 流年{row['year_ganzhi']}"
+                     f"（年干{row['year_ten_god']}），流月{row['month_ganzhi']}"
+                     f"（月干{row['month_ten_god']}），{run}。")
+    if any(r["approximate"] for r in rows):
+        lines.append("部分交界采用近似节气时刻，临界处需复核。")
+    lines.append("十神均以日主为参照。分段只说明岁运关系，不能据此确定事件发生的时间。")
+    return lines
+
+
 def _year_lines(a: dict) -> list[str]:
+    calendar = a.get("question_calendar") or {}
+    if calendar.get("segments"):
+        return _calendar_lines(calendar)
     con = a.get("conclusion") or {}
     years = report_years(a)
     if len(years) != 1:
@@ -370,6 +405,63 @@ def _seasonal_reason(a: dict) -> str:
     return ""
 
 
+def _review_steps(a: dict) -> dict:
+    """显式对照按存档展示，自动提示逐项核验两侧的原有依据。"""
+    other = a.get("profile_comparison") or {}
+    steps = {s["step"]: s for s in other.get("steps") or []}
+    if not other.get("auto_review"):
+        return steps
+    current = reviewed_rules()
+
+    def supported(reading, rule, domain, value):
+        return any(s.get("rule_id") == rule and s.get("domain") == domain and s.get("condition")
+                   and s.get("result") and (value is None or s["result"] == value)
+                   and any(e in current.get(rule, []) for e in s.get("evidence") or [])
+                   for s in reading.get("rule_trace") or [])
+
+    valid = {}
+    strength = steps.get("日主强弱")
+    if (strength and supported(a, "ming.strength", "strength", strength["primary"])
+            and supported(other, "qianli.strength", "strength", strength["secondary"])):
+        valid["日主强弱"] = strength
+    runs = a.get("dayun") or []
+    if ("所问运段" in steps and runs and supported(a, "ming.dayun", "run", runs[0].get("start_datetime"))
+            and supported(other, "qianli.start", "run", None)):
+        valid["所问运段"] = steps["所问运段"]
+    return valid
+
+
+def comparison_lines(a: dict, steps: dict | None = None) -> list[str]:
+    """只复述同一分析内已记录的两侧判断与条件，未定不作反证。"""
+    other = a.get("profile_comparison") or {}
+    if steps is None:
+        steps = _review_steps(a)
+    strength = steps.get("日主强弱")
+    tpl = _ANSWER["strength_review"]
+    lines = []
+    if strength and strength["status"] != "相同":
+        for side, reading in (("primary", a), ("secondary", other)):
+            level = strength[side]
+            profile = (reading.get("profile") or {}).get("id")
+            name, rule = {
+                "bazi.profile.engine_default": ("默认口径", "ming.strength"),
+                "bazi.profile.qianli_minggao": ("《千里命稿》专题", "qianli.strength"),
+            }.get(profile, ("", ""))
+            basis = next((s["condition"] for s in reading.get("rule_trace") or []
+                          if s.get("domain") == "strength" and s.get("rule_id") == rule
+                          and s.get("result") == level and s.get("condition")), None)
+            if not basis:
+                lines.append(tpl["incomplete"])
+                break
+            lines.append(tpl["primary" if side == "primary" else "other"].format(
+                source=name, day=a["chart_summary"]["日主"], level=level, basis=basis.rstrip("。")))
+        else:
+            lines.append(tpl["limited" if "未定" in (strength["primary"], strength["secondary"]) else "switch"])
+    if other.get("auto_review") and "所问运段" in steps:
+        lines.append(tpl["run"].format(**steps["所问运段"]))
+    return lines
+
+
 def brief(a: dict) -> str:
     """只投影已算事实，供报告开头与宿主工具共用。"""
     s, con, status = a["chart_summary"], a["conclusion"], _status(a)
@@ -394,8 +486,10 @@ def brief(a: dict) -> str:
         lines.append("缺时柱，不判强弱、格局、喜用与大运。可补充时辰，不用猜具体分钟。")
     else:
         sp = a.get("strength") or {}
-        year_lines = _year_lines(a)
         topics = _topics(a)
+        elements_only = ("elements" in topics and topics <= {"elements", "year"}
+                         and not re.search("流年|流月|岁运|运势", q))
+        year_lines = [] if elements_only else _year_lines(a)
         follows_child = _used_child_rule(a)
         overview = not topics
         asks_pattern = "pattern" in topics
@@ -407,12 +501,17 @@ def brief(a: dict) -> str:
         grade = sp.get("grade")
         level = s["强弱"]
         meaning = _ANSWER["meanings"].get(grade) or _ANSWER["meanings"].get(level, "")
-        if asks_strength or overview:
+        steps = _review_steps(a)
+        review = comparison_lines(a, steps)
+        reviewed_strength = "日主强弱" in steps and steps["日主强弱"]["status"] != "相同"
+        if review:
+            lines.extend(review)
+        if not reviewed_strength and (asks_strength or overview):
             lines.append(_ANSWER["strength"].format(day=s["日主"], level=level,
                          meaning=meaning))
             if asks_strength and not asks_use:
                 lines.append(_ANSWER["condition"])
-        if grade in ("次强", "次弱", "印重待辨") and (overview or asks_use or asks_strength):
+        if not reviewed_strength and grade in ("次强", "次弱", "印重待辨") and (overview or asks_use or asks_strength):
             lines.append(sp["strength_basis"] + "。")
         lines.extend(year_lines)
         if "pattern_use" in sp and topics.intersection({"xiaoyun", "gong", "taiyuan", "elements", "family", "character"}):
@@ -440,19 +539,18 @@ def brief(a: dict) -> str:
                 lines.append("问题涉及多个年份，本次只对照上面这一年，不能据此比较其余年份。")
             else:
                 lines.append("问题涉及多个年份。请分别指定所问年份，逐年核对流年和同期大运。")
-        elif re.search("流年|岁运|流月", q) and len(report_years(a)) > 1:
+        elif not year_lines and re.search("流年|岁运|流月", q) and len(report_years(a)) > 1:
             years = report_years(a)
             lines.append(f"流年表仅覆盖 {years[0]['year']} 至 {years[-1]['year']}，"
                          "请指定所问年份再作对照。")
         calendar = a.get("question_calendar") or {}
         asked_months = calendar.get("months") or []
-        if year_lines and "流月" in q and a.get("liu_yue"):
-            lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
-        elif asked_months:
+        if asked_months and not elements_only:
             items = [f"{item['month']}月{item['ganzhi']}" for item in asked_months]
-            lines.append("所问月份按每月15日所在节令取月干支："
-                         + "、".join(items) + "；交节前后以具体日期为准。")
-        elif year_lines and re.search(
+            lines.append("所问月份按每月15日所在节令取月干支：" + "、".join(items) + "。")
+        elif year_lines and not calendar.get("segments") and "流月" in q and a.get("liu_yue"):
+            lines.append("流月从寅月起依次为" + "、".join(m["ganzhi"] for m in a["liu_yue"]) + "。")
+        elif year_lines and not calendar.get("segments") and re.search(
                 r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})月|(?:上|下)?半年|第[一二三四1-4]季度|"
                 r"(?:年)?(?:底|尾|初|中)", q):
             lines.append("流年以立春为界；问题提到具体月份或年内时段时，1 月可能仍属上一年干支年，需按月核对流月。")
@@ -546,7 +644,7 @@ def brief(a: dict) -> str:
             elif asks_use and not a.get("tiaohou"):
                 lines.append("本盘没有可列的调候条目。")
             taboo = "、".join(con.get("taboo_gods") or []) or "未列"
-            if asks_use and not asks_strength:
+            if asks_use and not asks_strength and not reviewed_strength:
                 lines.append(_ANSWER["strength"].format(day=s["日主"], level=level, meaning=meaning))
             if follows_child and not con.get("useful_gods"):
                 lines.append(sp["useful_basis"] + "，暂不定喜忌。")
@@ -686,7 +784,7 @@ def _focused_details(a: dict, topics: set[str]) -> str:
                 notes.append("地支中与日主同类的支持，按通根阶段分别计入：" + "、".join(roots) + "。")
         if "strength" in topics and "use" in topics:
             notes.append(_ANSWER["condition"])
-    if len(con.get("liunian") or []) == 1:
+    if len(con.get("liunian") or []) == 1 and not (a.get("question_calendar") or {}).get("segments"):
         for match in con.get("dayun_liunian") or []:
             for period in match.get("periods") or []:
                 stem, branch = period["weights"]

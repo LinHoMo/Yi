@@ -156,7 +156,9 @@ def check_readers(errs: list[str]) -> None:
     # 第八百六十六批：报告读取结论、四柱和盘面摘要各增一处，强弱专题及同名主题键增加 14 处。
     # 第八百六十九批：千里流年简报从 strength.pattern_use 读取已判格局用神。
     # 870 批：简报先取一次强弱提问标志，复用它展示次档依据，三个主题判断合为一处。
-    expect = {"chart_summary": 11, "strength": 32, "xunkong": 3, "ming_shen_gong": 0,
+    # 872 批：comparison_lines 的日主投影增 1 处；两侧重放验据及实际取条件
+    # 各须区分同名规则的 strength / use 域，新增 3 个域名，非三份强弱计算。
+    expect = {"chart_summary": 12, "strength": 35, "xunkong": 3, "ming_shen_gong": 0,
               # 871 批：交节受限的两口径对照须从已存结论读取共同停判原因。
               "conclusion": 16, "tai_yuan": 4, "pillars": 23}
     for k, n in expect.items():

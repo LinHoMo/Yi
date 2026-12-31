@@ -476,6 +476,94 @@ def test_receipt_same_chart_separate_profiles_and_restricted_evidence(monkeypatc
     assert "失效内容" not in render(a) and "原复核凭证已失效" in render(a)
 
 
+@pytest.mark.parametrize("date,values,condition", [
+    ("2026-06-10", "787797", "按失效论为受克，若能恢复作用则为有玷"),
+    ("2026-06-10", "969797", "按失效论为受克，若能恢复作用则为有玷"),
+    ("2026-09-10", "798778", "空破尚未解除"),
+])
+def test_material_comparison_is_visible_without_changing_primary(date, values, condition):
+    from copy import deepcopy
+    q = "月底前客户能回款吗" if values in ("787797", "969797") else "客户能回款吗"
+    src = chart("manual", q, yao=",".join(values), datetime_str=date + " 12:00")
+    original = deepcopy(src)
+    result = analyze(src, auto_review=True)
+    assert src == original
+    if values == "787797":
+        # 主侧只有取用经复核，不能把它当作动变或判断依据。
+        assert "profile_comparison" not in result
+    else:
+        assert result["profile_comparison"]["auto_review"] is True
+        if values == "969797":
+            assert not result["profile_comparison"]["conclusion"]["应期窗口"]["候选"]
+    base = analyze(src)
+    assert "profile_comparison" not in base
+    assert result["conclusion"] == base["conclusion"]
+    assert result["thinking_chain"] == base["thinking_chain"]
+    assert "同盘对照" not in render(result)
+    ids = ("liuyao.profile.zengshan_yelhe", "liuyao.profile.yimao")
+    for first, other in (ids, ids[::-1]):
+        manual = analyze(src, profile_id=first, compare_profile_id=other)
+        assert "auto_review" not in manual["profile_comparison"] and "同盘对照" in render(manual)
+        for a in ([manual, result] if values != "787797" else [manual]):
+            for text in (brief(a), render(a), render_html(a)):
+                assert condition in text and "《增删卜易》" in text and "《易冒》" in text
+                if "付款日" in text:
+                    assert text.index(condition) < text.index("付款日")
+        old = deepcopy(manual)
+        old["profile_comparison"].pop("rule_trace")
+        assert "依据是" not in brief(old)
+        old.pop("profile_comparison")
+        assert brief(old) == brief(analyze(src, profile_id=first))
+
+
+@pytest.mark.parametrize("q,yao", [
+    ("货款月底前能否到账", "789768"), ("合同能签吗", "777777"),
+    ("这次手术顺利吗", "787797"), ("明天会下雨吗", "798778"),
+    ("我的申请怎么办", "777777"), ("2月30日前客户能回款吗", "798778"),
+])
+def test_auto_review_skips_restricted_or_nonmaterial_results(q, yao):
+    src = chart("manual", q, yao=",".join(yao), datetime_str="2026-12-10 15:00")
+    primary = analyze(src, auto_review=True)
+    assert "profile_comparison" not in primary
+    assert brief(primary) == brief(analyze(src))
+    if q == "合同能签吗":
+        manual = analyze(src, compare_profile_id="liuyao.profile.yimao")
+        assert "这项限制不能作为相反的判断" in brief(manual)
+
+
+def test_same_direction_different_degree_is_not_a_reversal():
+    src = chart("manual", "客户什么时候回款", yao="7,7,7,7,7,7", datetime_str="2026-12-10 15:00")
+    a = analyze(src, compare_profile_id="liuyao.profile.yimao")
+    assert a["conclusion"]["方向"] == "平吉"
+    assert a["profile_comparison"]["conclusion"]["方向"] == "吉"
+    for text in (brief(a), render(a), render_html(a)):
+        assert "倾向相同，程度有差异" in text and "不能互相印证" not in text
+        assert "只有一侧列出" not in text and "依据是子月午日" not in text
+    assert "profile_comparison" not in analyze(src, auto_review=True)
+    src = chart("manual", "委托朋友办理的项目什么时候能完成", yao="7,7,7,7,7,7", datetime_str="2026-12-10 15:00")
+    a = analyze(src, compare_profile_id="liuyao.profile.yimao")
+    assert all(side["conclusion"]["应期窗口"]["候选"] for side in (a, a["profile_comparison"]))
+    assert "只有一侧列出" not in brief(a)
+
+
+def test_auto_review_requires_current_material_evidence_on_both_sides(monkeypatch):
+    from copy import deepcopy
+    import rule_trace
+    src = chart("manual", "客户能回款吗", yao="7,9,8,7,7,8", datetime_str="2026-09-10 12:00")
+    valid = analyze(src, auto_review=True)
+    assert "《易冒》" in brief(valid)
+    for peer in (True, False):
+        altered = deepcopy(valid)
+        side = altered["profile_comparison"] if peer else altered
+        for row in side["rule_trace"]:
+            if row["stage"] in ("动变", "旺衰", "综合"):
+                row["evidence"] = [{"summary": "过期凭证"}]
+        assert "《易冒》" not in brief(altered)
+    monkeypatch.setattr(rule_trace, "reviewed_rules", lambda: {})
+    assert "profile_comparison" not in analyze(src, auto_review=True)
+    assert "《易冒》" not in brief(valid)
+
+
 def test_yimao_missing_and_frozen_use_do_not_fall_back():
     for q, reason in (("合同能签吗", "multiple"), ("我的申请怎么办", "scope")):
         src = chart("manual", q, yao="7,7,7,7,7,7", datetime_str="2026-12-10 15:00")
@@ -811,6 +899,92 @@ def test_temperature_weather_questions_have_a_clear_boundary():
         text = brief(a)
         assert "天气边界" in text and "气象预报" in text
         assert "暂取世爻" not in text and "候选日按" not in text
+
+
+@pytest.mark.parametrize("token,start,end", [
+    ("12月15日前", "2026-12-10", "2026-12-15"),
+    ("15号前", "2026-12-10", "2026-12-15"),
+    ("2026-12-15之前", "2026-12-10", "2026-12-15"),
+    ("十二月十六日", "2026-12-16", "2026-12-16"),
+    ("本月12号到18号", "2026-12-12", "2026-12-18"),
+    ("12月29日至1月8日", "2026-12-29", "2027-01-08"),
+    ("2026/12/29至2027/1/8", "2026-12-29", "2027-01-08"),
+    ("2028年2月29号", "2028-02-29", "2028-02-29"),
+    ("下月8号前", "2026-12-10", "2027-01-08"),
+    ("下个月的十五号前", "2026-12-10", "2027-01-15"),
+    ("明年第一季度", "2027-01-01", "2027-03-31"),
+    ("明年1月上旬", "2027-01-01", "2027-01-10"),
+    ("下个月中旬", "2027-01-11", "2027-01-20"),
+    ("下下月15号", "2027-02-15", "2027-02-15"),
+    ("明年2月下旬", "2027-02-21", "2027-02-28"),
+    ("2028年2月下旬", "2028-02-21", "2028-02-29"),
+    ("明年1月", "2027-01-01", "2027-01-31"),
+])
+def test_civil_dates_are_bounded_for_both_profiles_and_feedback(token, start, end):
+    from feedback_store import extract_yingqi_dates
+    source = chart("manual", f"客户{token}能回款吗", yao="7,8,9,7,6,8", datetime_str="2026-12-10 15:00")
+    for profile in (None, "liuyao.profile.yimao"):
+        a = analyze(source, profile_id=profile)
+        win = a["conclusion"]["应期窗口"]
+        assert win["所问时段"] == {"原词": token, "起": start, "止": end}
+        assert all(start <= d <= end for d in win["候选"])
+        assert extract_yingqi_dates(a) == win["候选"]
+        if end == "2026-12-15" and not profile:
+            assert win["候选"] == ["2026-12-11"]
+            assert all("2026-12-11" in row for row in a["conclusion"]["应期"])
+            for text in (brief(a), render(a), render_html(a)):
+                assert "2026-12-22" not in text and "2026-12-11" in text
+
+
+def test_later_window_repeats_only_stable_day_branches():
+    from timing import later_branch_dates
+    from yishu_core.ganzhi_calendar import day_ganzhi_of
+    a = _reading("明年1月10日到1月20日哪天能回款")
+    win = a["conclusion"]["应期窗口"]
+    assert win["日支复现"] and win["候选"]
+    assert "再次出现" in brief(a)
+    for row in a["conclusion"]["应期明细"]:
+        assert "2027-01-10" <= row["date"] <= "2027-01-20"
+        assert day_ganzhi_of(*map(int, row["date"].split("-")))[1] == row["rule"][0]
+    exclusions = [{"branch": "午", "date": "2026-12-22", "rule": name}
+                  for name in ("速应(次日)", "出旬之日", "填实(实空)", "三合成局", "月破填实")]
+    assert not later_branch_dates(exclusions, win["所问时段"], "2026-12-10 15:00", time_question=True)
+    assert _reading("下个月哪天能回款")["conclusion"]["应期窗口"]["候选"]
+
+
+@pytest.mark.parametrize("token,reason", [
+    ("2月30日前", "invalid"), ("2026-12-09前", "past"), ("12月20日到15日", "reversed"),
+    ("农历12月15日", "lunar"), ("12月15日或12月20日", "ambiguous"), ("今年中秋前", "holiday"),
+    ("农历正月初五", "lunar"), ("明天到12月15日", "ambiguous"), ("每月15号", "ambiguous"),
+    ("2026/12/315", "invalid"), ("12月15日9点前", "ambiguous"), ("12月初", "ambiguous"),
+])
+def test_bad_dates_stop_instead_of_falling_back_to_unrestricted_days(token, reason):
+    from feedback_store import extract_yingqi_dates
+    for profile in (None, "liuyao.profile.yimao"):
+        a = analyze(chart("manual", f"{token}能回款吗", yao="7,8,9,7,6,8",
+                          datetime_str="2026-12-10 15:00"), profile_id=profile)
+        con = a["conclusion"]
+        assert con["应期窗口"]["期限限制"]["限制"] == reason
+        assert not con["应期窗口"]["候选"] and not con["应期明细"] and not con["应期"]
+        assert not extract_yingqi_dates(a)
+        for text in (brief(a), render(a), render_html(a)):
+            assert "期限待" in text and "候选日按" not in text and "2026-12-22" not in text
+
+
+def test_background_date_does_not_replace_the_actual_deadline():
+    from timing import requested_window
+    when = "2026-12-10 15:00"
+    assert requested_window("12月8日面试，何时出结果", when, time_question=True) is None
+    assert requested_window("12月8日发货，12月15日前能回款吗", when)["止"] == "2026-12-15"
+    assert requested_window("三月内能回款吗", when)["止"] == "2027-03-10"
+    assert requested_window("12月5日欠的钱什么时候能还", when, time_question=True) is None
+    assert requested_window("下周客户哪天回款", when, time_question=True)["止"] == "2026-12-20"
+    assert requested_window("今天面试，下周能收到通知吗", when)["起"] == "2026-12-14"
+    assert requested_window("12月15日100万元能到账吗", when)["止"] == "2026-12-15"
+    assert requested_window("上海路15号本周能租出去吗", when)["原词"] == "本周"
+    for q in ("我抽到15号，能摇中吗", "1号候选人能胜出吗", "我排第15号能轮到吗", "上海路15号能租出去吗",
+              "15号地铁线何时通车", "今年1月买的衣服能找回吗"):
+        assert requested_window(q, when) is None
 
 
 def test_quarter_solar_holiday_and_lunar_boundaries():

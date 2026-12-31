@@ -37,6 +37,9 @@ def discipline_root(start_file: str | Path) -> Path:
 def extract_yingqi_dates(analyze_json: dict) -> list[str]:
     dates: list[str] = []
     conclusion = analyze_json.get("conclusion") or {}
+    window = conclusion.get("应期窗口") or {}
+    if window.get("所问时段") or window.get("期限限制") or window.get("所问单位"):
+        return list(window.get("候选") or [])
     for item in conclusion.get("应期明细") or []:
         value = (item.get("date") or "").strip() if isinstance(item, dict) else ""
         if re.fullmatch(r"\d{4}-\d{1,2}-\d{1,2}", value):

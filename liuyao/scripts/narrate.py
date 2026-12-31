@@ -90,6 +90,8 @@ def research(a: dict) -> str:
     valid = reviewed_rules()
     lines = []
     comparison = a.get("profile_comparison") or {}
+    if comparison.get("auto_review"):
+        comparison = {}  # 关键差异已在主答中标明，完整双表只在用户指定对照时输出。
     if comparison:
         first = a["profile"]["id"]
         second = comparison["profile"]["id"]

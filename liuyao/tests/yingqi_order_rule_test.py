@@ -386,6 +386,8 @@ def test_deferred_retreat_is_consistent_across_all_steps(day, lines, state, reas
 @pytest.mark.parametrize("question,near", [
     ("今天回款能到账吗", True), ("近三日，回款能到账吗？", True), ("未来三天内回款何时到账？", True),
     ("接下来7日回款能到账吗", True), ("未来八天内回款能到账吗？", False), ("回款能到账吗？", False),
+    ("2026年3月22日前能回款吗", True), ("2026-03-23前能回款吗", False),
+    ("3月20日到22日能回款吗", True), ("3月24日到25日能回款吗", False),
     ("近三日一直未到账，回款何时到账？", False), ("最近三日没收到钱，何时到账？", False),
 ])
 def test_retreat_short_window_uses_calendar_days(question, near):

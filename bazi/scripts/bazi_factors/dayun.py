@@ -30,7 +30,7 @@ from ._common import (
     ten_god,
     STEM_ELEMENTS,
 )
-from yishu_core.ganzhi_calendar import next_jie_after, prev_jie_before, qualified_term
+from yishu_core.ganzhi_calendar import ganzhi_of, next_jie_after, prev_jie_before, qualified_term
 from yishu_core.symbols import xunkong_of
 
 
@@ -147,6 +147,58 @@ def dayun_table(chart_json: dict, *, remainder_in_days: bool = False) -> list[di
     return out
 
 
+def calendar_segments(chart: dict, calendar: dict, runs: list[dict]) -> list[dict]:
+    """所问公历时段按交节、交运切开，均为北京时左闭右开区间。"""
+    if calendar.get("date"):
+        clock = calendar.get("time")
+        start = datetime.fromisoformat(calendar["date"] + "T" + (clock or "00:00"))
+        stop = start + (timedelta(minutes=1) if clock else timedelta(days=1))
+    elif calendar.get("months"):
+        months = calendar["months"]
+        start = datetime(calendar["year"], months[0]["month"], 1)
+        stop = _add_months(datetime(calendar["year"], months[-1]["month"], 1), 1)
+    else:
+        return []
+    birth = _birth_instant_dt(chart)
+    if not birth:
+        return []
+    if stop <= birth:
+        raise ValueError("所问公历时段早于出生时刻，请核对日期")
+    start = max(start, birth)
+    # 只用本口径实际给出的交运点。最后一运也有终点，不能无限延长。
+    starts = [datetime.fromisoformat(r["start_datetime"]) for r in runs if r.get("start_datetime")]
+    bounds = starts + [_add_months(starts[0], len(starts) * 120)] if starts else []
+    cuts = {start, stop}
+    cuts.update(t for t in bounds if start < t < stop)
+    terms = {}
+    cursor = start
+    while True:
+        jie = next_jie_after(cursor)
+        cursor = jie["instant"]
+        if cursor >= stop:
+            break
+        terms[cursor] = jie["name"]
+        cuts.add(cursor)
+    day_stem = chart["pillars"]["day"]["stem"]
+    segments = []
+    points = sorted(cuts)
+    for lo, hi in zip(points, points[1:]):
+        gz = ganzhi_of(lo, boundary="instant")
+        run = next((r for r, left, right in zip(runs, starts, bounds[1:]) if left <= lo < right), None)
+        state = "active" if run else ("unknown" if not starts else "before" if lo < starts[0] else "after")
+        segments.append({
+            "start": lo.isoformat(timespec="seconds"), "stop": hi.isoformat(timespec="seconds"),
+            "term": terms.get(lo, ""), "transition": lo in bounds,
+            "year": lo.year if lo >= gz.li_chun_dt else lo.year - 1,
+            "year_ganzhi": gz.year_ganzhi, "month_ganzhi": gz.month_ganzhi,
+            "year_ten_god": ten_god(day_stem, gz.year_ganzhi[0]),
+            "month_ten_god": ten_god(day_stem, gz.month_ganzhi[0]),
+            "dayun": run["ganzhi"] if run else "", "run_state": state,
+            "approximate": gz.solar_term_precision != "table" or bool(run and run.get("approximate")),
+        })
+    return segments
+
+
 def liunian_table(chart_json: dict, n: int = 12, *, year: int | None = None) -> list[dict]:
     """默认从出生干支年起列 n 行。指定 year 时只取该立春年。"""
     pillars = chart_json.get("pillars") or {}
@@ -166,8 +218,11 @@ def liunian_table(chart_json: dict, n: int = 12, *, year: int | None = None) -> 
         if year is not None:
             raise ValueError("指定流年需要出生日期，不能从四柱占位纪元推算")
         return []
-    # 公历年号与年柱在同一立春瞬间切换。
+    # 出生所属年号必须和用于顺推的原局年柱同界。显式 day 在立春当日零时
+    # 已换年，若此处仍按瞬间归入上年，整张流年表都会错移一位。
     lichun = qualified_term(birth_instant.year, "立春")["instant"]
+    if (chart_json.get("calendar_policy") or {}).get("boundary") == "day":
+        lichun = datetime.combine(lichun.date(), datetime.min.time())
     base_label = birth_instant.year if birth_instant >= lichun else birth_instant.year - 1
     if year is not None:
         if not base_label <= year <= 9998:

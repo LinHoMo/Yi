@@ -28,7 +28,7 @@ _LABELS = _VIEWS_TPL["labels"]
 
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
-from narrate import _topics, boundary_lines, brief, narrate, report_clashes, report_years
+from narrate import _topics, boundary_lines, brief, comparison_lines, narrate, report_clashes, report_years
 from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup
 from yishu_core.report.html import report_page_from_markdown
 
@@ -143,10 +143,18 @@ def _research(analyze_out, *, focused=False):
     if "use" in topics:
         topics.add("strength")
     comparison = analyze_out.get("profile_comparison")
+    automatic = comparison and comparison.get("auto_review")
+    if automatic:
+        # 日常复核只保留原问所涉的分歧，详细对照由显式 --compare-profile 请求。
+        comparison = None
     if comparison:
         topics = set()
     rows = _trace_lines(analyze_out.get("rule_trace"), topics, analysis=analyze_out)
     lines = ["", "## 规则与依据", "", _profile_brief(analyze_out), "", *rows] if rows else []
+    if automatic and not focused:
+        differences = comparison_lines(analyze_out)
+        if differences:
+            lines += ["", "## 关键分歧", "", *differences]
     if comparison:
         other = comparison["profile"]["id"]
         scope = "（专题研究，未覆盖的条件留空）" if comparison["profile"].get("maturity") == "research" else ""
@@ -869,7 +877,7 @@ def _factor_lines(analyze_out: dict) -> list[str]:
             positions = [f"{item['柱']} {item['位']} {item['十神']}" for item in ffz.get(star) or []]
             lines.append(f"- 女命{star}：" + ("、".join(positions) or "未见"))
     ly = analyze_out.get("liu_yue") or []
-    if ly:
+    if ly and not (analyze_out.get("question_calendar") or {}).get("segments"):
         lines.append(f"- 流月：{len(ly)} 步（首月 {ly[0].get('ganzhi') or '—'}）")
     xy = analyze_out.get("xiao_yun") or []
     if xy:

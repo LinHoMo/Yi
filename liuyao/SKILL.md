@@ -23,6 +23,8 @@ description: 六爻占卜预测。使用中国传统易经六爻纳甲法进行�
 
 ### 流派口径（profile）
 
+日常单问加 `--auto-review`，在原盘复核。两边已取用，遇方向相反、变支能否恢复导致停判或取用差异影响能否列出候选日时，才在主答中列出双方依据。只差强弱等级或日期顺序时不提示。没有提示不等于两边一致。已指定口径或要求完整对照时，按用户选择执行。
+
 - 可选 `--profile liuyao.profile.yimao` 运行《易冒》专题研究口径，或在默认口径下用 `--compare-profile liuyao.profile.yimao` 同盘对照。取用多现或题类超出范围时，说明限制并保留原盘。报告只引用本次 `rule_trace` 命中且复核有效的释义，候选日期按所问期限显示。
 
 - 异说与流派注册面说明：`references/liuyao_school_profiles.md`；异说台账真源 `data/rules/divergences.json`，profile 决策真源 `data/rules/schools.json`；分类索引见根 `docs/SCHOOL-INDEX.liuyao.md`。
@@ -37,7 +39,7 @@ description: 六爻占卜预测。使用中国传统易经六爻纳甲法进行�
 
 ```bash
 python scripts/chart.py --mode manual --yao "7,8,9,7,6,8" --datetime "2026-12-10 15:00" --question "下周能收到面试录用通知吗" -o "$RUN/chart.json"
-python scripts/analyze.py "$RUN/chart.json" -o "$RUN/analyze.json"
+python scripts/analyze.py "$RUN/chart.json" --auto-review -o "$RUN/analyze.json"
 python scripts/render.py "$RUN/analyze.json" --print-brief -o "$RUN/report.md"
 ```
 
@@ -51,6 +53,7 @@ python scripts/render.py "$RUN/analyze.json" --print-brief -o "$RUN/report.md"
 1. 第一段直接回答用户关心的结果。若用神未定、称谓不明或只凭单字命中，先说明缺什么，暂缓断成败和日期。补充背景时沿用原卦时间和六个爻值。
 2. 选最关键的支持或制约，解释哪一爻、发生了什么、影响的是谁。区分明动、暗动和静爻。仇神受制与动爻直接生用是两件事。若评分后有改判，按最终方向和实际生效的规则讲。题类复核有分歧时说明双方依据，降低断言强度。
 3. 问何时就先讲时间，问地点就讲可核实的寻物线索。应期只用本次分析的「应期窗口」及对应规则。只有候选月就说到月，不指定某一天。没有期内候选时说清证据不足，不用期外日期填空，也不据此断定落空。
+   公历范围含首尾，「某日前」按截至当日理解。没有年份时以起卦年为准，跨年建议写全两端。遇「期限限制」先核对日期，沿用原卦。标「日支复现」时说明只是在所问时段内再次遇到该支，不能据此断言原事延期。
 4. 给一条贴合问题的核实办法。用户追问再展开报告中的持世、六神、卦身和格局。不要复制内部评分、长表、诗诀或整段推理过程。
 
 ## 边界

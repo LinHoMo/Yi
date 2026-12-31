@@ -132,6 +132,7 @@ from bazi_factors import (  # noqa: E402
     bing_yao,
 )
 from bazi_factors import qianli, rule_trace  # noqa: E402
+from bazi_factors.dayun import calendar_segments  # noqa: E402
 from input_normalize import (  # noqa: E402
     PRECISION_UNKNOWN,
     default_status,
@@ -368,7 +369,7 @@ def female_fu_zi(chart_json: dict) -> dict | None:
 
 
 def analyze(chart_json: dict, profile_id: str | None = None, *,
-            year: int | None = None, compare_profile: str | None = None) -> dict:
+            year: int | None = None, compare_profile: str | None = None, auto_review: bool = False) -> dict:
     """同一原盘分别计算，两次推演均须通过正式口径校验。"""
     primary = resolve_profile(profile_id)
     other = resolve_profile(compare_profile) if compare_profile is not None else None
@@ -380,9 +381,16 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
         result = _analyze_one(chart_json, profile, year)
         annual = result["conclusion"].get("liunian") or []
         target = annual[0]["year"] if len(annual) == 1 else None
-        result["question_calendar"] = question_calendar(result.get("question") or "", target)
+        calendar = question_calendar(result.get("question") or "", target)
+        segments = calendar_segments(chart_json, calendar, result.get("dayun") or [])
+        if segments:
+            calendar["segments"] = segments
+        result["question_calendar"] = calendar
         if "rule_trace" not in result:
             result["rule_trace"] = rule_trace.default_trace(result)
+        if segments:
+            # 年度表仍可查，整年引动不能直接套给立春前或交运前的单日。
+            result["rule_trace"] = [s for s in result["rule_trace"] if s["domain"] != "year"]
         for step in result["rule_trace"]:
             evidence = index.get(step["rule_id"], [])
             if step["rule_id"] == "ming.tiaohou":
@@ -399,6 +407,10 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
     out = run(primary)
     if other:
         out["profile_comparison"] = rule_trace.compare(out, run(other))
+    elif auto_review and profile_id is None and (topics := rule_trace.review_topics(out)):
+        review = rule_trace.auto_compare(out, run(resolve_profile(qianli.PROFILE)), topics)
+        if review:
+            out["profile_comparison"] = review
     return out
 
 
@@ -718,6 +730,7 @@ def main() -> int:
     ap.add_argument("--year", type=int, action=_OnceAction,
                     help="仅列所问流年（以该年立春至下年立春为界）与同期大运")
     ap.add_argument("-o", "--out", type=Path, action=_OnceAction)
+    ap.add_argument("--auto-review", action="store_true", help="未指定口径时，只提示原问涉及的有据强弱相反或同期运差异")
     ap.add_argument("--compare-profile", metavar="<profile_id>", action=_OnceAction,
                     help="以同一原盘独立计算第二套口径，列出异同与依据")
     ap.add_argument("--profile", metavar="<profile_id>", action=_OnceAction,
@@ -742,7 +755,8 @@ def main() -> int:
         data = _chart(datetime_str="1990-05-20 10:30", gender="男")
 
     try:
-        out = analyze(data, profile_id=args.profile, year=args.year, compare_profile=args.compare_profile)
+        out = analyze(data, profile_id=args.profile, year=args.year, compare_profile=args.compare_profile,
+                      auto_review=args.auto_review)
     except ProfileSelectionError as exc:
         print(f"× 口径选择失败：{exc}", file=sys.stderr)
         return 2

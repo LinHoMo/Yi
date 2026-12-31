@@ -279,6 +279,111 @@ def test_requested_civil_months_get_core_month_ganzhi():
     assert "所问月份" in brief(ask("今年1月到6月运势"))
 
 
+def test_day_boundary_does_not_shift_all_annual_pillars_before_spring():
+    from yishu_core.ganzhi_calendar import ganzhi_of, qualified_term
+    from bazi_factors.dayun import liunian_table
+    for boundary, first in (("day", 1990), ("instant", 1989)):
+        c = chart("2027年流年", datetime_str="1990-02-04 05:30", gender="男", boundary=boundary)
+        rows = liunian_table(c)
+        assert rows[0]["year"] == first and rows[0]["ganzhi"] == c["pillars"]["year"]["ganzhi"]
+        for row in rows:
+            spring = qualified_term(row["year"], "立春")["instant"]
+            assert row["ganzhi"] == ganzhi_of(spring, "instant").year_ganzhi
+        for profile in (None, "bazi.profile.qianli_minggao"):
+            a = analyze(c, profile_id=profile)
+            annual, = a["conclusion"]["liunian"]
+            assert (annual["year"], annual["ganzhi"], annual["age"]) == (2027, "丁未", 2027 - first)
+            assert all(m["liunian"] == annual["ganzhi"] for m in a["conclusion"]["dayun_liunian"])
+
+
+def test_calendar_day_uses_the_actual_jie_and_the_requested_minute():
+    from datetime import datetime, timedelta
+    from yishu_core.ganzhi_calendar import qualified_term
+    at = qualified_term(2026, "立春")["instant"]
+    birth = "1990-05-20 12:00"
+    for profile in (None, "bazi.profile.qianli_minggao"):
+        def ask(q):
+            return analyze(chart(q, datetime_str=birth, gender="男"), profile_id=profile)
+
+        full = ask("二〇二六年二月四日流月和大运")
+        before, after = full["question_calendar"]["segments"]
+        assert before["stop"] == after["start"] == at.isoformat(timespec="seconds")
+        assert (before["year"], after["year"], after["term"]) == (2025, 2026, "立春")
+        assert before["month_ganzhi"] != after["month_ganzhi"]
+        for text in (brief(full), render(full)):
+            assert "立春" in text and "从寅月起依次" not in text and "请指定所问年份" not in text
+            assert all(s["year_ganzhi"] in text and s["month_ganzhi"] in text for s in (before, after))
+        # 分钟本身跨界也不能强取其中一侧。
+        for offset, expected in ((-1, [before]), (0, [before, after]), (1, [after])):
+            tick = at + timedelta(minutes=offset)
+            day = ask(f"{tick:%Y-%m-%d %H:%M}流月")["question_calendar"]
+            assert [s["year"] for s in day["segments"]] == [s["year"] for s in expected]
+            assert datetime.fromisoformat(day["segments"][0]["start"]) == tick.replace(second=0)
+
+
+def test_calendar_month_scopes_comparison_and_replay():
+    from unittest.mock import patch
+    c = chart("我1990年5月20日出生，问2026年1月流月", datetime_str="1990-05-20 12:00", gender="男")
+    a = analyze(c, compare_profile="bazi.profile.qianli_minggao")
+    rows = a["question_calendar"]["segments"]
+    assert rows[0]["start"] == "2026-01-01T00:00:00" and rows[-1]["stop"] == "2026-02-01T00:00:00"
+    assert {r["year"] for r in rows} == {2025} and rows[1]["term"] == "小寒"
+    compare = {s["step"]: s for s in a["profile_comparison"]["steps"]}
+    assert compare["所问流年"]["primary"] == compare["所问流年"]["secondary"] == rows[0]["year_ganzhi"]
+    with patch("yishu_core.ganzhi_calendar.ganzhi_of", side_effect=AssertionError):
+        for text in (brief(a), render(a), render_view(a, "evidence")):
+            assert rows[0]["year_ganzhi"] in text and "丙午" not in text
+
+
+def test_calendar_run_limits_and_invalid_dates():
+    import pytest
+
+    def ask(q, gender="男", year=None):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender=gender), year=year)
+
+    day = ask("看2025-12-24交运")
+    left, right = day["question_calendar"]["segments"]
+    assert left["dayun"] != right["dayun"] and right["transition"]
+    assert left["stop"] == right["start"] == "2025-12-24T08:36:00"
+    assert left["dayun"] not in brief(ask("2025年12月24日08:36的大运"))
+    assert "大运未定" in brief(ask("2026年1月1日大运", gender=None))
+    assert "尚未起运" in brief(ask("1991年1月1日大运"))
+    assert "超出已排大运" in brief(ask("2090年1月1日大运"))
+    assert ask("二〇二六年二月四号上午八点流月")["question_calendar"]["time"] == "08:00"
+    assert ask("2026年2月4日下午4点半大运")["question_calendar"]["time"] == "16:30"
+    assert ask("看2月4日流月", year=2026)["question_calendar"]["date"] == "2026-02-04"
+    assert ask("2025年2月1日换了工作，想问2026年1月工作如何")["question_calendar"]["year"] == 2026
+    assert ask("2026年1至3月运势")["question_calendar"] == ask("2026年一季度流月")["question_calendar"]
+    assert not ask("1990-05-20 12:00出生，问2026年事业")["question_calendar"].get("segments")
+    assert ask("明年2月29日流月", year=2028)["question_calendar"]["date"] == "2028-02-29"
+    for q in ("2026年2月29日工作", "2026年13月流月", "2026年2月4日至5日流月", "1990年3月1日大运",
+              "2026年2月4日25:01流月", "农历2026年2月4日流月", "2026年3月到1月运势",
+              "2026年1月、3月流月", "2026年2月4日04:01:51流月", "2026年1月8日之前大运"):
+        with pytest.raises(ValueError):
+            ask(q)
+    with pytest.raises(ValueError, match="不一致"):
+        ask("2026-02-04流月", year=2025)
+
+
+def test_calendar_scope_excludes_same_year_background_and_preserves_clock_precision():
+    import pytest
+    from input_normalize import question_calendar, requested_year
+
+    def scope(question):
+        return question_calendar(question, requested_year(question, None))
+
+    assert scope("1990年5月出生，1990年12月大运") == scope("1990年12月大运")
+    assert scope("2026年1月生意如何") == scope("2026年1月流月")
+    assert scope("1990年农历五月初五出生，问2026年1月流月") == scope("2026年1月流月")
+    for clock, expected in (("四点零一分", "04:01"), ("四点零二分", "04:02"), ("下午两点一刻", "14:15"),
+                            ("上午四点三刻", "04:45"), ("4时零5分", "04:05")):
+        assert scope(f"2026年2月4日{clock}流月")["time"] == expected
+    for q in ("2026年农历五月初五流月", "2026年2月4日4时01分55秒大运", "2026年2月4日子时大运",
+              "2026年2月4日4点后大运", "2026年2月4日23:00到次日大运"):
+        with pytest.raises(ValueError):
+            scope(q)
+
+
 def test_lunar_and_qingming_festival_dates_are_converted():
     def ask(q):
         return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"))
@@ -468,6 +573,80 @@ def test_weakness_first_and_fuyi_conditions_are_part_of_answer():
     a = _minute()
     a.pop("rule_trace")
     assert "旧记录未保存" in render(a)
+
+
+def test_auto_review_keeps_only_supported_differences_for_the_actual_question(tmp_path):
+    from unittest.mock import patch
+    c = chart("身强还是身弱", datetime_str="1982-03-03 12:00", gender="男")
+    normal = analyze(c)
+    a = analyze(c, auto_review=True)
+    comparison = a["profile_comparison"]
+    assert comparison["auto_review"] is True
+    assert comparison["steps"] == [{"step": "日主强弱", "primary": "偏弱", "secondary": "偏旺", "status": "不同"}]
+    assert all(s["domain"] == "strength" for s in comparison["rule_trace"])
+    assert "profile_comparison" not in normal and a["conclusion"] == normal["conclusion"]
+    for text in (brief(a), render(a)):
+        assert "按默认口径" in text and "偏弱" in text and "偏旺" in text
+        assert "《千里命稿》专题" in text and "帮扶4字" in text and "生扶2.2" in text
+        assert "## 同盘对照" not in text and "qianli.start" not in text
+    with patch("bazi_factors.rule_trace.reviewed_rules", return_value={}):
+        assert "profile_comparison" not in analyze(c, auto_review=True)
+    assert "profile_comparison" not in analyze(c, profile_id=normal["profile"]["id"], auto_review=True)
+    for q, dt in (("五行缺什么", "1982-03-03 12:00"), ("强弱", "1990-02-04 10:14"),
+                  ("强弱", "1990-02-09 04:30"), ("强弱", "1989-05-25 20:00")):
+        assert "profile_comparison" not in analyze(chart(q, datetime_str=dt, gender="男"), auto_review=True)
+    source = tmp_path / "chart.json"
+    source.write_text(json.dumps(c), encoding="utf-8")
+    raw = subprocess.check_output([sys.executable, str(BAZI / "scripts" / "analyze.py"), str(source), "--auto-review"])
+    assert json.loads(raw)["profile_comparison"]["steps"] == comparison["steps"]
+
+
+def test_auto_review_compares_overlapping_runs_not_birth_offset_alone():
+    def read(q):
+        return analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"), auto_review=True)
+    a = read("2025年12月22日走哪步大运")
+    assert a["profile_comparison"]["steps"] == [
+        {"step": "所问运段", "primary": "甲申", "secondary": "乙酉", "status": "不同"}]
+    for text in (brief(a), render(a)):
+        assert "甲申" in text and "乙酉" in text and "四个公历月" in text and "一百二十天" in text
+    for q in ("2025年12月19日大运", "2025年12月25日大运", "2026年走哪一步大运", "2025年12月22日五行缺什么"):
+        assert "profile_comparison" not in read(q)
+
+
+def test_auto_replay_requires_both_live_evidence_chains_and_preserves_original_answer():
+    from copy import deepcopy
+    for birth, q in (("1982-03-03 12:00", "身强还是身弱"), ("1990-05-20 12:00", "2025年12月22日走哪步大运")):
+        c = chart(q, datetime_str=birth, gender="男")
+        normal = brief(analyze(c))
+        original = analyze(c, auto_review=True)
+        assert "《千里命稿》专题" in brief(original)
+        for primary in (True, False):
+            for remove in (True, False):
+                damaged = deepcopy(original)
+                reading = damaged if primary else damaged["profile_comparison"]
+                for step in reading["rule_trace"]:
+                    if remove:
+                        step["evidence"] = []
+                    else:
+                        for entry in step["evidence"]:
+                            entry["summary"] = "失效的旧凭证"
+                assert brief(damaged) == normal
+                assert "## 关键分歧" not in render_view(damaged, "evidence")
+    for q in ("2025年12月22日五行缺什么", "2025年12月五行缺什么"):
+        a = analyze(chart(q, datetime_str="1990-05-20 12:00", gender="男"), auto_review=True)
+        assert "按四柱天干" in brief(a) and "流月" not in brief(a) and "交节前后" not in brief(a)
+
+
+def test_explicit_strength_comparison_distinguishes_no_verdict_from_conflict():
+    from bazi_factors.qianli import PROFILE
+    c = chart("身强还是身弱", datetime_str="1990-02-09 04:30", gender="男")
+    a = analyze(c, compare_profile=PROFILE, auto_review=True)
+    assert "auto_review" not in a["profile_comparison"]
+    assert len(a["profile_comparison"]["steps"]) > 1
+    for text in (brief(a), render(a)):
+        assert "其中一侧未定" in text and "不能据此反推" in text
+    a["profile_comparison"]["rule_trace"] = []
+    assert "缺少可核对的强弱依据" in brief(a) and "结论为未定" not in brief(a)
 
 
 def test_profile_comparison_runs_each_branch_and_reports_limitations():

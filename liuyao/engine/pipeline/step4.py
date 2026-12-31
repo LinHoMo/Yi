@@ -39,11 +39,10 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 
 
 import re
-from datetime import date, datetime
 
 
 from chain_tables import _BRANCH_CLASH_MAP, _HE_MAP, _HEXAGRAM_HARMONY_SET
-from timing import requested_window
+from timing import requested_window, short_day_window
 
 
 from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §六-6）
@@ -114,8 +113,7 @@ def _deferred_change(r: dict, original: str, changed: str, month: str, day: str,
     instant = (r.get("divination_time") or {}).get("datetime")
     window = requested_window(r.get("question"), instant, time_question=context.get("ask") == "时间")
     # 972 行按日时、年月分近远。本实现只认明确的日、周短窗，七日为工程取界。
-    if (window and not re.search(r"[年月季]", window["原词"])
-            and 0 <= (date.fromisoformat(window["止"]) - datetime.fromisoformat(instant).date()).days <= 7):
+    if short_day_window(window, instant):
         return "near_supported", _S4["retreat_near_supported"], ""
     return "", "", ""
 

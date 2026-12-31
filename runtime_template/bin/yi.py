@@ -362,7 +362,15 @@ def publish_report(target: Path, report: Path) -> None:
 
 
 def needs_companion_report(analysis: dict) -> bool:
-    """旧渲染器缺新书证或分级时段时，必须在原包内完成双格式渲染。"""
+    """同盘比较、问期与新增书证须由原版渲染，避免回滚后首次导出丢失依据。"""
+    if analysis.get("profile_comparison") or (analysis.get("question_calendar") or {}).get("segments"):
+        return True
+    conclusion = analysis.get("conclusion") or {}
+    window = conclusion.get("应期窗口") or {}
+    if any(window.get(key) for key in ("所问时段", "所问单位", "期限限制", "日支复现")):
+        return True
+    if any("natal_relations" in year for year in conclusion.get("liunian") or []):
+        return True
     chain = analysis.get("thinking_chain") or {}
     context = (chain.get("step2_use_god_identification") or {}).get("question_context") or {}
     changes = chain.get("step4_change_analysis") or {}
@@ -374,15 +382,7 @@ def needs_companion_report(analysis: dict) -> bool:
         return True
     newer_rules = {"liuyao.yimao.collection", "liuyao.yimao.growth", "qianli.years",
                    "ming.cong_er_use", "qianli.secondary"}
-    for reading in (analysis, analysis.get("profile_comparison") or {}):
-        conclusion = reading.get("conclusion") or {}
-        if (conclusion.get("应期窗口") or {}).get("所问单位"):
-            return True
-        if any("natal_relations" in year for year in conclusion.get("liunian") or []):
-            return True
-        if any(event.get("rule_id") in newer_rules for event in reading.get("rule_trace") or []):
-            return True
-    return False
+    return any(event.get("rule_id") in newer_rules for event in analysis.get("rule_trace") or [])
 
 
 def main() -> int:
@@ -507,6 +507,8 @@ def write_reports(args: argparse.Namespace, skill: Path, logs_dir: Path, run_id:
             val = getattr(args, flag[2:].replace("-", "_"))
             if val is not None:
                 analyze_argv.append(f"{flag}={val}")
+        if args.profile is None and args.compare_profile is None:
+            analyze_argv.append("--auto-review")
         steps.extend([("chart", chart_argv, chart_out), ("analyze", analyze_argv, analyze_out)])
 
     render_argv = [sys.executable, "scripts/render.py", str(analyze_out)]

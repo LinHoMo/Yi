@@ -38,6 +38,14 @@ def reviewed_rules() -> dict[str, list[dict]]:
     return by_rule
 
 
+def reviewed_conditions(reading: dict) -> list[dict]:
+    """自动对照只引用实际触发且仍能回验的判断依据。单有题类或择日书证不够。"""
+    index = reviewed_rules()
+    return [row for row in reading.get("rule_trace") or []
+            if row.get("stage") in ("旺衰", "动变", "综合") and (row.get("condition") or "").strip()
+            and any(card in index.get(row.get("rule_id"), []) for card in row.get("evidence") or [])]
+
+
 def _effect_label(row: dict) -> str:
     text = row.get("effect_on_usegod") or "作用未定"
     return re.sub(r"（大[吉凶]）|，大[吉凶]", "", text)
@@ -81,6 +89,10 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
     if policy or context.get("advice") in ("疾病", "寻人", "胎产") or context.get("ask") == "地点":
         candidates = "、".join(f"第{o['position']}爻{o['earthly_branch']}" for o in use.get("candidates", []))
         add("限制", candidates or focus, limit=policy.get("why") or "此问不以通占判词或日期作答")
+        return trace
+    issue = con["应期窗口"].get("期限限制")
+    if issue:
+        add("限制", issue["原词"], limit="所问期限未能确定，暂不定日")
         return trace
     if not alternate and (use.get("use_god_count") or 0) > 1:
         add("取用", "用神多现，按默认口径选择", "use_god_multi", "两现异说仍待裁定")

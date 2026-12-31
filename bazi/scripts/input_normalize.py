@@ -100,6 +100,28 @@ def question_year_range(question: str) -> bool:
     return False
 
 
+_MONTH_DAY = r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})"
+_MONTH_SCOPE = re.compile(rf"(?:{_MONTH_DAY}(?:月|[-—~至到]{_MONTH_DAY}月)|[上下]半年|第?[一二三四1-4]季度)")
+_LUNAR_SCOPE = re.compile(rf"(?:阴历|农历)闰?(?:{_MONTH_DAY}|正|冬|腊)月(?:初?{_MONTH_DAY}[日号]?)?")
+_CLOCK_NUMBER = rf"(?:[零〇][一二三四五六七八九\d]|{_MONTH_DAY}|[零〇两])"
+_CIVIL_DAY = re.compile(
+    rf"(?:的?(?P<m>{_MONTH_DAY})月(?P<d>{_MONTH_DAY})[日号]|"
+    r"(?P<sep>[-/.])(?P<mm>\d{1,2})(?P=sep)(?P<dd>\d{1,2})(?=\d{1,2}[:：]|[^\d]|$))"
+    r"(?:(?P<period>凌晨|上午|下午|晚上|中午)?(?:T?(?P<hour>\d{1,2})[:：](?P<minute>\d{2})(?!\d)"
+    rf"|(?P<clock>{_CLOCK_NUMBER})[点时](?:(?P<quarter>[一三13]刻)|(?P<half>半)|(?P<mins>{_CLOCK_NUMBER})分?)?))?"
+)
+
+
+def _background_date(before: str, after: str) -> bool:
+    """履历中的完整日期不指定所问的流年。"""
+    if re.search(r"(?:出生|生于|生在|生日|生辰|生年|生的)(?:是|为|于|在|[:：])?$", before):
+        return True
+    return bool(re.match(
+        r"于?(?:(?:凌晨|上午|下午|晚上|早晨|中午)?\d{1,2}[时点](?:\d{1,2}分?)?)?"
+        r"(?:出生|生的|生人|生于|生(?:[，,。]|$)|的人|换了工作|结了婚|(?:换工作|离职|结婚|入职|毕业|跳槽)(?:了|后|以来|[，,。]))",
+        after))
+
+
 def question_years(question: str) -> set[str]:
     """提取所问流年，保留比较中的多个年份，不把出生和履历日期当作目标。"""
     text = _normalized_question(question)
@@ -107,13 +129,17 @@ def question_years(question: str) -> set[str]:
     for match in _YEAR_TOKEN.finditer(text):
         raw = match.group(0)
         before, after = text[:match.start()], text[match.end():]
+        scope = _CIVIL_DAY.match(after) or _LUNAR_SCOPE.match(after) or _MONTH_SCOPE.match(after)
+        if scope:
+            if not _background_date(before, after[scope.end():]):
+                found.add(_year_token_value(raw))
+            continue
         if (re.search(r"(?:出生|生于|生在|生日|生辰|生年|生的)(?:是|为|于|在|[:：])?$", before)
                 or re.match(r"出生|生(?:的|人|于|[，,。]|$)", after)
-                # 只排除带出生语义或完整日号的日期；不能把「2026年1月到6月」的所问月份一起吞掉。
                 or re.match(
                     r"(?:是|为|在|于)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月"
                     r"(?:\d{1,2}[日号]|[一二三四五六七八九十]{1,3}[日号])?"
-                    r"(?:出生|生的|生人|生|的人|[，,。]|$)", after)
+                    r"(?:出生|生的|生人|生|的人)", after)
                 or re.match(r"[-/.]\d{1,2}(?!\d)", after)):
             continue
         if (raw.isdigit() and not re.search(r"(?:流年|岁运|流月|大运|运势|看|[:：、~—-])$", before)
@@ -130,10 +156,9 @@ def question_years(question: str) -> set[str]:
                 or _YEAR_RANGE_SUFFIX.match(after)
                 or re.match(r"^(?:度|底|尾|初|内|末|中)", after)
                 or re.match(r"^(?:上|下)?半年", after)
-                or re.match(r"^(?:第[一二三四1-4]季度|季度)", after)
+                or _MONTH_SCOPE.match(after.lstrip("的")) or after.startswith("季度")
                 or re.match(r"^春节前", after)
                 or re.match(r"^(?:春节|除夕|元宵|端午|七夕|中元|中秋|重阳|腊八|清明)", after)
-                or re.match(r"^(?:的)?(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})月", after)
                 or before.endswith(("从", "自"))
                 or (not after.strip("？?。") and (raw.endswith("年") or before.endswith("看")))):
             found.add(_year_token_value(raw))
@@ -163,27 +188,62 @@ def _month_number(token: str) -> int:
     return int(token) if token.isdigit() else _CN_MONTHS.get(token, 0)
 
 
+def _calendar_number(token: str) -> int:
+    if token.startswith(("零", "〇")):
+        return _month_number(token[1:])
+    if token == "两":
+        return 2
+    if token.isdigit() or token in _CN_MONTHS:
+        return _month_number(token)
+    left, sep, right = token.partition("十")
+    if sep and left in ("", "二", "三", "四", "五") and (not right or right in "一二三四五六七八九" and len(right) == 1):
+        return 10 * (_month_number(left) or 1) + _month_number(right)
+    return -1
+
+
+def _target_tail(question: str, year: int) -> str:
+    text = _normalized_question(question)
+    targets = question_years(text)
+    tails = []
+    for match in _YEAR_TOKEN.finditer(text):
+        value = _year_token_value(match.group())
+        relative = value in _RELATIVE_YEARS and (
+            len(targets) == 1 or date.today().year + _RELATIVE_YEARS[value] == year)
+        if value not in targets or not (value == str(year) or relative):
+            continue
+        tail = text[match.end():].lstrip("的")
+        lunar = _LUNAR_SCOPE.match(tail)
+        scope = _CIVIL_DAY.match(tail) or lunar or _MONTH_SCOPE.match(tail)
+        if not scope or _background_date(text[:match.start()], tail[scope.end():]):
+            continue
+        if lunar or text[:match.start()].endswith(("农历", "阴历")):
+            raise ValueError("所问日期请先换成公历，不能把农历月日直接当作公历")
+        tails.append(tail)
+    if not tails and not targets:
+        # 单独传 --year 时，问题可以只写月日。跳过已带年份的出生日期和履历。
+        for match in _MONTH_SCOPE.finditer(text):
+            head, tail = text[:match.start()], text[match.start():]
+            day = _CIVIL_DAY.match(tail)
+            rest = tail[day.end():] if day else text[match.end():]
+            if head.endswith("年") or _background_date(head, rest):
+                continue
+            if head.endswith(("农历", "阴历")):
+                raise ValueError("所问日期请先换成公历，不能把农历月日直接当作公历")
+            tails.append(tail)
+            break
+    if len(tails) > 1:
+        raise ValueError("问题含多个公历时段，请分别指定要核对的日期或月份")
+    return tails[0] if tails else ""
+
+
 def requested_months(question: str, year: int) -> list[int]:
     """提取紧跟在目标年份后的公历月份/半年/季度；不把出生日期的月份算进来。"""
-    text = _normalized_question(question)
-    tokens = [(match.group(0), _year_token_value(match.group(0)), match.end())
-              for match in _YEAR_TOKEN.finditer(text)]
-    target_end = None
-    for raw, value, end in tokens:
-        if value == str(year):
-            target_end = end
-            break
-    if target_end is None:
-        for raw, value, end in tokens:
-            if raw in _RELATIVE_YEARS and date.today().year + _RELATIVE_YEARS[raw] == year:
-                target_end = end
-                break
-    if target_end is None and len(tokens) == 1 and tokens[0][0] in _RELATIVE_YEARS:
-        # 显式 year 覆盖相对年份时（如“明年上半年”配 year=2026），仍按这一个年份解析月份。
-        target_end = tokens[0][2]
-    if target_end is None:
+    return _scope_months(_target_tail(question, year))
+
+
+def _scope_months(tail: str) -> list[int]:
+    if not tail or _CIVIL_DAY.match(tail):
         return []
-    tail = text[target_end:].lstrip("的")
     half = re.match(r"^(上|下)半年", tail)
     if half:
         return list(range(1, 7)) if half.group(1) == "上" else list(range(7, 13))
@@ -198,11 +258,15 @@ def requested_months(question: str, year: int) -> list[int]:
         lo, hi = _month_number(span.group(1)), _month_number(span.group(2))
         if 1 <= lo <= hi <= 12:
             return list(range(lo, hi + 1))
-        return []
+        raise ValueError("所问公历月份范围无效，请按同年先后顺序指定 1 至 12 月")
     single = re.match(rf"^{num}月(?![\d一二三四五六七八九十]{{1,3}}[日号])", tail)
     if single:
+        if re.match(rf"(?:和|与|或|、){_MONTH_DAY}月", tail[single.end():]):
+            raise ValueError("请分别核对不连续的公历月份")
         month = _month_number(single.group(1))
-        return [month] if 1 <= month <= 12 else []
+        if not 1 <= month <= 12:
+            raise ValueError("所问公历月份须在 1 至 12 月之间")
+        return [month]
     return []
 
 
@@ -233,8 +297,32 @@ def question_calendar(question: str, year: int | None) -> dict:
     from yishu_core.ganzhi_calendar import ganzhi_of
 
     months = []
+    tail = _target_tail(question, year) if year else ""
+    day = _CIVIL_DAY.match(tail)
+    if day:
+        remainder = tail[day.end():]
+        if re.match(r"(?:至|到|[-—~、和与])(?:\d|[一二三四五六七八九十]|次日|翌日)|之前|之后|以前|以后|以来|[前后](?!年|途)", remainder):
+            raise ValueError("一次只核对一个公历日期，不能只取日期区间的第一天")
+        if re.match(rf"[:：]\d|(?:上午|下午|晚上|中午|凌晨)?\d+[:：]|[{''.join(HOUR_BRANCHES)}]时|"
+                    rf"(?:{_CLOCK_NUMBER})?[刻秒]|T?\d+[:：]|[零〇]\d", remainder):
+            raise ValueError("请用 HH:MM 指定所问公历日期的北京时刻，精确到分钟")
+        hour = _calendar_number(day["hour"] or day["clock"] or "0")
+        minute = 30 if day["half"] else _calendar_number(day["minute"] or day["mins"] or "0")
+        if day["quarter"]:
+            minute = 15 * _calendar_number(day["quarter"][0])
+        if day["period"] in ("下午", "晚上", "中午") and 1 <= hour <= 11:
+            hour += 12
+        elif day["period"] == "凌晨" and hour == 12:
+            hour = 0
+        try:
+            target = datetime(year, _month_number(day["m"] or day["mm"]), _calendar_number(day["d"] or day["dd"]),
+                              hour, minute)
+        except ValueError as exc:
+            raise ValueError("所问公历日期或时刻无效，请核对年月日与时间") from exc
+        return {"year": year, "months": [], "holiday": None,
+                "date": target.date().isoformat(), "time": target.strftime("%H:%M") if day["hour"] or day["clock"] else ""}
     if year:
-        for month in requested_months(question, year):
+        for month in _scope_months(tail):
             gz = ganzhi_of(datetime(year, month, 15, 12)).month_ganzhi
             months.append({"month": month, "ganzhi": gz})
     holiday = None

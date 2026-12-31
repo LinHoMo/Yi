@@ -367,22 +367,150 @@ def _relative_period_window(base: str, token: str, anchor: date) -> dict | None:
                 lo, hi = anchor, target
             else:
                 lo = hi = target
+    if suffix.endswith("前") and base in ("明天", "明日", "明晚", "后天", "大后天"):
+        lo = anchor
     return {"原词": token, "起": lo.isoformat(), "止": hi.isoformat()}
+
+
+_NUMBER = r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})"
+_DATE_TOKEN = (
+    rf"(?:(?:\d{{4}}年|今年|明年|后年|去年)?{_NUMBER}月(?:的?{_NUMBER}[日号]|底|末|[上中下]旬)?"
+    rf"|(?:本月|这个月|下下?个?月)的?(?:{_NUMBER}[日号]|[上中下]旬)"
+    rf"|{_NUMBER}号(?!线|楼|房|车|店|机|码|牌|窗口)"
+    r"|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})"
+)
+_CIVIL_RANGE = re.compile(
+    rf"(?<![\d一二三四五六七八九十])(?P<first>{_DATE_TOKEN})"
+    rf"(?:(?:到|至|[-~—～])(?P<last>{_DATE_TOKEN}|{_NUMBER}[日号]))?"
+    r"(?P<suffix>之前|以前|当天|当日|前|内)?"
+)
+
+
+def _civil_bounds(token: str, anchor: date, first: date | None = None) -> tuple[date, date]:
+    """年月日按起卦地民用日期理解。区间右端可省略重复的年、月。"""
+    if re.fullmatch(r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}", token):
+        point = date(*map(int, re.split(r"[-/.]", token)))
+        return point, point
+    year = (first or anchor).year
+    prefix = re.match(r"\d{4}年|今年|明年|后年|去年", token)
+    if prefix:
+        raw = prefix[0]
+        year = int(raw[:-1]) if raw[0].isdigit() else anchor.year + {
+            "去年": -1, "今年": 0, "明年": 1, "后年": 2}[raw]
+        token = token[prefix.end():]
+    if "月" in token:
+        month, day = token.split("月")
+        day = day.removeprefix("的")
+        if month in ("本", "这个", "下", "下个", "下下", "下下个"):
+            target = _add_months_date(anchor.replace(day=1), month.count("下"))
+            year, number = target.year, target.month
+        else:
+            number = int(_parse_count(month))
+            if first and not prefix and first.month == 12 and number == 1:
+                year += 1
+        if day.endswith("旬"):
+            # 民用公历月内的旬，非起卦日所属的干支旬。
+            lo = 1 + 10 * "上中下".index(day[0])
+            hi = monthrange(year, number)[1] if day == "下旬" else lo + 9
+            return date(year, number, lo), date(year, number, hi)
+        if not day or day in ("底", "末"):
+            return date(year, number, 1), date(year, number, monthrange(year, number)[1])
+    else:
+        number, day = (first or anchor).month, token
+    point = date(year, number, int(_parse_count(day[:-1])))
+    return point, point
+
+
+def _civil_window(text: str, anchor: date) -> dict | None:
+    """完整日期优先于内含的「今年」「下月」。不把叙述背景裁成问期。"""
+    from chain_tables import TIME_WORDS
+    found = []
+    for match in _CIVIL_RANGE.finditer(text):
+        head, tail = text[:match.start()], text[match.end():]
+        token = match[0]
+        if re.fullmatch(rf"{_NUMBER}号", match["first"]):
+            # 无年月的「号」也可指地址、排队序号或签号，不能把编号当作日期。
+            if (re.search(r"(?:第|路|街|巷|弄|区|栋|幢|单元|编号|抽到|排在|排到|拿到|选中)的?$", head)
+                    or tail.startswith(("候选", "选手", "地铁", "签", "座位", "院", "地块"))):
+                continue
+            if head.endswith(("每月", "每个月")):
+                return {"原词": token, "限制": "ambiguous"}
+        if re.search(r"(?:未来|接下来|过去|最近|近)$", head) and re.fullmatch(rf"{_NUMBER}月内?", token):
+            continue
+        if re.fullmatch(rf"{_NUMBER}月内", token):
+            continue  # 三月内是时长，仍走原来的时长规则
+        deadline = match["suffix"] in ("之前", "以前", "前", "内") or head.endswith(("截至", "截止", "最迟", "最晚"))
+        rest = re.split(r"[，,。；;？！?!]", tail, maxsplit=1)
+        if tail.startswith(("的款", "的货款", "的欠款", "借出的", "借给", "欠的", "签的", "买的", "购买的", "下的单")):
+            continue
+        if not deadline and not match["last"]:
+            if re.match(r"(?:出生|生的|已|曾|签了|面试了|提交了|发了|借了|付了|收到过|发货了)", tail):
+                continue
+            if len(rest) > 1 and rest[0] and not re.search(r"会|能|是否|可以|哪天|何时|吗|么", rest[0]):
+                continue
+            if re.match(r"(?:面试|签约|提交|付款|发货|申请|借出|借给|考试)", rest[0]) and any(
+                    w in rest[0] for w in TIME_WORDS):
+                continue
+        if re.search(r"(?:农历|阴历|闰)$", head):
+            return {"原词": token, "限制": "lunar"}
+        if (re.search(_REL_TOKEN + r"(?:或|还是|以及|至|到)$", head)
+                or re.match(r"(?:或|还是|以及|至|到)" + _REL_TOKEN, tail)):
+            return {"原词": token, "限制": "ambiguous"}
+        if tail.startswith(("初", "中旬", "上旬", "下旬")) or re.match(r"T?\d{1,2}[:：点时]", tail):
+            return {"原词": token, "限制": "ambiguous"}
+        if token[-1].isdigit() and re.match(r"\d", tail):
+            return {"原词": token, "限制": "invalid"}
+        if re.match(r"(?:之?后|起(?!卦)|以后)|(?:到|至|[-~—～])(?=\d)", tail):
+            return {"原词": token, "限制": "ambiguous"}
+        try:
+            lo, hi = _civil_bounds(match["first"], anchor)
+            if match["last"]:
+                _, hi = _civil_bounds(match["last"], anchor, lo)
+        except ValueError:
+            return {"原词": token, "限制": "invalid"}
+        if hi < lo:
+            return {"原词": token, "限制": "reversed"}
+        if hi < anchor:
+            return {"原词": token, "限制": "past"}
+        if not match["last"] and (deadline or token.endswith(("月底", "月末"))):
+            lo = anchor
+        found.append({"原词": token, "起": max(anchor, lo).isoformat(), "止": hi.isoformat()})
+    if len(found) > 1:
+        return {"原词": "、".join(row["原词"] for row in found), "限制": "ambiguous"}
+    return found[0] if found else None
 
 
 def requested_window(question: str, instant: str, *, time_question: bool = False) -> dict | None:
     """按起卦日识别明确的民用日期范围。不把背景里多个时点拼成一个期限。"""
     # 问时间时只取紧邻疑问词的范围，避免把「今天面试，何时出结果」限死在今天。
-    text = question or ""
+    text = re.sub(r"\s+", "", question or "")
+    if not instant:
+        return None
+    try:
+        anchor = datetime.fromisoformat(instant).date()
+    except ValueError:
+        return None
+    lunar = re.search(r"(?:农历|阴历)?(?:正|腊|冬)月(?:初|廿)?[一二三四五六七八九十\d]+[日号]?", text)
+    if lunar and not text[lunar.end():].startswith(("出生", "生的")):
+        return {"原词": lunar[0], "限制": "lunar"}
+    civil = _civil_window(text, anchor)
+    if civil:
+        return civil
+    # 完整日期已在上面判为背景时，不再把其中的「本月」「今年」单独取为期限。
+    text = _CIVIL_RANGE.sub(lambda m: "" if not re.fullmatch(rf"{_NUMBER}月内?", m[0]) else m[0], text)
+    quarter = re.search(r"(?P<year>\d{4}年|今年|明年|后年)?第?(?P<index>[一二三四1-4])季度(?:内|前)?", text)
+    if quarter:
+        raw = quarter["year"] or "今年"
+        year = int(raw[:-1]) if raw[0].isdigit() else anchor.year + {"今年": 0, "明年": 1, "后年": 2}[raw]
+        if not 1 <= year <= 9998:
+            return {"原词": quarter[0], "限制": "invalid"}
+        start, end = _quarter_bounds(date(year, 1, 1), int(_parse_count(quarter["index"])) - 1)
+        if end < anchor:
+            return {"原词": quarter[0], "限制": "past"}
+        return {"原词": quarter[0], "起": max(start, anchor).isoformat(), "止": end.isoformat()}
     # 「明年春节前」：年份词只定位农历年，不能被当成两个独立时段（旧实现直接放弃）。
     qualified = _YEAR_QUALIFIED_LUNAR.search(text)
     if qualified:
-        if not instant:
-            return None
-        try:
-            anchor = datetime.fromisoformat(instant).date()
-        except ValueError:
-            return None
         if qualified.group("numyear"):
             target_year = int(qualified.group("numyear"))
         else:
@@ -390,10 +518,10 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
             target_year = anchor.year + offset
         try:
             target = lunar_holiday_date(qualified.group("name"), target_year)
-        except Exception:  # 年表越界：不猜日期，交上层提示改用公历
-            return None
+        except (ValueError, OverflowError):  # 年表越界：不猜日期，交上层提示改用公历
+            return {"原词": qualified[0], "限制": "holiday"}
         if target < anchor:
-            return None
+            return {"原词": qualified[0], "限制": "holiday"}
         return {"原词": qualified.group(0), "起": anchor.isoformat(), "止": target.isoformat()}
     from chain_tables import TIME_WORDS
     found = []
@@ -401,6 +529,10 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
         token = match.group(0)
         base = match.group("dur") or match.group("span") or match.group("rel")
         if base in ("周", "星期", "礼拜"):
+            continue
+        clause = re.split(r"[，,。；;？！?!]", text[match.end():], maxsplit=1)
+        if (len(clause) > 1 and re.match(r"(?:已经|刚|已|面试|签约|提交|付款|发货|申请|考试)", clause[0])
+                and not re.search(r"能否|是否|能不能|吗|么", clause[0])):
             continue
         if match.group("ahead") == "近":
             # “近三日一直没到账”是已经发生的背景；只有问接下来会怎样才设截止日。
@@ -412,7 +544,8 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
         if time_question:
             tail = text[match.end():].lstrip(" ，,")
             # 明示的将来时段可隔着所问对象，如“未来三日内货款何时到账”。
-            if match.group("span") or match.group("dur") or base in ("今年", "明年"):
+            if (match.group("span") or match.group("dur") or base in ("今年", "明年")
+                    or base.endswith(("周", "星期", "礼拜", "月", "季度"))):
                 tail = re.split(r"[，,。；;？！?!]", tail, maxsplit=1)[0]
                 # “回款何时到账，未来三天吗”反过来限定前面的时间问句。
                 previous = re.split(r"[。；;？！?!]", text[:match.start()])[-1]
@@ -426,15 +559,17 @@ def requested_window(question: str, instant: str, *, time_question: bool = False
             ):
                 continue
         found.append((base, token, bool(match.group("dur") or match.group("span"))))
-    if len({item[1] for item in found}) != 1 or not instant:
+    if not found:
         return None
-    try:
-        anchor = datetime.fromisoformat(instant).date()
-    except ValueError:
-        return None
+    if len({item[1] for item in found}) > 1:
+        return {"原词": "、".join(item[1] for item in found), "限制": "ambiguous"}
     base, token, is_duration = found[0]
     if not is_duration:
-        return _relative_period_window(base, token, anchor)
+        try:
+            period = _relative_period_window(base, token, anchor)
+        except (ValueError, OverflowError):
+            return {"原词": token, "限制": "holiday"}
+        return period or {"原词": token, "限制": "past"}
     # 时长：N 天/周/月/年（含半个月、三个月）。窗口从起卦日到截止日，含首尾。
     m = re.match(r"^(\d{1,3}|[一二两三四五六七八九十]+|半)(?:个)?(天|日|周|星期|礼拜|月|年)$", base)
     if not m:
@@ -467,6 +602,38 @@ def requested_unit(question: str) -> str:
     if re.search(r"(?:哪一?|何)年(?!月|几月|哪月|何月)", text):
         return "年"
     return ""
+
+
+def short_day_window(window: dict | None, instant: str) -> bool:
+    """近事按起卦日至截止日的距离判定。具体日号不因带年月前缀变为远事。"""
+    if not window or window.get("限制"):
+        return False
+    token = window["原词"]
+    if re.search(r"[年月季]", token) and not re.search(r"[日号]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}", token):
+        return False
+    return 0 <= (date.fromisoformat(window["止"]) - datetime.fromisoformat(instant).date()).days <= 7
+
+
+def later_branch_dates(rows: list[dict], limit: dict, instant: str, *, time_question: bool) -> list[dict]:
+    """近次日都在窗前时，只将可重复的值、冲、合支投到明确的日窗。"""
+    from analysis_steps import _next_date_with_day_branch
+    first = datetime.fromisoformat(limit["起"])
+    last = datetime.fromisoformat(limit["止"])
+    if first.date() <= datetime.fromisoformat(instant).date():
+        return []
+    # 泛问明年、下季度等仍保留月级依据，不按某支每十二天出现就细化到日。
+    if not (time_question or re.search(r"[日号]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}", limit["原词"])):
+        return []
+    repeatable = {"逢值", "逢冲", "原神值日", "月破逢值（临日已解，仅取时）", "月破逢合（临日已解，仅取时）"}
+    result = []
+    for row in rows:
+        branch = row.get("branch")
+        if row.get("rule") not in repeatable or not branch or not row.get("date") or row["date"] >= limit["起"]:
+            continue
+        target = _next_date_with_day_branch(first - timedelta(days=1), branch)
+        if target and target <= last:
+            result.append({"date": target.date().isoformat(), "rule": f"{branch}日，按原盘{row['rule']}在期内复现"})
+    return result
 
 
 def ranked_periods(timing: dict, unit: str, moment: dict, limit: dict | None) -> list[dict]:
