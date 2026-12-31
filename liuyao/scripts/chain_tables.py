@@ -203,14 +203,23 @@ _PAYEE = r"(?:朋友|同事|家人|他|她|对方|银行|债主)"
 _DEBT = r"(?:欠款|债务|贷款|房贷|车贷|借款|信用卡|欠债|债款|欠的钱|借的钱)"
 _REPAY_ACTION = r"(?:偿还|还清|结清|还完|还得?上|还款|还债|还钱|还(?:房|车)?贷)"
 _CASH = r"(?:钱|款|债|账|利息|押金|定金|房租|[0-9一二两三四五六七八九十百千万亿]+(?:元|块))"
+_REPAY_MODIFIER = rf"(?:能否|能不能|可以|可否|按时|按期|准时|如期|提前|是不是|有能力|就|{_REPAY_TIME}|要|想|能|会)"
 _SELF_REPAY = re.compile(
-    rf"我们?(?:能否|能不能|可以|可否|按时|按期|准时|如期|提前|是不是|有能力|就|{_REPAY_TIME}|要|想|能|会|把|将|的|这笔|{_DEBT}|(?:给|帮){_PAYEE}){{0,6}}"
+    rf"我们?(?:{_REPAY_MODIFIER}|把|将|的|这笔|{_DEBT}|(?:给|帮){_PAYEE}){{0,6}}"
     rf"(?:还?欠|{_REPAY_ACTION}|还(?:给)?{_PAYEE}的?钱|归还|钱还给|还给{_PAYEE}|还信用卡)"
+)
+_PAYMENT_OBJECT = rf"(?:这笔|那笔)?(?:{_DEBT}|货款|尾款|账款|钱款|款项|房款)"
+_PAYMENT_TARGET = rf"(?:{_PAYEE}|客户|供应商|卖家|商家)"
+_SELF_PAYMENT = re.compile(
+    rf"(?<![给向帮替为])我们?{_REPAY_MODIFIER}{{0,6}}"
+    rf"(?:(?:(?:给|向){_PAYMENT_TARGET})?支?付(?:清|完|给{_PAYMENT_TARGET})?{_PAYMENT_OBJECT}|"
+    rf"(?:把|将){_PAYMENT_OBJECT}支?付(?:清|完|给{_PAYMENT_TARGET}))"
+    r"(?!了|后|以后|之后|给我|的)"
 )
 _MONEY_RETURN = re.compile(r"(?:钱|款项|借款|欠款)还给我|还(?:给)?我的?钱|(?:向|跟|从)我(?:们)?借的?钱|借走我的钱")
 _BORROWER = re.compile(rf"(?:我们?|自己)(?:的?{_DEBT}|向{_PAYEE}借的|欠{_PAYEE}的?钱)")
 _OTHER_BORROWER = re.compile(
-    rf"{_PAYEE}[^我，。！？,!?]{{0,12}}(?:还(?:房|车)?贷|{_REPAY_ACTION}[^我，。！？,!?]{{0,8}}{_DEBT}|"
+    rf"{_PAYEE}[^我，。！？,!?]{{0,12}}(?:还(?:房|车)?贷|(?:{_REPAY_ACTION}|付清)[^我，。！？,!?]{{0,8}}{_DEBT}|"
     rf"欠(?:银行|别人|他人|朋友)?的?(?:钱|债)[^我，。！？,!?]{{0,12}}{_REPAY_ACTION})"
 )
 
@@ -225,6 +234,13 @@ def _repayment_role(q: str, collection: dict) -> str:
     lending = q.replace("借给我", "")
     if any(word in lending for word in collection["creditor"] if word not in ("他还", "她还", "对方还")):
         return ""
+    # 明确由本人支付的款项不能套用催收。已付之后另问交付、他人付给我等不在此列。
+    if _SELF_PAYMENT.search(q):
+        return "本人"
+    # 对方明确向我付款，但未提拖欠，不据此加上追债条件。限定动词以排除“交付给我”。
+    if (re.search(rf"{_PAYMENT_TARGET}{_REPAY_MODIFIER}{{0,6}}支?付给我们?钱?[吗呢]?[?？]?$", q)
+            or re.search(rf"付清{_PAYMENT_OBJECT}给我", q)):
+        return "收款"
     if (re.search(rf"借给我(?:的)?{_CASH}|我(?:们)?(?:欠|借了).{{0,5}}的?钱", q)
             and re.search(r"还(?:吗|上|完|清|给|得|$|[？?])|偿还", q)):
         return "本人"
@@ -373,7 +389,7 @@ def question_context(text: str) -> dict:
     role = _repayment_role(q, collection)
     if role and focus in ("人际沟通", "所问之事", "财务往来", "款项收回", "房屋", "行人归期"):
         focus = "偿债能力" if role == "代问" else "款项收回"
-        key = "讨债" if role == "收回" else "钱"
+        key = "讨债" if role in ("收回", "收款") else "钱"
         cls = _QUESTIONS["topics"][focus].get("class", QUESTION_CLASS_DEFAULT)
     if focus in ("款项收回", "人际沟通", "所问之事", "行人归期", "财务往来"):
         returned = _returned_object(q)

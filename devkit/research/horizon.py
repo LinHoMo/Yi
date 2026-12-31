@@ -3,9 +3,9 @@ import argparse
 from collections import Counter, defaultdict
 from copy import deepcopy
 from datetime import timedelta
+from fractions import Fraction
 import hashlib
 import json
-from math import fsum
 from pathlib import Path
 import sys
 
@@ -84,23 +84,22 @@ MIN_HISTORY = 8
 MIN_RISK = 3
 
 
-def estimate(samples, hours):
-    """首个事件的 Kaplan–Meier 累积概率。输入已校验的 (时长, 是否事件) 对。"""
+def estimate(samples, hours, *, exact=False):
+    """按风险集人数精算 Kaplan–Meier。默认返回浮点数，配对核验保留分数。"""
     stops = {}
     for duration, event in samples:
         stops.setdefault(duration, [0, 0])[int(event)] += 1
     deadlines = {timedelta(hours=h): h for h in hours}
     n = risk = len(samples)
     observed = 0
-    cumulative = 0.0
+    survival = Fraction(1)
     result = {}
     for time in sorted(stops.keys() | deadlines.keys()):
         censored, events = stops.get(time, (0, 0))
         # 同刻先计事件，再移除事件和删失。期限当刻两者都在风险集内。
         if events:
             observed += events
-            cumulative += (1.0 - cumulative) * events / risk
-            cumulative = min((n - risk + events) / n, max(observed / n, cumulative))
+            survival *= Fraction(risk - events, risk)
         if time in deadlines:
             reason = None
             if n < MIN_HISTORY:
@@ -112,8 +111,10 @@ def estimate(samples, hours):
             probability = lower = upper = None
             if reason is None:
                 # 只有严格早于期限的删失结局未知。
-                lower, upper = observed / n, (n - risk + events) / n
-                probability = cumulative
+                lower, upper = Fraction(observed, n), Fraction(n - risk + events, n)
+                probability = 1 - survival
+                if not exact:
+                    probability, lower, upper = map(float, (probability, lower, upper))
             result[deadlines[time]] = dict(probability=probability, lower=lower,
                                            upper=upper, at_risk=risk, reason=reason)
         risk -= events + censored
@@ -150,7 +151,7 @@ def _results(plan, predict, outcomes):
 
 
 def _mean(values):
-    return fsum(values) / len(values) if values else None
+    return float(sum(values) / len(values)) if values else None
 
 
 def _audit(pairs, results, hour):
@@ -174,16 +175,18 @@ def _audit(pairs, results, hour):
             highs.append(lows[-1])
     excluded = results.keys() - {uid for uid, _, _ in pairs}
     other = [results[uid] for uid in excluded]
-    bounds = [_mean(lows), _mean(highs)] if pairs else None
+    # 先按精确配对差求和、判号，最后转为 JSON 数字。浮点相减可把同分变成微小正差。
+    low, high = sum(lows), sum(highs)
+    bounds = [float(low / len(pairs)), float(high / len(pairs))] if pairs else None
     # 非共同作答者没有可观测配对差。只利用平方损失在 [0,1] 的范围作敏感性分析。
-    enrolled = [(fsum(lows)-len(other))/len(results), (fsum(highs)+len(other))/len(results)]
+    enrolled = [float((low-len(other))/len(results)), float((high+len(other))/len(results))]
     return dict(verified=len(base), unknown=len(pairs)-len(base), events=events,
                 excluded_n=len(other), excluded_events=sum(e and t <= deadline for t, e in other),
                 excluded_unknown=sum(not e and t < deadline for t, e in other),
                 brier_background=_mean(base), brier_augmented=_mean(aug),
                 brier_difference=_mean([b-a for b, a in zip(base, aug)]),
                 difference_bounds=bounds, enrolled_bounds=enrolled,
-                sign_robust=None if not bounds else bounds[0] > 0 or bounds[1] < 0)
+                sign_robust=None if not pairs else low > 0 or high < 0)
 
 
 def run(plan, *, outcomes=None, sealed_sha256=None):
@@ -203,7 +206,7 @@ def run(plan, *, outcomes=None, sealed_sha256=None):
     # 只拟合所需历史层。缺层弃权，不临时放宽匹配条件。
     deadlines = {1, *hours}
     needed = {(x, k) for _, x, proxy, _ in predict.values() for k in (None, proxy)}
-    curves = {key: estimate(groups[key], deadlines) for key in needed if key in groups}
+    curves = {key: estimate(groups[key], deadlines, exact=True) for key in needed if key in groups}
     missing = estimate([], deadlines)
     results = None
     if outcomes is not None:
@@ -280,7 +283,31 @@ def fixture():
     return plan, results
 
 
+def _check_score_tie():
+    """背景首答 7/21，增强首答 6/9。两人恰一人首答时两臂精确同分。"""
+    plan, facts = fixture()
+    at = (timestamp(plan["validation_start"]) + timedelta(hours=1)).isoformat()
+    history = []
+    for n, events, template in ((9, 6, plan["history"][0]), (12, 1, plan["history"][-1])):
+        first = (timestamp(template["sealed_at"]) + timedelta(hours=1)).isoformat()
+        for i in range(n):
+            history.append(dict(template, unit_id=f"tie-{len(history)}", followed_until=plan["train_end"],
+                                first_reply_at=first if i < events else None))
+    plan.update(history=history, predict=plan["predict"][:2], horizons_hours=[1, 168])
+    facts["results"] = facts["results"][:2]
+    seal = run(plan)["sealed_sha256"]
+    for events, expected in enumerate((-1/3, 0, 1/3)):
+        for i, row in enumerate(facts["results"]):
+            row["first_reply_at"] = at if i < events else None
+        for horizon in run(plan, outcomes=facts, sealed_sha256=seal)["horizons"]:
+            audit = horizon["audit"]
+            require(audit["brier_difference"] == expected
+                    and audit["difference_bounds"] == audit["enrolled_bounds"] == [expected, expected]
+                    and audit["sign_robust"] is (expected != 0), "同分或反向配对差判号错误")
+
+
 def selftest():
+    _check_score_tie()
     plan, results = fixture()
     before = run(plan)
     seal = before["sealed_sha256"]

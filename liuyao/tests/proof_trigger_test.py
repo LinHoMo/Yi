@@ -80,6 +80,40 @@ def test_wealth_exceptions_and_missing_trigger():
     assert all(row["rule_id"] != key for row in build_trace(chain, reading["conclusion"], DEFAULT_PROFILE))
 
 
+@pytest.mark.parametrize("question", [
+    "我本周能付清欠款吗", "我明天可以付清这笔货款吗", "我会在周五前把货款付给客户吗",
+    "我们能按时向供应商支付尾款吗", "我何时可以付给对方尾款",
+])
+def test_explicit_payment_does_not_trigger_collection_evidence(question):
+    for profile in (DEFAULT_PROFILE, YIMAO_PROFILE):
+        reading = _read("887778", 13, question, profile_id=profile)
+        ctx = reading["thinking_chain"]["step2_use_god_identification"]["question_context"]
+        assert ctx["payer"] and not ctx.get("collecting") and not ctx["domain"]
+        assert "liuyao.qiu_cai_xiong_chi_shi" not in _ids(reading)
+        assert "待还余额" in brief(reading) and "对方尚未付款" not in brief(reading)
+
+
+@pytest.mark.parametrize("question, subject", [
+    ("客户付给我", "款项收回"), ("客户明天能把货款付给我吗", "款项收回"),
+    ("我本周能收到客户付给我的货款吗", "款项收回"), ("客户何时能支付给我们", "款项收回"),
+    ("他能付清欠款给我吗", "款项收回"), ("他本周能付清欠款吗", "偿债能力"),
+    ("我付清了货款，可以退款吗", "款项收回"),
+])
+def test_recipient_and_third_party_are_not_the_payer(question, subject):
+    reading = _read("887778", 13, question)
+    ctx = reading["thinking_chain"]["step2_use_god_identification"]["question_context"]
+    assert not ctx["payer"] and ctx["focus"] == subject
+    assert bool(ctx.get("collecting")) == (subject == "款项收回" and "欠款" in question)
+    assert "待还余额" not in brief(reading)
+
+
+@pytest.mark.parametrize("question", ["客户会交付给我吗", "我已付清货款，明天能发货吗"])
+def test_delivery_is_not_a_payment_question(question):
+    from chain_tables import question_context
+    ctx = question_context(question)
+    assert not ctx["payer"] and ctx["focus"] != "款项收回"
+
+
 def test_missing_source_or_medical_cap_do_not_authorize_a_judgment():
     key = "liuyao.yuan_shen_wu_li"
     reading = _read("777777", 11)

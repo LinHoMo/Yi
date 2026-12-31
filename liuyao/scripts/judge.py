@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import os as _os
+import re
 import sys as _sys
 
 _here = _os.path.dirname(_os.path.abspath(__file__))
@@ -30,7 +31,10 @@ from kernel_path import ensure_kernel_on_path as _ensure  # noqa: E402
 
 _ensure(__file__)
 
-from yishu_core.symbols import BRANCH_ELEMENTS, normalize_question_text  # noqa: E402  五行真值源，不在本模块复制
+from yishu_core.symbols import (  # noqa: E402
+    BRANCH_ELEMENTS, HEXAGRAM_KIND_LIUCHONG, HEXAGRAM_KIND_LIUHE,
+    hexagram_he_chong_kind, normalize_question_text,
+)
 from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE, question_context, reading_context  # noqa: E402  六冲/六合卦表真值源
 from util import use_day_support, use_has_root  # noqa: E402
 
@@ -189,8 +193,19 @@ def _world_reference(result: dict, s2: dict, s3: dict) -> tuple[dict, str, str, 
     return wl, w_el, ug_el, holds
 
 
+def _asks_for_union(question: str) -> bool:
+    """只放行单一求合目标。分手后问复合可判，复合材料、求离或选人不可套用。"""
+    text = "".join(normalize_question_text(question).split()).rstrip("？?。！!")
+    # 正反问仍是一个求合目标。否定、阻止或比较问题不能将“聚”解释为达成诉求。
+    text = re.sub(r"(能|会|是|可|行|成)不\1", r"\1", text)
+    if re.search(r"还是|哪个|哪位|哪一|[谁选或、]|拒绝|避免|阻止|取消|放弃|暂缓|推迟|不(?!久)|别再", text):
+        return False
+    return bool(re.search(r"(?:结婚|成婚|复合|复婚|和好|重归于好|破镜重圆)"
+                          r"(?:成功?|顺利|有望|有没有希望|的可能性?)?(?:了|得了)?[吗么呢嘛吧]?$", text))
+
+
 def overlay(result: dict) -> dict | None:
-    """四条题类规则（疾病/功名/求财/行人），条件全部来自书证，见 judgment_table.json.overlays。"""
+    """题类复核，书证及适用条件见 judgment_table.json.overlays。"""
     tc = result.get("thinking_chain") or result
     q = str(result.get("question") or "")
     dom = reading_context(result)["domain"]
@@ -206,7 +221,7 @@ def overlay(result: dict) -> dict | None:
     f_brother_world = (wl.get("six_relation") or "") == "兄弟"
     f_brother_moving = any((y.get("six_relation") or "") == "兄弟" and y.get("is_moving")
                             for y in (result.get("original_hexagram") or {}).get("yao_lines") or [])
-    f_changed_liuhe = (result.get("changed_hexagram") or {}).get("name") in HEXAGRAM_LIUHE
+    changed = (result.get("changed_hexagram") or {}).get("name")
 
     def rule(oid, dom_, direction, confidence, why, cites):
         return {"id": oid, "domain": dom_, "direction": direction, "confidence": confidence,
@@ -244,8 +259,10 @@ def overlay(result: dict) -> dict | None:
             return rule("OV-S1", dom, "不成", "低", "官鬼持世，忧疑难解", ["Z17"])
     if dom == "婚姻":
         # 书证 Z16：独此六冲卦变六合得不看用神，竟以吉断
-        if f_changed_liuhe:
-            return rule("OV-M1", dom, "成", "中", "卦变六合，不看用神亦以吉断", ["Z16"])
+        if (liuchong and changed in HEXAGRAM_LIUHE and _asks_for_union(q)
+                and hexagram_he_chong_kind(result["original_hexagram"]["name"]) == HEXAGRAM_KIND_LIUCHONG
+                and hexagram_he_chong_kind(changed) == HEXAGRAM_KIND_LIUHE):
+            return rule("OV-M1", dom, "成", "中", "问婚姻求合，本卦六冲变六合，取先散后聚", ["Z16"])
     if dom == "行人":
         if kills_world:
             return rule("OV-X1", dom, "成", "中", "用神克世者即至", ["Z5", "Z6"])
@@ -399,6 +416,10 @@ def axis_of(result: dict) -> tuple[str, str]:
         return "地点", "问寻物方位，不按成败判定"
     if context.get("ask") == "时间":
         return "时间", "题问时间（何日/何时），吉凶轴不判"
+    if (context.get("domain") == "婚姻" and not _asks_for_union(q)
+            and (result.get("original_hexagram") or {}).get("name") in HEXAGRAM_LIUCHONG
+            and (result.get("changed_hexagram") or {}).get("name") in HEXAGRAM_LIUHE):
+        return "求合范围", "六冲变合只提示先散后聚。请先明确是否只问与一位对象成婚或复合，不能拿聚合回答其他目标。"
     return "吉凶", ""
 
 

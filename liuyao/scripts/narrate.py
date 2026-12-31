@@ -67,7 +67,7 @@ def brief(a: dict) -> str:
     raw = f" 初至上爻为 {','.join(values)}。" if len(values) == 6 else ""
     lines.append(f"{s.get('时间') or ''} {hexagram}，{movement}。{raw}".strip())
     for warning in a.get("warnings") or []:
-        if warning.get("code") == "HEXAGRAM_CLASS_CONFLICT" and n["reading_label"] == "卦体待核":
+        if warning.get("code") == "HEXAGRAM_CLASS_CONFLICT" and (warning.get("message") or "") in n["headline"]:
             continue  # 已在首答中列出冲突双方。
         if warning.get("code") in {"ENGINE_REVISION_UNKNOWN", "SOURCES_REVISION_UNKNOWN"}:
             continue  # 技术元数据留在报告附录。

@@ -233,13 +233,45 @@ def _sensitivity(pairs, stratified, primary):
                 linear_net=errors["linear_baseline"] - errors["linear_model"] if verified else None)
 
 
-def run(plan, *, outcomes=None, sealed_sha256=None):
-    """结局保存在单独的盲核表中。先复算事前摘要，匹配后才接入结局。"""
-    require((outcomes is None) == (sealed_sha256 is None), "核验必须同时给结局表和原始摘要")
+def registry_entry(plan):
+    """单人入组时显式导出。独立保管人须当场留存，按同一组追加 entries。"""
+    report = run(plan)
+    require(report["enrolled"] == 1, "仅单人计划可导出事前登记条目")
+    row = plan["predict"][0]
+    entry = dict(unit_id=row["unit_id"], sealed_at=row["sealed_at"], receipt=report["unit_receipts"][0])
+    return dict({k: plan[k] for k in GROUP}, entries=[entry])
+
+
+def _match_registry(registry, report, pairs):
+    if isinstance(registry, Path):
+        registry = read_study(registry)
+    require(type(registry) is dict and set(registry) == {*GROUP, "entries"}
+            and all(registry[k] == report[k] for k in GROUP), "登记表与试点分组不符")
+    entries = _index(registry["entries"], {"unit_id", "sealed_at", "receipt"})
+    require(entries.keys() == {p["unit_id"] for p in pairs}, "登记表须逐人覆盖全部入组单位")
+    for pair, receipt in zip(pairs, report["unit_receipts"], strict=True):
+        entry = entries[pair["unit_id"]]
+        require(timestamp(entry["sealed_at"]) == timestamp(pair["sealed_at"]), "登记时点与封存不符")
+        require(entry["receipt"] == receipt, "逐人登记收据与复算不符")
+    return len(entries)
+
+
+def run(plan, *, outcomes=None, sealed_sha256=None, registry=None):
+    """先核对独立留存的登记表或单时点摘要，匹配后才读取盲核表。"""
+    require(outcomes is not None or sealed_sha256 is None, "须同时给结局表和原始摘要")
+    require(outcomes is None or registry is not None or sealed_sha256 is not None,
+            "须同时给结局表和原始登记表或摘要")
     report, study, design, inputs, stratified = _prepare(plan)
+    pairs = study["pairs"]
+    batches = len({timestamp(row["sealed_at"]) for row in pairs})
+    matched = _match_registry(registry, report, pairs) if registry is not None else None
+    report["registration"] = dict(batches=batches, matched=matched)
+    report["limits"] += "名单匹配只说明给定条目一致，名单完整性及留存时间须外部核实。"
     if outcomes is None:
         return report
-    require(sealed_sha256 == report["sealed_sha256"], "输入、版本或方向已偏离封存")
+    require(batches == 1 or matched is not None, "跨时点入组须提供逐人登记表，不能只凭合并摘要核验")
+    if sealed_sha256 is not None:
+        require(sealed_sha256 == report["sealed_sha256"], "输入、版本或方向已偏离封存")
     if isinstance(outcomes, Path):
         outcomes = read_study(outcomes)
     require(type(outcomes) is dict and set(outcomes) == {*GROUP, "results"}
@@ -328,6 +360,54 @@ def _bind_fixture(plan, outcomes):
         row["receipt"] = receipt
 
 
+def _check_registry(plan, outcomes):
+    """最后一位缺资料者在首批到期后入组，整段试验的时间表从第一份收据起固定。"""
+    from tempfile import TemporaryDirectory
+
+    plan, outcomes = deepcopy((plan, outcomes))
+    rows = plan["predict"]
+    later = timestamp(plan["validation_end"]) + timedelta(hours=1)
+    rows[-1]["sealed_at"] = later.isoformat()
+    end = (later + timedelta(hours=PILOTS[plan["subject"]][1])).isoformat()
+    plan.update(validation_end=end, analysis_at=end)
+    outcomes["results"][-1]["resolved_at"] = end
+    registry = dict({k: plan[k] for k in GROUP}, entries=[])
+    entries = registry["entries"]
+    for row, result in zip(rows, outcomes["results"], strict=True):
+        item = registry_entry(dict(plan, predict=[row]))
+        entries.extend(item["entries"])
+        result["receipt"] = entries[-1]["receipt"]
+    entries[0]["sealed_at"] = entries[0]["sealed_at"].replace("+00:00", "Z")
+    pre = run(plan, registry=registry)
+    require("audit" not in pre and pre["registration"] == dict(batches=2, matched=4),
+            "事前名单核对计数错误")
+    replay = run(plan, registry=dict(registry, entries=entries[::-1]), outcomes=outcomes)
+    require(replay["sealed_sha256"] == pre["sealed_sha256"] and replay["audit"]["mature"] == 4
+            and replay["audit"]["states"]["lost"] == 1 and replay["abstentions"]["missing_analysis"] == 1
+            and "valid-0" not in json.dumps(replay), "滚动核验分母或匿名性错误")
+    rejected = check_rejection(registry_entry, plan)
+    rejected += check_rejection(run, plan, outcomes=outcomes, sealed_sha256=pre["sealed_sha256"])
+    rejected += check_rejection(run, plan, outcomes=outcomes, registry=registry, sealed_sha256="0" * 64)
+    rejected += check_rejection(run, plan, registry=dict(registry, version="changed"))
+    rejected += check_rejection(run, plan, registry=dict(registry, entries=entries + entries[:1]))
+    for patch in (dict(unit_id="renamed"), dict(sealed_at=rows[0]["sealed_at"]),
+                  dict(receipt=entries[0]["receipt"]), dict(outcome=1)):
+        altered = entries[:-1] + [dict(entries[-1], **patch)]
+        rejected += check_rejection(run, plan, registry=dict(registry, entries=altered))
+    # 名单不符或分析截止未到期时必须先拒收。如提前打开不存在的核验表，OSError 会使自检失败。
+    with TemporaryDirectory() as directory:
+        unopened = Path(directory) / "_unread.json"
+        early = dict(plan, analysis_at=(timestamp(end) - timedelta(seconds=1)).isoformat())
+        rejected += check_rejection(run, early, registry=registry, outcomes=unopened)
+        rejected += check_rejection(run, plan, registry=dict(registry, entries=entries[:-1]), outcomes=unopened)
+    for index in (2, 3):  # 同时从计划和盲核表中删失访或弃权者，再提交重算摘要。
+        p, o = deepcopy((plan, outcomes))
+        p["predict"].pop(index)
+        o["results"].pop(index)
+        rejected += check_rejection(run, p, registry=registry, outcomes=o, sealed_sha256=run(p)["sealed_sha256"])
+    return rejected
+
+
 def _check(subject, *, learned_reply=False):
     plan, outcomes = fixture(subject, learned_reply=learned_reply)
     before = run(plan)
@@ -362,10 +442,10 @@ def _check(subject, *, learned_reply=False):
                 and empty["nonlinear"]["audit"]["linear_net"] is None
                 and empty["nonlinear"]["audit"]["flags"] == ["insufficient_support"]
                 and empty["nonlinear"]["audit"]["nonlinear_net"] is None, "无支持仍比较或影响了主分析")
+    rejected = _check_registry(plan, outcomes)
     for rows in (plan["history"], plan["predict"], outcomes["results"]):
         rows.reverse()
     require(replay() == data, "行顺序改变封存复算")
-    rejected = 0
     for patch in ({"extra": [{"resolved_at": plan["analysis_at"]}]}, {"extra": {"firstReplyAt": None}},
                   {"lineage": dict(engine_revision="changed", sources_revision="different",
                                    rule_set_version=plan["predict"][-1]["analysis"].get("rule_set_version", "test"))}):
@@ -459,22 +539,31 @@ def main():
     modes.add_argument("--plan", type=Path, help="事前计划与脱敏分析，单独提供时只生成摘要与覆盖计数")
     modes.add_argument("--selftest", action="store_true", help="只用合成输入检查映射、封存和核验")
     ap.add_argument("--subject", choices=PILOTS, help="仅在自检时选择本科")
-    ap.add_argument("--sealed-sha256", help="独立保管的事前摘要，须与核验表一起提供")
+    ap.add_argument("--registry-entry", action="store_true", help="单人事前计划仅导出匿名登记条目，须当场独立保存")
+    ap.add_argument("--registry", type=Path, help="显式核对独立保管的全员登记表，跨时点核验必需")
+    ap.add_argument("--sealed-sha256", help="独立保管的事前摘要，须与核验表一起提供，单一时点可代替登记表")
     ap.add_argument("--outcomes", type=Path, help="全体入组单位的独立核验表")
     ap.add_argument("--json", action="store_true", help="紧凑 JSON")
     args = ap.parse_args()
-    if args.selftest and (args.outcomes is not None or args.sealed_sha256 is not None):
-        ap.error("合成自检不接受核验文件或摘要")
+    checking = args.outcomes or args.sealed_sha256 is not None or args.registry
+    if args.selftest and (checking or args.registry_entry):
+        ap.error("合成自检不接受核验文件、登记选项或摘要")
     if args.plan and args.subject:
         ap.error("真实文件由计划指定科别")
-    if (args.outcomes is None) != (args.sealed_sha256 is None):
-        ap.error("须同时给 --outcomes 和 --sealed-sha256")
+    if args.registry_entry and checking:
+        ap.error("--registry-entry 仅接受单人计划")
+    if (args.outcomes is None and args.sealed_sha256 is not None
+            or args.outcomes and args.sealed_sha256 is None and not args.registry):
+        ap.error("须同时给 --outcomes 和 --sealed-sha256 或 --registry")
     try:
         if args.selftest:
             result = selftest(args.subject)
         else:
             plan = read_study(args.plan, background=True)
-            result = run(plan, outcomes=args.outcomes, sealed_sha256=args.sealed_sha256)
+            if args.registry_entry:
+                result = registry_entry(plan)
+            else:
+                result = run(plan, outcomes=args.outcomes, sealed_sha256=args.sealed_sha256, registry=args.registry)
         print_report(result, args.json)
     except (OSError, ValueError, ArithmeticError) as exc:
         ap.error(str(exc))

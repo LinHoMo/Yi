@@ -19,7 +19,7 @@ BASE = Path(__file__).resolve().parent.parent
 BOOKS = BASE.parent / "library/books"
 TABLE = Path(__file__).with_name("rule_evidence.json")
 # 固定规则与原文的组合，防同书真句互换或整条删除。变更时须重新核对。
-PIN = "a537729b51e0cffe15457a736b87d767ae3a91c16620fc63be56caa65d564cd9"
+PIN = "482ca7499f2d0cb3bdb1652a7e279c3f098186896ccc08de4158b25cc5efeec8"
 
 
 def read(path):

@@ -12,7 +12,9 @@ CORE = Path(__file__).resolve().parents[1] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
-from bazi_factors.rule_trace import question_focus, reviewed_rules, tiaohou_lookup  # noqa: E402
+from bazi_factors.rule_trace import (  # noqa: E402
+    is_wealth_candidate, question_focus, reviewed_rules, tiaohou_lookup, wealth_support_note,
+)
 from input_normalize import question_year_range, question_years  # noqa: E402
 from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
@@ -394,17 +396,40 @@ def _used_child_rule(a: dict) -> bool:
                for step in a.get("rule_trace") or [])
 
 
-def wealth_use_lines(a: dict) -> list[str]:
-    """只分列已有的正格取用与从财备参，不以局部书证另算全格喜忌。"""
+def wealth_candidate_strength(a: dict) -> dict:
+    """旧档缺口径时只认完整标签，千里专题不借用默认口径。"""
     sp = a.get("strength") or {}
-    if ((a.get("profile") or {}).get("id") != "bazi.profile.engine_default"
-            or sp.get("from_type") != "真从" or sp.get("from_kind") != "从财"):
+    if ((a.get("profile") or {}).get("id") not in (None, "bazi.profile.engine_default")
+            or "pattern_use" in sp or not is_wealth_candidate(sp)):
+        return {}
+    return sp
+
+
+def wealth_use_lines(a: dict, *, run_only: bool = False) -> list[str]:
+    """分列已判正格与从财备参。大运只读当时已筛的结果。"""
+    sp = wealth_candidate_strength(a)
+    if not sp:
         return []
+    support = wealth_support_note(sp)
+    lines = [support] if support else []
+    if run_only:
+        step = next((row for row in a.get("rule_trace") or []
+                     if row.get("domain") == "run" and row.get("rule_id") == "ming.dayun_yindong"), {})
+        if step.get("use_scope") == "regular_only" and isinstance(step.get("linked_dayun"), list):
+            lines.append(step["result"] + "。真从财仅为备参，若成立须另核取用。")
+        else:
+            lines.append("这里只列运序，正格扶抑的喜用不能直接用于真从财。")
+        return lines
     con = a.get("conclusion") or {}
-    return [_ANSWER["wealth_regular"].format(
-                useful="、".join(con.get("useful_gods") or []) or "未定",
-                taboo="、".join(con.get("taboo_gods") or []) or "未列"),
-            _ANSWER["wealth_follow"]]
+    lines.append(_ANSWER["wealth_regular"].format(
+        useful="、".join(con.get("useful_gods") or []) or "未定",
+        taboo="、".join(con.get("taboo_gods") or []) or "未列"))
+    if support:
+        lines.append("真从财在本盘仅作备参。须先核印局能否扶身，再看财势是否足以成格。"
+                     "参见《滴天髓阐微》从象第4906行。")
+    else:
+        lines.append(_ANSWER["wealth_follow"])
+    return lines
 
 
 def _seasonal_reason(a: dict) -> str:
@@ -571,6 +596,8 @@ def brief(a: dict) -> str:
                 parts.append(f"{d['ganzhi']} 约{d['start_age']}岁{date}" if date else d["ganzhi"])
             prefix = "大运起点（折算，北京时）：" if runs[0].get("start_datetime") else "缺出生时刻，仅列运序："
             lines.append(prefix + " → ".join(parts))
+            if not (asks_use or asks_pattern or asks_work or re.search("起运|几岁交运", q)):
+                lines.extend(wealth_use_lines(a, run_only=True))
         if question_year_range(q):
             if year_lines:
                 lines.append("问题涉及年份区间，本次只对照上面这一年，不能据此概括整个区间。")
@@ -668,7 +695,7 @@ def brief(a: dict) -> str:
                 lines.append(f"主格未定，{basis}。候选为{candidates}。")
             else:
                 lines.append(f"主格为{s['格局']}，依据是{basis}。")
-            if sp.get("tentative_special"):
+            if sp.get("tentative_special") and not wealth_candidate_strength(a):
                 lines.append(f"另有候选「{sp['tentative_special']}」，尚不足以替代主格。")
         if asks_pattern:
             if con.get("pattern_cheng_bai"):
@@ -702,13 +729,18 @@ def brief(a: dict) -> str:
                 lines.append(_ANSWER["use_follow"].format(kind=sp["from_kind"], useful=s["喜用"], taboo=taboo))
             else:
                 lines.append(f"按扶抑看，日主{s['强弱']}，喜用{s['喜用']}，忌{taboo}。")
-            if follows_child and compare:
+            asks_priority = asks_use and re.search("先|优先|主次|轻重|听谁|听哪|以谁为主|以哪|怎么选|如何取舍", q)
+            if wealth and compare.get("label"):
+                lines.append(f"调候与正格扶抑的对照结果为{compare['label']}，不能据此确认从财。")
+                if asks_priority:
+                    lines.append("论寒暖燥湿先看调候，论日主强弱先看扶抑。")
+            elif follows_child and compare:
                 if compare.get("label") == "一致":
                     lines.append("调候主神和从儿所取方向一致。")
                 elif compare.get("conflict") or "分歧" in compare.get("label", ""):
                     lines.append("调候看季节的寒暖燥湿，和从儿取用的方向有差别，需分开看。")
             elif "分歧" in (compare.get("label") or "") or compare.get("conflict"):
-                if asks_use and re.search("先|优先|主次|轻重|听谁|听哪|以谁为主|以哪|怎么选|如何取舍", q):
+                if asks_priority:
                     lines.append(_ANSWER["use_priority"].format(label=compare["label"]))
                     reason = _seasonal_reason(a)
                     if reason:
@@ -839,7 +871,7 @@ def _focused_details(a: dict, topics: set[str]) -> str:
         th, p = a["tiaohou"], a["pillars"]
         assist = f"，佐{th['assist']}" if th.get("assist") else ""
         method = ("从儿取用还要核实食伤生财的条件。" if _used_child_rule(a)
-                  else "扶抑另按日主强弱取用。")
+                  else "" if wealth_candidate_strength(a) else "扶抑另按日主强弱取用。")
         notes.append(f"按调候表查{p['month']['branch']}月{p['day']['stem']}日，"
                      f"以{th['main']}为主{assist}。{method}")
     if "work" in topics and "pillar" not in topics and "year" not in topics:
@@ -854,7 +886,7 @@ def _report_details(a: dict) -> str:
              f"日主体性由日干{s['日主']}与其余干支的关系描述。", "", *_pillar_detail(a), ""]
     if s.get("命宫"):
         notes.append(f"命宫：{_gong_text(s['命宫'])}。身宫：{_gong_text(s.get('身宫'))}。")
-    if sp.get("tentative_special"):
+    if sp.get("tentative_special") and not wealth_candidate_strength(a):
         notes.append(f"外格待辨：{sp['tentative_special']}。")
     if a.get("dayun"):
         notes.extend(["", "### 大运", "", "| 运 | 起点（北京时） | 起运岁数（约） |", "|---|---|---|"])

@@ -11,7 +11,9 @@
 
 ## 筛查依据与缺口
 
-发现本卦合冲名单与对应爻支冲突时，按 `hexagram_class_conflict` 弃权。原盘须保留引擎告警。精简投影中缺少字段无法证明原盘没有冲突。不同天数的第一次人工回复另见[多期限研究](../../docs/EVENT-HORIZONS.md)。
+原盘须保留引擎告警。含 `lineage`、`rule_set_version`、`advanced_analysis` 任一字段却缺少 `warnings` 时，两接口均按 `missing_warnings` 弃权。三者均无的精简投影仍兼容省略告警，但这不能证明原盘没有冲突。不同天数的第一次人工回复另见[多期限研究](../../docs/EVENT-HORIZONS.md)。
+
+引擎报合冲冲突，或第五步 `direction_caps` 已记录的 `liuyao.hex_liuhe`、`liuyao.hex_liuchong` 与 `advanced_analysis.clash_harmony.hexagram_type` 明确相反，均按 `hexagram_class_conflict` 弃权。这里只比对已存结构，未触发某条调分规则不能反推卦体。旧版可能留下空告警列表，提交短哈希与规则摘要也不能证明当时运行过合冲检查。外部入组前须核对封存原件、引擎版本和当时可用的检查项。缺失凭据时暂停该批检验，不能删去版本字段后改作精简投影入组。
 
 1. 原题与第二步题面须逐字一致。只收默认野鹤口径及已登记的“人际沟通／人际／趋势”上下文。传统题类为“其他”，九格 `domain` 和 `overlay` 均空。朋友取兄弟依据本科 [关系表](../data/rules/domain/use_god_relations.json) 和 [题类表](../data/rules/domain/question_classes.json)。限本卦唯一明爻，核对六个原始爻值、所选爻、旺衰分析与摘要。多现、伏藏、化出、取用待定、限制、警告、口径对照均弃权。
 2. 只收明确固定偏移、分钟精度的原盘。按 UTC 核实封存即起卦时刻和实际时长，等价偏移表示可互换。再按原偏移核对墙钟和 `应期窗口.所问时段` 的“七天内”及起止日期。日期含首尾，无法给首尾日补时刻。无候选、候选越界或仅有边界日均停判。候选不决定方向。

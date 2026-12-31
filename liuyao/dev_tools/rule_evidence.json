@@ -212,7 +212,7 @@
       "limit": "空破先候填。行人归期有例外，子孙也有不利反证。旧格式按位置回退。",
       "flip": "同为得扶，七天暂缓，八天本条可压凶。",
       "assumption": "无直接书证支持七日切点、地点排除、子孙和行人整类豁免或远事立即压档。",
-      "binding_sha256": "9aa56885681a1973c56249751788c26c8a383d88030fcce3b35f334c9bf3b4c4"
+      "binding_sha256": "6dcff885c2043c6129c9926ddc540e3c19ed8a44a85368f3207f54b841a671c0"
     },
     {
       "rule_id": "liuyao.jintui_shen",
@@ -239,7 +239,7 @@
       "limit": "卜筮正宗另计冲合。增强层标签不能替代即时效力。",
       "flip": "近事有扶再令变支空，暂不退转候填。",
       "assumption": "用神层以旺相或有效动暗生扶代理得时。",
-      "binding_sha256": "28f078473af9b28dac7a9baaf0d953d4ff1bb4d8fda980acf2e2cc2c122f991f"
+      "binding_sha256": "b35734cdb0f3ddae81c78cff3f25a839c2c5f59193e8104b2abc19b476ffc575"
     },
     {
       "rule_id": "liuyao.yingqi_rules",
@@ -262,7 +262,7 @@
       "limit": "同一截止日不保证小时窗相同。暂缓只撤专属冲日，通用冲月仍可见。",
       "flip": "具分钟锚时168与169小时翻转，失分钟锚不取小时近窗。",
       "assumption": "书无七日界、日月排序、必应日或民用时区算法。",
-      "binding_sha256": "82d032bdc7441af3e783841ced1793e6d570657dde4a9fd3410aa750d4b8f78d"
+      "binding_sha256": "0500c6eaea12e641b9dce941d40531d6a877c8a232fa4397b4d15a1b59ceefdd"
     },
     {
       "rule_id": "liuyao.chuxing_shi_dong_fenghe",
@@ -373,7 +373,7 @@
       "limit": "用神失陷、所忧之事不宜一概作利。",
       "flip": "独立按三对支复算有节无小畜，执行表相反。",
       "assumption": "一律加0.5与扩列小畜缺直接书据。",
-      "binding_sha256": "3241ddb748509d247d072fcfd059ef2d07d4d2c22aa88cc269f8ef4b0ebbfac5"
+      "binding_sha256": "1ea4abeb100aa903327a4cc122de600696df4b52c98ab620d977987c408c246c"
     },
     {
       "rule_id": "liuyao.hex_liuchong",
@@ -398,7 +398,7 @@
       "limit": "所忧宜散。执行表较十卦另多十名。",
       "flip": "酉月乾卦，用木换金，本条扣分撤销。",
       "assumption": "月相同旺、固定扣0.5与扩列名单未获此注支持。",
-      "binding_sha256": "9c28d3ff7075e34c9b2018de76a552fd1408d551e8dda08d52a87f766d2396fa"
+      "binding_sha256": "79e681ac033cd0846431857e98ae2236773476cacb7d62a6be3dd09d3c29fa0f"
     },
     {
       "rule_id": "liuyao.liuchong_bian_liuhe",
@@ -424,7 +424,7 @@
       "limit": "原文兼举多域。上游名表有异，非任意变合均成立。",
       "flip": "乾变泰婚姻触发，换问类撤销。乾变节按执行表漏取。",
       "assumption": "仅婚姻与压后抬档顺序均属模型约束。",
-      "binding_sha256": "a2c5b81cc2b986303a7a30b56936a412c25a6857d8ee3b5e5185b39a8c08478d"
+      "binding_sha256": "ffe631c8f8112931049bb8bf24b504598b3810747cfdcc34574718d71196d497"
     },
     {
       "rule_id": "liuyao.tianqi_zhan_yu",

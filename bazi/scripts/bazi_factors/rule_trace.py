@@ -3,13 +3,55 @@ from __future__ import annotations
 
 import re
 
-from ._common import _MING_DATA
+from ._common import TEN_GOD_GROUP, _MING_DATA, _role
 from yishu_core.review_index import load_rules
 
 
 def reviewed_rules() -> dict:
     return load_rules(_MING_DATA / "rules" / "reviewed.json", "bazi")
 
+
+def is_wealth_candidate(sp):
+    """只认默认口径已排的真从财标签，不能据标签确认从格取用。"""
+    return sp.get("from_type") == "真从" and sp.get("from_kind") == "从财"
+
+
+def wealth_support_note(sp):
+    """从已排会支中照录印局，供当前轨迹和旧档共用，不重判成格。"""
+    if not is_wealth_candidate(sp) or not sp.get("strength"):
+        return ""
+    groups = []
+    for row in (sp.get("pattern_hui_zhi") or {}).get("成局") or []:
+        if not isinstance(row, dict):
+            continue
+        god = row.get("十神")
+        branches = row.get("branches")
+        if (isinstance(god, str) and (_role(god) or god) == "印"
+                and isinstance(branches, list) and len(branches) == 3
+                and all(isinstance(b, str) and b for b in branches)
+                and row.get("kind") and row.get("element")):
+            groups.append(f"{''.join(branches)}{row['kind']}（{row['element']}，{god}）")
+    if not groups:
+        return ""
+    return f"会支见{'、'.join(groups)}，强弱判为{sp['strength']}，不能据从财候选认定日主无扶。"
+
+
+def _dayun_links(rows, useful):
+    """按运序筛十神类别。None 表示喜用未定，[] 表示已筛但无相符关系。
+
+    引出原局记录十神细名，入墓、三合等记录组名。只认 shishen_rel，
+    不把 value 里的五行、受冲柱位或缺项当作十神，也不改写原关系。
+    """
+    if not useful:
+        return None
+    linked = []
+    for row in rows:
+        for rel in row.get("relations") or []:
+            name = rel.get("shishen_rel")
+            if isinstance(name, str) and (_role(name) or name) in useful:
+                linked.append(row["dayun"])
+                break
+    return linked
 
 
 def tiaohou_lookup(out):
@@ -36,6 +78,11 @@ def default_trace(out):
     sp, con = out.get("strength") or {}, out["conclusion"]
     if not sp.get("strength"):
         return []
+    wealth = is_wealth_candidate(sp)
+    # 强弱层的喜用是十神组名。异常或仅部分可识别时，不拿残缺条件筛大运。
+    useful = sp.get("useful_gods") or []
+    if not isinstance(useful, list) or any(g not in TEN_GOD_GROUP.values() for g in useful):
+        useful = []
     trace = []
 
     def add(rule, domain, condition, result, limits):
@@ -60,12 +107,19 @@ def default_trace(out):
             condition = f"日主{sp['strength']}，月支本气十神{month}，按项目规则列为假从"
             limits = ("仍需核实财官是否得令成势、印比能否扶身。"
                       "未核实比劫暗助、食神生财破印或官星制劫的实际作用")
+        elif wealth:
+            condition = "按项目规则列为真从财候选"
+            limits = wealth_support_note(sp) + "仍须核实财势及印比能否扶身，从财若成立须另论取用"
         add("ming.cong_ge", "pattern", condition, sp.get("from_kind") or sp["hua_kind"], limits)
     if sp.get("from_type") == "真从" and sp.get("from_kind") == "从儿":
-        add("ming.cong_er_use", "use", sp["useful_basis"], "、".join(sp["useful_gods"]) or "未定",
+        add("ming.cong_er_use", "use", sp["useful_basis"], "、".join(useful) or "未定",
             "从儿另判。以月支本气和印官透干作初筛是项目约定，藏透力量仍需辨别")
-    elif sp.get("useful_gods"):
-        add("ming.strength", "use", sp["strength"] + "，按命局取喜忌", "、".join(sp["useful_gods"]),
+    elif wealth and useful:
+        add("ming.strength", "use", sp["strength"] + "，仅按正格扶抑", "、".join(useful),
+            "从财若成立，须另核财势与季令，不能沿用正格喜忌")
+        trace[-1]["use_scope"] = "regular_only"
+    elif useful:
+        add("ming.strength", "use", sp["strength"] + "，按命局取喜忌", "、".join(useful),
             "扶抑与调候分别讨论，格局所需仍须另核")
     th = out.get("tiaohou") or {}
     phase = sp.get("tiaohou_phase") or ""
@@ -84,12 +138,20 @@ def default_trace(out):
         add("ming.dayun", "run", "按顺逆取节，三日折年", runs[0]["start_datetime"],
             "北京时，余一日折四个公历月是本口径约定")
     if out.get("dayun_ming_yindong"):
-        useful = sp.get("useful_gods") or []
-        linked = [item["dayun"] for item in out["dayun_ming_yindong"]
-                  if any(r.get("shishen_rel") in useful for r in item["relations"])]
-        result = "引动本局喜用类别的运为" + ("、".join(linked) or "未见")
-        add("ming.dayun_yindong", "run", "对照本局喜用" + ("、".join(useful) or "未定"), result,
-            "引动只表示结构关系，不能据十神单独定吉凶")
+        linked = _dayun_links(out["dayun_ming_yindong"], useful)
+        limits = "引动只表示结构关系，不能据十神单独定吉凶"
+        if linked is None:
+            scope, condition, result = "unresolved", "喜用未定", "暂不按喜用筛选大运"
+        else:
+            scope = "regular_only" if wealth else "natal"
+            label = "正格扶抑" if wealth else "本局"
+            condition = "对照" + label + "喜用" + "、".join(useful)
+            target = "引动" + label + "喜用类别的运"
+            result = target + "为" + "、".join(linked) if linked else "未见" + target
+            if wealth:
+                limits = "仅按正格筛选，从财若成立须另核取用。" + limits
+        add("ming.dayun_yindong", "run", condition, result, limits)
+        trace[-1].update(use_scope=scope, linked_dayun=linked)
     annual = con.get("liunian") or []
     if len(annual) == 1 and out.get("liunian_ming_yindong"):
         add("ming.dayun_yindong", "year", f"核{annual[0]['year']}年立春至下年立春",

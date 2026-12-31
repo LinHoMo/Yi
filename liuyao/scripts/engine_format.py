@@ -290,8 +290,13 @@ def format_reading_output(result, chain=None):
     """
     window = (result.get("conclusion") or {}).get("应期窗口") or {}
     disputed = any(w.get("code") == "HEXAGRAM_CLASS_CONFLICT" for w in result.get("warnings") or [])
+    use = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
+    context = use.get("question_context") or {}
+    cell = ((result.get("conclusion") or {}).get("judgment") or {}).get("cell")
+    restricted = (cell == "不适用·求合范围" or context.get("advice") in ("疾病", "胎产", "寻人") or context.get("ask") == "地点"
+                  or (use.get("use_god_policy") or {}).get("kind") not in (None, "profile_limited"))
     bounded = bool(result.get("thinking_chain") and (
-        window.get("所问时段") or window.get("期限限制") or window.get("所问单位") or disputed))
+        window.get("所问时段") or window.get("期限限制") or window.get("所问单位") or disputed or restricted))
     if chain is None or bounded:
         chain = result.get("thinking_chain", {})
 
@@ -313,7 +318,8 @@ def format_reading_output(result, chain=None):
     ch = result.get("changed_hexagram", {})
     aa = result.get("advanced_analysis", {})
     empty = result.get("empty_branches", [])
-    hints = result.get("analysis_hints", {}).get("possible_use_gods", [])
+    # 排盘时的初选不覆盖已完成的定用。
+    hints = [] if step2 else result.get("analysis_hints", {}).get("possible_use_gods", [])
     # 特殊格局：Step5 与「格局识别」两段共用（原实现里由 Step5 段赋值）
     sp = step5.get("special_pattern", {}) if step5 else {}
 
@@ -323,7 +329,13 @@ def format_reading_output(result, chain=None):
     lines = []
     lines.extend(build_head(result, dt, empty, W))
     lines.extend(build_hexagram(oh, ch, hints, W))
-    lines.extend(build_steps(step1, step2, step3, step4, step5, W))
+    if bounded and (restricted or disputed):
+        # 卜象段另有医理、位置及动变吉凶，不能越过已判明的限制。
+        from narrate import narrate
+        lines.extend(["─" * W, "【解读与限制】", narrate(result, narrative=narrative)])
+        return "\n".join(lines)
+    step_summary = dict(step5, verdict_description="") if bounded else step5
+    lines.extend(build_steps(step1, step2, step3, step4, step_summary, W))
     lines.extend(build_patterns(aa, step5, sp, W))
     lines.extend(build_trigram(result, W))
     if not bounded:

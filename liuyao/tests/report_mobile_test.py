@@ -1230,6 +1230,112 @@ def test_matching_hexagram_class_does_not_raise_a_dispute():
     assert all(w["code"] != "HEXAGRAM_CLASS_CONFLICT" for w in a["warnings"])
 
 
+@pytest.mark.parametrize("q,values,day,marker,detail", [
+    ("这位朋友什么时候回复我", "778777", 10, "应期参考", "候选日"),
+    ("我和女朋友能结婚吗？", "777977", 15, "判断有分歧", "按题类复核为「滞」"),
+    ("我和女朋友能结婚吗？", "779979", 15, "卦体待核", "变卦节"),
+    ("月底前客户能回款吗", "969797", 10, "《易冒》暂缓判断和取期", "按《增删卜易》的取法，候选日"),
+    ("父亲这次手术顺利吗", "778777", 10, "健康问题", "医生"),
+    ("老人走失了能找到吗", "778777", 10, "寻人", "报警"),
+])
+def test_conflict_keeps_question_boundaries_and_suppresses_directional_advice(q, values, day, marker, detail):
+    from copy import deepcopy
+    from engine_format import format_reading_output
+    from narrate import narrate
+
+    src = chart("manual", q, yao=",".join(values), datetime_str=f"2026-06-{day} 12:00")
+    a = analyze(src, auto_review=True)
+    a["section_advice"] = ["关系里有松动"]  # 历史档可能带原来的吉凶建议。
+    before = deepcopy(a)
+    for view in (brief, narrate, render, render_html, format_reading_output):
+        text = view(a)
+        assert text.count("暂不据此断成败") == 1 and marker in text
+        assert "关系里有松动" not in text and "综合判词为" not in text
+        assert detail in text
+        if view in (render, render_html):
+            assert "HEXAGRAM_CLASS_CONFLICT" in text
+    assert a == before
+
+
+@pytest.mark.parametrize("values,overlay,disagreement", [
+    ("777999", "OV-M1", False),  # 乾变泰，原先漏传变卦产生假分歧
+    ("998776", "OV-M1", True),   # 兑变否，主判仍为凶，保留反证
+    ("766898", "OV-婚姻-DEF", True),  # 屯变泰，本卦非六冲
+    ("777977", "OV-婚姻-DEF", True),  # 名单中的小畜与三对爻支不同
+])
+def test_marriage_overlay_checks_both_hexagrams_without_overriding_verdict(values, overlay, disagreement):
+    from judge import judge_with_overlay
+    src = chart("manual", "我和女友能结婚吗？", yao=",".join(values), datetime_str="2026-03-16 12:00")
+    a = analyze(src)
+    j = a["conclusion"]["judgment"]
+    assert j["overlay"] == overlay == judge_with_overlay(a)["overlay"]["id"]
+    assert ("判断有分歧" in brief(a)) is disagreement
+    assert "未见卦变六合" not in render(a)
+    assert a["thinking_chain"] == analyze(src, judgment_enabled=False)["thinking_chain"]
+    if overlay == "OV-M1":
+        assert j["direction"] == "成" and "Z16" in j["cites"]  # 九格原有书证也要保留
+
+
+@pytest.mark.parametrize("q", [
+    "我和妻子能离婚吗", "我和女朋友能分手吗", "男问选甲还是乙结婚", "男问复合材料项目能中标吗",
+    "男问和前任合作能成吗", "我和男友可以不结婚吗",
+    "我能避免和女友结婚吗", "我和前女友不会复合吗", "男问我该从甲乙中选一人结婚吗",
+])
+def test_union_is_not_a_positive_answer_to_other_goals(q):
+    from engine_format import format_reading_output
+    a = _reading(q, yao="7,7,7,9,9,9")
+    assert not a["conclusion"]["judgment"]["direction"]
+    for view in (brief, render, render_html, format_reading_output):
+        text = view(a)
+        assert "求合范围受限" in text and "整体偏有利" not in text and "候选日" not in text
+
+
+def test_union_intent_time_and_safety_boundaries():
+    from engine_format import format_reading_output
+    for q in ("我和男友分手后还能复合吗", "我和前女友会不会复合", "我和女友结婚成不成", "我和女友分手不久，还能复合吗"):
+        assert _reading(q, "7,7,7,9,9,9")["conclusion"]["judgment"]["overlay"] == "OV-M1"
+    assert not _reading("我和女友何时能结婚", "7,7,7,9,9,9")["conclusion"]["judgment"]["direction"]
+    for q, expected in [("这次手术顺利吗", "医生"), ("能否找回失联的父亲", "报警")]:
+        for values in ("7,7,8,9,7,9", "7,7,7,7,7,7"):
+            detail = format_reading_output(_reading(q, values))
+            assert expected in detail and "排盘详表" in detail
+            assert not any(k in detail for k in ("【医理】", "【方位】", "【用神建议】", "动变总体"))
+    assert "公历日期无效" in brief(_reading("2月30日前车价会涨吗"))
+
+
+@pytest.mark.parametrize("yao, changed, listed, actual, original_conflict", [
+    ("777977", "小畜", "六合卦、六冲卦", "无明确合冲", False),  # 变卦误列
+    ("779979", "节", "未列合冲", "六合卦", False),  # 变卦漏列，方向规则没有命中
+    ("779879", "节", "未列合冲", "六合卦", True),  # 本、变卦各一处冲突
+])
+def test_marriage_changed_union_dispute(yao, changed, listed, actual, original_conflict):
+    src = chart("manual", "我和女朋友能结婚吗？", yao=",".join(yao),
+                datetime_str="2026-06-15 12:00", utc_offset_min=480)
+    a = analyze(src)
+    alerts = [w for w in a["warnings"] if w["code"] == "HEXAGRAM_CLASS_CONFLICT"]
+    assert len(alerts) == 1
+    msg, evidence = alerts[0]["message"], alerts[0]["evidence"]
+    assert f"变卦{changed}，推演名单为{listed}，对应爻支为{actual}" in msg
+    assert f"changed_hexagram.name={changed}" in evidence
+    assert ("本卦小畜" in msg) == original_conflict
+    assert ("original_hexagram.name=小畜" in evidence) == original_conflict
+    answer = brief(a)
+    assert answer.count("暂不据此断成败") == 1 and msg in answer
+
+
+@pytest.mark.parametrize("q, yao", [
+    ("这位朋友会回复我的消息吗？", "777977"),  # 变卦误列，非婚姻
+    ("这位朋友会回复我的消息吗？", "779979"),  # 变卦漏列，非婚姻
+    ("我和女朋友能结婚吗？", "776877"),  # 本卦不在六冲表
+    ("我和女朋友能结婚吗？", "779777"),  # 变卦只在六冲表有异
+    ("我和女朋友能结婚吗？", "777999"),  # 六冲变六合，名单与爻支一致
+])
+def test_changed_class_background_does_not_block_reading(q, yao):
+    a = _reading(q, yao=",".join(yao))
+    assert all(w["code"] != "HEXAGRAM_CLASS_CONFLICT" for w in a["warnings"])
+    assert "卦体待核" not in brief(a)
+
+
 def test_background_date_does_not_replace_the_actual_deadline():
     from timing import requested_window
     when = "2026-12-10 15:00"

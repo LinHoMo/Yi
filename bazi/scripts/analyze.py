@@ -401,7 +401,9 @@ def analyze(chart_json: dict, profile_id: str | None = None, *,
             sp = result.get("strength") or {}
             if step["rule_id"] == "ming.pattern" and not sp.get("pattern_tou_gan"):
                 evidence = []
-            if step["rule_id"] == "ming.dayun_yindong" and (step["domain"] != "run" or not sp.get("useful_gods")):
+            # [] 表示完成筛选而无相符关系，未定或缺失则没有可核的筛选步骤。
+            if step["rule_id"] == "ming.dayun_yindong" and (
+                    step["domain"] != "run" or not isinstance(step.get("linked_dayun"), list)):
                 evidence = []
             step["evidence"] = evidence
         return result

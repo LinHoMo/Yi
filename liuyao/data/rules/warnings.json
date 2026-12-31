@@ -11,8 +11,8 @@
     {
       "code": "HEXAGRAM_CLASS_CONFLICT",
       "severity": "caution",
-      "meaning": "本卦的合冲名单与对应爻支复核结果不同，暂不据此断成败。须核对初四、二五、三上三对地支。",
-      "source": "advanced_analysis.clash_harmony.hexagram_type 与推演名单交叉核对"
+      "meaning": "本卦合冲或婚姻题六冲变六合所用的变卦归类与对应爻支复核结果不同，暂不据此断成败。须核对初四、二五、三上三对地支。",
+      "source": "本卦 advanced_analysis.clash_harmony.hexagram_type、变卦 hexagram_he_chong_kind 与推演名单交叉核对"
     },
     {
       "code": "boundary_day_no_source",

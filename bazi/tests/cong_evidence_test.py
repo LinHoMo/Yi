@@ -1,4 +1,5 @@
-"""合成轨迹只检验书证适用范围，不给格局推演设古籍期望。"""
+"""合成轨迹检验书证适用范围与大运引动筛选，不给格局推演设古籍期望。"""
+from copy import deepcopy
 from pathlib import Path
 import sys
 
@@ -18,6 +19,7 @@ for _name, _module in tuple(sys.modules.items()):
 
 import analyze
 import render
+from chart import chart
 
 
 def _entry(claim, summary):
@@ -71,3 +73,86 @@ def test_old_trace_cannot_reinstate_principle(monkeypatch, still_indexed):
     assert "仅供检索" in text and "失效或缺失" in text
     assert "不得回放" not in text and "B007-A14" not in text
     assert other["summary"] in text
+
+
+def _run_step(trace):
+    step, = [s for s in trace if s["rule_id"] == "ming.dayun_yindong" and s["domain"] == "run"]
+    return step
+
+
+def test_run_groups_fine_gods_without_changing_source_or_year():
+    out = analyze.analyze(chart("只看大运", datetime_str="2005-11-02 12:30", gender="女"), year=2027)
+    assert not out["strength"]["from_kind"] and "官杀" in out["strength"]["useful_gods"]
+    ding = next(row for row in out["dayun_ming_yindong"] if row["dayun"] == "丁亥")
+    assert [r.get("shishen_rel") for r in ding["relations"]] == ["正官"]
+    run = _run_step(out["rule_trace"])
+    assert run["use_scope"] == "natal" and run["linked_dayun"] == ["丁亥"]
+    assert "丁亥" in run["result"] and "未见" not in run["result"]
+    assert any(e["claim_id"] == "B008-A08" for e in run["evidence"])
+    annual, = [s for s in out["rule_trace"] if s["domain"] == "year"]
+    assert "linked_dayun" not in annual and "use_scope" not in annual and not annual["evidence"]
+
+    # 同运多条相符关系只列一次。纯五行、受冲柱位和空值都不能补成十神。
+    out["dayun_ming_yindong"] = [
+        {"dayun": "庚午", "relations": [{"shishen_rel": "七杀"}, {"shishen_rel": "官杀"}]},
+        {"dayun": "辛未", "relations": [{"value": "财"}, {"shishen_rel": "金"},
+                                      {"shishen_rel": ""}, {"shishen_rel": None}]},
+        {"dayun": "壬申", "relations": [{"shishen_rel": "正印"}]},
+        {"dayun": "癸酉", "relations": [{"shishen_rel": "财"}]},
+        {"dayun": "甲戌", "relations": [{"shishen_rel": "劫财"}, {"shishen_rel": "伤官"}]},
+    ]
+    before = deepcopy(out)
+    assert _run_step(analyze.rule_trace.default_trace(out))["linked_dayun"] == ["庚午", "壬申", "癸酉"]
+    assert out == before
+
+
+@pytest.mark.parametrize("useful", [None, [], [None], [""], ["木"], ["正官"], ["官杀", "未知"], "财"])
+def test_missing_or_invalid_group_cannot_bind_run_evidence(monkeypatch, useful):
+    index = {"ming.dayun_yindong": [_entry("test-run", "大运取用范围")]}
+    monkeypatch.setattr(analyze.rule_trace, "reviewed_rules", lambda: index)
+    out = {"strength": {"strength": "中和", "useful_gods": useful},
+           "conclusion": {"verdicts": [{"code": "strength", "basis": "合成"}]},
+           "dayun_ming_yindong": [{"dayun": "丁亥", "relations": [{"shishen_rel": "正官"}]}]}
+    monkeypatch.setattr(analyze, "_analyze_one", lambda *_: out)
+    step = _run_step(analyze.analyze({})["rule_trace"])
+    assert step["use_scope"] == "unresolved" and step["linked_dayun"] is None
+    assert not step["evidence"] and "未见" not in step["result"]
+
+
+@pytest.mark.parametrize("stamp,gender,grade", [
+    ("1993-09-13 18:30", "男", "偏弱"), ("1993-09-13 18:30", "女", "偏弱"),
+    ("1990-04-02 00:00", "女", "中和"), ("1991-03-18 00:00", "男", "偏旺"),
+])
+def test_wealth_run_only_checks_regular_use(stamp, gender, grade):
+    out = analyze.analyze(chart("只看大运", datetime_str=stamp, gender=gender))
+    assert out["strength"]["strength"] == grade
+    run = _run_step(out["rule_trace"])
+    use, = [s for s in out["rule_trace"] if s["rule_id"] == "ming.strength" and s["domain"] == "use"]
+    pattern, = [s for s in out["rule_trace"] if s["rule_id"] == "ming.cong_ge"]
+    assert "真从财候选" in pattern["condition"]
+    assert use["result"] == "、".join(out["strength"]["useful_gods"])
+    for step in (use, run):
+        assert step["use_scope"] == "regular_only"
+        assert "正格扶抑" in step["condition"] and "从财若成立" in step["limits"]
+    assert "正格扶抑" in run["result"]
+    if grade == "偏弱":
+        assert run["linked_dayun"] == (["壬戌"] if gender == "女" else [])
+        assert ("未见" in run["result"]) == (gender == "男")
+        assert any(e["claim_id"] == "B008-A08" for e in run["evidence"])
+    elif grade == "偏旺":
+        assert "亥卯未" in pattern["limits"] and "偏印" in pattern["limits"]
+        legacy = dict(out["strength"], pattern_hui_zhi={"成局": [{"十神": "偏印"}]})
+        assert not analyze.rule_trace.wealth_support_note(legacy)
+
+
+def test_run_distinguishes_unresolved_from_no_match_and_other_patterns():
+    def read(stamp):
+        return analyze.analyze(chart("大运", datetime_str=stamp, gender="男"))
+
+    child = read("1989-01-16 20:00")
+    assert child["strength"]["from_kind"] == "从儿" and not child["strength"]["useful_gods"]
+    step = _run_step(child["rule_trace"])
+    assert step["linked_dayun"] is None and step["use_scope"] == "unresolved"
+    assert "未见" not in step["result"] and not step["evidence"]
+    for stamp in ("1993-09-13 12:30", "1993-09-13 14:30", "1989-05-25 20:00"):
+        assert _run_step(read(stamp)["rule_trace"])["use_scope"] == "natal"

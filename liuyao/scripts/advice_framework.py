@@ -26,7 +26,7 @@ def _bucket_of(verdict: str) -> str:
     return "neutral"
 
 
-def generate_advice(verdict: str, category: str, result: dict) -> list:
+def generate_advice(verdict: str, category: str, result: dict, *, factual_only: bool = False) -> list:
     """先看取用是否可靠。日期统一由应期窗口呈现，不在建议中重排。"""
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     policy = s2.get("use_god_policy") or {}
@@ -45,16 +45,19 @@ def generate_advice(verdict: str, category: str, result: dict) -> list:
         question = str(result.get("question") or category).casefold()
         if any(t in question for t in rules["search_terms"]) and not any(t in question for t in rules["result_terms"]):
             return list(rules["search"])
+    if factual_only:
+        return list(rules.get("common") or [])
     return list(rules.get(_bucket_of(verdict)) or rules["common"])
 
 
-def ensure_section_advice(result: dict) -> list:
+def ensure_section_advice(result: dict, *, factual_only: bool = False) -> list:
     """第三百五十四批：`section_advice` 从 analyze 迁到呈现层后的统一补出。
 
     `analyze` 不再产这段成句（CONTRACT §六-7）；`render`/报告需要时调用本函数。
     已存在原样返回，缺失则按 step5 verdict 和题类生成。规则异常由调用方处理。
     """
-    if isinstance(result, dict) and isinstance(result.get("section_advice"), list) and result["section_advice"]:
+    # 合冲依据冲突时不沿用按吉凶生成的旧建议，仍保留就医、报警、核验凭据等题类常规提示。
+    if not factual_only and isinstance(result, dict) and isinstance(result.get("section_advice"), list) and result["section_advice"]:
         use = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
         # 老版按收款类别生成的建议与明确付款人相反，只替换该版本的自动文案。
         if (not (use.get("question_context") or {}).get("payer")
@@ -65,7 +68,7 @@ def ensure_section_advice(result: dict) -> list:
         tc = result.get("thinking_chain") or {}
         s5 = tc.get("step5_synthesis") or {} if isinstance(tc, dict) else {}
         verdict = str(s5.get("verdict") or (result.get("conclusion") or {}).get("verdict") or "")
-    items = generate_advice(verdict, str((result or {}).get("question") or ""), result or {})
-    if isinstance(result, dict):
+    items = generate_advice(verdict, str((result or {}).get("question") or ""), result or {}, factual_only=factual_only)
+    if not factual_only and isinstance(result, dict):
         result["section_advice"] = items
     return items

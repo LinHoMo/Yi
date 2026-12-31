@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from time_tz import BEIJING_STD_OFFSET, resolve_zone
@@ -546,6 +546,17 @@ def normalize_cli(args, *, question: str) -> NormalizedInput:
     )
 
 
+def civil_branch_windows(civil: datetime):
+    """输入时支在所给民用日内的半开区间。子时包含同日首尾两段。"""
+    from yishu_core.ganzhi_calendar import hour_branch_index
+
+    midnight = datetime.combine(civil.date(), datetime.min.time())
+    branch = hour_branch_index(civil.hour, civil.minute)
+    intervals = ((0, 1), (23, 24)) if branch == 0 else ((2 * branch - 1, 2 * branch + 1),)
+    for start, stop in intervals:
+        yield midnight + timedelta(hours=start), midnight + timedelta(hours=stop)
+
+
 def birth_side_of_boundary(chart: dict, boundary: datetime, *, approximate: bool = False) -> str | None:
     """按输入精度判季内分界。boundary 是北京标准时，返回 before、after 或未决 None。
 
@@ -553,8 +564,6 @@ def birth_side_of_boundary(chart: dict, boundary: datetime, *, approximate: bool
     时辰用原始民用钟面，不能用扣夏令时或真太阳时后的时支还原输入。
     农历日期和时辰锚在北京。仅在所有可能瞬间落于同一侧时给出确定归属。
     """
-    from yishu_core.ganzhi_calendar import hour_branch_index
-
     status = chart.get("input_status") or {}
     precision = status.get("time_precision", PRECISION_MINUTE)
     time_input = chart.get("time_input") or {}
@@ -575,19 +584,19 @@ def birth_side_of_boundary(chart: dict, boundary: datetime, *, approximate: bool
     clock = status.get("representative_time") or birth[11:16]
     if not day or not clock:
         return None
-    midnight = datetime.fromisoformat(day)
     civil = datetime.fromisoformat(f"{day} {clock}")
-    branch = hour_branch_index(civil.hour, civil.minute)
-    # 同日子时的两段可能分别位于界前、界后，即使切点在白天也须合看。
-    intervals = ((0, 1), (23, 24)) if branch == 0 else ((2 * branch - 1, 2 * branch + 1),)
-    tz = base.get("tz") if time_input.get("calendar") != "lunar" else None
-    zone = resolve_zone(tz) if tz else None
+    zone = None
+    if time_input.get("calendar") != "lunar":
+        if base.get("tz"):
+            zone = resolve_zone(base["tz"])
+        elif base.get("standard_offset_min") is not None:
+            # 固定偏移也须把原始时辰两端折成北京标准时，UTC+0 同样有效。
+            zone = timezone(timedelta(minutes=base["standard_offset_min"]))
     margin = timedelta(minutes=15 if approximate else 0)
     sides = set()
-    for start, stop in intervals:
+    for first, end in civil_branch_windows(civil):
         # 首秒在内、末端在外。逐端折算，覆盖夏令时回拨时重复的本地时刻。
-        first = midnight + timedelta(hours=start)
-        last = midnight + timedelta(hours=stop) - timedelta.resolution
+        last = end - timedelta.resolution
         if zone:
             first = first.replace(tzinfo=zone, fold=0).astimezone(BEIJING_STD_OFFSET).replace(tzinfo=None)
             last = last.replace(tzinfo=zone, fold=1).astimezone(BEIJING_STD_OFFSET).replace(tzinfo=None)

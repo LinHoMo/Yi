@@ -18,6 +18,8 @@ PROFILE = "liuyao.profile.zengshan_yelhe"
 USE = "step2_use_god_identification"
 CONTEXT = {"class": "其他", "focus": "人际沟通", "ask": "趋势", "scenario": "",
            "domain": "", "advice": "人际", "use_key": None, "payer": False}
+_FULL_MARKERS = ("lineage", "rule_set_version", "advanced_analysis")
+_HEX_CLAIMS = {"liuyao.hex_liuhe": "六合卦", "liuyao.hex_liuchong": "六冲卦"}
 
 
 def _skip(reason):
@@ -109,6 +111,28 @@ def _direction(chain, conclusion):
     return {"status": "ok", "reason": "proxy_only", "model": int(direction == "成")}
 
 
+def _warning_reason(analysis, synthesis):
+    """核对原盘记录。旧版空告警表不能排除调分规则与卦体明文相反。"""
+    if "warnings" not in analysis and any(k in analysis for k in _FULL_MARKERS):
+        return "missing_warnings"
+    warnings = analysis.get("warnings", [])
+    if isinstance(warnings, list) and any(isinstance(w, dict) and w.get("code") == "HEXAGRAM_CLASS_CONFLICT"
+                                          for w in warnings):
+        return "hexagram_class_conflict"
+    if warnings != []:
+        return "restricted"
+    if "advanced_analysis" in analysis and "direction_caps" in synthesis:
+        kind = analysis["advanced_analysis"]["clash_harmony"]["hexagram_type"]
+        caps = synthesis["direction_caps"]
+        if not isinstance(caps, list):
+            return "invalid_structure"
+        for row in caps:
+            claimed = _HEX_CLAIMS.get(row["rule_id"])
+            if claimed and claimed != kind:
+                return "hexagram_class_conflict"
+    return None
+
+
 def _screen(analysis, sealed_at, window_end):
     """仅作结构覆盖探针，通用方向不能送入审计。"""
     try:
@@ -125,12 +149,11 @@ def _screen(analysis, sealed_at, window_end):
         if (profile["id"] != PROFILE or profile["implemented"] is not True
                 or use["question_class"] != "其他" or use["question_context"] != CONTEXT):
             return _skip("unsupported_topic")
-        warnings = analysis.get("warnings", [])
-        if isinstance(warnings, list) and any(isinstance(w, dict) and w.get("code") == "HEXAGRAM_CLASS_CONFLICT"
-                                              for w in warnings):
-            return _skip("hexagram_class_conflict")
+        reason = _warning_reason(analysis, chain["step5_synthesis"])
+        if reason:
+            return _skip(reason)
         trace = analysis["rule_trace"]
-        if (warnings != [] or "profile_comparison" in analysis
+        if ("profile_comparison" in analysis
                 or not isinstance(trace, list) or not trace or any(r["stage"] == "限制" for r in trace)):
             return _skip("restricted")
         reason = _clock(analysis, start, end)
@@ -226,6 +249,26 @@ def selftest():
     common.require(extract(analysis, sealed_at="2026-06-15T04:00Z", window_end="2026-06-21T23:00-05:00")
                    == _skip("unbound_horizon"), "等价偏移表示不一致")
     common.require(analysis == original, "输入被改写")
+    # 兼容无版本的精简投影；完整盘即使只剩一种识别字段，也不能将丢失的告警视作空列表。
+    alert_cases = []
+    for marker in _FULL_MARKERS:
+        row = dict(analysis, **{marker: {}})
+        del row["warnings"]
+        alert_cases.append((row, "missing_warnings"))
+    recorded = deepcopy(analysis)
+    recorded["advanced_analysis"] = {"clash_harmony": {"hexagram_type": "六冲卦"}}
+    recorded["thinking_chain"]["step5_synthesis"]["direction_caps"] = [{"rule_id": "liuyao.hex_liuchong"}]
+    common.require(research_feature(recorded, sealed_at=seal, window_end=end)["status"] == "ok",
+                   "一致的原盘合冲记录被误拒")
+    for key in _HEX_CLAIMS:
+        row = deepcopy(recorded)
+        row["advanced_analysis"]["clash_harmony"]["hexagram_type"] = "无明确合冲"
+        row["thinking_chain"]["step5_synthesis"]["direction_caps"][0]["rule_id"] = key
+        alert_cases.append((row, "hexagram_class_conflict"))
+    for row, reason in alert_cases:
+        common.require(extract(row, sealed_at=seal, window_end=end) == _skip(reason)
+                       and research_feature(row, sealed_at=seal, window_end=end) ==
+                       dict(status="abstain", reason=reason, x=None), "原盘告警或合冲矛盾漏检")
     later, a, b = fixture_later()
     common.require(common.timestamp(a) - common.timestamp(seal) >= timedelta(days=10)
                    and research_feature(later, sealed_at=a, window_end=b)["x"] == {"liuyao_proxy": 1}
@@ -288,7 +331,7 @@ def selftest():
                          ("2026-06-22T12:00:01+08:00", "wrong_duration")):
         common.require(extract(analysis, sealed_at=seal, window_end=stop) == _skip(reason), stop)
     return dict(selftest="ok", synthetic=True, proxy_directions=2, event_directions=0,
-                rejected_negative=len(cases)+len(bad_branches)+3)
+                rejected_negative=len(cases)+len(bad_branches)+len(alert_cases)+3)
 
 
 def main():

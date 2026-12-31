@@ -35,8 +35,8 @@
     }
   },
   "execution": {
-    "scripts/chart.py": "dca4d5f912118a5a39c442d3f2755f4c145cee623eaf04cd623e9cc50156771b",
-    "scripts/analyze.py": "53819e990b98227858d78dd875bd12a92c3943cef21aa5dec856f0b9182576e1",
+    "scripts/chart.py": "6073f2b45630011ed42a80387122cfded21d18257a187928c32869b32a774e0a",
+    "scripts/analyze.py": "489b85b7b03a9f9e3bf303bb6fe03c5a198c2df5c5ca3336044ee7b710c770f4",
     "core/yishu_core/shensha.py": "ddb54c52b99cb181d41b25416966b12d50082a7f919ebd6830a2c84ee14f2ec3",
     "core/yishu_core/symbols.py": "7b590d82fe878a5ebcaf3db215b8d30c886a766d926a4b54dc240ef5ca7e2c0e",
     "core/yishu_core/ming_tables.py": "9d94926627dafb312f366a16d5720e518eab380a252fee08a4270674b5907c65",
@@ -46,7 +46,7 @@
     "scripts/bazi_factors/congrge.py": "2593156a100ab676287ffd2f5447cb7d0f617eb2b514fb924485ff31cda3219a",
     "scripts/bazi_factors/qianli.py": "4432c5d85cc10b0bb72b0718b0fac5cfb9df07bad64fe5208b43077b8be6809e",
     "core/yishu_core/ganzhi_calendar.py": "3e1231899511b131b978d45027ede0253ecf990f972f3e0b500ee85171e9dad9",
-    "scripts/bazi_factors/rule_trace.py": "6851278c69c84671df922e29ed989c5bcd9234d58654f4003ef0fd5b243f38c8",
+    "scripts/bazi_factors/rule_trace.py": "227a9ebb5e61dbe8a979b0711e6c0999e805504faa60bff04af43da1a826b304",
     "scripts/bazi_factors/dayun.py": "0568e70f1299d49c3d82ba0c2f44aac34cfa6e522a225caff45ccfb963ea2e65"
   },
   "rules": [

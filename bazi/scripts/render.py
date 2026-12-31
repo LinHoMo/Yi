@@ -30,8 +30,8 @@ from _bazi_cli import _OnceAction, _fail  # noqa: E402
 from yishu_core.runtime import force_utf8_stdio  # noqa: E402
 
 from narrate import (_topics, boundary_lines, brief, comparison_lines, narrate, report_clashes,
-                     report_years, wealth_use_lines)
-from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup, trace_evidence_allowed
+                     report_years, wealth_candidate_strength, wealth_use_lines)
+from bazi_factors.rule_trace import reviewed_rules, tiaohou_lookup, trace_evidence_allowed, wealth_support_note
 from yishu_core.report.html import report_page_from_markdown
 
 PRECISION_UNKNOWN = "unknown"
@@ -105,21 +105,46 @@ def _age_range(run):
     return f"{run.get('start_age')}–{run.get('end_age')}"
 
 
-def _trace_lines(trace, topics=None, *, analysis=None):
+def _trace_lines(trace, topics=None, *, analysis=None, answer=""):
     if trace is None:
         return ["旧记录未保存生效规则和独立复核定位。"]
     lines = []
     shown = set()
     current = reviewed_rules()
+    wealth = wealth_candidate_strength(analysis or {})
+    support = wealth_support_note(wealth)
     for step in trace:
         if topics and step["domain"] not in topics:
             continue
         explanation = step["condition"].replace("=", "为") if step["domain"] == "pattern" else step["condition"]
-        if step["domain"] == "use" and step["rule_id"] == "ming.strength" and wealth_use_lines(analysis or {}):
-            explanation = "仅按正格扶抑，" + explanation
-        lines.append(f"- {step['rule_id']} · {explanation} → {step['result']}。")
-        if step.get("limits"):
-            lines.append("  " + step["limits"].rstrip("。") + "。")
+        key = step["rule_id"], step["domain"]
+        run = key == ("ming.dayun_yindong", "run")
+        scope = step.get("use_scope")
+        # 显式对照的另一侧只保存轨迹，不能拿主盘的格局限制另一侧。
+        regular = bool(wealth) or (analysis is None and scope == "regular_only")
+        if run and scope != "unresolved" and (
+                scope != ("regular_only" if regular else "natal") or not isinstance(step.get("linked_dayun"), list)):
+            # 旧档没有按十神归组的筛选结果。保留原盘、运序，不把旧筛选的漏项当成未见。
+            label = "正格扶抑" if regular else "本局喜用"
+            lines.append(f"- ming.dayun_yindong · 旧档未保存{label}的十神归组结果，暂不列引动名单。"
+                         + ("从财若成立须另核取用。" if regular else ""))
+            continue
+        if wealth and not scope:
+            if key == ("ming.strength", "use"):
+                explanation = "仅按正格扶抑，" + explanation
+            elif key == ("ming.cong_ge", "use"):
+                lines.append("- ming.cong_ge · 旧档从格取用依据不足，真从财仅作备参。")
+                continue
+            elif key == ("ming.cong_ge", "pattern") and "候选" not in explanation:
+                explanation = "真从财仅作候选"
+        # 简答已经逐字列出的引动名单和会支反证，不在同份报告重列。保留筛选条件和书证。
+        result = "" if run and wealth and step["result"] in answer else f" → {step['result']}"
+        lines.append(f"- {step['rule_id']} · {explanation}{result}。")
+        limits = step.get("limits") or ""
+        if support and key == ("ming.cong_ge", "pattern"):
+            limits = ("" if support in answer else support) + limits.removeprefix(support)
+        if limits:
+            lines.append("  " + limits.rstrip("。") + "。")
         if not step.get("evidence"):
             lines.append("  暂无已复核书证。")
         for entry in step.get("evidence") or []:
@@ -143,7 +168,7 @@ def _trace_lines(trace, topics=None, *, analysis=None):
     return lines
 
 
-def _research(analyze_out, *, focused=False):
+def _research(analyze_out, *, focused=False, answer=""):
     topics = _topics(analyze_out) if focused else set()
     if re.search("全盘|完整|全面|综合|整体", analyze_out.get("question") or ""):
         topics = set()
@@ -156,7 +181,7 @@ def _research(analyze_out, *, focused=False):
         comparison = None
     if comparison:
         topics = set()
-    rows = _trace_lines(analyze_out.get("rule_trace"), topics, analysis=analyze_out)
+    rows = _trace_lines(analyze_out.get("rule_trace"), topics, analysis=analyze_out, answer=answer)
     lines = ["", "## 规则与依据", "", _profile_brief(analyze_out), "", *rows] if rows else []
     if automatic and not focused:
         differences = comparison_lines(analyze_out)
@@ -199,7 +224,8 @@ def _boundary_report(analyze_out: dict, view: str | None = None) -> str:
 def render(analyze_out: dict) -> str:
     if _view_status(analyze_out).get("boundary_fields"):
         return _boundary_report(analyze_out)
-    lines = ["# 八字命局", "", brief(analyze_out).replace("\n", "\n\n"), ""]
+    answer = brief(analyze_out)
+    lines = ["# 八字命局", "", answer.replace("\n", "\n\n"), ""]
     if _view_status(analyze_out).get("time_precision") != PRECISION_UNKNOWN:
         details = narrate(analyze_out, details_only=True)
         if details:
@@ -210,7 +236,7 @@ def render(analyze_out: dict) -> str:
         p = pillars.get(k) or {}
         if p:
             lines.append(f"| {label} | {p.get('ganzhi') or '—'} | {p.get('nayin') or '—'} |")
-    lines += _research(analyze_out, focused=True)
+    lines += _research(analyze_out, focused=True, answer=answer)
     return "\n".join(lines) + "\n"
 
 
@@ -291,6 +317,9 @@ def render_summary(analyze_out: dict) -> str:
         # 上百字的古籍原文引证——实测 summary 4078B > default 1947B，"摘要"比"默认"
         # 还长一倍。摘要层要的是可扫读，长引文属 evidence 视图的职责。
         for verdict in con.get("verdicts") or []:
+            if wealth and verdict.get("code") == "special_pattern":
+                # 从格局部筛选的「失令」与上面强弱项的得令口径不同，不能截成全盘事实。
+                continue
             label = (verdict.get("label") or "").split("《", 1)[0].rstrip("（， ")
             if pillars_only and verdict.get("code") == "tian_ke_di_chong":
                 clashes = report_clashes(analyze_out)
@@ -335,7 +364,7 @@ def _evidence_table(columns: list[str]) -> list[str]:
     return [head, sep]
 
 
-def render_evidence(analyze_out: dict) -> str:
+def render_evidence(analyze_out: dict, *, answer: str = "") -> str:
     """证据视图：四柱／藏干十神／强弱格局／调候／大运流年／神煞，逐项标来源。"""
     v = _VIEWS_TPL["evidence"]
     status = _view_status(analyze_out)
@@ -436,7 +465,7 @@ def render_evidence(analyze_out: dict) -> str:
         lines.append(f"| {sh.get('name')} | {'、'.join(sh.get('at') or []) or '—'} | {tag} |")
 
     lines += ["", "## 书源依据", "", "按执行规则列复核释义，书源原句请循定位查阅。"]
-    lines += _research(analyze_out)
+    lines += _research(analyze_out, answer=answer)
 
     return "\n".join(lines) + "\n"
 
@@ -747,8 +776,10 @@ def render_tier_default(analyze_out: dict, *, show_score: bool = True) -> str:
             lines.append(t["line_cb_basis"].format(basis=pbasis))
     for b in layers["backup"]:
         if b["kind"] == "cong":
+            basis = ("从格筛选与强弱判定对会支的处理不同"
+                     if wealth_support_note(wealth_candidate_strength(analyze_out)) else _short_reason(b["reason"]))
             lines.append(t["line_backup"].format(
-                label=b["label"], basis=_short_reason(b["reason"])))
+                label=b["label"], basis=basis))
         else:
             lines.append(t["line_backup_hua"].format(
                 label=b["label"], reason=b.get("reason") or t["na"]))
@@ -926,7 +957,7 @@ def render_tier_evidence(analyze_out: dict) -> str:
     t = _VIEWS_TPL["tiers"]
     base_lines = render_tier_full(analyze_out).rstrip("\n").splitlines()
     base_lines[0] = f"# {t['title_evidence']}"
-    classic = render_evidence(analyze_out).rstrip("\n").splitlines()
+    classic = render_evidence(analyze_out, answer="\n".join(base_lines)).rstrip("\n").splitlines()
     body = [ln for ln in classic if not ln.startswith("# ")]
     lines = base_lines + ["", f"## {t['sec_evidence_app']}", ""]
     lines += body
@@ -1032,7 +1063,7 @@ def render_view(analyze_out: dict, view: str) -> str:
         return _boundary_report(analyze_out, view)
     text = _VIEW_BUILDERS[view](analyze_out)
     if analyze_out.get("profile_comparison") and view != "evidence":
-        text += "\n".join(_research(analyze_out)) + "\n"
+        text += "\n".join(_research(analyze_out, answer=text)) + "\n"
     return text
 
 

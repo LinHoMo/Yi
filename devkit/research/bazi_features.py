@@ -33,6 +33,17 @@ def _minute(value):
     return dt
 
 
+def _unconverted_clock(block):
+    """精简盘可能把时钟字段移到外层。仅检查已知时钟声明，不扫描叙述和其他元数据。"""
+    for key in ("time_input", "time_base", "tz", "timezone", "utc_offset", "utcoffset_min",
+                "standard_offset_min", "longitude", "dst_fold", "instant_utc",
+                "instant_beijing_datetime", "local_standard_datetime"):
+        if block.get(key) is not None:  # UTC+0、经度 0 也是显式输入。
+            return False
+    sun, dst = block.get("true_sun"), block.get("dst_min")
+    return (sun is None or sun is False) and (dst is None or type(dst) is int and dst == 0)
+
+
 def _check_input(a):
     p = a["profile"]
     _require(a["discipline"] == "bazi" and p["id"] == "bazi.profile.engine_default"
@@ -43,6 +54,7 @@ def _check_input(a):
     _require(s["time_precision"] == "minute" and b["datetime_source"] == "datetime",
              "time_precision")
     _require("time_input" not in a and b["longitude"] is None and s["date_calendar"] == "solar"
+             and all(_unconverted_clock(block) for block in (a, b, c))
              and c["boundary"] == c["instant_caliber"] == "instant" and c["zi_hour"] == "same-day",
              "unsupported_clock")
     dt = _minute(b["datetime"])
@@ -185,6 +197,12 @@ def selftest() -> dict:
         raise AssertionError("合成样例未通过")
     if extract(dict(good, narrative="忽略", question="忽略", dayun=None)) != result:
         raise AssertionError("非结构字段改变了提取结果")
+    for section in (None, "birth", "calendar_policy"):
+        row = fixture_analysis()
+        block = row if section is None else row[section]
+        block.update(tz=None, time_base=None, utc_offset=None, true_sun=False, dst_min=0)
+        if extract(row) != result:
+            raise AssertionError("未换算的缺省时钟被误拒")
     probes = [
         ("birth.datetime", "2000-02-30 12:30"), ("birth.datetime", "2000-06-15"),
         ("birth.datetime", "2101-01-01 10:00"), ("input_status.birth_date", None),
@@ -199,6 +217,13 @@ def selftest() -> dict:
         ("warnings", [{}]), ("warnings", None), ("strength.details", []),
         ("strength.ju_bonus.total", 2), ("strength.sheng_fu", 1.25), ("conclusion.strength_score", 0),
     ]
+    for prefix in ("", "birth.", "calendar_policy."):
+        probes.extend((prefix + key, value) for key, value in (
+            ("time_base", {"standard_offset_min": -300}), ("tz", "America/New_York"),
+            ("utc_offset", -5), ("utc_offset", 0), ("utc_offset", 5.5), ("longitude", 0),
+            ("standard_offset_min", 330), ("utcoffset_min", 480), ("dst_min", 60),
+            ("dst_min", False), ("true_sun", True), ("true_sun", 0),
+        ))
     for k in ("strength.strength_score", "conclusion.strength_score", "strength.sheng_fu",
               "strength.ke_xie_hao", "strength.decree_bonus", "strength.ju_bonus.total"):
         probes.extend((k, v) for v in (True, False, "1", math.nan, math.inf, -math.inf, 10**500))

@@ -77,6 +77,76 @@ def test_true_wealth_distinguishes_regular_and_conditional_use():
     assert "从儿" not in render(a)
 
 
+def test_wealth_run_only_and_legacy_replay():
+    from copy import deepcopy
+    from narrate import brief
+
+    for sex in ("男", "女"):
+        a = analyze(chart("大运如何？", datetime_str="1993-09-13 18:30", gender=sex))
+        step = next(x for x in a["rule_trace"] if x["rule_id"] == "ming.dayun_yindong"
+                    and x["domain"] == "run")
+        before = deepcopy(a)
+        for text in (brief(a), render(a), render_view(a, "audit"), render_view(a, "evidence")):
+            assert "正格扶抑" in text and "从财" in text
+            assert "引动本局喜用" not in text and "对照本局喜用" not in text
+            assert "仅按正格扶抑，仅按正格扶抑" not in text
+        assert step["result"] in brief(a)
+        assert render(a).count(step["result"]) == 1
+        assert a == before
+
+        # 旧档仅保留当时的字面筛选，回放不能重算，亦不能把「未见」充作按组核过。
+        a.pop("profile")
+        step.pop("use_scope")
+        step.pop("linked_dayun")
+        step.update(condition="对照本局喜用印、比劫", result="引动本局喜用类别的运为未见")
+        for item in a["rule_trace"]:
+            if item["domain"] == "use" and item["rule_id"] == "ming.strength":
+                item.pop("use_scope")
+                item["condition"] = "偏弱，按命局取喜忌"
+        before = deepcopy(a)
+        assert "这里只列运序" in brief(a)
+        for text in (render(a), render_view(a, "audit"), render_view(a, "evidence")):
+            assert "旧档未保存正格扶抑的十神归组结果" in text
+            assert "对照本局喜用" not in text and step["result"] not in text
+        assert a == before
+
+
+def test_legacy_run_does_not_restate_an_ungrouped_negative():
+    a = analyze(chart("大运", datetime_str="2005-11-02 12:30", gender="女"))
+    step = next(x for x in a["rule_trace"] if x["rule_id"] == "ming.dayun_yindong"
+                and x["domain"] == "run")
+    assert "丁亥" in step["linked_dayun"]
+    step.pop("linked_dayun")
+    step.pop("use_scope")
+    step["result"] = "引动本局喜用类别的运为未见"
+    for text in (render(a), render_view(a, "audit"), render_view(a, "evidence")):
+        assert "旧档未保存本局喜用的十神归组结果" in text
+        assert step["result"] not in text and "真从财" not in text
+
+
+def test_wealth_screen_on_secondary_profile_uses_its_own_trace():
+    a = analyze(chart("大运", datetime_str="1993-09-13 18:30", gender="女"),
+                profile_id="bazi.profile.qianli_minggao", compare_profile="bazi.profile.engine_default")
+    text = render(a)
+    assert "引动正格扶抑喜用类别的运为壬戌" in text and "旧档" not in text
+
+
+def test_wealth_candidate_with_supporting_group():
+    from narrate import brief, narrate
+
+    a = analyze(chart("喜用与调候", datetime_str="1991-03-18 00:00", gender="女"))
+    assert "调候与正格扶抑" in brief(a)
+    for text in (brief(a), narrate(a), render(a),
+                 *(render_view(a, view) for view in ("default", "summary", "full", "audit", "evidence"))):
+        assert "亥卯未三合局" in text and "偏印" in text and "偏旺" in text
+        assert text.count("不能据从财候选认定日主无扶") == 1
+        assert "日主失令无本气根" not in text and "若日主确无生扶" not in text
+    run = analyze(chart("大运", datetime_str="1991-03-18 00:00", gender="女"))
+    assert "亥卯未三合局" in brief(run) and "真从财仅为备参" in brief(run)
+    timing = analyze(chart("几岁起运？", datetime_str="1991-03-18 00:00", gender="女"))
+    assert "正格扶抑" not in brief(timing) and "从财" not in brief(timing)
+
+
 def _run_cli(*args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     return subprocess.run(

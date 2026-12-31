@@ -4,7 +4,7 @@
 也不作主检验判定。
 """
 from fractions import Fraction
-from math import comb, fsum
+from math import comb
 
 if __package__:
     from .study_common import binary, check_rejection, require
@@ -50,7 +50,7 @@ def matched_control(blocks):
     """每层由 (model, baseline, outcome) 整数三元组构成。效应为背景错判率减模型错判率。"""
     require(isinstance(blocks, (list, tuple)), "分层输入须为数组")
     total = groups = observed = threshold = variable_n = 0
-    variable, expected, excess = [], [], []
+    variable, excess = [], Fraction(0)
     for rows in blocks:
         require(isinstance(rows, (list, tuple)), "每层须为数组")
         if not rows:
@@ -67,13 +67,11 @@ def matched_control(blocks):
             y += outcome
             overlap += model * outcome
             baseline_hits += baseline == outcome
-        # 模型正确数为 n-m-y+2K，层内置换后 E[K]=my/n。先用整数相减，再除以层人数。
-        offset = n - m - y - baseline_hits
-        observed += offset + 2 * overlap
-        expected.append((offset * n + 2 * m * y) / n)
-        excess.append(2 * (overlap * n - m * y) / n)
+        # 模型正确数为 n-m-y+2K，置换后 E[K]=my/n。超额按分数跨层抵消，避免同分误判。
+        observed += n - m - y + 2 * overlap - baseline_hits
         lo, hi = max(0, m + y - n), min(m, y)
         if lo < hi:
+            excess += Fraction(2 * (overlap * n - m * y), n)
             variable.append((n, m, y, lo, hi))
             variable_n += n
             threshold += overlap - lo
@@ -87,8 +85,8 @@ def matched_control(blocks):
         status, p = _tail(variable, threshold)
     return dict(status=status, n=total, blocks=groups, variable_blocks=len(variable),
                 variable_n=variable_n, observed_delta=observed / total if total else None,
-                expected_shuffled_delta=fsum(expected) / total if total else None,
-                excess_delta=fsum(excess) / total if total else None, p_ge=p)
+                expected_shuffled_delta=float((observed - excess) / total) if total else None,
+                excess_delta=float(excess / total) if total else None, p_ge=p)
 
 
 def excess_bounds(blocks):
@@ -126,7 +124,6 @@ def excess_bounds(blocks):
 def selftest():
     """独立穷举模型标签的全部排列。保留相同排列的重复次数。"""
     from itertools import permutations, product
-    from math import isclose
 
     def brute(blocks):
         scores = []
@@ -141,14 +138,15 @@ def selftest():
         require(result["n"] == n and result["blocks"] == sum(bool(b) for b in blocks)
                 and result["variable_blocks"] == len(varying) and result["variable_n"] == sum(varying),
                 "置换分母自检失败")
-        mean = sum(all_scores) / len(all_scores)
-        for key, value in (("observed_delta", observed), ("expected_shuffled_delta", mean),
-                           ("excess_delta", observed - mean)):
-            require(isclose(result[key], value / n, abs_tol=1e-14), "置换均值自检失败")
+        count, score = len(all_scores), sum(all_scores)
+        delta = (observed * count - score) / (n * count)
+        require(result["observed_delta"] == observed / n
+                and result["expected_shuffled_delta"] == score / (n * count)
+                and result["excess_delta"] == delta, "置换均值自检失败")
         p = sum(v >= observed for v in all_scores) / len(all_scores) if varying else None
         require(result["p_ge"] == p and result["status"] == ("ok" if varying else "no_variation"),
                 "置换右尾自检失败")
-        return (observed * len(all_scores) - sum(all_scores)) / (n * len(all_scores))
+        return delta
 
     zero = matched_control([[]])
     require(zero["status"] == "empty" and zero == matched_control([])
@@ -160,7 +158,10 @@ def selftest():
     brute([reverse])
     brute([[(1, 0, 0)], [], [(1, 0, 1), (1, 1, 0)]])
     brute([positive * 2 + [(1, 1, 1)], reverse * 2])
-    checked = 4
+    # 三层各少 2/3 人，末层多 2 人。旧版逐层转浮点后留下正残差，误报缺失可抹平优势。
+    tied = [reverse + [(0, 1, 0)]] * 3 + [[(1, 1, 1), (0, 1, 0)] * 2]
+    require(brute(tied) == 0 and excess_bounds(tied) == [0, 0], "错配同分与无缺失界不一致")
+    checked = 5
     for rows in product(product((0, 1), repeat=3), repeat=3):
         brute([rows, positive, reverse, [(0, 0, 1)]])
         checked += 1

@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "core"
@@ -22,6 +22,7 @@ for _p in (str(CORE), str(Path(__file__).resolve().parent)):
         sys.path.insert(0, _p)
 
 from yishu_core.ganzhi_calendar import (  # noqa: E402
+    EARTHLY_BRANCHES,
     TWELVE_JIE,
     ganzhi_of,
     hour_branch_index,
@@ -47,6 +48,7 @@ from input_normalize import (  # noqa: E402
     NormalizedInput,
     PERIOD_CANDIDATES,
     build_input_status,
+    civil_branch_windows,
     make_assumption,
     make_warning,
     normalize_cli,
@@ -59,6 +61,7 @@ from lunar_calendar import (  # noqa: E402
     table_version as lunar_table_version,
 )
 from true_solar import (  # noqa: E402
+    OFFSET_RANGE,
     SolarTimeError,
     compute_apparent,
 )
@@ -136,7 +139,7 @@ def _in_window(precision: str, dt: datetime, instant: datetime, *,
 
 
 def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str, *,
-                          civil_dt: datetime | None = None, tz: str | None = None) -> list[dict]:
+                          civil_dt: datetime | None = None, tz: str | tzinfo | None = None) -> list[dict]:
     """交节边界歧义清单（规格 §C）：仅在不确定时段覆盖交节瞬间时出候选，确定柱不置空。"""
     if dt is None:
         return []
@@ -144,7 +147,9 @@ def _boundary_ambiguities(dt: datetime | None, precision: str, boundary: str, *,
 
     # 时辰、日期是用户给出的民用钟面区间。将交节瞬间折回当地比较，避免丢掉
     # 半小时时区的分钟、夏令时变化或跨日的子时。分钟输入直接比较物理瞬间。
-    zone = resolve_zone(tz) if tz and precision != PRECISION_MINUTE else None
+    zone = tz if precision != PRECISION_MINUTE else None
+    if isinstance(zone, str):
+        zone = resolve_zone(zone)
     clock = civil_dt if zone and civil_dt is not None else dt
     # 起运的严格前节、后节都会跳过同刻。直接核对当年十二节，立春同时影响年月。
     for name, _, _ in TWELVE_JIE:
@@ -481,9 +486,51 @@ def _resolve_time_input(args) -> dict | None:
     return ctx
 
 
+def _check_solar_branch(norm, longitude, source_zone, local_zone, representative):
+    """真太阳时只在整个输入时辰落到同一天、同一时支时采用代表值。"""
+    def key(dt):
+        return dt.date(), EARTHLY_BRANCHES[hour_branch_index(dt.hour, dt.minute)]
+
+    choices = {}
+    minute = timedelta(minutes=1)
+    for wall, end in civil_branch_windows(norm.dt):
+        while wall < end:
+            # 分钟格的两端都看，避免遗漏均时差造成的非整分换柱。跳时空档
+            # 经 UTC 往返排除，回拨重复钟面保留两个物理瞬间。
+            for probe in (wall, wall + minute - timedelta.resolution):
+                for fold in (0, 1):
+                    instant = probe.replace(tzinfo=source_zone, fold=fold).astimezone(timezone.utc)
+                    back = instant.astimezone(source_zone)
+                    if back.replace(tzinfo=None) != probe or back.fold != fold:
+                        continue
+                    local = instant.astimezone(local_zone)
+                    dst = local.dst() or timedelta(0)
+                    standard = local.replace(tzinfo=None) - dst
+                    offset = (local.utcoffset() - dst).total_seconds() / 3600
+                    apparent = compute_apparent(standard, longitude, offset).apparent_dt
+                    choices[key(apparent)] = None
+            wall += minute
+    if list(choices) == [key(representative)]:
+        return
+    labels = "、".join(f"{day} {branch}时" for day, branch in choices)
+    message = (f"所给时辰校正为真太阳时后涉及{labels}，无法唯一确定日时柱。"
+               if labels else "所给时辰在当地钟面不存在。")
+    message += "请补充出生地的公历日期、具体时分和时区。"
+    status = build_input_status(norm)
+    status.update(requires_confirmation=True, representative_time=None,
+                  candidates=list(dict.fromkeys(branch for _, branch in choices)))
+    status["warnings"] = [w for w in status["warnings"] if w["code"] != "time_approximate"]
+    status["warnings"].append(make_warning("time_approximate", message=message, allow_continue=False,
+                                           affected_fields=["pillars.day", "pillars.hour"]))
+    raise InputRejected(message, payload={
+        "discipline": "bazi", "input_status": status,
+        "error": {"code": "pending_supplement", "title": "需补充出生时分", "message": message},
+    })
+
+
 def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
                       utc_offset: float | None) -> None:
-    """民用时刻归一后：按 IANA 时区拆出 instant／local 双轴时间戳，再做真太阳时校正。
+    """民用时刻归一后：按 IANA 时区或固定标准偏移拆出双轴时间戳，再做真太阳时校正。
 
     双轴冻结口径（本批）：
     - instant 轴（UTC 物理瞬间折北京墙钟）：年柱／月柱／交节判定／大运起运岁；
@@ -491,17 +538,29 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
     ``norm.dt`` 保留用户输入钟面，不折成北京；柱位分流在 ``_build_context``。
     """
     std_offset_hours = utc_offset
-    if ctx.get("tz"):
-        try:
-            zi = resolve_zone(ctx["tz"])
-        except Exception as exc:
-            raise InputRejected(f"无法解析 IANA 时区 {ctx['tz']!r}：{exc}") from exc
+    if ctx.get("tz") or utc_offset is not None:
+        if utc_offset is not None:
+            if not OFFSET_RANGE[0] <= utc_offset <= OFFSET_RANGE[1]:
+                raise InputRejected(f"时区偏移 {utc_offset} 越出范围 {OFFSET_RANGE}")
+            # 明示标准时不推测夏令时。用同一双轴算法保留物理瞬间与当地钟面。
+            zi = timezone(timedelta(hours=utc_offset))
+            if norm.dt is not None and in_cn_dst_window(norm.dt) and abs(utc_offset - 8) < 1e-9:
+                ctx["warnings"].append({
+                    "code": "dst_review_cn",
+                    "message": "出生时刻落在中国 1986–1991 夏令时窗口内；给定偏移为标准时偏移，"
+                               "未扣除历史夏令时，请复核是否需回拨一小时。"})
+        else:
+            try:
+                zi = resolve_zone(ctx["tz"])
+            except Exception as exc:
+                raise InputRejected(f"无法解析 IANA 时区 {ctx['tz']!r}：{exc}") from exc
+        ctx["civil_zone"] = zi
         if norm.dt is not None:
             if ctx.get("calendar") == "lunar":
                 # 农历日按中国民用日（北京日历）解释：rep 时刻先锚为北京民用时刻，
                 # 再折物理瞬间与出生地标准时；本地日与中国民用日跨日时在 _build_context
                 # 发 lunar_date_base_mismatch。
-                bj_zi = resolve_zone("Asia/Shanghai")
+                bj_zi = resolve_zone("Asia/Shanghai") if ctx.get("tz") else BEIJING_STD_OFFSET
                 aware_bj = norm.dt.replace(tzinfo=bj_zi)
                 instant_utc = aware_bj.astimezone(timezone.utc).replace(tzinfo=None)
                 local_aware = instant_utc.replace(tzinfo=timezone.utc).astimezone(zi)
@@ -539,7 +598,8 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
                     "local_standard_datetime": res["local_standard"].strftime("%Y-%m-%d %H:%M"),
                     "instant_beijing_datetime": res["beijing_wall"].strftime("%Y-%m-%d %H:%M"),
                 }
-                std_offset_hours = res["standard_offset_min"] / 60.0
+                if utc_offset is None:
+                    std_offset_hours = res["standard_offset_min"] / 60.0
                 if res["dst_min"] > 0:
                     ctx["warnings"].append({
                         "code": "dst_normalized",
@@ -555,16 +615,11 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
                         "message": f"出生钟面落在夏令时切换处（{kind_cn}）；已按第一次出现取值，"
                                    "time_base.dst_fold 给出两候选，请复核实际时刻。"})
         else:
-            ctx["time_base"] = {"tz": ctx["tz"], "utcoffset_min": None,
-                                "dst_min": None, "standard_offset_min": None,
+            fixed = utc_offset * 60 if utc_offset is not None else None
+            ctx["time_base"] = {"tz": ctx["tz"], "utcoffset_min": fixed,
+                                "dst_min": 0 if fixed is not None else None, "standard_offset_min": fixed,
                                 "instant_utc": None, "local_standard_datetime": None,
                                 "instant_beijing_datetime": None}
-    elif (utc_offset is not None and norm.dt is not None
-            and in_cn_dst_window(norm.dt) and abs(utc_offset - 8) < 1e-9):
-        ctx["warnings"].append({
-            "code": "dst_review_cn",
-            "message": "出生时刻落在中国 1986–1991 夏令时窗口内；给定偏移为标准时偏移，"
-                       "未扣除历史夏令时，请复核是否需回拨一小时。"})
 
     if ctx["basis"] != "apparent_solar":
         return
@@ -578,6 +633,9 @@ def _finalize_context(ctx: dict, norm: NormalizedInput, longitude: float | None,
     local_for_sun = ctx["local_dt"] or norm.dt
     try:
         ts = compute_apparent(local_for_sun, longitude, std_offset_hours)
+        if norm.precision == PRECISION_BRANCH:
+            source = bj_zi if ctx["calendar"] == "lunar" else zi
+            _check_solar_branch(norm, longitude, source, zi, ts.apparent_dt)
     except SolarTimeError as exc:
         raise InputRejected(exc.message) from exc
     ctx["true_sun"] = ts.as_dict()
@@ -603,16 +661,15 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
     boundary = norm.boundary
     instant_dt = ctx.get("instant_dt") or norm.dt
     local_dt = ctx.get("local_dt") or norm.dt
+    # 公历钟面属于出生地，农历日期和时支按中国民用日登记。
+    civil_zone = ctx.get("civil_zone") if ctx["calendar"] == "solar" else None
 
     if norm.precision == PRECISION_UNKNOWN:
         d = date.fromisoformat(norm.birth_date)
         probe_local = datetime(d.year, d.month, d.day, 0, 0)
-        if ctx.get("tz"):
+        if civil_zone:
             # 仅给日期：本地 00:00 折物理瞬间，再回算北京墙钟供 instant 轴探测。
-            zi = resolve_zone(ctx["tz"])
-            aware = probe_local.replace(tzinfo=zi)
-            instant_probe = (aware.astimezone(timezone.utc)
-                             + timedelta(hours=8)).replace(tzinfo=None)
+            instant_probe = resolve_wall_pair(probe_local, civil_zone)["beijing_wall"]
         else:
             instant_probe = probe_local
         mi = ganzhi_of(instant_probe, boundary=boundary)
@@ -625,7 +682,7 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
             boundary=boundary,
         )
         ambiguities = _boundary_ambiguities(instant_probe, norm.precision, boundary,
-                                            civil_dt=probe_local, tz=ctx.get("tz"))
+                                            civil_dt=probe_local, tz=civil_zone)
         out["calendar_policy"]["boundary_ambiguities"] = ambiguities
         out["calendar_policy"]["boundary_certainty"] = (
             "ambiguous" if ambiguities else "certain")
@@ -646,14 +703,14 @@ def _build_context(norm: NormalizedInput, ctx: dict, *, question: str,
             boundary=boundary,
         )
         ambiguities = _boundary_ambiguities(instant_dt, norm.precision, boundary, civil_dt=norm.dt,
-                                            tz=ctx.get("tz") if ctx["calendar"] == "solar" else None)
+                                            tz=civil_zone)
         out["calendar_policy"]["boundary_ambiguities"] = ambiguities
         out["calendar_policy"]["boundary_certainty"] = (
             "ambiguous" if ambiguities else "certain")
 
     # 农历海外归属：农历日按中国民用日（北京日历）解释；出生地本地日与之跨日时显式
     # 警告并同时给出两日，不默默按北京时间套海外本地生日。
-    if ctx.get("calendar") == "lunar" and ctx.get("tz"):
+    if ctx.get("calendar") == "lunar" and ctx.get("civil_zone"):
         civil = ctx.get("civil_date")
         local_ref = probe_local if norm.precision == PRECISION_UNKNOWN else (
             ctx.get("local_dt") or norm.dt)

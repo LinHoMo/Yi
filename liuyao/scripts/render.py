@@ -42,7 +42,7 @@ def _profile_brief(a: dict) -> tuple[str, str]:
     return prof.get("id") or "未携带", prof.get("source") or "未知"
 
 
-def _meta_facts(a: dict) -> tuple[list[tuple[str, str]], list[dict]]:
+def _meta_facts(a: dict, headline: str) -> tuple[list[tuple[str, str]], list[dict]]:
     """口径版本与结构化告警（只读 analyze 元数据，不重算）。
 
     全局审计批次：`warnings`／`lineage` 此前算出来了但报告两路都不显示——
@@ -57,7 +57,13 @@ def _meta_facts(a: dict) -> tuple[list[tuple[str, str]], list[dict]]:
         val = lin.get(key) or a.get(key)
         if val:
             rows.append((label, str(val)))
-    warns = [w for w in (a.get("warnings") or []) if isinstance(w, dict)]
+    warns = []
+    for w in a.get("warnings") or []:
+        if not isinstance(w, dict):
+            continue
+        if w.get("code") == "HEXAGRAM_CLASS_CONFLICT" and w.get("message") and w["message"] in headline:
+            w = {**w, "message": "合冲依据见结要。"}
+        warns.append(w)
     return rows, warns
 
 
@@ -104,7 +110,7 @@ def render(a: dict, fmt: str = "md") -> str:
     if con.get("所本"):
         lines += [f"{con['所本']}。", ""]
     lines.append(research(a))
-    rows, warns = _meta_facts(a)
+    rows, warns = _meta_facts(a, narrative["headline"])
     if rows or warns:
         lines += ["", "## 附：口径与告警", ""]
         for label, val in rows:
@@ -230,7 +236,7 @@ def render_html(a: dict) -> str:
     body += (f'    <section class="card card-appendix"><h2>{_CN[sec_no - 1]}、判据所本</h2>'
              f'<div class="judgment-text">{basis}</div>'
              f'<div class="body-text">{md_to_html(research(a))}</div></section>\n')
-    meta_rows, meta_warns = _meta_facts(a)
+    meta_rows, meta_warns = _meta_facts(a, narrative["headline"])
     if meta_rows or meta_warns:
         sec_no += 1
         rows_html = "".join(

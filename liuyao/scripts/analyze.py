@@ -275,6 +275,7 @@ def _judgment_block_with_warn(chain: dict, result: dict) -> tuple[dict, str | No
             "thinking_chain": chain,
             "question": result.get("question"),
             "original_hexagram": result.get("original_hexagram"),
+            "changed_hexagram": result.get("changed_hexagram"),
         })
     except Exception:  # pragma: no cover - 运行失败路径
         import logging
@@ -438,7 +439,7 @@ def _analyze_one(chart_json: dict, judgment_enabled: bool, profile_block: dict) 
     if is_default_engine:
         result["bing_yao"] = evaluate_bing_yao(step2, step3, chain.get("step5_synthesis") or {})
         result["shensha_panel"] = attach_shensha(result, step3)
-        _warn_hexagram_class(result, warnings)
+        _warn_hexagram_class(result, warnings, step2.get("question_class"))
     # 354 批：`section_advice` 从 analyze 迁呈现层（render/output 用
     # advice_framework.ensure_section_advice 补出）；analyze 不再产这段成句。
 
@@ -532,24 +533,43 @@ def main() -> int:
     return 0
 
 
-def _warn_hexagram_class(result: dict, warnings: list[dict]) -> None:
-    """只核对本卦名单与已算出的三对爻支分类。单对有合或有冲不等于整卦六合或六冲。"""
+def _warn_hexagram_class(result: dict, warnings: list[dict], question_class: str | None) -> None:
+    """核对本卦调分及婚姻题六冲变合的名单依据，不以单对合冲判整卦。"""
     from chain_tables import HEXAGRAM_LIUHE, HEXAGRAM_LIUCHONG
+    from yishu_core.symbols import (
+        HEXAGRAM_KIND_LIUHE, HEXAGRAM_KIND_LIUCHONG, HEXAGRAM_KIND_UNKNOWN,
+        hexagram_he_chong_kind,
+    )
 
-    name = (result.get("original_hexagram") or {}).get("name")
-    harmony = (result.get("advanced_analysis") or {}).get("clash_harmony") or {}
-    actual = harmony.get("hexagram_type")
-    if not name or not actual or actual == "未知":
-        return
-    classes = {"六合卦": HEXAGRAM_LIUHE, "六冲卦": HEXAGRAM_LIUCHONG}
-    listed = [label for label, names in classes.items() if name in names]
-    if listed != ([actual] if actual in classes else []):
+    classes = {HEXAGRAM_KIND_LIUHE: HEXAGRAM_LIUHE, HEXAGRAM_KIND_LIUCHONG: HEXAGRAM_LIUCHONG}
+    messages, evidence = [], []
+
+    def check(key: str, label: str, name: str | None, actual: str | None, source: str) -> None:
+        if not name or not actual or actual == HEXAGRAM_KIND_UNKNOWN:
+            return
+        listed = [kind for kind, names in classes.items() if name in names]
+        if listed == ([actual] if actual in classes else []):
+            return
         registered = "、".join(listed) or "未列合冲"
+        messages.append(f"{label}{name}，推演名单为{registered}，对应爻支为{actual}。")
+        evidence.append(f"{key}.name={name}，chain_tables={registered}，{source}={actual}")
+
+    original = (result.get("original_hexagram") or {}).get("name")
+    harmony = (result.get("advanced_analysis") or {}).get("clash_harmony") or {}
+    check("original_hexagram", "本卦", original, harmony.get("hexagram_type"),
+          "advanced_analysis.clash_harmony.hexagram_type")
+    # T29 只查婚姻、本卦在六冲表、变卦在六合表。漏列也会改变规则是否命中，
+    # 不能只查已触发的方向规则。变卦仅在六冲表有异时，不影响此判据。
+    changed = (result.get("changed_hexagram") or {}).get("name")
+    if question_class == "婚姻" and original in HEXAGRAM_LIUCHONG and changed:
+        kind = hexagram_he_chong_kind(changed)
+        if (changed in HEXAGRAM_LIUHE) != (kind == HEXAGRAM_KIND_LIUHE):
+            check("changed_hexagram", "变卦", changed, kind, "hexagram_he_chong_kind")
+    if messages:
         warnings.append(make_warning(
             "HEXAGRAM_CLASS_CONFLICT",
-            message=f"卦体合冲依据冲突，暂不据此断成败。本卦{name}，推演名单为{registered}，对应爻支为{actual}。",
-            evidence=f"original_hexagram.name={name}，chain_tables={registered}，"
-                     f"advanced_analysis.clash_harmony.hexagram_type={actual}"))
+            message="卦体合冲依据冲突，暂不据此断成败。" + "".join(messages),
+            evidence="；".join(evidence)))
 
 
 if __name__ == "__main__":

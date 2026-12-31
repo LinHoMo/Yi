@@ -41,7 +41,7 @@ def _pos_name(p) -> str:
     return {1: "初爻", 2: "二爻", 3: "三爻", 4: "四爻", 5: "五爻", 6: "上爻"}.get(p, f"{p}爻")
 
 
-def _reading_status(result: dict) -> tuple[str, str]:
+def _reading_status(result: dict, conflict: str) -> tuple[str, str]:
     """将已算方向置于原问题下。地点、期限和取用未明的问句不能拿吉凶代答。"""
     chain = result.get("thinking_chain") or {}
     s2 = chain.get("step2_use_god_identification") or {}
@@ -52,7 +52,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     policy = s2.get("use_god_policy") or {}
     window = con.get("应期窗口") or {}
     tpl = _NARRATIVE_TPL["reading"]
-    if "价势" in str((con.get("judgment") or {}).get("cell") or ""):
+    judgment = con.get("judgment") or {}
+    if "价势" in str(judgment.get("cell") or "") and not window.get("期限限制"):
         return "价势", tpl["price_axis"].format(focus=focus, verdict=verdict)
     if context.get("advice") == "寻人":
         return "寻人", tpl["missing_person"]
@@ -80,6 +81,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     if re.search(r"春节|中秋|端午|清明|除夕|元宵|七夕|中元|重阳|腊八",
                  str(result.get("question") or "")) and not window.get("所问时段"):
         return "期限待换算", tpl["lunar_holiday"]
+    if judgment.get("cell") == "不适用·求合范围":
+        return "求合范围受限", judgment["why"]
     receipt = context.get("advice") == "回款"
     if (chain.get("step4_change_analysis") or {}).get("rescue_dispute"):
         return "判断有分歧", tpl["rescue_dispute"]
@@ -87,7 +90,7 @@ def _reading_status(result: dict) -> tuple[str, str]:
         unit = window["所问单位"]
         if not window.get("分级候选"):
             return "应期受限", f"本次没有符合条件的{unit}份线索，无法判断具体{unit}份。"
-        return f"{unit}份参考", f"{focus}可先关注{window['分级候选'][0]['period']}这个时段。"
+        return f"{unit}份参考", f"{focus}只能按{unit}份核对，不能细定到日。"
     if window.get("候选月") and not window.get("候选"):
         return "月份参考", f"{focus}暂时只能按月看，无法定到具体日子。"
     if window.get("所问时段") and not window.get("候选"):
@@ -110,9 +113,8 @@ def _reading_status(result: dict) -> tuple[str, str]:
     direction = (con.get("judgment") or {}).get("direction")
     if (direction in ("滞", "不成") and "吉" in verdict) or (direction == "成" and "凶" in verdict):
         return "判断有分歧", tpl["conflict"].format(focus=focus, verdict=verdict, direction=direction)
-    for warning in result.get("warnings") or []:
-        if warning.get("code") == "HEXAGRAM_CLASS_CONFLICT" and warning.get("message"):
-            return "卦体待核", warning["message"]
+    if conflict:
+        return "卦体待核", conflict
     if receipt:
         period = (window.get("所问时段") or {}).get("原词") or ""
         kind = "uncertain"
@@ -504,8 +506,10 @@ def build_human_narrative(result: dict) -> dict:
     limited = bool(s2.get("use_god_policy")) or context.get("advice") in ("疾病", "胎产", "寻人", "天气")
     if context.get("ask") == "地点":
         limited = True
-    reading_label, answer = _reading_status(result)
-    if reading_label == "卦体待核":
+    conflict = next((w["message"] for w in result.get("warnings") or []
+                     if w.get("code") == "HEXAGRAM_CLASS_CONFLICT" and w.get("message")), "")
+    reading_label, answer = _reading_status(result, conflict)
+    if reading_label == "求合范围受限":
         limited = True
     note, covers_primary = "", False
     if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
@@ -517,6 +521,11 @@ def build_human_narrative(result: dict) -> dict:
             answer = ""
         else:
             answer = tpl["conflict"].format(focus=focus, direction=result["conclusion"]["judgment"]["direction"])
+    # 期限、健康或题类反证优先，但仍要交代合冲冲突，后文也不能继续按原判词推断。
+    if conflict:
+        limited = True
+        if reading_label != "卦体待核":
+            answer += conflict
     # 用神的推进条件只说明后续机会，不能替代当下综合判词或推定日期。
     if not limited and context.get("ask") == "趋势" and not context.get("payer"):
         advance = next((row for row in s4.get("details", [])
@@ -557,10 +566,10 @@ def build_human_narrative(result: dict) -> dict:
         scene += f"，{empty_desc}"
     scene += "。"
     p2 = _strength_sentence(s2, s3)
-    timing_plain = timing_sentence(result, comparison=bool(note))
-    if timing_plain == answer:
+    timing_plain = "" if reading_label == "求合范围受限" else timing_sentence(result, comparison=bool(note))
+    if timing_plain and timing_plain in answer:
         timing_plain = ""
-    advice = [] if reading_label == "卦体待核" else ensure_section_advice(dict(result))
+    advice = [] if reading_label == "求合范围受限" else ensure_section_advice(dict(result), factual_only=bool(conflict))
     plain_reason = ""
     if not limited and context.get("advice") == "回款" and not context.get("payer"):
         plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]

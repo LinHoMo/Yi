@@ -110,20 +110,27 @@ def _solve(h, g):
 
 def _optimize(matrix, y, max_iter=MAX_ITER):
     """最小化总负对数似然加斜率平方和的一半。截距不罚。"""
+    signs = [1 - 2*t for t in y]
+
     def loss(beta):
-        margins = ((1-2*t)*_dot(r, beta) for r, t in zip(matrix, y))
+        margins = (s*_dot(r, beta) for r, s in zip(matrix, signs))
         return fsum(max(v, 0)+log1p(exp(-abs(v))) for v in margins) + _dot(beta[1:], beta[1:])/2
 
     cols = list(zip(*matrix))
     n = len(cols)
+
+    def gradient(beta):
+        # p-y = s·sigmoid(s·z)。互补标签在镜像位置用同一数值，避免相减舍入把中点判成 0。
+        probs = [_sigmoid(s*_dot(row, beta)) for row, s in zip(matrix, signs)]
+        residual = [s*p for s, p in zip(signs, probs)]
+        g = [_dot(c, residual)+(beta[j] if j else 0.0) for j, c in enumerate(cols)]
+        require(all(map(isfinite, g)), "非有限梯度")
+        return probs, g, max(map(abs, g))
+
     positives = sum(y)
     beta = [log(positives/(len(y)-positives))] + [0.0]*(n-1)
     for iteration in range(max_iter+1):
-        probs = [_sigmoid(_dot(row, beta)) for row in matrix]
-        residual = [p-t for p, t in zip(probs, y)]
-        g = [_dot(c, residual)+(beta[j] if j else 0.0) for j, c in enumerate(cols)]
-        norm = max(map(abs, g))
-        require(all(map(isfinite, g)), "非有限梯度")
+        probs, g, norm = gradient(beta)
         if norm <= TOL:
             return tuple(beta), iteration, norm
         if iteration == max_iter:
@@ -137,9 +144,15 @@ def _optimize(matrix, y, max_iter=MAX_ITER):
         for k in range(40):
             scale = 0.5**k
             candidate = [b-scale*d for b, d in zip(beta, step)]
-            if loss(candidate) <= start - 1e-4*scale*descent:
+            value = loss(candidate)
+            if value <= start - 1e-4*scale*descent:
                 beta = candidate
                 break
+            # 近极小点的损失降幅可小于浮点分辨率。凸目标的满步若已满足原梯度门槛，直接收敛。
+            if k == 0 and isfinite(value):
+                _, _, next_norm = gradient(candidate)
+                if next_norm <= TOL:
+                    return tuple(candidate), iteration + 1, next_norm
         else:
             raise ValueError("线搜索失败")
     raise ValueError("未收敛，拒绝预测")
@@ -363,6 +376,16 @@ def selftest():
     require(abs(slope - 4/(1+exp(slope))) < 1e-7 and abs(info["intercept"]) < TOL and
             info["mean"] == info["scale"] == {"wait_hours": 1.0} and
             [p["baseline"] for p in result["predictions"]] == [0, 1, 1], "对称解析验证失败")
+    # 各四个对称样本的旧截距略小于零。两边相距极近的非同分者仍须区分。
+    mirror = dict(study, history=[dict(r, unit_id=f"h{i}") for i, r in enumerate(study["history"] * 2)],
+                  predict=[dict(r, x={"wait_hours": 1 + d}) for r, d in
+                           zip(study["predict"], (-1e-12, 0, 1e-12))])
+    centered = run(mirror)
+    require(centered["fit"]["intercept"] == 0 and centered["predictions"][1]["probability"] == 0.5
+            and [p["baseline"] for p in centered["predictions"]] == [0, 1, 1], "镜像中点或邻域方向错误")
+    flat = [dict(unit_id=f"h{i}", observed_at=early, x={"wait_hours": x}, outcome=y)
+            for i, (x, y) in enumerate(zip((0, 1, 2, 3, 3, 5), (0, 1, 1, 0, 0, 0)))]
+    require(run(dict(study, history=flat))["fit"]["gradient_inf"] <= TOL, "接近极小值时线搜索停滞")
     changed = deepcopy(study)
     changed["predict"][-1]["x"]["wait_hours"] = 1e9
     second = run(changed)
@@ -422,7 +445,7 @@ def selftest():
     rejected += common.check_rejection(_optimize, [(1, -1), (1, 1)], [0, 1], max_iter=0)
     rejected += _test_augmented(other, fit2)
     rejected += _test_liuyao_proxy(study)
-    return dict(selftest="ok", synthetic_positive=9, rejected_negative=rejected)
+    return dict(selftest="ok", synthetic_positive=11, rejected_negative=rejected)
 
 
 def main():
