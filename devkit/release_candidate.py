@@ -16,6 +16,7 @@ from pathlib import Path
 
 import build_release as builder
 import check_reading_pipeline as reading
+import research_status
 from build_school_index import research_matrix
 from library.reading.review import digest
 
@@ -476,8 +477,12 @@ def main() -> int:
     if builder.source_identity(revision).get("dirty") is not False:
         errors.append("工作树与提交快照不一致")
     report = {s: inventory(s) for s in builder.SUBJECTS}
+    # 研究包声明可复算的数学范围。书证完整度和安装通过均不能提升现实能力声明。
+    research = research_status.inventory()
     for name, info in report.items():
+        info["research"] = research[name]
         errors.extend(f"{name} {msg}" for msg in blockers(info))
+        print(name, "研究用途，尚未证实超过同题背景基线")
     entries = [e for s in builder.SUBJECTS for e in read(ROOT / s / "data/rules/reviewed.json")["entries"]]
     for host in ("dsh", "codex"):
         texts = delivery_texts(host)

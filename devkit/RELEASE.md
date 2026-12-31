@@ -125,6 +125,8 @@ L3 运行区的 `config/local.json`、`inbox/`、`out/`、`logs/`、`state/` 含
 
 整条规则复核完成后，用 decision_digest 计算归档记录的 decision_sha256。只修订依赖的情形可保留原始 base_implementation_sha256，并把复核者的增量意见按顺序写入 incremental_reviews，每项记录目标、前后实现摘要、复核者、决定和理由。变更须逐次衔接，整条规则的范围仍以原始意见为准。校验器检查证据与版本对应，语义判定与独立性由实际评审者负责。
 
+开发包的 `candidate.json` 按学科记录 `research`，含结构研究范围、文件摘要、主对照与现实增益声明。资料缺失会中止组装。该声明限定本版用途，不能从构建、书证进度或本机反馈自动晋级。新结论须按[现实验证协议](../docs/FORECAST-PROTOCOL.md)独立复验。
+
 执行 `python devkit/release_candidate.py --check` 查看正式发行的阻断项。按逐条凭证重建审定索引，评估第二口径、规则登记、六爻执行表和随包材料。无缓存回归和支持环境验收另行执行。
 
 使用开发包 candidate.json 按科目的 review_targets 领取任务。文档按链接裁剪后的入包字节核对，插件技能按生成后的正文核对。规则目标以 rule/ 开头，摘要覆盖同编号各登记项和所指实现文件。复核者需检查原文上下文、适用范围、反例及执行条件，给出独立意见。逐件记录存放在 library/reading 下，文件名为 delivery-学科代号.json，代号取 bazi、liuyao、dsh 或 codex。缺件按零条处理。
