@@ -84,9 +84,12 @@ def _check_adult(analysis, sealed_at):
 
 
 def _prepare(plan):
-    require(type(plan) is dict and set(plan) in (PLAN, PLAN | {"social_context"}), "计划字段缺失或多余")
+    require(type(plan) is dict and PLAN <= set(plan) <= PLAN | {"social_context", "source_holdout"},
+            "计划字段缺失或多余")
     grouped = "social_context" in plan
     require(not grouped or plan["social_context"] is True, "社群诊断须事前显式启用")
+    holdout = "source_holdout" in plan
+    require(not holdout or (grouped and plan["source_holdout"] is True), "来源留出须与社群诊断同时显式启用")
     group = {k: plan[k] for k in GROUP}
     subject = group["subject"]
     require(isinstance(subject, str) and subject in PILOTS, "无效科别")
@@ -127,7 +130,10 @@ def _prepare(plan):
         # 只绑定在各自的历史或个人收据中。不进入学习器，也不向结果文件回显分组。
         units = [{key: row[key] for key in ("unit_id", "cluster", "source")}
                  for rows in (history, future) for row in rows.values()]
-        social_context.validate_units(dict(group, history=history.values(), pairs=future.values()), units)
+        labels = social_context.validate_units(dict(group, history=history.values(), pairs=future.values()), units)
+        if holdout:
+            counts = social_context.source_counts(history.values(), future.values(), labels)
+            require(counts["overlap"] == 0, "留出来源已出现在训练材料中")
         study["unit_definition"] = "每人首件，允许同簇相关"
     extra = {}
     for uid, row in history.items():
@@ -212,6 +218,9 @@ def _prepare(plan):
                    "按背景错数减增强错数计算，不补位，不能外推或认定结构有独立贡献。")
     if grouped:
         report["social_context"] = dict(scope="descriptive_only")
+        if holdout:
+            report["source_holdout"] = True
+            report["limits"] += "只核对所给来源标签互斥，未证明来源真实或未参与选模。"
     return report, study, design, inputs, stratified, units
 
 
@@ -323,6 +332,11 @@ def run(plan, *, outcomes=None, sealed_sha256=None, registry=None):
                                  for group in ("cluster", "source")
                                  for key in ("equal_weight_flip", "leave_one_out_flip")):
         report["interpretation"] += "群组等权或去掉单组可使结果反向，不能外推至其他人群。"
+    elif units is not None and any(context[g][k] for g in ("cluster", "source")
+                                   for k in ("equal_weight_erases_gain", "leave_one_out_erases_gain")):
+        report["interpretation"] += "群组等权或去掉单组可使表面优势归零。"
+    if units is not None and any(context[g]["insufficient_groups"] for g in ("cluster", "source")):
+        report["interpretation"] += "至少一个分组维度缺少两个有核验的组，不能判断删组稳定性。"
     return report
 
 
@@ -456,6 +470,19 @@ def _check_context(plan, outcomes, ordinary):
                     if k not in ("p_two_sided", "p_underflow", "bootstrap")}
         require(audit[key] == expected, "引入分组改变配对或保留了独立性推断")
     rejected = check_rejection(run, dict(p, social_context=1))
+    rejected += check_rejection(run, dict(p, source_holdout=True))
+    rejected += check_rejection(run, dict(plan, source_holdout=True))
+    unseen = deepcopy(p)
+    for row in unseen["predict"]:
+        row["source"] = "new_site"
+    rejected += check_rejection(run, dict(unseen, source_holdout=1))
+    holdout = dict(unseen, source_holdout=True)
+    require(run(unseen)["sealed_sha256"] != run(holdout)["sealed_sha256"], "留出设置未封存")
+    fresh = deepcopy(o)
+    _bind_fixture(holdout, fresh)
+    held = run(holdout, outcomes=fresh, sealed_sha256=run(holdout)["sealed_sha256"])
+    require(held["source_holdout"] and held["social_context"]["source_counts"] ==
+            dict(training=2, validation=1, overlap=0), "留出来源计数错误")
     for kind, key in (("history", "source"), ("predict", "cluster")):
         altered = deepcopy(p)
         altered[kind][0][key] = "changed"

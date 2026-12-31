@@ -27,6 +27,12 @@ def validate_units(study, units):
     return labels
 
 
+def source_counts(history, pairs, labels):
+    """只统计各来源是否出现。未到期和弃权者也在名单上，不看结局。"""
+    training, enrolled = ({labels[r["unit_id"]][1] for r in rows} for rows in (history, pairs))
+    return dict(training=len(training), validation=len(enrolled), overlap=len(training & enrolled))
+
+
 def _mean(items):
     return sum(items, Fraction()) / len(items) if items else None
 
@@ -37,6 +43,12 @@ def _range(items):
 
 def _flip(delta, alternatives):
     return any(delta * x < 0 for x in alternatives) if delta and alternatives else None
+
+
+def _erases_gain(delta, alternatives):
+    if delta is None or delta <= 0 or not alternatives:
+        return None
+    return min(alternatives) <= 0
 
 
 def _weighted(groups):
@@ -79,15 +91,21 @@ def diagnose(study, as_of, *, units):
     delta, person = _weighted([total] if mature else [])
     report = dict(scope="exploratory_only", real_world_gain="not_established",
                   reference="background_with_fallback", mature=mature, verified=verified,
+                  source_counts=source_counts(history, study["pairs"], labels),
                   missing=mature-verified, missing_discordant=unknown, not_due=len(study["pairs"])-mature,
                   person=person, note="仅检查权重和逐组删除的敏感性。无法排除混杂或证明独立性、因果关系及真实增益。")
     for key, groups in (("cluster", clusters), ("source", sources)):
         equal, stats = _weighted(groups.values())
-        # 去掉一整组后仍按剩余已核人数计算。删除唯一有已核者的组时分母为零，跳过该项。
-        leave = [Fraction(net-d, verified-k) for _, k, d, _ in groups.values() if k < verified]
-        report[key] = dict(stats, groups=len(groups), verified_groups=sum(k > 0 for _, k, _, _ in groups.values()),
-                           equal_weight_flip=_flip(delta, [equal] if equal is not None else []),
+        # 固定预测下，只有实际剔除已核者且仍有可比记录才算一次。未核验组仍参与缺失界。
+        leave = [Fraction(net-d, verified-k) for _, k, d, _ in groups.values() if 0 < k < verified]
+        alternative = [equal] if equal is not None else []
+        verified_groups = sum(k > 0 for _, k, _, _ in groups.values())
+        report[key] = dict(stats, groups=len(groups), verified_groups=verified_groups,
+                           insufficient_groups=verified_groups < 2,
+                           equal_weight_flip=_flip(delta, alternative),
+                           equal_weight_erases_gain=_erases_gain(delta, alternative),
                            leave_one_out_n=len(leave), leave_one_out_person_range=_range(leave),
+                           leave_one_out_erases_gain=_erases_gain(delta, leave),
                            leave_one_out_flip=_flip(delta, leave))
     return report
 
@@ -128,6 +146,16 @@ def selftest():
         require("private_" not in str(result) and result == diagnose(study, t(4), units=units[::-1]),
                 "泄漏标签或依赖行序")
         require(diagnose(study, t(3), units=units)["person"]["observed_delta"] is None, "未到期即比较")
+        # 只在一处完成核验，删除没有已核者的来源不能充当稳定性证据。
+        sparse = [dict(r, source="only") if r["unit_id"] in set("01234567") else r for r in units]
+        single = diagnose(study, t(4), units=sparse)["source"]
+        require(single["insufficient_groups"] and single["leave_one_out_n"] == 0
+                and single["leave_one_out_flip"] is None and single["leave_one_out_person_range"] is None,
+                "没有有效删组比较时误报稳定")
+        tie = [dict(r, source="second") if r["unit_id"] in ("5","6","7") else r for r in units]
+        equal = diagnose(study, t(4), units=tie)["source"]
+        require(equal["observed_delta"] == 0 and equal["equal_weight_erases_gain"]
+                and not equal["equal_weight_flip"], "等权归零与反号混淆")
     rejected = 0
     for patch in ({"cluster": "private_train"}, {"source": "空"}, {"cluster": "a b"}, {"source": None},
                   {"unit_id": "h0"}, {"unit_id": "replacement"}, {"outcome": 1}):
