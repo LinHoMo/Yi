@@ -29,6 +29,22 @@
 
 从 2026-02-19 起连续 60 夜，固定 UTC+8，各取 22:59、23:00、23:59、00:00、00:59、01:00。每模型另检子时 7,200 分钟。A 是此批正式入口。B 和 C 仅作研究。比较 A 与 C 可单看时柱差，比较 B 与 C 可单看日柱差。A 与 B 同时改变两项。连续性无法判别 B 与 C。边界加密的样本不能估计出生者占比。
 
+## 从柱值追到推演标签
+
+固定每晚 23:00。第一组沿用连续 60 夜。第二组从 2000 年元旦起，依时间先后取得每个“月支 × 民用日干支序”的首个时刻，最后一格取于 2007-01-04。每月支 60 格，每日序 12 格。此设计平衡了两项输入，未平衡年柱、月干或历史人群频率。
+
+三模型统一用四柱入口重建，留空性别与公历，分析口径均为 bazi.profile.engine_default。每次检查分析实际消耗的四柱，并用 A 与公历入口复核三个标签。下表每格为标签不同的输入数，左为连续 60 夜，右为均衡 720 格。
+
+| 对照 | 强弱档 | 格局名 | 成败标签 |
+|---|---:|---:|---:|
+| A 与 C，只变时干 | 0 / 0 | 0 / 0 | 10 / 257 |
+| B 与 C，只变日柱 | 24 / 290 | 60 / 720 | 38 / 342 |
+| A 与 B，两者都变 | 24 / 290 | 60 / 720 | 35 / 400 |
+
+均衡组的成败标签中，三者相同 252 格，仅 A 不同 126 格，仅 B 不同 211 格，仅 C 不同 68 格，三者各异 63 格。仅对 A、B 会漏掉 C 单独变化的 68 格。各列有重叠，不可相加。检查 [强弱与取格实现](../bazi/scripts/bazi_factors/strength.py) 可知，当日干和四支固定时，时干不直接进入藏干、月令和支局的基础强弱计分。格局成败还看透干。这里的零变化是机制约束，不能据此删去时干或证明跨口径一致。
+
+计数直接比较 strength 中的 strength、pattern、pattern_cheng_bai 字段。标签改变不等同于吉凶反向。未研究交运日期、终点预测与报告偏好，不因分歧多寡改变正式入口。
+
 ## 交节口径与输入误差分开算
 
 按在库 [节气表说明](../kernel/data/solar_terms/ATTRIBUTION.md)，取主源 sxtwl 2.0.7，北京时间固定偏移，不做历史时区、夏令时或真太阳时校正。1900–2100 年共 73,414 日。以当日零点 M 和交节瞬间 T 为界，整日与瞬间换柱在 [M,T) 内不同。核 M 前一秒、M、T 前一秒及 T。2,412 个节累计 103,929,769 秒，除以全部 6,342,969,600 秒得 1.638503%，除以交节日的秒数得 49.871096%。立春的年界差异包含在月界内。
@@ -50,6 +66,7 @@
 ```powershell
 python -B devkit/research/zi_boundary.py --output scratch/research/zi-study.csv
 python -B devkit/research/check_zi_series.py scratch/research/zi-study.csv
+python -B devkit/research/zi_effects.py --output scratch/research/zi-effects.csv
 python -B devkit/research/calendar_sensitivity.py --write scratch/research
 python -B devkit/research/calendar_sensitivity.py --check scratch/research
 python -B devkit/research/paired_power.py
