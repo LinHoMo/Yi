@@ -17,7 +17,7 @@ PROGRAM = {
                ("motion_effects", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
-          "verify_study", "nonlinear", "event_pilot", "social_context")
+          "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment")
 
 
 def inventory(root=ROOT, subject=None):
@@ -26,7 +26,7 @@ def inventory(root=ROOT, subject=None):
     for name in subjects:
         scope, candidate, next_step, scripts = PROGRAM[name]
         paths = [f"{name}/docs/MATH-MODEL.md", f"{name}/docs/EVENT-PILOT.md",
-                 "docs/FORECAST-PROTOCOL.md", "docs/INTERDISCIPLINARY.md",
+                 "docs/FORECAST-PROTOCOL.md", "docs/INTERDISCIPLINARY.md", "docs/BLIND-ASSIGNMENT.md",
                  *(f"devkit/research/{script}.py" for script in (*scripts, *COMMON))]
         if name == "liuyao":
             paths.append("docs/EVENT-HORIZONS.md")
@@ -50,6 +50,9 @@ def selftest(root=ROOT):
     modules = {"bazi": "bazi_features", "liuyao": "liuyao_direction"}
     owners = {"docs/FORECAST-PROTOCOL.md": set(modules),
               "docs/INTERDISCIPLINARY.md": set(modules),
+              "docs/BLIND-ASSIGNMENT.md": set(modules),
+              "devkit/research/blind_assignment.py": set(modules),
+              "devkit/research/calendar_sensitivity.py": {"bazi"},
               "devkit/research/social_context.py": set(modules),
               "devkit/research/event_pilot.py": set(modules),
               "devkit/research/nonlinear.py": set(modules),
@@ -116,6 +119,7 @@ def replay(subject):
             run("devkit/research/check_zi_series.py", csv)
             run("devkit/research/zi_effects.py")
             run("devkit/research/calendar_sensitivity.py")
+            run("devkit/research/calendar_sensitivity.py", "--selftest", "--json")
         else:
             run("devkit/research/motion_effects.py")
             run("devkit/research/horizon.py", "--selftest", "--json")
@@ -123,6 +127,7 @@ def replay(subject):
                        "devkit/research/verify_study.py"):
             run(script, "--selftest")
         run("devkit/research/nonlinear.py", "--selftest", "--json")
+        run("devkit/research/blind_assignment.py", "--selftest", "--json")
         run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
 
 

@@ -55,6 +55,7 @@ from util import (  # noqa: E402  通用工具（原 narrative_utils，311 批�
     get_palace_first_hexagram,
     get_relation_from_element,
     safe_get,
+    static_day_clash,
 )
 
 # ─── 全局变量 ───
@@ -234,7 +235,7 @@ def step2_identify_use_god(r: dict) -> dict:
     # ---------- 构建输出 ----------
     # 用神位置选择优先级（581 批现行序，逐例对账见 references/liuyao_use_god_two_present.md）：
     # 1. 动爻位置的用神（发动者为主，《增删卜易》两现章「舍其静爻而用动爻」）
-    # 2. 旬空逢日冲／静爻逢日冲暗动
+    # 2. 旬空逢日冲／旺相静爻逢日冲暗动
     # 3. 世爻位置的用神（「持世」为权：《卜筮正宗》第十七问源L3560「舍其闲爻而用持世」）
     # 4. 应爻位置的用神——**仅当应爻自带病/权标记**（旬空／月破／临月建）时压过持世，
     #    否则属书所谓「闲爻」，让位于持世
@@ -315,8 +316,8 @@ def step2_identify_use_god(r: dict) -> dict:
         # 1 旬空逢日冲填实（空亡反被激活）
         if pos_info.get("is_empty") and _is_chong(brk, day_branch):
             return 1
-        # 2 静爻逢日冲暗动（非空，旺相者力强，《增删易》重动轻静）
-        if (not pos_info.get("is_moving")) and (not pos_info.get("is_empty")) and _is_chong(brk, day_branch):
+        # 《增删卜易》833、1396 行。日破不能借暗动抢先，仍按世应、临值等条件参选。
+        if static_day_clash(pos_info, month_branch, day_branch) == "hidden":
             return 2
         # 3 世爻位置（持世为「权」：《卜筮正宗》第十七问「舍其闲爻而用持世」）
         if p == world_position:
@@ -1027,7 +1028,7 @@ def _find_use_god_positions(
     # 用神筛选（《卜筮正宗》）：不做任何预过滤，全部候选交排序层统一决策。
     # 说明（P0-3 修正）：
     #   1) 旬空逢日冲则"填实"有力，动而空须出空方应——空亡候选不可剔除；
-    #   2) 静爻逢日冲为暗动（《增删易》重动轻静），可能优于明动而空的候选；
+    #   2) 旺相静爻逢日冲为暗动，可能优于明动而空的候选；
     #   3) 应位/世位用神在古籍断法中权重极高。
     return positions
 

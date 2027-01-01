@@ -1,4 +1,4 @@
-"""用现行八字内核核验交节窗口，枚举取整敏感性。单进程，离线，默认不写文件。"""
+"""核验交节窗口、取整敏感性及匿名钟面频数下的日界可辨性。离线，默认不写文件。"""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 from collections import Counter
 from datetime import datetime, timedelta
@@ -14,11 +15,15 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "kernel/data/solar_terms/solar_terms_table.json").is_file())
 CORE = ROOT / "bazi/core"
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(CORE))
+from study_common import check_rejection, loads, require  # noqa: E402
 from yishu_core import ganzhi_calendar as gc, solar_terms  # noqa: E402
 
 DAY = 86400
@@ -176,14 +181,146 @@ def results():
     return res, stream.getvalue()
 
 
+CLOCK_LIMIT = 1024 * 1024
+CLOCK_KEYS = {"clock", "count", "offsets", "round_min", "error_min"}
+ANCHOR = datetime(2026, 2, 19)  # 合成日期。日时柱是否相同不依赖选定的日序原点。
+
+
+def clock_bins(rows):
+    require(isinstance(rows, list) and 1 <= len(rows) <= 4096, "钟面频数表须有 1 至 4096 行")
+    seen = set()
+    for i, row in enumerate(rows):
+        where = f"第 {i+1} 行"
+        require(isinstance(row, dict) and row.keys() == CLOCK_KEYS, where + "钟面字段缺失或多余")
+        clock, count, offsets = row["clock"], row["count"], row["offsets"]
+        width, error = row["round_min"], row["error_min"]
+        require(isinstance(clock, str) and re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", clock),
+                where + "仅接受 HH:MM")
+        minute = int(clock[:2])*60 + int(clock[3:])
+        require(type(count) is int and 1 <= count <= 10**9, where + "频数超界")
+        require(isinstance(offsets, list) and 1 <= len(offsets) <= 4 and
+                all(type(z) is int and -720 <= z <= 840 for z in offsets)
+                and len(set(offsets)) == len(offsets), where + "须给出 1 至 4 个不同 UTC 偏移分钟数")
+        require(type(width) is int and width in (0, 1, 5, 15, 30, 60) and
+                (not width or minute % width == 0), where + "取整宽度无效或钟面未对齐")
+        require(type(error) is int and 0 <= error <= 120, where + "钟差须为 0 至 120 分钟")
+        key = minute, tuple(sorted(offsets)), width, error
+        require(key not in seen, where + "重复分组，请先合计频数")
+        seen.add(key)
+        yield count, [(minute + 480 - z)*60 for z in offsets], width, error
+
+
+def possible_hours(centers, width, error):
+    # 日、时柱在每个整点间不变。保留跨日的小时序号，不把 00:00 折回同一天。
+    # 取整半格向上，零宽度表示截到分钟。区间右端不含，故减一秒再整除。
+    lo = -width*30 - error*60
+    hi = (width*30 if width else 60) + error*60
+    return {h for c in centers for h in range((c+lo)//3600, (c+hi-1)//3600 + 1)}
+
+
+def clock_audit(rows):
+    from zi_boundary import MODELS, pillars
+
+    bounds = {k: [0, 0] for k in ("recorded", "rounded", "with_error")}
+    pairs = {k: [0, 0] for k in ("AB", "AC", "BC")}
+    unstable = dict.fromkeys(MODELS, 0)
+    cache = {}
+    total = multi = eligible = 0
+    for count, centers, width, error in clock_bins(rows):
+        total += count
+        multi += count * (len(centers) > 1)
+        support = {"recorded": possible_hours(centers, 0, 0),
+                   "rounded": possible_hours(centers, width, 0),
+                   "with_error": possible_hours(centers, width, error)}
+        inside = {key: {h for h in hours if h % 24 == 23} for key, hours in support.items()}
+        for key, candidates in support.items():
+            bounds[key][0] += count * (inside[key] == candidates)
+            bounds[key][1] += count * bool(inside[key])
+        hours = support["with_error"]
+        eligible += count * (len(centers) == 1 and inside["with_error"] == hours)
+        # 每个候选钟面同时喂给三种口径。禁止配对两种不同的假想真时刻。
+        for h in hours:
+            if h not in cache:
+                t = ANCHOR + timedelta(hours=h)
+                cache[h] = {m: pillars(t, m) for m in MODELS}
+        for model in MODELS:
+            unstable[model] += count * (len({cache[h][model] for h in hours}) > 1)
+        for pair, values in pairs.items():
+            a, b = pair
+            different = {h for h in hours if cache[h][a] != cache[h][b]}
+            assert different == inside["with_error"], "口径分歧与纯钟面窗口不符"
+            values[0] += count * (different == hours)
+            values[1] += count * bool(different)
+    return dict(n=total, reference="UTC+08:00 [23:00,24:00)", window_bounds=bounds,
+                multiple_offsets=multi, unique_offset_always_in_window=eligible,
+                day_hour_unstable=unstable, pair_disagreement_bounds=pairs,
+                scope="calendar_only", real_world_gain="not_established")
+
+
+def read_clocks(path):
+    with path.open("rb") as stream:
+        data = stream.read(CLOCK_LIMIT + 1)
+    require(len(data) <= CLOCK_LIMIT, "钟面频数表超过 1 MiB")
+    return clock_audit(loads(data.decode("utf-8-sig")))
+
+
+def clock_selftest():
+    from zi_boundary import pillars
+
+    # 用普通日序和钟面算出日时编码，遍历六十日，核对合成原点与配对差异。
+    for i in range(60*24):
+        t = ANCHOR + timedelta(hours=i)
+        day, hour = divmod(i, 24)
+        z = int(hour == 23)
+        branch = ((hour+1)//2) % 12
+        for mode, d, seed in (("A", day, day), ("B", day+z, day+z), ("C", day, day+z)):
+            stem = (2*seed + branch) % 10
+            assert pillars(t, mode) == (gc.ganzhi_pair(d), gc.HEAVENLY_STEMS[stem] + gc.EARTHLY_BRANCHES[branch])
+    base = dict(clock="23:30", count=1, offsets=[480], round_min=0, error_min=0)
+    rows = [base, dict(base, clock="23:00", count=2, round_min=60),
+            dict(base, clock="00:00", count=4, round_min=60),
+            dict(base, clock="23:59", count=8, error_min=1),
+            dict(base, clock="00:30", count=16, offsets=[480, 540]),
+            dict(base, clock="12:00", count=32)]
+    out = clock_audit(rows)
+    assert out["n"] == 63 and out["multiple_offsets"] == 16
+    assert out["window_bounds"] == dict(recorded=[11, 27], rounded=[9, 31], with_error=[1, 31])
+    assert out["day_hour_unstable"] == dict(A=30, B=2, C=30)
+    assert out["pair_disagreement_bounds"] == dict(AB=[1, 31], AC=[1, 31], BC=[1, 31])
+    assert out["unique_offset_always_in_window"] == 1
+    assert clock_audit([dict(base, offsets=[480, 510])])["unique_offset_always_in_window"] == 0
+    assert possible_hours([23*3600+30*60], 0, 29) == {23}
+    assert possible_hours([0], 1, 0) == {-1, 0}
+    bad = [[], [base, base], [base]*4097, [dict(base, offsets=[480, 540]), dict(base, offsets=[540, 480])]]
+    bad += [[dict(base, **change)] for change in (
+        dict(outcome=1), dict(clock="24:00"), dict(offsets=[]), dict(offsets=[True]),
+        dict(offsets=[841]), dict(offsets=[480, 480]), dict(count=False), dict(count=0),
+        dict(round_min=60), dict(round_min=True), dict(error_min=-1), dict(error_min=121))]
+    rejected = sum(check_rejection(clock_audit, rows) for rows in bad)
+    rejected += check_rejection(loads, '[{"count":1,"count":2}]')
+    return dict(selftest="ok", calendar_hours=60*24, rejected=rejected, synthetic=out)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", type=Path, metavar="DIR", help="写入指定目录的逐节明细与汇总")
     mode.add_argument("--check", type=Path, metavar="DIR", help="逐字节比对指定目录的逐节明细与汇总")
+    mode.add_argument("--clock-audit", type=Path, metavar="FILE", help="以 JSON 钟面频数表复核三种日界的可辨性")
+    mode.add_argument("--selftest", action="store_true", help="合成钟面频数、纯日历对照与非法输入自检")
+    parser.add_argument("--json", action="store_true", help="钟面复核或自检输出紧凑 JSON")
     args = parser.parse_args()
     if not __debug__:
         parser.error("复核依赖断言，请勿使用 -O")
+    if args.clock_audit or args.selftest:
+        try:
+            report = clock_selftest() if args.selftest else read_clocks(args.clock_audit)
+        except (ValueError, OSError, RecursionError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(report, ensure_ascii=False, indent=None if args.json else 2))
+        return
+    if args.json:
+        parser.error("--json 仅适用于 --clock-audit 或 --selftest")
     res, details = results()
     files = {"calendar-windows.csv": details,
              "calendar-summary.json": json.dumps(res, ensure_ascii=False, indent=2)+"\n"}

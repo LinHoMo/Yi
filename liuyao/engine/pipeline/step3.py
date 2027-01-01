@@ -24,9 +24,6 @@ _S3 = _labels.load("step3")
 from yishu_core.symbols import BRANCH_ELEMENTS, KE_CYCLE, SHENG_CYCLE  # noqa: E402  象数基元唯一真值源
 
 
-from chain_tables import _BRANCH_CLASHES
-
-
 from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §六-6）
     _branch_element,
     _combined_strength as _combined_strength_for_hm,
@@ -40,6 +37,7 @@ from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §
     element_strength_in_month,
     get_twelve_growth_stage,
     safe_get,
+    static_day_clash,
     strength_to_score,
 )
 from chain_verdicts import STRENGTH_SUMMARY_SAY, VOID_KIND_LABELS  # noqa: E402  断语表装载
@@ -95,6 +93,10 @@ def step3_analyze_strength(r: dict) -> dict:
                     use_god_element = _branch_element(yao.get("earthly_branch", ""))
                     break
 
+    # 《增删卜易》833、1506 行。卦面静爻的日冲独立于取用，伏神同位也只查飞爻。
+    hidden_movement = _detect_hidden_movement(
+        day_branch, yao_lines, month_element, day_element, month_branch=month_branch
+    )
     # 伏藏用神走独立评估分支（旺衰以伏神飞伏关系为主）
     handled, fu_result = resolve_fu_cang_result(
         selected_use_god, step2_data, use_god_category,
@@ -102,6 +104,9 @@ def step3_analyze_strength(r: dict) -> dict:
         can_emerge=_real_hidden_can_emerge(r, use_god_category),
     )
     if handled:
+        if fu_result.get("has_fu_cang"):
+            # 仅补卦面明细。伏神本身不作暗动，也不叠加明爻的暗动分数。
+            fu_result["hidden_movement"] = hidden_movement
         # 伏神先过引出条件，再辨临日是否另受动克。飞伏计分仍由本段独立计算。
         if (fu_result.get("month_break_recoverable") and selected_use_god
                 and selected_use_god.get("is_at_day") and month_break_support(
@@ -158,7 +163,8 @@ def step3_analyze_strength(r: dict) -> dict:
     month_break_modifier_reason = mb["month_break_modifier_reason"]
 
     # ---------- 3.6: 暗动修正 ----------
-    ad = compute_an_dong(selected_use_god, day_branch, god_month_score)
+    ad = compute_an_dong(selected_use_god, day_branch, god_month_score,
+                         month_branch=month_branch, empty_branches=empty)
     is_an_dong = ad["is_an_dong"]
     an_dong_modifier = ad["an_dong_modifier"]
     an_dong_modifier_reason = ad["an_dong_modifier_reason"]
@@ -278,9 +284,6 @@ def step3_analyze_strength(r: dict) -> dict:
     yuan_shen_relation = _element_to_relation(yuan_shen_elem, palace_element) if yuan_shen_elem else ""
     ji_shen_relation = _element_to_relation(ji_shen_elem, palace_element) if ji_shen_elem else ""
 
-    hidden_movement = _detect_hidden_movement(
-        day_branch, yao_lines, month_element, day_element
-    )
     hidden_movement_modifier = 0.0
     hidden_movement_reason = ""
     if hidden_movement:
@@ -437,8 +440,9 @@ def _detect_hidden_movement(
     yao_lines: list[dict],
     month_element: str = "",
     day_element: str = "",
+    *, month_branch: str = "",
 ) -> list[dict]:
-    """暗动检测（《卜筮正宗》《增删卜易》）：静爻遇日冲 → 旺%70/中%40/衰%30；月休囚+日冲=日破。"""
+    """月旺相受日冲方可暗动。月日合分仅分配已成立的暗动力量。"""
     if not day_branch or not yao_lines:
         return []
 
@@ -447,47 +451,32 @@ def _detect_hidden_movement(
         "旺": ("暗动(旺相，七分布动)", 0.7, "强"),
         "相": ("暗动(旺相，七分布动)", 0.7, "强"),
         "中和": ("暗动(中和，中力)", 0.4, "中"),
-        "偏弱": ("暗动(休囚，三分力)", 0.2, "弱"),
-        "衰": ("日破(月休逢冲，此爻无用)", 0.0, "无"),
     }
 
     hidden_moved = []
     for yao in yao_lines:
-        if yao.get("is_moving") or yao.get("moving"):
+        yao_branch = yao.get("earthly_branch") or yao.get("branch")
+        elem = _branch_element(yao_branch)
+        # 兼容旧接口只给出月五行。冲空爻也须另有月旺相且不月破，才计暗动。
+        score = (strength_to_score(element_strength_in_month(elem, month_element))
+                 if not month_branch and month_element else None)
+        if static_day_clash(yao, month_branch, day_branch, None, month_score=score) != "hidden":
             continue
-        yao_branch = yao.get("earthly_branch", "") or yao.get("branch", "")
-        if not yao_branch:
-            continue
-        if _BRANCH_CLASHES.get(yao_branch) == day_branch:
-            elem = _branch_element(yao_branch)
-
-            # 计算旺衰等级
-            if month_element and day_element:
-                overall = _combined_strength_for_hm(elem, month_element, day_element)
-            else:
-                overall = "中和"  # fallback if no month/day info
-
-            label, weight, effect_strength = STRENGTH_MAP.get(
-                overall, ("暗动", 0.5, "中")
-            )
-
-            # 日破（weight=0）之爻 → 无任何作用 → 完全跳过
-            if weight == 0.0:
-                continue
-
-            relation = yao.get("six_relation", "")
-            role = relation if relation else "静爻"
-            hidden_moved.append({
-                "position": yao.get("position"),
-                "name": _pos_to_name(yao.get("position", 0)),
-                "branch": yao_branch,
-                "element": elem,
-                "relation": role,
-                "type": label,
-                "effect_strength": effect_strength,
-                "source": "日冲",
-                "weight": weight,
-            })
+        overall = _combined_strength_for_hm(
+            elem, _branch_element(month_branch) if month_branch else month_element,
+            day_element or _branch_element(day_branch))
+        label, weight, effect_strength = STRENGTH_MAP[overall]
+        hidden_moved.append({
+            "position": yao.get("position"),
+            "name": _pos_to_name(yao.get("position", 0)),
+            "branch": yao_branch,
+            "element": elem,
+            "relation": yao.get("six_relation") or "静爻",
+            "type": label,
+            "effect_strength": effect_strength,
+            "source": "日冲",
+            "weight": weight,
+        })
 
     return hidden_moved
 
@@ -553,7 +542,7 @@ def _real_hidden_can_emerge(r: dict, use_god_category: str):
     （can_emerge = emerge_score > 0，判据即《增删卜易·飞伏神章》源L1055「伏神有用者
     有六」/源L1058「伏神终不得出者有五」），落在
     `advanced_analysis.hidden_spirit_analysis.details[]`（按 missing_relation 匹配用神
-    六亲）。advanced 缺席或卦中无该六亲伏藏记录时返回 None，由调用方保留保守默认。
+    六亲）。缺少匹配记录或明确的布尔判据时返回 None，由调用方保留保守默认。
     """
     adv = (r.get("advanced_analysis") or {}) if isinstance(r, dict) else {}
     hs = adv.get("hidden_spirit_analysis") or {}
@@ -561,7 +550,8 @@ def _real_hidden_can_emerge(r: dict, use_god_category: str):
         return None
     for det in hs.get("details") or []:
         if isinstance(det, dict) and det.get("missing_relation") == use_god_category:
-            return bool(det.get("can_emerge"))
+            state = det.get("can_emerge")
+            return state if type(state) is bool else None
     return None
 
 
@@ -875,22 +865,23 @@ def compute_month_break_modifier(
     }
 
 
-def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: float) -> dict:
+def compute_an_dong(selected_use_god: dict, day_branch: str, god_month_score: float,
+                    *, month_branch: str = "", empty_branches=()) -> dict:
     """3.6 暗动识别：旺相受日冲为暗动（乘数 0.7）；休囚受日冲为日破（结构标记，不扣分）。"""
     is_an_dong = False
     an_dong_modifier = 1.0
     an_dong_modifier_reason = ""
-    # 暗定义：旺相之爻受日冲
-    if not selected_use_god.get("is_moving", False):  # 不是动爻才是暗动
-        if _is_chong(selected_use_god.get("earthly_branch", ""), day_branch):
-            if god_month_score >= 4:  # 旺相受日冲为暗动
-                is_an_dong = True
-                an_dong_modifier = 0.7
-                an_dong_modifier_reason = "旺爻受日冲为暗动，有动意而力稍逊"
-            else:  # 休囚受日冲为日破：只标记，现行不扣分（口径待裁，见 CHANGELOG 2026-11-25）
-                is_an_dong = False
-                an_dong_modifier = 0.3
-                an_dong_modifier_reason = "休囚之爻受日冲为日破；是否扣分及幅度无逐字书证，现行不扣分"
+    clash = static_day_clash(selected_use_god, month_branch, day_branch, empty_branches,
+                             month_score=god_month_score)
+    # 冲空由旬空层解释。有独立月旺相依据时沿用原有暗动乘数，衰弱不另判日破。
+    if clash == "hidden" or (clash == "void" and static_day_clash(
+            selected_use_god, month_branch, day_branch, None, month_score=god_month_score) == "hidden"):
+        is_an_dong = True
+        an_dong_modifier = 0.7
+        an_dong_modifier_reason = "旺爻受日冲为暗动，有动意而力稍逊"
+    elif clash == "broken":
+        an_dong_modifier = 0.3
+        an_dong_modifier_reason = "月令衰弱之爻受日冲为日破；是否扣分及幅度无逐字书证，现行不扣分"
     return {
         "is_an_dong": is_an_dong,
         "an_dong_modifier": an_dong_modifier,

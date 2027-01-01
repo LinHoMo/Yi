@@ -453,6 +453,90 @@ def test_month_period_is_filtered_before_ranking_and_day_questions_keep_their_un
     assert not timing.requested_unit("回款何年月日到账")
 
 
+def test_day_break_does_not_supply_a_missing_month_in_report():
+    from render import render
+
+    c = chart("manual", "朋友会在几月回复我的消息？", yao="7,8,7,8,7,8", datetime_str="2026-03-08 09:30")
+    a = analyze(c)
+    strength = a["thinking_chain"]["step3_strength_analysis"]
+    assert strength["use_god_branch"] == "亥" and "日破" in strength["an_dong_modifier_reason"]
+    assert not any(strength[k] for k in ("is_empty", "is_month_break", "is_an_dong"))
+    months = a["conclusion"]["应期窗口"]["分级候选"]
+    assert [(r["token"], r["rule"]) for r in months] == [
+        ("巳月", "用神安静，逢冲之月"), ("亥月", "用神值月")]
+    line, = [s for s in render(a).splitlines() if "只供核对进展" in s]
+    assert "巳月" in line and "亥月" in line and "未月" not in line
+
+
+@pytest.mark.parametrize("date,hidden,void", [
+    ("2026-01-04", False, True),   # 月休冲空，曾误引两条暗动
+    ("2026-04-24", False, True),   # 冲空又逢月破
+    ("2026-02-04", True, True),    # 非用神冲空，独立月旺
+    ("2026-12-21", True, True),    # 用神冲空，独立月旺
+    ("2026-09-04", True, False),   # 真暗动
+    ("2026-03-08", False, False),  # 日破
+])
+def test_day_clash_tags_quotes_and_display_agree(date, hidden, void):
+    import chain_assembly as assembly
+    from narrate import brief
+    from visualization import generate_hexagram_diagram
+
+    a = analyze(chart("manual", "朋友会在几月回复我的消息？", yao="7,8,7,8,7,8", datetime_str=date + " 09:30"))
+    t = a["thinking_chain"]
+    assert ("暗动" in t["pattern_tags"]) is hidden and ("冲空" in t["pattern_tags"]) is void
+    assert assembly._pattern_matches("暗动", a["advanced_analysis"], a) is hidden
+    assert t["step4_change_analysis"]["has_hidden_movement"] is hidden
+    assert t["step5_synthesis"]["hidden_movement_count"] == int(hidden)
+    assert ("另见暗动" in brief(a)) is hidden
+    assert ("暗动" in generate_hexagram_diagram(a)) is hidden
+    quotes = [q["pattern"] for q in t["step5_synthesis"]["classical_quotes"]]
+    if not hidden:
+        assert "暗动" not in quotes
+    elif date == "2026-12-21":
+        assert "暗动" in quotes
+
+
+def test_day_clash_replay_ignores_negative_text_and_legacy_flags():
+    import chain_assembly as assembly
+
+    step3 = {"summary_text": "当前不作暗动", "is_an_dong": False}
+    step4 = {"details": [{"change_type": "无暗动"}]}
+    assert "暗动" not in assembly._collect_pattern_tags({}, step3, step4, {})
+    hm = {"has_hidden_movement": False, "details": [{"type": "冲空则实"}]}
+    ctx = {"advanced_analysis": {"hidden_movement": hm}}
+    tags = assembly._collect_pattern_tags(ctx, step3, {}, {})
+    assert "冲空" in tags and "暗动" not in tags
+    raw = chart("manual", "朋友会在几月回复我的消息？", yao="7,8,7,8,7,8", datetime_str="2026-03-08 09:30")
+    legacy = {"has_hidden_movement": True, "details": [{"type": "暗动(休囚，三分力)"}]}
+    raw["advanced_analysis"] = {"hidden_movement": legacy}
+    step3["hidden_movement"] = legacy["details"]
+    assert "暗动" not in assembly._collect_pattern_tags(raw, step3, {}, {})
+    assert not assembly._pattern_matches("暗动", raw["advanced_analysis"], raw)
+    assert "暗动" not in assembly._collect_pattern_tags({}, step3, {}, {})
+    assert assembly._pattern_matches("暗动", {"hidden_movement": {
+        "hidden_moving_yao": [{"type": "暗动(旺相，七分布动)"}]}}, {})
+
+
+@pytest.mark.parametrize("month,day,moving,empty,expected", [
+    ("酉", "巳", "未", "", "卯丑"),   # 旺相静亥与明未，日巳月酉另成一组
+    ("子", "巳", "未", "", "卯"),
+    ("寅", "巳", "未", "", ""),       # 休囚日破
+    ("巳", "巳", "未", "", ""),       # 又逢月破
+    ("酉", "巳", "未", "戌亥", "丑"),  # 冲空另论，保留日月独立补丑
+    ("寅", "巳", "亥未", "", "卯"),   # 同支明动
+    ("亥", "巳", "未", "戌亥", "卯"),  # 同支月建
+    ("寅", "亥", "未", "", "卯"),     # 同支日辰
+    ("寅", "巳", "卯未", "", ""),     # 暂缓静亥也不能反推新增缺亥
+])
+def test_sanhe_month_requires_independent_support(month, day, moving, empty, expected):
+    lines = [_yao(1, "戌", "官鬼"), _yao(2, "亥", "妻财")]
+    lines += [_yao(pos, b, "", moving=True) for pos, b in enumerate(moving, 3)]
+    ranks = timing._rank_candidates(_r(lines, list(empty), ""), "戌", "土", "中和",
+                                    False, False, day, month, _s2("其他", "戌", 1), "应速")
+    reason = timing.YINGQI_TXT["sanhe_lack_branch_month"]["text"]
+    assert {token for token, rule in ranks if rule == reason} == {b + "月" for b in expected}
+
+
 def test_calendar_periods_use_local_wall_time_and_only_tabulated_boundaries():
     # 2026 立春在北京时间 2 月 4 日 04:01:51，对应纽约 2 月 3 日 15:01:51。
     pool = {"yingqi_years": ["巳年"]}

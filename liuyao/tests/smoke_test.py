@@ -119,6 +119,21 @@ def _tc(result: dict, *keys, default=None):
         return default
 
 
+def _only_day_break(result: dict) -> bool:
+    """《增删卜易》833、1506 行，休囚静爻受日冲，不能再当暗动。"""
+    enhanced = _seg(result, "hidden_movement")
+    strength = _tc(result, "thinking_chain", "step3_strength_analysis", default={})
+    detail, = enhanced["details"]
+    return (
+        detail["position"] == strength["use_god_position"] == 6
+        and detail["month_strength"] == "囚" and detail["is_day_break"]
+        and detail["line_score"] == 0 and not enhanced["has_hidden_movement"]
+        and "日破" in strength["an_dong_modifier_reason"] and not strength["is_an_dong"]
+        and not strength["hidden_movement"] and strength["hidden_movement_modifier"] == 0
+        and _tc(result, "thinking_chain", "step5_synthesis", "hidden_movement_count") == 0
+    )
+
+
 # ===========================================================================
 # Coverage test definitions — one per analysis segment
 # ===========================================================================
@@ -144,8 +159,10 @@ COVERAGE_TESTS = [
         yao_values=[7, 8, 7, 8, 7, 8],        # 上离下坎 = 既济卦(?), 有丑爻
         date=(2024, 7, 6, 10),                # 未日(地支未)冲丑
         question="此事能否成功",
-        expected_check="len(hidden_movement[details]) > 0",
-        assertion_fn=lambda r: len(_seg(r, "hidden_movement").get("details", [])) > 0,
+        expected_check="旺相暗动触发，不能只剩日破明细",
+        assertion_fn=lambda r: _seg(r, "hidden_movement").get("has_hidden_movement")
+            and any(row["type"].startswith("暗动") and row["line_score"] > 0
+                    for row in _seg(r, "hidden_movement")["details"]),
     ),
 
     # ── 3. 月破分析: 月冲破爻 ─────────────────────────────────────
@@ -164,12 +181,14 @@ COVERAGE_TESTS = [
     CoverageTest(
         id="cov_04",
         target_segment="triple_combo",
-        description="三合局 — 乾卦申子辰成水局",
-        yao_values=[7, 7, 7, 7, 7, 7],        # 乾为天宫卦, 申子辰
-        date=(2024, 6, 15, 10),
+        description="三合局 — 乾卦申子辰两动一静，另组动数不足",
+        yao_values=[9, 7, 9, 7, 7, 7],
+        date=(2026, 1, 10, 10),
         question="合作之事",
-        expected_check="has_triple_combo == True",
-        assertion_fn=lambda r: _seg(r, "triple_combo").get("has_triple_combo", False) is True,
+        expected_check="仅申子辰水局满足两动，寅午戌只在待用项",
+        assertion_fn=lambda r: _seg(r, "triple_combo")["has_triple_combo"]
+            and [(d["element"], d["moving_count"]) for d in _seg(r, "triple_combo")["details"]] == [("水", 2)]
+            and [d["element"] for d in _seg(r, "triple_combo")["pending_details"]] == ["火"],
     ),
 
     # ── 5. 进退神: 动爻化进退 ─────────────────────────────────────
@@ -480,13 +499,11 @@ STEP5_ADJ_TESTS = [
         target_segment="step5",
         target_step5_adj="combo_break_adjustment",
         description="三合破局 — 三合局被日冲破局触发惩罚",
-        yao_values=[7, 7, 7, 7, 7, 7],        # 乾卦申子辰合水
-        date=(2024, 7, 10, 10),               # 午日破子(三合破局)
+        yao_values=[9, 7, 9, 7, 7, 7],        # 乾卦申子辰两动一静
+        date=(2026, 1, 12, 10),               # 戌日冲辰
         question="团队合作",
-        expected_check="combo_break_adjustment < 0 or analysis ran",
-        assertion_fn=lambda r: isinstance(
-            _tc(r, "thinking_chain", "step5_synthesis", "combo_break_adjustment", default=None), (int, float)
-        ),
+        expected_check="两动后再核破局，combo_break_adjustment < 0",
+        assertion_fn=lambda r: _tc(r, "thinking_chain", "step5_synthesis", "combo_break_adjustment") < 0,
     ),
 
     # ── S5-8: 随官入墓(officer_tomb) ──────────────────────────────
@@ -621,6 +638,32 @@ BOUNDARY_TESTS = [
         expected_check="advanced_analysis 非空（多冲场景须真的跑出增强段）",
         assertion_fn=lambda r: isinstance(r.get("advanced_analysis", {}), dict)
             and len(r.get("advanced_analysis", {})) > 0,
+        is_boundary=True,
+    ),
+    CoverageTest(
+        id="bnd_05",
+        target_segment="boundary_hidden_movement",
+        description="日破 — 上爻寅木丑月受申日冲，不能兼作暗动",
+        yao_values=[8, 8, 7, 8, 8, 7],
+        date=(2026, 1, 10, 10),
+        question="静中求动",
+        expected_check="用神和增强均标日破，暗动计数和加分为零",
+        assertion_fn=_only_day_break,
+        is_boundary=True,
+    ),
+    CoverageTest(
+        id="bnd_06",
+        target_segment="boundary_triple_combo",
+        description="三合待用 — 只有辰爻暗动，不能当作两爻发动",
+        yao_values=[7, 7, 7, 7, 7, 7],
+        date=(2024, 6, 15, 10),
+        question="合作之事",
+        expected_check="《卜筮全书》5512 行，一动不合起两爻，只核子月破，不把辰暗动又当日破",
+        assertion_fn=lambda r: not _seg(r, "triple_combo")["has_triple_combo"]
+            and not _seg(r, "triple_combo")["details"]
+            and any(d["hidden_count"] == 1 for d in _seg(r, "triple_combo")["pending_details"])
+            and [x for d in _seg(r, "triple_combo")["pending_details"] for x in d["material_issues"]] == ["子月破"]
+            and _tc(r, "thinking_chain", "step5_synthesis", "combo_break_reason").endswith("子月破"),
         is_boundary=True,
     ),
 ]

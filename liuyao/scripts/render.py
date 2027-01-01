@@ -91,7 +91,8 @@ def _summary_block(a: dict, narrative: dict) -> list[str]:
                      + (f"（{oh.get('palace') or ''}宫）" if oh.get("palace") else ""))
     ch = a.get("changed_hexagram") or {}
     if ch.get("name"):
-        lines.append(f"- **变卦**：{ch['name']}")
+        hidden = ((a.get("thinking_chain") or {}).get("step3_strength_analysis") or {}).get("hidden_movement")
+        lines.append(f"- **变卦**：{ch['name']}" + ("，另见暗动" if hidden else ""))
     return lines
 
 

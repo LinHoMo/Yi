@@ -89,6 +89,14 @@ def _use_bound(analysis, use):
 
 
 def _direction(chain, conclusion):
+    synthesis = chain["step5_synthesis"]
+    # 旧档可省略敏感性记录。已记录的分档翻转不能压成单向特征。
+    if "material_sensitivity" in synthesis:
+        sensitivity = synthesis["material_sensitivity"]
+        if not isinstance(sensitivity, dict) or type(sensitivity.get("flip")) is not bool:
+            return _skip("invalid_structure")
+        if sensitivity["flip"]:
+            return _skip("conflict")
     judgment = conclusion["judgment"]
     direction = judgment["direction"]
     if direction not in ("成", "不成"):
@@ -98,7 +106,6 @@ def _direction(chain, conclusion):
             or confidence not in ("高", "中", "低")
             or not (judgment["base_cell"] == judgment["cell"] == f"{direction}·{confidence}")):
         return _skip("judgment_mismatch")
-    synthesis = chain["step5_synthesis"]
     primary = synthesis["verdict"]
     if primary not in ("吉", "大吉", "凶", "大凶"):
         return _skip("unclear_primary")
@@ -260,6 +267,19 @@ def selftest():
     recorded["thinking_chain"]["step5_synthesis"]["direction_caps"] = [{"rule_id": "liuyao.hex_liuchong"}]
     common.require(research_feature(recorded, sealed_at=seal, window_end=end)["status"] == "ok",
                    "一致的原盘合冲记录被误拒")
+    for sample in (analysis, recorded):
+        row = deepcopy(sample)
+        row["thinking_chain"]["step5_synthesis"]["material_sensitivity"] = {"flip": False}
+        common.require(research_feature(row, sealed_at=seal, window_end=end) ==
+                       dict(status="ok", reason="proxy_only", x={"liuyao_proxy": 1})
+                       and extract(row, sealed_at=seal, window_end=end) == _skip("unbound_horizon"),
+                       "未翻转时应保留通用方向但不代答限时事件")
+        row["thinking_chain"]["step5_synthesis"]["material_sensitivity"]["flip"] = True
+        alert_cases.append((row, "conflict"))
+        for value in (None, [], False, {}, {"flip": None}, {"flip": 0}, {"flip": 1}, {"flip": "false"}):
+            invalid = deepcopy(sample)
+            invalid["thinking_chain"]["step5_synthesis"]["material_sensitivity"] = value
+            alert_cases.append((invalid, "invalid_structure"))
     for key in _HEX_CLAIMS:
         row = deepcopy(recorded)
         row["advanced_analysis"]["clash_harmony"]["hexagram_type"] = "无明确合冲"
@@ -268,7 +288,7 @@ def selftest():
     for row, reason in alert_cases:
         common.require(extract(row, sealed_at=seal, window_end=end) == _skip(reason)
                        and research_feature(row, sealed_at=seal, window_end=end) ==
-                       dict(status="abstain", reason=reason, x=None), "原盘告警或合冲矛盾漏检")
+                       dict(status="abstain", reason=reason, x=None), "原盘告警、合冲矛盾或分档翻转漏检")
     later, a, b = fixture_later()
     common.require(common.timestamp(a) - common.timestamp(seal) >= timedelta(days=10)
                    and research_feature(later, sealed_at=a, window_end=b)["x"] == {"liuyao_proxy": 1}

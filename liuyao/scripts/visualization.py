@@ -35,7 +35,7 @@ _SVG_STYLE = (
 )
 
 
-def _line_summary(yao: dict) -> str:
+def _line_summary(yao: dict, *, hidden: bool = False) -> str:
     """一爻的文字等价（供读屏与 <desc>）：位/六神/六亲/支/世应/空/动。"""
     bits = [f"第{yao.get('position', '?')}爻"]
     for key in ("six_spirit", "six_relation", "earthly_branch"):
@@ -48,7 +48,7 @@ def _line_summary(yao: dict) -> str:
         bits.append("应")
     if yao.get("is_empty"):
         bits.append("旬空")
-    bits.append("动" if yao.get("is_moving") else "静")
+    bits.append("动" if yao.get("is_moving") else "暗动" if hidden else "静")
     return " ".join(bits)
 
 
@@ -128,7 +128,11 @@ def generate_hexagram_diagram(result_data, width=700, height=240, layout="wide")
     hidden = (result_data.get("thinking_chain") or {}).get("step3_strength_analysis", {}).get("hidden_movement")
     still = "（无明动，另见暗动）" if hidden else "（静卦无变）"
     title_text = f"卦盘：本卦 {orig_name}" + (f"，变卦 {changed.get('name', '?')}" if changed else still)
-    desc_text = "；".join(_line_summary(y) for y in (orig.get("yao_lines", []) or [])) or "无爻线数据"
+    if hidden and changed:
+        title_text += "，另见暗动"
+    hidden_positions = {row["position"] for row in hidden or [] if isinstance(row, dict) and "position" in row}
+    desc_text = "；".join(_line_summary(y, hidden=y.get("position") in hidden_positions)
+                         for y in (orig.get("yao_lines", []) or [])) or "无爻线数据"
     if changed:
         desc_text += "。变爻位：" + ("、".join(str(p) for p in (changed.get("changed_lines") or [])) or "无")
 
@@ -145,7 +149,7 @@ def generate_hexagram_diagram(result_data, width=700, height=240, layout="wide")
     ]
 
     title_l = f"本卦：{orig_name}（{orig.get('palace', '?')}宫 {orig.get('generation', '?')}）"
-    if hidden and not changed:
+    if hidden:
         title_l += " · 另见暗动"
     if narrow:
         parts.append(f'<text x="170" y="30" text-anchor="middle" class="hex-title">{html.escape(title_l)}</text>')

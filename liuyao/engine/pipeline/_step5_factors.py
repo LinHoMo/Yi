@@ -117,7 +117,7 @@ def build_factor_contributions(adj: dict, r: dict) -> list:
         })
     if combo_break_adjustment != 0:
         factor_contributions.append({
-            "name": "三合局破",
+            "name": "三合受损",
             "factor": "combo",
             "score": round(combo_break_adjustment, 2),
             "reason": _user_reason(combo_break_reason, FREASON["combo_break"]["text"])

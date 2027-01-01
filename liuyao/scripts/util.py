@@ -285,15 +285,35 @@ def moving_births_use(yao_lines: list, element: str, month_branch: str, day_bran
     return any(generating_lines(yao_lines, element, month_branch, day_branch))
 
 
+def static_day_clash(line: dict, month_branch: str, day_branch: str, empty_branches=(),
+                     *, month_score: float | None = None) -> str:
+    """《增删卜易》692、833、1506 行。静爻日冲先辨冲空，另辨月破、月令旺衰。
+
+    传 None 表示另核冲空爻有无独立的月旺相依据。冲空本身不能补足月令。
+    month_score 只兼容旧接口仅有月分的调用，非月日合分。
+    """
+    branch = line.get("earthly_branch") or line.get("branch")
+    if line.get("is_moving") or line.get("moving") or not _is_chong(branch, day_branch):
+        return ""
+    if empty_branches is not None and (line.get("is_empty") or branch in empty_branches):
+        return "void"
+    if line.get("is_month_break") or _is_chong(branch, month_branch):
+        return "month_break"
+    if month_branch in BRANCH_ELEMENTS:
+        month_score = strength_to_score(element_strength_in_month(
+            _branch_element(branch), _branch_element(month_branch)))
+    if not month_score:
+        return ""
+    return "hidden" if month_score >= 4 else "broken"
+
+
 def hidden_births_use(yao_lines: list, element: str, month_branch: str, day_branch: str) -> bool:
     """《增删卜易》692、833 行。旺相静爻逢日冲可生，旬空逢冲为实。"""
-    month_element = _branch_element(month_branch)
     for line in yao_lines:
-        branch = line.get("earthly_branch")
-        if line.get("is_moving") or not _is_chong(branch, day_branch) or _is_chong(branch, month_branch):
+        if static_day_clash(line, month_branch, day_branch, None) != "hidden":
             continue
-        source = BRANCH_ELEMENTS.get(branch)
-        if SHENG_CYCLE.get(source) == element and element_strength_in_month(source, month_element) in ("旺", "相"):
+        source = BRANCH_ELEMENTS.get(line.get("earthly_branch") or line.get("branch"))
+        if SHENG_CYCLE.get(source) == element:
             return True
     return False
 
@@ -580,8 +600,8 @@ def strength_to_score(strength: str) -> int:
 def _combined_strength(element: str, month_element: str, day_element: str) -> str:
     """月建、日辰两处旺衰同权累加后分档：旺/相/中和/偏弱/衰。
 
-    唯一实现（classical_enhancements 与 step3 原先各有一份逐字相同的副本，
-    阈值与分值表一旦只改一处即口径分叉）。分值表复用 strength_to_score。
+    effects 与古典增强以此记录综合强弱。step3 和古典增强只在 static_day_clash
+    判明旺相暗动后才据此分配暗动力量，合分不能把日破改判为暗动。
     """
     total = (strength_to_score(element_strength_in_month(element, month_element))
              + strength_to_score(element_strength_in_month(element, day_element)))

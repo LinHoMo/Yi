@@ -41,7 +41,7 @@ from chain_verdicts import (  # noqa: E402
     SHI_YAO_POEMS,
     resolve_marriage_interpretation,
 )
-from util import _pos_to_name  # noqa: E402
+from util import _pos_to_name, static_day_clash  # noqa: E402
 from chain_tables import HEXAGRAM_LIUHE, HEXAGRAM_LIUCHONG, question_context, reading_context  # noqa: E402
 from yilin_buyi_maps import jianyao_role, waigua_direction  # noqa: E402
 
@@ -122,6 +122,37 @@ def analyze_shi_yao_relation(result, use_god_category=None):
             "classical_rule": classical_rule,
         }
     return None
+
+
+def _day_clash_signals(context: dict, advanced: dict, step3: dict) -> tuple[bool, bool]:
+    """暗动、冲空分别取证。旧档的增强总开关曾把单纯冲空也算作暗动。"""
+    hm = advanced.get("hidden_movement") or {}
+    if not isinstance(hm, dict):
+        hm = {}
+    details = hm.get("details") or []
+    kinds = [str(row.get("type") or "") for row in details if isinstance(row, dict)]
+    void = any(kind.startswith("冲空") for kind in kinds)
+    # 旧盘可用原爻复核，避免旧「暗动(休囚，三分力)」及否定句污染引文和标签。
+    moment = context.get("divination_time") or {}
+    month = (moment.get("month_stem_branch") or moment.get("month_branch") or "")[-1:]
+    day = (moment.get("day_stem_branch") or moment.get("day_branch") or "")[-1:]
+    lines = (context.get("original_hexagram") or {}).get("yao_lines") or []
+    if lines and month in BRANCH_ELEMENTS and day in BRANCH_ELEMENTS:
+        hidden = False
+        for line in lines:
+            if not isinstance(line, dict):
+                continue
+            state = static_day_clash(line, month, day, context.get("empty_branches") or ())
+            void |= state == "void"
+            # 《增删卜易》692、833 行。冲空另有月旺相且非月破，才并见暗动。
+            hidden |= state == "hidden" or (state == "void" and static_day_clash(
+                line, month, day, None) == "hidden")
+        return hidden, void
+    # 缺原盘时只采结构化记录，不扫摘要和动变描述。
+    rows = step3.get("hidden_movement", hm.get("hidden_moving_yao")) or []
+    kinds.extend(str(row.get("type") or "") for row in rows if isinstance(row, dict))
+    return bool(step3.get("is_an_dong") or any(
+        kind.startswith("暗动") and "休囚" not in kind for kind in kinds)), void
 
 
 def _pattern_matches(pattern_str, advanced, result):
@@ -293,10 +324,8 @@ def _pattern_matches(pattern_str, advanced, result):
             return mb.get("has_monthly_break") or mb.get("has_break") or len(mb.get("break_positions") or []) > 0
         return False
     if pattern_str == "暗动":
-        hm = advanced.get("hidden_movement", {})
-        if isinstance(hm, dict):
-            return hm.get("has_hidden_movement") or len(hm.get("hidden_moving_yao") or []) > 0
-        return False
+        step3 = (result.get("thinking_chain") or {}).get("step3_strength_analysis") or {}
+        return _day_clash_signals(result, advanced, step3)[0]
     if pattern_str == "绝处逢生":
         chain = result.get("thinking_chain") or {}
         if "pattern_tags" in chain:
@@ -637,10 +666,6 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                        and str((d or {}).get("line_role") or "") == "用神"
                        for d in (step4.get("details") or []) if isinstance(d, dict)):
                     _add("格局-绝处逢生", "绝处逢生")
-        # 日破（is_an_dong=False）只标记不扣分，也不挂暗动标签。
-        modifier = step3.get("an_dong_modifier")
-        if step3.get("is_an_dong") and modifier is not None and modifier < 1.0:
-            _add("格局-暗动", "暗动")
         if step3.get("is_empty"):
             _add("格局-旬空", "旬空")
             # 真空 / 假空（《增删卜易》"旺空待出，真空难起"；判定在 compute_empty_modifier）
@@ -658,16 +683,11 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                 _add("出旬有验", "出旬", "填实", "出空")
         if step3.get("is_month_break"):
             _add("格局-月破", "月破")
-        # 暗动 / 冲空：读结构（`advanced_analysis.hidden_movement` 逐爻），不扫 summary 文本。
-        # 旧实现按 summary_text 子串取词——「无暗动」也会命中「暗动」，属假阳来源。
-        hm_ = adv.get("hidden_movement") or {}
-        if isinstance(hm_, dict) and hm_.get("has_hidden_movement"):
-            for d in hm_.get("details") or []:
-                kind = str((d or {}).get("type") or "")
-                if "暗动" in kind:
-                    _add("格局-暗动", "暗动")
-                if "冲空" in kind:
-                    _add("冲空")
+    hidden, void = _day_clash_signals(context, adv, step3 or {})
+    if hidden:
+        _add("格局-暗动", "暗动")
+    if void:
+        _add("冲空")
 
     # ---- step5 / special pattern ----
     if step5:
@@ -954,17 +974,11 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
         if (step2c.get("use_god_count") or 0) >= 2 or len(step2c.get("use_god_positions") or []) >= 2:
             _add("格局-用神多现", "用神多现", "两现", "多现")
         if isinstance(step3, dict):
-            # 日破（is_an_dong=False）不挂暗动标签，避免结构名错配。
-            if step3.get("is_an_dong") and step3.get("an_dong_modifier") is not None \
-                    and float(step3.get("an_dong_modifier") or 1) < 1.0:
-                _add("格局-暗动", "暗动")
             if step3.get("is_month_break"):
                 _add("格局-月破", "月破")
             s3txt = str(step3.get("summary_text") or "")
             if "月破" in s3txt:
                 _add("格局-月破", "月破")
-            if "暗动" in s3txt:
-                _add("格局-暗动", "暗动")
             if "临月" in s3txt or "临月建" in s3txt or "得月建" in s3txt:
                 _add("格局-用神临月建", "用神临月建", "临月建", "得月建")
         if isinstance(step4, dict):
@@ -976,8 +990,6 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                     _add("格局-化退神", "化退神", "化退")
                 if "化进" in ct and not d.get("advance_state"):
                     _add("格局-化进神", "化进神", "化进")
-                if "暗动" in ct:
-                    _add("格局-暗动", "暗动")
         blob_all = str((step3 or {}).get("summary_text") or "") + str((step5 or {}).get("pattern_verdict_note") or "") + str((step5 or {}).get("verdict_desc") or (step5 or {}).get("verdict_description") or "")
         if "原神失位" in blob_all or "旺极无源" in blob_all:
             _add("格局-原神失位", "原神失位", "原神")

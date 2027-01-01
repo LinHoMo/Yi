@@ -1014,7 +1014,7 @@ def main() -> int:
                               f"不是故障，也没有可解读的读数（成因见 case_splits.json 与采集侧 block_reason）")
                     else:
                         print(f"  ! {split} 未跑成：{ext['error'][:200]}")
-                elif not ext.get("avg"):
+                elif ext.get("avg") is None:
                     # 分两种：真没案例，还是有案例但基准没有任何可评维度。
                     # 后一种报"为空"会误导——读起来像语料没建，其实是基准缺字段。
                     try:
@@ -1030,8 +1030,10 @@ def main() -> int:
                     elif n_case == 0:
                         print(f"  ! {split} 集内无案例（见 docs/CASE-LIBRARY-AUDIT.md）")
                 else:
+                    top1 = "—" if ext.get("top1") is None else f"{ext['top1']}%"
+                    rank = "—" if ext.get("rank") is None else ext["rank"]
                     print(f"  · {split}（{note}）对齐分 {ext['avg']}% (n={ext.get('n') or 0})，"
-                          f"主应期命中 {ext.get('top1') or '—'}%，应支平均名次 {ext.get('rank') or '—'}")
+                          f"主应期命中 {top1}，应支平均名次 {rank}")
             print(f"    {len(_ext_splits)} 个登记集合分别报告。wikisource_holdout 及其方向子集属于历史调参开发数据。"
                   "别拿它当成绩，也别为过它写私有规则（扩样路线见 docs/CASE-LIBRARY-AUDIT.md「改走原本」一节与 references/source_ledger.md）")
 

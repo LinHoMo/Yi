@@ -107,6 +107,11 @@ def _reading_status(result: dict, conflict: str) -> tuple[str, str]:
         signal = con.get("说明") or (chain.get("step5_synthesis") or {}).get("verdict_description")
         if signal:
             return "天气", tpl["weather"].format(signal=signal.rstrip("。"))
+    sensitivity = (chain.get("step5_synthesis") or {}).get("material_sensitivity") or {}
+    if sensitivity.get("flip"):
+        return "方向待核", tpl["material_flip"].format(
+            issues="、".join(sensitivity["issues"]), verdict=verdict, other=sensitivity["without_verdict"],
+            pause="" if conflict else tpl["material_pause"])
     opening = _NARRATIVE_TPL["verdict_openings"].get(verdict)
     answer = f"{focus}方面，{opening}。" if opening else f"{focus}的卦象倾向为「{verdict}」。"
     # 判定表只供并行复核，不让其覆盖原 verdict（CONTRACT §四）。
@@ -509,7 +514,7 @@ def build_human_narrative(result: dict) -> dict:
     conflict = next((w["message"] for w in result.get("warnings") or []
                      if w.get("code") == "HEXAGRAM_CLASS_CONFLICT" and w.get("message")), "")
     reading_label, answer = _reading_status(result, conflict)
-    if reading_label == "求合范围受限":
+    if reading_label in ("求合范围受限", "方向待核"):
         limited = True
     note, covers_primary = "", False
     if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
@@ -569,7 +574,7 @@ def build_human_narrative(result: dict) -> dict:
     timing_plain = "" if reading_label == "求合范围受限" else timing_sentence(result, comparison=bool(note))
     if timing_plain and timing_plain in answer:
         timing_plain = ""
-    advice = [] if reading_label == "求合范围受限" else ensure_section_advice(dict(result), factual_only=bool(conflict))
+    advice = [] if reading_label == "求合范围受限" else ensure_section_advice(dict(result), factual_only=bool(conflict) or reading_label == "方向待核")
     plain_reason = ""
     if not limited and context.get("advice") == "回款" and not context.get("payer"):
         plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]

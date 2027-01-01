@@ -337,6 +337,8 @@
       "weather_temperature": "气温冷暖不按卦象判断。",
       "price_axis": "这是问价格涨跌的价势题（{focus}）。卦象不给出确定涨跌方向或价位；原判词「{verdict}」不是涨跌方向。",
       "lunar_holiday": "这条问法里的节日期限未能换算（已经过去或超出年表范围）；请改用具体公历日期。",
+      "material_flip": "三合动数不足，{issues}。计入这项减力为「{verdict}」，撤去后为「{other}」。古籍未定这项权重。{pause}",
+      "material_pause": "暂不据此断成败。",
       "disagreement": "{focus}的综合倾向为「{verdict}」，按题类复核为「{direction}」{why}。不能据此直接断成败。",
     "overlay_reasons": {
       "OV-功名-DEF": "所取官鬼未持世",

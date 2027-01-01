@@ -292,7 +292,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第九百九十九批，日级三合有据补缺、临日取时、旬空独立取时与阶梯首项依据。
     # 第一千零一批，首句直列综合倾向与题类反证。六条措辞抽样中三条改变，机械指纹不变。
     # 第一千零二批，逐盘对照动忌、伏神与生扶。详见本批 CHANGELOG。
-    assert digest["digest"] == "8b33f47ccb361c42"
-    assert digest["narrate_digest"] == "d44aec6e7fb4c32d"
-    assert "8b33f47ccb361c42" in proc.stdout
-    assert "d44aec6e7fb4c32d" in proc.stdout
+    # 第一千零一十一批，暗动、三合和待用明细按条件分列。逐盘变化见本科登记。
+    assert digest["digest"] == "05d1b433198a7eef"
+    assert digest["narrate_digest"] == "3e0894b957ea8c71"
+    assert digest["digest"] in proc.stdout
+    assert digest["narrate_digest"] in proc.stdout

@@ -226,15 +226,22 @@
     {
       "rule_id": "liuyao.sanhe",
       "domain": "三合局",
-      "impl": "engine/classical/classical_enhancements.py:analyze_triple_combo(1597)（advanced_analysis.triple_combo）",
+      "impl": "engine/classical/classical_enhancements.py:analyze_triple_combo → engine/classical/classical_enhancements.py:_check_broken_combo",
       "source": {
-        "book": "《增删卜易》",
-        "locator": "升遷例（如酉月乙巳日占升遷得澤地萃之天地否）斷曰「虛一待用」＋增刪《黃金策千金賦》第三十四「合遭破以無功」野鶴注「合住沖破成功」（语料 zengshan_buyi.wikitext.txt 行1043/行969，逐字回验各恰 1 命中）",
-        "quote_in_data": "liuyao/data/rules/verdict_texts.json#pattern_verdict_labels.三合成局.古典引文",
-        "quote_in_code": "liuyao/engine/classical/classical_enhancements.py#虛一待用：《增删卜易》升遷例「欲成三合，因少卯字，明年卯月必升，此乃虛一待用」",
-        "verified": true
+        "book": "《增删卜易》与《卜筮全书》",
+        "locator": "《增删卜易》殆知阁本源L766「一卦之内有一爻动而合局者一也。若两爻动一爻不动亦成合局者二也。」源L767「三爻若有两爻动，不成局，须待后之补凑合成其局，谓之虚三待用。一爻明动一爻暗动亦作两爻动。」同书对动数与成局的表述并不一致。源L1523「欲成三合，因少卯字，明年卯月必升，此乃虚一待用」另说缺支待补。",
+        "quote_in_data": "liuyao/data/rules/domain/verdict_texts.json#pattern_verdict_labels.三合成局.古典引文",
+        "quote_in_code": "liuyao/engine/classical/classical_enhancements.py#analyze_triple_combo",
+        "verified": true,
+        "quote": "一卦之内有一爻动而合局者一也。若两爻动一爻不动亦成合局者二也。",
+        "quote_in_source": "data/sources/zengshan_buyi_dz.dz.txt:766",
+        "quote2": "一爻明动一爻暗动亦作两爻动。三合局中若有一空破者，待填满之日月成之。有一爻入墓者待冲开之日成之。",
+        "quote2_in_source": "data/sources/zengshan_buyi_dz.dz.txt:767",
+        "quote3": "三刑三合，须见两爻动，刑合得一爻起；一爻动，刑合不得两爻起。",
+        "quote3_in_source": "data/sources/bushi_quanshu_dz.dz.txt:5512",
+        "verification_note": "《卜筮全书》源L5511「此少一字，而不成其合也。」源L5512「一爻动，刑合不得两爻起。」主线取两动，日月补支属工程取舍。《增删卜易》源L767「三合局中若有一空破者，待填满之日月成之。有一爻入墓者待冲开之日成之。」此处说局中一爻，未规定待用材料应扣分，也未规定以局五行入日墓替代单爻入墓。展示引文见《增删卜易》维基文库本 zengshan_buyi.wikitext.txt 第 1043、969 行。"
       },
-      "applicability": "申子辰/寅午戌/巳酉丑/亥卯未三支成局， completeness 分待用/成局；静爻可参与；局力受冲破条件约束（:_check_sanhui_broken）",
+      "applicability": "同支只占一席，优先明动，其次暗动。三支齐或由日月补一支后，至少两明动或一明一暗才列入成局候选。补支不计动，冲空和日破不充暗动。动数不足只作待用，不据此认定成局、原神贪合或化格。待用时仅卦内实有爻月破或明确日破可触发工程减力，缺爻、日月补支、入墓和旺相暗动本身均不扣分。动数足时另核日月冲支及局五行入日墓，已判暗动的本支不因同一次日冲再扣分。减力值 −0.5 属工程权重。",
       "evaluation": {
         "status": "classical_holdout",
         "splits": [
@@ -242,7 +249,7 @@
           "holdout"
         ],
         "dim": "sanhe_full_combo",
-        "note": "sanhe_full_combo(2)/use_god_in_sanhe(2) 两维度；引文已逐字挂接（虛一待用/沖破成功两段，corpus 回验）"
+        "note": "古籍对齐分列 sanhe_full_combo 与 use_god_in_sanhe。待用明细与成局候选分开。"
       }
     },
     {
@@ -293,18 +300,23 @@
     {
       "rule_id": "liuyao.andong",
       "domain": "暗动",
-      "impl": "engine/classical/classical_enhancements.py:analyze_hidden_movement(1072)（advanced_analysis.hidden_movement）",
+      "impl": "scripts/util.py:static_day_clash → engine/classical/classical_enhancements.py:analyze_hidden_movement、engine/pipeline/step3.py:compute_an_dong、engine/pipeline/step3.py:_detect_hidden_movement",
       "source": {
-        "book": "《增删卜易》（主源口径）＋《卜筮全书》（异说并存，见 2026-10-07 补注）",
-        "locator": "《增删卜易》源L1132「酉金官星持世旺相，当时卯日冲之而暗动」＋同书源L1506「休囚为日破，不为暗动」＋同书源L1489「静逢冲而暗兴」（暗動章正文本章语料未展开，定义原文缺——见 applicability 分歧登记）；《卜筮全书》卷三通玄妙论源 L3119：「且如六爻安静，不遇冲则不动。若日辰相冲，名曰暗动。暗动者，有吉有凶，各有所用，不可一概而论。若遇凶煞暗动,伤身克世，件件皆非所宜。吉神暗动，合世生身，事事无不为吉。」",
-        "quote_in_data": "liuyao/data/rules/verdict_texts.json#pattern_verdict_labels.暗动.古典引文",
-        "quote_in_code": "liuyao/engine/classical/classical_enhancements.py#旺相逢沖則暗動，休囚則日破（《增删卜易》卦例二句）——中间档梯度为工程映射",
+        "book": "《增删卜易》为主线。《卜筮全书》与《易冒》并列对读。",
+        "locator": "殆知阁本《增删卜易·暗动章第二十二》源L833「静爻旺相日辰冲之为暗动，静爻休囚日辰冲之为破，暗动者有喜有忌。」《增删卜易·日辰章第十七》源L692「冲旺相之静爻，既为暗动，冲衰弱之静爻为日破」，同段源L692「爻遇旬空，日辰冲起而有用，谓之冲空则实。」",
+        "quote_in_data": "liuyao/data/rules/domain/verdict_texts.json#pattern_verdict_labels.暗动.古典引文",
+        "quote_in_code": "liuyao/scripts/util.py#static_day_clash",
         "verified": true,
-        "quote_in_source": "data/sources/bushi_quanshu_dz.dz.txt:3119",
-        "verification_note": "2026-10-07 双源并记（OPT-bushi_quanshu_dz-01）：实测两书暗动口径确存差异——①《增删卜易》源 L692「冲旺相之静爻，既为暗动，冲衰弱之静爻为日破」、L833「静爻旺相日辰冲之为暗动，静爻休囚日辰冲之为破」**有旺衰条件**；②《卜筮全书》源 L3119「若日辰相冲，名曰暗动」**无旺衰条件**，改以神之吉凶定吉凶。**此项补入同时填补了本条此前登记的「暗动章定义正文缺书源」缺口**。本轮只做双源并记与缺口登记，判定值不改。",
-        "provenance_note_2026_07": "2026-10-07 补《易冒》暗动四等细化（OPT-yimao_dz-03）：源L418「（辰戌丑未为墓冲，不论旺相休囚，静遇为暗动，空遇为填实。子午卯酉为胎冲，旺相则静为暗动，休囚则静为半散，空为半实…」——按墓冲/胎冲分四等判别不同。与《卜筮全书》无旺衰条件并列登记，本轮不改判定。"
+        "quote": "静爻旺相日辰冲之为暗动，静爻休囚日辰冲之为破，暗动者有喜有忌。",
+        "quote_in_source": "data/sources/zengshan_buyi_dz.dz.txt:833",
+        "quote2": "爻遇旬空，日辰冲起而有用，谓之冲空则实。",
+        "quote2_in_source": "data/sources/zengshan_buyi_dz.dz.txt:692",
+        "quote3": "且如六爻安静，不遇冲则不动。若日辰相冲，名曰暗动。暗动者，有吉有凶，各有所用，不可一概而论。",
+        "quote3_in_source": "data/sources/bushi_quanshu_dz.dz.txt:3119",
+        "verification_note": "《卜筮全书·通玄妙论》卷三逢冲暗动源L3119「若日辰相冲，名曰暗动。」此句未明列旺衰条件，作宽说对照。《增删卜易》殆知阁本源L1132「酉金官星持世旺相，当时卯日冲之而暗动」、源L1506「休囚为日破，不为暗动」、源L1489「静逢冲而暗兴。」展示引文对应维基文库本 zengshan_buyi.wikitext.txt 第 454、1019、990 行。同书异本不重复计证。",
+        "provenance_note_2026_07": "《易冒》源L418「辰戌丑未为墓冲，不论旺相休囚，静遇为暗动，空遇为填实。」同段另分胎冲、绝冲、克冲。此分法未用于主线。"
       },
-      "applicability": "静爻逢日冲：旺相＝暗动、衰＝日破（两端书源逐字可回查）；中间档（中和 0.4/偏弱 0.2）为**工程映射**非古法原值（GOAL §8 标注）。**已登记 source-engine 分歧**：书源卦例明言「休囚爲日破﹐不爲暗動」，而引擎偏弱(休囚)档给 0.2 暗动——因暗動章定义正文缺书源、孤例不裁决，engine 维持不改，待章正文语料入库后 source adjudication。**2026-10-07 更新**：该「定义正文缺书源」缺口已由《卜筮全书》源 L3119「若日辰相冲，名曰暗动」 填补（同题异口径），但分歧本身仍未裁决；engine 维持增删本口径不动",
+      "applicability": "只查静爻受日冲。冲空先记填实，另有月令旺相且非月破的依据时才兼取暗动。非空先辨月破，其余月旺相取暗动，月衰弱记日破。月令计分阈值、处理次序和权重属工程实现。月日合分仅给已成立的暗动分配强度，旺相取 0.7，中和取 0.4。日破不计暗动力，冲空本身不证明暗动。",
       "evaluation": {
         "status": "classical_holdout",
         "splits": [
@@ -312,7 +324,7 @@
           "holdout"
         ],
         "dim": "patterns",
-        "note": "patterns 维度登记「暗动」标签（2026-10-02g 起读 advanced_analysis.hidden_movement 结构）"
+        "note": "patterns 的暗动标签由 scripts/chain_assembly.py:_day_clash_signals 复核。增强层总标兼报冲空，不能单据总标认定暗动。"
       }
     },
     {

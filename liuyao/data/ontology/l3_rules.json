@@ -201,12 +201,18 @@
     {
       "kid": "yi.l3.rule.sanhe",
       "name": "三合局",
-      "def": "申子辰/寅午戌/巳酉丑/亥卯未三支成局，completeness 分待用/成局；静爻可参与，局力受冲破条件约束。",
+      "def": "同支只占一席。三支齐或日月补足后，主线须至少两明动或一明一暗，补支不计动。动数不足只作待用，不据此认定成局、原神贪合或化格。待用时仅卦内实有爻月破或明确日破可触发工程减力。动数足时另核局五行入日墓。已判暗动的本支不因同一次日冲再扣分。古籍另有一动成局和两动待补之说。",
       "parents": ["yi.l1.sanhe", "yi.l0.wuxing.sheng"],
-      "engine_impl": "rule_registry.json:liuyao.sanhe",
+      "engine_impl": "engine/classical/classical_enhancements.py:analyze_triple_combo",
       "read_only": true,
       "legacy": true,
-      "source": {"book": "增删卜易", "locator": "三合局成局/待用"}
+      "source": {"book": "增删卜易/卜筮全书", "locator": "殆知阁本《增删卜易》第 766、767、1523 行。《卜筮全书》第 5511、5512 行。"},
+      "evidence": [
+        {"book": "增删卜易", "text": "一卦之内有一爻动而合局者一也。若两爻动一爻不动亦成合局者二也。"},
+        {"book": "增删卜易", "text": "三爻若有两爻动，不成局，须待后之补凑合成其局，谓之虚三待用。一爻明动一爻暗动亦作两爻动。"},
+        {"book": "增删卜易", "text": "三合局中若有一空破者，待填满之日月成之。有一爻入墓者待冲开之日成之。"},
+        {"book": "卜筮全书", "text": "三刑三合，须见两爻动，刑合得一爻起；一爻动，刑合不得两爻起。"}
+      ]
     },
     {
       "kid": "yi.l3.rule.guashen",
@@ -231,12 +237,17 @@
     {
       "kid": "yi.l3.rule.andong",
       "name": "暗动",
-      "def": "静爻逢日冲：旺相=暗动、衰=日破；中间档为工程映射，source-engine 分歧已登记未裁决。",
+      "def": "静爻受日冲，按《增删卜易》分旺相暗动与衰弱日破。主线另辨冲空、月破，须有月令旺相且非月破才取暗动。月日合分只给已成立的暗动分配工程权重，旺相取 0.7，中和取 0.4。《卜筮全书》下引宽说未明列旺衰条件。",
       "parents": ["yi.l1.branch.chong", "yi.l2.concept.shi_wang"],
-      "engine_impl": "rule_registry.json:liuyao.andong",
+      "engine_impl": "scripts/util.py:static_day_clash",
       "read_only": true,
       "legacy": true,
-      "source": {"book": "增删卜易/卜筮全书", "locator": "暗动章"}
+      "source": {"book": "增删卜易/卜筮全书", "locator": "殆知阁本《增删卜易》日辰章第十七第 692 行、暗动章第二十二第 833 行。《卜筮全书》卷三逢冲暗动第 3119 行。"},
+      "evidence": [
+        {"book": "增删卜易", "text": "静爻旺相日辰冲之为暗动，静爻休囚日辰冲之为破，暗动者有喜有忌。"},
+        {"book": "增删卜易", "text": "爻遇旬空，日辰冲起而有用，谓之冲空则实。"},
+        {"book": "卜筮全书", "text": "且如六爻安静，不遇冲则不动。若日辰相冲，名曰暗动。暗动者，有吉有凶，各有所用，不可一概而论。"}
+      ]
     },
     {
       "kid": "yi.l3.rule.juechufengsheng",

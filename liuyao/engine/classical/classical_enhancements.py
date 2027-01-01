@@ -60,6 +60,7 @@ from util import (  # noqa: E402  通用机械工具（原 narrative_utils，311
     get_relation_from_element,
     get_twelve_growth_stage,
     hidden_births_use,
+    static_day_clash,
     month_break_support,
     generating_lines,
 )
@@ -1075,8 +1076,9 @@ def analyze_hidden_movement(result):
                     "branch": str,
                     "element": str,
                     "six_relation": str,
-                    "type": str,          # "暗动" or "冲空则实"
-                    "strength": str,       # 旺相休囚死 based on month+day
+                    "type": str,          # 暗动、冲空则实、日破或月破
+                    "month_strength": str,
+                    "overall_strength": str,  # 月日合评仅描述力量
                     "description": str,
                 },
                 ...
@@ -1099,62 +1101,55 @@ def analyze_hidden_movement(result):
 
     day_element = _branch_element(day_branch)
     month_element = _branch_element(month_branch)
-    empty_branches = result.get("empty_branches", [])
+    empty_branches = result.get("empty_branches") or ()
 
     details = []
+    has_hidden_movement = False
     for yao in yao_lines:
-        if yao.get("is_moving", False):
-            continue  # 只分析静爻
-
-        branch = yao.get("earthly_branch", "")
-        if not branch:
-            continue
-
-        # 判断是否被日冲
-        if is_ba_zu_chong(branch, day_branch):
-            # 旺相逢沖則暗動，休囚則日破（《增删卜易》卦例二句）——中间档梯度为工程映射
-            is_empty = branch in empty_branches
+        clash = static_day_clash(yao, month_branch, day_branch, empty_branches)
+        if clash:
+            branch = yao.get("earthly_branch") or yao.get("branch")
             elem = _branch_element(branch)
 
             # 计算旺衰：综合月建+日辰
             m_strength = element_strength_in_month(elem, month_element)
             d_strength = element_strength_in_month(elem, day_element)
 
-            # 综合判断：月建日辰综合
+            # 《增删卜易》692、833、1506 行。月日合分只分配已成立的暗动力量。
             overall = _combined_strength(elem, month_element, day_element)
 
-            if is_empty and day_branch:
+            if clash == "void":
+                # 另核冲空爻是否具备独立暗动条件，不能由填实直接推出。
+                has_hidden_movement |= static_day_clash(yao, month_branch, day_branch, None) == "hidden"
                 line_type = "冲空则实"
                 effect_strength = "实"
                 line_score = 1.0
                 desc = ctpl("crt_047", _pos_to_name(yao['position']), branch, day_branch)
+            elif clash == "month_break":
+                line_type = "月破"
+                effect_strength = "无"
+                line_score = 0.0
+                desc = ctpl("crt_062", _pos_to_name(yao['position']), branch)
+            elif clash == "broken":
+                line_type = "日破"
+                effect_strength = "无"
+                line_score = 0.0
+                desc = ctpl("crt_088", _pos_to_name(yao['position']), branch, day_branch)
             elif overall in ("旺", "相"):
+                has_hidden_movement = True
                 line_type = "暗动(旺相，七分布动)"
                 effect_strength = "强"
                 line_score = 0.7
                 desc = (
                     ctpl("crt_060", _pos_to_name(yao['position']), branch, day_branch)
                 )
-            elif overall == "中和":
+            else:
+                has_hidden_movement = True
                 line_type = "暗动(中和，中力)"
                 effect_strength = "中"
                 line_score = 0.4
                 desc = (
                     ctpl("crt_079", _pos_to_name(yao['position']), branch, day_branch)
-                )
-            elif overall == "偏弱":
-                line_type = "暗动(休囚，三分力)"
-                effect_strength = "弱"
-                line_score = 0.2
-                desc = (
-                    ctpl("crt_087", _pos_to_name(yao['position']), branch, day_branch)
-                )
-            else:  # "衰"
-                line_type = "日破(月休逢冲，此爻无用)"
-                effect_strength = "无"
-                line_score = 0.0
-                desc = (
-                    ctpl("crt_088", _pos_to_name(yao['position']), branch, day_branch)
                 )
 
             details.append({
@@ -1170,7 +1165,7 @@ def analyze_hidden_movement(result):
                 "month_strength": m_strength,
                 "day_strength": d_strength,
                 "overall_strength": overall,
-                "is_day_break": (line_score == 0.0),
+                "is_day_break": clash == "broken",
                 "description": desc,
             })
 
@@ -1178,7 +1173,7 @@ def analyze_hidden_movement(result):
         return {"has_hidden_movement": False, "details": [], "summary": ctext("cr_020")}
 
     summary = "；".join(d["description"] for d in details)
-    return {"has_hidden_movement": True, "details": details, "summary": summary}
+    return {"has_hidden_movement": has_hidden_movement, "details": details, "summary": summary}
 
 
 # ======================================================================
@@ -1543,45 +1538,17 @@ def analyze_advance_retreat(result):
 # ======================================================================
 
 
-def _check_broken_combo(combo_dict, day_branch, month_branch):
-    """
-    检查一个已完成的三合局是否被破坏。
-
-    破局条件（《卜筮正宗》）：
-      - 合局中一字被日/月冲 → 局破
-      - 合局中一字入墓/逢绝 → 局力大减
-
-    参数:
-        combo_dict: {"element": str, "branches": [str,str,str], ...}
-        day_branch: 日辰地支
-        month_branch: 月建地支
-
-    返回:
-        {"status": "破局"/"完整", "issues": [...], "score_mod": float}
-    """
-    branches = combo_dict.get("branches", [])
-
-    # 六冲映射
-    CHONG_MAP = {
-        "子": "午", "午": "子", "丑": "未", "未": "丑",
-        "寅": "申", "申": "寅", "卯": "酉", "酉": "卯",
-        "辰": "戌", "戌": "辰", "巳": "亥", "亥": "巳",
-    }
-
-    # 各五行入墓地支：真值源在内核 TOMB_MAP（模块顶部已 import），禁止就地重定义遮蔽。
-
+def _check_broken_combo(combo_dict, day_branch, month_branch, *, hidden=()):
+    """动数足的组合另核冲墓。已按同一次日冲计为暗动的支，不再因此作破。"""
     issues = []
-
-    for b in branches:
-        # 检查日冲
-        if CHONG_MAP.get(b) == day_branch:
+    for b in combo_dict.get("branches", []):
+        if b not in hidden and is_ba_zu_chong(b, day_branch):
             issues.append(ctpl("crt_048", b))
-        elif CHONG_MAP.get(b) == month_branch:
+        elif is_ba_zu_chong(b, month_branch):
             issues.append(ctpl("crt_064", b))
 
-    # 检查合局五行是否整体入墓于日辰
-    target_element = combo_dict.get("element", "")
-    if target_element and day_branch == TOMB_MAP.get(target_element, ""):
+    element = combo_dict.get("element")
+    if day_branch and day_branch == TOMB_MAP.get(element):
         issues.append(ctpl("crt_015", day_branch))
 
     if issues:
@@ -1597,12 +1564,13 @@ def analyze_triple_combo(result):
     返回：
         {
             "has_triple_combo": bool,
+            "pending_details": list,        # 三支齐或日月补足但动数不足
             "details": [
                 {
                     "element": str,         # 合局五行
                     "branches": [str, str, str],  # 合局三地支
-                    "positions": [int, int, int], # 出现在哪些位置
-                    "completeness": str,    # "完整"/"待日"/"待月"
+                    "positions": list,      # 爻位，缺支时含日/月标识
+                    "completeness": str,    # "完整"/"日/月补齐"
                     "formation_type": str,  # "三爻齐发"/"二爻动+一静"/"二爻动+日/月补"
                     "description": str,
                 },
@@ -1614,7 +1582,7 @@ def analyze_triple_combo(result):
     hex_info = result.get("original_hexagram", {})
     yao_lines = hex_info.get("yao_lines", [])
     if not yao_lines:
-        return {"has_triple_combo": False, "details": [], "summary": ctext("cr_018")}
+        return {"has_triple_combo": False, "details": [], "pending_details": [], "summary": ctext("cr_018")}
 
     dt = result.get("divination_time", {})
     month_sb = dt.get("month_stem_branch", "")
@@ -1622,153 +1590,98 @@ def analyze_triple_combo(result):
     month_branch = month_sb[1:] if len(month_sb) >= 2 else ""
     day_branch = day_sb[1:] if len(day_sb) >= 2 else ""
 
-    # 收集每个位置的地支和是否明动/暗动
-    pos_branch = {}
-    pos_moving = {}
-
-    moving_positions = set()
+    # 同支只占一席，优先保留明动、其次暗动，平级按爻位，避免取首漏掉后面的明动。
+    empty = result.get("empty_branches") or ()
+    seats = {}
+    material_damage = {}
     for yao in yao_lines:
-        pos = yao.get("position", 0)
-        branch = yao.get("earthly_branch", "")
-        pos_branch[pos] = branch
-        is_moving = yao.get("is_moving", False)
-        pos_moving[pos] = is_moving
-        if is_moving:
-            moving_positions.add(pos)
-
-    # 检查暗动
-    hidden_move = set()
-    for yao in yao_lines:
-        pos = yao.get("position", 0)
-        if pos_moving.get(pos, False):
+        pos = yao.get("position")
+        branch = yao.get("earthly_branch") or yao.get("branch")
+        if pos not in range(1, 7) or branch not in BRANCH_ELEMENTS:
             continue
-        branch = yao.get("earthly_branch", "")
-        if branch and is_ba_zu_chong(branch, day_branch):
-            hidden_move.add(pos)
+        clash = static_day_clash(yao, month_branch, day_branch, empty)
+        moving = yao.get("is_moving") or yao.get("moving")
+        mode = "明动" if moving else "暗动" if clash == "hidden" else "静"
+        rank = (("明动", "暗动", "静").index(mode), pos)
+        if branch not in seats or rank < seats[branch][0]:
+            seats[branch] = (rank, mode)
+            damage = "日破" if clash == "broken" else ""
+            if is_ba_zu_chong(branch, month_branch):
+                # 《增删》692 行。当日填实，但本位回头克或另有有效动克仍作破。
+                filled = branch == day_branch and month_break_support(
+                    dict(yao, earthly_branch=branch, is_moving=bool(moving)), day_branch,
+                    BRANCH_ELEMENTS[branch], BRANCH_ELEMENTS[branch], yao_lines,
+                    month_branch=month_branch) == "on_day"
+                damage = "" if filled else "月破"
+            material_damage[branch] = damage
 
     details = []
-
-    for combo_element, combo_branches in SAN_HE.items():
-        b1, b2, b3 = combo_branches
-
-        # 找到每个地支在本卦中出现的位置
-        pos_map = {b: [] for b in combo_branches}
-        for pos, branch in pos_branch.items():
-            if branch in pos_map:
-                pos_map[branch].append(pos)
-
-        # 检查是否能形成三合
-        # 需要 b1, b2, b3 各至少在一个位置出现
-        if any(len(pos_map[b]) == 0 for b in combo_branches):
-            # 检查是否能由日/月补齐
-            locations = {b: pos_map[b] for b in combo_branches if pos_map[b]}
-            if len(locations) == 2:
-                # 缺一个，看日/月是否有（虛一待用：《增删卜易》升遷例「欲成三合，因少卯字，明年卯月必升，此乃虛一待用」）
-                missing = [b for b in combo_branches if not pos_map[b]][0]
-                if missing in (day_branch, month_branch):
-                    # 由日/月补齐
-                    valid_positions = []
-                    for b in combo_branches:
-                        if pos_map[b]:
-                            valid_positions.append(pos_map[b][0])
-                        elif b == day_branch:
-                            valid_positions.append(ctpl("crt_095", day_branch))
-                        elif b == month_branch:
-                            valid_positions.append(ctpl("crt_097", month_branch))
-
-                    # 需要至少两个明动的爻才成局
-                    actual_pos = [p for p in valid_positions if isinstance(p, int)]
-                    if len(actual_pos) >= 2:
-                        formation = "二爻动+日/月补"
-                        _combo_d = {
-                            "element": combo_element,
-                            "branches": combo_branches,
-                        }
-                        _broken = _check_broken_combo(_combo_d, day_branch, month_branch)
-                        _desc = (
-                            ctpl("crt_080", ''.join(combo_branches), combo_element, day_branch, month_branch)
-                        )
-                        if _broken["status"] == "破局":
-                            _desc += ctpl("crt_017", '；'.join(_broken['issues']))
-                        details.append({
-                            "element": combo_element,
-                            "branches": combo_branches,
-                            "positions": valid_positions,
-                            "completeness": "待日/月",
-                            "formation_type": formation,
-                            "combo_status": _broken["status"],
-                            "combo_issues": _broken["issues"],
-                            "combo_score_mod": _broken["score_mod"],
-                            "description": _desc,
-                        })
+    pending = []
+    for element, branches in SAN_HE.items():
+        missing = [b for b in branches if b not in seats]
+        if missing and (len(missing) != 1 or missing[0] not in (day_branch, month_branch)):
             continue
 
-        # 三个地支都在本卦中
-        # 取第一个出现的位置
-        p1 = pos_map[b1][0]
-        p2 = pos_map[b2][0]
-        p3 = pos_map[b3][0]
-        positions = [p1, p2, p3]
+        actual = [seats[b] for b in branches if b in seats]
+        moving = sum(mode == "明动" for _, mode in actual)
+        hidden = sum(mode == "暗动" for _, mode in actual)
+        static = len(actual) - moving - hidden
+        # 《卜筮全书》5511–5512：缺字不合，一动不能合起二爻。《增删卜易》766 有
+        # 一动合局异读，此处取两动一静，按 767 计一明一暗。日月补支不算发动。
+        enough = moving >= 2 or (moving == 1 and hidden == 1)
 
-        # 判断参与方式：几个明动？几个暗动？几个静？
-        moving_count = sum(1 for p in positions if p in moving_positions)
-        hidden_count = sum(1 for p in positions if p in hidden_move)
-        static_count = sum(1 for p in positions
-                          if p not in moving_positions and p not in hidden_move)
-
-        if moving_count >= 2 and hidden_count + static_count == 1:
-            ftype = "二爻动+一静"
-            completeness = "完整" if hidden_count == 0 and static_count == 1 else "完整"
-        elif moving_count == 3:
-            ftype = "三爻齐发"
-            completeness = "完整"
-        elif moving_count >= 1 or hidden_count >= 1:
-            ftype = ctpl("crt_065", moving_count, hidden_count, static_count)
-            completeness = "完整"
+        positions = [rank[1] for rank, _ in actual]
+        if missing:
+            fill = ctpl("crt_095" if missing[0] == day_branch else "crt_097", missing[0])
+            positions.insert(branches.index(missing[0]), fill)
+            formation = (("二爻动" if moving == 2 else "一明一暗") if enough
+                         else ctpl("crt_065", moving, hidden, static)) + "+日/月补"
+            desc = ctpl("crt_080", ''.join(branches), element, fill, formation)
         else:
-            ftype = "三爻皆静"
-            # 三个静爻三合，名为"合局待用"，需日/月引动
-            completeness = "待用（需冲引发）"
+            if moving == 3:
+                formation = "三爻齐发"
+            elif moving == 2 and static == 1:
+                formation = "二爻动+一静"
+            elif static == 3:
+                formation = "三爻皆静"
+            else:
+                formation = ctpl("crt_065", moving, hidden, static)
+            names = [_pos_to_name(p) for p in positions]
+            desc = ctpl("crt_002", ''.join(branches), element, *names, formation)
+            positions.sort()
 
-        # 如果有静爻但被暗动减轻
-        _combo_d = {
-            "element": combo_element,
-            "branches": combo_branches,
+        row = {
+            "element": element,
+            "branches": branches,
+            "positions": positions,
+            "formation_type": formation,
+            "moving_count": moving,
+            "hidden_count": hidden,
+            "static_count": static,
         }
-        _broken = _check_broken_combo(_combo_d, day_branch, month_branch)
+        # 待用不进入化格、贪合或破局。原有工程减力只保留在卦内实有的受损爻，
+        # 不拿日月补字、暗动或局五行入墓推断待用材料受损。
+        if not enough:
+            damage = [b + material_damage[b] for b in branches if material_damage.get(b)]
+            row.update(completeness="待用", combo_status="待用", combo_issues=[], combo_score_mod=0,
+                       material_issues=damage, description=ctpl("crt_pending", "".join(branches), formation)
+                       + PATTERN_NOTES_EXTRA["static_he_wait"])
+            pending.append(row)
+            continue
 
-        desc = (
-            ctpl("crt_002", ''.join(combo_branches), combo_element, _pos_to_name(p1), _pos_to_name(p2), _pos_to_name(p3), ftype)
-        )
+        active = {b for b in branches if b in seats and seats[b][1] == "暗动"}
+        broken = _check_broken_combo(row, day_branch, month_branch, hidden=active)
+        if broken["status"] == "破局":
+            desc += ctpl("crt_017" if missing else "crt_089", '；'.join(broken["issues"]))
+        elif not missing:
+            desc += ctpl("crt_016", element)
+        row.update(completeness="日/月补齐" if missing else "完整", combo_status=broken["status"],
+                   combo_issues=broken["issues"], combo_score_mod=broken["score_mod"], description=desc)
+        details.append(row)
 
-        if completeness == "完整":
-            desc += ctpl("crt_016", combo_element)
-        elif completeness == "待用（需冲引发）":
-            desc += PATTERN_NOTES_EXTRA["static_he_wait"]
-
-        if _broken["status"] == "破局":
-            desc += ctpl("crt_089", '；'.join(_broken['issues']))
-
-        details.append({
-            "element": combo_element,
-            "branches": combo_branches,
-            "positions": sorted(positions),
-            "completeness": completeness,
-            "formation_type": ftype,
-            "moving_count": moving_count,
-            "hidden_count": hidden_count,
-            "static_count": static_count,
-            "combo_status": _broken["status"],
-            "combo_issues": _broken["issues"],
-            "combo_score_mod": _broken["score_mod"],
-            "description": desc,
-        })
-
-    if not details:
-        return {"has_triple_combo": False, "details": [], "summary": ctext("cr_026")}
-
-    summary = "；".join(d["description"] for d in details)
-    return {"has_triple_combo": True, "details": details, "summary": summary}
+    summary = "；".join(d["description"] for d in details + pending)
+    return {"has_triple_combo": bool(details), "details": details, "pending_details": pending,
+            "summary": summary or ctext("cr_026")}
 
 
 # ======================================================================

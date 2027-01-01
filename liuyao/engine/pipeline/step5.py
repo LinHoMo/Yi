@@ -283,7 +283,6 @@ def step5_synthesize(r: dict) -> dict:
 
     # ---------- 5.7: 定性判断 ----------
     # 阈值说明：古籍六爻 verdict 应明确(吉/凶)为主，避免过度收歛于中性(平吉/平凶)
-    # 校准标准：final_score > 1.0 → 吉; > 4.0 → 大吉; -0.8 ~ 1.0 → 平吉; -2.0 ~ -0.8 → 凶; < -2.0 → 大凶
     if final_score > 4.0:
         verdict = "大吉"
         verdict_desc = vdesc("score_daji")
@@ -479,7 +478,20 @@ def step5_synthesize(r: dict) -> dict:
         factor_contributions = [{"name": "天气占", "factor": "weather", "score": final_score,
                                  "reason": _wn, "polarity": 1 if verdict == "吉" else -1 if "凶" in verdict else 0}]
 
+    # 只改变待用减力，保持原盘和当次取用，覆写及方向上限也必须重走。
+    # 副本不含待用行，故最多复算一次。天气有独立档位，不作此比较。
+    sensitivity = {}
+    if adv["material_issues"] and not _weather_override:
+        advanced = r["advanced_analysis"]
+        stripped = dict(advanced["triple_combo"], pending_details=[])
+        other = step5_synthesize(dict(r, advanced_analysis=dict(advanced, triple_combo=stripped)))
+        sensitivity = {"material_sensitivity": {
+            "issues": adv["material_issues"], "without_score": other["final_score"],
+            "without_verdict": other["verdict"], "flip": ("凶" in verdict) != ("凶" in other["verdict"]),
+        }}
+
     return {
+        **sensitivity,
         "base_score": base_score,
         "strength_level": strength_level,
         "change_net_effect": change_net_effect,
@@ -657,7 +669,8 @@ def compute_spirit_adjustment(step3_data: dict, hex_info: dict, day_stem_branch:
 
     # ---------- 5.4b: 六神落空（《卜筮全书》源L3408「青龙空亡家虚喜」／源L3410「白虎空亡病可痊」） ----------
     # 书只给方向（吉神之吉落空、凶神之凶亦解），不给权重量；本仓按「落空则六神之力不作」
-    # 归零，权重量属工程口径。空而逢日冲（冲空／暗动）不算落空——出空之日六神照旧。
+    # 归零，权重量属工程口径。本项只给另有月旺相暗动依据的用神豁免。
+    # 冲空可在旺衰层作填实，未见单凭冲空即恢复六神分值的依据。
     # 歌断另有四格例外（均为「持某五行＋落空」的转机），只在用神爻明动时取：
     #   · 《卜筮全书》源L3455「持水临空却利公」朱雀持水落空 → 反利（不作零而取正）
     #   · 《卜筮全书》源L3456「持水落空方脱洒」勾陈持水落空 → 凶解（仍为零，但文案记脱洒）
@@ -871,24 +884,25 @@ def compute_advanced_adjustments(r: dict, step2_data: dict, step3_data: dict, di
                     officer_tomb_verdict_override = None
                     officer_tomb_description += _ft_note
 
-    # ---------- 5.5c: 三合破局惩罚 (Gap 9) ----------
+    # 5.5c 只记一次。优先核已成组合，动数不足时仅保留实爻受损的旧工程减力。
     combo_break_adjustment = 0.0
     combo_break_reason = ""
+    material_issues = []
     _advanced_for_combo = r.get("advanced_analysis", {})
-    if _advanced_for_combo and isinstance(_advanced_for_combo, dict):
-        _tc_adv = _advanced_for_combo.get("triple_combo", {})
-        if isinstance(_tc_adv, dict) and _tc_adv.get("has_triple_combo"):
-            for _combo in _tc_adv.get("details", []):
-                if not isinstance(_combo, dict):
-                    continue
-                if _combo.get("combo_status") == "破局":
-                    _csm = _combo.get("combo_score_mod", -0.5)
-                    if isinstance(_csm, (int, float)):
-                        combo_break_adjustment += _csm
-                    _cissues = _combo.get("combo_issues", [])
-                    if _cissues:
-                        combo_break_reason = "、".join(_cissues)
-                        break  # only show first broken combo issue for brevity
+    _tc_adv = safe_get(r, "advanced_analysis", "triple_combo", default={}) or {}
+    if isinstance(_tc_adv, dict):
+        for combo in _tc_adv.get("details", []):
+            if isinstance(combo, dict) and combo.get("combo_status") == "破局" and combo.get("combo_issues"):
+                combo_break_adjustment = combo.get("combo_score_mod", -0.5)
+                combo_break_reason = "、".join(combo["combo_issues"])
+                break
+        else:
+            for candidate in _tc_adv.get("pending_details", []):
+                if isinstance(candidate, dict) and candidate.get("material_issues"):
+                    combo_break_adjustment = -0.5
+                    material_issues = candidate["material_issues"]
+                    combo_break_reason = "三合待用，仅计实爻受损（工程权重） " + "、".join(material_issues)
+                    break
 
     # ---------- 5.5c2: 原神贪合忘生检测 (三合火局/水局 etc 中吸收原神) ----------
     # 条件：原神所在五行参与了三合局(由日月引动) + 原神无动爻(完全被合住不生日)
@@ -985,6 +999,7 @@ def compute_advanced_adjustments(r: dict, step2_data: dict, step3_data: dict, di
         "officer_tomb_verdict_override": officer_tomb_verdict_override,
         "officer_tomb_description": officer_tomb_description,
         "combo_break_adjustment": combo_break_adjustment,
+        "material_issues": material_issues,
         "combo_break_reason": combo_break_reason,
         "yuan_shen_bond_adjustment": yuan_shen_bond_adjustment,
         "yuan_shen_bond_reason": yuan_shen_bond_reason,
@@ -1125,7 +1140,7 @@ def compute_fu_shen_adjustment(step2_data: dict, step3_data: dict, r: dict) -> t
       :762 甚至用 re.search(r'飞神(\w)') 从散文里抠地支；而它自称的"结构化兜底"
       读的是 step2 恒真占位 can_emerge——「伏而不得出」永不可达。
       现全部改读 _fu_structural_state() 的五行/地支/旬空/月破/十二长生结构值，
-      兜底读 classical_enhancements 的真实 can_emerge（step3._real_hidden_can_emerge）。
+      额外得出奖励和不得出兜底均核对合评 can_emerge（step3._real_hidden_can_emerge）。
       分支优先级与旧文本路径逐项一致：飞空 > 飞生伏 > 绝于飞 > 飞克伏（内查月破）
       > 伏泄气 > 伏而不得出。
     所本（判据动作的古籍出处；判类阈值本身见各 note basis）：
@@ -1152,6 +1167,7 @@ def compute_fu_shen_adjustment(step2_data: dict, step3_data: dict, r: dict) -> t
     if not st:
         return 0.0, ""
 
+    can_emerge = _real_hidden_can_emerge(r, step2_data.get("use_god_category") or "")
     if st["fei_empty"]:
         # 飞神旬空 → 伏神得出有力（优先于生克等次级关系）
         fu_shen_adjustment = 1.5
@@ -1180,11 +1196,14 @@ def compute_fu_shen_adjustment(step2_data: dict, step3_data: dict, r: dict) -> t
     else:
         # 伏而不得出（真实结构判据）：用神伏藏且 classical_enhancements 判
         # can_emerge=False——无提挈则终不得出头，方向减分。
-        can_emerge = _real_hidden_can_emerge(r, step2_data.get("use_god_category") or "")
         if can_emerge is False:
             fu_shen_adjustment = -1.0
             fu_shen_note = note_text("fu_no_emerge")
 
+    # 《增删卜易》1055–1059 行。单项引拨条件与阻隔并见时，以飞伏合评为准。
+    # 合评明确不得出便撤去额外得出奖励，既不再扣分，也不把缺失判据当作不得出。
+    if fu_shen_adjustment > 0 and can_emerge is False:
+        return 0.0, ""
     return fu_shen_adjustment, fu_shen_note
 
 
