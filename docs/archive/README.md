@@ -12,6 +12,7 @@
 | [关系不明题面安全审计](2027-01/RELATIONSHIP-UNCLEAR-SAFETY-2027-01-01.md) | `liuyao/engine/` 与 `liuyao/tests/` | 代问、代录、消息对象混杂时的跨层停判对抗集与六爻题面安全边界 |
 | [回退净差诊断审计](2027-01/CONFIRMATION-FALLBACK-DIAGNOSTIC-2027-01-01.md) | `devkit/research/confirmation*.py` | 共同作答与回退净差分解、回退占比诊断及不把回退收益误读为术数增量的协议补充 |
 | [事件日志字段审计](2027-01/EVENT-LOG-FIELD-AUDIT-2027-01-01.md) | `devkit/research/yi_event_log_audit.py` | 空白字段、时间先后、字段形状和无效时间造成的倒序误报审计 |
+| [事件日志结局状态审计](2027-01/EVENT-LOG-OUTCOME-STATE-2027-01-01.md) | `devkit/research/yi_event_log_audit.py` | 结局五态归一、失联与未回填不计入已核可验，以及核验时间随状态判定的口径变更 |
 
 ## 2026 年 12 月
 

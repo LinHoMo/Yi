@@ -2,6 +2,10 @@
 
 这个工具只检查日志完整性和事件身份字段，不调用排盘、分析或案例库，
 也不把运行次数、结果哈希或古籍对齐分当作现实结局。
+
+结局按协议的五态归一（`occurred`／`not_occurred`／`lost`／`unverifiable`／`pending`，
+与 `devkit/research/forecast_audit.py` 的 `STATES` 同源）。只有前两态可折算 0／1 并进入
+现实核验计数，其余三态一律记未知；核验时间是否合规也随状态判定，不能一律要求落在窗内。
 """
 
 import argparse
@@ -15,11 +19,16 @@ from tempfile import TemporaryDirectory
 
 
 CORE_FIELDS = ("event_id", "timestamp", "question", "result_hash", "outcome", "verified_on")
+BASE_FIELDS = ("event_id", "timestamp", "question", "result_hash")
 IDENTITY_FIELDS = (
     "person_key", "subject_key", "event_key", "role", "source", "sealed_at", "window_end",
 )
 IDENTITY_KEYS = ("person_key", "subject_key", "event_key")
 SHAPE_FIELDS = ("event_id", "question", "result_hash", "outcome")
+RESOLVED_STATES = ("occurred", "not_occurred")
+UNRESOLVED_STATES = ("lost", "unverifiable", "pending")
+OUTCOME_STATES = RESOLVED_STATES + UNRESOLVED_STATES
+BINARY_ALIASES = {"1": "occurred", "0": "not_occurred"}
 
 
 def _present(row, field):
@@ -34,6 +43,24 @@ def _key(value):
         return value
     except TypeError:
         return ("json", json.dumps(value, ensure_ascii=False, sort_keys=True))
+
+
+def _outcome_state(value):
+    """把日志的结局标签归一到协议五态；无法归一的返回 None（不猜、不当作已核）。
+
+    整数 0／1 与字符串 "0"／"1" 是简写。布尔值不接收——协议明确结局不接受布尔值，
+    它与 `forecast_audit.py` 的拒收口径一致。
+    """
+    if isinstance(value, str):
+        label = value.strip()
+        if label in OUTCOME_STATES:
+            return label
+        return BINARY_ALIASES.get(label)
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int) and value in (0, 1):
+        return "occurred" if value else "not_occurred"
+    return None
 
 
 def _parse_timestamp(value):
@@ -95,9 +122,18 @@ def audit(path):
     verified_rows = sum(_present(row, "verified_on") for row in rows)
     identity_complete = sum(all(_present(row, field) for field in IDENTITY_FIELDS)
                             for row in rows)
+    states = [_outcome_state(row.get("outcome")) if _present(row, "outcome") else None
+              for row in rows]
+    state_counts = Counter(state for state in states if state is not None)
+    unrecognized_outcomes = Counter(
+        json.dumps(row.get("outcome"), ensure_ascii=False, sort_keys=True)
+        for row, state in zip(rows, states)
+        if _present(row, "outcome") and state is None
+    )
+    time_fields = ("timestamp", "verified_on", "sealed_at", "window_end")
     parsed_by_field = {
         field: [_parse_timestamp(row.get(field)) for row in rows]
-        for field in ("timestamp", "verified_on", "sealed_at", "window_end")
+        for field in time_fields
     }
     verified_before_timestamp_rows = sum(
         parsed_by_field["timestamp"][i] is not None
@@ -111,19 +147,76 @@ def audit(path):
         and parsed_by_field["sealed_at"][i] >= parsed_by_field["window_end"][i]
         for i in range(len(rows))
     )
-    verified_after_window_rows = sum(
-        parsed_by_field["verified_on"][i] is not None
+
+    def _structural(index):
+        """结构齐全：运行与身份字段都在，不预设结局是否已核。"""
+        return all(_present(rows[index], field) for field in BASE_FIELDS + IDENTITY_FIELDS)
+
+    def _resolved_in_window(index):
+        """已判 0／1 且核验时间符合该状态的时间关系。"""
+        state = states[index]
+        if state not in RESOLVED_STATES or not _structural(index):
+            return False
+        if any(parsed_by_field[field][index] is None for field in time_fields):
+            return False
+        seal = parsed_by_field["sealed_at"][index]
+        end = parsed_by_field["window_end"][index]
+        verified = parsed_by_field["verified_on"][index]
+        if not seal < end or verified < parsed_by_field["timestamp"][index]:
+            return False
+        if state == "occurred":
+            return seal < verified <= end
+        return verified >= end
+
+    def _time_relations_ok(index):
+        """无结局时也须成立的通用时间关系。"""
+        seal = parsed_by_field["sealed_at"][index]
+        end = parsed_by_field["window_end"][index]
+        return seal is not None and end is not None and seal < end
+
+    def _unknown_state_complete(index):
+        """结构齐全、记未知但登记合规：可留在审计分母外，不可当已核结局。"""
+        state = states[index]
+        if state not in UNRESOLVED_STATES or not _structural(index):
+            return False
+        if parsed_by_field["timestamp"][index] is None or not _time_relations_ok(index):
+            return False
+        if state == "pending":
+            return not _present(rows[index], "verified_on")
+        verified = parsed_by_field["verified_on"][index]
+        return verified is not None and verified >= parsed_by_field["window_end"][index]
+
+    eligible_rows = sum(_resolved_in_window(i) for i in range(len(rows)))
+    resolved_rows = sum(states[i] in RESOLVED_STATES and _structural(i)
+                        for i in range(len(rows)))
+    unresolved_complete_rows = sum(_unknown_state_complete(i) for i in range(len(rows)))
+    unrecognized_rows = sum(_structural(i) and _present(rows[i], "outcome")
+                            and states[i] is None for i in range(len(rows)))
+    pending_with_verified_rows = sum(
+        states[i] == "pending" and _present(rows[i], "verified_on") for i in range(len(rows))
+    )
+    occurred_outside_window_rows = sum(
+        states[i] == "occurred"
+        and parsed_by_field["sealed_at"][i] is not None
+        and parsed_by_field["verified_on"][i] is not None
         and parsed_by_field["window_end"][i] is not None
-        and parsed_by_field["verified_on"][i] > parsed_by_field["window_end"][i]
+        and not (parsed_by_field["sealed_at"][i] < parsed_by_field["verified_on"][i]
+                 <= parsed_by_field["window_end"][i])
         for i in range(len(rows))
     )
-    eligible_rows = sum(
-        all(_present(row, field) for field in CORE_FIELDS + IDENTITY_FIELDS)
-        and all(parsed_by_field[field][i] is not None
-                for field in ("timestamp", "verified_on", "sealed_at", "window_end"))
-        and parsed_by_field["verified_on"][i] >= parsed_by_field["timestamp"][i]
-        and parsed_by_field["sealed_at"][i] < parsed_by_field["window_end"][i]
-        for i, row in enumerate(rows)
+    resolved_before_window_end_rows = sum(
+        states[i] in ("not_occurred", "lost", "unverifiable")
+        and parsed_by_field["verified_on"][i] is not None
+        and parsed_by_field["window_end"][i] is not None
+        and parsed_by_field["verified_on"][i] < parsed_by_field["window_end"][i]
+        for i in range(len(rows))
+    )
+    window_derivable_rows = sum(
+        (not _present(row, "sealed_at") or not _present(row, "window_end"))
+        and isinstance(row.get("yingqi_window_days"), int)
+        and not isinstance(row.get("yingqi_window_days"), bool)
+        and row["yingqi_window_days"] > 0
+        for row in rows
     )
     missing_identity_fields = {
         field: sum(not _present(row, field) for row in rows)
@@ -176,10 +269,20 @@ def audit(path):
         "field_shape_violations": field_shape_violations,
         "outcome_types": dict(outcome_types),
         "outcome_value_counts": dict(outcome_value_counts),
+        "outcome_states": dict(state_counts),
+        "unrecognized_outcome_values": sorted(unrecognized_outcomes),
         "rows_with_outcome": outcome_rows,
         "rows_with_verified_on": verified_rows,
         "rows_with_identity_fields": identity_complete,
+        "rows_with_resolvable_outcome": resolved_rows,
         "rows_ready_for_reality_audit": eligible_rows,
+        "rows_complete_but_unresolved": unresolved_complete_rows,
+        "rows_complete_unrecognized_outcome": unrecognized_rows,
+        "rows_resolved_but_time_invalid": resolved_rows - eligible_rows,
+        "pending_with_verified_on_rows": pending_with_verified_rows,
+        "occurred_resolved_outside_window_rows": occurred_outside_window_rows,
+        "resolved_before_window_end_rows": resolved_before_window_end_rows,
+        "window_derivable_rows": window_derivable_rows,
         "missing_identity_fields": missing_identity_fields,
         "duplicate_identity_key_rows": duplicate_identity_key_rows,
         "conflicting_outcome_event_ids": conflicting_outcome_event_ids,
@@ -188,19 +291,35 @@ def audit(path):
         "timestamp_backsteps": timestamp_backsteps,
         "verified_before_timestamp_rows": verified_before_timestamp_rows,
         "sealed_after_window_rows": sealed_after_window_rows,
-        "verified_after_window_rows": verified_after_window_rows,
         "timestamp_backsteps_adjacent": timestamp_backsteps_adjacent,
         "timestamp_backsteps_after_invalid": timestamp_backsteps_after_invalid,
         "blank_field_rows": blank_field_rows,
         "readiness_scope": "字段完整性报告，不认证现实样本、事件唯一性或结局真实性",
         "required_identity_fields": list(IDENTITY_FIELDS),
+        "required_outcome_states": list(OUTCOME_STATES),
         "interpretation": [
             "相同 result_hash 只能说明结构结果相同，不能证明是同一人或同一事件。",
             "没有 outcome 和 verified_on 的记录只能说明 Yi 曾运行，不能进入现实结局分析。",
             "没有稳定对象、事件、角色和来源字段时，不能判定代占、代录或重复观测关系。",
-            "rows_ready_for_reality_audit 还要求时间字段可解析且满足核验时间不早于运行时间、封存时间早于窗口结束；重复键、冲突结局、字段形状或其他异常仍须人工处理。",
+            "lost、unverifiable、pending 记未知，只登记 completeness，不计入 rows_ready_for_reality_audit；"
+            "否则失联与未回填记录会把现实分母虚增。",
+            "occurred 的核验时间须落在 (sealed_at, window_end]；not_occurred、lost、unverifiable "
+            "记窗末或之后；pending 不得携带核验时间。一律要求落在窗内会把合规的未发生记录误报为异常。",
+            "yingqi_window_days 只说明窗口可按逐题期限推算，不等于预注册窗口；审计不自动补 window_end。",
+            "rows_ready_for_reality_audit 还要求时间字段可解析且满足核验时间不早于运行时间、封存时间早于窗口结束；"
+            "重复键、冲突结局、字段形状或其他异常仍须人工处理。",
         ],
     }
+
+
+def _complete_row(state, event, *, sealed="2027-01-02T00:00:00Z",
+                  end="2027-01-02T05:00:00Z", verified="2027-01-02T06:00:00Z"):
+    """自检夹具：结构齐全的一行，只改结局状态、事件号与三个时间。"""
+    row = {"event_id": event, "timestamp": "2027-01-02T01:00:00Z", "question": "q",
+           "result_hash": "h-" + event, "outcome": state, "verified_on": verified}
+    row.update({field: field + "-" + event for field in IDENTITY_FIELDS})
+    row["sealed_at"], row["window_end"] = sealed, end
+    return row
 
 
 def _selftest():
@@ -210,13 +329,13 @@ def _selftest():
         {"event_id": "b", "timestamp": "2027-01-01T02:00:00Z", "question": "q", "result_hash": "h2",
          "outcome": "1", "verified_on": "2027-01-01T03:00:00Z",
          **{field: ("2027-01-01T00:00:00Z" if field == "sealed_at"
-                   else "2027-01-01T05:00:00Z" if field == "window_end"
-                   else field) for field in IDENTITY_FIELDS}},
+                    else "2027-01-01T05:00:00Z" if field == "window_end"
+                    else field) for field in IDENTITY_FIELDS}},
         {"event_id": "b", "timestamp": "2027-01-01T01:00:00Z", "question": "q", "result_hash": "h2",
          "outcome": "0", "verified_on": "2027-01-01T00:30:00Z",
          **{field: ("2027-01-01T04:00:00Z" if field == "sealed_at"
-                   else "2027-01-01T03:00:00Z" if field == "window_end"
-                   else field + "-2") for field in IDENTITY_FIELDS}},
+                    else "2027-01-01T03:00:00Z" if field == "window_end"
+                    else field + "-2") for field in IDENTITY_FIELDS}},
     ]
     with TemporaryDirectory(prefix="yi-event-log-audit-") as directory:
         path = Path(directory) / "selftest.jsonl"
@@ -237,8 +356,15 @@ def _selftest():
         raise AssertionError("空白字段未按缺失处理")
     if result["verified_before_timestamp_rows"] != 1 or result["sealed_after_window_rows"] != 1:
         raise AssertionError("时间字段先后关系自检失败")
-    if result["verified_after_window_rows"] != 0 or result["field_shape_violations"]["event_id"] != 0:
-        raise AssertionError("窗口或字段形状正例自检失败")
+    if result["field_shape_violations"]["event_id"] != 0:
+        raise AssertionError("字段形状正例自检失败")
+    if result["outcome_states"] != {"occurred": 1, "not_occurred": 1}:
+        raise AssertionError("0／1 简写未归一为两态")
+    # 第二条：not_occurred 的核验时间早于窗末，属于时间关系矛盾，不得计入已核可验。
+    if result["resolved_before_window_end_rows"] != 1:
+        raise AssertionError("未发生记录早于窗末核定未被披露")
+    if result["rows_resolved_but_time_invalid"] != 1:
+        raise AssertionError("已判 0／1 但时间不合规的行未分开计数")
     shape_rows = [dict(rows[1], event_id=["bad"], outcome={"bad": True})]
     with TemporaryDirectory(prefix="yi-event-log-audit-shape-") as directory:
         shape_path = Path(directory) / "shape.jsonl"
@@ -259,6 +385,43 @@ def _selftest():
     if order_result["timestamp_backsteps_adjacent"] != 0 \
             or order_result["timestamp_backsteps_after_invalid"] != 1:
         raise AssertionError("无效时间后的倒序未分开披露")
+    # 负例自证：这 11 行结构齐全，若把「有 outcome」当作已核，ready 会虚增到 6。
+    state_rows = [
+        _complete_row("lost", "lost1"),
+        _complete_row("pending", "pend1", verified=""),
+        _complete_row("unverifiable", "unv1"),
+        _complete_row("unknown", "unk1"),
+        _complete_row(True, "bool1"),
+        _complete_row("pending", "pend2"),
+        _complete_row("occurred", "occ-edge", verified="2027-01-02T05:00:00Z"),
+        _complete_row("not_occurred", "neg-edge", verified="2027-01-02T05:00:00Z"),
+        _complete_row("occurred", "occ-late", verified="2027-01-02T07:00:00Z"),
+        _complete_row("1", "bin1", verified="2027-01-02T04:00:00Z"),
+        {"event_id": "derive1", "timestamp": "2027-01-02T01:00:00Z", "question": "q",
+         "result_hash": "h-derive", "outcome": "occurred",
+         "verified_on": "2027-01-02T04:00:00Z", "yingqi_window_days": 6},
+    ]
+    with TemporaryDirectory(prefix="yi-event-log-audit-states-") as directory:
+        state_path = Path(directory) / "states.jsonl"
+        state_path.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in state_rows) + "\n",
+                              encoding="utf-8")
+        state_result = audit(state_path)
+    if state_result["rows_ready_for_reality_audit"] != 3:
+        raise AssertionError("已核可验只应计入 occurred／not_occurred 且时间合规的三行")
+    if state_result["rows_complete_but_unresolved"] != 3:
+        raise AssertionError("lost／unverifiable／pending 未单列为结构齐全但未定")
+    if state_result["rows_complete_unrecognized_outcome"] != 2:
+        raise AssertionError("未识别结局标签或布尔值未单列")
+    if "unknown" not in "".join(state_result["unrecognized_outcome_values"]):
+        raise AssertionError("未识别结局的原值未披露")
+    if state_result["pending_with_verified_on_rows"] != 1:
+        raise AssertionError("pending 携带核验时间未被判为矛盾")
+    if state_result["occurred_resolved_outside_window_rows"] != 1:
+        raise AssertionError("occurred 核定时间越出窗末未被披露")
+    if state_result["resolved_before_window_end_rows"] != 0:
+        raise AssertionError("状态时间关系正例误报")
+    if state_result["window_derivable_rows"] != 1:
+        raise AssertionError("只有逐题期限的行未单列")
     if _parse_timestamp("2027-01-01T00:00:00") is not None:
         raise AssertionError("无时区时间未被拒绝")
     return {"selftest": "ok", **result}
