@@ -31,6 +31,10 @@ r"""根 docs 活引用门（第八百零七批）。
      根层只硬判带目录前缀的路径、markdown 相对链接与命令脚本（与两科门同口径：宁可少判）。
   8. 仓根文档内禁止本机家目录绝对路径（`C:\Users\<名>\`、`/Users/<名>/`）与登记用户名
      片段（`31103`）；反引号内按 `__` 双下划线前缀约定的假路径豁免（AGENTS.md §四.8）。
+  9. markdown 相对链接按**文档自身目录**解析（`docs/INDEX.md` 的 `../README.md` 指仓根），
+     且解析结果必须仍在仓库内；逃出仓库（`../../…`）与真不存在分报。旧实现用
+     `lstrip("./")` 把任意层 `../` 一并剥掉，`docs/` 里写 `../../devkit/x.py` 会被改写成
+     仓根 `devkit/x.py` 而误判可达（第八百九十批修正；实踩见同批 CHANGELOG）。
 
 用法：
 
@@ -123,12 +127,39 @@ def _resolves(rel: str, cwd: str | None) -> bool:
     return False
 
 
-def scan_text(text: str, source_rel: str, root: Path = ROOT) -> list[str]:
+def _link_problem(target: str, base_dir: Path, cwd: str | None, root: Path) -> str | None:
+    """判定 markdown 相对链接：返回不达理由，可达返回 None。
+
+    与 `_resolves` 的关键差别：不做 `lstrip("./")`（那会把上层目录一并剔掉，
+    令逃出仓库的链接被静默重写成仓根路径），而是真解析到绝对路径后核对仍在仓内。
+    """
+    norm = LINE_NO.sub("", target.replace("\\", "/"))
+    bases = [base_dir]
+    if cwd:
+        bases.insert(0, base_dir / cwd)
+    escaped = False
+    for base in bases:
+        try:
+            cand = (base / norm).resolve()
+        except OSError:
+            continue
+        if cand != root and root not in cand.parents:
+            escaped = True
+            continue
+        if cand.exists():
+            return None
+    return "逃出仓库" if escaped else "不存在"
+
+
+def scan_text(text: str, source_rel: str, root: Path = ROOT,
+              base_dir: Path | None = None) -> list[str]:
     """扫描单份文档文本；返回问题明细列表。"""
     problems: list[str] = []
     top_section: int | None = None
     cwd: str | None = None
     in_fence = False
+    # markdown 链接按文档自身目录解析；未明给时退回仓根（内存负例的旧口径）。
+    base = Path(base_dir) if base_dir is not None else root
 
     for n, raw_line in enumerate(text.splitlines(), 1):
         line = raw_line.strip()
@@ -193,7 +224,10 @@ def scan_text(text: str, source_rel: str, root: Path = ROOT) -> list[str]:
             why = _exempt(target)
             if why:
                 continue
-            if not _resolves(target, cwd):
+            reason = _link_problem(target, base, cwd, root)
+            if reason == "逃出仓库":
+                problems.append(f"{source_rel}:{n} 链接逃出仓库 → {target}")
+            elif reason:
                 problems.append(f"{source_rel}:{n} 链接指向不存在的文件 → {target}")
 
         # (a) 反引号内路径
@@ -257,7 +291,7 @@ def scan_disk(fast: bool) -> tuple[list[str], int]:
         except OSError as exc:
             problems.append(f"{rel} 读不到：{exc}")
             continue
-        problems.extend(scan_text(text, rel))
+        problems.extend(scan_text(text, rel, base_dir=p.parent))
         examined += 1
     return problems, examined
 
@@ -343,6 +377,23 @@ python scripts/chart.py --mode manual
     if empty:
         fails.append("负例假阳性：无引用文本被报红")
 
+    # 第八百九十批回归：markdown 链接按文档自身目录解析，且不得逃出仓库。
+    # 旧实现 `lstrip("./")` 把任意层 `../` 一并剥掉，`docs/` 里的 `../../README.md`
+    # 会被重写成仓根 `README.md` 而误判可达（实踩：INTERDISCIPLINARY.md 死链过去全绿）。
+    depth = scan_text(
+        "- 逃出仓库，旧版误判可达：[x](../../README.md)\n"
+        "- 文档内相对死链：[y](zz_probe_deadref_rel.md)\n"
+        "- 文档内相对上层存在：[z](../README.md)\n",
+        "<depth>", base_dir=ROOT / "docs")
+    dtext = "\n".join(depth)
+    if "逃出仓库" not in dtext:
+        fails.append("负例自证失效：逃出仓库的相对链接未被判红")
+    if "zz_probe_deadref_rel.md" not in dtext:
+        fails.append("负例自证失效：文档内相对死链未被判红（未按文档目录解析）")
+    # 注意用消息形态（`→ 目标`）锁定，不能用裸子串：`../../README.md` 本身包含 `../README.md`。
+    if "→ ../README.md" in dtext:
+        fails.append("负例假阳性：文档目录的合法上层链接被误判")
+
     # 批次 819 回归：根层一旦出现同名 `data/` 目录，科内 `data/...` 不得被 TOP_DIRS 劫持
     # （事故：816 证据脚本在仓根造出 data/cache/，令 docs/SOURCE-LICENSES.md 45 条全量误报）
     global TOP_DIRS
@@ -371,7 +422,7 @@ def main() -> int:
     if args.selftest:
         problems.extend(selftest())
         print("  [selftest] 负例已跑（死文档/死脚本/死链接/本机家目录路径必判红；__ 假路径、"
-              "占位符、运行时产物、外部仓描述、外链不误伤）")
+              "占位符、运行时产物、外部仓描述、外链不误伤；链接逃出仓库与文档目录相对死链必判红）")
 
     scope = "fast（仅 docs/*.md）" if fast else "full（docs/*.md + 根 README/NOTICE/LICENSE）"
     print(f"扫描面：{scope}；检视 {examined} 份文档，{len(problems)} 条活引用问题")
