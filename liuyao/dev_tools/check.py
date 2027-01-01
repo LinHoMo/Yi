@@ -163,6 +163,13 @@ STEP_TIMEOUTS: dict[str, int] = {
     # 并行验收中曾超过默认 60 秒。全测包含若干批，每项独立限时 120 秒。
     "dev_tools/run_all_tests.py": 300,
     "tests/classical_tables_test.py": 120,
+    # 第八百九十二批：GitHub `checks` 的 2 核 runner 上并发预跑把这三步撞穿 60s 帽
+    # （3.12/3.13 判红、3.14 恰好过；那次 ly_fast 总耗时 104.5s，平时约 54s）。
+    # 本机 16 核 standalone 实测 9.3s／12.7s／17.6s。仍按 817 批口径只放宽超时，
+    # 不放宽任何门判据。
+    "dev_tools/check_source_readings.py": 180,
+    "dev_tools/check_regex_lists.py": 180,
+    "dev_tools/build_extra_dimensions.py": 180,
 }
 
 

@@ -217,6 +217,11 @@ STEP_TIMEOUTS: dict[str, int] = {
     # --full 全测面 run_all_tests.py（直接调 run_step，帽在调用点；本表镜像登记备查）；
     # 817 standalone 实测 97.46s，维持 300s。
     "dev_tools/run_all_tests.py": 300,
+    # 第八百九十二批：GitHub `checks` 的 2 核 runner 上并发预跑把这步撞穿 60s 帽
+    # （3.12/3.13 判红、3.14 恰好过；那次 bz_fast 总耗时 96.0s，平时约 52s）。
+    # 本机 16 核 standalone 实测 8.4s，慢机加 12 路预跑争用可达数倍。
+    # 仍按 817 批口径只放宽超时、不放宽任何门判据。
+    "dev_tools/check_regex_lists.py": 180,
 }
 
 

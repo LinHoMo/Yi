@@ -56,7 +56,8 @@ DYNAMIC = {
         "遍历 `declared_files()` 返回的登记表，目标不在字面量里；覆盖面由该脚本自身的 sweep 保证",
     ("bazi/tests/selftest_face_test.py", 129):
         "`--deep` 分支遍历本门刚扫出的 `with_st` 列表（都是自己注册了旗标的那批），目标不在字面量里",
-    ("liuyao/dev_tools/check.py", 1085):
+    # 第八百九十二批：步帽表新增 3 行（并发争用放宽到 180s），该调用随之下移到 1092。
+    ("liuyao/dev_tools/check.py", 1092):
         "门控并行化后，注册组闭包 `_one(_k,_title,_script)` 的目标 `_script` 来自 `_items` 元组表"
         "（静态解析落在 for 循环源之外）；覆盖面由 34 个 --selftest 门各自的 selftest 保证",
 }
