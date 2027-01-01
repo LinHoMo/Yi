@@ -29,6 +29,7 @@ from narrative_assembly import (  # noqa: E402
     NARRATIVE_TEMPLATES as _NARRATIVE_TPL,
     build_reasoning_chain,
     build_summary,
+    material_flip as has_material_flip,
     use_step,
 )
 
@@ -107,11 +108,19 @@ def _reading_status(result: dict, conflict: str) -> tuple[str, str]:
         signal = con.get("说明") or (chain.get("step5_synthesis") or {}).get("verdict_description")
         if signal:
             return "天气", tpl["weather"].format(signal=signal.rstrip("。"))
-    sensitivity = (chain.get("step5_synthesis") or {}).get("material_sensitivity") or {}
-    if sensitivity.get("flip"):
-        return "方向待核", tpl["material_flip"].format(
-            issues="、".join(sensitivity["issues"]), verdict=verdict, other=sensitivity["without_verdict"],
-            pause="" if conflict else tpl["material_pause"])
+    if has_material_flip(chain):
+        step = chain["step5_synthesis"]
+        pending = step.get("material_sensitivity") or {}
+        fu = step.get("fu_sensitivity") or {}
+        parts = []
+        if pending.get("flip"):
+            parts.append(tpl["material_flip"].format(
+                issues="、".join(pending["issues"]), verdict=verdict, other=pending["without_verdict"], pause=""))
+        if fu.get("flip"):
+            parts.append(tpl["fu_flip"].format(
+                support=tpl["fu_support"] if fu.get("can_emerge") is True else "",
+                verdict=verdict, other=fu["without_verdict"]))
+        return "方向待核", "".join(parts) + ("" if conflict else tpl["material_pause"])
     opening = _NARRATIVE_TPL["verdict_openings"].get(verdict)
     answer = f"{focus}方面，{opening}。" if opening else f"{focus}的卦象倾向为「{verdict}」。"
     # 判定表只供并行复核，不让其覆盖原 verdict（CONTRACT §四）。
@@ -515,7 +524,7 @@ def build_human_narrative(result: dict) -> dict:
                      if w.get("code") == "HEXAGRAM_CLASS_CONFLICT" and w.get("message")), "")
     reading_label, answer = _reading_status(result, conflict)
     # 期限、问时和取用边界可先回答，但不能在长文或建议中暗用不稳定方向。
-    material_flip = bool((s5.get("material_sensitivity") or {}).get("flip"))
+    material_flip = has_material_flip(tc)
     if reading_label == "求合范围受限" or material_flip:
         limited = True
     note, covers_primary = "", False

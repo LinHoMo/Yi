@@ -43,6 +43,12 @@ def context_from_result(result: dict) -> dict:
     return ctx
 
 
+def material_flip(chain):
+    """只读撤项复算，不从单项负分猜测方向。"""
+    step = (chain or {}).get("step5_synthesis") or {}
+    return any((step.get(k) or {}).get("flip") is True for k in ("material_sensitivity", "fu_sensitivity"))
+
+
 def use_step(chain: dict) -> dict:
     """仅在旧版定用摘要需要更正称谓时生成副本。"""
     step = chain.get("step2_use_god_identification") or {}

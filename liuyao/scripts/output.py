@@ -15,7 +15,7 @@ from engine_format import (
     format_reading_output,
     format_text_output,
 )
-from narrative_assembly import attach_narrative
+from narrative_assembly import attach_narrative, material_flip
 
 
 def attach_trigram(result: dict) -> dict:
@@ -43,7 +43,8 @@ def attach_trigram(result: dict) -> dict:
 
 def append_advice(text: str, result: dict, sep: str, title: str) -> str:
     """将 section_advice 追加到文本报告末尾，统一两种分隔符格式。"""
-    if not result.get("section_advice"):
+    # 撤项翻向时正文已按事实给建议，不能再追加按原方向生成的旧建议。
+    if not result.get("section_advice") or material_flip(result.get("thinking_chain")):
         return text
     parts = [text, "\n", sep, "\n", title, "\n"]
     parts += [f"  {i}. {a}\n" for i, a in enumerate(result["section_advice"], 1)]
@@ -59,6 +60,13 @@ def output_result(result: dict, chain, output_format: str, depth: str, args) -> 
     result = attach_narrative(result)
     if isinstance(chain, dict) and isinstance(result.get("thinking_chain"), dict):
         chain = result["thinking_chain"]
+    if output_format != "json" and (chain or result.get("thinking_chain")):
+        # 旧 CLI 只有五步链。文本和 HTML 复用同一应期窗口，避免问月退回日池或丢失期限。
+        chain = chain or result["thinking_chain"]
+        result = dict(result, thinking_chain=chain)
+        if not result.get("conclusion") and chain.get("step5_synthesis"):
+            from analyze import _conclusion_from
+            result["conclusion"] = _conclusion_from(chain, result)
     if output_format == "html":
         try:
             from render import render_html

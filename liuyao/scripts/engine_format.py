@@ -15,6 +15,7 @@ from kernel_path import ensure_kernel_on_path as _ensure_kernel, load_data_json
 _ensure_kernel(__file__)
 
 from datetime import datetime
+from narrative_assembly import material_flip
 
 
 from engine_format_report import (  # noqa: E402  报告各段落排版（本文件只管顺序编排）
@@ -26,6 +27,8 @@ from engine_format_report import (  # noqa: E402  报告各段落排版（本文
     build_timing,
     build_trigram,
     build_verdict,
+    movement_labels,
+    triple_labels,
 )
 
 
@@ -96,6 +99,8 @@ def generate_analysis_hints(question):
 
 def format_text_output(result):
     """将JSON结果格式化为可读的文本输出"""
+    if material_flip(result.get("thinking_chain")):
+        return format_reading_output(result)
     lines = []
     lines.append("=" * 50)
     lines.append(_FL.get("title"))
@@ -199,11 +204,8 @@ def format_text_output(result):
                     else:
                         lines.append(f"    - {detail}")
         
-        # 暗动
-        if aa.get('hidden_movement'):
-            hm = aa['hidden_movement']
-            if isinstance(hm, dict) and hm.get('has_hidden_movement'):
-                lines.append(f"  [暗动] {hm.get('summary', '')}")
+        for label, desc in movement_labels(aa.get("hidden_movement")):
+            lines.append(f"  [{label}] {desc}")
         
         # 月破
         if aa.get('monthly_break'):
@@ -212,13 +214,8 @@ def format_text_output(result):
                 lines.append(f"  [月破] {mb.get('summary', '')}")
         
         # 三合局
-        if aa.get('triple_combo'):
-            tc = aa['triple_combo']
-            if isinstance(tc, dict) and tc.get('has_triple_combo'):
-                lines.append(f"  [三合] {tc.get('summary', '')}")
-                for cd in tc.get('details', []):
-                    if isinstance(cd, dict) and cd.get('description'):
-                        lines.append(f"    - {cd['description']}")
+        for label, desc in triple_labels(aa.get("triple_combo")):
+            lines.append(f"  [{'三合' if label == '三合局' else label}] {desc}")
         
         # 进退神
         if aa.get('advance_retreat'):
@@ -288,12 +285,16 @@ def format_reading_output(result, chain=None):
     str
         格式化的中文报告文本。
     """
+    if not result.get("thinking_chain") and material_flip(chain):
+        result = dict(result, thinking_chain=chain)
     window = (result.get("conclusion") or {}).get("应期窗口") or {}
     disputed = any(w.get("code") == "HEXAGRAM_CLASS_CONFLICT" for w in result.get("warnings") or [])
     use = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     context = use.get("question_context") or {}
     cell = ((result.get("conclusion") or {}).get("judgment") or {}).get("cell")
-    restricted = (cell == "不适用·求合范围" or context.get("advice") in ("疾病", "胎产", "寻人") or context.get("ask") == "地点"
+    flip = material_flip(result.get("thinking_chain"))
+    restricted = (flip or cell == "不适用·求合范围"
+                  or context.get("advice") in ("疾病", "胎产", "寻人") or context.get("ask") == "地点"
                   or (use.get("use_god_policy") or {}).get("kind") not in (None, "profile_limited"))
     bounded = bool(result.get("thinking_chain") and (
         window.get("所问时段") or window.get("期限限制") or window.get("所问单位") or disputed or restricted))
@@ -332,7 +333,11 @@ def format_reading_output(result, chain=None):
     if bounded and (restricted or disputed):
         # 卜象段另有医理、位置及动变吉凶，不能越过已判明的限制。
         from narrate import narrate
-        lines.extend(["─" * W, "【解读与限制】", narrate(result, narrative=narrative)])
+        reading = ["【解读与限制】", narrate(result, narrative=narrative)]
+        if flip:
+            # 简版会在 300 字截断。先交付翻转条件和必要的专业提示，再展示盘面。
+            return "\n".join(reading + [""] + lines)
+        lines.extend(["─" * W, *reading])
         return "\n".join(lines)
     step_summary = dict(step5, verdict_description="") if bounded else step5
     lines.extend(build_steps(step1, step2, step3, step4, step_summary, W))

@@ -172,6 +172,8 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/research_status.py", "--selftest"], "G 三级评测", 120),
     Step("event_pilot", "按科检验事件研究候选的合成输入覆盖与弃权",
          ["-python-", "devkit/research/event_pilot.py", "--selftest", "--json"], "G 三级评测", 120),
+    Step("transport", "两科留一来源重训的全局隔离、覆盖与同题对照",
+         ["-python-", "-B", "devkit/research/transport.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("clock_audit", "八字分日口径与时刻不确定性边界",
          ["-python-", "devkit/research/calendar_sensitivity.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("blind_assignment", "盲辨独立与分块限额分配的精确上尾、破盲及缺答拒绝",

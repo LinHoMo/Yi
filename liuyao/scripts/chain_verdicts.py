@@ -137,6 +137,11 @@ def strength_reason(strength_level: str) -> str:
     return STEP5_FACTOR_REASONS.get(key or "base_neutral", STEP5_FACTOR_REASONS["base_neutral"])["text"]
 
 
+def verdict_polarity(verdict: str) -> int:
+    """复核时按实际交付方向比较。未定不算反向。"""
+    return 1 if "吉" in verdict else -1 if "凶" in verdict or verdict == "平/不利" else 0
+
+
 def strength_polarity(strength_level: str) -> int:
     """旺衰等级 → 极性（+1 有利 / 0 中性 / -1 拖累），用于 有利面/拖累面 分类。
 

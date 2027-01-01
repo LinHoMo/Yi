@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from thinking_chain import DEFAULT_PROFILE, YIMAO_PROFILE, run_thinking_chain  # noqa: E402
+from chain_verdicts import verdict_polarity  # noqa: E402
 from rule_trace import build_trace, compare_readings, reviewed_conditions  # noqa: E402
 from bing_yao_shensha import evaluate_bing_yao, attach_shensha  # noqa: E402
 from lineage import build_lineage, make_warning  # noqa: E402
@@ -321,11 +322,7 @@ def _material_difference(primary: dict, other: dict) -> bool:
     if other["thinking_chain"]["step4_change_analysis"].get("rescue_dispute"):
         return True
 
-    def polarity(reading):
-        verdict = reading["conclusion"]["方向"]
-        return 1 if "吉" in verdict else -1 if "凶" in verdict or verdict == "平/不利" else 0
-
-    a, b = polarity(primary), polarity(other)
+    a, b = (verdict_polarity(reading["conclusion"]["方向"]) for reading in (primary, other))
     if not a or not b:
         return False
     if a != b:

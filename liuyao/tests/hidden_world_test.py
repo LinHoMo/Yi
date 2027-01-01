@@ -13,11 +13,95 @@ if str(SCRIPTS) not in sys.path:
 from analyze import analyze  # noqa: E402
 from chart import chart  # noqa: E402
 from judge import facts, overlay  # noqa: E402
+from narrate import brief  # noqa: E402
+from render import render  # noqa: E402
 
 
 def _read(lines, day="14"):
     return analyze(chart("manual", "客户会回款吗", yao=",".join(lines),
                          datetime_str=f"2026-06-{day} 12:00"))
+
+
+def _payment(day, lines="887877", question="这笔货款能收回吗？"):
+    return analyze(chart("manual", question, yao=",".join(lines),
+                         datetime_str=f"2027-03-{day} 12:00"), auto_review=True)
+
+
+@pytest.mark.parametrize("question,reminder", [
+    ("这笔货款能收回吗？", "实际到账流水"),
+    ("这笔投资能收回吗？", "以专业意见为准"),
+])
+def test_hidden_weight_flip_preserves_primary_score_and_financial_advice(question, reminder):
+    # 《卜筮正宗》525、622 行给出绝地。此处锁定工程分及撤去第五步一项的反事实。
+    result = _payment(12, question=question)
+    chain = result["thinking_chain"]
+    strength = chain["step3_strength_analysis"]
+    final = chain["step5_synthesis"]
+    assert strength["can_emerge"] is True and strength["effective_score"] == 1.8
+    advanced = result["advanced_analysis"]
+    detail, = advanced["hidden_spirit_analysis"]["details"]
+    scored, = advanced["hidden_spirit_scoring"]["spirits"]
+    assert detail["can_emerge"] is scored["can_emerge"] is True
+    assert detail["emerge_score"] == scored["emerge_score"] == 1
+    # 局部阻力仍须可见，不能在各层理由里覆盖飞伏合评。
+    block, = scored["block_reasons"]
+    assert "绝" in block and block in detail["reason"]
+    assert any(block in line for line in chain["pattern_lines"])
+    for text in (block, detail["reason"], *chain["pattern_lines"]):
+        assert "伏神不得出" not in text
+    assert final["final_score"] == final["factor_contribution_verification"] == -0.89
+    assert final["verdict"] == "凶"
+    factor, = [f for f in final["factor_contributions"] if f["factor"] == "fu_shen"]
+    assert factor["score"] == -2 and factor["name"] == "伏神有引拨但受阻"
+    contrast = final["fu_sensitivity"]
+    assert contrast["can_emerge"] is True and contrast["flip"] is True
+    assert contrast["without_score"] == 1.11 and contrast["without_verdict"] == "吉"
+    for text in (brief(result), render(result), render(result, "html")):
+        assert "绝于飞" in text and "暂不据此断成败" in text
+        assert reminder in text and "伏神不得出" not in text
+
+
+def test_hidden_weight_score_crossing_zero_keeps_adverse_direction():
+    result = _payment(12, "987878")
+    final = result["thinking_chain"]["step5_synthesis"]
+    contrast = final["fu_sensitivity"]
+    assert final["final_score"] < 0 < contrast["without_score"]
+    assert (final["verdict"], contrast["without_verdict"]) == ("平/不利", "平凶")
+    assert contrast["flip"] is False
+    for text in (brief(result), render(result)):
+        assert "暂不据此断成败" not in text
+
+
+@pytest.mark.parametrize("day,lines,can_emerge,score,label,flip", [
+    (11, "887877", False, -2, "伏神不得出", True),      # 合评明确不允
+    (10, "887877", True, -2, "伏神有引拨但受阻", False),  # 同为绝地，单撤不反转
+    (10, "778777", True, 1, "伏神得出", None),          # 飞生伏，无绝
+    (18, "887877", True, 1.5, "伏神得出", None),        # 飞空优先
+    (28, "887877", False, -1, "伏神不得出", None),      # 日冲伏神豁免绝地，另有负项
+])
+def test_only_applied_severance_has_a_weight_contrast(day, lines, can_emerge, score, label, flip):
+    result = _payment(day, lines)
+    chain = result["thinking_chain"]
+    assert chain["step3_strength_analysis"]["can_emerge"] is can_emerge
+    final = chain["step5_synthesis"]
+    factor, = [f for f in final["factor_contributions"] if f["factor"] == "fu_shen"]
+    assert (factor["score"], factor["name"]) == (score, label)
+    if flip is None:
+        assert "fu_sensitivity" not in final
+    else:
+        assert final["fu_sensitivity"]["flip"] is flip
+        assert final["fu_sensitivity"]["can_emerge"] is can_emerge
+    if not flip:
+        assert "绝于飞" not in brief(result)
+
+
+@pytest.mark.parametrize("score,label", [(-2, "伏神受阻"), (1, "伏神得助")])
+def test_missing_emergence_does_not_turn_a_local_factor_into_a_decision(score, label):
+    from _step5_factors import build_factor_contributions
+
+    factors = build_factor_contributions({"fu_shen_adjustment": score}, {})
+    factor, = [f for f in factors if f["factor"] == "fu_shen"]
+    assert factor["name"] == factor["reason"] == label
 
 
 @pytest.mark.parametrize("day", ["14", "15"])

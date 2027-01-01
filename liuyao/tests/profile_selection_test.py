@@ -293,7 +293,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第一千零一批，首句直列综合倾向与题类反证。六条措辞抽样中三条改变，机械指纹不变。
     # 第一千零二批，逐盘对照动忌、伏神与生扶。详见本批 CHANGELOG。
     # 第一千零一十一批，暗动、三合和待用明细按条件分列。逐盘变化见本科登记。
-    assert digest["digest"] == "05d1b433198a7eef"
+    # 第一千零一十三批，逐盘还原局部阻隔文字后与原指纹一致。
+    assert digest["digest"] == "9fcd6b9eee5338dc"
     assert digest["narrate_digest"] == "3e0894b957ea8c71"
     assert digest["digest"] in proc.stdout
     assert digest["narrate_digest"] in proc.stdout

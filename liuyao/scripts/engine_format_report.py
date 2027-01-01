@@ -275,6 +275,37 @@ def build_steps(step1: dict, step2: dict, step3: dict, step4: dict, step5: dict,
     return lines
 
 
+def movement_labels(hm):
+    """只排已判明的逐爻条件。总开关可含另有月旺相依据的冲空，旧档还会夹带日破。"""
+    if not isinstance(hm, dict):
+        return
+    for row in hm.get("details", hm.get("hidden_moving_yao")) or []:
+        if not isinstance(row, dict) or not row.get("description"):
+            continue
+        kind = str(row.get("type") or "")
+        if kind.startswith("冲空"):
+            yield "冲空", row["description"]
+        elif kind.startswith("日破"):
+            yield "日破", row["description"]
+        elif (hm.get("has_hidden_movement") is not False
+              and kind.startswith("暗动") and "休囚" not in kind
+              and not row.get("is_day_break") and not row.get("is_month_break")
+              and row.get("month_strength") in (None, "旺", "相")
+              and row.get("line_score") != 0):
+            yield "暗动", row["description"]
+
+
+def triple_labels(tc):
+    """已成与待用可能并存，不能把汇总文字整段冠作成局。"""
+    if not isinstance(tc, dict) or not tc.get("has_triple_combo"):
+        return
+    for key, label in (("details", "三合局"), ("pending_details", "三合待用")):
+        for row in tc.get(key) or []:
+            if isinstance(row, dict) and row.get("description"):
+                pending = str(row.get("completeness") or "").startswith("待")
+                yield ("三合待用" if pending else label), row["description"]
+
+
 def build_patterns(aa: dict, step5: dict, sp: dict, W: int = REPORT_WIDTH) -> list:
     """格局识别摘要：advanced_analysis 各项 + 特殊格局。"""
     lines = ["", "─" * W, "【格局识别】"]
@@ -284,18 +315,12 @@ def build_patterns(aa: dict, step5: dict, sp: dict, W: int = REPORT_WIDTH) -> li
         hs = aa.get("hidden_spirit_analysis", {})
         if isinstance(hs, dict) and hs.get("has_hidden_spirit"):
             patterns_found.append(f"伏藏：{hs.get('summary', '')}")
-        # 暗动
-        hm = aa.get("hidden_movement", {})
-        if isinstance(hm, dict) and hm.get("has_hidden_movement"):
-            patterns_found.append(f"暗动：{hm.get('summary', '')}")
+        patterns_found.extend(f"{label}：{desc}" for label, desc in movement_labels(aa.get("hidden_movement")))
         # 月破
         mb = aa.get("monthly_break", {})
         if isinstance(mb, dict) and mb.get("has_monthly_break"):
             patterns_found.append(f"月破：{mb.get('summary', '')}")
-        # 三合局
-        tc = aa.get("triple_combo", {})
-        if isinstance(tc, dict) and tc.get("has_triple_combo"):
-            patterns_found.append(f"三合局：{tc.get('summary', '')}")
+        patterns_found.extend(f"{label}：{desc}" for label, desc in triple_labels(aa.get("triple_combo")))
         # 进退神
         ar = aa.get("advance_retreat", {})
         if isinstance(ar, dict) and ar.get("has_advance_retreat"):

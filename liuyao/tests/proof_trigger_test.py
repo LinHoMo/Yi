@@ -386,3 +386,156 @@ def test_unverified_material_weight_reversal_pauses_main_answer():
             if flip:
                 assert step["verdict"] in text and other["verdict"] in text
                 assert "暂不据此断成败" in text and "卯月破" in text
+
+
+@pytest.mark.parametrize("date,heading,active", [
+    ("2026-01-04", "冲空", False),  # 休囚逢冲空
+    ("2026-04-24", "冲空", False),  # 冲空又月破
+    ("2026-02-04", "冲空", True),   # 另有月旺相，步骤三可独立认暗动
+    ("2026-03-08", "日破", False),
+    ("2026-09-04", "暗动", True),
+])
+def test_text_pattern_heading_uses_the_line_evidence(date, heading, active):
+    from engine_format import format_reading_output, format_text_output
+
+    # 取本卦可见用神，让格局标题与伏神撤项停判分开核对。
+    board = chart("manual", "朋友会回复吗", yao="7,8,7,8,7,8",
+                  datetime_str=date + " 10:00", utc_offset_min=480)
+    reading = analyze(board)
+    row, = reading["advanced_analysis"]["hidden_movement"]["details"]
+    assert bool(reading["thinking_chain"]["step3_strength_analysis"]["hidden_movement"]) is active
+    report = format_reading_output(reading)
+    rows = [s.strip() for s in report.splitlines() if s.strip().startswith(("· 冲空：", "· 日破：", "· 暗动："))]
+    assert rows == [f"· {heading}：{row['description']}"]
+    fallback = format_text_output({k: v for k, v in reading.items() if k != "thinking_chain"})
+    rows = [s.strip() for s in fallback.splitlines() if s.strip().startswith(("[冲空]", "[日破]", "[暗动]"))]
+    assert rows == [f"[{heading}] {row['description']}"]
+
+
+def test_legacy_reports_pause_if_withdrawing_hidden_spirit_penalty_flips_direction(capsys):
+    from output import output_result
+
+    board = chart("manual", "这项合作能成功吗", yao="7,8,7,8,7,8",
+                  datetime_str="2026-02-04 10:00", utc_offset_min=480)
+    reading = analyze(board)
+    chain = reading["thinking_chain"]
+    step = chain["step5_synthesis"]
+    assert step["fu_sensitivity"]["flip"] is True
+    assert step["verdict"] == "凶" and step["fu_sensitivity"]["without_verdict"] == "平吉"
+    raw = {k: v for k, v in reading.items() if k not in ("thinking_chain", "conclusion")}
+    for fmt in ("text", "html"):
+        output_result(dict(raw, section_advice=["旧方向建议"]), chain, fmt, "brief", None)
+        report = capsys.readouterr().out
+        for label in ("方向待核", "绝于飞", "「凶」", "「平吉」", "暂不据此断成败"):
+            assert label in report
+        assert "旧方向建议" not in report and "判　语：" not in report
+
+
+def test_text_pattern_replay_never_uses_a_mixed_summary_as_hidden_movement():
+    """旧档总开关可能为真。按逐爻类型分列，不能把日破、冲空或旧休囚档串入暗动。"""
+    from copy import deepcopy
+    from engine_format_report import build_patterns
+
+    hm = {"has_hidden_movement": True, "summary": "旧总述含暗动及其他爻", "details": [
+        {"type": "冲空则实", "description": "初爻冲空"},
+        {"type": "日破", "is_day_break": True, "description": "二爻日破"},
+        {"type": "暗动(休囚，三分力)", "month_strength": "休", "description": "旧档三分力"},
+        {"type": "暗动(中和，中力)", "is_day_break": True, "description": "旧档日破误标"},
+        {"type": "暗动(旺相，七分布动)", "month_strength": "旺", "description": "五爻暗动"},
+    ]}
+    original = deepcopy(hm)
+    lines = [s.strip() for s in build_patterns({"hidden_movement": hm}, {}, {}) if s.strip().startswith("· ")]
+    assert sorted(lines) == sorted(["· 冲空：初爻冲空", "· 日破：二爻日破", "· 暗动：五爻暗动"])
+    assert hm == original
+    for details in ([], hm["details"][:4]):
+        assert not any("暗动：" in s for s in build_patterns({"hidden_movement": dict(hm, details=details)}, {}, {}))
+
+
+def test_text_pattern_does_not_mix_pending_and_active_triples():
+    from engine_format import format_text_output
+    from engine_format_report import build_patterns
+
+    combo = _synthetic_combo("申子辰寅午戌", (1, 2), "乙巳", "乙卯")
+    active, = combo["details"]
+    pending, = combo["pending_details"]
+    rows = [s.strip() for s in build_patterns({"triple_combo": combo}, {}, {}) if s.strip().startswith("· ")]
+    assert rows == [f"· 三合局：{active['description']}", f"· 三合待用：{pending['description']}"]
+    board = chart("manual", "这项合作能成功吗", yao="7,8,7,8,7,8",
+                  datetime_str="2026-02-04 10:00", utc_offset_min=480)
+    fallback = format_text_output(dict(board, advanced_analysis={"triple_combo": combo}))
+    rows = [s.strip() for s in fallback.splitlines() if s.strip().startswith("[三合")]
+    assert rows == [f"[三合] {active['description']}", f"[三合待用] {pending['description']}"]
+
+
+@pytest.mark.parametrize("question,required,excluded", [
+    ("这项合作能成功吗", ("暂不据此断成败", "古籍未定这项权重", "卯月破"), ("应期参考",)),
+    ("这项合作何时有结果？", ("应期参考", "2026-09-27"), ("方向待核",)),
+    ("朋友会在几月回复我的消息？", ("月份参考", "2027年3月至4月"), ("候选日", "2026-09-27")),
+    ("明天是否适合投资", ("期内无候选", "2026-09-23", "以专业意见为准"), ("2026-09-27",)),
+    ("帮我看看", ("待补充",), ("候选日", "方向待核")),
+])
+def test_legacy_reports_respect_withdrawal_and_timing(capsys, question, required, excluded):
+    from copy import deepcopy
+    from engine_format import format_reading_output, format_text_output
+    from output import output_result
+
+    board = chart("manual", question, yao="7,8,8,8,7,7", datetime_str="2026-09-22 14:00", utc_offset_min=480)
+    reading = dict(analyze(board), section_advice=["旧方向建议"])
+    chain = reading["thinking_chain"]
+    assert chain["step5_synthesis"]["material_sensitivity"]["flip"]
+    original = deepcopy(reading)
+    raw = {k: v for k, v in reading.items() if k != "conclusion"}
+    split = {k: v for k, v in reading.items() if k != "thinking_chain"}
+    report = format_reading_output(reading)
+    assert report == format_text_output(reading) == format_reading_output(split, chain)
+    for depth in ("brief", "standard", "full"):
+        output_result(raw, chain, "text", depth, None)
+        text = capsys.readouterr().out
+        if depth == "full":
+            assert text.strip() == report.strip()
+        for token in required:
+            assert token in text
+        for token in (*excluded, "判　语：", "旧方向建议", "【趋避建议】"):
+            assert token not in text
+    # 旧入口可能单独传入五步链，尚无 analyze 组装的窗口。HTML 也须按同一时段和单位作答。
+    for supplied_chain in (chain, None):
+        output_result(raw, supplied_chain, "html", "full", None)
+        html = capsys.readouterr().out
+        for token in required:
+            assert token in html
+        for token in (*excluded, "旧方向建议"):
+            assert token not in html
+    assert reading == original and "conclusion" not in raw and "thinking_chain" not in split
+
+
+def test_legacy_text_keeps_stable_timing_policy_and_advice(capsys):
+    from output import output_result
+
+    board = chart("manual", "这项合作何时有结果？", yao="7,7,7,7,7,7",
+                  datetime_str="2024-06-15 10:00", utc_offset_min=480)
+    reading = dict(analyze(board), section_advice=["保留原建议"])
+    chain = reading["thinking_chain"]
+    assert chain["step5_synthesis"]["material_sensitivity"]["flip"] is False
+    output_result(reading, chain, "text", "full", None)
+    text = capsys.readouterr().out
+    assert "判　语：" in text and "【趋避建议】" in text and text.count("保留原建议") == 1
+
+
+def test_legacy_stable_month_window_with_separate_chain(capsys):
+    import json
+    from output import output_result
+
+    board = chart("manual", "朋友会在几月回复我的消息？", yao="7,7,7,7,7,7",
+                  datetime_str="2024-06-15 10:00", utc_offset_min=480)
+    reading = analyze(board)
+    chain = reading["thinking_chain"]
+    assert chain["step5_synthesis"]["material_sensitivity"]["flip"] is False
+    raw = {k: v for k, v in reading.items() if k not in ("thinking_chain", "conclusion")}
+    for fmt in ("text", "html"):
+        output_result(raw, chain, fmt, "full", None)
+        report = capsys.readouterr().out
+        assert "寅月" in report and "2025年2月至3月" in report and "2024年8月至9月" in report
+        assert "2024-06-25" not in report and "没有足够的应期依据" not in report
+    output_result(raw, chain, "json", "full", None)
+    assert "conclusion" not in json.loads(capsys.readouterr().out)
+    assert "thinking_chain" not in raw and "conclusion" not in raw

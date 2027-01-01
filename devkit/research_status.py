@@ -17,7 +17,8 @@ PROGRAM = {
                ("motion_effects", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
-          "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment")
+          "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment",
+          "transport", "transport_metrics", "transport_probe")
 
 
 def inventory(root=ROOT, subject=None):
@@ -55,6 +56,9 @@ def selftest(root=ROOT):
               "devkit/research/calendar_sensitivity.py": {"bazi"},
               "devkit/research/social_context.py": set(modules),
               "devkit/research/event_pilot.py": set(modules),
+              "devkit/research/transport.py": set(modules),
+              "devkit/research/transport_metrics.py": set(modules),
+              "devkit/research/transport_probe.py": set(modules),
               "devkit/research/nonlinear.py": set(modules),
               "devkit/research/horizon.py": {"liuyao"},
               "docs/EVENT-HORIZONS.md": {"liuyao"}}
@@ -90,13 +94,14 @@ def selftest(root=ROOT):
                 else:
                     raise ValueError(f"{subject} 材料缺失未拒绝 {path}")
             p.write_bytes(b"  \n")
-            try:
-                inventory(base)
-            except ValueError as exc:
-                if path not in str(exc):
-                    raise
-            else:
-                raise ValueError(f"空白材料未拒绝 {path}")
+            for subject in expected:
+                try:
+                    inventory(base, subject)
+                except ValueError as exc:
+                    if path not in str(exc):
+                        raise
+                else:
+                    raise ValueError(f"{subject} 空白材料未拒绝 {path}")
             p.write_bytes(b"change")  # 等长改动也必须让受影响科目的摘要失效。
             changed = inventory(base)
             if {s for s in PROGRAM if clean[s] != changed[s]} != expected:
@@ -129,6 +134,7 @@ def replay(subject):
         run("devkit/research/nonlinear.py", "--selftest", "--json")
         run("devkit/research/blind_assignment.py", "--selftest", "--json")
         run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
+        run("devkit/research/transport.py", "--selftest", "--subject", subject)
 
 
 def main():

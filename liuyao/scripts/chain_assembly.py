@@ -35,6 +35,7 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 )
 
 from chain_verdicts import (  # noqa: E402
+    NARRATIVE_HINTS,
     LUANDONG_LABELS,
     QUOTE_DATABASE,
     SHI_YAO_INTERPRETATION,
@@ -434,7 +435,8 @@ def _build_reasoning_chain(
 
     score = step5_data.get("final_score")
     suffix = f" — 评分{score:.2f}" if score is not None else ""
-    chain.append(f"[综合] {step5_data.get('verdict')}{suffix}")
+    summary = _sensitivity_summary(step5_data) or f"{step5_data.get('verdict')}{suffix}"
+    chain.append(f"[综合] {summary}")
 
     return chain
 
@@ -503,6 +505,17 @@ def _scenario_cn(scenario: str) -> str:
     }.get(scenario, "")
 
 
+def _sensitivity_summary(step: dict) -> str:
+    parts = []
+    for key, label in (("material_sensitivity", "without_pending"), ("fu_sensitivity", "without_fu")):
+        test = step.get(key) or {}
+        if test.get("flip") is True and test.get("without_verdict"):
+            parts.append(NARRATIVE_HINTS[label].format(other=test["without_verdict"]))
+    if not parts:
+        return ""
+    return NARRATIVE_HINTS["sensitivity_summary"].format(verdict=step.get("verdict"), without="，".join(parts))
+
+
 def _build_overall_summary(context: dict) -> str:
     """构建最终整体摘要"""
     step1 = context.get("_step1_data", {})
@@ -510,6 +523,7 @@ def _build_overall_summary(context: dict) -> str:
     step3 = context.get("_step3_data", {})
     step4 = context.get("_step4_data", {})
     step5 = context.get("_step5_data", {})
+    summary = _sensitivity_summary(step5) or f"{step5.get('verdict', '?')} — {step5.get('verdict_description', '')}"
 
     parts = [
         f"=== 六爻思维链分析结果 ===",
@@ -517,7 +531,7 @@ def _build_overall_summary(context: dict) -> str:
         f"【用神】{step2.get('use_god_category', '?')}（{step2.get('use_god_element', '?')}）",
         f"【旺衰】{step3.get('strength_level', '?')}（评分：{step3.get('effective_score', '?')}）",
         f"【动变】{step4.get('net_effect_description', '无动爻')}（效应：{step4.get('current_effect', step4.get('net_effect', 0)):+.2f}）",
-        f"【最终】{step5.get('verdict', '?')} — {step5.get('verdict_description', '')}",
+        f"【最终】{summary}",
         f"【信号强度】{step5.get('signal_strength', step5.get('confidence', '?'))}（{step5.get('signal_strength_description', step5.get('confidence_description', ''))}）",
         f"【应期】{step5.get('timing', {}).get('summary_text', '待断')}",
     ]

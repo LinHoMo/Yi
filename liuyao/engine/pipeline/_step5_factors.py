@@ -137,14 +137,20 @@ def build_factor_contributions(adj: dict, r: dict) -> list:
             "reason": _user_reason(officer_tomb_reason, FREASON["officer_tomb"]["text"])
         })
     if fu_shen_adjustment != 0:
+        # 单项阻力不等于合评禁出。缺合评的旧档只标注局部作用。
+        can_emerge = adj.get("fu_can_emerge")
+        if fu_shen_adjustment < 0:
+            name = ("伏神不得出" if can_emerge is False else
+                    "伏神有引拨但受阻" if can_emerge is True else "伏神受阻")
+        else:
+            name = "伏神得出" if can_emerge is True else "伏神得助"
         factor_contributions.append({
-            "name": "伏神不得出" if fu_shen_adjustment < 0 else "伏神得出",
+            "name": name,
             "factor": "fu_shen",
             "score": round(fu_shen_adjustment, 2),
             "reason": _user_reason(
                 fu_shen_note,
-                FREASON["fu_no_emerge"]["text"] if fu_shen_adjustment < 0
-                else FREASON["fu_shen_out"]["text"],
+                name,
             )
         })
     if pattern_adjustment != 0:

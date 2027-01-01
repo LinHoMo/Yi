@@ -69,7 +69,7 @@ from _step5_timing import calculate_yingqi  # T31：应期计算提取到独立�
 from _step5_weather import _weather_verdict_score  # T31：天气占主判提取到独立模块
 from _step5_factors import build_factor_contributions  # T31：因子贡献构建提取到独立模块
 
-from chain_verdicts import strength_reason, strength_polarity
+from chain_verdicts import strength_reason, strength_polarity, verdict_polarity
 
 from util import (  # noqa: E402  311批拆分：纯工具归 util（CONTRACT §六-6）
     _branch_element,
@@ -104,6 +104,10 @@ from direction import (  # 古籍方向凶格上限（rules/direction.py，已�
 
 def step5_synthesize(r: dict) -> dict:
     """Step 5 综合判断：step3 旺衰 + step4 动变 + 卦体调候 + 神煞 → 定性 + 置信度 + 应期。"""
+    return _synthesize(r, compare=True)
+
+
+def _synthesize(r: dict, *, compare: bool, omit_fu: bool = False) -> dict:
     # 获取前序步骤数据
     step3_data = safe_get(r, "_step3_data", default={})
     step4_data = safe_get(r, "_step4_data", default={})
@@ -222,7 +226,9 @@ def step5_synthesize(r: dict) -> dict:
         pattern_verdict_note = ""
 
     # ---------- 伏神格局调整 ----------
-    fu_shen_adjustment, fu_shen_note = compute_fu_shen_adjustment(step2_data, step3_data, r)
+    fu_shen_adjustment, fu_shen_note = ((0.0, "") if omit_fu else
+                                        compute_fu_shen_adjustment(step2_data, step3_data, r))
+    emergence = _real_hidden_can_emerge(r, step2_data.get("use_god_category") or "") if fu_shen_adjustment else None
 
     # ---------- 5.5h: 古籍通用格局加减（holdout 暴露的系统性缺口） ----------
     cl = compute_classical_adjustment(
@@ -462,6 +468,7 @@ def step5_synthesize(r: dict) -> dict:
         "officer_tomb_reason": officer_tomb_reason,
         "fu_shen_adjustment": fu_shen_adjustment,
         "fu_shen_note": fu_shen_note,
+        "fu_can_emerge": emergence,
         "pattern_adjustment": pattern_adjustment,
         "pattern_verdict_note": pattern_verdict_note,
         "classical_adj": classical_adj,
@@ -478,17 +485,24 @@ def step5_synthesize(r: dict) -> dict:
         factor_contributions = [{"name": "天气占", "factor": "weather", "score": final_score,
                                  "reason": _wn, "polarity": 1 if verdict == "吉" else -1 if "凶" in verdict else 0}]
 
-    # 只改变待用减力，保持原盘和当次取用，覆写及方向上限也必须重走。
-    # 副本不含待用行，故最多复算一次。天气有独立档位，不作此比较。
+    # 每次只撤一个工程项，保留原盘、当次取用、第三步限幅、覆写与方向上限。
+    # 比较分支不嵌套。天气有独立档位，不作此比较。
     sensitivity = {}
-    if adv["material_issues"] and not _weather_override:
-        advanced = r["advanced_analysis"]
-        stripped = dict(advanced["triple_combo"], pending_details=[])
-        other = step5_synthesize(dict(r, advanced_analysis=dict(advanced, triple_combo=stripped)))
-        sensitivity = {"material_sensitivity": {
-            "issues": adv["material_issues"], "without_score": other["final_score"],
-            "without_verdict": other["verdict"], "flip": ("凶" in verdict) != ("凶" in other["verdict"]),
-        }}
+    if compare and not _weather_override:
+        def contrast(other):
+            return dict(without_score=other["final_score"], without_verdict=other["verdict"],
+                        flip=verdict_polarity(verdict) * verdict_polarity(other["verdict"]) < 0)
+
+        if adv["material_issues"]:
+            advanced = r["advanced_analysis"]
+            stripped = dict(advanced["triple_combo"], pending_details=[])
+            other = _synthesize(dict(r, advanced_analysis=dict(advanced, triple_combo=stripped)), compare=False)
+            sensitivity["material_sensitivity"] = dict(contrast(other), issues=adv["material_issues"])
+        # 《卜筮正宗》L525、622 只给绝地。绝于飞已参与伏神旺衰，不能据此认定
+        # 第五步再扣的幅度。飞空、飞生伏优先时没有这项负分，日冲豁免仍由原谓词判。
+        if fu_shen_adjustment < 0 and (_fu_structural_state(step2_data, r) or {}).get("fu_severed_at_fei"):
+            other = _synthesize(r, compare=False, omit_fu=True)
+            sensitivity["fu_sensitivity"] = dict(contrast(other), can_emerge=emergence)
 
     return {
         **sensitivity,
@@ -1149,7 +1163,7 @@ def compute_fu_shen_adjustment(step2_data: dict, step3_data: dict, r: dict) -> t
       · 飞来生伏：《卜筮正宗》源L414「水生木谓之飞来生伏得长生」。
       · 飞克伏：《卜筮正宗》源L433「土克水谓之飞来克伏」；《易隐》源L224
         「飞克伏则伤身」。
-      · 绝于飞：《卜筮正宗》源L507/L525「火绝在亥谓之伏神绝于飞爻」。
+      · 绝于飞：《卜筮正宗》源L525「火绝在亥谓之伏神绝于飞爻」、L622「水绝在巳谓之伏神绝于飞爻」。
       · 伏生飞（泄气）：《卜筮正宗》源L432「木生火谓之伏去生飞，名为泄气」；
         《易隐》源L224「伏生飞曰泄气」。
       · 伏而不得出：《增删卜易》源L1058「伏神终不得出者有五」；
