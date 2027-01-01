@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from copy import deepcopy
 from datetime import date, timedelta, timezone
+from math import isfinite
 import sys
 
 if __package__:
@@ -88,15 +89,42 @@ def _use_bound(analysis, use):
             and selected["earthly_branch"] == lines[pos-1]["earthly_branch"] == strength["use_god_branch"])
 
 
-def _direction(chain, conclusion):
+def _material_reason(synthesis, advanced):
+    """只核对原盘记载，不重算分数。无待用明细的旧投影无法证明是否已做撤项复算。"""
+    combo = advanced.get("triple_combo", {})
+    issues = None
+    if "pending_details" in combo:
+        pending, formed = combo["pending_details"], combo.get("details", [])
+        if not isinstance(pending, list) or not isinstance(formed, list):
+            return "invalid_structure"
+        # 已成破局优先，二者不重复扣分。否则只核第一条实际有损的待用材料。
+        if not any(c.get("combo_status") == "破局" and c.get("combo_issues") for c in formed):
+            issues = next((c["material_issues"] for c in pending if c.get("material_issues")), None)
+    if "material_sensitivity" not in synthesis:
+        return "invalid_structure" if issues else None
+    sensitivity = synthesis["material_sensitivity"]
+    if not isinstance(sensitivity, dict) or type(sensitivity.get("flip")) is not bool:
+        return "invalid_structure"
+    if issues:
+        score = sensitivity.get("without_score")
+        if (not isinstance(issues, list) or not all(common.valid_name(s) for s in issues)
+                or sensitivity.get("issues") != issues or type(score) not in (int, float)
+                or not isfinite(score) or "without_verdict" not in sensitivity):
+            return "invalid_structure"
+    if "without_verdict" in sensitivity:
+        other = sensitivity["without_verdict"]
+        if other not in ("大吉", "吉", "平吉", "平凶", "凶", "大凶"):
+            return "invalid_structure"
+        if ("凶" in other) != ("凶" in synthesis["verdict"]):
+            return "conflict"
+    return "conflict" if sensitivity["flip"] else None
+
+
+def _direction(chain, conclusion, advanced=None):
     synthesis = chain["step5_synthesis"]
-    # 旧档可省略敏感性记录。已记录的分档翻转不能压成单向特征。
-    if "material_sensitivity" in synthesis:
-        sensitivity = synthesis["material_sensitivity"]
-        if not isinstance(sensitivity, dict) or type(sensitivity.get("flip")) is not bool:
-            return _skip("invalid_structure")
-        if sensitivity["flip"]:
-            return _skip("conflict")
+    reason = _material_reason(synthesis, advanced or {})
+    if reason:
+        return _skip(reason)
     judgment = conclusion["judgment"]
     direction = judgment["direction"]
     if direction not in ("成", "不成"):
@@ -168,7 +196,7 @@ def _screen(analysis, sealed_at, window_end):
             return _skip(reason)
         if not _use_bound(analysis, use):
             return _skip("unresolved_use")
-        return _direction(chain, analysis["conclusion"])
+        return _direction(chain, analysis["conclusion"], analysis.get("advanced_analysis"))
     except (KeyError, TypeError, AttributeError, ValueError, OverflowError):
         return _skip("invalid_structure")
 
@@ -267,6 +295,28 @@ def selftest():
     recorded["thinking_chain"]["step5_synthesis"]["direction_caps"] = [{"rule_id": "liuyao.hex_liuchong"}]
     common.require(research_feature(recorded, sealed_at=seal, window_end=end)["status"] == "ok",
                    "一致的原盘合冲记录被误拒")
+    pending = deepcopy(recorded)
+    combo = {"details": [], "pending_details": [{"material_issues": []}, {"material_issues": ["子月破"]},
+                                                 {"material_issues": ["寅日破"]}]}
+    pending["advanced_analysis"]["triple_combo"] = combo
+    alert_cases.append((pending, "invalid_structure"))
+    sensitivity = dict(issues=["子月破"], without_score=1.97, without_verdict="吉", flip=False)
+    consistent = deepcopy(pending)
+    consistent["thinking_chain"]["step5_synthesis"]["material_sensitivity"] = sensitivity
+    formed = deepcopy(pending)
+    formed["advanced_analysis"]["triple_combo"]["details"] = [{"combo_status": "破局", "combo_issues": ["破"]}]
+    for sample in (consistent, formed):
+        common.require(research_feature(sample, sealed_at=seal, window_end=end)["status"] == "ok",
+                       "待用取首条受损记录，已成破局不重复减力")
+    for patch, reason in (({"issues": ["寅日破"]}, "invalid_structure"), ({"without_score": False}, "invalid_structure"),
+                          ({"without_verdict": None}, "invalid_structure"), ({"without_verdict": "平凶"}, "conflict"),
+                          ({"flip": True, "without_verdict": "凶"}, "conflict")):
+        row = deepcopy(pending)
+        row["thinking_chain"]["step5_synthesis"]["material_sensitivity"] = dict(sensitivity, **patch)
+        alert_cases.append((row, reason))
+    weather = deepcopy(pending)
+    weather["thinking_chain"][USE]["question_class"] = "天气·占雨"
+    alert_cases.append((weather, "unsupported_topic"))
     for sample in (analysis, recorded):
         row = deepcopy(sample)
         row["thinking_chain"]["step5_synthesis"]["material_sensitivity"] = {"flip": False}

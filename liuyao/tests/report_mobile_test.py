@@ -1585,3 +1585,14 @@ def test_element_distribution_is_not_a_classical_quotation(elements, name):
     if name == "两神成象":
         changes = {"details": [{"change_type": "回头克"}]}
         assert _detect_special_pattern({}, {}, changes, data)["pattern"] != name
+
+
+@pytest.mark.parametrize("question", ["这项合作何时有结果？", "客户什么时候回款", "朋友会在几月回复我的消息？"])
+def test_material_flip_keeps_timing_without_directional_advice(question):
+    src = chart("manual", question, yao="7,8,8,8,7,7", datetime_str="2026-09-22 14:00", utc_offset_min=480)
+    reading = analyze(src, auto_review=True)
+    assert reading["thinking_chain"]["step5_synthesis"]["material_sensitivity"]["flip"]
+    for text in (brief(reading), render(reading), render_html(reading)):
+        assert "月份参考" in text or "应期参考" in text
+        assert "综合判词为" not in text and "「凶」" not in text and "「平吉」" not in text
+        assert "此刻硬碰" not in text and "关系里有松动" not in text

@@ -514,7 +514,9 @@ def build_human_narrative(result: dict) -> dict:
     conflict = next((w["message"] for w in result.get("warnings") or []
                      if w.get("code") == "HEXAGRAM_CLASS_CONFLICT" and w.get("message")), "")
     reading_label, answer = _reading_status(result, conflict)
-    if reading_label in ("求合范围受限", "方向待核"):
+    # 期限、问时和取用边界可先回答，但不能在长文或建议中暗用不稳定方向。
+    material_flip = bool((s5.get("material_sensitivity") or {}).get("flip"))
+    if reading_label == "求合范围受限" or material_flip:
         limited = True
     note, covers_primary = "", False
     if not limited and reading_label not in ("价势", "期限待确认", "期限待换算", "应期受限"):
@@ -574,7 +576,7 @@ def build_human_narrative(result: dict) -> dict:
     timing_plain = "" if reading_label == "求合范围受限" else timing_sentence(result, comparison=bool(note))
     if timing_plain and timing_plain in answer:
         timing_plain = ""
-    advice = [] if reading_label == "求合范围受限" else ensure_section_advice(dict(result), factual_only=bool(conflict) or reading_label == "方向待核")
+    advice = [] if reading_label == "求合范围受限" else ensure_section_advice(dict(result), factual_only=bool(conflict) or material_flip)
     plain_reason = ""
     if not limited and context.get("advice") == "回款" and not context.get("payer"):
         plain_reason = _NARRATIVE_TPL["reading"]["receipt"]["conditional"]
