@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from thinking_chain import DEFAULT_PROFILE, YIMAO_PROFILE, run_thinking_chain  # noqa: E402
 from chain_verdicts import verdict_polarity  # noqa: E402
+from chain_tables import substantive_question  # noqa: E402
 from rule_trace import build_trace, compare_readings, reviewed_conditions  # noqa: E402
 from bing_yao_shensha import evaluate_bing_yao, attach_shensha  # noqa: E402
 from lineage import build_lineage, make_warning  # noqa: E402
@@ -373,6 +374,10 @@ def _analyze_one(chart_json: dict, judgment_enabled: bool, profile_block: dict) 
             "PROFILE_REGISTERED_NOT_IMPLEMENTED",
             evidence="profile.id=%s" % profile_block["id"]))
     result = deepcopy(chart_json)
+    # 原问保留在外层，完整推演、应期与两套口径使用同一题意。
+    originals = {k: result[k] for k in ("question", "question_category", "question_text")
+                 if isinstance(result.get(k), str)}
+    result.update({k: substantive_question(v) for k, v in originals.items()})
     is_default_engine = profile_block["id"] == DEFAULT_PROFILE
     # 交节口径告警：day 口径无古籍明文；歧义时两候选并列、不静默取一边。
     _policy = result.get("calendar_policy") or {}
@@ -451,6 +456,7 @@ def _analyze_one(chart_json: dict, judgment_enabled: bool, profile_block: dict) 
             conclusion["judgment"] = jb
     return {
         **result,
+        **originals,
         "thinking_chain": chain,
         "chart_summary": _chart_summary(result, chain),
         "conclusion": conclusion,

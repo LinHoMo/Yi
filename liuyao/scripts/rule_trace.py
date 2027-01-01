@@ -55,6 +55,9 @@ def build_trace(chain: dict, con: dict, profile_id: str) -> list[dict]:
         trace.append({"stage": stage, "rule_id": rid, "condition": condition,
                       "limitation": limit, "evidence": evidence})
 
+    if policy.get("kind") == "relationship_unclear":
+        add("限制", "取用未定", limit=policy["why"])
+        return trace
     category = use.get("use_god_category") or "未定"
     focus = question_subject(context)
     rule = ""

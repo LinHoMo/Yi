@@ -29,6 +29,7 @@ from yishu_core.symbols import (  # noqa: E402  象数基元唯一真值源
 
 
 import json
+import re
 
 
 from pathlib import Path
@@ -42,6 +43,7 @@ from chain_tables import (
     JUE_MAP,
     USE_GOD_RELATIONSHIPS,
     question_context,
+    substantive_question,
     PARTNER_KEYS,
 )
 
@@ -87,8 +89,9 @@ def step2_identify_use_god(r: dict) -> dict:
     palace_element = safe_get(hex_info, "palace_element", default="")
 
     # 获取问题类型（兼容多种字段名）
-    question_category = safe_get(r, "question_category", default="") or safe_get(r, "question", default="")
-    question_text = safe_get(r, "question_text", default="") or safe_get(r, "question", default="")
+    question = safe_get(r, "question", default="")
+    question_category = substantive_question(safe_get(r, "question_category", default="") or question)
+    question_text = substantive_question(safe_get(r, "question_text", default="") or question)
 
     # 问事归类单一结构枚举（缺陷 D 修复，2026-10-09）：与 _decide_use_god 同一
     # normalize 归一口径，判类关键词表在 data/rules/domain/question_classes.json（§三）。
@@ -112,6 +115,12 @@ def step2_identify_use_god(r: dict) -> dict:
     use_god_category, meta = decision
     use_god_basis = _use_god_basis(question_category, question_text, use_god_category, decision=decision)
     policy = _use_god_policy(question_category, question_text, meta=meta)
+    # 「他」「亲属」不足以定亲疏。时间词和多人并列也不能替代对象身份。
+    if meta.get("label") == "所问人未明":
+        use_god_basis = "尚未明确唯一的所问对象及双方关系"
+        policy = {"kind": "relationship_unclear", "layer": "关系未明",
+                  "why": use_god_basis, "affects_score": False,
+                  "advice": "请先说明问的是哪一位，以及你和这位当事人的关系。沿用原卦。"}
     if context["scenario"] == "marriage" and (
         meta.get("label") == "婚恋称谓未明" or
         # 婚恋题退到世爻（如「今年能脱单吗」）同样属称谓未明，不能直接按世爻断。
@@ -581,10 +590,27 @@ def __check631() -> bool:
     return _os631.environ.get("YI_BING_SUBJECT", "1") != "0"
 
 
+def _unclear_person(text: str) -> bool:
+    from yishu_core.symbols import normalize_question_text
+    q = normalize_question_text(text)
+    event = r"(?:[归歸][来來]?|回[来來家复覆復複信]|返回|回消息)"
+    if not re.search(event, q):
+        return False
+    if re.fullmatch(r"(?:我)?(?:想问|请问|问|占|卜|测)?(?:他|她|这位亲属|亲属|这位亲戚|亲戚)"
+                    r"(?:会|能|将|大概|在|何时|何日|几时|几日|哪天|什么时候|多久|才|要|可以|是否)*"
+                    rf"{event}(?:我的?|消息|吗|呢)*[？?。]?", q):
+        return True
+    person = r"(?:父亲|母亲|爸爸|妈妈|孩子|儿子|女儿|丈夫|妻子|哥哥|弟弟|姐姐|妹妹)"
+    if (re.search(r"代[录錄]|打字", q) and re.search(r"(?<!其)他|她", q)
+            and len(set(re.findall(person, q))) > 1):
+        return True
+    return bool(re.search(rf"{person}(?:和|与|、|及|还是)(?:我的?)?{person}(?:分别|各自|各|谁|哪位|哪个)", q))
+
+
 def _question_text(question_category: str, question_text: str) -> str:
     """同一问句经两个字段传入时只匹配一次，且去掉末尾附带的卦名。"""
-    cat = (question_category or "").strip()
-    q = (question_text or "").strip()
+    cat = substantive_question(question_category or "").strip()
+    q = substantive_question(question_text or "").strip()
     return _strip_chart_tail(q if cat in q else f"{cat} {q}".strip())
 
 
@@ -611,6 +637,11 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
     # 于是「因晴占何日雨」仍按「晴」取子孙（WS025／WS027 实测）。同文只保留一份即可。
     combined = normalize_question_text(_question_text(question_category, question_text))
     context = context or question_context(combined)
+    # 保留与完全缺少关系词时相同的内部兜底。何时、何日等词只定问时，不能把人物改成子孙。
+    if _unclear_person(substantive_question(question_text or question_category or "").strip()):
+        return "世爻", {"source": "兜底", "label": "所问人未明", "citation": "", "keys": []}
+    from predicates import family_illness_target
+    patient = family_illness_target(combined)
     # 女朋友不是泛称的「朋友」，也不是「占女」所指的晚辈。先分出名词，
     # 仍让「女朋友的父亲」等关系法则先取问事对象，译词本身不作原书引文。
     partner = next((k for k in PARTNER_KEYS if k in combined), None)
@@ -672,7 +703,10 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
     # ——占谁就以谁的六亲为用，女属子孙辈。修的是「父占女久远病」：占者「父」先命中关系法则的
     # 父母键，而「女」不在晚辈称谓表（只收了「女儿」），于是取父母（YLB006 实测）。此处只补
     # 「占女」一类句式（全库仅此 1 例），排在关系法则之前才能不被占者截走。
-    if any(k in combined for k in ("占女", "占媳", "占婿", "占甥", "占侄", "占孙")):
+    # 《增删卜易》男家占女，所问为婚配女方。仍由下方原书关系表取用。
+    bride = context["scenario"] == "marriage" and re.search(
+        r"男[家方]代?占(?:此)?女[方子]?(?=$|[，,。；;？?\s婚嫁能可])", combined)
+    if not bride and any(k in combined for k in ("占女", "占媳", "占婿", "占甥", "占侄", "占孙")):
         return _layer("占晚辈→子孙", "子孙")
 
     # 【739】「家宅＋人口／平安」取子孙，先于 712 的「家宅」整词层：
@@ -718,7 +752,7 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
 
     # --- 原书明写的取用法则优先（带引文可核；《增刪卜易·用神章》"占父母弟兄取用神者
     #     皆在用神章內詳之"——关系定了用神就定了，不该由现代问法词典猜） ---
-    rule = _match_use_god_rule(combined)
+    rule = _match_use_god_rule("男家占婚" if bride else patient or combined)
     if rule:
         return rule["use_god"], {"source": "法则", "label": "关系优先法则",
                                  "book": rule.get("source") or "",
@@ -769,14 +803,16 @@ def _decide_use_god(question_category: str, question_text: str, *, context=None)
                 )
     ):
         return _layer("自占病→世爻", "世爻")
-    # 出行/行人占取世爻为用（仅当没有提到具体人时生效；出行章"世為出行人"见层引文表）
-    if context["focus"] == "出行" or "行人" in combined:
+    if context["focus"] == "出行":
         return _layer("出行行人→世爻", "世爻", "出行")
     # 633 批：交疏之人占以应爻为用——《卜筮正宗》源L2888 逐字
     # 「凡卜至交朋友，以兄弟用，今卜交疏之人当以应爻为用」。置于 category 精确匹配之前：
     # 该案 category 落「行人/归期」会被词典的六亲键截走，取不到应爻。
-    if _ying_on() and any(k in combined for k in ("交疏", "泛交", "疏遠之人", "疏远之人")):
+    if _ying_on() and any(k in combined for k in ("交疏", "泛交", "泛泛之交", "疏遠之人", "疏远之人")):
         return _layer("交疏之人→应爻", "应爻")
+    # 出行/行人占取世爻为用（仅当没有提到具体人时生效；出行章"世為出行人"见层引文表）
+    if "行人" in combined:
+        return _layer("出行行人→世爻", "世爻", "出行")
 
     # 「在任」不在此处统一取用（第六八七批试过、判负回退）：《易隐》YI024「占在任安否」以
     # 父母（印）为用（断语「丑印化入辰墓」），而《增刪卜易》ZD151「在任平安否」以世为自身

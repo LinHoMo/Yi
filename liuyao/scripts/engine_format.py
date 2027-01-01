@@ -39,6 +39,8 @@ def generate_analysis_hints(question):
     """
     根据问题关键词生成用神建议
     """
+    from chain_tables import substantive_question
+    question = substantive_question(question)
     hints = []
     
     # 定义关键词映射

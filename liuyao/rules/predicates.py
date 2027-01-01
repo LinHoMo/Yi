@@ -13,6 +13,7 @@
 月破/旬空判定、档位序、化凶枚举。不做判定组合（那是 rule_engine 的 when/gates）。
 """
 from __future__ import annotations
+import re
 import os as _ks_os, sys as _ks_sys
 
 _ks_d = _ks_os.path.dirname(_ks_os.path.abspath(__file__))  # liuyao/rules/
@@ -84,6 +85,23 @@ def _broken(branch: str, month_branch: str, empty_branches: list[str]) -> bool:
 _ROLE_WORDS = "父母子夫妻兄弟妻女儿孙侄伯叔舅姑姨仆奴婢主师姊妹"
 
 
+_PARENT = r"(?:父[亲親]?|母[亲親]?|爸爸|妈妈|媽媽)"
+_CHILD = r"(?:子|[儿兒]子|女[儿兒]|孩子)"
+_FAMILY_ILLNESS = re.compile(
+    rf"(?:(?:疾病|问病|問病)\s+)?(?:{_PARENT}[占卜问問](?P<child>{_CHILD})|"
+    rf"{_CHILD}[占卜问問]{_PARENT})的?(?:生|近|久)?病(?:情)?"
+    r"(?:如何|(?:何[时時]|多久)能?(?:好|愈)|能愈否)?[？?。]?"
+)
+
+
+def family_illness_target(text: str) -> str:
+    """《卜筮正宗》1095、1123 行。仅处理整句主宾明确的两代问病，返回关系表的检索词。"""
+    match = _FAMILY_ILLNESS.fullmatch(text.strip())
+    if not match:
+        return ""
+    return "孩子" if match["child"] else "父母"
+
+
 def divination_role(text: str) -> str:
     """名分三态：自占 | 代占 | 名分不明（第八十九批）。
 
@@ -91,6 +109,8 @@ def divination_role(text: str) -> str:
     「又如与人代占，必先明说是何名分，方可就其亲疏、上下分别用神以为占验」。
     """
     t = str(text or "")
+    if family_illness_target(t):
+        return "代占"
     if any(k in t for k in ("自占", "占自身", "自身占", "我自己占", "我占自身")):
         return "自占"
     if any(k in t for k in ("代占", "代卜", "代人占", "代占婚", "为代人")):

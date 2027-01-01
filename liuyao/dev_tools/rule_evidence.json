@@ -254,7 +254,7 @@
       "limit": "空破先候填。行人归期有例外，子孙也有不利反证。旧格式按位置回退。",
       "flip": "同为得扶，七天暂缓，八天本条可压凶。",
       "assumption": "无直接书证支持七日切点、地点排除、子孙和行人整类豁免或远事立即压档。",
-      "binding_sha256": "ab7d9c5fb5d32a0a95bb5cd4e4d6ac37067c46e338d67f2d1537ef567cf61b0b"
+      "binding_sha256": "da40022344f673c8fe2371e3e761d9a7924d15115cb47213469319c087e162c1"
     },
     {
       "rule_id": "liuyao.jintui_shen",
@@ -281,7 +281,7 @@
       "limit": "卜筮正宗另计冲合。增强层标签不能替代即时效力。",
       "flip": "近事有扶再令变支空，暂不退转候填。",
       "assumption": "用神层以旺相或有效动暗生扶代理得时。",
-      "binding_sha256": "80427ef3082ca12f0ed268b12526a08c6814d090c70d37b1cefe6c5347413c5e"
+      "binding_sha256": "cb3fea4a6603f56492f99fb5b68512b5531362122094ee9e30f4dfb0908c0e61"
     },
     {
       "rule_id": "liuyao.yingqi_rules",
@@ -322,7 +322,7 @@
       "limit": "一动有异文，暂用两动。日月可以补支，不代替动爻。未知分钟时限制小时窗口。",
       "flip": "具分钟锚时168与169小时翻转。仅凭日破补局则撤该依据，另有同支明动时保留。",
       "assumption": "书无七日界、日月排序、必应日或民用时区算法。待用实爻受损沿用工程减力，撤项反号时暂停据此定成败。 撤项按最终判词比对方向。飞伏额外减力另行单撤，不改变应期排序。",
-      "binding_sha256": "a2f0e8e15153f38108492ecced0d9a1718c66c26734b08948f1e06ef605966ca"
+      "binding_sha256": "23446d5e1bdcc78f835dae7305eed0d8851b4437f966a1752bfddf141e60e8d4"
     },
     {
       "rule_id": "liuyao.chuxing_shi_dong_fenghe",
@@ -346,7 +346,7 @@
       "limit": "冲开可行。化合与他爻合未由本条覆盖。",
       "flip": "改静、去合、改妻财或仅说启程，本条不触发。",
       "assumption": "词表、排除妻财和固定凶档缺直接书证。",
-      "binding_sha256": "424be3615b9588f658eb11df754a13f1e7eb112ab8ba48b40a7dbe49e7e83409"
+      "binding_sha256": "a8c358b0a488e7842836aeb25cc541ad5149258805332833baa32166eddffced"
     },
     {
       "rule_id": "liuyao.xunkong_zhenjia",
@@ -416,7 +416,7 @@
       "limit": "《易冒》另辨墓冲、绝冲。月旺而受日冲不在各书间通用。冲空本身不足以证明暗动。",
       "flip": "改为明动、去日冲或失去月旺相时，不再据此作暗动。",
       "assumption": "按月令作主判，日月合档只分配已成立的暗动力量。乘数和权重均属工程假设。",
-      "binding_sha256": "f207acf5c48f011d9ad6b03021422b70142e3cc182416cd20142eb1a0150fcf4"
+      "binding_sha256": "af11c3e8298a4fe2b168d961a1e70f01879e234b614694d41ab07eaae32df73e"
     },
     {
       "rule_id": "liuyao.hex_liuhe",
@@ -440,7 +440,7 @@
       "limit": "用神失陷、所忧之事不宜一概作利。",
       "flip": "独立按三对支复算有节无小畜，执行表相反。",
       "assumption": "一律加0.5与扩列小畜缺直接书据。",
-      "binding_sha256": "0680af2adf298a88d5851766ab2a0e99d44016076b3a11795c63c617c1450754"
+      "binding_sha256": "63ccb4ee346a276ae9aaabe6e8b1997823c8f4a506af36de81d785be145d54ac"
     },
     {
       "rule_id": "liuyao.hex_liuchong",
@@ -465,7 +465,7 @@
       "limit": "所忧宜散。执行表较十卦另多十名。",
       "flip": "酉月乾卦，用木换金，本条扣分撤销。",
       "assumption": "月相同旺、固定扣0.5与扩列名单未获此注支持。",
-      "binding_sha256": "d41394e75d1ad8f7488ce17d3bd294a19377f4f83e6aec5a3df1b863bf2f2435"
+      "binding_sha256": "0c85869080573bc338086fd061d125c3645c143738d8911ed076b1cdc004bca5"
     },
     {
       "rule_id": "liuyao.liuchong_bian_liuhe",
@@ -491,7 +491,7 @@
       "limit": "原文兼举多域。上游名表有异，非任意变合均成立。",
       "flip": "乾变泰婚姻触发，换问类撤销。乾变节按执行表漏取。",
       "assumption": "仅婚姻与压后抬档顺序均属模型约束。",
-      "binding_sha256": "6a80c958aed6297bbda551b2b995b225b5badcbe3debadcec54bbd7a866edaa7"
+      "binding_sha256": "bd01742e47049438a2a835a3732b2f65a15911024f7530a0e6d0cb1a0d84d1bb"
     },
     {
       "rule_id": "liuyao.tianqi_zhan_yu",

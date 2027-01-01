@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from engine.pipeline.step2 import _decide_use_god  # noqa: E402
+from chain_tables import substantive_question  # noqa: E402
+from predicates import divination_role, family_illness_target  # noqa: E402
 
 
 def _god(cat, q):
@@ -27,7 +29,57 @@ CHECKS = [
     ("占父病 → 父母（关系法则）", _god("疾病", "占父病"), "父母"),
 ]
 
+def test_roles():
+    from chart import chart
+    from analyze import analyze
+    from narrate import brief
+    from render import render
+    from judge import overlay
+
+    def signature(q):
+        c = chart("manual", q, datetime_str="2026-06-15 12:00", yao="7,7,7,9,9,9", utc_offset_min=480)
+        a = analyze(c, auto_review=True)
+        assert a["question"] == c["question"] == q
+        if "女友" in q:
+            assert overlay(a)["id"] == a["conclusion"]["judgment"]["overlay"]
+        s = a["thinking_chain"]
+        return (a["chart_summary"]["用神"], s["step2_use_god_identification"]["question_context"],
+                s["step5_synthesis"]["final_score"], a["conclusion"], a.get("profile_comparison"),
+                c.get("analysis_hints"), brief(a).splitlines()[1:])
+
+    for q, target in [("我问父亲何时回来？", "父母"), ("我问儿子何时回来？", "子孙"),
+                      ("我和女友能结婚吗？", "妻财"), ("我代占父亲的病情如何？", "父母")]:
+        base = signature(q)
+        assert base[0] == target
+        for test in ("仅由我的儿子代录。" + q, q + "仅由我的医生代录。", q + "（只是让父亲打字）"):
+            assert signature(test) == base, test
+    for q in ("父亲代录的儿子病历在哪里？", "我问代录的儿子何时回来？", "父亲代占。", "父亲打字，谁校对？",
+              "谁代录？", "父问子病，并非仅由我的儿子代录。", "父问子病，儿子代录并代占。",
+              "我父亲代录，他何时回来？", "我父亲代录，问这位代录人何时回来？", "儿子代录，今天能录完吗？"):
+        assert substantive_question(q) == q
+    assert substantive_question("我問父親何時回來？僅由我的兒子代錄。") == "我問父親何時回來？"
+    for question in ("父问子病", "父亲占孩子病", "母親問女兒病", "母卜子病"):
+        assert _god("疾病", question) == "子孙" and divination_role(question) == "代占"
+    for question in ("子问父病", "女儿问母病", "兒子卜父親病", "孩子问爸爸的病"):
+        assert _god("", question) == "父母" and divination_role(question) == "代占"
+    for question in ("父问子宫疾病", "子问父病后能否复工", "父问妻子病", "父问子和母的病"):
+        assert not family_illness_target(question)
+    assert _god("", "占交疏之人何日归（行人）") == "应爻"
+    assert _god("", "男家代占女，婚事能成吗？") == "妻财"
+    assert _god("", "男家代占女儿的婚姻") == "子孙"
+    assert _god("", "男家代占女方，婚事能成吗？") == "妻财"
+    assert _god("", "我明天出行去见一位交疏之人，我自己一路平安吗？") == "世爻"
+    for q in ("他何时归", "他几时归", "我问这位亲属哪天回复消息", "我问这位亲属何日回复消息",
+              "我问父亲和儿子分别何时回来？", "今年能脱单吗？",
+              "我问父亲何时回来？仅由我的儿子代录。他什么时候抵达？"):
+        a = analyze(chart("manual", q, datetime_str="2026-06-15 12:00", yao="7,7,7,7,7,7"), auto_review=True)
+        assert a["rule_trace"][0]["condition"] == "取用未定", q
+        for report in (brief(a), render(a), render(a, fmt="html")):
+            assert "待补充" in report and "候选日按" not in report, q
+
+
 if __name__ == "__main__":
+    test_roles()
     ok = 0
     for name, got, want in CHECKS:
         if got == want:

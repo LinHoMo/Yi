@@ -304,6 +304,35 @@ def _purchase_reference_unit(obj: str, purchase: dict) -> str | None:
     return count[1] if count else None
 
 
+# 仅认独立的录入说明。不能把“代录的儿子何日归”或“代占”中的人物删掉。
+_CLERK = (
+    r"(?:儿子|兒子|女儿|女兒|孩子|父亲|父親|母亲|母親|爸爸|妈妈|媽媽|丈夫|妻子|"
+    r"哥哥|弟弟|姐姐|妹妹|同事|朋友|同学|同學|医生|醫生|助理|家人|秘书|秘書)"
+)
+_RECORDER = (
+    rf"(?:(?:(?:仅|僅|只)(?:是)?(?:由|让|讓)?|由)?(?:我的?)?{_CLERK}"
+    rf"(?:[帮幫][我忙]|替我|只|仅|僅)?(?:代录|代錄|代为录入|代為錄入|代打字)"
+    rf"|(?:仅|僅|只)(?:是)?(?:由|让|讓)?(?:我的?)?{_CLERK}(?:帮我|幫我|替我)?打字)"
+)
+_RECORDER_NOTE = re.compile(
+    rf"(?:(?:^|(?<=[，,。！？!?；;\n]))[ \t]*{_RECORDER}[ \t]*(?:[，,。；;：:！!]|\n|$)"
+    rf"|（\s*{_RECORDER}[。]?\s*）|\(\s*{_RECORDER}[。]?\s*\))"
+)
+
+
+def substantive_question(text: str) -> str:
+    """只为语义分析分离纯代录人。回显、研究题面和封存始终保留原文。"""
+    if not text or not any(k in text for k in ("录", "錄", "打字")):
+        return text
+    clean, removed = _RECORDER_NOTE.subn("", text)
+    # 剩余问题可能仍指向录入者，或问的就是录入工作。保留角色线索。
+    if removed and re.search(r"(?<!其)他|她|(?<!我)本人|此人|[对對]方|代[录錄]|[录錄]入|打字|[录錄]完", clean):
+        return text
+    if removed and clean.strip(" \t\r\n，,。；;！？!?"):
+        return clean.strip().rstrip("，,；;")
+    return text
+
+
 def _main_request(q: str) -> str:
     """只在另有明确诉求时略去已付款的背景，保留尚待退还或追收的款项。"""
     purchase = _QUESTIONS["purchase"]
@@ -356,7 +385,7 @@ def _purchase_focus(q: str) -> tuple[str, str] | None:
 def question_context(text: str) -> dict:
     """整词优先。传统题类驱动计分，主题分别投影到持世、判定、解读与建议。"""
     from yishu_core.symbols import normalize_question_text
-    q = _main_request(normalize_question_text(str(text or "")).casefold())
+    q = _main_request(normalize_question_text(substantive_question(str(text or ""))).casefold())
 
     def hits(words):
         return any(word and word in q for word in words)

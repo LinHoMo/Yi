@@ -36,6 +36,7 @@ from yishu_core.symbols import (  # noqa: E402
     hexagram_he_chong_kind, normalize_question_text,
 )
 from chain_tables import HEXAGRAM_LIUCHONG, HEXAGRAM_LIUHE, question_context, reading_context  # noqa: E402  六冲/六合卦表真值源
+from chain_tables import substantive_question  # noqa: E402
 from util import use_day_support, use_has_root  # noqa: E402
 
 # 方向三态；置信三档。与 data/rules/judgment_table.json 的 axes 同义。
@@ -207,7 +208,7 @@ def _asks_for_union(question: str) -> bool:
 def overlay(result: dict) -> dict | None:
     """题类复核，书证及适用条件见 judgment_table.json.overlays。"""
     tc = result.get("thinking_chain") or result
-    q = str(result.get("question") or "")
+    q = substantive_question(str(result.get("question") or ""))
     dom = reading_context(result)["domain"]
     if not dom:
         return None
@@ -403,7 +404,7 @@ def axis_of(result: dict) -> tuple[str, str]:
     ——时间题问的是"何时"（已签 JT-D：判定表只管吉凶题，时间题另表），
     价势题问的是"价涨还是价跌"（verdict_map 注：下跌义为价跌不是事败，不得直接映射）。
     """
-    q = str(result.get("question") or "")
+    q = substantive_question(str(result.get("question") or ""))
     context = reading_context(result)
     s2 = (result.get("thinking_chain") or {}).get("step2_use_god_identification") or {}
     if s2.get("use_god_policy"):
