@@ -10,15 +10,16 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAM = {
     "bazi": ("强弱及格局对日界和时干的敏感性", "用八字结构特征研究首门兴趣课能否在 90 天内结课",
-             "在注册前核对特征与弃权条件，用原始出生信息对照检验结构增量，并确定历史来源和先导规模",
+             "在注册前核对特征与弃权条件，用原始出生信息与全背景对照检验结构增量，并确定历史来源和先导规模",
              ("zi_boundary", "check_zi_series", "zi_effects", "calendar_sensitivity", "bazi_features",
               "birth_control")),
     "liuyao": ("六亲参照与取用次序、动静变化、得分交互及改档条件", "用六爻方向研究指定朋友能否在 7 天内以文字回复私信",
-               "在注册前核对取用、判向、弃权和期限的一致性",
+               "在注册前核对取用、判向、弃权和期限的一致性，并用全背景对照检验增量是否只是背景遗漏",
                ("motion_effects", "kinship", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
           "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment",
+          "strong_background",
           "availability_probe", "transport", "transport_metrics", "transport_probe",
           "confirmation", "confirmation_design", "confirmation_probe", "confirmation_bounds",
           "confirmation_counts", "confirmation_planning")
@@ -60,6 +61,7 @@ def selftest(root=ROOT):
               "devkit/research/blind_assignment.py": set(modules),
               "devkit/research/calendar_sensitivity.py": {"bazi"},
               "devkit/research/birth_control.py": {"bazi"},
+              "devkit/research/strong_background.py": set(modules),
               "devkit/research/social_context.py": set(modules),
               "devkit/research/event_pilot.py": set(modules),
               "devkit/research/availability_probe.py": set(modules),
@@ -148,6 +150,7 @@ def replay(subject):
                        "devkit/research/verify_study.py"):
             run(script, "--selftest")
         run("devkit/research/nonlinear.py", "--selftest", "--json")
+        run("devkit/research/strong_background.py", "--selftest", "--json")
         run("devkit/research/blind_assignment.py", "--selftest", "--json")
         run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
         run("devkit/research/availability_probe.py", "--selftest", "--subject", subject)
