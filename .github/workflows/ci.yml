@@ -49,8 +49,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: 安装古籍校勘依赖
-        run: python -m pip install -q zhconv==1.4.3
+      # 快档也要 pytest：两科 `check.py --fast` 仍跑全测面（只跳 [7] 分数下限），
+      # 而 `*/tests/` 里已有 20 个原生 pytest 用例。此前只装 zhconv，fresh checkout
+      # 下这 20 个 import pytest 全红，快档作业从 2026-12-12 起每批失败。
+      - name: 安装测试与古籍校勘依赖
+        run: python -m pip install -q pytest zhconv==1.4.3
       - name: 快档统一入口（两科快档＋根文档；有界并行，失败即停）
         run: python scripts/ci_fast.py --stop-on-error
 

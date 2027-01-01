@@ -10,7 +10,7 @@
  *  5. 临时缺件夹具和坏输入必须被拒绝。
  */
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -96,7 +96,13 @@ function checkWording() {
 
 async function checkEngineRuns() {
   // 引擎会在技能目录写计算缓存。连同配置、报告、日志一起隔离到临时运行区。
-  const root = mkdtempSync(join(resolve(tmpdir()), 'yi-dsh-test-'))
+// 临时根必须先规范化：Windows 上 tmpdir() 可能是 8.3 短名（CI runner 的 `RUNNER~1`），
+// 而引擎侧 `bin/yi.py` 对工作区做了 `Path.resolve()`，会把它展开成长名；两份字符串
+// 就对不上，`brief.includes(join(dir, ...))` 会误红（第八百九十一批修）。
+const TMP = (() => {
+  try { return realpathSync.native(resolve(tmpdir())) } catch { return resolve(tmpdir()) }
+})()
+const root = mkdtempSync(join(TMP, 'yi-dsh-test-'))
   const workspace = join(root, 'private')
   const previous = process.env.YI_DSH_WORKSPACE
   process.env.YI_DSH_WORKSPACE = workspace

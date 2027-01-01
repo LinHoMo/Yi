@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -27,7 +27,13 @@ const skill = readFileSync(join(cwd, 'skills/yi-divination/SKILL.md'), 'utf8')
 assert.match(skill, /^name: yi-divination$/mu)
 assert.match(skill, /yi_report.*run_id/u)
 
-const workspace = mkdtempSync(join(resolve(tmpdir()), 'yi-codex-test-'))
+// 与 DSH 自检同因：Windows tmpdir() 可能是 8.3 短名（CI runner 的 `RUNNER~1`），
+// 而引擎侧 `bin/yi.py` 对工作区做了 `Path.resolve()`（展开长名）。先规范化临时根，
+// 否则 `answer.includes(report)` 与 `'报告：' + report` 两处逐字比对会误红。
+const TMP = (() => {
+  try { return realpathSync.native(resolve(tmpdir())) } catch { return resolve(tmpdir()) }
+})()
+const workspace = mkdtempSync(join(TMP, 'yi-codex-test-'))
 const child = spawn(server.command, server.args, {
   cwd, windowsHide: true, timeout: 120000, stdio: ['pipe', 'pipe', 'inherit'],
   env: { ...process.env, YI_DSH_WORKSPACE: workspace, YI_MCP_WORKSPACE: workspace },
@@ -74,7 +80,7 @@ try {
 } finally {
   child.stdin.end()
   await closed
-  if (dirname(workspace) === resolve(tmpdir()) && basename(workspace).startsWith('yi-codex-test-')) {
+  if (dirname(workspace) === TMP && basename(workspace).startsWith('yi-codex-test-')) {
     rmSync(workspace, { recursive: true, force: true })
   }
 }
