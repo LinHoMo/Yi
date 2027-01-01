@@ -1,6 +1,7 @@
 """枚举六亲参照变换和取用次序。仅查六爻原卦，不取案例、实际结局或个人输入。"""
 import argparse
-from itertools import product
+from collections import Counter
+from itertools import combinations, product
 from pathlib import Path
 import sys
 
@@ -44,9 +45,30 @@ def _algebra(cycle, relation):
     return index, names
 
 
+def _identity(charts):
+    """给定完整本卦，只遮住目标位置。固定提示只看位置，顺序提示还要读本卦。"""
+    conflicts = Counter()
+    singleton = adaptive = 0
+    for labels in charts:
+        singleton += sum(labels.count(x) == 1 for x in labels)
+        conflicts.update((i, j) for i, j in combinations(range(6), 2) if labels[i] == labels[j])
+        adaptive += len({(x, x in labels[:i]) for i, x in enumerate(labels)})
+    scores = {"".join(map(str, bits)): sum(n for (i, j), n in conflicts.items() if bits[i] == bits[j])
+              for bits in product((0, 1), repeat=6)}
+    perfect = sorted(code for code, v in scores.items() if not v)
+    require(set(conflicts) == set(product(range(3), range(3, 6)))
+            and perfect == ["000111", "111000"] and adaptive == 384,
+            "单层同名分布与内外卦辨位条件不符")
+    return dict(positions=6*len(charts), label_singletons=singleton, same_label_pairs=sum(conflicts.values()),
+                fixed_codes=len(scores), perfect_fixed_codes=perfect,
+                next_best_unresolved_pairs=min(v for v in scores.values() if v),
+                parity_unresolved_pairs=scores["010101"], adaptive_unique=adaptive)
+
+
 def _charts(chart, relations, index, names):
     """取同一原卦的六个位置。虚拟参照仅作反事实计算，不重装卦、不改宫。"""
     seen = set()
+    charts = []
     pairs = changed = collisions = comparisons = mismatch = 0
     example = None
     for values in product((7, 8), repeat=6):
@@ -59,6 +81,7 @@ def _charts(chart, relations, index, names):
         elements = [relations.element_of(x["earthly_branch"]) for x in rows]
         fixed = [x["six_relation"] for x in rows]
         require(fixed == [relations.six_relation(palace, x) for x in elements], "原卦六亲未按卦宫装配")
+        charts.append(fixed)
         collisions += len(set(fixed)) < len(fixed)
         for anchor, basis in enumerate(elements, 1):
             # 先按卦宫定位目标再换视角，保留原爻位。先换视角再按同一个词找人则可能换了对象。
@@ -81,7 +104,7 @@ def _charts(chart, relations, index, names):
             and 0 < mismatch < comparisons and example is not None, "未覆盖重复标签、变与不变的情形")
     return dict(hexagrams=len(seen), repeated_labels=collisions, reference_target_pairs=pairs,
                 label_changes=changed, selection_comparisons=comparisons, position_changes=mismatch,
-                example=example)
+                identity=_identity(charts), example=example)
 
 
 def selftest():
@@ -99,10 +122,11 @@ def selftest():
     rejected = check_rejection(_algebra, bad, relation)
     rejected += check_rejection(_algebra, cycle, lambda x, y: relation(x, x) if (x, y) == (a, b) else relation(x, y))
     rejected += check_rejection(_algebra, cycle, lambda x, y: relation(x, x))
+    rejected += check_rejection(_identity, [[names[0]]*6]*64)
     return dict(selftest="ok", synthetic=True, subject="liuyao", real_world_gain="not_established",
                 labels_by_offset=names, ordered_pairs=len(index)**2, ordered_triples=len(index)**3,
                 rejected=rejected, charts=_charts(chart, relations, index, names),
-                limits="只验证相对标签和选取次序。五行节点非家谱，换视角不授权换用神，不能据此推断现实因果。")
+                limits="只验证相对标签、单层辨位和选取次序。换视角不授权换用神，不能据此推断现实因果。")
 
 
 def main():
