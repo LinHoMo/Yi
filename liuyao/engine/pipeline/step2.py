@@ -593,7 +593,7 @@ def __check631() -> bool:
 def _unclear_person(text: str) -> bool:
     from yishu_core.symbols import normalize_question_text
     q = normalize_question_text(text)
-    event = r"(?:[归歸][来來]?|回[来來家复覆復複信]|返回|回消息)"
+    event = r"(?:[归歸][来來]?|返回|回(?:[来來去家复覆信]|消息)|回(?=$|[吗嗎?？。！!，,\s]))"
     if not re.search(event, q):
         return False
     # 消息题若同时出现代问方和另一位收件人，却没有说明谁发出消息、谁在等回复，
@@ -611,7 +611,7 @@ def _unclear_person(text: str) -> bool:
     # 「代录人」和「代录的儿子」把录入角色与所问对象混在一句里，不能沿用
     # 代录者被剥离后的清晰问句。纯后缀「仅由某人代录」在 substantive_question
     # 阶段已经去掉，不会命中这里。
-    if re.search(r"代[录錄](?:人|的)|代[錄录]者", q):
+    if re.search(r"代[录錄]", q):
         return True
     if re.fullmatch(r"(?:我)?(?:想问|请问|问|占|卜|测)?(?:他|她|这位亲属|亲属|这位亲戚|亲戚)"
                     r"(?:会|能|将|大概|在|何时|何日|几时|几日|哪天|什么时候|多久|才|要|可以|是否)*"

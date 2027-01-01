@@ -85,6 +85,8 @@ def test_roles():
         "母亲问朋友会回消息吗",
         "我父亲代录，问这位代录人何时回来？",
         "父亲代录的儿子何时归？",
+        "我父亲代录，他何时返回？",
+        "父亲代录的儿子何时回？",
     )
     for q in ambiguous:
         a = analyze(chart("manual", q, datetime_str="2026-06-15 12:00", yao="7,8,9,7,6,8"), auto_review=True)

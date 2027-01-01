@@ -12,7 +12,7 @@
 
 ## 对抗集
 
-`liuyao/tests/use_god_dedup_test.py` 新增 5 条歧义负例和 1 条清晰正例。每条负例都核对 `use_god_policy.kind=relationship_unclear`、`不适用·取用未定`、方向为空，并检查 brief、Markdown、HTML 均含“待补充”且不含“候选日按”。清晰的“朋友会回复我的消息吗”继续进入沟通题路径。
+`liuyao/tests/use_god_dedup_test.py` 新增 7 条歧义负例和 1 条清晰正例。每条负例都核对 `use_god_policy.kind=relationship_unclear`、`不适用·取用未定`、方向为空，并检查 brief、Markdown、HTML 均含“待补充”且不含“候选日按”。清晰的“朋友会回复我的消息吗”继续进入沟通题路径。
 
 ## 验收
 
