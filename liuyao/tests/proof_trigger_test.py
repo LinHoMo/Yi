@@ -258,6 +258,47 @@ def test_delivery_is_not_a_payment_question(question):
     assert not ctx["payer"] and ctx["focus"] != "款项收回"
 
 
+def test_moving_source_can_be_checked_by_day_without_being_absent():
+    board = chart("manual", "这位朋友会在七天内回复我的消息吗？", yao="7,8,8,9,7,8",
+                  datetime_str="2027-01-01 10:00", utc_offset_min=480)
+    reading = analyze(board)
+    chain = reading["thinking_chain"]
+    yuan = chain["step2_use_god_identification"]["yuan_shen"]
+    assert any(p["position"] == 4 and p["is_moving"] for p in yuan["positions"])
+    step = chain["step5_synthesis"]
+    reason = next(x["reason"] for x in step["factor_contributions"] if x["factor"] == "classical")
+    for text in (step["pattern_verdict_note"], reason, render(reading)):
+        assert "原神受日辰克制" in text and "原神缺位" not in text
+    assert "原神失位" not in chain["pattern_tags"]
+
+
+@pytest.mark.parametrize("present,month,day,reason", [
+    (False, "水", "土", "原神缺位"),
+    (True, "水", "土", "原神受日辰克制"),
+    (True, "土", "金", "原神受月建克制"),
+    (True, "土", "土", "原神受日月克制"),
+    (True, "木", "火", "原神未得日月生扶"),
+    (True, "木", "", "生扶资料不全"),
+    (True, "金", "水", None),
+])
+def test_source_limits_explain_only_triggered_conditions(present, month, day, reason):
+    """《增删卜易》551、1725 行。有位受克与缺位分开，日月生扶按项目口径。"""
+    from engine.pipeline.step5 import compute_classical_adjustment
+    from engine.pipeline.step4 import _user_reason
+
+    yuan = {"element": "水", "positions": [{"position": 4, "is_moving": True}] if present else []}
+    selected = {"use_god_category": "兄弟", "yuan_shen": yuan}
+    strength = {"strength_level": "极旺", "month_element": month, "day_element": day}
+    result = compute_classical_adjustment({}, {}, selected, strength, {}, "")
+    notes = result["classical_notes"]
+    if reason is None:
+        assert not notes and "yuanshen_missing" not in result["pattern_flags"]
+    else:
+        assert reason in notes[0] and reason in _user_reason(notes[0])
+        assert "无原神发动" not in result["pattern_verdict_note"]
+        assert "项目规则加扣" in _user_reason(notes[1])
+
+
 def test_missing_source_or_medical_cap_do_not_authorize_a_judgment():
     key = "liuyao.yuan_shen_wu_li"
     reading = _read("777777", 11)

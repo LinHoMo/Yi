@@ -1,18 +1,24 @@
 # 易（Yi）
 
-Yi 分开研究八字与六爻。核心问题是**在同一批未见结局的事件上，加入推演信息后，能否比只看事前背景少犯错？** 两科各自验证。古籍用于提出可检验的规则、解释史料和追踪异说。权重、阈值和现实判断需要独立依据。
+Yi 从古籍与古史出发，分开研究八字与六爻。目标是逐步建立能解释现实、能被反例修正的数学世界模型。先问**一条规则从哪里来、为什么这样推、换个条件还成不成立**。把古籍异说还原成可以复算、可以互相竞争的解释，再用验证结果改进实际推演。能否在同一批未见结局的事件上比只看背景少犯错，是对现实预测能力的检验。
+
+## 研究顺序
+
+1. **研究规律。** 同时追溯原文、历法和社会环境，比较流派共有的结构与分歧，为可能的自然或社会机制设计能推翻它的实验，再用独立盲测检查现实表现。[两个研究示例](docs/INTERDISCIPLINARY.md#从规律到实际推演)说明如何区分这些证据。
+2. **把经得起检验的部分做进推演。** 先让程序复算前提、分支、结果与翻转条件。每个判断写明已验证到哪一层。书证、数学自洽、实现一致和现实有效分别核查，不把其中一层的通过当成其他层的证明。
+3. **并行发展应用与理论。** 在具体问答中帮助人理解处境、可选行动和代价。同时把适用范围、反例和新解释整理成可以被后人质疑、复验和修订的现代易学体系。
 
 ## 项目进度
 
 | 工作 | 八字 | 六爻 |
 |---|---|---|
-| 数学定义与复算 | [强弱和格局](bazi/docs/MATH-MODEL.md)已按日界和时干分解 | [得分与改档](liuyao/docs/MATH-MODEL.md)已检验单爻变化和多爻交互 |
+| 数学定义与复算 | [强弱和格局](bazi/docs/MATH-MODEL.md)已按日界和时干分解 | [得分与改档](liuyao/docs/MATH-MODEL.md)检验单爻与多爻交互，另查[六亲的视角与先后](docs/INTERDISCIPLINARY.md#六亲的视角与先后) |
 | 限期事件候选 | [90 天结课](bazi/docs/EVENT-PILOT.md)比较同一背景模型加入生扶、克泄耗前后的错判 | [七天回复](liuyao/docs/EVENT-PILOT.md)直接判断证据不足，另设仅用合格历史学习的对照 |
 | 反证与边界 | 用[相同背景组合](docs/FORECAST-PROTOCOL.md#背景本身能否解释增量)检验线性对照遗漏的规律 | 用[首次回复的多期限检验](docs/EVENT-HORIZONS.md)检查窗口嵌套、失访和样本支持 |
 | 逐条核对执行依据 | [八字原文、限制及反例](bazi/docs/RULE-EVIDENCE.md) | [六爻原文、限制及反例](liuyao/docs/RULE-EVIDENCE.md) |
 | 相对背景的增益 | 尚未证实 | 尚未证实 |
 
-[能力声明与验收阶段](CAPABILITY.md) · [同题背景对照协议](docs/FORECAST-PROTOCOL.md) · [子时研究与复算](docs/BOUNDARY-RESEARCH.md) · [古籍命题与跨学科检验](docs/INTERDISCIPLINARY.md)
+[能力声明与验收阶段](CAPABILITY.md) · [同题背景对照协议](docs/FORECAST-PROTOCOL.md) · [采样与盲核操作单](docs/CONFIRMATION-SAMPLING.md) · [子时研究与复算](docs/BOUNDARY-RESEARCH.md) · [古籍命题与跨学科检验](docs/INTERDISCIPLINARY.md)
 
 ```powershell
 python -B devkit/research_status.py

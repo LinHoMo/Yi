@@ -1349,7 +1349,7 @@ def compute_classical_adjustment(
         classical_adj += 0.8
         classical_notes.append(note_text("wealth_hold_lost"))
 
-    # 5) 原神失位：用神旺相而原神（完全）不在卦中或不动 — 现行触发（**书据不符，见 #15**）
+    # 5) 原神助力不足：分缺位、受克、未得日月生扶。静动不参与本项判定。
     #    按书收窄已落地（第六十批）：《增删卜易》源L1725 逐字「用神虽旺，原神若被伤克者，即如水无泉源，木无根蒂」、
     #    同书源L551 逐字「元神虽现又有不能生用神者有六：元神休囚，不动或动而休囚又被伤克者一也……以上元神无力
     #    生用神，无用之元神也，虽有如无」——条件是元神**无力或被伤克**，旧实现用"静而不动"当条件属书据不符。
@@ -1362,30 +1362,30 @@ def compute_classical_adjustment(
     _lv_ug = str((step3_data or {}).get("strength_level") or "")
     _yuan = (step2_data or {}).get("yuan_shen") or {}
     _yuan_pos = _yuan.get("positions") or []
-    _yuan_moving = any(isinstance(p, dict) and p.get("is_moving") for p in _yuan_pos)
-    # 静卦判定：六爻全静时，原神不动是天然状态, 不应扣"失位"
-    # 用 step1 返回的 moving_lines 列表判定是否为静卦
-    _static_moving_lines = (step1_data or {}).get("moving_lines") or []
-    _is_static_hexagram = (not _static_moving_lines) or len(_static_moving_lines) == 0
     if _lv_ug in ("旺", "极旺") and ug_cat and ug_cat != "世爻":
         _skip_yuanshen = (
             "冲中逢合" in _sp_pat_txt
             or _qclass == "失物"
             or "世持财" in _sp_pat_txt
         )
-        # 静卦(_is_static_hexagram=True)下，只要原神出现在卦中(position有值), 不算"失位";
-        # 仅当原神完全不在卦中 (not _yuan_pos) 时, 才扣-1.0
-        # 动卦下原神位置存在但未发动时, 仍扣-1.0
+        # 有位时，受克和得到生扶可同时成立。只交代此次减力的直接原因。
+        # 缺位优先，免把并未出现的原神说成现爻受克。
         _me3 = str((step3_data or {}).get("month_element") or "")
         _de3 = str((step3_data or {}).get("day_element") or "")
         _yel = str(_yuan.get("element") or "")
         _yuan_powered = bool(_yel) and (_yel in (_me3, _de3) or SHENG_CYCLE.get(_me3) == _yel
                                         or SHENG_CYCLE.get(_de3) == _yel)
-        _yuan_hurt = bool(_yel) and (KE_CYCLE.get(_me3) == _yel or KE_CYCLE.get(_de3) == _yel)
-        _yuan_missing = (not _yuan_pos) or _yuan_hurt or (not _yuan_powered)
+        _yuan_hurt = [k for k, el in (("month", _me3), ("day", _de3)) if _yel and KE_CYCLE.get(el) == _yel]
+        _yuan_missing = (not _yuan_pos) or bool(_yuan_hurt) or (not _yuan_powered)
         if _yuan_missing and not _skip_yuanshen:
             classical_adj -= 1.0
-            classical_notes.append(note_text("static_yuanshen_missing"))
+            if not _yuan_pos:
+                _reason = "static_yuanshen_missing"
+            elif _yuan_hurt:
+                _reason = "yuanshen_hurt_" + "_".join(_yuan_hurt)
+            else:
+                _reason = "yuanshen_unsupported" if _yel and _me3 and _de3 else "yuanshen_unclear"
+            classical_notes.append(note_text(_reason))
             pattern_flags.append("yuanshen_missing")
             pattern_flags.append("no_source_wording")
 
@@ -1591,8 +1591,8 @@ def apply_verdict_overrides(
             if verdict in ("大吉",):
                 verdict = "吉"
                 verdict_desc = vdesc("yuanshen_missing_daji_cap")
-            # 「旺极无源」在旧代码里是**注记文案子串**，而 static_yuanshen_missing 的文案本身
-            # 就带这四个字（verdict_texts.json 同名 key），故本条件在外层「原神失位」块内恒真——
+            # 「旺极无源」曾是旧注记中的固定子串，因此外层条件成立时本条件恒真。
+            # 现按实际原因分别显示，沿用既有标记，与展示句解耦。
             # 措辞替量作答：-1.0 加权（extreme_no_source）没触发也照样走平吉/凶覆写。
             # 本条按字面保留旧行为（no_source_wording 由两处生产者同时置位），
             # "是否应收紧为只认加权已触发"属语义变更，登记为 #15 单独量，不在重构里夹带。

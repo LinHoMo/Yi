@@ -34,6 +34,7 @@ import io
 import json
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 BAZI = HERE.parent
@@ -97,16 +98,19 @@ def check_book(errs: list[str]) -> None:
 
 
 # ============================================================ ② 引擎：无转折字段、成败仍二元
+def _check_words(errs: list[str], scripts: Path) -> None:
+    files = list(scripts.rglob("*.py"))
+    if not files:
+        errs.append("未检出脚本，无法核查转折字段")
+    for path in files:
+        s = _text(path)
+        for w in WORDS:
+            if w in s:
+                errs.append(f"{path.relative_to(scripts.parent)} 出现「{w}」——转折层似已落地，须重核")
+
+
 def check_engine(errs: list[str]) -> None:
-    import os
-    for dirpath, _, files in os.walk(SCRIPTS):
-        for f in files:
-            if not f.endswith(".py"):
-                continue
-            s = _text(Path(dirpath) / f)
-            for w in WORDS:
-                if w in s:
-                    errs.append(f"{(Path(dirpath) / f).relative_to(BAZI)} 出现「{w}」——转折层似已落地，须重核")
+    _check_words(errs, SCRIPTS)
     from chart import chart_from_pillars
     from analyze import analyze
     c = analyze(chart_from_pillars({"year": "丙子", "month": "戊戌", "day": "壬子", "hour": "庚子"}))
@@ -166,15 +170,14 @@ def check_mutations(errs: list[str]) -> None:
         errs.append("变异②未被识别：expected 改成「因成得败」仍判通过")
 
     e = []
-    probe = BAZI / "scripts" / "bazi_factors" / "_probe629.py"
-    try:
+    with TemporaryDirectory() as tmp:
+        scripts = Path(tmp) / "scripts"
+        probe = scripts / "bazi_factors" / "_probe629.py"
+        probe.parent.mkdir(parents=True)
         probe.write_text('"""因成得败探针"""\nX = 1\n', encoding="utf-8")
-        check_engine(e)
-    finally:
-        if probe.exists():
-            probe.unlink()
-    if not e:
-        errs.append("变异③未被识别：scripts 目录塞入含「因成得败」的模块仍判零命中")
+        _check_words(e, scripts)
+    if len(e) != 1 or probe.name not in e[0] or "因成得败" not in e[0]:
+        errs.append("变异③未准确指出临时脚本中的「因成得败」")
 
 
 def main() -> int:

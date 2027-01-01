@@ -12,13 +12,13 @@ PROGRAM = {
     "bazi": ("强弱及格局对日界和时干的敏感性", "用八字结构特征研究首门兴趣课能否在 90 天内结课",
              "在注册前核对特征、弃权条件和原始出生信息对照",
              ("zi_boundary", "check_zi_series", "zi_effects", "calendar_sensitivity", "bazi_features")),
-    "liuyao": ("动静变化、得分交互及改档条件", "用六爻方向研究指定朋友能否在 7 天内以文字回复私信",
+    "liuyao": ("六亲参照与取用次序、动静变化、得分交互及改档条件", "用六爻方向研究指定朋友能否在 7 天内以文字回复私信",
                "在注册前核对取用、判向、弃权和期限的一致性",
-               ("motion_effects", "liuyao_direction", "horizon")),
+               ("motion_effects", "kinship", "liuyao_direction", "horizon")),
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
           "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment",
-          "transport", "transport_metrics", "transport_probe",
+          "availability_probe", "transport", "transport_metrics", "transport_probe",
           "confirmation", "confirmation_design", "confirmation_probe", "confirmation_bounds",
           "confirmation_counts", "confirmation_planning")
 
@@ -60,6 +60,7 @@ def selftest(root=ROOT):
               "devkit/research/calendar_sensitivity.py": {"bazi"},
               "devkit/research/social_context.py": set(modules),
               "devkit/research/event_pilot.py": set(modules),
+              "devkit/research/availability_probe.py": set(modules),
               "devkit/research/transport.py": set(modules),
               "devkit/research/transport_metrics.py": set(modules),
               "devkit/research/transport_probe.py": set(modules),
@@ -71,6 +72,7 @@ def selftest(root=ROOT):
               "devkit/research/confirmation_planning.py": set(modules),
               "devkit/research/nonlinear.py": set(modules),
               "devkit/research/horizon.py": {"liuyao"},
+              "devkit/research/kinship.py": {"liuyao"},
               "docs/EVENT-HORIZONS.md": {"liuyao"}}
     for subject, module in modules.items():
         for path in (f"{subject}/docs/MATH-MODEL.md", f"{subject}/docs/EVENT-PILOT.md",
@@ -137,6 +139,7 @@ def replay(subject):
             run("devkit/research/calendar_sensitivity.py", "--selftest", "--json")
         else:
             run("devkit/research/motion_effects.py")
+            run("devkit/research/kinship.py", "--selftest", "--json")
             run("devkit/research/horizon.py", "--selftest", "--json")
         for script in ("devkit/research/background.py", "devkit/research/forecast_audit.py",
                        "devkit/research/verify_study.py"):
@@ -144,6 +147,7 @@ def replay(subject):
         run("devkit/research/nonlinear.py", "--selftest", "--json")
         run("devkit/research/blind_assignment.py", "--selftest", "--json")
         run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
+        run("devkit/research/availability_probe.py", "--selftest", "--subject", subject)
         run("devkit/research/transport.py", "--selftest", "--subject", subject)
         run("devkit/research/confirmation.py", "--selftest", "--subject", subject)
 

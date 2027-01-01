@@ -1004,14 +1004,15 @@ def _collect_pattern_tags(context, step3: dict, step4: dict, step5: dict) -> lis
                     _add("格局-化退神", "化退神", "化退")
                 if "化进" in ct and not d.get("advance_state"):
                     _add("格局-化进神", "化进神", "化进")
-        blob_all = str((step3 or {}).get("summary_text") or "") + str((step5 or {}).get("pattern_verdict_note") or "") + str((step5 or {}).get("verdict_desc") or (step5 or {}).get("verdict_description") or "")
-        if "原神失位" in blob_all or "旺极无源" in blob_all:
-            _add("格局-原神失位", "原神失位", "原神")
+        selection = context.get("_step2_data") or step2c
+        if "yuanshen_missing" in (step5 or {}).get("pattern_flags", []):
+            # 此标记也包括有位受克和未得生扶，只有确实缺位才称失位。
+            label = "原神助力受限" if (selection.get("yuan_shen") or {}).get("positions") else "原神失位"
+            _add("格局-" + label, label, "原神")
         if any(k in _q for k in ("久病", "半年")):
             _add("格局-久病", "久病", "久病逢冲")
         if any(k in _q for k in ("考试", "功名", "学业", "科举")):
             _add("格局-父母官鬼", "双用神", "功名")
-        selection = context.get("_step2_data") or step2c
         if selection.get("question_class") == "行人":
             _add("格局-行人", "行人")
             if "travel_use_sheng_world" in (step5 or {}).get("pattern_flags", []):
