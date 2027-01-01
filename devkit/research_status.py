@@ -18,7 +18,9 @@ PROGRAM = {
 }
 COMMON = ("paired_power", "study_common", "background", "forecast_audit", "matched_control",
           "verify_study", "nonlinear", "event_pilot", "social_context", "blind_assignment",
-          "transport", "transport_metrics", "transport_probe")
+          "transport", "transport_metrics", "transport_probe",
+          "confirmation", "confirmation_design", "confirmation_probe", "confirmation_bounds",
+          "confirmation_counts", "confirmation_planning")
 
 
 def inventory(root=ROOT, subject=None):
@@ -28,6 +30,7 @@ def inventory(root=ROOT, subject=None):
         scope, candidate, next_step, scripts = PROGRAM[name]
         paths = [f"{name}/docs/MATH-MODEL.md", f"{name}/docs/EVENT-PILOT.md",
                  "docs/FORECAST-PROTOCOL.md", "docs/INTERDISCIPLINARY.md", "docs/BLIND-ASSIGNMENT.md",
+                 "docs/CONFIRMATION-SAMPLING.md",
                  *(f"devkit/research/{script}.py" for script in (*scripts, *COMMON))]
         if name == "liuyao":
             paths.append("docs/EVENT-HORIZONS.md")
@@ -52,6 +55,7 @@ def selftest(root=ROOT):
     owners = {"docs/FORECAST-PROTOCOL.md": set(modules),
               "docs/INTERDISCIPLINARY.md": set(modules),
               "docs/BLIND-ASSIGNMENT.md": set(modules),
+              "docs/CONFIRMATION-SAMPLING.md": set(modules),
               "devkit/research/blind_assignment.py": set(modules),
               "devkit/research/calendar_sensitivity.py": {"bazi"},
               "devkit/research/social_context.py": set(modules),
@@ -59,6 +63,12 @@ def selftest(root=ROOT):
               "devkit/research/transport.py": set(modules),
               "devkit/research/transport_metrics.py": set(modules),
               "devkit/research/transport_probe.py": set(modules),
+              "devkit/research/confirmation.py": set(modules),
+              "devkit/research/confirmation_design.py": set(modules),
+              "devkit/research/confirmation_probe.py": set(modules),
+              "devkit/research/confirmation_bounds.py": set(modules),
+              "devkit/research/confirmation_counts.py": set(modules),
+              "devkit/research/confirmation_planning.py": set(modules),
               "devkit/research/nonlinear.py": set(modules),
               "devkit/research/horizon.py": {"liuyao"},
               "docs/EVENT-HORIZONS.md": {"liuyao"}}
@@ -135,6 +145,7 @@ def replay(subject):
         run("devkit/research/blind_assignment.py", "--selftest", "--json")
         run("devkit/research/event_pilot.py", "--selftest", "--subject", subject)
         run("devkit/research/transport.py", "--selftest", "--subject", subject)
+        run("devkit/research/confirmation.py", "--selftest", "--subject", subject)
 
 
 def main():

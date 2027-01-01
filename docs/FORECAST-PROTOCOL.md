@@ -35,7 +35,7 @@ $$p(1-q)+(1-p)q \geq \min(p,1-p).$$
 
 ## 报告与失败判据
 
-- 主分析 `background_with_fallback` 包括全部已到期且经人工核验的事件。每件计算回退后的 `X 错判指示 − Yi 错判指示`，取均值为降幅，正值有利于 Yi。独立样本报告四格配对数、分歧数和按人整对重采样的 95% 区间。若存在相关簇，须启用下文的社群描述模式。确认性检验需要独立预注册整簇分析。
+- 主分析 `background_with_fallback` 包括全部已到期且经人工核验的事件。每件计算回退后的 `X 错判指示 − Yi 错判指示`，取均值为降幅，正值有利于 Yi。普通试点报告四格配对数、分歧数和按人整对重采样的 95% 区间。独立确认试验另按下文全员区间判断。若存在相关簇，须启用下文的社群描述模式。确认性检验需要独立预注册整簇分析。
 - 单列入组、到期、已核验、弃权、失败、回退和失访人数。以全部到期事件为分母，报告回退前双方各自及共同明确给方向的覆盖率。`background` 只比较双方共同可答且已到期核验的事件，单独报告样本量和效应，不能替代主比较。
 - 对每件到期未知事件用同一结局分别代入 0 和 1，求两次配对差的最小值与最大值。将各最小值之和加到已知差值总和，再除以全部到期数，得到最坏界。改用最大值得最好界。未到期另列。六爻按联系频次和渠道、八字按课程负荷和入组进度分列人数、覆盖、缺失与效应，检查是否只覆盖容易的组。小组只作描述。
 - **超过背景的条件**为独立确认集达到预设质量门槛，主效应区间下限高于 δ，且无泄漏或未解释的负对照异常。缺失界限容许反向时不能外推到全体入组者。若无分歧、样本不足、区间跨门槛或仅胜过 R，结论为尚未证实超过背景。揭晓后修改规则须换新样本复验。
@@ -121,6 +121,70 @@ python -B devkit/research/event_pilot.py --plan "$plan" --outcomes "$facts" --se
 
 **核验边界。** 工具只核对给定材料与计划时间。登记表保持原样时，同时从计划和盲核表删掉一名失访者仍会被发现。若三份材料一起漏登，或事后重造全部收据，程序无法识别。真实登记时点、名单完整性和人员独立性须由外部核实。报告保留原始作答数、弃权原因、历史常数列和错配结果。没有可用历史、全部弃权或训练列恒定时，不能用主比较宣称结构有效。
 
+## 独立确认试验怎样执行
+
+先填[采样和盲核操作单](../docs/CONFIRMATION-SAMPLING.md)。确认入口只支持逐人独立的 `course_90d` 和 `reply_7d_learned`，逐科运行。两臂须用同一批完整历史、相同算法和本科**全部**背景列。学习专题只给增强臂增加指定结构。直接判向、分组样本、背景缺列或历史候选列全部恒定均不接收。若共享课堂、收件人或事件使人际相关，须另做整簇设计。不得通过改编号套用本节区间。
+
+### 无须个人资料的预算试算
+
+`--design` 的 JSON 只填 `target_n`（固定独立入组人数，至少 2）、`delta_bp`（实用降幅，0 至 9999）、`min_coverage_bp`（最低共同作答比例）、`min_verified_bp`（最低全员核验比例，后二者取 1 至 10000）。比例按基点填整数，100 基点为 1 个百分点。另用 `--planning` 给出五个事前假设。`subject` 取 `bazi` 或 `liuyao`，`effect_bp` 为全员预期净降幅（−10000 至 10000），`discordant_bp` 为回退后两臂异向的场景比例，`unknown_discordant_bp` 为**占全体入组者**的未核异向上限（两者均取 0 至 10000），`power_bp` 取 1 至 9999。不得用确认集观测值倒推假设。
+
+下面的 PowerShell 示例只写系统临时文件。数字为教学假设，未获现实先导支持。替换 `subject` 可单独试算另一科。
+
+```powershell
+$tool = 'devkit/research/confirmation.py'
+$design = [IO.Path]::GetTempFileName()
+$assumptions = [IO.Path]::GetTempFileName()
+try {
+    '{"target_n":100,"delta_bp":200,"min_coverage_bp":9000,"min_verified_bp":9500}' | Set-Content -LiteralPath $design -Encoding utf8
+    '{"subject":"liuyao","effect_bp":500,"discordant_bp":1000,"unknown_discordant_bp":50,"power_bp":8000}' | Set-Content -LiteralPath $assumptions -Encoding utf8
+    python -B $tool --planning $assumptions --design $design --json
+} finally {
+    Remove-Item -LiteralPath $assumptions,$design
+}
+```
+
+先看 `target`。示例要求至少 90 人共同作答、95 人完成核验。但 100 人的 50 基点上限只允许 0 人未核且异向。即使仅 1 名异向者失访也违背该假设。再看 `feasibility`。示例中即使异向的 10 人全由增强臂胜出，区间下端仍不能超过 2 个百分点。`required_net` 按异向人数的奇偶性取可达净胜数，不可能时为 `null`。`can_rule_below` 检查反向的极端情形。二者都假定完整核验。`meets_budget` 只比较人数，必须另查 `flags`、可达性和可执行性。假定净效应超过异向率时，二者不相容。
+
+**保守的充分预算**　记预期净降幅为 g，实用门槛为 δ，未核异向上限为 r，β 为 1 减去设定把握度。各量换成比例。J=1 表示事前只检验一项，J=2 表示两科各固定一项并要求两条区间同时覆盖。事前选定 J，不能按结果挑选。两科从不合并人数。给定冻结的训练与规则，每个人的完整配对差在 [−1,1]。按 [Hoeffding 定理 2](https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf#page=4)，固定 N 个独立单位的双侧半宽取 `h = √(2 ln(40J) / N)`。每个未核异向者至多使完整样本的均值向不利方向移动 2/N。工具求满足下式的最小整数 N。
+
+```text
+|g − δ| − 2r > h + √(2 ln(1/β) / N)
+```
+
+若均值假设成立，达到此预算时，“未核异向比例没有超过 r，且区间未在假设方向越过 δ”这一联合事件的概率至多为 β。该界逐科适用，不能解释为给定失访后的条件把握度，也不保证两科同时成功。左端不为正时，这条充分界给不出有限人数。它不代表其他设计也无法检验。计算未计入招募、历史积累、先导或独立性审查的损耗。
+
+| 假设 g | 未核异向上限 r | 单项所需入组 | 两科同时区间每科入组 |
+|---|---|---:|---:|
+| +5 个百分点 | 0 | 22,604 | 25,118 |
+| +5 个百分点 | 0.5% | 50,858 | 56,515 |
+| +5 个百分点 | 1% | 203,431 | 226,057 |
+| 0，检验能否排除 2 个百分点的增量 | 0 | 50,858 | 56,515 |
+
+表内统一假定 δ 为 2 个百分点、β 为 0.2。预算过大时先报告先导可行性，不能降低已登记的门槛、凑行数或边看结果边续收。
+
+### 首人入组前到揭盲
+
+沿用上文文件格式。下面的变量为独立保管的文件路径。`$design` 改用实际登记的四项设计，`$training` 的 `predict` 必须为空数组。取首行输出的 `protocol_sha256` 作为 `$protocol`，连同分析程序、研究登记表、选定的 J 和可信时间记录分开保存。摘要绑定程序映射、历史、时间、背景列和四项设计。人员资格、采样字典、J、规划假设与独立保管过程仍需在外部登记核对。
+
+```powershell
+python -B $tool --plan $training --design $design --freeze
+python -B $tool --plan $one --design $design --protocol-sha256 $protocol --registry-entry
+python -B $tool --plan $plan --design $design --protocol-sha256 $protocol --registry $registry
+python -B $tool --plan $plan --design $design --protocol-sha256 $protocol --registry $registry --outcomes $facts
+```
+
+第二行每人入组时执行一次，`$one` 只含一名候验者，目标人数不改。将专用 `entries` 追加到独立保管的登记表。足额后才用完整 `$plan` 执行第三行核对。仅一个 UTC 封存时点也可用事前独立留存的 `--sealed-sha256` 代替 `--registry`。末行须等全部到期、盲核表锁定后再运行。收据按匿名编号字符串升序对应，不能借用普通试点收据。若只给收据而省略首人前摘要，`protocol_checked=false`，不能据此证明首人前注册。工具无权核实真实时间或阻止另行偷看结果。
+
+### 判读与匿名复算
+
+配对四格中 `model_only` 减 `baseline_only` 得已核净胜数 S。全部入组 N 人中，u 人未核且两臂异向。主项估计的完整样本范围为 `[(S−u)/N, (S+u)/N]`。各向外再加半宽 h 并截在 [−1,1]，得到均值的保守区间。确认流程保留逐人背景复算与分层错配，不重复做普通试点中仅对已核者的重采样和零差检验。
+
+- 单项读 `audit.interval.ci95` 与 `audit.decision`。两科同时检验时分别读 `audit.simultaneous95.ci95` 与 `audit.simultaneous_decision`。前者不能替换事前约定的后者。
+- 质量不足先报 `insufficient_quality`。上端严格低于 δ 报 `below_margin`，只排除所设量级。触及或跨过 δ 报 `inconclusive`。下端严格高于 δ 仍须查看 `flags` 与 `attribution_flags`。风险未排除报 `review_required`。其余也只到 `above_margin_pending_external_checks`。所有路径均保留 `real_world_gain=not_established`。
+- 逐一检查历史多数、共同作答、回退、同背景错配和非线性对照。训练列恒定或冗余、确认组只有一种背景、错配超额不高于 δ 等都可能妨碍归因。`repeated_predictor_inputs` 仅提示核实重复，同值不等于同人。精确错配无变异、计算量超预算或尾概率下溢时不得把空值当零。
+- 若协作方只能提供匿名汇总，可提取 `audit.counts` 后运行 `python -B $tool --counts $counts --design $design`。只收 `primary`（含回退）和 `joint`（共同作答）两组，各给 `cells` 四格 `both_correct, model_only, baseline_only, both_wrong`、未核总数 `missing` 和其中的异向人数 `missing_discordant`。共同作答须逐格为主项子集，未核同向、异向也分开核对。汇总能复算区间与质量门槛，无法审计分层错配、名单、独立性或时序，不输出确认判定。
+
 ## 背景本身能否解释增量
 
 设背景 X 为既往结课次数，另加一列 Z 表示次数的奇偶。Z 可以直接从 X 算出。在结课倾向随奇偶交替的合成样本里，线性模型加上 Z 就能少错。若据此把改善归功于一项独立信息，就会误判。可用以下命令复算这个反例。
@@ -187,7 +251,7 @@ python -B devkit/research/verify_study.py --study "$studyFile" --background "$ba
 - **复核原始基线。** `verify_study.py` 逐一核对两侧单位、历史截止、题目、版本和每条历史结局。若背景输入晚于封存、缺失背景方向或方向与复算不同，拒绝出具一致性结果，不能事后填改原始记录。原始审计仍由 `forecast_audit.py` 保留全部弃权及失败，另列协议偏离。两个工具均不承担登记或结果认证。比较同一独立单位内的方向差，参照[配对重采样](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)和[时间隔离要求](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage)。
 - **配对区间。** 把 n 人的错判差按 −1、0、1 排列，每次按人有放回抽 n 对求均值，固定种子 `20261231`，重复 10,000 次。`bootstrap.ci95` 取排序后第 250 与 9,750 个均值，按最近秩法输出四位小数。该区间只反映已核验者的抽样波动，无法消除失访和选择偏差。
 - **分歧检验。** 令 m=b+c。在独立配对、零假设下分歧方向等可能时，双侧精确 McNemar 检验给出 `p_two_sided = min(1, 2 × P[Binomial(m, 1/2) ≤ min(b,c)])`。无分歧不检验，`p_underflow` 表示数值下溢，不能报告为零。显著性不代替预设降幅门槛。
-- **不可判定。** 无方向分歧、n 少于 30、差值恒定或区间退化时记录 `bootstrap.reason`，区间留空，不宣布超过背景。30 只是程序下限，分歧稀少时区间仍可能不稳定。工具不能证实封存真实性、样本独立性、盲态或对照公平性，错配对照须单独解读。
+- **普通试点重采样不适用。** 无方向分歧、n 少于 30、差值恒定或区间退化时记录 `bootstrap.reason`，区间留空，不宣布超过背景。30 只是程序下限，分歧稀少时区间仍可能不稳定。工具不能证实封存真实性、样本独立性、盲态或对照公平性，错配对照须单独解读。
 
 ## 错配后仍能赢吗
 
