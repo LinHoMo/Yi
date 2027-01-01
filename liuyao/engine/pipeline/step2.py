@@ -596,6 +596,23 @@ def _unclear_person(text: str) -> bool:
     event = r"(?:[归歸][来來]?|回[来來家复覆復複信]|返回|回消息)"
     if not re.search(event, q):
         return False
+    # 消息题若同时出现代问方和另一位收件人，却没有说明谁发出消息、谁在等回复，
+    # 不能把「朋友」直接当成唯一所问人。明确写出「我的消息／我发的消息」的题面
+    # 保留原有路径，避免把已经绑定发送者的正常题目误判为关系未明。
+    message = r"(?:回消息|回信|回复|回覆|答复|答覆)"
+    explicit_message = r"(?:我的?(?:消息|信息|信)|我发的|发给我|给我的)"
+    family = r"(?:父亲|母亲|爸爸|妈妈|我爸|我妈|父|母|家人|亲属)"
+    other = r"(?:朋友|同事|同学|亲戚|对方|他|她)"
+    if re.search(message, q) and not re.search(explicit_message, q):
+        if (re.search(rf"(?:帮|替).{{0,12}}{family}", q) and re.search(other, q)):
+            return True
+        if re.search(rf"{family}.{{0,8}}(?:问|代问).{{0,8}}{other}", q):
+            return True
+    # 「代录人」和「代录的儿子」把录入角色与所问对象混在一句里，不能沿用
+    # 代录者被剥离后的清晰问句。纯后缀「仅由某人代录」在 substantive_question
+    # 阶段已经去掉，不会命中这里。
+    if re.search(r"代[录錄](?:人|的)|代[錄录]者", q):
+        return True
     if re.fullmatch(r"(?:我)?(?:想问|请问|问|占|卜|测)?(?:他|她|这位亲属|亲属|这位亲戚|亲戚)"
                     r"(?:会|能|将|大概|在|何时|何日|几时|几日|哪天|什么时候|多久|才|要|可以|是否)*"
                     rf"{event}(?:我的?|消息|吗|呢)*[？?。]?", q):

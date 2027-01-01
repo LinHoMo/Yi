@@ -9,6 +9,7 @@
 | 归档文件 | 原位置 | 适合查询 |
 |---|---|---|
 | [同人多次观测审计](2027-01/REPEATED-OBSERVATION-AUDIT-2027-01-01.md) | `docs/` 与 `devkit/research/` | 公开 OULAD 序列资料的重复行审计、合成反例，以及把同人多次观测排除出主确认分母的协议修订 |
+| [关系不明题面安全审计](2027-01/RELATIONSHIP-UNCLEAR-SAFETY-2027-01-01.md) | `liuyao/engine/` 与 `liuyao/tests/` | 代问、代录、消息对象混杂时的跨层停判对抗集与六爻题面安全边界 |
 
 ## 2026 年 12 月
 

@@ -77,6 +77,30 @@ def test_roles():
         for report in (brief(a), render(a), render(a, fmt="html")):
             assert "待补充" in report and "候选日按" not in report, q
 
+    # 关系未明的跨层对抗集：代问方、消息对象和代录人混在同一句时，
+    # brief/markdown/html 都必须停在补充信息，不得泄出方向或候选日期。
+    ambiguous = (
+        "我帮我妈问她朋友会不会回消息",
+        "我帮我妈问她朋友会不会回复",
+        "母亲问朋友会回消息吗",
+        "我父亲代录，问这位代录人何时回来？",
+        "父亲代录的儿子何时归？",
+    )
+    for q in ambiguous:
+        a = analyze(chart("manual", q, datetime_str="2026-06-15 12:00", yao="7,8,9,7,6,8"), auto_review=True)
+        s2 = a["thinking_chain"]["step2_use_god_identification"]
+        assert s2["use_god_policy"]["kind"] == "relationship_unclear", q
+        assert a["conclusion"]["judgment"]["cell"] == "不适用·取用未定", q
+        assert a["conclusion"]["judgment"]["direction"] is None, q
+        for report in (brief(a), render(a), render(a, fmt="html")):
+            assert "待补充" in report and "候选日按" not in report, q
+
+    # 明确写出「我的消息」时仍走原有沟通题路径，避免安全停判吞掉清晰问法。
+    clear = analyze(chart("manual", "朋友会回复我的消息吗", datetime_str="2026-06-15 12:00",
+                          yao="7,8,9,7,6,8"), auto_review=True)
+    assert not clear["thinking_chain"]["step2_use_god_identification"].get("use_god_policy")
+    assert clear["conclusion"]["judgment"]["direction"] is not None
+
 
 if __name__ == "__main__":
     test_roles()
