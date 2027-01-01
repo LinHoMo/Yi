@@ -51,6 +51,13 @@ class DivinationEvent:
     yingqi_hit: Optional[str] = None
     verified_on: str = ""
     validation_timestamp: str = ""
+    # 独立单位登记字段。旧日志缺列时由 dataclass 默认空值兼容读取。
+    person_key: str = ""
+    subject_key: str = ""
+    event_key: str = ""
+    role: str = ""
+    source: str = ""
+    receipt: str = ""
 
 def get_log_path() -> Path:
     """获取日志文件路径：<本学科根>/logs/divination_events.jsonl（目录不存在则自动创建）。
@@ -74,6 +81,34 @@ def _compute_result_hash(result: dict) -> str:
     """计算占卜结果的 SHA256 哈希值 (用于完整性校验)。"""
     content = json.dumps(result, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def compute_unit_receipt(*, person_key: str, subject_key: str, event_key: str,
+                         role: str, source: str, result_hash: str) -> str:
+    """按稳定身份与结果摘要生成单位收据，不包含可变结局字段。"""
+    fields = dict(person_key=person_key, subject_key=subject_key, event_key=event_key,
+                  role=role, source=source, result_hash=result_hash)
+    if any(not isinstance(value, str) or not value.strip() for value in fields.values()):
+        return ""
+    content = json.dumps(fields, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(content).hexdigest()
+
+
+def _existing_receipt_event_id(log_path: Path, receipt: str) -> Optional[str]:
+    """查找已登记收据，避免同一 subject/event 追加重复日志。"""
+    if not receipt or not log_path.exists():
+        return None
+    with open(log_path, "r", encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                row = json.loads(line)
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if isinstance(row, dict) and row.get("receipt") == receipt:
+                event_id = row.get("event_id")
+                return event_id if isinstance(event_id, str) and event_id else None
+    return None
 
 
 def _extract_use_god(result: dict) -> str:
@@ -145,6 +180,11 @@ def log_divination(
     notes: str = "",
     seed: Optional[int] = None,
     longitude: Optional[float] = None,
+    person_key: str = "",
+    subject_key: str = "",
+    event_key: str = "",
+    role: str = "",
+    source: str = "",
 ) -> str:
     """
     记录一次占卜事件到 JSONL 文件。
@@ -155,18 +195,31 @@ def log_divination(
         notes: 手动备注，供后续验证参考
         seed: 随机种子（如有）
         longitude: 经度（如有）
+        person_key / subject_key / event_key / role / source:
+            调用方提供的稳定身份登记字段（均为可选）。五项与 result_hash
+            齐全时才写 receipt；缺任一字段保持空值，不猜收据。
 
     Returns:
-        event_id: 本次事件的 UUID
+        event_id: 本次事件的 UUID；相同 receipt 已登记时返回既有事件号
     """
    
     oh = result.get("original_hexagram", {})
     ch = result.get("changed_hexagram")
 
     verdict, final_score, signal = _extract_verdict_info(result)
+    event_id = str(uuid.uuid4())
+    result_hash = _compute_result_hash(result)
+    receipt = compute_unit_receipt(person_key=person_key, subject_key=subject_key,
+                                   event_key=event_key, role=role, source=source,
+                                   result_hash=result_hash)
+
+    log_path = get_log_path()
+    existing = _existing_receipt_event_id(log_path, receipt)
+    if existing:
+        return existing
 
     event = DivinationEvent(
-        event_id=str(uuid.uuid4()),
+        event_id=event_id,
         timestamp=datetime.now(timezone.utc).isoformat(),
         question=result.get("question", ""),
         method=result.get("method", ""),
@@ -182,10 +235,15 @@ def log_divination(
         confidence=signal,
         hallucination_flags=[],
         notes=notes,
-        result_hash=_compute_result_hash(result),
+        result_hash=result_hash,
+        person_key=person_key,
+        subject_key=subject_key,
+        event_key=event_key,
+        role=role,
+        source=source,
+        receipt=receipt,
     )
 
-    log_path = get_log_path()
     with open(log_path, "a", encoding="utf-8") as f:
         f.write(json.dumps(asdict(event), ensure_ascii=False) + "\n")
 

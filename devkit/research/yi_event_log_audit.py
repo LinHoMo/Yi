@@ -12,6 +12,7 @@ import argparse
 from collections import Counter
 from collections import defaultdict
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -24,6 +25,8 @@ IDENTITY_FIELDS = (
     "person_key", "subject_key", "event_key", "role", "source", "sealed_at", "window_end",
 )
 IDENTITY_KEYS = ("person_key", "subject_key", "event_key")
+RECEIPT_FIELD = "receipt"
+RECEIPT_FIELDS = IDENTITY_FIELDS[:5] + ("result_hash",)
 SHAPE_FIELDS = ("event_id", "question", "result_hash", "outcome")
 RESOLVED_STATES = ("occurred", "not_occurred")
 UNRESOLVED_STATES = ("lost", "unverifiable", "pending")
@@ -61,6 +64,22 @@ def _outcome_state(value):
     if isinstance(value, int) and value in (0, 1):
         return "occurred" if value else "not_occurred"
     return None
+
+
+def _receipt_payload(row):
+    """返回单位收据绑定的稳定字段；缺任一字段时不猜收据。"""
+    if not all(_present(row, field) for field in RECEIPT_FIELDS):
+        return None
+    return {field: row[field] for field in RECEIPT_FIELDS}
+
+
+def _receipt_for(row):
+    payload = _receipt_payload(row)
+    if payload is None:
+        return None
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                     separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def _parse_timestamp(value):
@@ -232,6 +251,32 @@ def audit(path):
         counts = Counter(values)
         duplicate_identity_key_rows[field] = sum(count - 1 for count in counts.values()
                                                  if count > 1)
+    receipt_payloads = [_receipt_payload(row) for row in rows]
+    receipt_expected = [_receipt_for(row) for row in rows]
+    receipt_values = [_key(row.get(RECEIPT_FIELD)) for row in rows
+                      if _present(row, RECEIPT_FIELD)]
+    receipt_counts = Counter(receipt_values)
+    receipt_rows = sum(payload is not None for payload in receipt_payloads)
+    missing_receipt_rows = sum(payload is not None and not _present(row, RECEIPT_FIELD)
+                               for row, payload in zip(rows, receipt_payloads))
+    invalid_receipt_rows = sum(
+        _present(row, RECEIPT_FIELD) and expected is not None
+        and row[RECEIPT_FIELD] != expected
+        for row, expected in zip(rows, receipt_expected))
+    receipt_format_rows = sum(
+        _present(row, RECEIPT_FIELD)
+        and (not isinstance(row[RECEIPT_FIELD], str)
+             or len(row[RECEIPT_FIELD]) != 64
+             or any(ch not in "0123456789abcdef" for ch in row[RECEIPT_FIELD]))
+        for row in rows)
+    duplicate_receipt_rows = sum(count - 1 for count in receipt_counts.values()
+                                 if count > 1)
+    subject_event_values = [(_key(row.get("subject_key")), _key(row.get("event_key")))
+                            for row in rows
+                            if _present(row, "subject_key") and _present(row, "event_key")]
+    subject_event_counts = Counter(subject_event_values)
+    duplicate_subject_event_rows = sum(count - 1 for count in subject_event_counts.values()
+                                       if count > 1)
     outcomes_by_event = defaultdict(set)
     for row in rows:
         event_id = _key(row.get("event_id"))
@@ -285,6 +330,13 @@ def audit(path):
         "window_derivable_rows": window_derivable_rows,
         "missing_identity_fields": missing_identity_fields,
         "duplicate_identity_key_rows": duplicate_identity_key_rows,
+        "receipt_rows": receipt_rows,
+        "missing_receipt_rows": missing_receipt_rows,
+        "invalid_receipt_rows": invalid_receipt_rows,
+        "receipt_format_rows": receipt_format_rows,
+        "unique_receipts": len(receipt_counts),
+        "duplicate_receipt_rows": duplicate_receipt_rows,
+        "duplicate_subject_event_rows": duplicate_subject_event_rows,
         "conflicting_outcome_event_ids": conflicting_outcome_event_ids,
         "missing_timestamp_rows": missing_timestamp_rows,
         "timestamp_parse_failures": timestamp_parse_failures,
@@ -301,6 +353,8 @@ def audit(path):
             "相同 result_hash 只能说明结构结果相同，不能证明是同一人或同一事件。",
             "没有 outcome 和 verified_on 的记录只能说明 Yi 曾运行，不能进入现实结局分析。",
             "没有稳定对象、事件、角色和来源字段时，不能判定代占、代录或重复观测关系。",
+            "receipt 是由 person_key、subject_key、event_key、role、source、result_hash 的规范 JSON 计算的 SHA-256；"
+            "缺收据、伪造收据或重复 subject_key/event_key 只作结构异常，不自动合并或删除记录。",
             "lost、unverifiable、pending 记未知，只登记 completeness，不计入 rows_ready_for_reality_audit；"
             "否则失联与未回填记录会把现实分母虚增。",
             "occurred 的核验时间须落在 (sealed_at, window_end]；not_occurred、lost、unverifiable "
@@ -424,6 +478,32 @@ def _selftest():
         raise AssertionError("只有逐题期限的行未单列")
     if _parse_timestamp("2027-01-01T00:00:00") is not None:
         raise AssertionError("无时区时间未被拒绝")
+    # 收据负例：同一 subject/event 的重复行、漏收据和伪造收据必须分别披露。
+    receipt_base = _complete_row("pending", "receipt-1", verified="")
+    receipt_base.update(person_key="person-1", subject_key="subject-1", event_key="event-1",
+                        role="asker", source="test")
+    receipt_base[RECEIPT_FIELD] = _receipt_for(receipt_base)
+    receipt_duplicate = dict(receipt_base)
+    receipt_missing = _complete_row("pending", "receipt-2", verified="")
+    receipt_missing.update(person_key="person-2", subject_key="subject-2", event_key="event-2",
+                           role="asker", source="test")
+    receipt_tampered = dict(receipt_missing, event_id="receipt-3", event_key="event-3",
+                            result_hash="h-receipt-3", receipt="0" * 64)
+    with TemporaryDirectory(prefix="yi-event-log-audit-receipts-") as directory:
+        receipt_path = Path(directory) / "receipts.jsonl"
+        receipt_path.write_text("\n".join(json.dumps(row, ensure_ascii=False)
+                                             for row in (receipt_base, receipt_duplicate,
+                                                         receipt_missing, receipt_tampered)) + "\n",
+                               encoding="utf-8")
+        receipt_result = audit(receipt_path)
+    if receipt_result["receipt_rows"] != 4:
+        raise AssertionError("完整身份行未进入收据分母")
+    if receipt_result["missing_receipt_rows"] != 1:
+        raise AssertionError("漏收据未被披露")
+    if receipt_result["invalid_receipt_rows"] != 1 or receipt_result["receipt_format_rows"] != 0:
+        raise AssertionError("伪造收据未被披露")
+    if receipt_result["duplicate_receipt_rows"] != 1 or receipt_result["duplicate_subject_event_rows"] != 1:
+        raise AssertionError("subject/event 重复未被披露")
     return {"selftest": "ok", **result}
 
 

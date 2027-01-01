@@ -92,6 +92,9 @@ SHIPPED_AT_CHECKPOINT: dict[str, str] = {
         "已随 7d20af2 入库（登记回挂；六爻主题索引完整性门）",
     "liuyao/tests/references_index_test.py":
         "已随 7d20af2 入库（登记回挂；六爻 references 三向对账门）",
+    # 第一千零二十八批（六爻）：事件日志单位收据去重齿，原生 pytest 风格，随本批入库。
+    "liuyao/tests/event_logger_receipt_test.py":
+        "已随第一千零二十八批入库（登记回挂；原待入库面移入）",
 }
 
 
