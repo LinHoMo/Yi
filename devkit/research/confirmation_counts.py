@@ -13,8 +13,11 @@ def _fallback_diagnostic(split):
     """仅披露回退净差在全员净差中的占比，不把它变成新的判定门。"""
     total = split["net"] + split["fallback_net"]
     if total <= 0:
-        return dict(fallback_net_share=None, fallback_dominates=False)
+        return dict(fallback_net_share=None, fallback_net_share_numerator=None,
+                    fallback_net_share_denominator=None, fallback_dominates=False)
     return dict(fallback_net_share=split["fallback_net"] / total,
+                fallback_net_share_numerator=split["fallback_net"],
+                fallback_net_share_denominator=total,
                 fallback_dominates=split["fallback_net"] > split["net"])
 
 
@@ -97,9 +100,20 @@ def selftest():
         dict(target_n=200, delta_bp=1000, min_coverage_bp=1, min_verified_bp=1))
     require(positive["net"] == 50 and positive["decomposition"]["net"] == 20
             and positive["decomposition"]["fallback_net"] == 30
-            and positive["fallback_diagnostic"] == dict(fallback_net_share=0.6,
-                                                          fallback_dominates=True),
+            and positive["fallback_diagnostic"] == dict(
+                fallback_net_share=0.6, fallback_net_share_numerator=30,
+                fallback_net_share_denominator=50, fallback_dominates=True),
             "回退占主项净差多数时须显式披露诊断，不得静默混入增量")
+    no_gain = verify(dict(
+        primary=dict(cells=dict(both_correct=20, both_wrong=20, model_only=10, baseline_only=20),
+                     missing=0, missing_discordant=0),
+        joint=dict(cells=dict(both_correct=20, both_wrong=20, model_only=5, baseline_only=15),
+                   missing=0, missing_discordant=0)),
+        dict(target_n=70, delta_bp=1000, min_coverage_bp=1, min_verified_bp=1))
+    require(no_gain["net"] == -10 and no_gain["fallback_diagnostic"] == dict(
+        fallback_net_share=None, fallback_net_share_numerator=None,
+        fallback_net_share_denominator=None, fallback_dominates=False),
+            "非正全员净差不得伪造回退占比")
     higher = dict(design, min_coverage_bp=6001, min_verified_bp=8001)
     require(verify(counts, higher)["quality_flags"] == ["below_min_coverage", "below_min_verified"],
             "覆盖或核验略低于门槛时漏报")

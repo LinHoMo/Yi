@@ -8,7 +8,7 @@
 
 ## 实作
 
-`devkit/research/confirmation_counts.py` 新增只读 `fallback_diagnostic`。当全员净差为正时，报告 `fallback_net_share = fallback_net / (net + fallback_net)`，并报告 `fallback_dominates`。全员净差不为正时，占比记 `null`，避免对负分母作没有解释力的比例。该诊断不自动改变决定，也不硬编码新的覆盖率门槛。
+`devkit/research/confirmation_counts.py` 新增只读 `fallback_diagnostic`。当全员净差为正时，报告有符号的 `fallback_net_share = fallback_net / (net + fallback_net)`、整数分子和分母，并报告 `fallback_dominates`。占比可能大于 1 或小于 0。全员净差不为正时，占比及其分子分母记 `null`，避免对非正分母作没有解释力的比例。该诊断不自动改变决定，也不硬编码新的覆盖率门槛。
 
 `confirmation.py` 的最终审计同时带出该诊断。预注册方案可以事前规定回退占比过高时的停报或复核规则，结果揭晓后不能临时加门。
 
