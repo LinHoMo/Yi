@@ -294,7 +294,8 @@ def test_default_path_golden_fingerprint_unchanged():
     # 第一千零二批，逐盘对照动忌、伏神与生扶。详见本批 CHANGELOG。
     # 第一千零一十一批，暗动、三合和待用明细按条件分列。逐盘变化见本科登记。
     # 第一千零一十三批，逐盘还原局部阻隔文字后与原指纹一致。
-    assert digest["digest"] == "9fcd6b9eee5338dc"
+    # 第一千零一十七批，14 盘仅有位原神标签改为助力受限，逐一复核后登记。
+    assert digest["digest"] == "264e0e848166b2cc"
     assert digest["narrate_digest"] == "3e0894b957ea8c71"
     assert digest["digest"] in proc.stdout
     assert digest["narrate_digest"] in proc.stdout
