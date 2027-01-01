@@ -9,6 +9,15 @@ else:
     from study_common import check_rejection, require
 
 
+def _fallback_diagnostic(split):
+    """仅披露回退净差在全员净差中的占比，不把它变成新的判定门。"""
+    total = split["net"] + split["fallback_net"]
+    if total <= 0:
+        return dict(fallback_net_share=None, fallback_dominates=False)
+    return dict(fallback_net_share=split["fallback_net"] / total,
+                fallback_dominates=split["fallback_net"] > split["net"])
+
+
 ARMS = ("primary", "joint")
 FIELDS = {"cells", "missing", "missing_discordant"}
 
@@ -60,7 +69,8 @@ def verify(counts, design):
         flags.append("no_joint_verified")
     return dict(scope="counts_only", real_world_gain="not_established", n=n, net=net,
                 coverage=answered/n, verified_fraction=primary["verified"]/n,
-                decomposition=split, interval=interval, quality_flags=flags)
+                decomposition=split, fallback_diagnostic=_fallback_diagnostic(split),
+                interval=interval, quality_flags=flags)
 
 
 def selftest():
@@ -79,6 +89,17 @@ def selftest():
             and report["verified_fraction"] == 16/20 and report["interval"]["delta_bounds"] == [3/20, 5/20]
             and report["decomposition"]["net"] == -1 and report["decomposition"]["fallback_net"] == 5,
             "共同作答反向、回退净差、全员缺失界或基点等号不符")
+    positive = verify(dict(
+        primary=dict(cells=dict(both_correct=70, both_wrong=40, model_only=70, baseline_only=20),
+                     missing=0, missing_discordant=0),
+        joint=dict(cells=dict(both_correct=30, both_wrong=20, model_only=35, baseline_only=15),
+                   missing=0, missing_discordant=0)),
+        dict(target_n=200, delta_bp=1000, min_coverage_bp=1, min_verified_bp=1))
+    require(positive["net"] == 50 and positive["decomposition"]["net"] == 20
+            and positive["decomposition"]["fallback_net"] == 30
+            and positive["fallback_diagnostic"] == dict(fallback_net_share=0.6,
+                                                          fallback_dominates=True),
+            "回退占主项净差多数时须显式披露诊断，不得静默混入增量")
     higher = dict(design, min_coverage_bp=6001, min_verified_bp=8001)
     require(verify(counts, higher)["quality_flags"] == ["below_min_coverage", "below_min_verified"],
             "覆盖或核验略低于门槛时漏报")

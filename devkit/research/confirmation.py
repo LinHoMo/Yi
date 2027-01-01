@@ -126,7 +126,8 @@ def _assess(report, result, sensitivity):
                 joint=joint, decomposition=split, historical=result["historical"],
                 matched_control=control, nonlinear=sensitivity, states=result["states"],
                 coverage=joint["joint"] / n, verified_fraction=primary["verified"] / n,
-                net=net, n=n, comparison_basis=result["primary"])
+                net=net, n=n, comparison_basis=result["primary"],
+                fallback_diagnostic=summary["fallback_diagnostic"])
 
 
 def run(plan, design, *, outcomes=None, sealed_sha256=None, registry=None, protocol_sha256=None):
