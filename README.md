@@ -14,7 +14,7 @@ Yi 从古籍与古史出发，分开研究八字与六爻。目标是逐步建�
 |---|---|---|
 | 数学定义与复算 | [强弱和格局](bazi/docs/MATH-MODEL.md)已按日界和时干分解 | [得分与改档](liuyao/docs/MATH-MODEL.md)检验单爻与多爻交互，另查[六亲的视角与先后](docs/INTERDISCIPLINARY.md#六亲的视角与先后) |
 | 限期事件候选 | [90 天结课](bazi/docs/EVENT-PILOT.md)比较同一背景模型加入生扶、克泄耗前后的错判 | [七天回复](liuyao/docs/EVENT-PILOT.md)直接判断证据不足，另设仅用合格历史学习的对照 |
-| 反证与边界 | 用[相同背景组合](docs/FORECAST-PROTOCOL.md#背景本身能否解释增量)检验线性对照遗漏的规律 | 用[首次回复的多期限检验](docs/EVENT-HORIZONS.md)检查窗口嵌套、失访和样本支持 |
+| 反证与边界 | 用[相同背景组合](docs/FORECAST-PROTOCOL.md#背景本身能否解释增量)检验线性对照遗漏的规律，另设[原始出生信息对照](bazi/docs/EVENT-PILOT.md#原始出生信息对照)检查结构增量是否为代理 | 用[首次回复的多期限检验](docs/EVENT-HORIZONS.md)检查窗口嵌套、失访和样本支持 |
 | 逐条核对执行依据 | [八字原文、限制及反例](bazi/docs/RULE-EVIDENCE.md) | [六爻原文、限制及反例](liuyao/docs/RULE-EVIDENCE.md) |
 | 相对背景的增益 | 尚未证实 | 尚未证实 |
 

@@ -8,6 +8,7 @@
 
 | 归档文件 | 原位置 | 适合查询 |
 |---|---|---|
+| [八字原始出生信息对照](2027-01/BIRTH-CONTROL-2027-01-01.md) | `devkit/research/birth_control.py` 与 `bazi/docs/EVENT-PILOT.md` | 自然变量提取、结构代理反例与另行预注册的边界 |
 | [同人多次观测审计](2027-01/REPEATED-OBSERVATION-AUDIT-2027-01-01.md) | `docs/` 与 `devkit/research/` | 公开 OULAD 序列资料的重复行审计、合成反例，以及把同人多次观测排除出主确认分母的协议修订 |
 | [关系不明题面安全审计](2027-01/RELATIONSHIP-UNCLEAR-SAFETY-2027-01-01.md) | `liuyao/engine/` 与 `liuyao/tests/` | 代问、代录、消息对象混杂时的跨层停判对抗集与六爻题面安全边界 |
 | [回退净差诊断审计](2027-01/CONFIRMATION-FALLBACK-DIAGNOSTIC-2027-01-01.md) | `devkit/research/confirmation*.py` | 共同作答与回退净差分解、回退占比诊断及不把回退收益误读为术数增量的协议补充 |

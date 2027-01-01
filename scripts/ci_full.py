@@ -174,6 +174,8 @@ FULL_STEPS: list[Step] = list(FAST_STEPS) + [
          ["-python-", "devkit/research/event_pilot.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("availability_probe", "分科检验资料可用性造成的假增益与结构值正对照",
          ["-python-", "-B", "devkit/research/availability_probe.py", "--selftest", "--json"], "G 三级评测", 120),
+    Step("birth_control", "八字原始出生信息对照的代理反例与结构正对照",
+         ["-python-", "-B", "devkit/research/birth_control.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("transport", "两科留一来源重训的全局隔离、覆盖与同题对照",
          ["-python-", "-B", "devkit/research/transport.py", "--selftest", "--json"], "G 三级评测", 120),
     Step("confirmation", "分科复核事前冻结的背景对照、失访边界与增量阈值",
